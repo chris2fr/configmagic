@@ -9,4 +9,4 @@ Site resulting from build [./site](./site). The website is not in the repositry,
 
 ## Tool
 
-`bin/configmagic` wraps [Fossil SCM](https://fossil-scm.org) for configuration management. See [docs/cli.md](docs/cli.md). Test with `bash tests/test.sh`.
+`configmagic` is a Go binary wrapping [Fossil SCM](https://fossil-scm.org), with a command line and a local web GUI (`configmagic gui`). See [docs/cli.md](docs/cli.md). Build: `make build`; test: `make test`; all platforms: `make dist`.

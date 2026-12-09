@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ConfigMagic</title>
+<style>
+  :root { --bg:#f6f7f9; --fg:#1b1f24; --muted:#667085; --card:#fff; --line:#dde1e7; --accent:#5b3fd1; --bad:#b42318; --ok:#067647; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14161a; --fg:#e8eaed; --muted:#9aa3b2; --card:#1e2127; --line:#2f343c; --accent:#9b87f5; --bad:#f97066; --ok:#47cd89; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui,sans-serif; background:var(--bg); color:var(--fg); display:flex; min-height:100vh; }
+  aside { width:260px; padding:16px; border-right:1px solid var(--line); background:var(--card); }
+  main { flex:1; padding:20px; min-width:0; }
+  h1 { font-size:18px; margin:0 0 12px; } h2 { font-size:14px; margin:20px 0 8px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+  .group { display:flex; justify-content:space-between; padding:8px 10px; border-radius:6px; cursor:pointer; }
+  .group:hover { background:var(--bg); } .group.sel { background:var(--accent); color:#fff; }
+  .badge { background:var(--bad); color:#fff; border-radius:10px; padding:0 7px; font-size:12px; }
+  input,button { font:inherit; padding:7px 10px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--fg); }
+  button { cursor:pointer; } button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .row { display:flex; gap:8px; margin:8px 0; flex-wrap:wrap; } .row input { flex:1; min-width:160px; }
+  pre { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:12px; overflow:auto; max-height:360px; margin:0; font-size:13px; white-space:pre-wrap; }
+  .add { color:var(--ok); } .del { color:var(--bad); }
+  #msg { position:fixed; bottom:16px; right:16px; max-width:480px; padding:10px 14px; border-radius:8px; background:var(--card); border:1px solid var(--line); white-space:pre-wrap; display:none; }
+  #msg.err { border-color:var(--bad); color:var(--bad); }
+  .muted { color:var(--muted); } ul { margin:0; padding-left:18px; }
+</style>
+</head>
+<body>
+<aside>
+  <h1>✨ ConfigMagic</h1>
+  <div id="groups"></div>
+  <h2>New group</h2>
+  <div class="row"><input id="newname" placeholder="name (e.g. acme)"></div>
+  <div class="row"><input id="newdir" placeholder="folder (default ~/ConfigMagic/name)"></div>
+  <div class="row"><button class="primary" id="create">Create</button></div>
+</aside>
+<main id="main"><p class="muted">Select or create a group.</p></main>
+<div id="msg"></div>
+<script>
+let cur = null;
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+async function api(path, params = {}, post = false) {
+  const q = new URLSearchParams(params).toString();
+  const r = await fetch('/api/' + path + (q ? '?' + q : ''), post ? { method: 'POST', headers: { 'X-Requested-With': 'configmagic' } } : {});
+  const j = await r.json().catch(() => ({ error: r.statusText }));
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+function toast(t, err) { const m = $('msg'); m.textContent = t; m.className = err ? 'err' : ''; m.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => m.style.display = 'none', err ? 8000 : 3500); }
+const guard = f => async (...a) => { try { await f(...a); } catch (e) { toast(e.message, true); } };
+
+const loadGroups = guard(async () => {
+  const gs = await api('groups');
+  $('groups').innerHTML = gs.map(g => `<div class="group ${g.name === cur ? 'sel' : ''}" data-g="${esc(g.name)}" title="${esc(g.dir)}"><span>${esc(g.name)}</span>${g.changed ? `<span class="badge">${g.changed}</span>` : ''}</div>`).join('') || '<p class="muted">No groups yet.</p>';
+  document.querySelectorAll('.group').forEach(e => e.onclick = () => select(e.dataset.g));
+});
+
+const select = guard(async name => {
+  cur = name; loadGroups();
+  const [st, lg] = await Promise.all([api('status', { group: name }), api('log', { group: name })]);
+  const files = [...st.changes.map(f => `<li>${esc(f)} <span class="muted">(changed)</span></li>`), ...st.extras.map(f => `<li>${esc(f)} <span class="muted">(new)</span></li>`)].join('');
+  $('main').innerHTML = `
+    <h1>${esc(name)}</h1>
+    <h2>Pending changes</h2>
+    ${files ? `<ul>${files}</ul>` : '<p class="muted">Working tree is clean.</p>'}
+    <div class="row"><input id="cmsg" placeholder="Commit message"><button class="primary" id="commit">Commit</button><button id="showdiff">Show diff</button></div>
+    <pre id="diff" hidden></pre>
+    <h2>History</h2><pre>${esc(lg.text)}</pre>
+    <h2>Go to version</h2>
+    <div class="row"><input id="ver" placeholder="version hash, tag or date"><button id="rb">Check out</button><button id="up">Back to latest</button></div>`;
+  $('commit').onclick = guard(async () => { const r = await api('commit', { group: name, message: $('cmsg').value }, true); toast(r.text || 'Committed'); select(name); });
+  $('showdiff').onclick = guard(async () => { const r = await api('diff', { group: name }); const d = $('diff'); d.hidden = false;
+    d.innerHTML = r.text ? r.text.split('\n').map(l => `<div class="${l[0] === '+' ? 'add' : l[0] === '-' ? 'del' : ''}">${esc(l)}</div>`).join('') : 'No differences in tracked files (new files are added on commit).'; });
+  $('rb').onclick = guard(async () => { await api('rollback', { group: name, version: $('ver').value }, true); toast('Checked out ' + $('ver').value); select(name); });
+  $('up').onclick = guard(async () => { await api('update', { group: name }, true); toast('At latest version'); select(name); });
+});
+
+$('create').onclick = guard(async () => {
+  const name = $('newname').value.trim();
+  await api('init', { group: name, dir: $('newdir').value.trim() }, true);
+  $('newname').value = $('newdir').value = ''; toast('Created ' + name); await loadGroups(); select(name);
+});
+loadGroups();
+</script>
+</body>
+</html>

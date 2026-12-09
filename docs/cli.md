@@ -1,6 +1,14 @@
 # CLI guide
 
-`bin/configmagic` is a small Bash wrapper around Fossil. It needs `fossil` on your `PATH`.
+`configmagic` is a single static Go binary (Linux, macOS, Windows; amd64 and arm64) that wraps Fossil. It needs the `fossil` binary on your `PATH`. Download one from the [releases page](https://github.com/chris2fr/configmagic/releases), or build with `make build`.
+
+## Graphical interface
+
+```bash
+configmagic gui
+```
+
+Opens a local web interface in your browser: list and create groups, see pending changes and diffs, commit (with the secret check), browse history and go back to an earlier version. It listens on `127.0.0.1` only, with a one-time token in the URL printed at startup.
 
 ## Quick start
 
@@ -20,6 +28,7 @@ configmagic ui                     # browse history, wiki and tickets
 
 | Command | Purpose |
 |---|---|
+| `gui [--no-open] [--port N]` | Open the graphical interface |
 | `init <group> [dir]` | Create a repository and checkout for a grouping |
 | `list` | List groupings on this machine |
 | `add`, `status`, `diff` | Track files, see changes |
@@ -35,5 +44,6 @@ Set `CONFIGMAGIC_HOME` to change where repositories are stored (default `~/.conf
 ## Tests
 
 ```bash
-bash tests/test.sh
+make test    # go test ./... (needs fossil installed)
+make dist    # cross-compile all platforms into dist/
 ```

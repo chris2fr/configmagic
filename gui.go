@@ -1,0 +1,191 @@
+package main
+
+import (
+	"crypto/rand"
+	_ "embed"
+	"encoding/hex"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"net"
+	"net/http"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"sort"
+)
+
+//go:embed web/index.html
+var indexHTML []byte
+
+type server struct {
+	token string
+	host  string
+}
+
+func runGUI(args []string) {
+	fs := flag.NewFlagSet("gui", flag.ExitOnError)
+	noOpen := fs.Bool("no-open", false, "do not open a browser")
+	port := fs.Int("port", 0, "port to listen on (default: random)")
+	_ = fs.Parse(args)
+
+	ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", *port))
+	if err != nil {
+		die(err)
+	}
+	tb := make([]byte, 16)
+	_, _ = rand.Read(tb)
+	s := &server{token: hex.EncodeToString(tb), host: ln.Addr().String()}
+	url := fmt.Sprintf("http://%s/?t=%s", s.host, s.token)
+	fmt.Println("ConfigMagic GUI:", url)
+	if !*noOpen {
+		openBrowser(url)
+	}
+	die(http.Serve(ln, s.routes()))
+}
+
+func openBrowser(url string) {
+	var c *exec.Cmd
+	switch runtime.GOOS {
+	case "darwin":
+		c = exec.Command("open", url)
+	case "windows":
+		c = exec.Command("rundll32", "url.dll,FileProtocolHandler", url)
+	default:
+		c = exec.Command("xdg-open", url)
+	}
+	_ = c.Start()
+}
+
+// guard blocks DNS rebinding (Host check), cross-site requests (cookie is
+// SameSite=Strict, POSTs need a custom header) and anyone without the token.
+func (s *server) guard(h http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if r.Host != s.host {
+			http.Error(w, "bad host", http.StatusForbidden)
+			return
+		}
+		c, err := r.Cookie("cm")
+		if err != nil || c.Value != s.token {
+			http.Error(w, "unauthorized", http.StatusUnauthorized)
+			return
+		}
+		if r.Method == http.MethodPost && r.Header.Get("X-Requested-With") != "configmagic" {
+			http.Error(w, "forbidden", http.StatusForbidden)
+			return
+		}
+		h(w, r)
+	}
+}
+
+func (s *server) routes() http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		if r.Host != s.host || r.URL.Path != "/" {
+			http.NotFound(w, r)
+			return
+		}
+		if t := r.URL.Query().Get("t"); t == s.token {
+			http.SetCookie(w, &http.Cookie{Name: "cm", Value: s.token, Path: "/", HttpOnly: true, SameSite: http.SameSiteStrictMode})
+		} else if c, err := r.Cookie("cm"); err != nil || c.Value != s.token {
+			http.Error(w, "open the URL printed by `configmagic gui`", http.StatusUnauthorized)
+			return
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-store")
+		_, _ = w.Write(indexHTML)
+	})
+	mux.HandleFunc("/api/groups", s.guard(s.groups))
+	mux.HandleFunc("/api/init", s.guard(s.initH))
+	mux.HandleFunc("/api/status", s.guard(s.withGroup(func(d string, _ *http.Request) (any, error) {
+		ch, err := changedFiles(d)
+		return map[string]any{"changes": ch, "extras": extraFiles(d)}, err
+	})))
+	mux.HandleFunc("/api/diff", s.guard(s.withGroup(func(d string, _ *http.Request) (any, error) {
+		out, err := runFossil(d, "diff")
+		return map[string]any{"text": out}, err
+	})))
+	mux.HandleFunc("/api/log", s.guard(s.withGroup(func(d string, _ *http.Request) (any, error) {
+		out, err := runFossil(d, "timeline", "-n", "50")
+		return map[string]any{"text": out}, err
+	})))
+	mux.HandleFunc("/api/commit", s.guard(mustPost(s.withGroup(func(d string, r *http.Request) (any, error) {
+		out, err := snapshot(d, r.URL.Query().Get("message"))
+		return map[string]any{"text": out}, err
+	}))))
+	mux.HandleFunc("/api/rollback", s.guard(mustPost(s.withGroup(func(d string, r *http.Request) (any, error) {
+		out, err := rollback(d, r.URL.Query().Get("version"))
+		return map[string]any{"text": out}, err
+	}))))
+	mux.HandleFunc("/api/update", s.guard(mustPost(s.withGroup(func(d string, _ *http.Request) (any, error) {
+		out, err := runFossil(d, "update")
+		return map[string]any{"text": out}, err
+	}))))
+	return mux
+}
+
+func mustPost(h http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.Error(w, "POST only", http.StatusMethodNotAllowed)
+			return
+		}
+		h(w, r)
+	}
+}
+
+func writeJSON(w http.ResponseWriter, v any, err error) {
+	w.Header().Set("Content-Type", "application/json")
+	if err != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		v = map[string]any{"error": err.Error()}
+	}
+	_ = json.NewEncoder(w).Encode(v)
+}
+
+// withGroup resolves ?group= through the registry; the client never supplies a path.
+func (s *server) withGroup(f func(dir string, r *http.Request) (any, error)) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		d, err := groupDir(r.URL.Query().Get("group"))
+		if err != nil {
+			writeJSON(w, nil, err)
+			return
+		}
+		v, err := f(d, r)
+		writeJSON(w, v, err)
+	}
+}
+
+func (s *server) groups(w http.ResponseWriter, r *http.Request) {
+	regMu.Lock()
+	reg := loadRegistry()
+	regMu.Unlock()
+	type g struct {
+		Name    string `json:"name"`
+		Dir     string `json:"dir"`
+		Changed int    `json:"changed"`
+	}
+	out := []g{}
+	for n, d := range reg {
+		ch, _ := changedFiles(d)
+		out = append(out, g{n, d, len(ch) + len(extraFiles(d))})
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
+	writeJSON(w, out, nil)
+}
+
+func (s *server) initH(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "POST only", http.StatusMethodNotAllowed)
+		return
+	}
+	dir := r.URL.Query().Get("dir")
+	if dir == "" {
+		if u, err := os.UserHomeDir(); err == nil {
+			dir = filepath.Join(u, "ConfigMagic", r.URL.Query().Get("group"))
+		}
+	}
+	d, err := initGroup(r.URL.Query().Get("group"), dir)
+	writeJSON(w, map[string]any{"dir": d}, err)
+}
