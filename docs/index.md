@@ -12,12 +12,12 @@ I personally am not exactly sure how to o this, but my feeling is that as long a
 
 ## Current Approach
 
-My thought to start this project is to have a Git Repository for each configuration grouping under ConfigMagic.com in addition to the core Git repository for ConfigMagic itself. For now, I will both put the common resources for ConfigMagic groupings and the congiuration of ConfigMagic.com itself in the same repositry (although, the config of ConfigMagic could be in its own Git Repository). This is based on covnention and less fancy tooling.
+ConfigMagic manages configuration with [Fossil SCM](https://fossil-scm.org). Each configuration grouping gets its own self-contained Fossil repository, and the `configmagic` command line tool (in [`bin/`](https://github.com/chris2fr/configmagic/tree/master/bin)) wraps the everyday workflow. See [Why Fossil](fossil.md) and the [CLI guide](cli.md).
 
-The ConfigMagic repository is here:  
+The ConfigMagic repository (site, docs and tool) is here:  
 [https://github.com/chris2fr/configmagic/](https://github.com/chris2fr/configmagic/)
 
-Deployed MKDOCS to Ikoula server with webhook. Deployment tested.
+The site is built with MkDocs and deployed to an Ikoula server with a webhook.
 
 ## Hosted Configurations
 

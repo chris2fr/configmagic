@@ -24,6 +24,11 @@ theme:
 extra_css:
     - css/custom.css
 
+nav:
+    - Home: index.md
+    - Why Fossil: fossil.md
+    - CLI guide: cli.md
+
 docs_dir: ../docs
 
 site_dir: ../site
