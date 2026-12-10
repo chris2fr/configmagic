@@ -18,7 +18,7 @@
   input[type=checkbox] { flex:none; min-width:0 !important; padding:0; margin-right:6px; }
   input,button { font:inherit; padding:7px 10px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--fg); }
   button { cursor:pointer; } button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
-  .row { display:flex; gap:8px; margin:8px 0; flex-wrap:wrap; } .row input { flex:1; min-width:160px; }
+  .row { display:flex; gap:8px; margin:8px 0; flex-wrap:wrap; } .row input { flex:1; min-width:100px; }
   pre { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:12px; overflow:auto; max-height:360px; margin:0; font-size:13px; white-space:pre-wrap; }
   .add { color:var(--ok); } .del { color:var(--bad); }
   #msg { position:fixed; bottom:16px; right:16px; max-width:480px; padding:10px 14px; border-radius:8px; background:var(--card); border:1px solid var(--line); white-space:pre-wrap; display:none; }
@@ -32,7 +32,7 @@
   <div id="groups"></div>
   <h2>New group</h2>
   <div class="row"><input id="newname" placeholder="name (e.g. acme)"></div>
-  <div class="row"><input id="newdir" placeholder="folder (default ~/ConfigMagic/name)"></div>
+  <div class="row"><input id="newdir" placeholder="folder (default ~/ConfigMagic/name)"><button id="browse" hidden>Browse…</button></div>
   <div class="row"><button class="primary" id="create">Create</button></div>
   <h2>Clone</h2>
   <div class="row"><input id="cloneurl" placeholder="https://host/repo"></div>
@@ -46,7 +46,28 @@ let cur = null;
 const $ = id => document.getElementById(id);
 const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
+// In the desktop app (Wails) Go methods are bound on window.go.main.App; in a
+// browser the same calls go over HTTP to `configmagic gui`.
+const bound = window.go && window.go.main && window.go.main.App;
+const desktopCalls = {
+  groups: (A, p) => A.Groups(),
+  init: (A, p) => A.Init(p.group, p.dir || ''),
+  clone: (A, p) => A.Clone(p.group, p.url, p.dir || ''),
+  status: (A, p) => A.Status(p.group),
+  diff: (A, p) => A.Diff(p.group),
+  log: (A, p) => A.Log(p.group),
+  commit: (A, p) => A.Commit(p.group, p.message || ''),
+  rollback: (A, p) => A.Rollback(p.group, p.version || ''),
+  update: (A, p) => A.Update(p.group),
+  sync: (A, p) => A.Sync(p.group),
+  remote: (A, p, post) => post ? A.SetRemote(p.group, p.url) : A.Remote(p.group),
+  setting: (A, p, post) => post ? A.SetSetting(p.group, p.name, p.value) : A.Setting(p.group, p.name),
+};
 async function api(path, params = {}, post = false) {
+  if (bound) {
+    try { return await desktopCalls[path](window.go.main.App, params, post); }
+    catch (e) { throw new Error(typeof e === 'string' ? e : (e && e.message) || String(e)); }
+  }
   const q = new URLSearchParams(params).toString();
   const r = await fetch('/api/' + path + (q ? '?' + q : ''), post ? { method: 'POST', headers: { 'X-Requested-With': 'configmagic' } } : {});
   const j = await r.json().catch(() => ({ error: r.statusText }));
@@ -100,6 +121,10 @@ $('clone').onclick = guard(async () => {
   toast('Cloning…'); await api('clone', { group: name, url }, true);
   $('cloneurl').value = $('clonename').value = ''; toast('Cloned ' + name); await loadGroups(); select(name);
 });
+if (bound) {
+  $('browse').hidden = false;
+  $('browse').onclick = guard(async () => { const d = await window.go.main.App.PickFolder(); if (d) $('newdir').value = d; });
+}
 loadGroups();
 </script>
 </body>

@@ -1,0 +1,98 @@
+package main
+
+import (
+	"context"
+
+	"github.com/chris2fr/configmagic/internal/core"
+	"github.com/wailsapp/wails/v2/pkg/runtime"
+)
+
+// App is bound to the JavaScript side; each exported method is callable as
+// window.go.main.App.<Method>. Paths are never taken from the page: groups are
+// resolved through the registry, exactly like the browser GUI.
+type App struct{ ctx context.Context }
+
+func (a *App) startup(ctx context.Context) { a.ctx = ctx }
+
+type text = map[string]any
+
+func (a *App) Groups() []core.Group { return core.Groups() }
+
+func (a *App) Init(group, dir string) (text, error) {
+	if dir == "" {
+		dir = core.DefaultDir(group)
+	}
+	d, err := core.InitGroup(group, dir)
+	return text{"dir": d}, err
+}
+
+func (a *App) Clone(group, url, dir string) (text, error) {
+	if dir == "" {
+		dir = core.DefaultDir(group)
+	}
+	d, err := core.CloneGroup(group, url, dir)
+	return text{"dir": d}, err
+}
+
+func (a *App) Status(group string) (text, error) {
+	d, err := core.GroupDir(group)
+	if err != nil {
+		return nil, err
+	}
+	ch, err := core.ChangedFiles(d)
+	return text{"changes": ch, "extras": core.ExtraFiles(d)}, err
+}
+
+func (a *App) run(group string, f func(dir string) (string, error)) (text, error) {
+	d, err := core.GroupDir(group)
+	if err != nil {
+		return nil, err
+	}
+	out, err := f(d)
+	return text{"text": out}, err
+}
+
+func (a *App) Diff(group string) (text, error) {
+	return a.run(group, func(d string) (string, error) { return core.RunFossil(d, "diff") })
+}
+
+func (a *App) Log(group string) (text, error) {
+	return a.run(group, func(d string) (string, error) { return core.RunFossil(d, "timeline", "-n", "50") })
+}
+
+func (a *App) Commit(group, message string) (text, error) {
+	return a.run(group, func(d string) (string, error) { return core.Snapshot(d, message) })
+}
+
+func (a *App) Rollback(group, version string) (text, error) {
+	return a.run(group, func(d string) (string, error) { return core.Rollback(d, version) })
+}
+
+func (a *App) Update(group string) (text, error) {
+	return a.run(group, func(d string) (string, error) { return core.RunFossil(d, "update") })
+}
+
+func (a *App) Sync(group string) (text, error) {
+	return a.run(group, core.SyncGroup)
+}
+
+func (a *App) Remote(group string) (text, error) {
+	return a.run(group, core.GetRemote)
+}
+
+func (a *App) SetRemote(group, url string) (text, error) {
+	return a.run(group, func(d string) (string, error) { return core.SetRemote(d, url) })
+}
+
+func (a *App) Setting(group, name string) (text, error) {
+	return a.run(group, func(d string) (string, error) { return core.GetSetting(d, name) })
+}
+
+func (a *App) SetSetting(group, name, value string) (text, error) {
+	return a.run(group, func(d string) (string, error) { return core.SetSetting(d, name, value) })
+}
+
+// PickFolder opens the operating system's folder chooser.
+func (a *App) PickFolder() (string, error) {
+	return runtime.OpenDirectoryDialog(a.ctx, runtime.OpenDialogOptions{Title: "Choose a folder for the checkout"})
+}

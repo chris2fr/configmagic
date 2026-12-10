@@ -1,4 +1,4 @@
-package main
+package core
 
 import (
 	"bytes"
@@ -9,6 +9,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -17,7 +18,7 @@ import (
 var groupRe = regexp.MustCompile(`^[A-Za-z0-9._-]+$`)
 
 // homeDir returns the ConfigMagic data directory.
-func homeDir() string {
+func HomeDir() string {
 	if h := os.Getenv("CONFIGMAGIC_HOME"); h != "" {
 		return h
 	}
@@ -29,7 +30,7 @@ func homeDir() string {
 }
 
 // runFossil runs the fossil binary in dir and returns combined output.
-func runFossil(dir string, args ...string) (string, error) {
+func RunFossil(dir string, args ...string) (string, error) {
 	if _, err := exec.LookPath("fossil"); err != nil {
 		return "", errors.New("fossil not found on PATH; install it from https://fossil-scm.org")
 	}
@@ -56,9 +57,9 @@ func firstNonEmpty(a, b string) string {
 
 var regMu sync.Mutex
 
-func regPath() string { return filepath.Join(homeDir(), "groups.json") }
+func regPath() string { return filepath.Join(HomeDir(), "groups.json") }
 
-func loadRegistry() map[string]string {
+func LoadRegistry() map[string]string {
 	m := map[string]string{}
 	if b, err := os.ReadFile(regPath()); err == nil {
 		_ = json.Unmarshal(b, &m)
@@ -71,10 +72,10 @@ func saveRegistry(m map[string]string) error {
 	return os.WriteFile(regPath(), b, 0o644)
 }
 
-func groupDir(name string) (string, error) {
+func GroupDir(name string) (string, error) {
 	regMu.Lock()
 	defer regMu.Unlock()
-	d, ok := loadRegistry()[name]
+	d, ok := LoadRegistry()[name]
 	if !ok {
 		return "", fmt.Errorf("unknown group %q", name)
 	}
@@ -83,7 +84,7 @@ func groupDir(name string) (string, error) {
 
 // ---- operations ----
 
-func initGroup(name, dir string) (string, error) {
+func InitGroup(name, dir string) (string, error) {
 	if !groupRe.MatchString(name) {
 		return "", errors.New("group name may only contain letters, digits, . _ -")
 	}
@@ -96,11 +97,11 @@ func initGroup(name, dir string) (string, error) {
 	}
 	regMu.Lock()
 	defer regMu.Unlock()
-	reg := loadRegistry()
+	reg := LoadRegistry()
 	if _, ok := reg[name]; ok {
 		return "", fmt.Errorf("group %q already exists", name)
 	}
-	repo := filepath.Join(homeDir(), "repos", name+".fossil")
+	repo := filepath.Join(HomeDir(), "repos", name+".fossil")
 	if _, err := os.Stat(repo); err == nil {
 		return "", fmt.Errorf("repository %s already exists", repo)
 	}
@@ -110,21 +111,21 @@ func initGroup(name, dir string) (string, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", err
 	}
-	if _, err := runFossil(dir, "init", repo); err != nil {
+	if _, err := RunFossil(dir, "init", repo); err != nil {
 		return "", err
 	}
-	_, _ = runFossil(dir, "settings", "-R", repo, "autosync", "off")
-	if _, err := runFossil(dir, "open", repo); err != nil {
+	_, _ = RunFossil(dir, "settings", "-R", repo, "autosync", "off")
+	if _, err := RunFossil(dir, "open", repo); err != nil {
 		return "", err
 	}
 	readme := fmt.Sprintf("# %s\n\nConfiguration grouping managed with [ConfigMagic](https://www.configmagic.com).\n\nDocument architecture and *where* credentials live (vault path, owner), never the credentials themselves.\n", name)
 	if err := os.WriteFile(filepath.Join(dir, "README.md"), []byte(readme), 0o644); err != nil {
 		return "", err
 	}
-	if _, err := runFossil(dir, "add", "README.md"); err != nil {
+	if _, err := RunFossil(dir, "add", "README.md"); err != nil {
 		return "", err
 	}
-	if _, err := runFossil(dir, "commit", "-m", "Initialize "+name); err != nil {
+	if _, err := RunFossil(dir, "commit", "-m", "Initialize "+name); err != nil {
 		return "", err
 	}
 	reg[name] = dir
@@ -135,11 +136,11 @@ func initGroup(name, dir string) (string, error) {
 }
 
 // snapshot adds new files, removes deleted ones, scans for secrets and commits.
-func snapshot(dir, msg string) (string, error) {
-	if _, err := runFossil(dir, "addremove"); err != nil {
+func Snapshot(dir, msg string) (string, error) {
+	if _, err := RunFossil(dir, "addremove"); err != nil {
 		return "", err
 	}
-	changed, err := changedFiles(dir)
+	changed, err := ChangedFiles(dir)
 	if err != nil {
 		return "", err
 	}
@@ -154,19 +155,19 @@ func snapshot(dir, msg string) (string, error) {
 	if msg == "" {
 		msg = "snapshot " + time.Now().UTC().Format("2006-01-02T15:04:05Z")
 	}
-	return runFossil(dir, "commit", "--hash", "-m", msg, "--no-warnings")
+	return RunFossil(dir, "commit", "--hash", "-m", msg, "--no-warnings")
 }
 
-func changedFiles(dir string) ([]string, error) {
-	out, err := runFossil(dir, "changes", "--no-classify", "--hash")
+func ChangedFiles(dir string) ([]string, error) {
+	out, err := RunFossil(dir, "changes", "--no-classify", "--hash")
 	if err != nil {
 		return nil, err
 	}
 	return splitLines(out), nil
 }
 
-func extraFiles(dir string) []string {
-	out, _ := runFossil(dir, "extras")
+func ExtraFiles(dir string) []string {
+	out, _ := RunFossil(dir, "extras")
 	return splitLines(out)
 }
 
@@ -188,16 +189,16 @@ func safeVersion(v string) error {
 	return nil
 }
 
-func rollback(dir, ver string) (string, error) {
+func Rollback(dir, ver string) (string, error) {
 	if err := safeVersion(ver); err != nil {
 		return "", err
 	}
-	if ch, err := changedFiles(dir); err != nil {
+	if ch, err := ChangedFiles(dir); err != nil {
 		return "", err
 	} else if len(ch) > 0 {
 		return "", errors.New("uncommitted changes present; commit or revert first")
 	}
-	return runFossil(dir, "update", ver)
+	return RunFossil(dir, "update", ver)
 }
 
 // ---- clone, remote, sync, settings ----
@@ -217,7 +218,7 @@ func maskURL(s string) string {
 }
 
 // cloneGroup clones a remote Fossil repository into a new group and opens a checkout.
-func cloneGroup(name, url, dir string) (string, error) {
+func CloneGroup(name, url, dir string) (string, error) {
 	if !groupRe.MatchString(name) {
 		return "", errors.New("group name may only contain letters, digits, . _ -")
 	}
@@ -233,11 +234,11 @@ func cloneGroup(name, url, dir string) (string, error) {
 	}
 	regMu.Lock()
 	defer regMu.Unlock()
-	reg := loadRegistry()
+	reg := LoadRegistry()
 	if _, ok := reg[name]; ok {
 		return "", fmt.Errorf("group %q already exists", name)
 	}
-	repo := filepath.Join(homeDir(), "repos", name+".fossil")
+	repo := filepath.Join(HomeDir(), "repos", name+".fossil")
 	if _, err := os.Stat(repo); err == nil {
 		return "", fmt.Errorf("repository %s already exists", repo)
 	}
@@ -247,10 +248,10 @@ func cloneGroup(name, url, dir string) (string, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", err
 	}
-	if out, err := runFossil(dir, "clone", url, repo); err != nil {
+	if out, err := RunFossil(dir, "clone", url, repo); err != nil {
 		return "", errors.New(maskURL(firstNonEmpty(out, err.Error())))
 	}
-	if _, err := runFossil(dir, "open", repo); err != nil {
+	if _, err := RunFossil(dir, "open", repo); err != nil {
 		return "", err
 	}
 	reg[name] = dir
@@ -260,23 +261,23 @@ func cloneGroup(name, url, dir string) (string, error) {
 	return dir, nil
 }
 
-func getRemote(dir string) (string, error) {
-	out, err := runFossil(dir, "remote")
+func GetRemote(dir string) (string, error) {
+	out, err := RunFossil(dir, "remote")
 	return maskURL(out), err
 }
 
-func setRemote(dir, url string) (string, error) {
+func SetRemote(dir, url string) (string, error) {
 	if err := checkURL(url); err != nil {
 		return "", err
 	}
-	if _, err := runFossil(dir, "remote", url); err != nil {
+	if _, err := RunFossil(dir, "remote", url); err != nil {
 		return "", errors.New(maskURL(err.Error()))
 	}
-	return getRemote(dir)
+	return GetRemote(dir)
 }
 
-func syncGroup(dir string) (string, error) {
-	out, err := runFossil(dir, "sync")
+func SyncGroup(dir string) (string, error) {
+	out, err := RunFossil(dir, "sync")
 	if err != nil {
 		return "", errors.New(maskURL(err.Error()))
 	}
@@ -286,11 +287,11 @@ func syncGroup(dir string) (string, error) {
 // Settings editable from the GUI; the CLI's `settings` passes anything through.
 var guiSettings = map[string]bool{"autosync": true, "ignore-glob": true, "binary-glob": true, "clean-glob": true}
 
-func getSetting(dir, name string) (string, error) {
+func GetSetting(dir, name string) (string, error) {
 	if !guiSettings[name] {
 		return "", fmt.Errorf("setting %q is not editable here", name)
 	}
-	out, err := runFossil(dir, "settings", name)
+	out, err := RunFossil(dir, "settings", name)
 	if err != nil {
 		return "", err
 	}
@@ -303,12 +304,43 @@ func getSetting(dir, name string) (string, error) {
 	return "", nil
 }
 
-func setSetting(dir, name, value string) (string, error) {
+func SetSetting(dir, name, value string) (string, error) {
 	if !guiSettings[name] {
 		return "", fmt.Errorf("setting %q is not editable here", name)
 	}
-	if _, err := runFossil(dir, "settings", name, "--", value); err != nil {
+	if _, err := RunFossil(dir, "settings", name, "--", value); err != nil {
 		return "", err
 	}
-	return getSetting(dir, name)
+	return GetSetting(dir, name)
+}
+
+// ---- helpers shared by the CLI, the browser GUI and the desktop app ----
+
+// Group describes a configuration grouping for display.
+type Group struct {
+	Name    string `json:"name"`
+	Dir     string `json:"dir"`
+	Changed int    `json:"changed"`
+}
+
+// Groups lists registered groups with their number of pending changes.
+func Groups() []Group {
+	regMu.Lock()
+	reg := LoadRegistry()
+	regMu.Unlock()
+	out := []Group{}
+	for n, d := range reg {
+		ch, _ := ChangedFiles(d)
+		out = append(out, Group{n, d, len(ch) + len(ExtraFiles(d))})
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
+	return out
+}
+
+// DefaultDir is where a new group's checkout goes when none is given: ~/ConfigMagic/<name>.
+func DefaultDir(name string) string {
+	if u, err := os.UserHomeDir(); err == nil {
+		return filepath.Join(u, "ConfigMagic", name)
+	}
+	return ""
 }

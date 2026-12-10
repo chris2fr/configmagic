@@ -1,0 +1,12 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "ConfigMagic",
+  "outputfilename": "ConfigMagic",
+  "wailsjsdir": "./build/wailsjs",
+  "info": {
+    "companyName": "ConfigMagic",
+    "productName": "ConfigMagic",
+    "productVersion": "0.1.0",
+    "comments": "Configuration management on Fossil SCM"
+  }
+}

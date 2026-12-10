@@ -10,6 +10,12 @@ configmagic gui
 
 Opens a local web interface in your browser: list and create groups, see pending changes and diffs, commit (with the secret check), browse history and go back to an earlier version. It listens on `127.0.0.1` only, with a one-time token in the URL printed at startup.
 
+## Desktop app
+
+A native window (built with [Wails](https://wails.io)) with the same interface as `configmagic gui`, plus a native folder picker. Download `ConfigMagic-macos-universal.zip`, `ConfigMagic-windows-amd64.zip` or `ConfigMagic-linux-amd64.tar.gz` from the releases page. It also needs `fossil` on your `PATH`. The builds are not code-signed yet, so macOS and Windows will warn the first time you open it.
+
+macOS and Linux apps link against the system webview, so each OS is built on its own CI runner (`.github/workflows/desktop.yml`) rather than cross-compiled. To build locally, install the [Wails prerequisites](https://wails.io/docs/gettingstarted/installation) and run `make desktop`.
+
 ## Quick start
 
 ```bash

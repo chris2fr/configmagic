@@ -8,3 +8,7 @@ test:
 	go test ./...
 dist:
 	sh scripts/dist.sh '$(LDFLAGS)'
+
+.PHONY: desktop
+desktop:
+	cd desktop && wails build -skipbindings

@@ -3,6 +3,7 @@ package main
 
 import (
 	"fmt"
+	"github.com/chris2fr/configmagic/internal/core"
 	"os"
 	"path/filepath"
 	"sort"
@@ -42,7 +43,7 @@ func die(err error) {
 
 // passthrough runs fossil in the current directory with output to the terminal.
 func passthrough(args ...string) {
-	out, err := runFossil(".", args...)
+	out, err := core.RunFossil(".", args...)
 	if out != "" {
 		fmt.Println(out)
 	}
@@ -69,7 +70,7 @@ func main() {
 		if len(rest) > 1 {
 			dir = rest[1]
 		}
-		d, err := initGroup(rest[0], dir)
+		d, err := core.InitGroup(rest[0], dir)
 		if err != nil {
 			die(err)
 		}
@@ -86,7 +87,7 @@ func main() {
 		if len(rest) > 2 {
 			dir = rest[2]
 		}
-		d, err := cloneGroup(name, rest[0], dir)
+		d, err := core.CloneGroup(name, rest[0], dir)
 		if err != nil {
 			die(err)
 		}
@@ -95,16 +96,16 @@ func main() {
 		var out string
 		var err error
 		if len(rest) == 0 {
-			out, err = getRemote(".")
+			out, err = core.GetRemote(".")
 		} else {
-			out, err = setRemote(".", rest[0])
+			out, err = core.SetRemote(".", rest[0])
 		}
 		fmt.Println(out)
 		if err != nil {
 			die(err)
 		}
 	case "sync":
-		out, err := syncGroup(".")
+		out, err := core.SyncGroup(".")
 		fmt.Println(out)
 		if err != nil {
 			die(err)
@@ -112,7 +113,7 @@ func main() {
 	case "settings":
 		passthrough(append([]string{"settings"}, rest...)...)
 	case "list":
-		reg := loadRegistry()
+		reg := core.LoadRegistry()
 		names := make([]string, 0, len(reg))
 		for n := range reg {
 			names = append(names, n)
@@ -131,13 +132,13 @@ func main() {
 		} else {
 			die(fmt.Errorf("usage: configmagic commit -m <message>"))
 		}
-		out, err := snapshot(".", msg)
+		out, err := core.Snapshot(".", msg)
 		fmt.Println(out)
 		if err != nil {
 			die(err)
 		}
 	case "snapshot":
-		out, err := snapshot(".", strings.Join(rest, " "))
+		out, err := core.Snapshot(".", strings.Join(rest, " "))
 		fmt.Println(out)
 		if err != nil {
 			die(err)
@@ -146,7 +147,7 @@ func main() {
 		if len(rest) != 1 {
 			die(fmt.Errorf("usage: configmagic rollback <version>"))
 		}
-		out, err := rollback(".", rest[0])
+		out, err := core.Rollback(".", rest[0])
 		fmt.Println(out)
 		if err != nil {
 			die(err)

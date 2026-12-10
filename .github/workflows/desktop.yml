@@ -1,0 +1,57 @@
+name: desktop
+# Native desktop app (Wails). Each OS must be built on its own runner:
+# macOS and Linux link against the system webview via CGO.
+on:
+  push:
+    tags: ['v*']
+    paths: ['desktop/**', 'web/**', 'internal/**', '.github/workflows/desktop.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  WAILS_VERSION: v2.17.2
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            name: macos-universal
+            build: wails build -platform darwin/universal -skipbindings
+            package: ditto -c -k --keepParent build/bin/ConfigMagic.app ../dist/ConfigMagic-macos-universal.zip
+          - os: windows-latest
+            name: windows-amd64
+            build: wails build -platform windows/amd64 -skipbindings
+            package: 7z a ../dist/ConfigMagic-windows-amd64.zip ./build/bin/ConfigMagic.exe
+          - os: ubuntu-24.04
+            name: linux-amd64
+            build: wails build -tags webkit2_41 -skipbindings
+            package: tar -czf ../dist/ConfigMagic-linux-amd64.tar.gz -C build/bin ConfigMagic
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: '1.22' }
+      - name: Linux dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev
+      - name: Install Wails
+        run: go install github.com/wailsapp/wails/v2/cmd/wails@${{ env.WAILS_VERSION }}
+      - name: Build
+        working-directory: desktop
+        run: ${{ matrix.build }}
+      - name: Package
+        shell: bash
+        working-directory: desktop
+        run: |
+          mkdir -p ../dist
+          ${{ matrix.package }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ConfigMagic-${{ matrix.name }}
+          path: dist/*
+      - uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          files: dist/*

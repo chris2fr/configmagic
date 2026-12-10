@@ -2,22 +2,17 @@ package main
 
 import (
 	"crypto/rand"
-	_ "embed"
 	"encoding/hex"
 	"encoding/json"
 	"flag"
 	"fmt"
+	"github.com/chris2fr/configmagic/internal/core"
+	"github.com/chris2fr/configmagic/web"
 	"net"
 	"net/http"
-	"os"
 	"os/exec"
-	"path/filepath"
 	"runtime"
-	"sort"
 )
-
-//go:embed web/index.html
-var indexHTML []byte
 
 type server struct {
 	token string
@@ -94,45 +89,45 @@ func (s *server) routes() http.Handler {
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
-		_, _ = w.Write(indexHTML)
+		_, _ = w.Write(web.Index)
 	})
 	mux.HandleFunc("/api/groups", s.guard(s.groups))
 	mux.HandleFunc("/api/init", s.guard(s.initH))
 	mux.HandleFunc("/api/status", s.guard(s.withGroup(func(d string, _ *http.Request) (any, error) {
-		ch, err := changedFiles(d)
-		return map[string]any{"changes": ch, "extras": extraFiles(d)}, err
+		ch, err := core.ChangedFiles(d)
+		return map[string]any{"changes": ch, "extras": core.ExtraFiles(d)}, err
 	})))
 	mux.HandleFunc("/api/diff", s.guard(s.withGroup(func(d string, _ *http.Request) (any, error) {
-		out, err := runFossil(d, "diff")
+		out, err := core.RunFossil(d, "diff")
 		return map[string]any{"text": out}, err
 	})))
 	mux.HandleFunc("/api/log", s.guard(s.withGroup(func(d string, _ *http.Request) (any, error) {
-		out, err := runFossil(d, "timeline", "-n", "50")
+		out, err := core.RunFossil(d, "timeline", "-n", "50")
 		return map[string]any{"text": out}, err
 	})))
 	mux.HandleFunc("/api/commit", s.guard(mustPost(s.withGroup(func(d string, r *http.Request) (any, error) {
-		out, err := snapshot(d, r.URL.Query().Get("message"))
+		out, err := core.Snapshot(d, r.URL.Query().Get("message"))
 		return map[string]any{"text": out}, err
 	}))))
 	mux.HandleFunc("/api/rollback", s.guard(mustPost(s.withGroup(func(d string, r *http.Request) (any, error) {
-		out, err := rollback(d, r.URL.Query().Get("version"))
+		out, err := core.Rollback(d, r.URL.Query().Get("version"))
 		return map[string]any{"text": out}, err
 	}))))
 	mux.HandleFunc("/api/update", s.guard(mustPost(s.withGroup(func(d string, _ *http.Request) (any, error) {
-		out, err := runFossil(d, "update")
+		out, err := core.RunFossil(d, "update")
 		return map[string]any{"text": out}, err
 	}))))
 	mux.HandleFunc("/api/clone", s.guard(mustPost(s.cloneH)))
 	mux.HandleFunc("/api/sync", s.guard(mustPost(s.withGroup(func(d string, _ *http.Request) (any, error) {
-		out, err := syncGroup(d)
+		out, err := core.SyncGroup(d)
 		return map[string]any{"text": out}, err
 	}))))
 	mux.HandleFunc("/api/remote", s.guard(s.withGroup(func(d string, r *http.Request) (any, error) {
 		if r.Method == http.MethodPost {
-			out, err := setRemote(d, r.URL.Query().Get("url"))
+			out, err := core.SetRemote(d, r.URL.Query().Get("url"))
 			return map[string]any{"text": out}, err
 		}
-		out, err := getRemote(d)
+		out, err := core.GetRemote(d)
 		return map[string]any{"text": out}, err
 	})))
 	mux.HandleFunc("/api/setting", s.guard(s.withGroup(func(d string, r *http.Request) (any, error) {
@@ -140,9 +135,9 @@ func (s *server) routes() http.Handler {
 		var out string
 		var err error
 		if r.Method == http.MethodPost {
-			out, err = setSetting(d, q.Get("name"), q.Get("value"))
+			out, err = core.SetSetting(d, q.Get("name"), q.Get("value"))
 		} else {
-			out, err = getSetting(d, q.Get("name"))
+			out, err = core.GetSetting(d, q.Get("name"))
 		}
 		return map[string]any{"text": out}, err
 	})))
@@ -153,11 +148,9 @@ func (s *server) cloneH(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	dir := q.Get("dir")
 	if dir == "" {
-		if u, err := os.UserHomeDir(); err == nil {
-			dir = filepath.Join(u, "ConfigMagic", q.Get("group"))
-		}
+		dir = core.DefaultDir(q.Get("group"))
 	}
-	d, err := cloneGroup(q.Get("group"), q.Get("url"), dir)
+	d, err := core.CloneGroup(q.Get("group"), q.Get("url"), dir)
 	writeJSON(w, map[string]any{"dir": d}, err)
 }
 
@@ -183,7 +176,7 @@ func writeJSON(w http.ResponseWriter, v any, err error) {
 // withGroup resolves ?group= through the registry; the client never supplies a path.
 func (s *server) withGroup(f func(dir string, r *http.Request) (any, error)) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		d, err := groupDir(r.URL.Query().Get("group"))
+		d, err := core.GroupDir(r.URL.Query().Get("group"))
 		if err != nil {
 			writeJSON(w, nil, err)
 			return
@@ -194,21 +187,7 @@ func (s *server) withGroup(f func(dir string, r *http.Request) (any, error)) htt
 }
 
 func (s *server) groups(w http.ResponseWriter, r *http.Request) {
-	regMu.Lock()
-	reg := loadRegistry()
-	regMu.Unlock()
-	type g struct {
-		Name    string `json:"name"`
-		Dir     string `json:"dir"`
-		Changed int    `json:"changed"`
-	}
-	out := []g{}
-	for n, d := range reg {
-		ch, _ := changedFiles(d)
-		out = append(out, g{n, d, len(ch) + len(extraFiles(d))})
-	}
-	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
-	writeJSON(w, out, nil)
+	writeJSON(w, core.Groups(), nil)
 }
 
 func (s *server) initH(w http.ResponseWriter, r *http.Request) {
@@ -218,10 +197,8 @@ func (s *server) initH(w http.ResponseWriter, r *http.Request) {
 	}
 	dir := r.URL.Query().Get("dir")
 	if dir == "" {
-		if u, err := os.UserHomeDir(); err == nil {
-			dir = filepath.Join(u, "ConfigMagic", r.URL.Query().Get("group"))
-		}
+		dir = core.DefaultDir(r.URL.Query().Get("group"))
 	}
-	d, err := initGroup(r.URL.Query().Get("group"), dir)
+	d, err := core.InitGroup(r.URL.Query().Get("group"), dir)
 	writeJSON(w, map[string]any{"dir": d}, err)
 }
