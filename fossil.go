@@ -154,11 +154,11 @@ func snapshot(dir, msg string) (string, error) {
 	if msg == "" {
 		msg = "snapshot " + time.Now().UTC().Format("2006-01-02T15:04:05Z")
 	}
-	return runFossil(dir, "commit", "-m", msg, "--no-warnings")
+	return runFossil(dir, "commit", "--hash", "-m", msg, "--no-warnings")
 }
 
 func changedFiles(dir string) ([]string, error) {
-	out, err := runFossil(dir, "changes", "--no-classify")
+	out, err := runFossil(dir, "changes", "--no-classify", "--hash")
 	if err != nil {
 		return nil, err
 	}
@@ -198,4 +198,117 @@ func rollback(dir, ver string) (string, error) {
 		return "", errors.New("uncommitted changes present; commit or revert first")
 	}
 	return runFossil(dir, "update", ver)
+}
+
+// ---- clone, remote, sync, settings ----
+
+var urlRe = regexp.MustCompile(`^(https?|ssh|file)://[^\s]+$`)
+
+func checkURL(u string) error {
+	if !urlRe.MatchString(u) {
+		return errors.New("url must start with http://, https://, ssh:// or file://")
+	}
+	return nil
+}
+
+// maskURL hides a password embedded in a URL before it is shown anywhere.
+func maskURL(s string) string {
+	return regexp.MustCompile(`(://[^/:@\s]+):[^@\s]+@`).ReplaceAllString(s, "$1:****@")
+}
+
+// cloneGroup clones a remote Fossil repository into a new group and opens a checkout.
+func cloneGroup(name, url, dir string) (string, error) {
+	if !groupRe.MatchString(name) {
+		return "", errors.New("group name may only contain letters, digits, . _ -")
+	}
+	if err := checkURL(url); err != nil {
+		return "", err
+	}
+	if dir == "" {
+		dir = "./" + name
+	}
+	dir, err := filepath.Abs(dir)
+	if err != nil {
+		return "", err
+	}
+	regMu.Lock()
+	defer regMu.Unlock()
+	reg := loadRegistry()
+	if _, ok := reg[name]; ok {
+		return "", fmt.Errorf("group %q already exists", name)
+	}
+	repo := filepath.Join(homeDir(), "repos", name+".fossil")
+	if _, err := os.Stat(repo); err == nil {
+		return "", fmt.Errorf("repository %s already exists", repo)
+	}
+	if err := os.MkdirAll(filepath.Dir(repo), 0o755); err != nil {
+		return "", err
+	}
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return "", err
+	}
+	if out, err := runFossil(dir, "clone", url, repo); err != nil {
+		return "", errors.New(maskURL(firstNonEmpty(out, err.Error())))
+	}
+	if _, err := runFossil(dir, "open", repo); err != nil {
+		return "", err
+	}
+	reg[name] = dir
+	if err := saveRegistry(reg); err != nil {
+		return "", err
+	}
+	return dir, nil
+}
+
+func getRemote(dir string) (string, error) {
+	out, err := runFossil(dir, "remote")
+	return maskURL(out), err
+}
+
+func setRemote(dir, url string) (string, error) {
+	if err := checkURL(url); err != nil {
+		return "", err
+	}
+	if _, err := runFossil(dir, "remote", url); err != nil {
+		return "", errors.New(maskURL(err.Error()))
+	}
+	return getRemote(dir)
+}
+
+func syncGroup(dir string) (string, error) {
+	out, err := runFossil(dir, "sync")
+	if err != nil {
+		return "", errors.New(maskURL(err.Error()))
+	}
+	return maskURL(out), nil
+}
+
+// Settings editable from the GUI; the CLI's `settings` passes anything through.
+var guiSettings = map[string]bool{"autosync": true, "ignore-glob": true, "binary-glob": true, "clean-glob": true}
+
+func getSetting(dir, name string) (string, error) {
+	if !guiSettings[name] {
+		return "", fmt.Errorf("setting %q is not editable here", name)
+	}
+	out, err := runFossil(dir, "settings", name)
+	if err != nil {
+		return "", err
+	}
+	// fossil matches by prefix (autosync also prints autosync-tries); keep the exact name.
+	for _, l := range splitLines(out) {
+		if f := strings.Fields(l); len(f) > 0 && f[0] == name {
+			return strings.Join(f[1:], " "), nil // e.g. "(local) on"
+		}
+	}
+	return "", nil
+}
+
+func setSetting(dir, name, value string) (string, error) {
+	if !guiSettings[name] {
+		return "", fmt.Errorf("setting %q is not editable here", name)
+	}
+	if _, err := runFossil(dir, "settings", name, "--", value); err != nil {
+		return "", err
+	}
+	return getSetting(dir, name)
 }

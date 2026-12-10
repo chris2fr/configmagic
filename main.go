@@ -4,6 +4,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"sort"
 	"strings"
 )
@@ -13,6 +14,7 @@ var version = "dev" // set with -ldflags "-X main.version=..."
 const usage = `configmagic %s: configuration management on Fossil SCM
 
   gui [--no-open] [--port N]  open the graphical interface in your browser
+  clone <url> [group] [dir]   clone a remote Fossil repository into a new group
   init <group> [dir]          create a repository and checkout for a grouping
   list                        list groups on this machine
   add <files...>              track files
@@ -25,7 +27,9 @@ const usage = `configmagic %s: configuration management on Fossil SCM
   update                      return to the latest version
   revert [files]              discard uncommitted changes
   ui                          Fossil's own web UI (history, wiki, tickets)
-  sync [url]                  push/pull with a remote Fossil server
+  remote [url]                show or set the remote server
+  sync                        push/pull with the remote server
+  settings [name [value]]     show or change Fossil settings
   fossil <args>               run any raw fossil command
 
 Commits are refused if files look like they contain credentials.
@@ -70,6 +74,43 @@ func main() {
 			die(err)
 		}
 		fmt.Printf("Created group %q\n  checkout: %s\n", rest[0], d)
+	case "clone":
+		if len(rest) < 1 {
+			die(fmt.Errorf("usage: configmagic clone <url> [group] [dir]"))
+		}
+		name := strings.TrimSuffix(filepath.Base(strings.TrimRight(rest[0], "/")), ".fossil")
+		dir := ""
+		if len(rest) > 1 {
+			name = rest[1]
+		}
+		if len(rest) > 2 {
+			dir = rest[2]
+		}
+		d, err := cloneGroup(name, rest[0], dir)
+		if err != nil {
+			die(err)
+		}
+		fmt.Printf("Cloned into group %q\n  checkout: %s\n", name, d)
+	case "remote":
+		var out string
+		var err error
+		if len(rest) == 0 {
+			out, err = getRemote(".")
+		} else {
+			out, err = setRemote(".", rest[0])
+		}
+		fmt.Println(out)
+		if err != nil {
+			die(err)
+		}
+	case "sync":
+		out, err := syncGroup(".")
+		fmt.Println(out)
+		if err != nil {
+			die(err)
+		}
+	case "settings":
+		passthrough(append([]string{"settings"}, rest...)...)
 	case "list":
 		reg := loadRegistry()
 		names := make([]string, 0, len(reg))
@@ -110,7 +151,7 @@ func main() {
 		if err != nil {
 			die(err)
 		}
-	case "add", "diff", "revert", "sync":
+	case "add", "diff", "revert":
 		passthrough(append([]string{cmd}, rest...)...)
 	case "log", "timeline":
 		passthrough(append([]string{"timeline"}, rest...)...)

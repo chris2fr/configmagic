@@ -122,7 +122,43 @@ func (s *server) routes() http.Handler {
 		out, err := runFossil(d, "update")
 		return map[string]any{"text": out}, err
 	}))))
+	mux.HandleFunc("/api/clone", s.guard(mustPost(s.cloneH)))
+	mux.HandleFunc("/api/sync", s.guard(mustPost(s.withGroup(func(d string, _ *http.Request) (any, error) {
+		out, err := syncGroup(d)
+		return map[string]any{"text": out}, err
+	}))))
+	mux.HandleFunc("/api/remote", s.guard(s.withGroup(func(d string, r *http.Request) (any, error) {
+		if r.Method == http.MethodPost {
+			out, err := setRemote(d, r.URL.Query().Get("url"))
+			return map[string]any{"text": out}, err
+		}
+		out, err := getRemote(d)
+		return map[string]any{"text": out}, err
+	})))
+	mux.HandleFunc("/api/setting", s.guard(s.withGroup(func(d string, r *http.Request) (any, error) {
+		q := r.URL.Query()
+		var out string
+		var err error
+		if r.Method == http.MethodPost {
+			out, err = setSetting(d, q.Get("name"), q.Get("value"))
+		} else {
+			out, err = getSetting(d, q.Get("name"))
+		}
+		return map[string]any{"text": out}, err
+	})))
 	return mux
+}
+
+func (s *server) cloneH(w http.ResponseWriter, r *http.Request) {
+	q := r.URL.Query()
+	dir := q.Get("dir")
+	if dir == "" {
+		if u, err := os.UserHomeDir(); err == nil {
+			dir = filepath.Join(u, "ConfigMagic", q.Get("group"))
+		}
+	}
+	d, err := cloneGroup(q.Get("group"), q.Get("url"), dir)
+	writeJSON(w, map[string]any{"dir": d}, err)
 }
 
 func mustPost(h http.HandlerFunc) http.HandlerFunc {

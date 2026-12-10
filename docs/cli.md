@@ -29,6 +29,7 @@ configmagic ui                     # browse history, wiki and tickets
 | Command | Purpose |
 |---|---|
 | `gui [--no-open] [--port N]` | Open the graphical interface |
+| `clone <url> [group] [dir]` | Clone a remote Fossil repository into a new group |
 | `init <group> [dir]` | Create a repository and checkout for a grouping |
 | `list` | List groupings on this machine |
 | `add`, `status`, `diff` | Track files, see changes |
@@ -36,7 +37,9 @@ configmagic ui                     # browse history, wiki and tickets
 | `log` | Timeline of changes |
 | `rollback <version>` / `update` / `revert` | Move through history, discard edits |
 | `ui` | Fossil web interface |
-| `sync [url]` | Share with a remote Fossil server |
+| `remote [url]` | Show or set the remote server |
+| `sync` | Push and pull with the remote server |
+| `settings [name [value]]` | Show or change Fossil settings (the GUI edits `autosync` and the ignore/binary/clean globs) |
 | `fossil <args>` | Raw Fossil access |
 
 Set `CONFIGMAGIC_HOME` to change where repositories are stored (default `~/.configmagic`). Set `CONFIGMAGIC_ALLOW_SECRETS=1` to override the secret scan for a single commit.
