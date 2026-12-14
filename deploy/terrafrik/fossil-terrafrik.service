@@ -1,0 +1,21 @@
+[Unit]
+Description=Fossil server for terrafrik.configmagic.com
+After=network.target
+
+[Service]
+User=fossil
+Group=fossil
+# Listens on localhost only; nginx terminates TLS and proxies to it.
+ExecStart=/usr/bin/fossil server /var/fossil/terrafrik.fossil --localhost --port 8081 --baseurl https://terrafrik.configmagic.com
+Restart=on-failure
+RestartSec=3
+
+# Hardening: the repo file's directory must stay writable (SQLite journal).
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/fossil
+
+[Install]
+WantedBy=multi-user.target
