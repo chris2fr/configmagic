@@ -1,0 +1,8 @@
+# Add to the server's Caddyfile (or import it). Caddy obtains and renews the TLS certificate itself.
+terrafrik.configmagic.com {
+	encode zstd gzip
+	request_body {
+		max_size 200MB   # Fossil sync pushes can be large
+	}
+	reverse_proxy 127.0.0.1:8081
+}
