@@ -1,0 +1,45 @@
+# Hosts behind single sign-on
+
+Some Fossil hosts, such as `terrafrik.configmagic.com`, sit behind a login proxy (oauth2-proxy with Keycloak). Plain `fossil clone` cannot pass it, because Fossil cannot do an OpenID Connect login. `configmagic` can: it logs in for you, then talks to the host through a small local proxy that adds your login token.
+
+## Use
+
+Log in once per host (the first time you must say where the login service is):
+
+```bash
+configmagic login --issuer https://keycloak.example/realms/main --client-id configmagic-cli \
+                  --fossil-user alice https://terrafrik.configmagic.com/
+```
+
+It prints a code and a web address (and opens it). Approve the login in the browser. With `--fossil-user` it also asks for your Fossil password for that host, with no echo; set `CONFIGMAGIC_FOSSIL_PASSWORD` to give it without a prompt.
+
+After that, nothing changes in how you work:
+
+```bash
+configmagic clone https://terrafrik.configmagic.com/ terrafrik
+cd terrafrik && configmagic commit -m "..." && configmagic sync
+```
+
+`configmagic sso` lists your logins and `configmagic logout <host>` removes one. The browser GUI and the desktop app use the same stored login for clone and sync, but the login itself is done from the command line for now.
+
+## How it works
+
+1. `login` runs the OAuth **device authorization grant**: you approve a short code in your browser, so no redirect address needs registering.
+2. `clone` and `sync` start a proxy on `127.0.0.1` for the length of the command. It adds `Authorization: Bearer <token>` to each request and pulls any redirect back through itself. Tokens are refreshed automatically.
+3. Fossil's own account still applies. Fossil checks the password inside its sync messages, so the wrapper passes your Fossil user and password to Fossil for that command only.
+4. The remote is remembered as the real address (with no credentials) and autosync is turned off for the clone, because plain Fossil could not get through the gate.
+
+## What the server must accept
+
+I tested all of the program side against a mock Keycloak and a mock gate. I could **not** test your real Keycloak or oauth2-proxy, so check these on the server:
+
+- **A Keycloak client** for the program: public (no secret), with *OAuth 2.0 Device Authorization Grant* enabled. Name it as you like and pass it as `--client-id`.
+- **Tokens the proxy trusts.** The token's audience must include what oauth2-proxy expects, and it must carry the email claim, because access is by email allow-list. In Keycloak that usually means an audience mapper and the `email` scope (pass `--scopes "openid email"`).
+- **oauth2-proxy must accept bearer tokens.** As far as I know this is the `--skip-jwt-bearer-tokens` option plus `--oidc-extra-audience` for the new client. Check the version's documentation for the exact names. If it refuses an access token, try `--bearer id_token`.
+- In the `flakeops` setup, the paths are the `fossil-terrafrik-sso` module and the Keycloak client "terrafrik".
+
+## What is stored, and the risks
+
+- `~/.configmagic/sso.json`, readable by you only, holds the tokens **and your Fossil password in plain text** for each host. Fossil itself stores saved passwords with similar protection. An operating-system keychain is on the roadmap.
+- While a sync runs, the local proxy accepts requests on `127.0.0.1` only, and only on a random path prefix, so another program on the machine cannot simply borrow the token.
+- Errors and output have any password in a URL hidden.

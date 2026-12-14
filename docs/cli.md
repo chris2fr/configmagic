@@ -36,6 +36,7 @@ configmagic ui                     # browse history, wiki and tickets
 |---|---|
 | `gui [--no-open] [--port N]` | Open the graphical interface |
 | `clone <url> [group] [dir]` | Clone a remote Fossil repository into a new group |
+| `login`, `logout`, `sso` | Log in to hosts behind single sign-on, see [Single sign-on](sso.md) |
 | `init <group> [dir]` | Create a repository and checkout for a grouping |
 | `list` | List groupings on this machine |
 | `add`, `status`, `diff` | Track files, see changes |

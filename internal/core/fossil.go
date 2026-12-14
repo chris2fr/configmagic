@@ -264,7 +264,21 @@ func CloneGroup(name, url, dir string) (string, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", err
 	}
-	if out, err := RunFossil(dir, "clone", url, repo); err != nil {
+	route, viaSSO := routeFor(url)
+	if viaSSO {
+		// Clone through the SSO proxy, then remember the real address (no password)
+		// and keep autosync off: plain fossil cannot pass the SSO gate by itself.
+		if out, err := route.withProxy(func(eff string) (string, error) { return RunFossil(dir, "clone", eff, repo) }); err != nil {
+			return "", errors.New(maskURL(firstNonEmpty(out, err.Error())))
+		}
+		if _, err := RunFossil(dir, "remote", route.realURL(), "-R", repo); err != nil {
+			return "", errors.New(maskURL(err.Error()))
+		}
+		_, _ = RunFossil(dir, "settings", "-R", repo, "autosync", "off")
+		if route.user != "" {
+			_, _ = RunFossil(dir, "user", "default", route.user, "-R", repo)
+		}
+	} else if out, err := RunFossil(dir, "clone", url, repo); err != nil {
 		return "", errors.New(maskURL(firstNonEmpty(out, err.Error())))
 	}
 	if _, err := RunFossil(dir, "open", repo); err != nil {
@@ -293,6 +307,13 @@ func SetRemote(dir, url string) (string, error) {
 }
 
 func SyncGroup(dir string) (string, error) {
+	if raw, err := RunFossil(dir, "remote"); err == nil {
+		if route, ok := routeFor(raw); ok {
+			return route.withProxy(func(eff string) (string, error) {
+				return RunFossil(dir, "sync", eff, "--once")
+			})
+		}
+	}
 	out, err := RunFossil(dir, "sync")
 	if err != nil {
 		return "", errors.New(maskURL(err.Error()))

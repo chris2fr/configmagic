@@ -1,0 +1,161 @@
+package main
+
+import (
+	"bufio"
+	"context"
+	"flag"
+	"fmt"
+	"net/url"
+	"os"
+	"sort"
+	"strings"
+	"time"
+
+	"github.com/chris2fr/configmagic/internal/core"
+	"github.com/chris2fr/configmagic/internal/sso"
+	"golang.org/x/term"
+)
+
+func hostOf(arg string) (string, error) {
+	if strings.Contains(arg, "://") {
+		u, err := url.Parse(arg)
+		if err != nil || u.Host == "" {
+			return "", fmt.Errorf("cannot read a host from %q", arg)
+		}
+		return u.Host, nil
+	}
+	if arg == "" {
+		return "", fmt.Errorf("a host or URL is required")
+	}
+	return arg, nil
+}
+
+// readFossilPassword gets the Fossil account password from the environment, a
+// terminal prompt (no echo) or, for scripts, the first line of standard input.
+func readFossilPassword(user, host string) string {
+	if p := os.Getenv("CONFIGMAGIC_FOSSIL_PASSWORD"); p != "" {
+		return p
+	}
+	if term.IsTerminal(int(os.Stdin.Fd())) {
+		fmt.Fprintf(os.Stderr, "Fossil password for %s on %s (empty keeps the stored one): ", user, host)
+		b, _ := term.ReadPassword(int(os.Stdin.Fd()))
+		fmt.Fprintln(os.Stderr)
+		return string(b)
+	}
+	return ""
+}
+
+func runLogin(args []string) {
+	fs := flag.NewFlagSet("login", flag.ExitOnError)
+	issuer := fs.String("issuer", "", "OIDC issuer URL, e.g. https://keycloak.example/realms/main")
+	client := fs.String("client-id", "", "public client with the device authorization grant enabled")
+	scopes := fs.String("scopes", "", `scopes (default "openid")`)
+	bearer := fs.String("bearer", "", `token to send: "access_token" (default) or "id_token"`)
+	fuser := fs.String("fossil-user", "", "your Fossil account name on that host")
+	noOpen := fs.Bool("no-browser", false, "do not open a browser")
+	fs.Usage = func() {
+		fmt.Fprintln(os.Stderr, "usage: configmagic login [flags] <https://host/>")
+		fs.PrintDefaults()
+	}
+	_ = fs.Parse(args)
+	if fs.NArg() != 1 {
+		fs.Usage()
+		os.Exit(2)
+	}
+	host, err := hostOf(fs.Arg(0))
+	if err != nil {
+		die(err)
+	}
+	st := core.SSOStore()
+	e, _ := st.Get(host)
+	set := func(dst *string, v string) {
+		if v != "" {
+			*dst = v
+		}
+	}
+	set(&e.Issuer, *issuer)
+	set(&e.ClientID, *client)
+	set(&e.Scopes, *scopes)
+	set(&e.Bearer, *bearer)
+	set(&e.FossilUser, *fuser)
+	if e.Issuer == "" || e.ClientID == "" {
+		die(fmt.Errorf("first login to %s needs --issuer and --client-id", host))
+	}
+	if e.FossilUser != "" {
+		if p := readFossilPassword(e.FossilUser, host); p != "" {
+			e.FossilPassword = p
+		}
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
+	defer cancel()
+	err = sso.DeviceLogin(ctx, st, host, e, func(code, uri, full string) {
+		fmt.Printf("To log in, open %s and enter the code %s\n", uri, code)
+		if full != "" {
+			fmt.Printf("(or go straight to %s)\n", full)
+			if !*noOpen {
+				openBrowser(full)
+			}
+		}
+		fmt.Println("Waiting for you to approve the login…")
+	})
+	if err != nil {
+		die(err)
+	}
+	fmt.Printf("Logged in to %s.\n", host)
+}
+
+func runLogout(args []string) {
+	if len(args) != 1 {
+		die(fmt.Errorf("usage: configmagic logout <host or URL>"))
+	}
+	host, err := hostOf(args[0])
+	if err != nil {
+		die(err)
+	}
+	if _, ok := core.SSOStore().Get(host); !ok {
+		die(fmt.Errorf("no SSO login stored for %s", host))
+	}
+	if err := core.SSOStore().Delete(host); err != nil {
+		die(err)
+	}
+	fmt.Printf("Removed the SSO login and stored credentials for %s.\n", host)
+}
+
+func runSSOStatus() {
+	hosts := core.SSOStore().Hosts()
+	if len(hosts) == 0 {
+		fmt.Println("No SSO logins. Use: configmagic login --issuer URL --client-id ID https://host/")
+		return
+	}
+	names := make([]string, 0, len(hosts))
+	for h := range hosts {
+		names = append(names, h)
+	}
+	sort.Strings(names)
+	r := bufio.NewWriter(os.Stdout)
+	defer r.Flush()
+	for _, h := range names {
+		e := hosts[h]
+		state := "token expires " + e.Expiry.Local().Format("2006-01-02 15:04")
+		switch {
+		case e.AccessToken == "":
+			state = "not logged in"
+		case time.Now().After(e.Expiry) && e.RefreshToken != "":
+			state = "token expired (will refresh)"
+		case time.Now().After(e.Expiry):
+			state = "token expired; log in again"
+		}
+		pw := "no Fossil password stored"
+		if e.FossilPassword != "" {
+			pw = "Fossil password stored"
+		}
+		fmt.Fprintf(r, "%s\n  issuer: %s  client: %s\n  fossil user: %s (%s)\n  %s\n", h, e.Issuer, e.ClientID, firstNonEmpty(e.FossilUser, "-"), pw, state)
+	}
+}
+
+func firstNonEmpty(a, b string) string {
+	if a != "" {
+		return a
+	}
+	return b
+}

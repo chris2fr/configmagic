@@ -1,0 +1,286 @@
+// Package sso logs in to an OpenID Connect provider (such as Keycloak) with the
+// device authorization grant (RFC 8628) and keeps the tokens, so that Fossil
+// hosts behind an SSO proxy such as oauth2-proxy can be reached. Fossil itself
+// cannot do an OIDC login.
+package sso
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/http"
+	"net/url"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+	"time"
+)
+
+// Entry is the SSO setup and the stored credentials for one host.
+type Entry struct {
+	Issuer   string `json:"issuer"`
+	ClientID string `json:"client_id"`
+	Scopes   string `json:"scopes,omitempty"` // default "openid"
+	Bearer   string `json:"bearer,omitempty"` // "access_token" (default) or "id_token"
+
+	AccessToken  string    `json:"access_token,omitempty"`
+	IDToken      string    `json:"id_token,omitempty"`
+	RefreshToken string    `json:"refresh_token,omitempty"`
+	Expiry       time.Time `json:"expiry,omitempty"`
+
+	// Fossil's own account on that host. Fossil authenticates inside its sync
+	// messages, and `fossil remote` never shows the password, so the wrapper
+	// keeps what it needs to hand to Fossil.
+	FossilUser     string `json:"fossil_user,omitempty"`
+	FossilPassword string `json:"fossil_password,omitempty"`
+}
+
+// Store keeps entries in <Dir>/sso.json, readable by the owner only.
+type Store struct {
+	Dir string
+	mu  sync.Mutex
+}
+
+func (s *Store) path() string { return filepath.Join(s.Dir, "sso.json") }
+
+func (s *Store) load() map[string]Entry {
+	m := map[string]Entry{}
+	if b, err := os.ReadFile(s.path()); err == nil {
+		_ = json.Unmarshal(b, &m)
+	}
+	return m
+}
+
+func (s *Store) save(m map[string]Entry) error {
+	if err := os.MkdirAll(s.Dir, 0o700); err != nil {
+		return err
+	}
+	b, _ := json.MarshalIndent(m, "", "  ")
+	tmp := s.path() + ".tmp"
+	if err := os.WriteFile(tmp, b, 0o600); err != nil {
+		return err
+	}
+	return os.Rename(tmp, s.path())
+}
+
+// Get returns the entry for a host (host or host:port).
+func (s *Store) Get(host string) (Entry, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	e, ok := s.load()[host]
+	return e, ok
+}
+
+// Put stores an entry.
+func (s *Store) Put(host string, e Entry) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	m := s.load()
+	m[host] = e
+	return s.save(m)
+}
+
+// Delete removes an entry.
+func (s *Store) Delete(host string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	m := s.load()
+	delete(m, host)
+	return s.save(m)
+}
+
+// Hosts lists configured hosts.
+func (s *Store) Hosts() map[string]Entry {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.load()
+}
+
+// HTTPClient and the intervals are variables so tests can speed them up.
+var (
+	HTTPClient   = &http.Client{Timeout: 30 * time.Second}
+	MinInterval  = 1 * time.Second
+	SlowDownStep = 5 * time.Second
+)
+
+type discovery struct {
+	DeviceEndpoint string `json:"device_authorization_endpoint"`
+	TokenEndpoint  string `json:"token_endpoint"`
+}
+
+func discover(ctx context.Context, issuer string) (discovery, error) {
+	var d discovery
+	req, _ := http.NewRequestWithContext(ctx, "GET", strings.TrimRight(issuer, "/")+"/.well-known/openid-configuration", nil)
+	resp, err := HTTPClient.Do(req)
+	if err != nil {
+		return d, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != 200 {
+		return d, fmt.Errorf("discovery: %s", resp.Status)
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&d); err != nil {
+		return d, err
+	}
+	if d.TokenEndpoint == "" {
+		return d, errors.New("discovery: no token_endpoint")
+	}
+	if d.DeviceEndpoint == "" {
+		return d, errors.New("this provider/client does not offer the device authorization grant; enable it on the Keycloak client")
+	}
+	return d, nil
+}
+
+type tokenResponse struct {
+	AccessToken  string `json:"access_token"`
+	IDToken      string `json:"id_token"`
+	RefreshToken string `json:"refresh_token"`
+	ExpiresIn    int    `json:"expires_in"`
+	Error        string `json:"error"`
+	Description  string `json:"error_description"`
+}
+
+func postForm(ctx context.Context, endpoint string, v url.Values) (tokenResponse, error) {
+	var tr tokenResponse
+	req, _ := http.NewRequestWithContext(ctx, "POST", endpoint, strings.NewReader(v.Encode()))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	resp, err := HTTPClient.Do(req)
+	if err != nil {
+		return tr, err
+	}
+	defer resp.Body.Close()
+	_ = json.NewDecoder(resp.Body).Decode(&tr)
+	return tr, nil
+}
+
+func (e *Entry) apply(tr tokenResponse) {
+	e.AccessToken = tr.AccessToken
+	if tr.IDToken != "" {
+		e.IDToken = tr.IDToken
+	}
+	if tr.RefreshToken != "" {
+		e.RefreshToken = tr.RefreshToken
+	}
+	ttl := time.Duration(tr.ExpiresIn) * time.Second
+	if ttl <= 0 {
+		ttl = 5 * time.Minute
+	}
+	e.Expiry = time.Now().Add(ttl)
+}
+
+// DeviceLogin runs the device authorization grant and stores the tokens.
+// announce is called once with the code and URL the user must visit.
+func DeviceLogin(ctx context.Context, st *Store, host string, e Entry, announce func(userCode, verifyURL, verifyURLComplete string)) error {
+	if e.Issuer == "" || e.ClientID == "" {
+		return errors.New("issuer and client id are required")
+	}
+	d, err := discover(ctx, e.Issuer)
+	if err != nil {
+		return err
+	}
+	scopes := e.Scopes
+	if scopes == "" {
+		scopes = "openid"
+	}
+	req, _ := http.NewRequestWithContext(ctx, "POST", d.DeviceEndpoint, strings.NewReader(url.Values{"client_id": {e.ClientID}, "scope": {scopes}}.Encode()))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	resp, err := HTTPClient.Do(req)
+	if err != nil {
+		return err
+	}
+	var dc struct {
+		DeviceCode              string `json:"device_code"`
+		UserCode                string `json:"user_code"`
+		VerificationURI         string `json:"verification_uri"`
+		VerificationURIComplete string `json:"verification_uri_complete"`
+		ExpiresIn               int    `json:"expires_in"`
+		Interval                int    `json:"interval"`
+		Error                   string `json:"error"`
+	}
+	err = json.NewDecoder(resp.Body).Decode(&dc)
+	resp.Body.Close()
+	if err != nil || dc.DeviceCode == "" {
+		return fmt.Errorf("device authorization failed: %s %s", resp.Status, dc.Error)
+	}
+	announce(dc.UserCode, dc.VerificationURI, dc.VerificationURIComplete)
+
+	interval := time.Duration(dc.Interval) * time.Second
+	if interval < MinInterval {
+		interval = MinInterval
+	}
+	deadline := time.Now().Add(time.Duration(dc.ExpiresIn) * time.Second)
+	if dc.ExpiresIn <= 0 {
+		deadline = time.Now().Add(10 * time.Minute)
+	}
+	for {
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(interval):
+		}
+		if time.Now().After(deadline) {
+			return errors.New("login timed out")
+		}
+		tr, err := postForm(ctx, d.TokenEndpoint, url.Values{
+			"grant_type":  {"urn:ietf:params:oauth:grant-type:device_code"},
+			"device_code": {dc.DeviceCode},
+			"client_id":   {e.ClientID},
+		})
+		if err != nil {
+			return err
+		}
+		switch tr.Error {
+		case "":
+			e.apply(tr)
+			return st.Put(host, e)
+		case "authorization_pending":
+		case "slow_down":
+			interval += SlowDownStep
+		case "access_denied":
+			return errors.New("login was denied")
+		case "expired_token":
+			return errors.New("the login code expired; run login again")
+		default:
+			return fmt.Errorf("login failed: %s %s", tr.Error, tr.Description)
+		}
+	}
+}
+
+// Token returns a valid bearer token for the host, refreshing it if needed.
+func Token(ctx context.Context, st *Store, host string) (string, error) {
+	e, ok := st.Get(host)
+	if !ok {
+		return "", fmt.Errorf("no SSO login for %s; run: configmagic login", host)
+	}
+	if e.AccessToken == "" || time.Now().Add(30*time.Second).After(e.Expiry) {
+		if e.RefreshToken == "" {
+			return "", fmt.Errorf("SSO session for %s expired; run: configmagic login", host)
+		}
+		d, err := discover(ctx, e.Issuer)
+		if err != nil {
+			return "", err
+		}
+		tr, err := postForm(ctx, d.TokenEndpoint, url.Values{
+			"grant_type": {"refresh_token"}, "refresh_token": {e.RefreshToken}, "client_id": {e.ClientID},
+		})
+		if err != nil {
+			return "", err
+		}
+		if tr.Error != "" || tr.AccessToken == "" {
+			return "", fmt.Errorf("SSO session for %s expired (%s); run: configmagic login", host, tr.Error)
+		}
+		e.apply(tr)
+		if err := st.Put(host, e); err != nil {
+			return "", err
+		}
+	}
+	if e.Bearer == "id_token" {
+		if e.IDToken == "" {
+			return "", errors.New("no id_token stored; add the openid scope and log in again")
+		}
+		return e.IDToken, nil
+	}
+	return e.AccessToken, nil
+}

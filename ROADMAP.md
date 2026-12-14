@@ -22,6 +22,7 @@ Let a repository's users add and revoke their own SSH public keys from a web pag
 
 ## Other open items
 
+- Single sign-on (`configmagic login`) is built but only tested against mocks. Still to do: a login button in the GUI and desktop app, keeping tokens and the Fossil password in the operating-system keychain instead of `sso.json`, and a real test against the Keycloak and oauth2-proxy setup.
 - Credentials for remote servers: Fossil runs without a terminal, so an HTTP or SSH password prompt has nowhere to appear. Today credentials must be in the URL or an SSH key.
 - Code-sign and notarize the macOS and Windows desktop builds, which are unsigned.
 - Confirm the desktop build workflow (macOS, Windows, Linux) runs and passes in CI.

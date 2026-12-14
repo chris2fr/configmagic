@@ -15,6 +15,9 @@ var version = "dev" // set with -ldflags "-X main.version=..."
 const usage = `configmagic %s: configuration management on Fossil SCM
 
   gui [--no-open] [--port N]  open the graphical interface in your browser
+  login [flags] <https://host/>  log in to a host behind SSO (Keycloak/OIDC)
+  logout <host>               forget the SSO login for a host
+  sso                         show SSO logins
   clone <url> [group] [dir]   clone a remote Fossil repository into a new group
   init <group> [dir]          create a repository and checkout for a grouping
   list                        list groups on this machine
@@ -79,6 +82,12 @@ func main() {
 			die(err)
 		}
 		fmt.Printf("Created group %q\n  checkout: %s\n", rest[0], d)
+	case "login":
+		runLogin(rest)
+	case "logout":
+		runLogout(rest)
+	case "sso":
+		runSSOStatus()
 	case "clone":
 		if len(rest) < 1 {
 			die(fmt.Errorf("usage: configmagic clone <url> [group] [dir]"))
