@@ -9,7 +9,7 @@ Let a repository's users add and revoke their own SSH public keys from a web pag
 **Design notes**
 
 - Fossil already keeps a user table with capabilities inside each `.fossil` file. Managing those users is probably better than a second account system. Whether ConfigMagic keeps its own registry linked to them is still open.
-- Fossil can sync over SSH by running `fossil http <repo>` on the server (check against Fossil's documentation before relying on it). A key would get a locked-down `authorized_keys` entry, for example `command="fossil http /var/fossil/<repo>.fossil",restrict ssh-ed25519 AAAA…`, so it can do nothing except sync that one repository.
+- Fossil can sync over SSH by running `fossil test-http <repo>` on the server (checked with Fossil 2.23: the client runs `ssh -T -- user@host fossil test-http /path/repo.fossil`). A key would get a locked-down `authorized_keys` entry, for example `command="fossil test-http /var/fossil/<repo>.fossil",restrict ssh-ed25519 AAAA…`, so it can do nothing except sync that one repository.
 - The web interface only ever holds **public** keys. Private keys never reach the server.
 - A logged-in repository user can add or revoke their own keys. The interface regenerates that repository's `authorized_keys`.
 
