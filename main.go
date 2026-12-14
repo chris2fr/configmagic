@@ -24,6 +24,10 @@ const usage = `configmagic %s: configuration management on Fossil SCM
   commit -m <msg>             add/remove files, scan for secrets, commit
   snapshot [msg]              like commit, with a timestamped default message
   log [args]                  history
+  branch [new <name>]         list branches, or create one and switch to it
+  switch <branch>             check out another branch
+  merge [--integrate] <branch>  merge a branch into the current one (then commit)
+  undo                        undo the last merge, update or revert
   rollback <version>          check out an earlier version (clean tree required)
   update                      return to the latest version
   revert [files]              discard uncommitted changes
@@ -139,6 +143,56 @@ func main() {
 		}
 	case "snapshot":
 		out, err := core.Snapshot(".", strings.Join(rest, " "))
+		fmt.Println(out)
+		if err != nil {
+			die(err)
+		}
+	case "branch":
+		if len(rest) == 0 {
+			bs, err := core.ListBranches(".")
+			if err != nil {
+				die(err)
+			}
+			for _, b := range bs {
+				mark := "  "
+				if b.Current {
+					mark = "* "
+				}
+				fmt.Println(mark + b.Name)
+			}
+		} else if len(rest) == 2 && rest[0] == "new" {
+			out, err := core.NewBranch(".", rest[1])
+			fmt.Println(out)
+			if err != nil {
+				die(err)
+			}
+		} else {
+			die(fmt.Errorf("usage: configmagic branch [new <name>]"))
+		}
+	case "switch":
+		if len(rest) != 1 {
+			die(fmt.Errorf("usage: configmagic switch <branch>"))
+		}
+		out, err := core.SwitchBranch(".", rest[0])
+		fmt.Println(out)
+		if err != nil {
+			die(err)
+		}
+	case "merge":
+		integrate := false
+		if len(rest) == 2 && rest[0] == "--integrate" {
+			integrate, rest = true, rest[1:]
+		}
+		if len(rest) != 1 {
+			die(fmt.Errorf("usage: configmagic merge [--integrate] <branch>"))
+		}
+		out, err := core.Merge(".", rest[0], integrate)
+		fmt.Println(out)
+		if err != nil {
+			die(err)
+		}
+	case "undo":
+		out, err := core.Undo(".")
 		fmt.Println(out)
 		if err != nil {
 			die(err)

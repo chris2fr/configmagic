@@ -140,11 +140,11 @@ func Snapshot(dir, msg string) (string, error) {
 	if _, err := RunFossil(dir, "addremove"); err != nil {
 		return "", err
 	}
-	changed, err := ChangedFiles(dir)
+	changed, mergePending, err := pendingChanges(dir)
 	if err != nil {
 		return "", err
 	}
-	if len(changed) == 0 {
+	if len(changed) == 0 && !mergePending {
 		return "Nothing to commit.", nil
 	}
 	if os.Getenv("CONFIGMAGIC_ALLOW_SECRETS") == "" {
@@ -158,12 +158,30 @@ func Snapshot(dir, msg string) (string, error) {
 	return RunFossil(dir, "commit", "--hash", "-m", msg, "--no-warnings")
 }
 
-func ChangedFiles(dir string) ([]string, error) {
+var hashLineRe = regexp.MustCompile(`^[0-9a-f]{40}([0-9a-f]{24})?$`)
+
+// pendingChanges lists changed files and reports whether a merge is waiting to be
+// committed. After a merge, fossil prints the merged-in check-in's hash as an extra
+// line; it is not a file, but it does mean there is something to commit.
+func pendingChanges(dir string) (files []string, mergePending bool, err error) {
 	out, err := RunFossil(dir, "changes", "--no-classify", "--hash")
 	if err != nil {
-		return nil, err
+		return nil, false, err
 	}
-	return splitLines(out), nil
+	files = []string{}
+	for _, l := range splitLines(out) {
+		if hashLineRe.MatchString(l) {
+			mergePending = true
+			continue
+		}
+		files = append(files, l)
+	}
+	return files, mergePending, nil
+}
+
+func ChangedFiles(dir string) ([]string, error) {
+	files, _, err := pendingChanges(dir)
+	return files, err
 }
 
 func ExtraFiles(dir string) []string {
@@ -193,10 +211,8 @@ func Rollback(dir, ver string) (string, error) {
 	if err := safeVersion(ver); err != nil {
 		return "", err
 	}
-	if ch, err := ChangedFiles(dir); err != nil {
+	if err := requireClean(dir, "rolling back"); err != nil {
 		return "", err
-	} else if len(ch) > 0 {
-		return "", errors.New("uncommitted changes present; commit or revert first")
 	}
 	return RunFossil(dir, "update", ver)
 }

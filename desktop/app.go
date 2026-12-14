@@ -92,6 +92,30 @@ func (a *App) SetSetting(group, name, value string) (text, error) {
 	return a.run(group, func(d string) (string, error) { return core.SetSetting(d, name, value) })
 }
 
+func (a *App) Branches(group string) ([]core.Branch, error) {
+	d, err := core.GroupDir(group)
+	if err != nil {
+		return nil, err
+	}
+	return core.ListBranches(d)
+}
+
+func (a *App) NewBranch(group, name string) (text, error) {
+	return a.run(group, func(d string) (string, error) { return core.NewBranch(d, name) })
+}
+
+func (a *App) SwitchBranch(group, name string) (text, error) {
+	return a.run(group, func(d string) (string, error) { return core.SwitchBranch(d, name) })
+}
+
+func (a *App) Merge(group, name string, integrate bool) (text, error) {
+	return a.run(group, func(d string) (string, error) { return core.Merge(d, name, integrate) })
+}
+
+func (a *App) Undo(group string) (text, error) {
+	return a.run(group, core.Undo)
+}
+
 // PickFolder opens the operating system's folder chooser.
 func (a *App) PickFolder() (string, error) {
 	return runtime.OpenDirectoryDialog(a.ctx, runtime.OpenDialogOptions{Title: "Choose a folder for the checkout"})

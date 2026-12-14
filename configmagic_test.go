@@ -35,6 +35,11 @@ func TestGUIAuth(t *testing.T) {
 	if c := do("GET", "/api/commit?group=demo", s.host, "tok", ""); c != 405 {
 		t.Errorf("GET commit: %d", c)
 	}
+	for _, path := range []string{"/api/merge", "/api/branch", "/api/switch", "/api/undo"} {
+		if c := do("GET", path+"?group=demo", s.host, "tok", ""); c != 405 {
+			t.Errorf("GET %s: %d", path, c)
+		}
+	}
 	if c := do("GET", "/api/groups", s.host, "tok", ""); c != 200 {
 		t.Errorf("ok: %d", c)
 	}

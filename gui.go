@@ -117,6 +117,25 @@ func (s *server) routes() http.Handler {
 		out, err := core.RunFossil(d, "update")
 		return map[string]any{"text": out}, err
 	}))))
+	mux.HandleFunc("/api/branches", s.guard(s.withGroup(func(d string, _ *http.Request) (any, error) {
+		return core.ListBranches(d)
+	})))
+	mux.HandleFunc("/api/branch", s.guard(mustPost(s.withGroup(func(d string, r *http.Request) (any, error) {
+		out, err := core.NewBranch(d, r.URL.Query().Get("name"))
+		return map[string]any{"text": out}, err
+	}))))
+	mux.HandleFunc("/api/switch", s.guard(mustPost(s.withGroup(func(d string, r *http.Request) (any, error) {
+		out, err := core.SwitchBranch(d, r.URL.Query().Get("name"))
+		return map[string]any{"text": out}, err
+	}))))
+	mux.HandleFunc("/api/merge", s.guard(mustPost(s.withGroup(func(d string, r *http.Request) (any, error) {
+		out, err := core.Merge(d, r.URL.Query().Get("name"), r.URL.Query().Get("integrate") == "1")
+		return map[string]any{"text": out}, err
+	}))))
+	mux.HandleFunc("/api/undo", s.guard(mustPost(s.withGroup(func(d string, _ *http.Request) (any, error) {
+		out, err := core.Undo(d)
+		return map[string]any{"text": out}, err
+	}))))
 	mux.HandleFunc("/api/clone", s.guard(mustPost(s.cloneH)))
 	mux.HandleFunc("/api/sync", s.guard(mustPost(s.withGroup(func(d string, _ *http.Request) (any, error) {
 		out, err := core.SyncGroup(d)

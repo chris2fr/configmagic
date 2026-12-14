@@ -16,6 +16,7 @@
   .group:hover { background:var(--bg); } .group.sel { background:var(--accent); color:#fff; }
   .badge { background:var(--bad); color:#fff; border-radius:10px; padding:0 7px; font-size:12px; }
   input[type=checkbox] { flex:none; min-width:0 !important; padding:0; margin-right:6px; }
+  select { font:inherit; padding:7px 10px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--fg); }
   input,button { font:inherit; padding:7px 10px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--fg); }
   button { cursor:pointer; } button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
   .row { display:flex; gap:8px; margin:8px 0; flex-wrap:wrap; } .row input { flex:1; min-width:100px; }
@@ -60,6 +61,11 @@ const desktopCalls = {
   rollback: (A, p) => A.Rollback(p.group, p.version || ''),
   update: (A, p) => A.Update(p.group),
   sync: (A, p) => A.Sync(p.group),
+  branches: (A, p) => A.Branches(p.group),
+  branch: (A, p) => A.NewBranch(p.group, p.name),
+  switch: (A, p) => A.SwitchBranch(p.group, p.name),
+  merge: (A, p) => A.Merge(p.group, p.name, p.integrate === '1'),
+  undo: (A, p) => A.Undo(p.group),
   remote: (A, p, post) => post ? A.SetRemote(p.group, p.url) : A.Remote(p.group),
   setting: (A, p, post) => post ? A.SetSetting(p.group, p.name, p.value) : A.Setting(p.group, p.name),
 };
@@ -85,7 +91,10 @@ const loadGroups = guard(async () => {
 
 const select = guard(async name => {
   cur = name; loadGroups();
-  const [st, lg] = await Promise.all([api('status', { group: name }), api('log', { group: name })]);
+  const [st, lg, br] = await Promise.all([api('status', { group: name }), api('log', { group: name }), api('branches', { group: name })]);
+  const curBranch = (br.find(b => b.current) || {}).name || '';
+  const opts = list => list.map(b => `<option>${esc(b.name)}</option>`).join('');
+  const others = br.filter(b => !b.current);
   const files = [...st.changes.map(f => `<li>${esc(f)} <span class="muted">(changed)</span></li>`), ...st.extras.map(f => `<li>${esc(f)} <span class="muted">(new)</span></li>`)].join('');
   $('main').innerHTML = `
     <h1>${esc(name)}</h1>
@@ -94,6 +103,13 @@ const select = guard(async name => {
     <div class="row"><input id="cmsg" placeholder="Commit message"><button class="primary" id="commit">Commit</button><button id="showdiff">Show diff</button></div>
     <pre id="diff" hidden></pre>
     <h2>History</h2><pre>${esc(lg.text)}</pre>
+    <h2>Branches</h2>
+    <div class="row"><span class="muted">Current: <b>${esc(curBranch)}</b></span></div>
+    <div class="row"><select id="swsel" ${others.length ? '' : 'disabled'}>${opts(others)}</select><button id="switch" ${others.length ? '' : 'disabled'}>Switch</button>
+      <input id="newbranch" placeholder="new branch name"><button id="newb">New branch</button></div>
+    <div class="row"><select id="mgsel" ${others.length ? '' : 'disabled'}>${opts(others)}</select>
+      <label><input type="checkbox" id="integrate"> close after merge</label><button id="merge" ${others.length ? '' : 'disabled'}>Merge into ${esc(curBranch)}</button><button id="undo">Undo last merge</button></div>
+    <p class="muted">Merging leaves the result uncommitted so you can review it. Commit to finish, or undo.</p>
     <h2>Remote &amp; sync</h2>
     <div class="row"><input id="remote" placeholder="https://host/repo"><button id="setremote">Set remote</button><button class="primary" id="sync">Sync</button></div>
     <div class="row"><label><input type="checkbox" id="autosync"> Auto-sync on commit</label></div>
@@ -104,6 +120,11 @@ const select = guard(async name => {
   $('setremote').onclick = guard(async () => { await api('remote', { group: name, url: $('remote').value.trim() }, true); toast('Remote saved'); });
   $('sync').onclick = guard(async () => { toast('Syncing…'); const r = await api('sync', { group: name }, true); toast(r.text || 'Synced'); select(name); });
   $('autosync').onchange = guard(async () => { await api('setting', { group: name, name: 'autosync', value: $('autosync').checked ? 'on' : 'off' }, true); toast('Saved'); });
+  const act = (id, fn) => $(id).onclick = guard(async () => { const r = await fn(); toast(r.text || 'Done'); select(name); });
+  act('switch', () => api('switch', { group: name, name: $('swsel').value }, true));
+  act('newb', () => api('branch', { group: name, name: $('newbranch').value.trim() }, true));
+  act('merge', () => api('merge', { group: name, name: $('mgsel').value, integrate: $('integrate').checked ? '1' : '0' }, true));
+  act('undo', () => api('undo', { group: name }, true));
   $('commit').onclick = guard(async () => { const r = await api('commit', { group: name, message: $('cmsg').value }, true); toast(r.text || 'Committed'); select(name); });
   $('showdiff').onclick = guard(async () => { const r = await api('diff', { group: name }); const d = $('diff'); d.hidden = false;
     d.innerHTML = r.text ? r.text.split('\n').map(l => `<div class="${l[0] === '+' ? 'add' : l[0] === '-' ? 'del' : ''}">${esc(l)}</div>`).join('') : 'No differences in tracked files (new files are added on commit).'; });

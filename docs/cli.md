@@ -8,7 +8,7 @@
 configmagic gui
 ```
 
-Opens a local web interface in your browser: list and create groups, see pending changes and diffs, commit (with the secret check), browse history and go back to an earlier version. It listens on `127.0.0.1` only, with a one-time token in the URL printed at startup.
+Opens a local web interface in your browser: list and create groups, see pending changes and diffs, commit (with the secret check), browse history, go back to an earlier version, and create, switch and merge branches. It listens on `127.0.0.1` only, with a one-time token in the URL printed at startup.
 
 ## Desktop app
 
@@ -41,6 +41,10 @@ configmagic ui                     # browse history, wiki and tickets
 | `add`, `status`, `diff` | Track files, see changes |
 | `commit -m <msg>` / `snapshot` | Add and remove files, scan for secrets, commit |
 | `log` | Timeline of changes |
+| `branch` / `branch new <name>` | List branches, or create one and switch to it |
+| `switch <branch>` | Check out another branch (clean tree required) |
+| `merge [--integrate] <branch>` | Merge a branch into the current one; the result is left uncommitted. `--integrate` closes the merged branch when you commit |
+| `undo` | Undo the last merge, update or revert |
 | `rollback <version>` / `update` / `revert` | Move through history, discard edits |
 | `ui` | Fossil web interface |
 | `remote [url]` | Show or set the remote server |
@@ -56,3 +60,16 @@ Set `CONFIGMAGIC_HOME` to change where repositories are stored (default `~/.conf
 make test    # go test ./... (needs fossil installed)
 make dist    # cross-compile all platforms into dist/
 ```
+
+## Branches and merging
+
+```bash
+configmagic branch new tuning      # create and switch
+# edit, then
+configmagic commit -m "more workers"
+configmagic switch trunk
+configmagic merge tuning           # staged, not committed
+configmagic commit -m "merge tuning"
+```
+
+A merge with conflicts leaves conflict markers in the files. `commit` refuses to record them: fix the files and commit, or run `configmagic undo` to abandon the merge. Branch names may contain letters, digits, `.`, `_`, `/` and `-`.

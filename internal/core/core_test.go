@@ -136,3 +136,116 @@ func TestSplitLinesNonNil(t *testing.T) {
 		t.Fatal("must be non-nil so JSON emits []")
 	}
 }
+
+func current(t *testing.T, dir string) string {
+	t.Helper()
+	bs, err := ListBranches(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, b := range bs {
+		if b.Current {
+			return b.Name
+		}
+	}
+	t.Fatal("no current branch")
+	return ""
+}
+
+func TestBranchAndMerge(t *testing.T) {
+	dir := setup(t)
+	write(t, dir, "app.conf", "mode=prod\nworkers=2\n")
+	if _, err := Snapshot(dir, "base"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := NewBranch(dir, "--evil"); err == nil {
+		t.Fatal("option-like branch name must be refused")
+	}
+	if _, err := NewBranch(dir, "tuning"); err != nil {
+		t.Fatal(err)
+	}
+	if current(t, dir) != "tuning" {
+		t.Fatalf("expected to be on tuning, on %s", current(t, dir))
+	}
+	write(t, dir, "app.conf", "mode=prod\nworkers=8\n")
+	if _, err := Snapshot(dir, "more workers"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := SwitchBranch(dir, "trunk"); err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := os.ReadFile(filepath.Join(dir, "app.conf")); !strings.Contains(string(b), "workers=2") {
+		t.Fatalf("switch did not restore trunk content: %q", b)
+	}
+	// dirty tree blocks switching and merging
+	write(t, dir, "scratch.txt", "x\n")
+	if _, err := RunFossil(dir, "add", "scratch.txt"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := SwitchBranch(dir, "tuning"); err == nil {
+		t.Fatal("switch with uncommitted changes must be refused")
+	}
+	if _, err := Snapshot(dir, "scratch"); err != nil {
+		t.Fatal(err)
+	}
+	out, err := Merge(dir, "tuning", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out, "Merge staged") {
+		t.Fatalf("unexpected merge output: %q", out)
+	}
+	files, _ := ChangedFiles(dir)
+	for _, f := range files {
+		if hashLineRe.MatchString(f) {
+			t.Fatalf("merge hash leaked into the file list: %v", files)
+		}
+	}
+	if _, err := Snapshot(dir, "merge tuning"); err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := os.ReadFile(filepath.Join(dir, "app.conf")); !strings.Contains(string(b), "workers=8") {
+		t.Fatalf("merge result missing: %q", b)
+	}
+	if left, _ := ChangedFiles(dir); len(left) != 0 {
+		t.Fatalf("tree should be clean after merge commit: %v", left)
+	}
+}
+
+func TestMergeConflictUndo(t *testing.T) {
+	dir := setup(t)
+	write(t, dir, "f.txt", "one\ntwo\nthree\n")
+	if _, err := Snapshot(dir, "base"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := NewBranch(dir, "feat"); err != nil {
+		t.Fatal(err)
+	}
+	write(t, dir, "f.txt", "one\nTWO-feat\nthree\n")
+	if _, err := Snapshot(dir, "feat edit"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := SwitchBranch(dir, "trunk"); err != nil {
+		t.Fatal(err)
+	}
+	write(t, dir, "f.txt", "one\nTWO-trunk\nthree\n")
+	if _, err := Snapshot(dir, "trunk edit"); err != nil {
+		t.Fatal(err)
+	}
+	out, err := Merge(dir, "feat", false)
+	if err != nil || !strings.Contains(out, "Conflicts found") {
+		t.Fatalf("expected conflict warning, got %q, %v", out, err)
+	}
+	if _, err := Snapshot(dir, "should be refused"); err == nil {
+		t.Fatal("committing unresolved conflicts must be refused")
+	}
+	if _, err := Undo(dir); err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := os.ReadFile(filepath.Join(dir, "f.txt")); string(b) != "one\nTWO-trunk\nthree\n" {
+		t.Fatalf("undo did not restore the file: %q", b)
+	}
+	if files, _ := ChangedFiles(dir); len(files) != 0 {
+		t.Fatalf("tree not clean after undo: %v", files)
+	}
+}
