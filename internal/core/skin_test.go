@@ -69,6 +69,9 @@ func TestSkinStampBackupDryRun(t *testing.T) {
 		t.Fatalf("dry run wrote: %+v", st)
 	}
 	// someone's own skin first
+	if _, err := RunFossil(d, "sql", "REPLACE INTO config(name,value,mtime) VALUES('js','/* my js */',0)", "-R", repo); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := RunFossil(d, "sql", "REPLACE INTO config(name,value,mtime) VALUES('css','/* mine */',0)", "-R", repo); err != nil {
 		t.Fatal(err)
 	}
@@ -97,12 +100,21 @@ func TestSkinStampBackupDryRun(t *testing.T) {
 		t.Errorf("dry run after edit: %s", msg)
 	}
 	ApplySkin(d, repo, SkinOptions{Lang: "en"})
+	RunFossil(d, "sql", "DELETE FROM config WHERE name='js'", "-R", repo) // restore must bring it back from the export
 	if _, err := SkinRestore(d, repo); err != nil {
 		t.Fatal(err)
 	}
 	out, _ := RunFossil(d, "sql", "SELECT value FROM config WHERE name='footer'", "-R", repo)
 	if strings.Trim(strings.TrimSpace(out), "'") != "x" {
 		t.Errorf("footer not restored: %q", out)
+	}
+	// the backup is Fossil's own skin export, so parts beyond the four texts come back too
+	out, _ = RunFossil(d, "sql", "SELECT count(*) FROM config WHERE name='js'", "-R", repo)
+	if strings.TrimSpace(out) != "1" {
+		t.Errorf("js lost by restore: %q", out)
+	}
+	if left, _ := filepath.Glob(filepath.Join(d, "config-backup-*")); len(left) > 0 {
+		t.Errorf("stray files: %v", left)
 	}
 	// restoring twice goes back to the ConfigMagic skin
 	SkinRestore(d, repo)

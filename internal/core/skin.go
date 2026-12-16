@@ -159,7 +159,11 @@ func ApplySkin(dir, repoFile string, o SkinOptions) (string, error) {
 
 	var sql strings.Builder
 	if differs {
-		sql.WriteString(setConfig(backupKey, backupText(cur)))
+		exp, err := exportSkin(run)
+		if err != nil {
+			return "", err
+		}
+		sql.WriteString(setConfig(backupKey, backupText(cur, exp)))
 	}
 	for _, k := range order {
 		sql.WriteString(setConfig(k, texts[k]))

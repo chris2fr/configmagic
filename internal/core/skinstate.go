@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"os"
 	"path/filepath"
 	"strings"
 	"time"
@@ -154,15 +155,55 @@ func readConfig(run func(args ...string) (string, error)) (map[string]string, er
 	return m, nil
 }
 
-// backupText records the current skin rows (and stamp) so they can be put back.
-func backupText(cur map[string]string) string {
+const skinExportHead = "# The \"skin\" configuration exported from"
+
+// exportSkin returns the project's whole skin area, as Fossil itself writes it with
+// `fossil configuration export skin`: header, footer, CSS and details, but also the
+// JavaScript, logo, background and icon a hand-made skin may carry.
+func exportSkin(run func(args ...string) (string, error)) (string, error) {
+	f, err := os.CreateTemp("", "cmskin")
+	if err != nil {
+		return "", err
+	}
+	f.Close()
+	defer os.Remove(f.Name())
+	if _, err := run("configuration", "export", "skin", f.Name()); err != nil {
+		return "", err
+	}
+	b, err := os.ReadFile(f.Name())
+	return string(b), err
+}
+
+// importSkin puts an exported skin area back, after wiping the area to Fossil's defaults.
+func importSkin(run func(args ...string) (string, error), export string) error {
+	if !strings.HasPrefix(export, skinExportHead) {
+		return errors.New("the backup is not a Fossil skin export")
+	}
+	f, err := os.CreateTemp("", "cmskin")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(f.Name())
+	_, err = f.WriteString(export)
+	f.Close()
+	if err != nil {
+		return err
+	}
+	if _, err := run("configuration", "reset", "skin"); err != nil {
+		return err
+	}
+	_, err = run("configuration", "import", f.Name())
+	return err
+}
+
+// backupText records the current skin (Fossil's export of the skin area) and stamp.
+func backupText(cur map[string]string, export string) string {
 	var b strings.Builder
 	b.WriteString("at=" + time.Now().UTC().Format(time.RFC3339) + "\n")
-	for _, k := range append(append([]string{}, skinKeys...), stampKey) {
-		if v, ok := cur[k]; ok {
-			b.WriteString(k + "=" + hex.EncodeToString([]byte(v)) + "\n")
-		}
+	if v, ok := cur[stampKey]; ok {
+		b.WriteString("stamp=" + hex.EncodeToString([]byte(v)) + "\n")
 	}
+	b.WriteString("export=" + hex.EncodeToString([]byte(export)) + "\n")
 	return b.String()
 }
 
@@ -195,6 +236,36 @@ func projectRunner(dir, repoFile string) func(args ...string) (string, error) {
 // SkinRestore puts back the skin that was in place before the last apply. The skin
 // it replaces becomes the new backup, so running it twice goes back and forth.
 func SkinRestore(dir, repoFile string) (string, error) {
+	// `configuration reset` leaves a config-backup-* file in the current folder; run it
+	// from a scratch folder when we have a repository file, else clean up after it.
+	var before map[string]bool
+	if repoFile != "" {
+		abs, err := filepath.Abs(repoFile)
+		if err != nil {
+			return "", err
+		}
+		repoFile = abs
+		tmp, err := os.MkdirTemp("", "cmrestore")
+		if err != nil {
+			return "", err
+		}
+		defer os.RemoveAll(tmp)
+		dir = tmp
+	} else {
+		before = map[string]bool{}
+		old, _ := filepath.Glob(filepath.Join(dir, "config-backup-*"))
+		for _, f := range old {
+			before[f] = true
+		}
+		defer func() {
+			now, _ := filepath.Glob(filepath.Join(dir, "config-backup-*"))
+			for _, f := range now {
+				if !before[f] {
+					os.Remove(f)
+				}
+			}
+		}()
+	}
 	run := projectRunner(dir, repoFile)
 	cur, err := readConfig(run)
 	if err != nil {
@@ -205,14 +276,19 @@ func SkinRestore(dir, repoFile string) (string, error) {
 		return "", errors.New("there is no backup: no skin was applied with ConfigMagic yet")
 	}
 	rows, _ := parseBackup(bk)
+	now, err := exportSkin(run)
+	if err != nil {
+		return "", err
+	}
+	if err := importSkin(run, rows["export"]); err != nil {
+		return "", err
+	}
 	var sql strings.Builder
-	sql.WriteString(setConfig(backupKey, backupText(cur)))
-	for _, k := range append(append([]string{}, skinKeys...), stampKey) {
-		if v, ok := rows[k]; ok {
-			sql.WriteString(setConfig(k, v))
-		} else {
-			sql.WriteString(delConfig(k))
-		}
+	sql.WriteString(setConfig(backupKey, backupText(cur, now)))
+	if v, ok := rows["stamp"]; ok {
+		sql.WriteString(setConfig(stampKey, v))
+	} else {
+		sql.WriteString(delConfig(stampKey))
 	}
 	if _, err := run("sql", sql.String()); err != nil {
 		return "", err
