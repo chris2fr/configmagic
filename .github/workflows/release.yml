@@ -5,7 +5,6 @@ name: release
 on:
   push:
     tags: ['v*']
-  pull_request:
   workflow_dispatch:
     inputs:
       tag:
@@ -46,7 +45,6 @@ jobs:
   # optional: it is built only when the workflow is started by hand with "macos" ticked,
   # and its failure never blocks the release (GitHub's macOS runners are often short).
   plan:
-    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.m.outputs.matrix }}
@@ -58,7 +56,6 @@ jobs:
           echo "matrix=$(jq -c --arg mac "$mac" 'map(select((.optional // false) == false or $mac == "true"))' .github/desktop-matrix.json)" >> "$GITHUB_OUTPUT"
 
   desktop:
-    if: github.event_name != 'pull_request'
     needs: [cli, plan]
     strategy:
       fail-fast: false
@@ -115,7 +112,7 @@ jobs:
         with: { name: "desktop-${{ matrix.name }}", path: dist/* }
 
   publish:
-    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.cli.result == 'success' && needs.desktop.result == 'success' }}
+    if: ${{ !cancelled() && needs.cli.result == 'success' && needs.desktop.result == 'success' }}
     needs: [cli, desktop]
     runs-on: ubuntu-latest
     steps:
