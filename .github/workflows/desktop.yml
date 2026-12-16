@@ -1,6 +1,5 @@
 name: desktop
-# Native desktop app (Wails). Each OS must be built on its own runner:
-# macOS and Linux link against the system webview via CGO.
+# Native desktop app (Wails) for Windows and Linux. macOS is in macos.yml.
 on:
   push:
     tags: ['v*']
@@ -16,10 +15,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-latest
-            name: macos-universal
-            build: wails build -platform darwin/universal -skipbindings
-            package: ditto -c -k --keepParent build/bin/ConfigMagic.app ../dist/ConfigMagic-macos-universal.zip
           - os: windows-latest
             name: windows-amd64
             build: wails build -platform windows/amd64 -skipbindings
