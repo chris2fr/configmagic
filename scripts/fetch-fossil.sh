@@ -41,6 +41,6 @@ done <<LIST
 linux-amd64 fossil-linux-x64-$V.tar.gz fossil
 darwin-amd64 fossil-mac-x64-$V.tar.gz fossil
 darwin-arm64 fossil-mac-arm64-$V.tar.gz fossil
-windows-amd64.exe fossil-win-x64-$V.zip fossil.exe
+windows-amd64.exe fossil-w64-$V.zip fossil.exe
 LIST
 (cd "$OUT" && ls)
