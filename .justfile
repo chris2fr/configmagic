@@ -42,14 +42,18 @@ vet-desktop:
 gui: build
     ./configmagic gui
 
-# Install what the website build needs.
-docs-deps:
-    pip install mkdocs pymdown-extensions
+# Create the Python virtualenv (.venv) with what the website build needs. Safe to run again.
+venv:
+    test -x .venv/bin/python || python3 -m venv .venv
+    .venv/bin/pip install --quiet --upgrade mkdocs pymdown-extensions
 
-# Build the website into ./site (the same build the server runs).
-docs:
-    cd mkdocs && mkdocs build
+# Build the website into ./site with MkDocs (the same build the server runs).
+mkdocs: venv
+    cd mkdocs && ../.venv/bin/mkdocs build
+
+# Same as `mkdocs`.
+docs: mkdocs
 
 # Preview the website at http://127.0.0.1:8000 while you edit docs/.
-docs-serve:
-    cd mkdocs && mkdocs serve
+docs-serve: venv
+    cd mkdocs && ../.venv/bin/mkdocs serve
