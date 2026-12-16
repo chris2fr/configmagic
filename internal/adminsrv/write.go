@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -43,6 +44,19 @@ func (s *Server) audit(actor, project, action, target string) {
 	}
 	defer f.Close()
 	fmt.Fprintf(f, "%s\t%s\t%s\t%s\t%s\n", time.Now().UTC().Format(time.RFC3339), actor, project, action, target)
+}
+
+// failed logs the real Fossil error to the service log (the journal) with any
+// secret blanked out, and returns the short message for the page.
+func (s *Server) failed(project, what string, err error, msg string, secrets ...string) error {
+	e := err.Error()
+	for _, x := range secrets {
+		if x != "" {
+			e = strings.ReplaceAll(e, x, "***")
+		}
+	}
+	log.Printf("admin: %s on %s failed: %s", what, project, e)
+	return errors.New(msg + " (details in the server log)")
 }
 
 func countAdmins(us []User) int {
@@ -165,7 +179,7 @@ func (s *Server) writeRoutes(mux *http.ServeMux) {
 		f := file(c.Project)
 		msg, err := core.ApplySkin(filepath.Dir(f), f, core.SkinOptions{Lang: c.Lang, SSOLogout: s.cfg.SkinSSOLogout, Wiki: c.Wiki})
 		if err != nil {
-			return nil, 500, errors.New("could not apply the skin")
+			return nil, 500, s.failed(c.Project, "apply skin", err, "could not apply the skin")
 		}
 		s.audit(actor, c.Project, "skin-apply", c.Lang)
 		return map[string]any{"ok": true, "message": msg}, 200, nil
@@ -216,10 +230,10 @@ func (s *Server) writeRoutes(mux *http.ServeMux) {
 		pw := randomPassword()
 		d := filepath.Dir(file(c.Project))
 		if _, err := core.RunFossil(d, "user", "new", c.Email, c.Email, pw, "-R", file(c.Project)); err != nil {
-			return nil, 500, errors.New("could not create the account")
+			return nil, 500, s.failed(c.Project, "create account", err, "could not create the account", pw)
 		}
 		if _, err := core.RunFossil(d, "user", "capabilities", c.Email, c.Caps, "-R", file(c.Project)); err != nil {
-			return nil, 500, errors.New("could not set the rights")
+			return nil, 500, s.failed(c.Project, "set rights", err, "could not set the rights")
 		}
 		s.audit(actor, c.Project, "user-create", c.Email+" "+c.Caps)
 		return map[string]any{"ok": true, "login": c.Email, "password": pw}, 200, nil
@@ -239,7 +253,7 @@ func (s *Server) writeRoutes(mux *http.ServeMux) {
 			return nil, 403, errors.New("only global administrators may change a setup account")
 		}
 		if _, err := core.RunFossil(filepath.Dir(file(c.Project)), "user", "capabilities", u.Login, c.Caps, "-R", file(c.Project)); err != nil {
-			return nil, 500, errors.New("could not set the rights")
+			return nil, 500, s.failed(c.Project, "set rights", err, "could not set the rights")
 		}
 		s.audit(actor, c.Project, "user-caps", u.Login+" "+c.Caps)
 		return map[string]any{"ok": true}, 200, nil
@@ -254,7 +268,7 @@ func (s *Server) writeRoutes(mux *http.ServeMux) {
 		}
 		pw := randomPassword()
 		if _, err := core.RunFossil(filepath.Dir(file(c.Project)), "user", "password", u.Login, pw, "-R", file(c.Project)); err != nil {
-			return nil, 500, errors.New("could not set the password")
+			return nil, 500, s.failed(c.Project, "set password", err, "could not set the password", pw)
 		}
 		s.audit(actor, c.Project, "user-password", u.Login)
 		return map[string]any{"ok": true, "login": u.Login, "password": pw}, 200, nil
@@ -276,7 +290,7 @@ func (s *Server) writeRoutes(mux *http.ServeMux) {
 		// the login is validated e-mail text here, but quote it anyway
 		q := strings.ReplaceAll(u.Login, "'", "''")
 		if _, err := core.RunFossil(filepath.Dir(file(c.Project)), "sql", "-R", file(c.Project), "DELETE FROM user WHERE login='"+q+"'"); err != nil {
-			return nil, 500, errors.New("could not delete the account")
+			return nil, 500, s.failed(c.Project, "delete account", err, "could not delete the account")
 		}
 		s.audit(actor, c.Project, "user-delete", u.Login)
 		return map[string]any{"ok": true}, 200, nil

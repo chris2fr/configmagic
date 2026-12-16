@@ -2,6 +2,8 @@ package adminsrv
 
 import (
 	"encoding/json"
+	"errors"
+	"log"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -202,5 +204,19 @@ func TestApplySkin(t *testing.T) {
 	}
 	if o, _ := exec.Command("fossil", "wiki", "list", "-R", filepath.Join(s.cfg.ReposDir, "sviatlana.fossil")).CombinedOutput(); !strings.Contains(string(o), "en/Index") {
 		t.Errorf("starter wiki missing: %s", o)
+	}
+}
+
+func TestFailureIsLoggedWithoutSecrets(t *testing.T) {
+	s := setup(t)
+	var buf strings.Builder
+	log.SetOutput(&buf)
+	defer log.SetOutput(os.Stderr)
+	err := s.failed("p", "create account", errors.New("fossil user new a@b a@b SECRETPW123 -R x: attempt to write a readonly database"), "could not create the account", "SECRETPW123")
+	if strings.Contains(buf.String(), "SECRETPW123") || !strings.Contains(buf.String(), "readonly database") {
+		t.Fatalf("log: %q", buf.String())
+	}
+	if !strings.Contains(err.Error(), "server log") || strings.Contains(err.Error(), "readonly") {
+		t.Fatalf("page message: %v", err)
 	}
 }

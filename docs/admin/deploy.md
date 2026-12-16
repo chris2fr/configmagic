@@ -46,6 +46,7 @@ The program uses Fossil: the bundled copy, `CONFIGMAGIC_FOSSIL`, or `fossil` on 
 
 ## Checklist before opening it
 
+- [ ] The repositories **folder** is writable by the service group (mode `2770`): SQLite needs it for its journal file.
 - [ ] `HOME` is writable by the service user (see above).
 - [ ] Listens on 127.0.0.1 only; nothing but the proxy can connect.
 - [ ] The proxy overwrites `X-Forwarded-Email`. Test: send the header yourself from outside; it must have no effect.

@@ -24,8 +24,20 @@ Sauvegardez les fichiers `.fossil`, le dossier `emails`, `admins.txt` et le jour
 | 403 pour un administrateur de projet | Son identifiant Fossil n'est pas exactement son e-mail en minuscules, ou il n'a pas `a`/`s` |
 | Projet absent de la liste | Pas de `<projet>.fossil` dans `--repos`, nom à caractères inhabituels, ou la personne ne l'administre pas |
 | Erreurs « fossil: ... » | Fossil introuvable, ou l'utilisateur du service ne peut pas écrire le fichier ou son dossier |
+| « could not set the rights » (ou création, mot de passe, suppression) | Lisez le journal du service (`journalctl -u configmagic-admin`) pour le vrai message de Fossil. Le plus souvent, le **dossier** des dépôts n'est pas inscriptible par le service : SQLite doit créer un fichier journal à côté du fichier `.fossil`, donc le dossier doit avoir l'écriture pour le groupe (mode `2770`, groupe de l'utilisateur du service), pas seulement le fichier (`0660`) |
 | Impossible de rétrograder | Règle du dernier administrateur ; en nommer un autre d'abord |
 | Changements non visibles aussitôt | Les lectures sont mises en cache quelques secondes |
+
+## Reproduire une panne en tant que service
+
+Lancez la même commande Fossil avec l'utilisateur du service et son dossier personnel pour voir la vraie erreur :
+
+```bash
+sudo -u configmagic-admin env HOME=/var/lib/configmagic-admin \
+    fossil user capabilities <identifiant> <droits> -R /var/fossil/<projet>.fossil
+```
+
+Le journal du service enregistre chaque action échouée avec le message de Fossil, mots de passe masqués.
 
 ## Limites connues
 

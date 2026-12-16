@@ -24,8 +24,20 @@ Back up the `.fossil` files, the `emails` folder, `admins.txt` and the audit log
 | 403 for a project administrator | Their Fossil login is not exactly their lowercase e-mail, or they lack `a`/`s` |
 | Project missing from the list | No `<project>.fossil` in `--repos`, name has odd characters, or the person does not administer it |
 | "fossil: ..." errors | Fossil is not found or the service user cannot write the file or its folder |
+| "could not set the rights" (or create, password, delete) | Read the service log (`journalctl -u configmagic-admin`) for the real Fossil message. Most often the **folder** holding the repositories is not writable by the service: SQLite must create a journal file next to the `.fossil` file, so the directory needs group write (mode `2770`, group of the service user), not only the file (`0660`) |
 | Cannot demote someone | The last administrator rule; make another one first |
 | Changes not visible at once | Reads are cached for a few seconds |
+
+## Reproduce a failure as the service
+
+Run the same Fossil command as the service user, with its home folder, to see the real error:
+
+```bash
+sudo -u configmagic-admin env HOME=/var/lib/configmagic-admin \
+    fossil user capabilities <login> <caps> -R /var/fossil/<project>.fossil
+```
+
+The service log records each failed action with Fossil's message, with passwords blanked out.
 
 ## Known limits
 
