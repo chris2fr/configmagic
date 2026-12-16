@@ -6,7 +6,7 @@ Pour la personne qui gère le serveur. Un projet hébergé est un fichier de dé
 
 ## Ce qu'il faut
 
-- Un serveur avec Fossil installé (le dépôt est un seul fichier `.fossil`).
+- Un serveur avec Fossil installé (le dépôt est un seul fichier `.fossil`). Installez-le depuis les paquets du système ; le programme porte aussi sa propre copie, mais un serveur web devrait utiliser un Fossil que vous gérez.
 - Un frontal web qui termine le HTTPS et passe les requêtes à Fossil (Caddy ou nginx).
 - Un nom d'hôte et un enregistrement DNS par projet.
 - Une méthode de connexion (ci-dessous).

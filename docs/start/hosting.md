@@ -6,7 +6,7 @@ For the person who runs the server. A hosted project is one Fossil repository fi
 
 ## What you need
 
-- A server with Fossil installed (the repository is one `.fossil` file).
+- A server with Fossil installed (the repository is one `.fossil` file). Install it from your system packages; the program also carries its own copy, but a web server should run a Fossil you manage.
 - A web front end that terminates HTTPS and passes requests to Fossil (Caddy or nginx).
 - A host name and DNS record for each project.
 - A sign-in method (below).

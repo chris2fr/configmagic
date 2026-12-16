@@ -31,7 +31,9 @@ Get the program for Linux, macOS or Windows from the [releases page](https://git
 
 ## What you need
 
-ConfigMagic drives [Fossil](https://fossil-scm.org). Release builds that include Fossil need nothing else; the others need it installed, and tell you the command for your system if it is missing:
+**Nothing to install.** The downloads for Linux (amd64), macOS (Intel and Apple silicon) and Windows (amd64), command line and desktop apps, include [Fossil](https://fossil-scm.org) 2.28 and unpack it the first time you run them. You do not need to know Fossil: ConfigMagic drives it for you.
+
+**Only if** you use a Linux or Windows arm64 build, or build ConfigMagic from source, Fossil must be installed (the program tells you the command for your system if it is missing):
 
 | System | Command |
 |---|---|
@@ -42,7 +44,7 @@ ConfigMagic drives [Fossil](https://fossil-scm.org). Release builds that include
 | Windows | `scoop install fossil` or `choco install fossil` |
 | Other | [ready-made downloads](https://fossil-scm.org/home/uv/download.html) |
 
-To use your own Fossil, set `CONFIGMAGIC_FOSSIL=/path/to/fossil`.
+To use your own Fossil instead of the bundled one, set `CONFIGMAGIC_FOSSIL=/path/to/fossil` or choose it in Settings. A server that hosts projects runs Fossil as its web server and needs it installed there; see [Hosting a project](start/hosting.md).
 
 ## Hosted Configurations
 
