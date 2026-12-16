@@ -46,6 +46,7 @@ Le programme utilise Fossil : la copie intégrée, `CONFIGMAGIC_FOSSIL`, ou `fos
 
 ## Liste de contrôle avant ouverture
 
+- [ ] `HOME` est inscriptible par l'utilisateur du service (voir ci-dessus).
 - [ ] Écoute sur 127.0.0.1 seulement ; rien d'autre que le proxy ne se connecte.
 - [ ] Le proxy écrase `X-Forwarded-Email`. Test : envoyez l'en-tête vous-même depuis l'extérieur ; il ne doit rien changer.
 - [ ] `admins.txt` ne contient que des personnes qui doivent voir tous les projets.
