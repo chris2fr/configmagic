@@ -24,13 +24,18 @@
   .add { color:var(--ok); } .del { color:var(--bad); }
   #msg { position:fixed; bottom:16px; right:16px; max-width:480px; padding:10px 14px; border-radius:8px; background:var(--card); border:1px solid var(--line); white-space:pre-wrap; display:none; }
   #msg.err { border-color:var(--bad); color:var(--bad); }
+  .lang { display:inline-flex; margin:-4px 0 12px; border:1px solid var(--line); border-radius:6px; overflow:hidden; }
+  .lang button { border:0; border-radius:0; padding:4px 12px; font-size:13px; font-weight:600; background:var(--card); color:var(--fg); }
+  .lang button + button { border-left:1px solid var(--line); }
+  .lang button:hover { background:var(--bg); }
+  .lang button.on { background:var(--accent); color:#fff; cursor:default; }
   .muted { color:var(--muted); } ul { margin:0; padding-left:18px; }
 </style>
 </head>
 <body>
 <aside>
   <h1>✨ ConfigMagic</h1>
-  <div class="muted" style="margin:-6px 0 10px"><a href="#" onclick="setLang('en');return false">EN</a> | <a href="#" onclick="setLang('fr');return false">FR</a></div>
+  <div class="lang" role="group" aria-label="Language"><button id="lang-en" onclick="setLang('en')">EN</button><button id="lang-fr" onclick="setLang('fr')">FR</button></div>
   <div id="groups"></div>
   <h2>New group</h2>
   <div class="row"><input id="newname" placeholder="name (e.g. acme)"></div>
@@ -127,6 +132,7 @@ function applyI18n(root) {
     for (const a of ['placeholder', 'title']) { const v = e.getAttribute(a); if (v && FR[v]) e.setAttribute(a, FR[v]); }
   });
 }
+document.getElementById('lang-' + lang).classList.add('on');
 function setLang(l) { localStorage.setItem('cm_lang', l); location.reload(); }
 </script>
 <script>
