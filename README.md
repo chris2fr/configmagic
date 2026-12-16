@@ -10,3 +10,5 @@ Site resulting from build [./site](./site). The website is not in the repositry,
 ## Tool
 
 `configmagic` is a Go binary wrapping [Fossil SCM](https://fossil-scm.org), with a command line and a local web GUI (`configmagic gui`). See [docs/cli.md](docs/cli.md). Build: `make build`; test: `make test`; all platforms: `make dist`.
+
+Tasks: `just` lists them (build, test, check, dist, desktop, docs). The `Makefile` does the same for build, test, dist and desktop and is what CI uses.
