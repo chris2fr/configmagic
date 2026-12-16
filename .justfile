@@ -16,7 +16,7 @@ build:
 
 # Run the tests (needs fossil on the PATH, otherwise the Fossil tests are skipped).
 test:
-    go test ./...
+    go test -p 1 ./...
 
 # Check formatting and run go vet on the main module.
 lint:
