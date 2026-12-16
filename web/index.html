@@ -263,6 +263,12 @@ if (bound) {
 }
 applyI18n(document.querySelector('aside'));
 applyI18n($('main'));
+// Heartbeat for the "Open in browser" mode: the server stops once this page is closed.
+if (!bound) {
+  const ping = () => fetch('/api/ping').catch(() => {});
+  ping(); setInterval(ping, 5000);
+  addEventListener('pagehide', () => fetch('/api/bye', { method: 'POST', keepalive: true, headers: { 'X-Requested-With': 'configmagic' } }).catch(() => {}));
+}
 loadGroups();
 </script>
 </body>

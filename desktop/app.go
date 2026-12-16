@@ -155,21 +155,33 @@ func (a *App) PickFile() (string, error) {
 	})
 }
 
-// OpenInBrowser starts the local web interface (127.0.0.1 only, one-time token)
-// the first time it is called and opens it in the default browser.
+// OpenInBrowser starts the local web interface (127.0.0.1 only, one-time
+// token) and opens it in a browser tab. It prefers a fixed port and falls back
+// to any free one. When the tab is closed the server stops by itself; the next
+// click starts a fresh one.
 func (a *App) OpenInBrowser() (text, error) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
+	if a.web != nil {
+		select {
+		case <-a.web.Done():
+			a.web = nil
+		default:
+		}
+	}
 	if a.web == nil {
-		r, err := guiserver.Start(0)
+		r, err := guiserver.StartWith(guiserver.Options{Port: webPort, FallbackToFree: true, AutoStop: true})
 		if err != nil {
 			return nil, err
 		}
 		a.web = r
 	}
 	runtime.BrowserOpenURL(a.ctx, a.web.URL)
-	return text{"text": "Opened in browser"}, nil
+	return text{"text": "Opened in browser", "port": a.web.Port}, nil
 }
+
+// webPort is tried first so the address is predictable; any free port is used if it is taken.
+const webPort = 47831
 
 func (a *App) shutdown(ctx context.Context) {
 	a.mu.Lock()

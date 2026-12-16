@@ -2,9 +2,11 @@ package guiserver
 
 import (
 	"net/http"
+	"net/http/cookiejar"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 
@@ -115,5 +117,103 @@ func TestStartServesAndStops(t *testing.T) {
 	r.Stop()
 	if _, err := http.Get(r.URL); err == nil {
 		t.Error("still serving after Stop")
+	}
+}
+
+func session(t *testing.T, r *Running) *http.Client {
+	t.Helper()
+	jar, _ := cookiejar.New(nil)
+	c := &http.Client{Jar: jar}
+	resp, err := c.Get(r.URL)
+	if err != nil || resp.StatusCode != 200 {
+		t.Fatalf("open page: %v %v", resp, err)
+	}
+	resp.Body.Close()
+	return c
+}
+
+func call(t *testing.T, c *http.Client, r *Running, method, path string) {
+	t.Helper()
+	req, _ := http.NewRequest(method, "http://127.0.0.1:"+strconv.Itoa(r.Port)+path, nil)
+	req.Header.Set("X-Requested-With", "configmagic")
+	resp, err := c.Do(req)
+	if err != nil || resp.StatusCode != 200 {
+		t.Fatalf("%s %s: %v %v", method, path, resp, err)
+	}
+	resp.Body.Close()
+}
+
+func stopped(r *Running, within time.Duration) bool {
+	select {
+	case <-r.Done():
+		return true
+	case <-time.After(within):
+		return false
+	}
+}
+
+func TestAutoStopWhenPageNeverOpens(t *testing.T) {
+	r, err := StartWith(Options{AutoStop: true, IdleTimeout: 300 * time.Millisecond, Grace: 100 * time.Millisecond})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !stopped(r, 3*time.Second) {
+		t.Fatal("server kept running with no page")
+	}
+}
+
+func TestAutoStopAfterPageClosed(t *testing.T) {
+	r, _ := StartWith(Options{AutoStop: true, IdleTimeout: time.Minute, Grace: 200 * time.Millisecond})
+	defer r.Stop()
+	c := session(t, r)
+	call(t, c, r, "GET", "/api/ping")
+	if stopped(r, 400*time.Millisecond) {
+		t.Fatal("stopped while the page was open")
+	}
+	call(t, c, r, "POST", "/api/bye")
+	if !stopped(r, 3*time.Second) {
+		t.Fatal("still running after the page closed")
+	}
+}
+
+func TestReloadDoesNotStop(t *testing.T) {
+	r, _ := StartWith(Options{AutoStop: true, IdleTimeout: time.Minute, Grace: 400 * time.Millisecond})
+	defer r.Stop()
+	c := session(t, r)
+	call(t, c, r, "GET", "/api/ping")
+	call(t, c, r, "POST", "/api/bye") // old page unloads...
+	time.Sleep(100 * time.Millisecond)
+	call(t, c, r, "GET", "/api/ping") // ...the reloaded page is back in time
+	if stopped(r, 1200*time.Millisecond) {
+		t.Fatal("a reload stopped the server")
+	}
+}
+
+func TestPortFallback(t *testing.T) {
+	a, err := StartWith(Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer a.Stop()
+	if _, err := StartWith(Options{Port: a.Port}); err == nil {
+		t.Error("taken port accepted without fallback")
+	}
+	b, err := StartWith(Options{Port: a.Port, FallbackToFree: true})
+	if err != nil {
+		t.Fatalf("fallback: %v", err)
+	}
+	defer b.Stop()
+	if b.Port == a.Port || b.Port == 0 {
+		t.Errorf("fallback port %d (taken: %d)", b.Port, a.Port)
+	}
+}
+
+func TestStandaloneIgnoresBye(t *testing.T) {
+	r, _ := Start(0)
+	defer r.Stop()
+	c := session(t, r)
+	call(t, c, r, "POST", "/api/bye")
+	if stopped(r, 600*time.Millisecond) {
+		t.Fatal("configmagic gui must keep running")
 	}
 }

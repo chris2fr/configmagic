@@ -9,6 +9,8 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"sync"
+	"time"
 
 	"github.com/chris2fr/configmagic/internal/core"
 	"github.com/chris2fr/configmagic/web"
@@ -17,7 +19,14 @@ import (
 type server struct {
 	token string
 	host  string
+
+	mu       sync.Mutex
+	lastPing time.Time // last heartbeat from an open page
+	byeAt    time.Time // last "page closed" notice
 }
+
+func (s *server) ping() { s.mu.Lock(); s.lastPing = time.Now(); s.mu.Unlock() }
+func (s *server) bye()  { s.mu.Lock(); s.byeAt = time.Now(); s.mu.Unlock() }
 
 // guard blocks DNS rebinding (Host check), cross-site requests (cookie is
 // SameSite=Strict, POSTs need a custom header) and anyone without the token.
@@ -57,6 +66,10 @@ func (s *server) routes() http.Handler {
 		w.Header().Set("Cache-Control", "no-store")
 		_, _ = w.Write(web.Index)
 	})
+	// A page tells the server it is open (ping) and when it is closing (bye);
+	// only servers started with AutoStop act on this.
+	mux.HandleFunc("/api/ping", s.guard(func(w http.ResponseWriter, r *http.Request) { s.ping(); writeJSON(w, map[string]any{"ok": true}, nil) }))
+	mux.HandleFunc("/api/bye", s.guard(mustPost(func(w http.ResponseWriter, r *http.Request) { s.bye(); writeJSON(w, map[string]any{"ok": true}, nil) })))
 	mux.HandleFunc("/api/groups", s.guard(s.groups))
 	mux.HandleFunc("/api/init", s.guard(s.initH))
 	mux.HandleFunc("/api/status", s.guard(s.withGroup(func(d string, _ *http.Request) (any, error) {
@@ -206,31 +219,92 @@ func (s *server) initH(w http.ResponseWriter, r *http.Request) {
 // Running is a started web interface.
 type Running struct {
 	// URL is the full address, including the one-time token.
-	URL string
-	srv *http.Server
-	err chan error
+	URL  string
+	Port int
+	srv  *http.Server
+	done chan struct{}
+	err  error
 }
 
-// Start serves the interface on 127.0.0.1 (port 0 = any free port) behind a random one-time token.
-func Start(port int) (*Running, error) {
-	ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", port))
+// Options for StartWith.
+type Options struct {
+	// Port to listen on. 0 = any free port.
+	Port int
+	// FallbackToFree: if Port is taken, use any free port instead of failing.
+	FallbackToFree bool
+	// AutoStop stops the server when the page is closed: no heartbeat for
+	// IdleTimeout, or a closing notice not followed by a new heartbeat within
+	// Grace (so a reload does not stop it).
+	AutoStop    bool
+	IdleTimeout time.Duration // default 2 minutes
+	Grace       time.Duration // default 5 seconds
+}
+
+// Start serves the interface on 127.0.0.1 (port 0 = any free port) until stopped.
+func Start(port int) (*Running, error) { return StartWith(Options{Port: port}) }
+
+// StartWith serves the interface on 127.0.0.1 behind a random one-time token.
+func StartWith(o Options) (*Running, error) {
+	ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", o.Port))
+	if err != nil && o.Port != 0 && o.FallbackToFree {
+		ln, err = net.Listen("tcp", "127.0.0.1:0")
+	}
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("cannot listen on port %d: %w", o.Port, err)
 	}
 	tb := make([]byte, 16)
 	_, _ = rand.Read(tb)
 	s := &server{token: hex.EncodeToString(tb), host: ln.Addr().String()}
 	r := &Running{
-		URL: fmt.Sprintf("http://%s/?t=%s", s.host, s.token),
-		srv: &http.Server{Handler: s.routes()},
-		err: make(chan error, 1),
+		URL:  fmt.Sprintf("http://%s/?t=%s", s.host, s.token),
+		Port: ln.Addr().(*net.TCPAddr).Port,
+		srv:  &http.Server{Handler: s.routes()},
+		done: make(chan struct{}),
 	}
-	go func() { r.err <- r.srv.Serve(ln) }()
+	go func() { r.err = r.srv.Serve(ln); close(r.done) }()
+	if o.AutoStop {
+		idle, grace := o.IdleTimeout, o.Grace
+		if idle <= 0 {
+			idle = 2 * time.Minute
+		}
+		if grace <= 0 {
+			grace = 5 * time.Second
+		}
+		go s.watch(r, idle, grace)
+	}
 	return r, nil
 }
 
+// watch stops the server once the page that was opened for it is gone.
+func (s *server) watch(r *Running, idle, grace time.Duration) {
+	started := time.Now()
+	tick := time.NewTicker(grace / 5)
+	defer tick.Stop()
+	for {
+		select {
+		case <-r.done:
+			return
+		case now := <-tick.C:
+			s.mu.Lock()
+			last, bye := s.lastPing, s.byeAt
+			s.mu.Unlock()
+			switch {
+			case last.IsZero() && now.Sub(started) > idle: // the page never opened
+				r.Stop()
+			case !last.IsZero() && now.Sub(last) > idle: // heartbeats stopped
+				r.Stop()
+			case !bye.IsZero() && bye.After(last) && now.Sub(bye) > grace: // closed, not reloaded
+				r.Stop()
+			}
+		}
+	}
+}
+
 // Wait blocks until the server stops.
-func (r *Running) Wait() error { return <-r.err }
+func (r *Running) Wait() error { <-r.done; return r.err }
+
+// Done is closed when the server has stopped.
+func (r *Running) Done() <-chan struct{} { return r.done }
 
 // Stop shuts the server down.
 func (r *Running) Stop() { _ = r.srv.Close() }
