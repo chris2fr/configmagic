@@ -1,0 +1,120 @@
+<th1>
+  # 1. Determine active language (default to 'fr')
+  set lang "fr"
+  if {[info exists ::COOKIE(lang)]} {
+    set lang $::COOKIE(lang)
+  }
+  set q [getParameter lang ""]
+  if {$q eq "en" || $q eq "fr" || $q eq "ar"} {
+    set lang $q
+  }
+
+  # 2. Set text direction
+  set dir "ltr"
+  if {$lang eq "ar"} {
+    set dir "rtl"
+  }
+
+  # 3. Define translation dictionary
+  if {$lang eq "en"} {
+    set t_home "Home"
+    set t_timeline "Timeline"
+    set t_files "Files"
+    set t_branches "Branches"
+    set t_tags "Tags"
+    set t_tickets "Tickets"
+    set t_wiki "Wiki"
+    set t_forum "Forum"
+    set t_admin "Admin"
+    set t_login "Login"
+    set t_logout "Logout"
+    set t_logged_in "Logged in as"
+  } elseif {$lang eq "ar"} {
+    set t_home "الرئيسية"
+    set t_timeline "السجل الزمني"
+    set t_files "الملفات"
+    set t_branches "الفروع"
+    set t_tags "الوسوم"
+    set t_tickets "التذاكر"
+    set t_wiki "الويكي"
+    set t_forum "المنتدى"
+    set t_admin "الإدارة"
+    set t_login "تسجيل الدخول"
+    set t_logout "تسجيل الخروج"
+    set t_logged_in "مسجل الدخول باسم"
+  } else {
+    set t_home "Accueil"
+    set t_timeline "Historique"
+    set t_files "Fichiers"
+    set t_branches "Branches"
+    set t_tags "Étiquettes"
+    set t_tickets "Tickets"
+    set t_wiki "Wiki"
+    set t_forum "Forum"
+    set t_admin "Administration"
+    set t_login "Connexion"
+    set t_logout "Déconnexion"
+    set t_logged_in "Connecté en tant que"
+  }
+</th1>
+<!DOCTYPE html>
+<html lang="$<lang>" dir="$<dir>">
+<head>
+<base href="$baseurl/$current_page" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>$<project_name>: $<title></title>
+<link rel="alternate" type="application/rss+xml" title="RSS" href="$home/timeline.rss" />
+<link rel="stylesheet" href="$stylesheet_url" type="text/css" />
+</head>
+<body>
+<div class="header">
+  <div class="title">
+    <div class="project-name">$<project_name></div>
+    <div class="page-title">$<title></div>
+  </div>
+  <div class="status">
+    <span class="lang-switch" dir="ltr">
+      <a href="?lang=fr" onclick="document.cookie='lang=fr;path=/;max-age=31536000'">FR</a> |
+      <a href="?lang=en" onclick="document.cookie='lang=en;path=/;max-age=31536000'">EN</a> |
+      <a href="?lang=ar" onclick="document.cookie='lang=ar;path=/;max-age=31536000'">عربي</a>
+    </span>
+    &nbsp;•&nbsp;
+    <th1>
+      if {[info exists login]} {
+        html "$t_logged_in <b>[htmlize $login]</b> — <a href='$home/login'>$t_logout</a>"
+      } else {
+        html "<a href='$home/login'>$t_login</a>"
+      }
+    </th1>
+  </div>
+</div>
+
+<nav class="mainmenu">
+  <th1>
+    proc menulink {url label} {
+      upvar home home current_page current
+      set cls ""
+      if {[string match "$url*" "/$current"]} { set cls " class='active'" }
+      html "<a href='$home$url'$cls>$label</a>"
+    }
+    if {$lang eq "en"} {
+      menulink /doc/trunk/docs/en/home.md $t_home
+    } elseif {$lang eq "ar"} {
+      menulink /doc/trunk/docs/ar/home.md $t_home
+    } else {
+      menulink /doc/trunk/docs/fr/home.md $t_home
+    }
+    menulink /timeline $t_timeline
+    menulink /dir $t_files
+    menulink /brlist $t_branches
+    menulink /taglist $t_tags
+    if {[hascap r]} { menulink /reportlist $t_tickets }
+    if {[hascap j]} { menulink /wiki $t_wiki }
+    if {[hascap 2]} { menulink /forum $t_forum }
+    if {[hascap s]} { menulink /setup $t_admin }
+  </th1>
+</nav>
+
+<div class="content">
+

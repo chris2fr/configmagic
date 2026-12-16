@@ -1,0 +1,71 @@
+</div>
+<div class="footer">
+  <th1>
+    if {$lang eq "en"} {
+      html "Powered by <a href='https://fossil-scm.org'>Fossil</a> $release_version — Page generated in [expr {([utime]+[stime])/1000.0}] ms"
+    } elseif {$lang eq "ar"} {
+      html "مدعوم بواسطة <a href='https://fossil-scm.org'>Fossil</a> $release_version — تم إنشاء الصفحة في [expr {([utime]+[stime])/1000.0}] مللي ثانية"
+    } else {
+      html "Propulsé par <a href='https://fossil-scm.org'>Fossil</a> $release_version — Page générée en [expr {([utime]+[stime])/1000.0}] ms"
+    }
+  </th1>
+</div>
+
+<script nonce="$nonce">
+(function() {
+  var lang = document.documentElement.lang || "fr";
+  var prefixes = ["fr/", "en/", "ar/"];
+  var activePrefix = lang + "/";
+
+  // Filter wiki list items on /wcontent
+  if (window.location.pathname.indexOf("/wcontent") !== -1) {
+    var content = document.querySelector(".content");
+    if (!content) return;
+
+    var items = content.querySelectorAll("li");
+    var hiddenItems = [];
+
+    items.forEach(function(li) {
+      var link = li.querySelector("a");
+      if (!link) return;
+      var text = link.textContent.trim();
+      var hasLangPrefix = prefixes.some(function(p) { return text.indexOf(p) === 0; });
+
+      if (hasLangPrefix && text.indexOf(activePrefix) !== 0) {
+        li.style.display = "none";
+        hiddenItems.push(li);
+      }
+    });
+
+    // Add a toggle button if other-language pages were hidden
+    if (hiddenItems.length > 0) {
+      var labels = {
+        fr: ["Afficher toutes les langues (" + hiddenItems.length + " masquées)", "Masquer les autres langues"],
+        en: ["Show all languages (" + hiddenItems.length + " hidden)", "Hide other languages"],
+        ar: ["عرض جميع اللغات (" + hiddenItems.length + " مخفية)", "إخفاء اللغات الأخرى"]
+      };
+      var pair = labels[lang] || labels.fr;
+      var showingAll = false;
+
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = pair[0];
+      btn.style.cssText = "margin-bottom:1rem;padding:0.35rem 0.75rem;cursor:pointer;";
+
+      btn.addEventListener("click", function() {
+        showingAll = !showingAll;
+        hiddenItems.forEach(function(li) {
+          li.style.display = showingAll ? "" : "none";
+        });
+        btn.textContent = showingAll ? pair[1] : pair[0];
+      });
+
+      var list = content.querySelector("ul");
+      if (list) list.parentNode.insertBefore(btn, list);
+    }
+  }
+})();
+</script>
+</body>
+</html>
+
