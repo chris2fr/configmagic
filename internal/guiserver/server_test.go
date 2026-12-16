@@ -78,7 +78,7 @@ func TestGUIOpenFolder(t *testing.T) {
 		h.ServeHTTP(w, r)
 		return w.Code
 	}
-	if c := post("/api/opener?value=" + fake + "%20--new"); c != 200 {
+	if c := post("/api/prefs?opener=" + fake + "%20--new"); c != 200 {
 		t.Fatalf("set opener: %d", c)
 	}
 	if c := post("/api/openfolder?group=demo"); c != 200 {

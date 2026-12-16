@@ -1,0 +1,71 @@
+package main
+
+import (
+	"os"
+	"strings"
+
+	"github.com/wailsapp/wails/v2/pkg/menu"
+	"github.com/wailsapp/wails/v2/pkg/menu/keys"
+	"github.com/wailsapp/wails/v2/pkg/runtime"
+)
+
+// Labels in French; English is the fallback (the key itself).
+var frMenu = map[string]string{
+	"File": "Fichier", "New group…": "Nouveau groupe…", "Clone…": "Cloner…", "Open existing…": "Ouvrir un existant…",
+	"Open in browser": "Ouvrir dans le navigateur", "Settings…": "Paramètres…", "Quit": "Quitter",
+	"View": "Affichage", "Language": "Langue", "English": "English", "Français": "Français",
+	"Theme": "Thème", "System": "Système", "Light": "Clair", "Dark": "Sombre",
+	"Help": "Aide", "Documentation": "Documentation", "Source code": "Code source", "About ConfigMagic": "À propos de ConfigMagic",
+}
+
+// startLang is the menu language before the page has told us its own.
+func startLang() string {
+	for _, v := range []string{"LC_ALL", "LC_MESSAGES", "LANG"} {
+		if l := os.Getenv(v); l != "" {
+			return map[bool]string{true: "fr", false: "en"}[strings.HasPrefix(strings.ToLower(l), "fr")]
+		}
+	}
+	return "en"
+}
+
+// menu builds the application menu. Every item only tells the page what was
+// chosen (event "menu"); the page does the work, the same code as its own menu bar in a browser.
+func (a *App) menu(lang string) *menu.Menu {
+	tr := func(s string) string {
+		if lang == "fr" {
+			if v, ok := frMenu[s]; ok {
+				return v
+			}
+		}
+		return s
+	}
+	send := func(action string) menu.Callback {
+		return func(*menu.CallbackData) { runtime.EventsEmit(a.ctx, "menu", action) }
+	}
+	m := menu.NewMenu()
+	f := m.AddSubmenu(tr("File"))
+	f.AddText(tr("New group…"), keys.CmdOrCtrl("n"), send("new"))
+	f.AddText(tr("Clone…"), nil, send("clone"))
+	f.AddText(tr("Open existing…"), keys.CmdOrCtrl("o"), send("open"))
+	f.AddSeparator()
+	f.AddText(tr("Open in browser"), nil, send("browser"))
+	f.AddText(tr("Settings…"), keys.CmdOrCtrl(","), send("settings"))
+	f.AddSeparator()
+	f.AddText(tr("Quit"), keys.CmdOrCtrl("q"), func(*menu.CallbackData) { runtime.Quit(a.ctx) })
+
+	v := m.AddSubmenu(tr("View"))
+	l := v.AddSubmenu(tr("Language"))
+	l.AddText("English", nil, send("lang-en"))
+	l.AddText("Français", nil, send("lang-fr"))
+	th := v.AddSubmenu(tr("Theme"))
+	th.AddText(tr("System"), nil, send("theme-system"))
+	th.AddText(tr("Light"), nil, send("theme-light"))
+	th.AddText(tr("Dark"), nil, send("theme-dark"))
+
+	h := m.AddSubmenu(tr("Help"))
+	h.AddText(tr("Documentation"), nil, send("docs"))
+	h.AddText(tr("Source code"), nil, send("source"))
+	h.AddSeparator()
+	h.AddText(tr("About ConfigMagic"), nil, send("about"))
+	return m
+}

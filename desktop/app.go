@@ -2,6 +2,9 @@ package main
 
 import (
 	"context"
+	"errors"
+	"runtime/debug"
+	"strings"
 	"sync"
 
 	"github.com/chris2fr/configmagic/internal/core"
@@ -132,13 +135,44 @@ func (a *App) OpenFolder(group string) (text, error) {
 	return a.run(group, func(d string) (string, error) { return "Opened " + d, core.OpenFolder(d) })
 }
 
-// Opener returns the chosen file-manager command ("" = system default).
-func (a *App) Opener() (text, error) { return text{"text": core.GetOpener()}, nil }
+// Prefs returns the settings window's data (see guiserver.PrefsView).
+func (a *App) Prefs() (map[string]any, error) {
+	guiserver.Version = appVersion()
+	return guiserver.PrefsView(), nil
+}
 
-// SetOpener stores the file-manager command.
-func (a *App) SetOpener(v string) (text, error) {
-	err := core.SetOpener(v)
-	return text{"text": core.GetOpener()}, err
+// SetPrefs stores the settings: file manager, working-folder root and Fossil program.
+func (a *App) SetPrefs(opener, workRoot, fossilPath string) (map[string]any, error) {
+	err := core.SetPrefs(core.Prefs{Opener: opener, WorkRoot: workRoot, FossilPath: fossilPath})
+	return guiserver.PrefsView(), err
+}
+
+// OpenURL opens a documentation link in the default browser. Only ConfigMagic's own
+// site and repository are allowed; the page cannot open arbitrary addresses.
+func (a *App) OpenURL(u string) error {
+	for _, ok := range []string{"https://www.configmagic.com/", "https://github.com/chris2fr/configmagic"} {
+		if strings.HasPrefix(u, ok) {
+			runtime.BrowserOpenURL(a.ctx, u)
+			return nil
+		}
+	}
+	return errors.New("address not allowed")
+}
+
+// SetLanguage re-labels the native menu ("en" or "fr").
+func (a *App) SetLanguage(lang string) {
+	if a.ctx == nil {
+		return
+	}
+	runtime.MenuSetApplicationMenu(a.ctx, a.menu(lang))
+	runtime.MenuUpdateApplicationMenu(a.ctx)
+}
+
+func appVersion() string {
+	if bi, ok := debug.ReadBuildInfo(); ok && bi.Main.Version != "" && bi.Main.Version != "(devel)" {
+		return bi.Main.Version
+	}
+	return "dev"
 }
 
 // Adopt adds an existing checkout folder, or imports a Fossil repository file, as a group.

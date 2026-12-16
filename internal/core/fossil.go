@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/chris2fr/configmagic/internal/fossilbin"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -32,12 +31,9 @@ func HomeDir() string {
 
 // runFossil runs the fossil binary in dir and returns combined output.
 func RunFossil(dir string, args ...string) (string, error) {
-	bin := fossilbin.Path(HomeDir())
+	bin, _ := fossilBinary()
 	if bin == "" {
-		bin = "fossil"
-		if _, err := exec.LookPath(bin); err != nil {
-			return "", errors.New(fossilMissing())
-		}
+		return "", errors.New(fossilMissing())
 	}
 	cmd := exec.Command(bin, args...)
 	cmd.Dir = dir
@@ -381,6 +377,9 @@ func Groups() []Group {
 
 // DefaultDir is where a new group's checkout goes when none is given: ~/ConfigMagic/<name>.
 func DefaultDir(name string) string {
+	if r := LoadPrefs().WorkRoot; r != "" {
+		return filepath.Join(r, name)
+	}
 	if u, err := os.UserHomeDir(); err == nil {
 		return filepath.Join(u, "ConfigMagic", name)
 	}

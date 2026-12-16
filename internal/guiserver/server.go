@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"path/filepath"
 	"sync"
 	"time"
 
@@ -147,12 +148,13 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("/api/openfolder", s.guard(mustPost(s.withGroup(func(d string, _ *http.Request) (any, error) {
 		return map[string]any{"text": "Opened " + d}, core.OpenFolder(d)
 	}))))
-	mux.HandleFunc("/api/opener", s.guard(func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/api/prefs", s.guard(func(w http.ResponseWriter, r *http.Request) {
 		var err error
 		if r.Method == http.MethodPost {
-			err = core.SetOpener(r.URL.Query().Get("value"))
+			q := r.URL.Query()
+			err = core.SetPrefs(core.Prefs{Opener: q.Get("opener"), WorkRoot: q.Get("work_root"), FossilPath: q.Get("fossil_path")})
 		}
-		writeJSON(w, map[string]any{"text": core.GetOpener()}, err)
+		writeJSON(w, PrefsView(), err)
 	}))
 	return mux
 }
@@ -308,3 +310,19 @@ func (r *Running) Done() <-chan struct{} { return r.done }
 
 // Stop shuts the server down.
 func (r *Running) Stop() { _ = r.srv.Close() }
+
+// Version is shown in the About box; the programs set it at start-up.
+var Version = "dev"
+
+// PrefsView is what the settings window shows: the stored settings, the Fossil
+// in use and the defaults that apply when a setting is empty.
+func PrefsView() map[string]any {
+	def := core.DefaultDir("")
+	return map[string]any{
+		"prefs":        core.LoadPrefs(),
+		"fossil":       core.WhichFossil(),
+		"default_root": filepath.Clean(def),
+		"home":         core.HomeDir(),
+		"version":      Version,
+	}
+}

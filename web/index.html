@@ -7,8 +7,11 @@
 <style>
   :root { --bg:#f6f7f9; --fg:#1b1f24; --muted:#667085; --card:#fff; --line:#dde1e7; --accent:#5b3fd1; --bad:#b42318; --ok:#067647; }
   @media (prefers-color-scheme: dark) { :root { --bg:#14161a; --fg:#e8eaed; --muted:#9aa3b2; --card:#1e2127; --line:#2f343c; --accent:#9b87f5; --bad:#f97066; --ok:#47cd89; } }
+  html[data-theme="light"] { --bg:#f6f7f9; --fg:#1b1f24; --muted:#667085; --card:#fff; --line:#dde1e7; --accent:#5b3fd1; --bad:#b42318; --ok:#067647; color-scheme:light; }
+  html[data-theme="dark"] { --bg:#14161a; --fg:#e8eaed; --muted:#9aa3b2; --card:#1e2127; --line:#2f343c; --accent:#9b87f5; --bad:#f97066; --ok:#47cd89; color-scheme:dark; }
   * { box-sizing: border-box; }
-  body { margin:0; font:15px/1.45 system-ui,sans-serif; background:var(--bg); color:var(--fg); display:flex; min-height:100vh; }
+  body { margin:0; font:15px/1.45 system-ui,sans-serif; background:var(--bg); color:var(--fg); display:flex; flex-direction:column; min-height:100vh; }
+  #app { display:flex; flex:1; min-height:0; }
   aside { width:260px; padding:16px; border-right:1px solid var(--line); background:var(--card); }
   main { flex:1; padding:20px; min-width:0; }
   h1 { font-size:18px; margin:0 0 12px; } h2 { font-size:14px; margin:20px 0 8px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
@@ -24,6 +27,20 @@
   .add { color:var(--ok); } .del { color:var(--bad); }
   #msg { position:fixed; bottom:16px; right:16px; max-width:480px; padding:10px 14px; border-radius:8px; background:var(--card); border:1px solid var(--line); white-space:pre-wrap; display:none; }
   #msg.err { border-color:var(--bad); color:var(--bad); }
+  #menubar { display:flex; gap:2px; padding:3px 8px; background:var(--card); border-bottom:1px solid var(--line); position:relative; z-index:5; }
+  #menubar > div { position:relative; }
+  #menubar .top { border:0; background:none; padding:4px 10px; border-radius:5px; }
+  #menubar .top:hover, #menubar .top.open { background:var(--bg); }
+  #menubar .pop { display:none; position:absolute; left:0; top:100%; min-width:230px; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:4px; box-shadow:0 8px 24px rgba(0,0,0,.18); }
+  #menubar .pop.open { display:block; }
+  #menubar .pop button { display:block; width:100%; text-align:left; border:0; background:none; padding:6px 10px; border-radius:5px; }
+  #menubar .pop button:hover { background:var(--accent); color:#fff; }
+  #menubar .pop hr { border:0; border-top:1px solid var(--line); margin:4px 0; }
+  dialog { border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--fg); padding:20px 22px; width:min(560px,92vw); }
+  dialog::backdrop { background:rgba(0,0,0,.45); }
+  dialog h1 { margin:0 0 6px; } dialog label { display:block; margin:14px 0 4px; font-weight:600; }
+  dialog .hint { color:var(--muted); font-size:13px; margin:3px 0 0; } dialog input, dialog select { width:100%; }
+  dialog .row.end { justify-content:flex-end; margin-top:18px; }
   .lang { display:inline-flex; margin:-4px 0 12px; border:1px solid var(--line); border-radius:6px; overflow:hidden; }
   .lang button { border:0; border-radius:0; padding:4px 12px; font-size:13px; font-weight:600; background:var(--card); color:var(--fg); }
   .lang button + button { border-left:1px solid var(--line); }
@@ -33,6 +50,8 @@
 </style>
 </head>
 <body>
+<nav id="menubar" hidden></nav>
+<div id="app">
 <aside>
   <h1>✨ ConfigMagic</h1>
   <div class="lang" role="group" aria-label="Language"><button id="lang-en" onclick="setLang('en')">EN</button><button id="lang-fr" onclick="setLang('fr')">FR</button></div>
@@ -52,6 +71,32 @@
   <div class="row"><button id="inbrowser" hidden>Open in browser</button></div>
 </aside>
 <main id="main"><p class="muted">Select or create a group.</p></main>
+</div>
+<dialog id="settings">
+  <h1>Settings</h1>
+  <label for="s-lang">Language</label>
+  <select id="s-lang"><option value="en">English</option><option value="fr">Français</option></select>
+  <label for="s-theme">Theme</label>
+  <select id="s-theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
+  <label for="s-root">Folder for new working folders</label>
+  <input id="s-root" placeholder="~/ConfigMagic">
+  <p class="hint">New groups get their working folder inside this one. Existing groups do not move.</p>
+  <label for="s-opener">File manager program</label>
+  <input id="s-opener" placeholder="(system default)">
+  <p class="hint">Used by Open folder, for example thunar or nautilus --new-window. Empty uses the system's.</p>
+  <label for="s-fossil">Fossil program</label>
+  <input id="s-fossil" placeholder="(bundled or on your PATH)">
+  <p class="hint" id="s-fossil-now"></p>
+  <p class="hint" id="s-home"></p>
+  <div class="row end"><button id="s-cancel">Cancel</button><button class="primary" id="s-save">Save</button></div>
+</dialog>
+<dialog id="about">
+  <h1>✨ ConfigMagic</h1>
+  <p id="about-version" class="muted"></p>
+  <p>Configuration management on top of Fossil: document where things are, never the secrets themselves.</p>
+  <p><a href="https://www.configmagic.com/" id="about-site">www.configmagic.com</a></p>
+  <div class="row end"><button class="primary" id="about-close">Close</button></div>
+</dialog>
 <div id="msg"></div>
 <script>
 // Interface language: English or French. Follows the browser/system language,
@@ -119,7 +164,44 @@ const FR = {
  "Opened": "Ouvert",
  "Choose a checkout folder or a .fossil file first": "Choisissez d'abord un dossier de travail ou un fichier .fossil",
  "changed": "modifié",
- "new": "nouveau"
+ "new": "nouveau",
+ "Settings": "Paramètres",
+ "Settings…": "Paramètres…",
+ "Language": "Langue",
+ "Theme": "Thème",
+ "System": "Système",
+ "Light": "Clair",
+ "Dark": "Sombre",
+ "Folder for new working folders": "Dossier des nouveaux dossiers de travail",
+ "New groups get their working folder inside this one. Existing groups do not move.": "Les nouveaux groupes ont leur dossier de travail dans celui-ci. Les groupes existants ne bougent pas.",
+ "File manager program": "Gestionnaire de fichiers",
+ "(system default)": "(celui du système)",
+ "Used by Open folder, for example thunar or nautilus --new-window. Empty uses the system's.": "Utilisé par Ouvrir le dossier, par exemple thunar ou nautilus --new-window. Vide : celui du système.",
+ "Fossil program": "Programme Fossil",
+ "(bundled or on your PATH)": "(intégré ou dans votre PATH)",
+ "Cancel": "Annuler",
+ "Save": "Enregistrer",
+ "Close": "Fermer",
+ "Configuration management on top of Fossil: document where things are, never the secrets themselves.": "Gestion de configuration au-dessus de Fossil : documentez où sont les choses, jamais les secrets eux-mêmes.",
+ "File": "Fichier",
+ "View": "Affichage",
+ "Help": "Aide",
+ "New group…": "Nouveau groupe…",
+ "Clone…": "Cloner…",
+ "Open existing…": "Ouvrir un existant…",
+ "English": "English",
+ "Documentation": "Documentation",
+ "Source code": "Code source",
+ "About ConfigMagic": "À propos de ConfigMagic",
+ "Quit": "Quitter",
+ "Version": "Version",
+ "Fossil in use:": "Fossil utilisé :",
+ "bundled": "intégré",
+ "from your settings": "d'après vos paramètres",
+ "from CONFIGMAGIC_FOSSIL": "d'après CONFIGMAGIC_FOSSIL",
+ "on your PATH": "dans votre PATH",
+ "not found": "introuvable",
+ "Data folder:": "Dossier des données :"
 };
 let lang = localStorage.getItem('cm_lang') || ((navigator.language || '').toLowerCase().startsWith('fr') ? 'fr' : 'en');
 document.documentElement.lang = lang;
@@ -165,7 +247,8 @@ const desktopCalls = {
   merge: (A, p) => A.Merge(p.group, p.name, p.integrate === '1'),
   undo: (A, p) => A.Undo(p.group),
   openfolder: (A, p) => A.OpenFolder(p.group),
-  opener: (A, p, post) => post ? A.SetOpener(p.value || '') : A.Opener(),
+  prefs: (A, p, post) => post ? A.SetPrefs(p.opener || '', p.work_root || '', p.fossil_path || '') : A.Prefs(),
+  openurl: (A, p) => A.OpenURL(p.url),
   remote: (A, p, post) => post ? A.SetRemote(p.group, p.url) : A.Remote(p.group),
   setting: (A, p, post) => post ? A.SetSetting(p.group, p.name, p.value) : A.Setting(p.group, p.name),
 };
@@ -200,7 +283,7 @@ const select = guard(async name => {
   const files = [...st.changes.map(f => `<li>${esc(f)} <span class="muted">(changed)</span></li>`), ...st.extras.map(f => `<li>${esc(f)} <span class="muted">(new)</span></li>`)].join('');
   $('main').innerHTML = `
     <h1>${esc(name)}</h1>
-    <div class="row"><button id="openf">Open folder</button><input id="opener" placeholder="file manager program (empty = system default)"><button id="setopener">Set</button></div>
+    <div class="row"><button id="openf">Open folder</button></div>
     <h2>Pending changes</h2>
     ${files ? `<ul>${files}</ul>` : '<p class="muted">Working tree is clean.</p>'}
     <div class="row"><input id="cmsg" placeholder="Commit message"><button class="primary" id="commit">Commit</button><button id="showdiff">Show diff</button></div>
@@ -224,9 +307,7 @@ const select = guard(async name => {
   $('sync').onclick = guard(async () => { toast('Syncing…'); const r = await api('sync', { group: name }, true); toast(r.text || 'Synced'); select(name); });
   $('autosync').onchange = guard(async () => { await api('setting', { group: name, name: 'autosync', value: $('autosync').checked ? 'on' : 'off' }, true); toast('Saved'); });
   applyI18n($('main'));
-  api('opener').then(r => $('opener').value = r.text).catch(() => {});
   $('openf').onclick = guard(async () => { const r = await api('openfolder', { group: name }, true); toast(r.text); });
-  $('setopener').onclick = guard(async () => { await api('opener', { value: $('opener').value.trim() }, true); toast('Saved'); });
   const act = (id, fn) => $(id).onclick = guard(async () => { const r = await fn(); toast(r.text || 'Done'); select(name); });
   act('switch', () => api('switch', { group: name, name: $('swsel').value }, true));
   act('newb', () => api('branch', { group: name, name: $('newbranch').value.trim() }, true));
@@ -262,7 +343,71 @@ if (bound) {
   $('browse').onclick = guard(async () => { const d = await window.go.main.App.PickFolder(); if (d) $('newdir').value = d; });
 }
 applyI18n(document.querySelector('aside'));
+applyI18n($('settings'));
+applyI18n($('about'));
 applyI18n($('main'));
+// ---- theme, menus, settings window -------------------------------------
+const theme = () => localStorage.getItem('cm_theme') || 'system';
+function applyTheme(v) { if (v === 'light' || v === 'dark') document.documentElement.dataset.theme = v; else delete document.documentElement.dataset.theme; }
+applyTheme(theme());
+const SITE = 'https://www.configmagic.com/', SRC = 'https://github.com/chris2fr/configmagic';
+async function openURL(u) { if (bound) await api('openurl', { url: u }); else window.open(u, '_blank', 'noopener'); }
+const focusField = id => { $(id).scrollIntoView({ block: 'center' }); $(id).focus(); };
+
+const ACTIONS = {
+  new: () => focusField('newname'), clone: () => focusField('cloneurl'), open: () => focusField('opendir'),
+  browser: () => $('inbrowser').click(), settings: () => openSettings(), about: () => openAbout(),
+  'lang-en': () => setLang('en'), 'lang-fr': () => setLang('fr'),
+  'theme-system': () => setTheme('system'), 'theme-light': () => setTheme('light'), 'theme-dark': () => setTheme('dark'),
+  docs: () => openURL(SITE), source: () => openURL(SRC),
+};
+const doAction = a => guard(async () => { if (ACTIONS[a]) await ACTIONS[a](); })();
+function setTheme(v) { localStorage.setItem('cm_theme', v); applyTheme(v); }
+
+// Same items as the native menu in the desktop app (desktop/menu.go).
+const MENU = [
+  ['File', [['New group…', 'new'], ['Clone…', 'clone'], ['Open existing…', 'open'], '-', ['Settings…', 'settings']]],
+  ['View', [['English', 'lang-en'], ['Français', 'lang-fr'], '-', ['System', 'theme-system'], ['Light', 'theme-light'], ['Dark', 'theme-dark']]],
+  ['Help', [['Documentation', 'docs'], ['Source code', 'source'], '-', ['About ConfigMagic', 'about']]],
+];
+function buildMenubar() {
+  const bar = $('menubar'); bar.hidden = false;
+  bar.innerHTML = MENU.map(([name, items], i) => `<div><button class="top" data-i="${i}">${t(name)}</button><div class="pop" id="pop${i}">${
+    items.map(it => it === '-' ? '<hr>' : `<button data-a="${it[1]}">${t(it[0])}</button>`).join('')}</div></div>`).join('');
+  const closeAll = () => bar.querySelectorAll('.open').forEach(e => e.classList.remove('open'));
+  bar.querySelectorAll('.top').forEach(b => b.onclick = e => { e.stopPropagation(); const p = $('pop' + b.dataset.i), was = p.classList.contains('open'); closeAll(); if (!was) { p.classList.add('open'); b.classList.add('open'); } });
+  bar.querySelectorAll('.pop button').forEach(b => b.onclick = () => { closeAll(); doAction(b.dataset.a); });
+  document.addEventListener('click', closeAll);
+}
+if (bound) {
+  // native menu: the app sends what was chosen; tell it our language so it can re-label
+  window.runtime.EventsOn('menu', doAction);
+  window.go.main.App.SetLanguage(lang);
+} else buildMenubar();
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === ',') { e.preventDefault(); openSettings(); } });
+
+const fossilWhere = { environment: 'from CONFIGMAGIC_FOSSIL', settings: 'from your settings', bundled: 'bundled', system: 'on your PATH', missing: 'not found' };
+async function openSettings() {
+  const v = await api('prefs'), p = v.prefs;
+  $('s-lang').value = lang; $('s-theme').value = theme();
+  $('s-root').value = p.work_root || ''; $('s-root').placeholder = v.default_root;
+  $('s-opener').value = p.opener || ''; $('s-fossil').value = p.fossil_path || '';
+  const f = v.fossil;
+  $('s-fossil-now').textContent = t('Fossil in use:') + ' ' + (f.source === 'missing' ? t('not found') : `${f.version.split('\n')[0].replace(/^This is /, '').replace(/ \[.*$/, '')} (${t(fossilWhere[f.source])})`);
+  $('s-home').textContent = t('Data folder:') + ' ' + v.home;
+  $('settings').showModal();
+}
+$('s-cancel').onclick = () => $('settings').close();
+$('s-save').onclick = guard(async () => {
+  await api('prefs', { opener: $('s-opener').value, work_root: $('s-root').value, fossil_path: $('s-fossil').value }, true);
+  setTheme($('s-theme').value);
+  $('settings').close(); toast('Saved');
+  if ($('s-lang').value !== lang) setLang($('s-lang').value);
+});
+async function openAbout() { const v = await api('prefs'); $('about-version').textContent = t('Version') + ' ' + v.version; $('about').showModal(); }
+$('about-close').onclick = () => $('about').close();
+$('about-site').onclick = e => { e.preventDefault(); doAction('docs'); };
+
 // Heartbeat for the "Open in browser" mode: the server stops once this page is closed.
 if (!bound) {
   const ping = () => fetch('/api/ping').catch(() => {});

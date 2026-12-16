@@ -15,6 +15,7 @@ func runGUI(args []string) {
 	port := fs.Int("port", 0, "port to listen on (default: random)")
 	_ = fs.Parse(args)
 
+	guiserver.Version = version
 	r, err := guiserver.Start(*port)
 	if err != nil {
 		die(err)
