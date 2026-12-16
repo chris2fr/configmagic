@@ -39,6 +39,10 @@
   <div class="row"><input id="cloneurl" placeholder="https://host/repo"></div>
   <div class="row"><input id="clonename" placeholder="group name"></div>
   <div class="row"><button id="clone">Clone</button></div>
+  <h2>Open existing</h2>
+  <div class="row"><input id="opendir" placeholder="existing checkout folder"><button id="browse2" hidden>Browse…</button></div>
+  <div class="row"><input id="openname" placeholder="group name (default: folder name)"></div>
+  <div class="row"><button id="adopt">Open</button></div>
 </aside>
 <main id="main"><p class="muted">Select or create a group.</p></main>
 <div id="msg"></div>
@@ -53,6 +57,7 @@ const bound = window.go && window.go.main && window.go.main.App;
 const desktopCalls = {
   groups: (A, p) => A.Groups(),
   init: (A, p) => A.Init(p.group, p.dir || ''),
+  adopt: (A, p) => A.Adopt(p.group || '', p.dir || ''),
   clone: (A, p) => A.Clone(p.group, p.url, p.dir || ''),
   status: (A, p) => A.Status(p.group),
   diff: (A, p) => A.Diff(p.group),
@@ -148,7 +153,14 @@ $('clone').onclick = guard(async () => {
   toast('Cloning…'); await api('clone', { group: name, url }, true);
   $('cloneurl').value = $('clonename').value = ''; toast('Cloned ' + name); await loadGroups(); select(name);
 });
+$('adopt').onclick = guard(async () => {
+  const dir = $('opendir').value.trim(); if (!dir) throw new Error('Choose the checkout folder first');
+  const r = await api('adopt', { group: $('openname').value.trim(), dir }, true);
+  $('opendir').value = $('openname').value = ''; toast('Opened ' + r.group); await loadGroups(); select(r.group);
+});
 if (bound) {
+  $('browse2').hidden = false;
+  $('browse2').onclick = guard(async () => { const d = await window.go.main.App.PickFolder(); if (d) $('opendir').value = d; });
   $('browse').hidden = false;
   $('browse').onclick = guard(async () => { const d = await window.go.main.App.PickFolder(); if (d) $('newdir').value = d; });
 }

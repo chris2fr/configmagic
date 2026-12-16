@@ -134,3 +134,12 @@ func (a *App) SetOpener(v string) (text, error) {
 	err := core.SetOpener(v)
 	return text{"text": core.GetOpener()}, err
 }
+
+// Adopt registers an existing Fossil checkout folder as a group.
+func (a *App) Adopt(group, dir string) (text, error) {
+	if group == "" {
+		group = core.SuggestName(dir)
+	}
+	d, err := core.AdoptGroup(group, dir)
+	return text{"dir": d, "group": group}, err
+}

@@ -61,7 +61,9 @@ jobs:
             name: linux-amd64
             blob: fossil-linux-amd64
             build: wails build -tags webkit2_41 -skipbindings
-            package: tar -czf ../dist/ConfigMagic-linux-amd64.tar.gz -C build/bin ConfigMagic
+            package: |
+              cp packaging/linux/install.sh packaging/linux/configmagic.desktop packaging/linux/configmagic.svg build/bin/
+              tar -czf ../dist/ConfigMagic-linux-amd64.tar.gz -C build/bin ConfigMagic install.sh configmagic.desktop configmagic.svg
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4

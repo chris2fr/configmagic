@@ -136,6 +136,15 @@ func (s *server) routes() http.Handler {
 		out, err := core.Undo(d)
 		return map[string]any{"text": out}, err
 	}))))
+	mux.HandleFunc("/api/adopt", s.guard(mustPost(func(w http.ResponseWriter, r *http.Request) {
+		q := r.URL.Query()
+		name := q.Get("group")
+		if name == "" {
+			name = core.SuggestName(q.Get("dir"))
+		}
+		d, err := core.AdoptGroup(name, q.Get("dir"))
+		writeJSON(w, map[string]any{"dir": d, "group": name}, err)
+	})))
 	mux.HandleFunc("/api/clone", s.guard(mustPost(s.cloneH)))
 	mux.HandleFunc("/api/sync", s.guard(mustPost(s.withGroup(func(d string, _ *http.Request) (any, error) {
 		out, err := core.SyncGroup(d)

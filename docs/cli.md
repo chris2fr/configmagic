@@ -14,6 +14,10 @@ Opens a local web interface in your browser: list and create groups, see pending
 
 A native window (built with [Wails](https://wails.io)) with the same interface as `configmagic gui`, plus a native folder picker. Download `ConfigMagic-macos-universal.zip`, `ConfigMagic-windows-amd64.zip` or `ConfigMagic-linux-amd64.tar.gz` from the releases page. The builds are not code-signed: on macOS right-click the app and choose Open the first time, and Windows will show a SmartScreen warning.
 
+**Linux menu entry:** unpack the `.tar.gz` and run `./install.sh`. It puts the program, a launcher and an icon under `~/.local`, so ConfigMagic shows up in your application menu (Manjaro/Arch: `sudo pacman -S webkit2gtk-4.1` first).
+
+**Open existing:** the *Open existing* box in the sidebar adds a folder that is already a Fossil checkout (for example one made with plain `fossil open`) as a group. Nothing is copied or changed.
+
 The Linux app needs WebKitGTK 4.1 (Ubuntu 24.04 or later, Fedora, Arch). To build it yourself, see [Building and releasing](build.md).
 
 ## Where things are stored
