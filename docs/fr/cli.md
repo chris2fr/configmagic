@@ -10,7 +10,7 @@
 configmagic gui
 ```
 
-Ouvre une interface web locale dans votre navigateur : lister et créer des groupes, voir les modifications en attente et les différences, valider (avec la recherche de secrets), parcourir l'historique, revenir à une version antérieure, créer, changer et fusionner des branches. **Ouvrir le dossier** ouvre le dossier de travail d'un groupe dans votre gestionnaire de fichiers ; saisissez un autre programme (par exemple `thunar` ou `nautilus --new-window`) dans le champ voisin pour l'utiliser à la place de celui du système. L'interface n'écoute que sur `127.0.0.1`, avec un jeton à usage unique dans l'adresse affichée au démarrage. Elle est en anglais ou en français, selon la langue de votre navigateur ; les liens EN | FR en haut du menu latéral permettent de changer. Les messages issus de Fossil restent en anglais.
+Ouvre une interface web locale dans votre navigateur : lister et créer des bases, voir les modifications en attente et les différences, valider (avec la recherche de secrets), parcourir l'historique, revenir à une version antérieure, créer, changer et fusionner des branches. **Ouvrir le dossier** ouvre le dossier de travail d'une base dans votre gestionnaire de fichiers ; saisissez un autre programme (par exemple `thunar` ou `nautilus --new-window`) dans le champ voisin pour l'utiliser à la place de celui du système. L'interface n'écoute que sur `127.0.0.1`, avec un jeton à usage unique dans l'adresse affichée au démarrage. Elle est en anglais ou en français, selon la langue de votre navigateur ; les liens EN | FR en haut du menu latéral permettent de changer. Les messages issus de Fossil restent en anglais.
 
 ## Application de bureau
 
@@ -18,7 +18,7 @@ Une fenêtre native (construite avec [Wails](https://wails.io)) avec la même in
 
 **Entrée de menu sous Linux :** décompressez le `.tar.gz` et lancez `./install.sh`. Il installe le programme, un lanceur et une icône sous `~/.local`, et ConfigMagic apparaît dans votre menu d'applications (Manjaro/Arch : faites d'abord `sudo pacman -S webkit2gtk-4.1`).
 
-**Ouvrir un existant :** la zone *Ouvrir un existant* du menu latéral ajoute comme groupe un dossier qui est déjà un dossier de travail Fossil (par exemple créé avec `fossil open`). Rien n'est copié ni modifié.
+**Ouvrir un existant :** la zone *Ouvrir un existant* du menu latéral ajoute comme base un dossier qui est déjà un dossier de travail Fossil (par exemple créé avec `fossil open`). Rien n'est copié ni modifié.
 
 L'application Linux a besoin de WebKitGTK 4.1 (Ubuntu 24.04 ou plus récent, Fedora, Arch). Pour la compiler vous-même, voir [Compiler et publier](build.md).
 
@@ -26,16 +26,16 @@ L'application Linux a besoin de WebKitGTK 4.1 (Ubuntu 24.04 ou plus récent, Fed
 
 | Quoi | Où |
 |---|---|
-| Le dépôt Fossil (historique, branches, utilisateurs) | `~/.configmagic/repos/<groupe>.fossil` |
-| Le dossier de travail (les fichiers que vous modifiez) | `~/ConfigMagic/<groupe>/` par défaut, ou le dossier choisi à la création ou au clonage |
-| Quel groupe est dans quel dossier, connexions SSO, choix du gestionnaire de fichiers | `~/.configmagic/` |
+| Le dépôt Fossil (historique, branches, utilisateurs) | `~/.configmagic/repos/<base>.fossil` |
+| Le dossier de travail (les fichiers que vous modifiez) | `~/ConfigMagic/<base>/` par défaut, ou le dossier choisi à la création ou au clonage |
+| Quelle base est dans quel dossier, connexions SSO, choix du gestionnaire de fichiers | `~/.configmagic/` |
 
 Définissez `CONFIGMAGIC_HOME` pour déplacer `~/.configmagic`. Sauvegardez à la fois le fichier `.fossil` et votre dossier de travail : l'historique est dans le premier, les modifications non validées dans le second.
 
 ## Démarrage rapide
 
 ```bash
-configmagic init acme              # nouveau regroupement, dossier de travail ./acme
+configmagic init acme              # nouvelle base, dossier de travail ./acme
 cd acme
 cp /etc/nginx/nginx.conf .
 configmagic commit -m "Import de la config nginx"
@@ -51,10 +51,10 @@ configmagic ui                     # historique, wiki et tickets
 | Commande | Rôle |
 |---|---|
 | `gui [--no-open] [--port N]` | Ouvre l'interface graphique |
-| `clone <url> [groupe] [dossier]` | Clone un dépôt Fossil distant dans un nouveau groupe |
+| `clone <url> [base] [dossier]` | Clone un dépôt Fossil distant dans une nouvelle base |
 | `login`, `logout`, `sso` | Connexion aux serveurs derrière SSO, voir [SSO](sso.md) |
-| `init <groupe> [dossier]` | Crée un dépôt et un dossier de travail pour un regroupement |
-| `list` | Liste les regroupements de cette machine |
+| `init <base> [dossier]` | Crée un dépôt et un dossier de travail pour une base |
+| `list` | Liste les bases de cette machine |
 | `add`, `status`, `diff` | Suivre des fichiers, voir les changements |
 | `commit -m <msg>` / `snapshot` | Ajoute et retire des fichiers, recherche des secrets, valide |
 | `log` | Chronologie des changements |

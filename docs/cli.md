@@ -10,7 +10,7 @@
 configmagic gui
 ```
 
-Opens a local web interface in your browser: list and create groups, see pending changes and diffs, commit (with the secret check), browse history, go back to an earlier version, and create, switch and merge branches. **Open folder** opens a group's working folder in your file manager; type another program (for example `thunar` or `nautilus --new-window`) in the field beside it to use that instead of the system default. It listens on `127.0.0.1` only, with a one-time token in the URL printed at startup.
+Opens a local web interface in your browser: list and create bases, see pending changes and diffs, commit (with the secret check), browse history, go back to an earlier version, and create, switch and merge branches. **Open folder** opens a base's working folder in your file manager; type another program (for example `thunar` or `nautilus --new-window`) in the field beside it to use that instead of the system default. It listens on `127.0.0.1` only, with a one-time token in the URL printed at startup.
 
 ## Desktop app
 
@@ -18,7 +18,7 @@ A native window (built with [Wails](https://wails.io)) with the same interface a
 
 **Linux menu entry:** unpack the `.tar.gz` and run `./install.sh`. It puts the program, a launcher and an icon under `~/.local`, so ConfigMagic shows up in your application menu (Manjaro/Arch: `sudo pacman -S webkit2gtk-4.1` first).
 
-**Open existing:** the *Open existing* box in the sidebar adds a folder that is already a Fossil checkout (for example one made with plain `fossil open`) as a group. Nothing is copied or changed.
+**Open existing:** the *Open existing* box in the sidebar adds a folder that is already a Fossil checkout (for example one made with plain `fossil open`) as a base. Nothing is copied or changed.
 
 The Linux app needs WebKitGTK 4.1 (Ubuntu 24.04 or later, Fedora, Arch). To build it yourself, see [Building and releasing](build.md).
 
@@ -26,16 +26,16 @@ The Linux app needs WebKitGTK 4.1 (Ubuntu 24.04 or later, Fedora, Arch). To buil
 
 | What | Where |
 |---|---|
-| The Fossil repository (history, branches, users) | `~/.configmagic/repos/<group>.fossil` |
-| The working folder (the files you edit) | `~/ConfigMagic/<group>/` by default, or the folder you chose when creating or cloning |
-| Which group lives in which folder, SSO logins, folder-opener choice | `~/.configmagic/` |
+| The Fossil repository (history, branches, users) | `~/.configmagic/repos/<base>.fossil` |
+| The working folder (the files you edit) | `~/ConfigMagic/<base>/` by default, or the folder you chose when creating or cloning |
+| Which base lives in which folder, SSO logins, folder-opener choice | `~/.configmagic/` |
 
 Set `CONFIGMAGIC_HOME` to move `~/.configmagic`. Back up both the `.fossil` file and your working folder: the history is in the former, uncommitted edits in the latter.
 
 ## Quick start
 
 ```bash
-configmagic init acme              # new grouping, checkout in ./acme
+configmagic init acme              # new base, checkout in ./acme
 cd acme
 cp /etc/nginx/nginx.conf .
 configmagic commit -m "Import nginx config"
@@ -51,10 +51,10 @@ configmagic ui                     # browse history, wiki and tickets
 | Command | Purpose |
 |---|---|
 | `gui [--no-open] [--port N]` | Open the graphical interface |
-| `clone <url> [group] [dir]` | Clone a remote Fossil repository into a new group |
+| `clone <url> [base] [dir]` | Clone a remote Fossil repository into a new base |
 | `login`, `logout`, `sso` | Log in to hosts behind single sign-on, see [Single sign-on](sso.md) |
-| `init <group> [dir]` | Create a repository and checkout for a grouping |
-| `list` | List groupings on this machine |
+| `init <base> [dir]` | Create a repository and checkout for a base |
+| `list` | List bases on this machine |
 | `add`, `status`, `diff` | Track files, see changes |
 | `commit -m <msg>` / `snapshot` | Add and remove files, scan for secrets, commit |
 | `log` | Timeline of changes |

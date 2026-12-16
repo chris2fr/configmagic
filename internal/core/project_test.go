@@ -15,7 +15,7 @@ func TestProject(t *testing.T) {
 		t.Skip("fossil unavailable:", err)
 	}
 	if p.Name != "demo" {
-		t.Errorf("new groups are named after the group, got %q", p.Name)
+		t.Errorf("new bases are named after the base, got %q", p.Name)
 	}
 	want := Project{Name: "Acme's \"prod\" ☃ servers", Description: "Line one; it's 100% fine\nline two with 'quotes', \"double\" and ;--"}
 	if err := SetProject(dir, want); err != nil {

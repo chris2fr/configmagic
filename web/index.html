@@ -57,21 +57,21 @@
   <h1>✨ ConfigMagic</h1>
   <div class="lang" role="group" aria-label="Language"><button id="lang-en" onclick="setLang('en')">EN</button><button id="lang-fr" onclick="setLang('fr')">FR</button></div>
   <div id="groups"></div>
-  <h2>New group</h2>
+  <h2>New base</h2>
   <div class="row"><input id="newname" placeholder="name (e.g. acme)"></div>
   <div class="row"><input id="newdir" placeholder="folder (default ~/ConfigMagic/name)"><button id="browse" hidden>Browse…</button></div>
   <div class="row"><button class="primary" id="create">Create</button></div>
   <h2>Clone</h2>
   <div class="row"><input id="cloneurl" placeholder="https://host/repo"></div>
-  <div class="row"><input id="clonename" placeholder="group name"></div>
+  <div class="row"><input id="clonename" placeholder="base name"></div>
   <div class="row"><button id="clone">Clone</button></div>
   <h2>Open existing</h2>
   <div class="row"><input id="opendir" placeholder="existing checkout folder or .fossil file"><button id="browse2" hidden>Folder…</button><button id="browse3" hidden>File…</button></div>
-  <div class="row"><input id="openname" placeholder="group name (default: folder name)"></div>
+  <div class="row"><input id="openname" placeholder="base name (default: folder name)"></div>
   <div class="row"><button id="adopt">Open</button></div>
   <div class="row"><button id="inbrowser" hidden>Open in browser</button></div>
 </aside>
-<main id="main"><p class="muted">Select or create a group.</p></main>
+<main id="main"><p class="muted">Select or create a base.</p></main>
 </div>
 <dialog id="settings">
   <h1>Settings</h1>
@@ -81,7 +81,7 @@
   <select id="s-theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
   <label for="s-root">Folder for new working folders</label>
   <input id="s-root" placeholder="~/ConfigMagic">
-  <p class="hint">New groups get their working folder inside this one. Existing groups do not move.</p>
+  <p class="hint">New bases get their working folder inside this one. Existing bases do not move.</p>
   <label for="s-opener">File manager program</label>
   <input id="s-opener" placeholder="(system default)">
   <p class="hint">Used by Open folder, for example thunar or nautilus --new-window. Empty uses the system's.</p>
@@ -103,8 +103,8 @@
 // Interface language: English or French. Follows the browser/system language,
 // or the choice made with the EN | FR links (kept in localStorage).
 const FR = {
- "Select or create a group.": "Choisissez ou créez un groupe.",
- "New group": "Nouveau groupe",
+ "Select or create a base.": "Choisissez ou créez une base.",
+ "New base": "Nouvelle base",
  "name (e.g. acme)": "nom (ex. acme)",
  "folder (default ~/ConfigMagic/name)": "dossier (par défaut ~/ConfigMagic/nom)",
  "Browse…": "Parcourir…",
@@ -115,12 +115,12 @@ const FR = {
  "Imported": "Importé",
  "Create": "Créer",
  "Clone": "Cloner",
- "group name": "nom du groupe",
+ "base name": "nom de la base",
  "Open existing": "Ouvrir un existant",
  "existing checkout folder or .fossil file": "dossier de travail existant ou fichier .fossil",
- "group name (default: folder name)": "nom du groupe (par défaut : nom du dossier)",
+ "base name (default: folder name)": "nom de la base (par défaut : nom du dossier)",
  "Open": "Ouvrir",
- "No groups yet.": "Aucun groupe pour l'instant.",
+ "No bases yet.": "Aucune base pour l'instant.",
  "Open folder": "Ouvrir le dossier",
  "file manager program (empty = system default)": "gestionnaire de fichiers (vide = celui du système)",
  "Set": "Définir",
@@ -174,7 +174,7 @@ const FR = {
  "Light": "Clair",
  "Dark": "Sombre",
  "Folder for new working folders": "Dossier des nouveaux dossiers de travail",
- "New groups get their working folder inside this one. Existing groups do not move.": "Les nouveaux groupes ont leur dossier de travail dans celui-ci. Les groupes existants ne bougent pas.",
+ "New bases get their working folder inside this one. Existing bases do not move.": "Les nouvelles bases ont leur dossier de travail dans celui-ci. Les bases existantes ne bougent pas.",
  "File manager program": "Gestionnaire de fichiers",
  "(system default)": "(celui du système)",
  "Used by Open folder, for example thunar or nautilus --new-window. Empty uses the system's.": "Utilisé par Ouvrir le dossier, par exemple thunar ou nautilus --new-window. Vide : celui du système.",
@@ -187,7 +187,7 @@ const FR = {
  "File": "Fichier",
  "View": "Affichage",
  "Help": "Aide",
- "New group…": "Nouveau groupe…",
+ "New base…": "Nouvelle base…",
  "Clone…": "Cloner…",
  "Open existing…": "Ouvrir un existant…",
  "English": "English",
@@ -206,12 +206,12 @@ const FR = {
  "Open Fossil UI": "Ouvrir l'interface Fossil",
  "Starting Fossil…": "Démarrage de Fossil…",
  "Fossil UI opened": "Interface Fossil ouverte",
- "Select a group first": "Choisissez d'abord un groupe",
- "Project": "Projet",
- "project name": "nom du projet",
- "project description": "description du projet",
- "Save project": "Enregistrer le projet",
- "Project saved": "Projet enregistré"
+ "Select a base first": "Choisissez d'abord une base",
+ "Details": "Détails",
+ "display name": "nom affiché",
+ "description": "description",
+ "Save details": "Enregistrer les détails",
+ "Details saved": "Détails enregistrés"
 };
 let lang = localStorage.getItem('cm_lang') || ((navigator.language || '').toLowerCase().startsWith('fr') ? 'fr' : 'en');
 document.documentElement.lang = lang;
@@ -282,7 +282,7 @@ const guard = f => async (...a) => { try { await f(...a); } catch (e) { toast(e.
 
 const loadGroups = guard(async () => {
   const gs = await api('groups');
-  $('groups').innerHTML = gs.map(g => `<div class="group ${g.name === cur ? 'sel' : ''}" data-g="${esc(g.name)}" title="${esc(g.dir)}"><span>${esc(g.name)}</span>${g.changed ? `<span class="badge">${g.changed}</span>` : ''}</div>`).join('') || '<p class="muted">' + t('No groups yet.') + '</p>';
+  $('groups').innerHTML = gs.map(g => `<div class="group ${g.name === cur ? 'sel' : ''}" data-g="${esc(g.name)}" title="${esc(g.dir)}"><span>${esc(g.name)}</span>${g.changed ? `<span class="badge">${g.changed}</span>` : ''}</div>`).join('') || '<p class="muted">' + t('No bases yet.') + '</p>';
   document.querySelectorAll('.group').forEach(e => e.onclick = () => select(e.dataset.g));
 });
 
@@ -296,10 +296,10 @@ const select = guard(async name => {
   $('main').innerHTML = `
     <h1>${esc(name)}</h1>
     <div class="row"><button id="openf">Open folder</button><button id="fossilui">Open Fossil UI</button></div>
-    <h2>Project</h2>
-    <div class="row"><input id="pname" placeholder="project name"></div>
-    <div class="row"><textarea id="pdesc" rows="3" placeholder="project description"></textarea></div>
-    <div class="row"><button id="psave">Save project</button></div>
+    <h2>Details</h2>
+    <div class="row"><input id="pname" placeholder="display name"></div>
+    <div class="row"><textarea id="pdesc" rows="3" placeholder="description"></textarea></div>
+    <div class="row"><button id="psave">Save details</button></div>
     <h2>Pending changes</h2>
     ${files ? `<ul>${files}</ul>` : '<p class="muted">Working tree is clean.</p>'}
     <div class="row"><input id="cmsg" placeholder="Commit message"><button class="primary" id="commit">Commit</button><button id="showdiff">Show diff</button></div>
@@ -324,7 +324,7 @@ const select = guard(async name => {
   $('autosync').onchange = guard(async () => { await api('setting', { group: name, name: 'autosync', value: $('autosync').checked ? 'on' : 'off' }, true); toast('Saved'); });
   applyI18n($('main'));
   api('project', { group: name }).then(r => { $('pname').value = r.name; $('pdesc').value = r.description; }).catch(() => {});
-  $('psave').onclick = guard(async () => { await api('project', { group: name, name: $('pname').value, description: $('pdesc').value }, true); toast('Project saved'); });
+  $('psave').onclick = guard(async () => { await api('project', { group: name, name: $('pname').value, description: $('pdesc').value }, true); toast('Details saved'); });
   $('fossilui').onclick = guard(() => openFossilUI(name));
   $('openf').onclick = guard(async () => { const r = await api('openfolder', { group: name }, true); toast(r.text); });
   const act = (id, fn) => $(id).onclick = guard(async () => { const r = await fn(); toast(r.text || 'Done'); select(name); });
@@ -374,7 +374,7 @@ async function openURL(u) { if (bound) await api('openurl', { url: u }); else wi
 const focusField = id => { $(id).scrollIntoView({ block: 'center' }); $(id).focus(); };
 
 async function openFossilUI(name) {
-  if (!name) throw new Error(t('Select a group first'));
+  if (!name) throw new Error(t('Select a base first'));
   // open the tab first (still inside the click) so pop-up blockers allow it
   const w = bound ? null : window.open('', '_blank');
   try {
@@ -397,7 +397,7 @@ function setTheme(v) { localStorage.setItem('cm_theme', v); applyTheme(v); }
 
 // Same items as the native menu in the desktop app (desktop/menu.go).
 const MENU = [
-  ['File', [['New group…', 'new'], ['Clone…', 'clone'], ['Open existing…', 'open'], '-', ['Open Fossil UI', 'fossilui'], ['Settings…', 'settings']]],
+  ['File', [['New base…', 'new'], ['Clone…', 'clone'], ['Open existing…', 'open'], '-', ['Open Fossil UI', 'fossilui'], ['Settings…', 'settings']]],
   ['View', [['English', 'lang-en'], ['Français', 'lang-fr'], '-', ['System', 'theme-system'], ['Light', 'theme-light'], ['Dark', 'theme-dark']]],
   ['Help', [['Documentation', 'docs'], ['Source code', 'source'], '-', ['About ConfigMagic', 'about']]],
 ];

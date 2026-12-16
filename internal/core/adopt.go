@@ -41,7 +41,7 @@ func AdoptGroup(name, dir string) (string, error) {
 		name = SuggestName(dir)
 	}
 	if !groupRe.MatchString(name) {
-		return "", errors.New("group name may only contain letters, digits, . _ -")
+		return "", errors.New("base name may only contain letters, digits, . _ -")
 	}
 	if _, err := RunFossil(dir, "info"); err != nil {
 		return "", err
@@ -53,11 +53,11 @@ func AdoptGroup(name, dir string) (string, error) {
 		if old == dir {
 			return dir, nil
 		}
-		return "", fmt.Errorf("group %q already exists (%s)", name, old)
+		return "", fmt.Errorf("base %q already exists (%s)", name, old)
 	}
 	for g, d := range reg {
 		if d == dir {
-			return "", fmt.Errorf("this folder is already group %q", g)
+			return "", fmt.Errorf("this folder is already base %q", g)
 		}
 	}
 	if err := os.MkdirAll(HomeDir(), 0o755); err != nil {
@@ -83,7 +83,7 @@ func ImportGroup(name, file, dir string) (string, error) {
 		name = SuggestName(strings.TrimSuffix(file, filepath.Ext(file)))
 	}
 	if !groupRe.MatchString(name) {
-		return "", errors.New("group name may only contain letters, digits, . _ -")
+		return "", errors.New("base name may only contain letters, digits, . _ -")
 	}
 	if dir == "" {
 		dir = DefaultDir(name)
@@ -103,7 +103,7 @@ func ImportGroup(name, file, dir string) (string, error) {
 	defer regMu.Unlock()
 	reg := LoadRegistry()
 	if _, ok := reg[name]; ok {
-		return "", fmt.Errorf("group %q already exists", name)
+		return "", fmt.Errorf("base %q already exists", name)
 	}
 	repo := filepath.Join(HomeDir(), "repos", name+".fossil")
 	if _, err := os.Stat(repo); err == nil {

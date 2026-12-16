@@ -12,9 +12,9 @@ ConfigMagic utilise [Fossil SCM](https://fossil-scm.org) pour gérer la configur
 | Fonctionne hors ligne, synchronise plus tard | Entièrement distribué : validez en local, puis `sync` vers un serveur quand c'est possible. |
 | Documentation à côté de la configuration | Le wiki et les tickets intégrés notent *pourquoi* un changement a été fait et *où* sont les identifiants. |
 
-## Un dépôt par regroupement
+## Un dépôt par base
 
-Chaque regroupement de configuration (un projet, un serveur, un client) a son propre dépôt, rangé dans `~/.configmagic/repos/<groupe>.fossil`. Un regroupement peut être partagé, sauvegardé ou retiré sans toucher aux autres.
+Chaque base (un projet, un serveur, un client) a son propre dépôt, rangé dans `~/.configmagic/repos/<base>.fossil`. Une base peut être partagée, sauvegardée ou retirée sans toucher aux autres.
 
 ## Politique sur les secrets
 

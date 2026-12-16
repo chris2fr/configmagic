@@ -18,9 +18,9 @@ const usage = `configmagic %s: configuration management on Fossil SCM
   login [flags] <https://host/>  log in to a host behind SSO (Keycloak/OIDC)
   logout <host>               forget the SSO login for a host
   sso                         show SSO logins
-  clone <url> [group] [dir]   clone a remote Fossil repository into a new group
-  init <group> [dir]          create a repository and checkout for a grouping
-  list                        list groups on this machine
+  clone <url> [base] [dir]    clone a remote Fossil repository into a new base
+  init <base> [dir]           create a repository and checkout for a base
+  list                        list bases on this machine
   add <files...>              track files
   status                      show changed and untracked files
   diff [args]                 show changes
@@ -71,7 +71,7 @@ func main() {
 		runGUI(rest)
 	case "init":
 		if len(rest) < 1 {
-			die(fmt.Errorf("usage: configmagic init <group> [dir]"))
+			die(fmt.Errorf("usage: configmagic init <base> [dir]"))
 		}
 		dir := ""
 		if len(rest) > 1 {
@@ -81,7 +81,7 @@ func main() {
 		if err != nil {
 			die(err)
 		}
-		fmt.Printf("Created group %q\n  checkout: %s\n", rest[0], d)
+		fmt.Printf("Created base %q\n  checkout: %s\n", rest[0], d)
 	case "login":
 		runLogin(rest)
 	case "logout":
@@ -90,7 +90,7 @@ func main() {
 		runSSOStatus()
 	case "clone":
 		if len(rest) < 1 {
-			die(fmt.Errorf("usage: configmagic clone <url> [group] [dir]"))
+			die(fmt.Errorf("usage: configmagic clone <url> [base] [dir]"))
 		}
 		name := strings.TrimSuffix(filepath.Base(strings.TrimRight(rest[0], "/")), ".fossil")
 		dir := ""
@@ -104,7 +104,7 @@ func main() {
 		if err != nil {
 			die(err)
 		}
-		fmt.Printf("Cloned into group %q\n  checkout: %s\n", name, d)
+		fmt.Printf("Cloned into base %q\n  checkout: %s\n", name, d)
 	case "remote":
 		var out string
 		var err error

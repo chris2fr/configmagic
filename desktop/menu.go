@@ -11,7 +11,7 @@ import (
 
 // Labels in French; English is the fallback (the key itself).
 var frMenu = map[string]string{
-	"File": "Fichier", "New group…": "Nouveau groupe…", "Clone…": "Cloner…", "Open existing…": "Ouvrir un existant…",
+	"File": "Fichier", "New base…": "Nouvelle base…", "Clone…": "Cloner…", "Open existing…": "Ouvrir un existant…",
 	"Open in browser": "Ouvrir dans le navigateur", "Open Fossil UI": "Ouvrir l'interface Fossil", "Settings…": "Paramètres…", "Quit": "Quitter",
 	"View": "Affichage", "Language": "Langue", "English": "English", "Français": "Français",
 	"Theme": "Thème", "System": "Système", "Light": "Clair", "Dark": "Sombre",
@@ -44,7 +44,7 @@ func (a *App) menu(lang string) *menu.Menu {
 	}
 	m := menu.NewMenu()
 	f := m.AddSubmenu(tr("File"))
-	f.AddText(tr("New group…"), keys.CmdOrCtrl("n"), send("new"))
+	f.AddText(tr("New base…"), keys.CmdOrCtrl("n"), send("new"))
 	f.AddText(tr("Clone…"), nil, send("clone"))
 	f.AddText(tr("Open existing…"), keys.CmdOrCtrl("o"), send("open"))
 	f.AddSeparator()

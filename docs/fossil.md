@@ -12,9 +12,9 @@ ConfigMagic uses [Fossil SCM](https://fossil-scm.org) to manage configuration. F
 | Works offline, syncs later | Fully distributed: commit locally, `sync` to a server when you can. |
 | Documentation next to config | Built-in wiki and tickets record *why* a change was made and *where* credentials live. |
 
-## One repository per grouping
+## One repository per base
 
-Each configuration grouping (a project, a server, a client) has its own repository, kept in `~/.configmagic/repos/<group>.fossil`. A grouping can be shared, backed up or retired without touching the others.
+Each base (a project, a server, a client) has its own repository, kept in `~/.configmagic/repos/<base>.fossil`. A base can be shared, backed up or retired without touching the others.
 
 ## Secrets policy
 
