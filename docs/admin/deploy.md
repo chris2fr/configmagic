@@ -42,8 +42,11 @@ Restart=on-failure
 
 The program uses Fossil: the bundled copy, `CONFIGMAGIC_FOSSIL`, or `fossil` on the path.
 
+**The service user needs a writable home.** Fossil refuses to run with an unwritable `HOME` ("home directory ... must be writeable"), as with the `/var/empty` of a system user. Set `HOME` to the service state folder, for example `Environment=HOME=/var/lib/configmagic-admin` with `StateDirectory=configmagic-admin`. The Fossil program extracted from the bundle is also kept under that home.
+
 ## Checklist before opening it
 
+- [ ] `HOME` is writable by the service user (see above).
 - [ ] Listens on 127.0.0.1 only; nothing but the proxy can connect.
 - [ ] The proxy overwrites `X-Forwarded-Email`. Test: send the header yourself from outside; it must have no effect.
 - [ ] `admins.txt` lists only people who should see every project.

@@ -42,6 +42,8 @@ Restart=on-failure
 
 Le programme utilise Fossil : la copie intégrée, `CONFIGMAGIC_FOSSIL`, ou `fossil` dans le PATH.
 
+**L'utilisateur du service a besoin d'un dossier personnel inscriptible.** Fossil refuse de tourner avec un `HOME` non inscriptible (« home directory ... must be writeable »), comme le `/var/empty` d'un utilisateur système. Mettez `HOME` sur le dossier d'état du service, par exemple `Environment=HOME=/var/lib/configmagic-admin` avec `StateDirectory=configmagic-admin`. Le Fossil extrait du binaire est aussi rangé sous ce dossier.
+
 ## Liste de contrôle avant ouverture
 
 - [ ] Écoute sur 127.0.0.1 seulement ; rien d'autre que le proxy ne se connecte.
