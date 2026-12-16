@@ -160,6 +160,16 @@ func (s *server) routes() http.Handler {
 		}
 		return map[string]any{"text": out}, err
 	})))
+	mux.HandleFunc("/api/openfolder", s.guard(mustPost(s.withGroup(func(d string, _ *http.Request) (any, error) {
+		return map[string]any{"text": "Opened " + d}, core.OpenFolder(d)
+	}))))
+	mux.HandleFunc("/api/opener", s.guard(func(w http.ResponseWriter, r *http.Request) {
+		var err error
+		if r.Method == http.MethodPost {
+			err = core.SetOpener(r.URL.Query().Get("value"))
+		}
+		writeJSON(w, map[string]any{"text": core.GetOpener()}, err)
+	}))
 	return mux
 }
 

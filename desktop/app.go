@@ -120,3 +120,17 @@ func (a *App) Undo(group string) (text, error) {
 func (a *App) PickFolder() (string, error) {
 	return runtime.OpenDirectoryDialog(a.ctx, runtime.OpenDialogOptions{Title: "Choose a folder for the checkout"})
 }
+
+// OpenFolder opens the group's working folder in the file manager.
+func (a *App) OpenFolder(group string) (text, error) {
+	return a.run(group, func(d string) (string, error) { return "Opened " + d, core.OpenFolder(d) })
+}
+
+// Opener returns the chosen file-manager command ("" = system default).
+func (a *App) Opener() (text, error) { return text{"text": core.GetOpener()}, nil }
+
+// SetOpener stores the file-manager command.
+func (a *App) SetOpener(v string) (text, error) {
+	err := core.SetOpener(v)
+	return text{"text": core.GetOpener()}, err
+}

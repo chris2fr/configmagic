@@ -3,6 +3,12 @@ package main
 import (
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"time"
+
+	"github.com/chris2fr/configmagic/internal/core"
 	"testing"
 )
 
@@ -46,4 +52,44 @@ func TestGUIAuth(t *testing.T) {
 	if c := do("GET", "/?t=tok", s.host, "", ""); c != 200 {
 		t.Errorf("index: %d", c)
 	}
+}
+
+func TestGUIOpenFolder(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("CONFIGMAGIC_HOME", home)
+	t.Setenv("USER", "tester")
+	dir := filepath.Join(t.TempDir(), "g")
+	if _, err := core.InitGroup("demo", dir); err != nil {
+		t.Skip("fossil unavailable: ", err)
+	}
+	log := filepath.Join(t.TempDir(), "log")
+	fake := filepath.Join(t.TempDir(), "fm.sh")
+	os.WriteFile(fake, []byte("#!/bin/sh\necho \"$@\" > "+log+"\n"), 0o755)
+	s := &server{token: "tok", host: "127.0.0.1:1"}
+	h := s.routes()
+	post := func(path string) int {
+		r := httptest.NewRequest("POST", path, nil)
+		r.Host = s.host
+		r.AddCookie(&http.Cookie{Name: "cm", Value: "tok"})
+		r.Header.Set("X-Requested-With", "configmagic")
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		return w.Code
+	}
+	if c := post("/api/opener?value=" + fake + "%20--new"); c != 200 {
+		t.Fatalf("set opener: %d", c)
+	}
+	if c := post("/api/openfolder?group=demo"); c != 200 {
+		t.Fatalf("open: %d", c)
+	}
+	for i := 0; i < 50; i++ {
+		if b, _ := os.ReadFile(log); len(b) > 0 {
+			if got := strings.TrimSpace(string(b)); got != "--new "+dir {
+				t.Fatalf("got %q", got)
+			}
+			return
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	t.Fatal("opener never ran")
 }

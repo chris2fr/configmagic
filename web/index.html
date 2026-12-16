@@ -66,6 +66,8 @@ const desktopCalls = {
   switch: (A, p) => A.SwitchBranch(p.group, p.name),
   merge: (A, p) => A.Merge(p.group, p.name, p.integrate === '1'),
   undo: (A, p) => A.Undo(p.group),
+  openfolder: (A, p) => A.OpenFolder(p.group),
+  opener: (A, p, post) => post ? A.SetOpener(p.value || '') : A.Opener(),
   remote: (A, p, post) => post ? A.SetRemote(p.group, p.url) : A.Remote(p.group),
   setting: (A, p, post) => post ? A.SetSetting(p.group, p.name, p.value) : A.Setting(p.group, p.name),
 };
@@ -98,6 +100,7 @@ const select = guard(async name => {
   const files = [...st.changes.map(f => `<li>${esc(f)} <span class="muted">(changed)</span></li>`), ...st.extras.map(f => `<li>${esc(f)} <span class="muted">(new)</span></li>`)].join('');
   $('main').innerHTML = `
     <h1>${esc(name)}</h1>
+    <div class="row"><button id="openf">Open folder</button><input id="opener" placeholder="file manager program (empty = system default)"><button id="setopener">Set</button></div>
     <h2>Pending changes</h2>
     ${files ? `<ul>${files}</ul>` : '<p class="muted">Working tree is clean.</p>'}
     <div class="row"><input id="cmsg" placeholder="Commit message"><button class="primary" id="commit">Commit</button><button id="showdiff">Show diff</button></div>
@@ -120,6 +123,9 @@ const select = guard(async name => {
   $('setremote').onclick = guard(async () => { await api('remote', { group: name, url: $('remote').value.trim() }, true); toast('Remote saved'); });
   $('sync').onclick = guard(async () => { toast('Syncing…'); const r = await api('sync', { group: name }, true); toast(r.text || 'Synced'); select(name); });
   $('autosync').onchange = guard(async () => { await api('setting', { group: name, name: 'autosync', value: $('autosync').checked ? 'on' : 'off' }, true); toast('Saved'); });
+  api('opener').then(r => $('opener').value = r.text).catch(() => {});
+  $('openf').onclick = guard(async () => { const r = await api('openfolder', { group: name }, true); toast(r.text); });
+  $('setopener').onclick = guard(async () => { await api('opener', { value: $('opener').value.trim() }, true); toast('Saved'); });
   const act = (id, fn) => $(id).onclick = guard(async () => { const r = await fn(); toast(r.text || 'Done'); select(name); });
   act('switch', () => api('switch', { group: name, name: $('swsel').value }, true));
   act('newb', () => api('branch', { group: name, name: $('newbranch').value.trim() }, true));
