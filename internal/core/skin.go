@@ -23,9 +23,11 @@ type SkinOptions struct {
 	SSOLogout string // where the sign-in proxy signs people out; empty = Fossil's own login
 	Wiki      bool   // also create the starter wiki pages that do not exist yet
 	DryRun    bool   // only report what would change; write nothing
+	IndexPage string // also set Fossil's index-page (what "/" shows), e.g. /wiki?name=en/Index; empty = leave it alone
 }
 
 var skinNameRe = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`)
+var indexPageRe = regexp.MustCompile(`^/[A-Za-z0-9._~/%+=,:@?&-]{0,198}$`)
 var skinLangRe = regexp.MustCompile(`^(fr|en|ar)$`)
 
 // ListSkins names the built-in skins.
@@ -104,6 +106,9 @@ func ApplySkin(dir, repoFile string, o SkinOptions) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	if o.IndexPage != "" && (!indexPageRe.MatchString(o.IndexPage) || strings.HasPrefix(o.IndexPage, "//")) {
+		return "", errors.New("the index page must be a path on the project, starting with / (for example /wiki?name=en/Index)")
+	}
 	cur, err := readConfig(run)
 	if err != nil {
 		return "", err
@@ -123,7 +128,20 @@ func ApplySkin(dir, repoFile string, o SkinOptions) (string, error) {
 			differs = true
 		}
 	}
+	if o.IndexPage != "" {
+		switch old, has := cur[indexKey]; {
+		case !has:
+			changes = append(changes, indexKey+": new")
+			differs = true
+		case old == o.IndexPage:
+			changes = append(changes, indexKey+": unchanged")
+		default:
+			changes = append(changes, fmt.Sprintf("%s: changed (%s -> %s)", indexKey, old, o.IndexPage))
+			differs = true
+		}
+	}
 	stamp := newStamp(skinLabel(o), skinVersion(sf), srcHash, o.Lang, texts, order)
+	stamp.Index = o.IndexPage
 
 	if o.DryRun {
 		msg := "dry run, nothing written. " + strings.Join(changes, "; ")
@@ -167,6 +185,9 @@ func ApplySkin(dir, repoFile string, o SkinOptions) (string, error) {
 	}
 	for _, k := range order {
 		sql.WriteString(setConfig(k, texts[k]))
+	}
+	if o.IndexPage != "" {
+		sql.WriteString(setConfig(indexKey, o.IndexPage))
 	}
 	sql.WriteString(setConfig(stampKey, stamp.String()))
 	if _, err := run("sql", sql.String()); err != nil {

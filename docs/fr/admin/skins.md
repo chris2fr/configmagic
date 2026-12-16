@@ -26,6 +26,7 @@ Ou sur le site d'administration : choisir le projet, **Apparence**, choisir la l
 | `--lang fr\|en\|ar` | Langue par défaut (les visiteurs peuvent changer ; le choix est mémorisé) |
 | `--sso-logout URL` | Derrière l'authentification unique, adresse où l'on se déconnecte. Utilisez `/logout` sur l'hôte du projet si votre serveur web l'associe à toute la chaîne (déconnexion du proxy, puis de Keycloak). Le `/oauth2/sign_out` du proxy seul n'efface que son cookie, et la session Keycloak encore ouverte reconnecte aussitôt la personne. Le thème masque alors le lien Connexion de Fossil. Doit commencer par `/` ou `https://` |
 | `--wiki` | Crée aussi `fr/Index`, `en/Index`, `ar/Index` si elles n'existent pas. Les pages existantes ne sont jamais modifiées |
+| `--index-page CHEMIN` | Règle aussi ce qu'affiche l'adresse racine `/` du projet, par exemple `/wiki?name=fr/Index` (l'accueil du wiki de départ) ou `/doc/trunk/README.md`. Un chemin du projet, commençant par un seul `/`. C'est la valeur `index-page` de Fossil, une ligne de la table config du dépôt et non un nom de `fossil settings` (Admin → Configuration → Page d'accueil règle la même ligne). Sans l'option, elle n'est pas touchée. `skin restore` remet l'ancienne valeur, ou la supprime, seulement si cette application l'avait réglée |
 | `--skin NOM`, `--dir DOSSIER` | Un autre thème intégré, ou un dossier avec `header.txt`, `footer.txt`, `css.txt`, `details.txt` |
 | `--repo FICHIER` | Un fichier de dépôt au lieu d'un projet |
 

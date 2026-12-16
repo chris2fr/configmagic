@@ -134,3 +134,59 @@ func TestSkinStampBackupDryRun(t *testing.T) {
 		t.Errorf("custom: %+v", st)
 	}
 }
+
+func TestSkinIndexPage(t *testing.T) {
+	d := t.TempDir()
+	repo := filepath.Join(d, "p.fossil")
+	if out, err := exec.Command("fossil", "new", "--admin-user", "admin", repo).CombinedOutput(); err != nil {
+		t.Fatalf("%v %s", err, out)
+	}
+	idx := func() string {
+		o, _ := RunFossil(d, "sql", "SELECT value FROM config WHERE name='index-page'", "-R", repo)
+		return strings.Trim(strings.TrimSpace(o), "'")
+	}
+	for _, bad := range []string{"wiki", "http://x/", "//x", "/a b", "/a'b", "/a\"b", "/a<b", "/" + strings.Repeat("a", 300)} {
+		if _, err := ApplySkin(d, repo, SkinOptions{IndexPage: bad}); err == nil {
+			t.Errorf("accepted %q", bad)
+		}
+	}
+	if idx() != "" {
+		t.Fatal("a rejected value was written")
+	}
+	msg, err := ApplySkin(d, repo, SkinOptions{IndexPage: "/wiki?name=en/Index", DryRun: true})
+	if err != nil || !strings.Contains(msg, "index-page: new") || idx() != "" {
+		t.Fatalf("dry run: %v %s %q", err, msg, idx())
+	}
+	// without the option the index page is left alone
+	RunFossil(d, "sql", "REPLACE INTO config(name,value,mtime) VALUES('index-page','/home',0)", "-R", repo)
+	if _, err := ApplySkin(d, repo, SkinOptions{}); err != nil || idx() != "/home" {
+		t.Fatalf("untouched: %v %q", err, idx())
+	}
+	if _, err := ApplySkin(d, repo, SkinOptions{IndexPage: "/wiki?name=en/Index"}); err != nil || idx() != "/wiki?name=en/Index" {
+		t.Fatalf("set: %v %q", err, idx())
+	}
+	if st, _ := SkinStatus(d, repo, SkinOptions{}); st.IndexPage != "/wiki?name=en/Index" {
+		t.Errorf("status: %+v", st)
+	}
+	// restore goes back to what the project had before
+	if _, err := SkinRestore(d, repo); err != nil || idx() != "/home" {
+		t.Fatalf("restore: %v %q", err, idx())
+	}
+	// a project with none: restore removes it again
+	repo2 := filepath.Join(d, "q.fossil")
+	exec.Command("fossil", "new", "--admin-user", "admin", repo2).Run()
+	ApplySkin(d, repo2, SkinOptions{IndexPage: "/doc/trunk/README.md"})
+	SkinRestore(d, repo2)
+	o, _ := RunFossil(d, "sql", "SELECT count(*) FROM config WHERE name='index-page'", "-R", repo2)
+	if strings.TrimSpace(o) != "0" {
+		t.Errorf("index-page survived the restore: %q", o)
+	}
+	// and one set by hand afterwards is not touched by a restore
+	ApplySkin(d, repo2, SkinOptions{})
+	RunFossil(d, "sql", "REPLACE INTO config(name,value,mtime) VALUES('index-page','/mine',0)", "-R", repo2)
+	SkinRestore(d, repo2)
+	o, _ = RunFossil(d, "sql", "SELECT value FROM config WHERE name='index-page'", "-R", repo2)
+	if strings.Trim(strings.TrimSpace(o), "'") != "/mine" {
+		t.Errorf("hand-set index-page was removed: %q", o)
+	}
+}

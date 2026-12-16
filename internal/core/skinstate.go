@@ -18,6 +18,7 @@ import (
 const (
 	stampKey  = "configmagic-skin"
 	backupKey = "configmagic-skin-backup"
+	indexKey  = "index-page" // Fossil's own row: what the project's "/" shows
 )
 
 var skinKeys = []string{"header", "footer", "css", "details"}
@@ -30,10 +31,11 @@ type SkinStamp struct {
 	Applied string // of the values written: tells whether someone edited them since
 	Lang    string
 	At      string
+	Index   string // the index-page this apply set, if it did
 }
 
 func (s SkinStamp) String() string {
-	return fmt.Sprintf("skin=%s\nversion=%s\nhash=%s\napplied=%s\nlang=%s\nat=%s\n", s.Skin, s.Version, s.Hash, s.Applied, s.Lang, s.At)
+	return fmt.Sprintf("skin=%s\nversion=%s\nhash=%s\napplied=%s\nlang=%s\nat=%s\nindex=%s\n", s.Skin, s.Version, s.Hash, s.Applied, s.Lang, s.At, s.Index)
 }
 
 func parseStamp(text string) SkinStamp {
@@ -56,6 +58,8 @@ func parseStamp(text string) SkinStamp {
 			s.Lang = v
 		case "at":
 			s.At = v
+		case "index":
+			s.Index = v
 		}
 	}
 	return s
@@ -133,7 +137,7 @@ func delConfig(name string) string { return fmt.Sprintf("DELETE FROM config WHER
 
 // readConfig returns the skin rows (and the stamp and backup) that exist.
 func readConfig(run func(args ...string) (string, error)) (map[string]string, error) {
-	names := append(append([]string{}, skinKeys...), stampKey, backupKey)
+	names := append(append([]string{}, skinKeys...), stampKey, backupKey, indexKey)
 	q := "SELECT name||'='||hex(value) FROM config WHERE name IN ('" + strings.Join(names, "','") + "')"
 	out, err := run("sql", q)
 	if err != nil {
@@ -202,6 +206,9 @@ func backupText(cur map[string]string, export string) string {
 	b.WriteString("at=" + time.Now().UTC().Format(time.RFC3339) + "\n")
 	if v, ok := cur[stampKey]; ok {
 		b.WriteString("stamp=" + hex.EncodeToString([]byte(v)) + "\n")
+	}
+	if v, ok := cur[indexKey]; ok {
+		b.WriteString("index=" + hex.EncodeToString([]byte(v)) + "\n")
 	}
 	b.WriteString("export=" + hex.EncodeToString([]byte(export)) + "\n")
 	return b.String()
@@ -285,6 +292,14 @@ func SkinRestore(dir, repoFile string) (string, error) {
 	}
 	var sql strings.Builder
 	sql.WriteString(setConfig(backupKey, backupText(cur, now)))
+	// the index page is put back only if the skin being replaced was the one that set it
+	if parseStamp(cur[stampKey]).Index != "" {
+		if v, ok := rows["index"]; ok {
+			sql.WriteString(setConfig(indexKey, v))
+		} else {
+			sql.WriteString(delConfig(indexKey))
+		}
+	}
 	if v, ok := rows["stamp"]; ok {
 		sql.WriteString(setConfig(stampKey, v))
 	} else {
@@ -308,6 +323,7 @@ type SkinState struct {
 	Edited    bool   `json:"edited"`     // someone changed the skin since (Fossil's own editor)
 	HasBackup bool   `json:"has_backup"`
 	BackupAt  string `json:"backup_at"`
+	IndexPage string `json:"index_page"` // what "/" shows now, when a ConfigMagic apply set it
 }
 
 // SkinStatus compares a project with the built-in (or given) skin.
@@ -336,6 +352,7 @@ func SkinStatus(dir, repoFile string, o SkinOptions) (SkinState, error) {
 	}
 	p := parseStamp(stamp)
 	st.Applied, st.Skin, st.Version, st.Lang, st.At = true, p.Skin, p.Version, p.Lang, p.At
+	st.IndexPage = p.Index
 	st.UpToDate = p.Skin == skinLabel(o) && p.Hash == srcHash
 	have := map[string]string{}
 	for _, k := range order {

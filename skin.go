@@ -12,13 +12,14 @@ import (
 func runSkin(args []string) {
 	if len(args) == 0 || args[0] == "list" {
 		fmt.Println("Built-in skins:\n  " + strings.Join(core.ListSkins(), "\n  "))
-		fmt.Println("\nApply one: configmagic skin apply [project] [--skin NAME] [--lang fr|en|ar] [--sso-logout URL] [--wiki] [--dry-run]\n  configmagic skin status [project]   what is applied, and whether it is current\n  configmagic skin restore [project]  put back the skin that was there before")
+		fmt.Println("\nApply one: configmagic skin apply [project] [--skin NAME] [--lang fr|en|ar] [--sso-logout URL] [--wiki] [--index-page PATH] [--dry-run]\n  configmagic skin status [project]   what is applied, and whether it is current\n  configmagic skin restore [project]  put back the skin that was there before")
 		return
 	}
 	if args[0] != "apply" && args[0] != "status" && args[0] != "restore" {
 		die(fmt.Errorf("skin: unknown subcommand %q (use list, apply, status or restore)", args[0]))
 	}
 	fs := flag.NewFlagSet("skin "+args[0], flag.ExitOnError)
+	index := fs.String("index-page", "", "also set what / shows, a path on the project such as /wiki?name=en/Index")
 	dry := fs.Bool("dry-run", false, "apply: only say what would change")
 	name := fs.String("skin", "", "built-in skin (default "+core.DefaultSkin+")")
 	dir := fs.String("dir", "", "a folder of skin files instead")
@@ -42,7 +43,7 @@ func runSkin(args []string) {
 			wd = d
 		}
 	}
-	opts := core.SkinOptions{Name: *name, Dir: *dir, Lang: *lang, SSOLogout: *out, Wiki: *wiki, DryRun: *dry}
+	opts := core.SkinOptions{Name: *name, Dir: *dir, Lang: *lang, SSOLogout: *out, Wiki: *wiki, DryRun: *dry, IndexPage: *index}
 	switch args[0] {
 	case "restore":
 		msg, err := core.SkinRestore(wd, *repo)
@@ -63,6 +64,9 @@ func runSkin(args []string) {
 			fmt.Printf("%s v%s (%s), applied %s: up to date.\n", st.Skin, st.Version, st.Lang, st.At)
 		default:
 			fmt.Printf("%s v%s (%s), applied %s: the program has v%s or changed files; run skin apply to update.\n", st.Skin, st.Version, st.Lang, st.At, st.Latest)
+		}
+		if st.IndexPage != "" {
+			fmt.Println("The project's / shows " + st.IndexPage + " (set by skin apply).")
 		}
 		if st.Edited {
 			fmt.Println("Someone edited the skin since it was applied; applying again replaces those edits (they go to the backup).")

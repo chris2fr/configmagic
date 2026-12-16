@@ -26,6 +26,7 @@ Or on the administration site: pick the project, **Appearance**, choose the lang
 | `--lang fr\|en\|ar` | Default language (visitors can switch; the choice is remembered) |
 | `--sso-logout URL` | Behind single sign-on, where people are signed out. Use `/logout` on the project host if your web server maps it to the full chain (proxy sign-out, then Keycloak logout). The proxy's own `/oauth2/sign_out` alone only clears its cookie, and the still-open Keycloak session signs the person straight back in. The skin then hides Fossil's own Login link. Must start with `/` or `https://` |
 | `--wiki` | Also create `fr/Index`, `en/Index`, `ar/Index` when they do not exist. Existing pages are never changed |
+| `--index-page PATH` | Also set what the project's root address `/` shows, for example `/wiki?name=en/Index` (the starter wiki's home) or `/doc/trunk/README.md`. A path on the project, starting with a single `/`. This is Fossil's `index-page` value, which is a row in the repository's config table, not a `fossil settings` name (Admin → Configuration → Home page sets the same row). Without the option it is left alone. `skin restore` puts back the previous value, or removes it, only if this apply set it |
 | `--skin NAME`, `--dir FOLDER` | Another built-in skin, or a folder with `header.txt`, `footer.txt`, `css.txt`, `details.txt` |
 | `--repo FILE` | A repository file instead of a project |
 
