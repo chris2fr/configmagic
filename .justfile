@@ -31,6 +31,10 @@ dist:
     sh scripts/dist.sh '{{ldflags}}'
 
 wails_version := "v2.17.2"
+# Same, with Fossil embedded: needs fossil-bin/fossil-<os>-<arch>[.exe] (and optionally fossil-bin/SHA256SUMS).
+dist-bundled:
+    BUNDLE=1 sh scripts/dist.sh '{{ldflags}}'
+
 # On Linux the desktop app links against WebKitGTK 4.1 (Fedora, Arch, Ubuntu 24.04+). Ubuntu 22.04
 # only has 4.0: run `just webkit_tags= desktop` there.
 webkit_tags := if os() == "linux" { "webkit2_41" } else { "" }

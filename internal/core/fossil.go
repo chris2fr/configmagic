@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/chris2fr/configmagic/internal/fossilbin"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -31,10 +32,14 @@ func HomeDir() string {
 
 // runFossil runs the fossil binary in dir and returns combined output.
 func RunFossil(dir string, args ...string) (string, error) {
-	if _, err := exec.LookPath("fossil"); err != nil {
-		return "", errors.New(fossilMissing())
+	bin := fossilbin.Path(HomeDir())
+	if bin == "" {
+		bin = "fossil"
+		if _, err := exec.LookPath(bin); err != nil {
+			return "", errors.New(fossilMissing())
+		}
 	}
-	cmd := exec.Command("fossil", args...)
+	cmd := exec.Command(bin, args...)
 	cmd.Dir = dir
 	var out bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &out

@@ -9,6 +9,10 @@ test:
 dist:
 	sh scripts/dist.sh '$(LDFLAGS)'
 
+.PHONY: dist-bundled
+dist-bundled:
+	BUNDLE=1 sh scripts/dist.sh '$(LDFLAGS)'
+
 .PHONY: desktop
 desktop:
 	cd desktop && wails build -skipbindings

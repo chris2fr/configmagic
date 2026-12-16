@@ -74,3 +74,14 @@ configmagic commit -m "merge tuning"
 ```
 
 A merge with conflicts leaves conflict markers in the files. `commit` refuses to record them: fix the files and commit, or run `configmagic undo` to abandon the merge. Branch names may contain letters, digits, `.`, `_`, `/` and `-`.
+
+## Bundling Fossil into the binary
+
+Release builds can carry their own Fossil, so nothing needs installing. Put the official
+Fossil executable for each target in `fossil-bin/` (not committed), named
+`fossil-<os>-<arch>` (`.exe` on Windows), optionally with a `SHA256SUMS` file, then run
+`just dist-bundled`. At first use the binary unpacks Fossil to `~/.configmagic/bin/`.
+`CONFIGMAGIC_FOSSIL=/path/to/fossil` overrides it; platforms without a blob use the
+`fossil` on your PATH. For the desktop app, copy the blob to
+`internal/fossilbin/blobs/` and add `-tags bundled` to the Wails build.
+Fossil is 2-clause BSD licensed; ship its licence text alongside.
