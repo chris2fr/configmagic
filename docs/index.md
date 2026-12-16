@@ -19,6 +19,19 @@ The ConfigMagic repository (site, docs and tool) is here:
 
 The site is built with MkDocs and deployed to an roses.gv.je server.
 
+## What you need
+
+ConfigMagic needs [Fossil](https://fossil-scm.org) installed separately; it is not bundled in the programs. If it is missing, the program tells you the command for your system:
+
+| System | Command |
+|---|---|
+| Debian, Ubuntu | `sudo apt install fossil` |
+| Fedora, RHEL | `sudo dnf install fossil` |
+| Arch | `sudo pacman -S fossil` |
+| macOS | `brew install fossil` |
+| Windows | `scoop install fossil` or `choco install fossil` |
+| Other | [ready-made downloads](https://fossil-scm.org/home/uv/download.html) |
+
 ## Hosted Configurations
 
 These are configurations managed in some way.

@@ -32,7 +32,7 @@ func HomeDir() string {
 // runFossil runs the fossil binary in dir and returns combined output.
 func RunFossil(dir string, args ...string) (string, error) {
 	if _, err := exec.LookPath("fossil"); err != nil {
-		return "", errors.New("fossil not found on PATH; install it from https://fossil-scm.org")
+		return "", errors.New(fossilMissing())
 	}
 	cmd := exec.Command("fossil", args...)
 	cmd.Dir = dir
