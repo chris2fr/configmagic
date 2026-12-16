@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
+  <title id="t">ConfigMagic</title>
+  <desc id="d">A wizard cat chases a mouse, which chases a bug.</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7a5af8"/><stop offset="0.55" stop-color="#4b32c3"/><stop offset="1" stop-color="#1f2a8f"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff6c2" stop-opacity=".95"/><stop offset="1" stop-color="#ffd54a" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="card"><rect width="512" height="512" rx="104"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#card)">
+    <rect width="512" height="512" fill="url(#sky)"/>
+    <!-- moon and stars -->
+    <circle cx="414" cy="92" r="46" fill="#fff3b0"/>
+    <circle cx="432" cy="80" r="40" fill="#5a40d6"/>
+    <g fill="#ffe27a">
+      <path d="M92 70l5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/>
+      <path d="M250 44l3.5 9 9 3.5-9 3.5-3.5 9-3.5-9-9-3.5 9-3.5z"/>
+      <path d="M340 150l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/>
+      <circle cx="170" cy="40" r="3"/><circle cx="46" cy="140" r="3"/><circle cx="470" cy="190" r="3"/><circle cx="300" cy="96" r="2.5"/>
+    </g>
+    <!-- hill -->
+    <path d="M0 392 Q140 352 270 376 T512 360 V512 H0z" fill="#23196b"/>
+    <path d="M0 424 Q170 394 330 418 T512 406 V512 H0z" fill="#1a1252"/>
+
+    <g transform="translate(0 -22)">
+    <!-- BUG (far right) -->
+    <g transform="translate(446 372)">
+      <g stroke="#0d2b1a" stroke-width="3.2" stroke-linecap="round" fill="none">
+        <path d="M-14 4 l-12 10 M-2 8 l-4 14 M12 4 l12 10"/>
+        <path d="M-6 -16 q-8 -14 -18 -16 M8 -16 q8 -14 18 -16"/>
+      </g>
+      <ellipse cx="0" cy="-2" rx="22" ry="17" fill="#5ee08a" stroke="#0d2b1a" stroke-width="3.2"/>
+      <path d="M0 -19 V15" stroke="#0d2b1a" stroke-width="3"/>
+      <circle cx="-9" cy="-4" r="3.6" fill="#0d2b1a"/><circle cx="9" cy="3" r="3.6" fill="#0d2b1a"/><circle cx="-8" cy="9" r="3" fill="#0d2b1a"/>
+      <circle cx="0" cy="-22" r="8" fill="#5ee08a" stroke="#0d2b1a" stroke-width="3.2"/>
+      <circle cx="-3" cy="-24" r="2" fill="#fff"/><circle cx="3.5" cy="-24" r="2" fill="#fff"/>
+      <circle cx="-3" cy="-24" r="0.9" fill="#0d2b1a"/><circle cx="3.5" cy="-24" r="0.9" fill="#0d2b1a"/>
+      <!-- sweat drops: it knows -->
+      <path d="M26 -30 q3 6 0 8 q-4 -2 0 -8z" fill="#bfe9ff"/>
+    </g>
+
+    <!-- MOUSE (middle) -->
+    <g transform="translate(330 368)">
+      <!-- tail -->
+      <path d="M-44 6 Q-70 -4 -66 -30 Q-62 -46 -78 -48" stroke="#ff9db8" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <!-- legs -->
+      <g stroke="#6a6f80" stroke-width="5" stroke-linecap="round">
+        <path d="M-22 14 l-14 12 M-8 16 l-4 14 M14 16 l10 14 M26 12 l14 8"/>
+      </g>
+      <!-- body -->
+      <ellipse cx="0" cy="0" rx="40" ry="24" fill="#cfd4e2" stroke="#3a3d55" stroke-width="3.2"/>
+      <ellipse cx="2" cy="10" rx="28" ry="12" fill="#eef0f7"/>
+      <!-- head, looking back at the cat -->
+      <ellipse cx="38" cy="-4" rx="20" ry="16" fill="#cfd4e2" stroke="#3a3d55" stroke-width="3.2"/>
+      <circle cx="26" cy="-22" r="13" fill="#ff9db8" stroke="#3a3d55" stroke-width="3.2"/>
+      <circle cx="26" cy="-22" r="6" fill="#ffd1df"/>
+      <circle cx="56" cy="2" r="4.2" fill="#ff7aa2" stroke="#3a3d55" stroke-width="2"/>
+      <!-- eyes wide, brows up -->
+      <circle cx="42" cy="-9" r="6.5" fill="#fff" stroke="#3a3d55" stroke-width="2.2"/>
+      <circle cx="40" cy="-9" r="3" fill="#2a2640"/>
+      <path d="M36 -19 q6 -6 12 -2" stroke="#3a3d55" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <path d="M48 8 q4 3 8 0" stroke="#3a3d55" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <g stroke="#3a3d55" stroke-width="1.6" stroke-linecap="round"><path d="M56 4 l14 -3 M56 6 l14 4"/></g>
+      <path d="M-4 -34 q3 6 0 8 q-4 -2 0 -8z" fill="#bfe9ff"/>
+    </g>
+
+    <!-- speed lines -->
+    <g stroke="#fff" stroke-opacity=".5" stroke-width="3.5" stroke-linecap="round">
+      <path d="M262 346 h-34"/><path d="M270 368 h-44"/><path d="M262 390 h-30"/>
+      <path d="M392 352 h-26"/><path d="M394 374 h-34"/>
+    </g>
+
+    <!-- WIZARD CAT (left, big) -->
+    <g transform="translate(120 330)">
+      <!-- tail with a sparkle -->
+      <path d="M-70 20 Q-112 10 -104 -38 Q-100 -62 -76 -64" stroke="#e88a2e" stroke-width="16" fill="none" stroke-linecap="round"/>
+      <path d="M-70 20 Q-112 10 -104 -38 Q-100 -62 -76 -64" stroke="#f4a259" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <path d="M-70 -76 l4 12 12 4 -12 4 -4 12 -4 -12 -12 -4 12 -4z" fill="#ffe27a"/>
+      <!-- back legs (stretched) -->
+      <g stroke="#e88a2e" stroke-width="15" stroke-linecap="round" fill="none">
+        <path d="M-44 28 l-34 30"/><path d="M-20 34 l-20 36"/>
+      </g>
+      <g stroke="#f4a259" stroke-width="9" stroke-linecap="round" fill="none">
+        <path d="M-44 28 l-34 30"/><path d="M-20 34 l-20 36"/>
+      </g>
+      <!-- body -->
+      <path d="M-76 8 Q-70 -34 -10 -34 Q50 -36 62 4 Q66 40 20 46 Q-40 54 -76 8z" fill="#f4a259" stroke="#7a3d0a" stroke-width="4"/>
+      <path d="M-30 -30 q6 10 0 22 M-8 -34 q6 10 0 22 M14 -34 q6 10 0 22" stroke="#d9791c" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M-8 30 Q30 38 56 14 Q50 44 14 46 Q-14 46 -8 30z" fill="#fff0dc"/>
+      <!-- front legs (reaching) -->
+      <g stroke="#7a3d0a" stroke-width="16" stroke-linecap="round" fill="none"><path d="M40 28 l34 22"/><path d="M26 34 l14 40"/></g>
+      <g stroke="#f4a259" stroke-width="9" stroke-linecap="round" fill="none"><path d="M40 28 l34 22"/><path d="M26 34 l14 40"/></g>
+      <circle cx="76" cy="52" r="8" fill="#fff0dc" stroke="#7a3d0a" stroke-width="3"/>
+      <circle cx="40" cy="76" r="8" fill="#fff0dc" stroke="#7a3d0a" stroke-width="3"/>
+      <!-- head -->
+      <g transform="translate(48 -44)">
+        <path d="M-42 -2 L-40 -46 L-14 -24z" fill="#f4a259" stroke="#7a3d0a" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M42 -2 L40 -46 L14 -24z" fill="#f4a259" stroke="#7a3d0a" stroke-width="4" stroke-linejoin="round"/>
+        <ellipse cx="0" cy="8" rx="40" ry="34" fill="#f4a259" stroke="#7a3d0a" stroke-width="4"/>
+        <path d="M-12 -20 q4 8 0 14 M0 -22 q4 8 0 14 M12 -20 q4 8 0 14" stroke="#d9791c" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <ellipse cx="0" cy="22" rx="20" ry="14" fill="#fff0dc"/>
+        <!-- determined eyes -->
+        <ellipse cx="-16" cy="6" rx="9" ry="10" fill="#e8ff7a" stroke="#7a3d0a" stroke-width="2.6"/>
+        <ellipse cx="16" cy="6" rx="9" ry="10" fill="#e8ff7a" stroke="#7a3d0a" stroke-width="2.6"/>
+        <ellipse cx="-13" cy="6" rx="3" ry="8" fill="#1b1030"/><ellipse cx="19" cy="6" rx="3" ry="8" fill="#1b1030"/>
+        <path d="M-28 -8 L-8 -1 M28 -8 L8 -1" stroke="#7a3d0a" stroke-width="4" stroke-linecap="round"/>
+        <path d="M-4 16 h8 l-4 5z" fill="#ff7aa2"/>
+        <path d="M-10 26 q6 6 10 0 q4 6 10 0" stroke="#7a3d0a" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <g stroke="#7a3d0a" stroke-width="2" stroke-linecap="round"><path d="M-22 18 l-26 -6 M-22 22 l-26 4 M22 18 l26 -6 M22 22 l26 4"/></g>
+        <!-- wizard hat -->
+        <path d="M-44 -18 Q0 -34 44 -18 Q0 -8 -44 -18z" fill="#2b1d6e" stroke="#120b3a" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M-30 -22 Q-26 -66 -6 -92 Q4 -108 30 -112 Q14 -100 16 -84 Q22 -50 30 -22z" fill="#3b27a3" stroke="#120b3a" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M-27 -30 Q0 -22 29 -30" stroke="#ffd54a" stroke-width="6" fill="none"/>
+        <path d="M-8 -52 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z" fill="#ffe27a"/>
+        <circle cx="10" cy="-72" r="4" fill="#ffe27a"/>
+        <path d="M30 -116 l3 6 6 3 -6 3 -3 6 -3 -6 -6 -3 6 -3z" fill="#ffe27a"/>
+      </g>
+      <!-- wand, zapping -->
+      <g>
+        <path d="M82 40 L132 -4" stroke="#3b1c0a" stroke-width="7" stroke-linecap="round"/>
+        <path d="M82 40 L96 28" stroke="#ffd54a" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="136" cy="-8" r="26" fill="url(#glow)"/>
+        <path d="M136 -26 l5 13 13 5 -13 5 -5 13 -5 -13 -13 -5 13 -5z" fill="#fff6c2" stroke="#ffd54a" stroke-width="2"/>
+        <g fill="#ffe27a"><circle cx="164" cy="-24" r="3.4"/><circle cx="176" cy="-4" r="2.6"/><circle cx="162" cy="14" r="3"/><circle cx="188" cy="-18" r="2"/></g>
+      </g>
+    </g>
+    </g>
+  </g>
+</svg>

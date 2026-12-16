@@ -1,5 +1,7 @@
 # ConfigMagic.com Repostory Root
 
+<p align="center"><img src="branding/logo.svg" alt="A wizard cat chases a mouse, which chases a bug" width="220"></p>
+
 Documentation in [./docs](./docs).
 
 Build command `cd mkdocs; mkdocs build`

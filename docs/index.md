@@ -1,5 +1,7 @@
 # ConfigMagic.com
 
+<img src="img/logo.svg" alt="A wizard cat chases a mouse, which chases a bug" width="240" style="float:right;margin:0 0 1rem 1rem">
+
 **English** · [Français](fr/index.md)
 
 [ConfigMagic.com](https://www.configmagic.com/) is a website for configuration management of all kinds!
