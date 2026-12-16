@@ -69,6 +69,8 @@ func main() {
 	switch cmd {
 	case "gui":
 		runGUI(rest)
+	case "serve-admin":
+		runServeAdmin(rest)
 	case "init":
 		if len(rest) < 1 {
 			die(fmt.Errorf("usage: configmagic init <project> [dir]"))

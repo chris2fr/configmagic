@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ConfigMagic administration</title>
+<style>
+:root{color-scheme:light dark;font-family:system-ui,sans-serif}
+body{max-width:52rem;margin:2rem auto;padding:0 1rem}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:.35rem .5rem;border-bottom:1px solid #8884}
+.seg button{padding:.3rem .8rem;border:1px solid #8886;background:transparent;color:inherit;cursor:pointer}
+.seg button.on{background:#2563eb;color:#fff}
+.muted{opacity:.7}.err{color:#c00}
+</style></head><body>
+<div style="display:flex;justify-content:space-between;align-items:center">
+<h1 data-i="title">Administration</h1>
+<span class="seg"><button id="en">EN</button><button id="fr">FR</button></span></div>
+<p id="who" class="muted"></p><p id="err" class="err"></p>
+<label><span data-i="project">Project</span> <select id="proj"></select></label>
+<h2 data-i="users">Users</h2><table id="users"></table>
+<h2 data-i="emails">Allowed e-mails</h2><table id="emails"></table>
+<p class="muted" data-i="ro">Read-only for now.</p>
+<script>
+const FR={title:"Administration",project:"Projet",users:"Utilisateurs",emails:"E-mails autorisés",ro:"Lecture seule pour l’instant.",
+login:"Identifiant",caps:"Droits",contact:"Contact",email:"E-mail",account:"Compte Fossil",yes:"oui",no:"pas encore",
+signed:"Connecté :",global:"administrateur général",none:"Vous n’administrez aucun projet."};
+const EN={signed:"Signed in as",global:"global administrator",none:"You do not administer any project.",login:"Login",caps:"Rights",contact:"Contact",email:"E-mail",account:"Fossil account",yes:"yes",no:"not yet"};
+let lang=localStorage.cmlang||((navigator.language||"").startsWith("fr")?"fr":"en");
+const t=k=>(lang=="fr"?FR:EN)[k]||k;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let me=null;
+async function j(u){const r=await fetch(u);const d=await r.json();if(!r.ok)throw new Error(d.error||r.status);return d}
+function i18n(){document.documentElement.lang=lang;document.querySelectorAll("[data-i]").forEach(e=>{const k=e.dataset.i;if(lang=="fr"&&FR[k])e.textContent=FR[k];else if(lang=="en"){e.textContent=({title:"Administration",project:"Project",users:"Users",emails:"Allowed e-mails",ro:"Read-only for now."})[k]}});
+ en.className=lang=="en"?"on":"";fr.className=lang=="fr"?"on":"";
+ if(me)who.textContent=t("signed")+" "+me.email+(me.global?" ("+t("global")+")":"")}
+async function load(){errEl.textContent="";const p=proj.value;if(!p){users.innerHTML=emails.innerHTML="";return}
+ try{const u=await j("/api/users?project="+encodeURIComponent(p));
+ users.innerHTML="<tr><th>"+t("login")+"<th>"+t("caps")+"<th>"+t("contact")+"</tr>"+u.users.map(x=>"<tr><td>"+esc(x.login)+"<td>"+esc(x.caps)+"<td>"+esc(x.contact)+"</tr>").join("");
+ const e=await j("/api/emails?project="+encodeURIComponent(p));
+ emails.innerHTML="<tr><th>"+t("email")+"<th>"+t("account")+"</tr>"+e.emails.map(x=>"<tr><td>"+esc(x.email)+"<td>"+t(x.has_account?"yes":"no")+"</tr>").join("")}
+ catch(x){errEl.textContent=x.message}}
+const errEl=document.getElementById("err");
+en.onclick=()=>{lang="en";localStorage.cmlang=lang;i18n();load()};fr.onclick=()=>{lang="fr";localStorage.cmlang=lang;i18n();load()};
+proj.onchange=load;
+(async()=>{try{me=await j("/api/whoami");proj.innerHTML=me.projects.map(p=>"<option>"+esc(p)+"</option>").join("");i18n();if(!me.projects.length)errEl.textContent=t("none");load()}catch(x){errEl.textContent=x.message}})();
+</script></body></html>
