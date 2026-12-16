@@ -93,12 +93,13 @@ func (s *Server) saveEmails(project string, list []string) error {
 }
 
 type change struct {
-	Project string `json:"project"`
-	Email   string `json:"email"`
-	Caps    string `json:"caps"`
-	Lang    string `json:"lang"`
-	Wiki    bool   `json:"wiki"`
-	DryRun  bool   `json:"dry_run"`
+	Project   string `json:"project"`
+	Email     string `json:"email"`
+	Caps      string `json:"caps"`
+	Lang      string `json:"lang"`
+	Wiki      bool   `json:"wiki"`
+	DryRun    bool   `json:"dry_run"`
+	IndexPage string `json:"index_page"`
 }
 
 // post wraps a state-changing endpoint: POST only, custom header (CSRF), a
@@ -177,15 +178,18 @@ func (s *Server) writeRoutes(mux *http.ServeMux) {
 		if c.Lang != "" && c.Lang != "fr" && c.Lang != "en" && c.Lang != "ar" {
 			return nil, 400, errors.New("language must be fr, en or ar")
 		}
+		if c.IndexPage != "" && !core.ValidIndexPage(c.IndexPage) {
+			return nil, 400, errors.New("the home page must be a path on the project starting with a single / (for example /wiki?name=en/Index)")
+		}
 		f := file(c.Project)
-		msg, err := core.ApplySkin(filepath.Dir(f), f, core.SkinOptions{Lang: c.Lang, SSOLogout: s.cfg.SkinSSOLogout, Wiki: c.Wiki, DryRun: c.DryRun})
+		msg, err := core.ApplySkin(filepath.Dir(f), f, core.SkinOptions{Lang: c.Lang, SSOLogout: s.cfg.SkinSSOLogout, Wiki: c.Wiki, DryRun: c.DryRun, IndexPage: c.IndexPage})
 		if err != nil {
 			return nil, 500, s.failed(c.Project, "apply skin", err, "could not apply the skin")
 		}
 		if c.DryRun {
 			return map[string]any{"ok": true, "message": msg, "dry_run": true}, 200, nil
 		}
-		s.audit(actor, c.Project, "skin-apply", c.Lang)
+		s.audit(actor, c.Project, "skin-apply", c.Lang+" "+c.IndexPage)
 		return map[string]any{"ok": true, "message": msg}, 200, nil
 	}))
 	mux.HandleFunc("/api/skin/restore", s.post(func(c change, actor string, g bool, us []User) (any, int, error) {

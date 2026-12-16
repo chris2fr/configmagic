@@ -19,7 +19,7 @@ Sur un serveur, sur un fichier de dépôt :
 configmagic skin apply --repo /var/fossil/sviatlana.fossil --lang fr --sso-logout /logout --wiki
 ```
 
-Ou sur le site d'administration : choisir le projet, **Apparence**, choisir la langue, **Appliquer le thème multilingue**. Lancez `serve-admin` avec `--skin-sso-logout /logout` (l'adresse qui déconnecte de toute la chaîne, voir plus bas) pour que le thème affiche un lien Déconnexion qui fonctionne.
+Ou sur le site d'administration : choisir le projet, **Apparence**, choisir la langue, **Appliquer le thème multilingue**. Le champ **Page d'accueil** est `--index-page` (il propose l'accueil du wiki de départ, `/doc/trunk/README.md` et `/home` ; laissez-le vide pour ne pas changer l'adresse racine du projet), et la ligne d'état montre où mène `/`. Lancez `serve-admin` avec `--skin-sso-logout /logout` (l'adresse qui déconnecte de toute la chaîne, voir plus bas) pour que le thème affiche un lien Déconnexion qui fonctionne.
 
 | Option | Sens |
 |---|---|

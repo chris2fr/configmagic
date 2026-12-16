@@ -30,6 +30,11 @@ var skinNameRe = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`)
 var indexPageRe = regexp.MustCompile(`^/[A-Za-z0-9._~/%+=,:@?&-]{0,198}$`)
 var skinLangRe = regexp.MustCompile(`^(fr|en|ar)$`)
 
+// ValidIndexPage says whether a path may be used as a project's index page.
+func ValidIndexPage(p string) bool {
+	return indexPageRe.MatchString(p) && !strings.HasPrefix(p, "//")
+}
+
 // ListSkins names the built-in skins.
 func ListSkins() []string {
 	ents, _ := fs.ReadDir(skins.FS, ".")
@@ -106,7 +111,7 @@ func ApplySkin(dir, repoFile string, o SkinOptions) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if o.IndexPage != "" && (!indexPageRe.MatchString(o.IndexPage) || strings.HasPrefix(o.IndexPage, "//")) {
+	if o.IndexPage != "" && !ValidIndexPage(o.IndexPage) {
 		return "", errors.New("the index page must be a path on the project, starting with / (for example /wiki?name=en/Index)")
 	}
 	cur, err := readConfig(run)

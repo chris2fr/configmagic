@@ -241,6 +241,33 @@ func TestSkinStatusPreviewRestore(t *testing.T) {
 	}
 }
 
+func TestSkinIndexPageEndpoint(t *testing.T) {
+	s := setup(t)
+	idx := func() string {
+		o, _ := exec.Command("fossil", "sql", "-R", filepath.Join(s.cfg.ReposDir, "sviatlana.fossil"), "SELECT value FROM config WHERE name='index-page'").CombinedOutput()
+		return strings.Trim(strings.TrimSpace(string(o)), "'")
+	}
+	for _, bad := range []string{"wiki", "//evil.example", "https://evil.example/", "/a b"} {
+		b := `{"project":"sviatlana","lang":"en","index_page":"` + bad + `"}`
+		if c := post(s, "/api/skin/apply", "boss@example.org", b, true).Code; c != 400 {
+			t.Errorf("%q accepted: %d", bad, c)
+		}
+	}
+	if c := post(s, "/api/skin/apply", "reader@example.org", `{"project":"sviatlana","index_page":"/home"}`, true).Code; c != 403 {
+		t.Errorf("reader %d", c)
+	}
+	b := `{"project":"sviatlana","lang":"en","index_page":"/wiki?name=en/Index"}`
+	if w := post(s, "/api/skin/apply", "boss@example.org", b[:len(b)-1]+`,"dry_run":true}`, true); w.Code != 200 || !strings.Contains(w.Body.String(), "index-page: new") || idx() != "" {
+		t.Fatalf("preview %d %s %q", w.Code, w.Body, idx())
+	}
+	if w := post(s, "/api/skin/apply", "boss@example.org", b, true); w.Code != 200 || idx() != "/wiki?name=en/Index" {
+		t.Fatalf("apply %d %s %q", w.Code, w.Body, idx())
+	}
+	if w := get(s, "/api/skin?project=sviatlana", "boss@example.org"); !strings.Contains(w.Body.String(), `"index_page":"/wiki?name=en/Index"`) {
+		t.Errorf("status: %s", w.Body)
+	}
+}
+
 func TestFailureIsLoggedWithoutSecrets(t *testing.T) {
 	s := setup(t)
 	var buf strings.Builder

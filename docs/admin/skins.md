@@ -19,7 +19,7 @@ On a server, on a repository file:
 configmagic skin apply --repo /var/fossil/sviatlana.fossil --lang fr --sso-logout /logout --wiki
 ```
 
-Or on the administration site: pick the project, **Appearance**, choose the language, **Apply the multilingual skin**. Start `serve-admin` with `--skin-sso-logout /logout` (the address that signs people out of the whole chain, see below) so the skin shows a working Logout link.
+Or on the administration site: pick the project, **Appearance**, choose the language, **Apply the multilingual skin**. The **Home page** field is `--index-page` (it suggests the starter wiki home, `/doc/trunk/README.md` and `/home`; leave it empty to leave the project's root address unchanged), and the status line shows where `/` goes. Start `serve-admin` with `--skin-sso-logout /logout` (the address that signs people out of the whole chain, see below) so the skin shows a working Logout link.
 
 | Option | Meaning |
 |---|---|
