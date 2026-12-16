@@ -17,6 +17,10 @@ import (
 	"github.com/chris2fr/configmagic/internal/core"
 )
 
+// defaultCaps lets a contributor clone, check in files, use wiki and tickets
+// and change their own password; no administration.
+const defaultCaps = "ghijkmnoprwc"
+
 var (
 	emailRe = regexp.MustCompile(`^[a-z0-9._%+'-]+@[a-z0-9.-]+\.[a-z]{2,}$`)
 	capsRe  = regexp.MustCompile(`^[a-zA-Z0-9]{0,40}$`)
@@ -187,7 +191,7 @@ func (s *Server) writeRoutes(mux *http.ServeMux) {
 			return nil, 400, err
 		}
 		if c.Caps == "" {
-			c.Caps = "ghjkmnorwc"
+			c.Caps = defaultCaps
 		}
 		if err := capsOK(c, g); err != nil {
 			return nil, 400, err

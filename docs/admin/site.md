@@ -24,7 +24,7 @@ configmagic serve-admin --repos /var/fossil \
 ## What it does
 
 - Lists the Fossil users of a project (login, rights, contact). Password hashes are never read out.
-- Creates an account: the login is the e-mail, the default rights are `ghjkmnorwc` (read, wiki, tickets, no administration), the password is random and shown **once**.
+- Creates an account: the login is the e-mail, the default rights are `ghijkmnoprwc` (read, check in files, wiki, tickets, change own password; no administration), the password is random and shown **once**.
 - Changes rights, resets a password (shown once), deletes an account.
 - Adds or removes an allowed e-mail. The file is rewritten in one step, so a reader never sees half a list. Whether each e-mail already has an account is shown next to it.
 
@@ -49,5 +49,5 @@ Answers: 401 not signed in, 403 not an administrator of that project, 404 unknow
 One line per change: UTC time, who, project, action, target (tab separated). Rights are logged, passwords never.
 
 ```
-2026-12-16T13:20:27Z	boss@example.org	sviatlana	user-create	a@example.org ghjkmnorwc
+2026-12-16T13:20:27Z	boss@example.org	sviatlana	user-create	a@example.org ghijkmnoprwc
 ```
