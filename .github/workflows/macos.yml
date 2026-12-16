@@ -27,7 +27,7 @@ jobs:
         with: { go-version-file: go.mod }
       - name: Install Wails
         run: go install github.com/wailsapp/wails/v2/cmd/wails@${{ env.WAILS_VERSION }}
-      - name: Build (universal: Intel + Apple silicon)
+      - name: Build universal app (Intel and Apple silicon)
         working-directory: desktop
         run: wails build -platform darwin/universal -skipbindings
       - name: Ad-hoc sign and package
