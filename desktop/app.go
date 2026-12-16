@@ -135,11 +135,16 @@ func (a *App) SetOpener(v string) (text, error) {
 	return text{"text": core.GetOpener()}, err
 }
 
-// Adopt registers an existing Fossil checkout folder as a group.
-func (a *App) Adopt(group, dir string) (text, error) {
-	if group == "" {
-		group = core.SuggestName(dir)
-	}
-	d, err := core.AdoptGroup(group, dir)
-	return text{"dir": d, "group": group}, err
+// Adopt adds an existing checkout folder, or imports a Fossil repository file, as a group.
+func (a *App) Adopt(group, path string) (text, error) {
+	d, kind, err := core.OpenExisting(group, path)
+	return text{"dir": d, "kind": kind, "group": core.GroupNameFor(group, path)}, err
+}
+
+// PickFile opens the operating system's file chooser for a Fossil repository file.
+func (a *App) PickFile() (string, error) {
+	return runtime.OpenFileDialog(a.ctx, runtime.OpenDialogOptions{
+		Title:   "Choose a Fossil repository file",
+		Filters: []runtime.FileFilter{{DisplayName: "Fossil repository (*.fossil, *.fsl)", Pattern: "*.fossil;*.fsl"}, {DisplayName: "All files", Pattern: "*"}},
+	})
 }
