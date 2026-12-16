@@ -38,6 +38,11 @@ nav:
         - CLI guide: cli.md
         - Single sign-on: sso.md
         - Building and releasing: build.md
+    - Technical administration:
+        - Overview: admin/index.md
+        - Administration site: admin/site.md
+        - Deploying: admin/deploy.md
+        - Operations: admin/operations.md
     - Français:
         - Accueil: fr/index.md
         - Par où commencer:
@@ -52,6 +57,11 @@ nav:
             - Ligne de commande: fr/cli.md
             - Authentification unique: fr/sso.md
             - Compiler et publier: fr/build.md
+        - Administration technique:
+            - Vue d'ensemble: fr/admin/index.md
+            - Site d'administration: fr/admin/site.md
+            - Déployer: fr/admin/deploy.md
+            - Exploitation: fr/admin/operations.md
 
 docs_dir: ../docs
 

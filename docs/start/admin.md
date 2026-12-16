@@ -52,13 +52,6 @@ Treat the secret as exposed: **change it first**. Then ask the person who runs t
 
 Repository: `~/.configmagic/repos/<project>.fossil`. Working folder: `~/ConfigMagic/<project>/` by default. Settings: `~/.configmagic/`. Back up both the `.fossil` file and your working folder.
 
-## Server administration site
+## Running a server?
 
-`configmagic serve-admin --repos /var/fossil --emails-dir /etc/configmagic/emails --admins /etc/configmagic/admins.txt`
-serves one site for all projects on a server, on 127.0.0.1 only, behind the same single sign-on
-(the proxy must set `X-Forwarded-Email` and overwrite any value sent by clients).
-
-- **Global administrators** are listed in the `--admins` file (one e-mail per line) and see every project.
-- **Project administrators** are Fossil users whose login is their e-mail and who hold the admin (`a`) or setup (`s`) right in that project. They see only that project.
-- Administrators can create accounts (a random password is shown once), change rights, reset passwords, delete accounts, and add or remove allowed e-mails. `--audit FILE` logs every change (never passwords).
-- Safety rules: the last administrator of a project cannot be demoted or deleted; only global administrators may grant or touch the setup (`s`) right; changes need the `X-Requested-With: configmagic` header.
+User and e-mail administration, deployment and backups are in [Technical administration](../admin/index.md).

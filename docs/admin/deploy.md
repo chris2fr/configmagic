@@ -1,0 +1,56 @@
+# Deploying
+
+**English** · [Français](../fr/admin/deploy.md)
+
+The administration site must sit behind the same sign-in as the projects. It trusts one header, so nothing but the proxy may reach it.
+
+## Shape
+
+```
+browser ── HTTPS ── Caddy ── nginx (auth_request) ── configmagic serve-admin  (127.0.0.1:8099)
+                                     │
+                                     └─ oauth2-proxy ── Keycloak
+```
+
+1. The proxy authenticates the person with Keycloak.
+2. The proxy sets `X-Forwarded-Email` to the verified e-mail, **replacing** anything the client sent.
+3. `serve-admin` reads that header and checks the e-mail against `--admins` and the project's Fossil users.
+
+## nginx fragment (illustration)
+
+```nginx
+location / {
+    auth_request /oauth2/auth;
+    auth_request_set $email $upstream_http_x_auth_request_email;
+    proxy_set_header X-Forwarded-Email $email;   # overwrites a client-supplied value
+    proxy_pass http://127.0.0.1:8099;
+}
+```
+
+Run oauth2-proxy with `--set-xauthrequest` so it returns the e-mail. Use a client dedicated to the administration site and an allow-list narrower than the project one.
+
+## Service
+
+A dedicated system user that can read and write the repositories and the lists, nothing else:
+
+```ini
+[Service]
+User=configmagic
+ExecStart=/usr/local/bin/configmagic serve-admin --repos /var/fossil --emails-dir /etc/configmagic/emails --admins /etc/configmagic/admins.txt --audit /var/log/configmagic-admin.log
+Restart=on-failure
+```
+
+The program uses Fossil: the bundled copy, `CONFIGMAGIC_FOSSIL`, or `fossil` on the path.
+
+## Checklist before opening it
+
+- [ ] Listens on 127.0.0.1 only; nothing but the proxy can connect.
+- [ ] The proxy overwrites `X-Forwarded-Email`. Test: send the header yourself from outside; it must have no effect.
+- [ ] `admins.txt` lists only people who should see every project.
+- [ ] Every project has at least one administrator with `a` or `s`.
+- [ ] The audit file is writable by the service and backed up.
+- [ ] Repository files and the lists are in the backup.
+
+## Not yet proven
+
+Written from design and tests, not yet run against the real Keycloak and oauth2-proxy: the header round trip and the automatic account creation on first sign-in. Check them on a test host first.

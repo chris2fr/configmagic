@@ -51,3 +51,7 @@ Considérez le secret comme exposé : **changez-le d'abord**. Demandez ensuite �
 ## Où sont les choses
 
 Dépôt : `~/.configmagic/repos/<projet>.fossil`. Dossier de travail : `~/ConfigMagic/<projet>/` par défaut. Paramètres : `~/.configmagic/`. Sauvegardez à la fois le fichier `.fossil` et votre dossier de travail.
+
+## Vous faites tourner un serveur ?
+
+Administration des utilisateurs et des e-mails, déploiement et sauvegardes : [Administration technique](../admin/index.md).
