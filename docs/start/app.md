@@ -11,6 +11,7 @@ Download from the [releases page](https://github.com/chris2fr/configmagic/releas
 | System | Download | Then |
 |---|---|---|
 | Windows | `ConfigMagic-windows-amd64.zip` | Unzip and open `ConfigMagic.exe`. Windows may warn about an unknown publisher: *More info → Run anyway*. |
+| Windows on Arm (Snapdragon PCs, Windows on a Mac with Parallels) | `ConfigMagic-windows-arm64.zip` | Same steps. A native build with Fossil included; the author has not run it on real Arm hardware yet. The amd64 one also works there, through Windows' emulation. |
 | macOS | `ConfigMagic-macos-universal.zip` | Unzip, then **right-click the app → Open** the first time. |
 | Linux | `ConfigMagic-linux-amd64.tar.gz` | Unpack and run `./install.sh`. ConfigMagic appears in your menu. On Manjaro/Arch first run `sudo pacman -S webkit2gtk-4.1`. |
 

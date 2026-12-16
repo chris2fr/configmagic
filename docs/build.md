@@ -21,7 +21,7 @@ On Ubuntu 22.04 the desktop app needs `just webkit_tags= desktop`, because it on
 | Target | From Linux |
 |---|---|
 | Command line, any platform | Yes, `just dist`. It is pure Go. |
-| Desktop app for Windows | Yes (`wails build -platform windows/amd64`) |
+| Desktop app for Windows | Yes (`wails build -platform windows/amd64` or `windows/arm64`; both are built on the release's Windows runner) |
 | Desktop app for macOS | No. It needs Apple's frameworks, so build it on a Mac or the CI macOS runner. |
 
 ## Bundling Fossil
