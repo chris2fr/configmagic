@@ -48,6 +48,14 @@
   .lang button:hover { background:var(--bg); }
   .lang button.on { background:var(--accent); color:#fff; cursor:default; }
   .muted { color:var(--muted); } ul { margin:0; padding-left:18px; }
+  @media (max-width: 720px) {
+    #app { flex-direction: column; }
+    aside { width: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+    main { padding: 14px; }
+    input, button, select { min-height: 44px; }
+    #msg { left: 12px; right: 12px; max-width: none; }
+    #menubar .pop { min-width: min(230px, 90vw); }
+  }
 </style>
 </head>
 <body>

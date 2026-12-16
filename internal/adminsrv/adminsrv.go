@@ -257,6 +257,16 @@ func (s *Server) Handler() http.Handler {
 		w.Header().Set("Cache-Control", "no-store")
 		_, _ = w.Write(web.Admin)
 	})
+	// installable on a phone's home screen; static, nothing private in them
+	mux.HandleFunc("/manifest.webmanifest", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/manifest+json")
+		_, _ = w.Write([]byte(`{"name":"ConfigMagic administration","short_name":"ConfigMagic","start_url":"/","display":"standalone","background_color":"#f6f7f9","theme_color":"#5b3fd1","icons":[{"src":"/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}`))
+	})
+	mux.HandleFunc("/icon.svg", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "image/svg+xml")
+		w.Header().Set("Cache-Control", "public, max-age=86400")
+		_, _ = w.Write(web.AdminIcon)
+	})
 	mux.HandleFunc("/api/whoami", auth(func(w http.ResponseWriter, r *http.Request, email string) {
 		list, global := s.visible(email)
 		if list == nil {
