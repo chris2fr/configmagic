@@ -26,9 +26,42 @@ extra_css:
 
 nav:
     - Home: index.md
-    - Why Fossil: fossil.md
-    - CLI guide: cli.md
-    - Single sign-on: sso.md
+    - Start here:
+        - Pick your path: start/index.md
+        - I just joined: start/joined.md
+        - Work with files (app): start/app.md
+        - Command line and sign-in: start/admin.md
+        - Hosting a project: start/hosting.md
+        - What to write: start/writing.md
+    - Reference:
+        - Why Fossil: fossil.md
+        - CLI guide: cli.md
+        - Single sign-on: sso.md
+        - Building and releasing: build.md
+    - Technical administration:
+        - Overview: admin/index.md
+        - Administration site: admin/site.md
+        - Deploying: admin/deploy.md
+        - Operations: admin/operations.md
+    - Français:
+        - Accueil: fr/index.md
+        - Par où commencer:
+            - Choisir son parcours: fr/start/index.md
+            - Je viens d'arriver: fr/start/joined.md
+            - Travailler avec les fichiers: fr/start/app.md
+            - Ligne de commande et connexion: fr/start/admin.md
+            - Héberger un projet: fr/start/hosting.md
+            - Quoi écrire: fr/start/writing.md
+        - Référence:
+            - Pourquoi Fossil: fr/fossil.md
+            - Ligne de commande: fr/cli.md
+            - Authentification unique: fr/sso.md
+            - Compiler et publier: fr/build.md
+        - Administration technique:
+            - Vue d'ensemble: fr/admin/index.md
+            - Site d'administration: fr/admin/site.md
+            - Déployer: fr/admin/deploy.md
+            - Exploitation: fr/admin/operations.md
 
 docs_dir: ../docs
 

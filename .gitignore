@@ -3,3 +3,5 @@ site
 /configmagic
 /configmagic.exe
 /.venv/
+/internal/fossilbin/blobs/fossil-*
+/fossil-bin/

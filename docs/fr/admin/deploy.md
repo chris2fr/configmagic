@@ -1,0 +1,56 @@
+# Déployer
+
+[English](../../admin/deploy.md) · **Français**
+
+Le site d'administration doit se trouver derrière la même connexion que les projets. Il fait confiance à un en-tête : seul le proxy doit pouvoir l'atteindre.
+
+## Schéma
+
+```
+navigateur ── HTTPS ── Caddy ── nginx (auth_request) ── configmagic serve-admin  (127.0.0.1:8099)
+                                       │
+                                       └─ oauth2-proxy ── Keycloak
+```
+
+1. Le proxy authentifie la personne auprès de Keycloak.
+2. Le proxy met `X-Forwarded-Email` à l'e-mail vérifié, en **remplaçant** ce que le client a pu envoyer.
+3. `serve-admin` lit l'en-tête et compare l'e-mail à `--admins` et aux utilisateurs Fossil du projet.
+
+## Extrait nginx (illustration)
+
+```nginx
+location / {
+    auth_request /oauth2/auth;
+    auth_request_set $email $upstream_http_x_auth_request_email;
+    proxy_set_header X-Forwarded-Email $email;   # écrase une valeur envoyée par le client
+    proxy_pass http://127.0.0.1:8099;
+}
+```
+
+Lancez oauth2-proxy avec `--set-xauthrequest` pour qu'il renvoie l'e-mail. Utilisez un client dédié au site d'administration et une liste autorisée plus étroite que celle des projets.
+
+## Service
+
+Un utilisateur système dédié, qui lit et écrit les dépôts et les listes, rien d'autre :
+
+```ini
+[Service]
+User=configmagic
+ExecStart=/usr/local/bin/configmagic serve-admin --repos /var/fossil --emails-dir /etc/configmagic/emails --admins /etc/configmagic/admins.txt --audit /var/log/configmagic-admin.log
+Restart=on-failure
+```
+
+Le programme utilise Fossil : la copie intégrée, `CONFIGMAGIC_FOSSIL`, ou `fossil` dans le PATH.
+
+## Liste de contrôle avant ouverture
+
+- [ ] Écoute sur 127.0.0.1 seulement ; rien d'autre que le proxy ne se connecte.
+- [ ] Le proxy écrase `X-Forwarded-Email`. Test : envoyez l'en-tête vous-même depuis l'extérieur ; il ne doit rien changer.
+- [ ] `admins.txt` ne contient que des personnes qui doivent voir tous les projets.
+- [ ] Chaque projet a au moins un administrateur `a` ou `s`.
+- [ ] Le fichier d'audit est inscriptible par le service et sauvegardé.
+- [ ] Les dépôts et les listes sont dans la sauvegarde.
+
+## Pas encore prouvé
+
+Écrit d'après la conception et les tests, pas encore exécuté avec le vrai Keycloak et oauth2-proxy : l'aller-retour de l'en-tête et la création automatique de compte à la première connexion. Vérifiez d'abord sur un hôte de test.

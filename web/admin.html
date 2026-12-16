@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ConfigMagic administration</title>
+<style>
+:root{color-scheme:light dark;font-family:system-ui,sans-serif}
+body{max-width:52rem;margin:2rem auto;padding:0 1rem}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:.35rem .5rem;border-bottom:1px solid #8884}
+.seg button{padding:.3rem .8rem;border:1px solid #8886;background:transparent;color:inherit;cursor:pointer}
+.seg button.on{background:#2563eb;color:#fff}
+.muted{opacity:.7}.err{color:#c00}
+</style></head><body>
+<div style="display:flex;justify-content:space-between;align-items:center">
+<h1 data-i="title">Administration</h1>
+<span class="seg"><button id="en">EN</button><button id="fr">FR</button></span></div>
+<p id="who" class="muted"></p><p id="err" class="err"></p>
+<label><span data-i="project">Project</span> <select id="proj"></select></label>
+<h2 data-i="users">Users</h2><p><input id="nu" type="email" placeholder="name@example.org"> <input id="nc" size="10" placeholder="ghjkmnorwc"> <button id="mk" data-i="create">Create account</button></p><table id="users"></table>
+<h2 data-i="emails">Allowed e-mails</h2><p><input id="ne" type="email" placeholder="name@example.org"> <button id="ae" data-i="add">Add</button></p><table id="emails"></table>
+<p id="pw" class="muted" style="font-family:monospace"></p>
+<script>
+const FR={create:"Créer le compte",add:"Ajouter",rm:"Retirer",rights:"Droits",reset:"Nouveau mot de passe",del:"Supprimer",sure:"Confirmer ?",shown:"Mot de passe (affiché une seule fois) :",title:"Administration",project:"Projet",users:"Utilisateurs",emails:"E-mails autorisés",ro:"Lecture seule pour l’instant.",
+login:"Identifiant",caps:"Droits",contact:"Contact",email:"E-mail",account:"Compte Fossil",yes:"oui",no:"pas encore",
+signed:"Connecté :",global:"administrateur général",none:"Vous n’administrez aucun projet."};
+const EN={rm:"Remove",rights:"Rights",reset:"New password",del:"Delete",sure:"Confirm?",shown:"Password (shown once):",signed:"Signed in as",global:"global administrator",none:"You do not administer any project.",login:"Login",caps:"Rights",contact:"Contact",email:"E-mail",account:"Fossil account",yes:"yes",no:"not yet"};
+let lang=localStorage.cmlang||((navigator.language||"").startsWith("fr")?"fr":"en");
+const t=k=>(lang=="fr"?FR:EN)[k]||k;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let me=null;
+async function j(u){const r=await fetch(u);const d=await r.json();if(!r.ok)throw new Error(d.error||r.status);return d}
+function i18n(){document.documentElement.lang=lang;document.querySelectorAll("[data-i]").forEach(e=>{const k=e.dataset.i;if(lang=="fr"&&FR[k])e.textContent=FR[k];else if(lang=="en"){e.textContent=({title:"Administration",project:"Project",users:"Users",emails:"Allowed e-mails",create:"Create account",add:"Add"})[k]}});
+ en.className=lang=="en"?"on":"";fr.className=lang=="fr"?"on":"";
+ if(me)who.textContent=t("signed")+" "+me.email+(me.global?" ("+t("global")+")":"")}
+async function act(path,body){errEl.textContent="";try{const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json","X-Requested-With":"configmagic"},body:JSON.stringify({project:proj.value,...body})});const d=await r.json();if(!r.ok)throw new Error(d.error||r.status);if(d.password)pw.textContent=t("shown")+" "+d.login+" / "+d.password;await load()}catch(x){errEl.textContent=x.message}}
+window.A=(k,i)=>{const l=window._u[i];if(k=="caps"){const c=prompt(t("rights"),l.caps);if(c!==null)act("/api/users/caps",{email:l.login,caps:c})}
+ else if(k=="pw"){if(confirm(t("sure")))act("/api/users/password",{email:l.login})}
+ else if(k=="del"){if(confirm(t("sure")))act("/api/users/delete",{email:l.login})}
+ else if(k=="rm"){act("/api/emails/remove",{email:window._e[i]})}};
+mk.onclick=()=>act("/api/users/create",{email:nu.value,caps:nc.value}).then(()=>{nu.value=""});
+ae.onclick=()=>act("/api/emails/add",{email:ne.value}).then(()=>{ne.value=""});
+async function load(){errEl.textContent="";const p=proj.value;if(!p){users.innerHTML=emails.innerHTML="";return}
+ try{const u=await j("/api/users?project="+encodeURIComponent(p));
+ users.innerHTML=(window._u=u.users,"<tr><th>"+t("login")+"<th>"+t("caps")+"<th>"+t("contact")+"<th></tr>"+u.users.map((x,i)=>"<tr><td>"+esc(x.login)+"<td>"+esc(x.caps)+"<td>"+esc(x.contact)+"<td><button onclick=\"A('caps',"+i+")\">"+t("rights")+"</button> <button onclick=\"A('pw',"+i+")\">"+t("reset")+"</button> <button onclick=\"A('del',"+i+")\">"+t("del")+"</button></tr>").join(""));
+ const e=await j("/api/emails?project="+encodeURIComponent(p));
+ emails.innerHTML=(window._e=e.emails.map(x=>x.email),"<tr><th>"+t("email")+"<th>"+t("account")+"<th></tr>"+e.emails.map((x,i)=>"<tr><td>"+esc(x.email)+"<td>"+t(x.has_account?"yes":"no")+"<td><button onclick=\"A('rm',"+i+")\">"+t("rm")+"</button></tr>").join(""))}
+ catch(x){errEl.textContent=x.message}}
+const errEl=document.getElementById("err");
+en.onclick=()=>{lang="en";localStorage.cmlang=lang;i18n();load()};fr.onclick=()=>{lang="fr";localStorage.cmlang=lang;i18n();load()};
+proj.onchange=load;
+(async()=>{try{me=await j("/api/whoami");proj.innerHTML=me.projects.map(p=>"<option>"+esc(p)+"</option>").join("");i18n();if(!me.projects.length)errEl.textContent=t("none");load()}catch(x){errEl.textContent=x.message}})();
+</script></body></html>

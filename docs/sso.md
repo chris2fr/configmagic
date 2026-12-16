@@ -1,5 +1,7 @@
 # Hosts behind single sign-on
 
+**English** · [Français](fr/sso.md)
+
 Some Fossil hosts, such as `terrafrik.configmagic.com`, sit behind a login proxy (oauth2-proxy with Keycloak). Plain `fossil clone` cannot pass it, because Fossil cannot do an OpenID Connect login. `configmagic` can: it logs in for you, then talks to the host through a small local proxy that adds your login token.
 
 ## Use

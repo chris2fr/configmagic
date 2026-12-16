@@ -31,10 +31,11 @@ func HomeDir() string {
 
 // runFossil runs the fossil binary in dir and returns combined output.
 func RunFossil(dir string, args ...string) (string, error) {
-	if _, err := exec.LookPath("fossil"); err != nil {
-		return "", errors.New("fossil not found on PATH; install it from https://fossil-scm.org")
+	bin, _ := fossilBinary()
+	if bin == "" {
+		return "", errors.New(fossilMissing())
 	}
-	cmd := exec.Command("fossil", args...)
+	cmd := exec.Command(bin, args...)
 	cmd.Dir = dir
 	var out bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &out
@@ -77,7 +78,7 @@ func GroupDir(name string) (string, error) {
 	defer regMu.Unlock()
 	d, ok := LoadRegistry()[name]
 	if !ok {
-		return "", fmt.Errorf("unknown group %q", name)
+		return "", fmt.Errorf("unknown project %q", name)
 	}
 	return d, nil
 }
@@ -86,7 +87,7 @@ func GroupDir(name string) (string, error) {
 
 func InitGroup(name, dir string) (string, error) {
 	if !groupRe.MatchString(name) {
-		return "", errors.New("group name may only contain letters, digits, . _ -")
+		return "", errors.New("project name may only contain letters, digits, . _ -")
 	}
 	if dir == "" {
 		dir = "./" + name
@@ -99,7 +100,7 @@ func InitGroup(name, dir string) (string, error) {
 	defer regMu.Unlock()
 	reg := LoadRegistry()
 	if _, ok := reg[name]; ok {
-		return "", fmt.Errorf("group %q already exists", name)
+		return "", fmt.Errorf("project %q already exists", name)
 	}
 	repo := filepath.Join(HomeDir(), "repos", name+".fossil")
 	if _, err := os.Stat(repo); err == nil {
@@ -118,7 +119,8 @@ func InitGroup(name, dir string) (string, error) {
 	if _, err := RunFossil(dir, "open", repo); err != nil {
 		return "", err
 	}
-	readme := fmt.Sprintf("# %s\n\nConfiguration grouping managed with [ConfigMagic](https://www.configmagic.com).\n\nDocument architecture and *where* credentials live (vault path, owner), never the credentials themselves.\n", name)
+	_ = SetProject(dir, Project{Name: name}) // otherwise Fossil's pages say "Unnamed Fossil Project"
+	readme := fmt.Sprintf("# %s\n\nConfiguration project managed with [ConfigMagic](https://www.configmagic.com).\n\nDocument architecture and *where* credentials live (vault path, owner), never the credentials themselves.\n", name)
 	if err := os.WriteFile(filepath.Join(dir, "README.md"), []byte(readme), 0o644); err != nil {
 		return "", err
 	}
@@ -236,7 +238,7 @@ func maskURL(s string) string {
 // cloneGroup clones a remote Fossil repository into a new group and opens a checkout.
 func CloneGroup(name, url, dir string) (string, error) {
 	if !groupRe.MatchString(name) {
-		return "", errors.New("group name may only contain letters, digits, . _ -")
+		return "", errors.New("project name may only contain letters, digits, . _ -")
 	}
 	if err := checkURL(url); err != nil {
 		return "", err
@@ -252,7 +254,7 @@ func CloneGroup(name, url, dir string) (string, error) {
 	defer regMu.Unlock()
 	reg := LoadRegistry()
 	if _, ok := reg[name]; ok {
-		return "", fmt.Errorf("group %q already exists", name)
+		return "", fmt.Errorf("project %q already exists", name)
 	}
 	repo := filepath.Join(HomeDir(), "repos", name+".fossil")
 	if _, err := os.Stat(repo); err == nil {
@@ -376,6 +378,9 @@ func Groups() []Group {
 
 // DefaultDir is where a new group's checkout goes when none is given: ~/ConfigMagic/<name>.
 func DefaultDir(name string) string {
+	if r := LoadPrefs().WorkRoot; r != "" {
+		return filepath.Join(r, name)
+	}
 	if u, err := os.UserHomeDir(); err == nil {
 		return filepath.Join(u, "ConfigMagic", name)
 	}

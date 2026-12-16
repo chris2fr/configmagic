@@ -1,0 +1,47 @@
+# Serveurs derrière une authentification unique (SSO)
+
+[English](../sso.md) · **Français**
+
+Certains serveurs Fossil, comme `terrafrik.configmagic.com`, sont placés derrière un proxy d'authentification (oauth2-proxy avec Keycloak). Un simple `fossil clone` ne peut pas le franchir, car Fossil ne sait pas faire une connexion OpenID Connect. `configmagic` le sait : il se connecte pour vous, puis parle au serveur par un petit proxy local qui ajoute votre jeton de connexion.
+
+## Utilisation
+
+Connectez-vous une fois par serveur (la première fois, indiquez où se trouve le service de connexion) :
+
+```bash
+configmagic login --issuer https://keycloak.example/realms/main --client-id configmagic-cli \
+                  --fossil-user alice https://terrafrik.configmagic.com/
+```
+
+Il affiche un code et une adresse web (et l'ouvre). Approuvez la connexion dans le navigateur. Avec `--fossil-user`, il demande aussi votre mot de passe Fossil pour ce serveur, sans l'afficher ; définissez `CONFIGMAGIC_FOSSIL_PASSWORD` pour le fournir sans question.
+
+Ensuite, rien ne change dans votre façon de travailler :
+
+```bash
+configmagic clone https://terrafrik.configmagic.com/ terrafrik
+cd terrafrik && configmagic commit -m "..." && configmagic sync
+```
+
+`configmagic sso` liste vos connexions et `configmagic logout <hôte>` en supprime une. L'interface web et l'application de bureau utilisent la même connexion enregistrée pour cloner et synchroniser, mais la connexion elle-même se fait pour l'instant en ligne de commande.
+
+## Fonctionnement
+
+1. `login` exécute le **flux d'autorisation d'appareil** OAuth : vous approuvez un code court dans votre navigateur, donc aucune adresse de redirection n'est à déclarer.
+2. `clone` et `sync` démarrent un proxy sur `127.0.0.1` pendant la durée de la commande. Il ajoute `Authorization: Bearer <jeton>` à chaque requête et fait revenir par lui les redirections. Les jetons sont renouvelés automatiquement.
+3. Le compte Fossil s'applique toujours. Fossil vérifie le mot de passe dans ses propres messages de synchronisation ; le programme transmet donc votre utilisateur et mot de passe Fossil à Fossil pour cette seule commande.
+4. Le serveur est mémorisé sous son adresse réelle (sans identifiants) et la synchronisation automatique est désactivée pour ce clone, car Fossil seul ne pourrait pas franchir la barrière.
+
+## Ce que le serveur doit accepter
+
+J'ai testé tout le côté programme face à un faux Keycloak et une fausse barrière. Je n'ai **pas** pu tester votre vrai Keycloak ni votre oauth2-proxy ; vérifiez donc ces points côté serveur :
+
+- **Un client Keycloak** pour le programme : public (sans secret), avec le *flux d'autorisation d'appareil OAuth 2.0* activé. Nommez-le comme vous voulez et passez-le avec `--client-id`.
+- **Des jetons que le proxy accepte.** L'audience du jeton doit inclure ce qu'attend oauth2-proxy, et il doit porter l'adresse e-mail, car l'accès se fait par liste d'adresses autorisées. Dans Keycloak, cela passe en général par un mappeur d'audience et le scope `email` (utilisez `--scopes "openid email"`).
+- **oauth2-proxy doit accepter les jetons porteurs.** À ma connaissance, c'est l'option `--skip-jwt-bearer-tokens` plus `--oidc-extra-audience` pour le nouveau client. Vérifiez les noms exacts dans la documentation de votre version. S'il refuse un jeton d'accès, essayez `--bearer id_token`.
+- Dans l'installation `flakeops`, les emplacements sont le module `fossil-terrafrik-sso` et le client Keycloak « terrafrik ».
+
+## Ce qui est stocké, et les risques
+
+- `~/.configmagic/sso.json`, lisible par vous seul, contient les jetons **et votre mot de passe Fossil en clair** pour chaque serveur. Fossil lui-même protège ainsi ses mots de passe enregistrés. Un trousseau du système est prévu dans la feuille de route.
+- Pendant une synchronisation, le proxy local n'accepte de requêtes que sur `127.0.0.1`, et seulement sous un préfixe de chemin aléatoire ; un autre programme de la machine ne peut donc pas simplement emprunter le jeton.
+- Les erreurs et les sorties masquent tout mot de passe présent dans une URL.

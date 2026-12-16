@@ -17,8 +17,10 @@ func main() {
 		AssetServer: &assetserver.Options{
 			Assets: web.FS,
 		},
-		OnStartup: app.startup,
-		Bind:      []interface{}{app},
+		Menu:       app.menu(startLang()),
+		OnStartup:  app.startup,
+		OnShutdown: app.shutdown,
+		Bind:       []interface{}{app},
 	})
 	if err != nil {
 		println("error:", err.Error())

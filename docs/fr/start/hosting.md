@@ -1,0 +1,60 @@
+# Héberger un projet
+
+[English](../../start/hosting.md) · **Français**
+
+Pour la personne qui gère le serveur. Un projet hébergé est un fichier de dépôt Fossil servi à sa propre adresse, par exemple `https://sviatlana.configmagic.com/`. On l'ouvre dans un navigateur et on synchronise avec l'application ConfigMagic.
+
+## Ce qu'il faut
+
+- Un serveur avec Fossil installé (le dépôt est un seul fichier `.fossil`).
+- Un frontal web qui termine le HTTPS et passe les requêtes à Fossil (Caddy ou nginx).
+- Un nom d'hôte et un enregistrement DNS par projet.
+- Une méthode de connexion (ci-dessous).
+
+## Organisation
+
+Rangez chaque dépôt dans un dossier (par exemple `/var/fossil/<projet>.fossil`), lisible et modifiable par un groupe dédié, pour que les personnes qui poussent par SSH puissent aussi y écrire (dossier en mode `2770`, fichier `0660`, `umask 002` dans le shell).
+
+Faites tourner Fossil sur l'adresse locale seulement, un service par projet sur son propre port, avec le frontal web devant :
+
+```bash
+fossil server /var/fossil/<projet>.fossil --localhost --port <port>
+```
+
+## Connexion
+
+Deux modes sont utilisés :
+
+1. **Authentification unique** (recommandée pour une équipe). Le frontal web envoie les gens vers votre fournisseur d'identité (par exemple Keycloak avec oauth2-proxy) avant qu'ils atteignent Fossil. Il n'y a alors pas de mot de passe Fossil distinct. Chaque personne a besoin d'un utilisateur Fossil dans le dépôt ; le plan est de le créer **automatiquement à la première connexion**, avec des droits minimaux (lecture, wiki et tickets, pas d'administration). Comme cela transforme la liste des personnes autorisées en liste d'accès, gardez cette liste stricte.
+2. **Comptes Fossil seulement.** Les utilisateurs et mots de passe propres à Fossil, gérés avec les commandes `fossil user`. Simple, mais quelqu'un doit créer chaque compte.
+
+Pour que l'application fonctionne avec un serveur protégé par SSO, le fournisseur d'identité a besoin d'un client public avec le *flux d'autorisation d'appareil* activé et de jetons que le proxy accepte. Les réglages exacts sont sur [Authentification unique](../sso.md).
+
+## Synchroniser par SSH
+
+En plus du HTTPS, on peut envoyer et recevoir par SSH, que Fossil sert avec `fossil test-http` derrière `ssh`. Cela demande un compte SSH pour chaque personne ayant accès au fichier de dépôt.
+
+## Droits dans Fossil
+
+Un nouveau dépôt laisse tout le monde le lire. Pour un projet privé, retirez les droits de `nobody` et `anonymous` :
+
+```bash
+fossil user capabilities nobody "" -R /var/fossil/<projet>.fossil
+fossil user capabilities anonymous "" -R /var/fossil/<projet>.fossil
+```
+
+Donnez aux membres ordinaires les droits de lecture, de wiki et de tickets, et réservez les droits d'administrateur à très peu de personnes.
+
+## Liste de sécurité
+
+- Le projet ne contient jamais de secrets ; l'application refuse les validations qui y ressemblent.
+- Sauvegardez les fichiers `.fossil` (copier le fichier est une sauvegarde complète).
+- Gardez la liste d'autorisation SSO et les utilisateurs Fossil à jour quand des gens arrivent ou partent.
+- Ne mettez jamais de mots de passe ou de clés de serveur dans cette documentation : écrivez **où** ils sont rangés.
+
+## Actuellement hébergés
+
+| Projet | Adresse | Connexion |
+|---|---|---|
+| TerrAfrik | `https://terrafrik.configmagic.com/` | Authentification unique |
+| Sviatlana | `https://sviatlana.configmagic.com/` (en préparation) | Authentification unique, utilisateur créé à la première connexion |

@@ -1,6 +1,8 @@
 # CLI guide
 
-`configmagic` is a single static Go binary (Linux, macOS, Windows; amd64 and arm64) that wraps Fossil. It needs the `fossil` binary on your `PATH`. Download one from the [releases page](https://github.com/chris2fr/configmagic/releases), or build with `make build`.
+**English** · [Français](fr/cli.md)
+
+`configmagic` is a single static Go binary (Linux, macOS, Windows; amd64 and arm64) that wraps Fossil. It needs Fossil: either bundled in your release build or the `fossil` on your `PATH` (see [What you need](index.md#what-you-need)). Download one from the [releases page](https://github.com/chris2fr/configmagic/releases), or build with `make build`.
 
 ## Graphical interface
 
@@ -8,18 +10,32 @@
 configmagic gui
 ```
 
-Opens a local web interface in your browser: list and create groups, see pending changes and diffs, commit (with the secret check), browse history, go back to an earlier version, and create, switch and merge branches. It listens on `127.0.0.1` only, with a one-time token in the URL printed at startup.
+Opens a local web interface in your browser: list and create projects, see pending changes and diffs, commit (with the secret check), browse history, go back to an earlier version, and create, switch and merge branches. **Open folder** opens a project's working folder in your file manager; type another program (for example `thunar` or `nautilus --new-window`) in the field beside it to use that instead of the system default. It listens on `127.0.0.1` only, with a one-time token in the URL printed at startup.
 
 ## Desktop app
 
-A native window (built with [Wails](https://wails.io)) with the same interface as `configmagic gui`, plus a native folder picker. Download `ConfigMagic-macos-universal.zip`, `ConfigMagic-windows-amd64.zip` or `ConfigMagic-linux-amd64.tar.gz` from the releases page. It also needs `fossil` on your `PATH`. The builds are not code-signed yet, so macOS and Windows will warn the first time you open it.
+A native window (built with [Wails](https://wails.io)) with the same interface as `configmagic gui`, plus a native folder picker. Download `ConfigMagic-macos-universal.zip`, `ConfigMagic-windows-amd64.zip` or `ConfigMagic-linux-amd64.tar.gz` from the releases page. The builds are not code-signed: on macOS right-click the app and choose Open the first time, and Windows will show a SmartScreen warning.
 
-macOS and Linux apps link against the system webview, so each OS is built on its own CI runner (`.github/workflows/desktop.yml`) rather than cross-compiled. To build locally, install the [Wails prerequisites](https://wails.io/docs/gettingstarted/installation) and run `make desktop`.
+**Linux menu entry:** unpack the `.tar.gz` and run `./install.sh`. It puts the program, a launcher and an icon under `~/.local`, so ConfigMagic shows up in your application menu (Manjaro/Arch: `sudo pacman -S webkit2gtk-4.1` first).
+
+**Open existing:** the *Open existing* box in the sidebar adds a folder that is already a Fossil checkout (for example one made with plain `fossil open`) as a project. Nothing is copied or changed.
+
+The Linux app needs WebKitGTK 4.1 (Ubuntu 24.04 or later, Fedora, Arch). To build it yourself, see [Building and releasing](build.md).
+
+## Where things are stored
+
+| What | Where |
+|---|---|
+| The Fossil repository (history, branches, users) | `~/.configmagic/repos/<project>.fossil` |
+| The working folder (the files you edit) | `~/ConfigMagic/<project>/` by default, or the folder you chose when creating or cloning |
+| Which project lives in which folder, SSO logins, folder-opener choice | `~/.configmagic/` |
+
+Set `CONFIGMAGIC_HOME` to move `~/.configmagic`. Back up both the `.fossil` file and your working folder: the history is in the former, uncommitted edits in the latter.
 
 ## Quick start
 
 ```bash
-configmagic init acme              # new grouping, checkout in ./acme
+configmagic init acme              # new project, checkout in ./acme
 cd acme
 cp /etc/nginx/nginx.conf .
 configmagic commit -m "Import nginx config"
@@ -35,10 +51,10 @@ configmagic ui                     # browse history, wiki and tickets
 | Command | Purpose |
 |---|---|
 | `gui [--no-open] [--port N]` | Open the graphical interface |
-| `clone <url> [group] [dir]` | Clone a remote Fossil repository into a new group |
+| `clone <url> [project] [dir]` | Clone a remote Fossil repository into a new project |
 | `login`, `logout`, `sso` | Log in to hosts behind single sign-on, see [Single sign-on](sso.md) |
-| `init <group> [dir]` | Create a repository and checkout for a grouping |
-| `list` | List groupings on this machine |
+| `init <project> [dir]` | Create a repository and checkout for a project |
+| `list` | List projects on this machine |
 | `add`, `status`, `diff` | Track files, see changes |
 | `commit -m <msg>` / `snapshot` | Add and remove files, scan for secrets, commit |
 | `log` | Timeline of changes |
@@ -55,13 +71,6 @@ configmagic ui                     # browse history, wiki and tickets
 
 Set `CONFIGMAGIC_HOME` to change where repositories are stored (default `~/.configmagic`). Set `CONFIGMAGIC_ALLOW_SECRETS=1` to override the secret scan for a single commit.
 
-## Tests
-
-```bash
-make test    # go test ./... (needs fossil installed)
-make dist    # cross-compile all platforms into dist/
-```
-
 ## Branches and merging
 
 ```bash
@@ -74,3 +83,12 @@ configmagic commit -m "merge tuning"
 ```
 
 A merge with conflicts leaves conflict markers in the files. `commit` refuses to record them: fix the files and commit, or run `configmagic undo` to abandon the merge. Branch names may contain letters, digits, `.`, `_`, `/` and `-`.
+
+## Tests
+
+```bash
+make test    # go test ./... (needs fossil installed)
+make dist    # cross-compile all platforms into dist/
+```
+
+See [Building and releasing](build.md) for bundling Fossil and publishing a release.

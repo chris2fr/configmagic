@@ -2,15 +2,24 @@ package main
 
 import (
 	"context"
+	"errors"
+	"runtime/debug"
+	"strings"
+	"sync"
 
 	"github.com/chris2fr/configmagic/internal/core"
+	"github.com/chris2fr/configmagic/internal/guiserver"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
 // App is bound to the JavaScript side; each exported method is callable as
 // window.go.main.App.<Method>. Paths are never taken from the page: groups are
 // resolved through the registry, exactly like the browser GUI.
-type App struct{ ctx context.Context }
+type App struct {
+	ctx context.Context
+	mu  sync.Mutex
+	web *guiserver.Running
+}
 
 func (a *App) startup(ctx context.Context) { a.ctx = ctx }
 
@@ -119,4 +128,136 @@ func (a *App) Undo(group string) (text, error) {
 // PickFolder opens the operating system's folder chooser.
 func (a *App) PickFolder() (string, error) {
 	return runtime.OpenDirectoryDialog(a.ctx, runtime.OpenDialogOptions{Title: "Choose a folder for the checkout"})
+}
+
+// OpenFolder opens the group's working folder in the file manager.
+func (a *App) OpenFolder(group string) (text, error) {
+	return a.run(group, func(d string) (string, error) { return "Opened " + d, core.OpenFolder(d) })
+}
+
+// Prefs returns the settings window's data (see guiserver.PrefsView).
+func (a *App) Prefs() (map[string]any, error) {
+	guiserver.Version = appVersion()
+	return guiserver.PrefsView(), nil
+}
+
+// SetPrefs stores the settings: file manager, working-folder root and Fossil program.
+func (a *App) SetPrefs(opener, workRoot, fossilPath string) (map[string]any, error) {
+	err := core.SetPrefs(core.Prefs{Opener: opener, WorkRoot: workRoot, FossilPath: fossilPath})
+	return guiserver.PrefsView(), err
+}
+
+// OpenURL opens a documentation link in the default browser. Only ConfigMagic's own
+// site and repository are allowed; the page cannot open arbitrary addresses.
+func (a *App) OpenURL(u string) error {
+	for _, ok := range []string{"https://www.configmagic.com/", "https://github.com/chris2fr/configmagic"} {
+		if strings.HasPrefix(u, ok) {
+			runtime.BrowserOpenURL(a.ctx, u)
+			return nil
+		}
+	}
+	return errors.New("address not allowed")
+}
+
+// SetLanguage re-labels the native menu ("en" or "fr").
+func (a *App) SetLanguage(lang string) {
+	if a.ctx == nil {
+		return
+	}
+	runtime.MenuSetApplicationMenu(a.ctx, a.menu(lang))
+	runtime.MenuUpdateApplicationMenu(a.ctx)
+}
+
+func appVersion() string {
+	if bi, ok := debug.ReadBuildInfo(); ok && bi.Main.Version != "" && bi.Main.Version != "(devel)" {
+		return bi.Main.Version
+	}
+	return "dev"
+}
+
+// OpenFossilUI starts Fossil's own web interface for the group (127.0.0.1 only)
+// and opens it in the default browser.
+func (a *App) OpenFossilUI(group string) (text, error) {
+	d, err := core.GroupDir(group)
+	if err != nil {
+		return nil, err
+	}
+	u, err := core.StartFossilUI(d)
+	if err != nil {
+		return nil, err
+	}
+	runtime.BrowserOpenURL(a.ctx, u)
+	return text{"url": u}, nil
+}
+
+// Project returns the repository's project name and description.
+func (a *App) Project(group string) (core.Project, error) {
+	d, err := core.GroupDir(group)
+	if err != nil {
+		return core.Project{}, err
+	}
+	return core.GetProject(d)
+}
+
+// SetProject stores the project name and description.
+func (a *App) SetProject(group, name, description string) (core.Project, error) {
+	d, err := core.GroupDir(group)
+	if err != nil {
+		return core.Project{}, err
+	}
+	if err := core.SetProject(d, core.Project{Name: name, Description: description}); err != nil {
+		return core.Project{}, err
+	}
+	return core.GetProject(d)
+}
+
+// Adopt adds an existing checkout folder, or imports a Fossil repository file, as a group.
+func (a *App) Adopt(group, path string) (text, error) {
+	d, kind, err := core.OpenExisting(group, path)
+	return text{"dir": d, "kind": kind, "group": core.GroupNameFor(group, path)}, err
+}
+
+// PickFile opens the operating system's file chooser for a Fossil repository file.
+func (a *App) PickFile() (string, error) {
+	return runtime.OpenFileDialog(a.ctx, runtime.OpenDialogOptions{
+		Title:   "Choose a Fossil repository file",
+		Filters: []runtime.FileFilter{{DisplayName: "Fossil repository (*.fossil, *.fsl)", Pattern: "*.fossil;*.fsl"}, {DisplayName: "All files", Pattern: "*"}},
+	})
+}
+
+// OpenInBrowser starts the local web interface (127.0.0.1 only, one-time
+// token) and opens it in a browser tab. It prefers a fixed port and falls back
+// to any free one. When the tab is closed the server stops by itself; the next
+// click starts a fresh one.
+func (a *App) OpenInBrowser() (text, error) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.web != nil {
+		select {
+		case <-a.web.Done():
+			a.web = nil
+		default:
+		}
+	}
+	if a.web == nil {
+		r, err := guiserver.StartWith(guiserver.Options{Port: webPort, FallbackToFree: true, AutoStop: true})
+		if err != nil {
+			return nil, err
+		}
+		a.web = r
+	}
+	runtime.BrowserOpenURL(a.ctx, a.web.URL)
+	return text{"text": "Opened in browser", "port": a.web.Port}, nil
+}
+
+// webPort is tried first so the address is predictable; any free port is used if it is taken.
+const webPort = 47831
+
+func (a *App) shutdown(ctx context.Context) {
+	core.StopFossilUIs()
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.web != nil {
+		a.web.Stop()
+	}
 }

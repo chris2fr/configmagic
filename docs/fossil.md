@@ -1,5 +1,7 @@
 # Why Fossil
 
+**English** · [Français](fr/fossil.md)
+
 ConfigMagic uses [Fossil SCM](https://fossil-scm.org) to manage configuration. Fossil suits configuration management well:
 
 | Need | What Fossil gives you |
@@ -10,9 +12,9 @@ ConfigMagic uses [Fossil SCM](https://fossil-scm.org) to manage configuration. F
 | Works offline, syncs later | Fully distributed: commit locally, `sync` to a server when you can. |
 | Documentation next to config | Built-in wiki and tickets record *why* a change was made and *where* credentials live. |
 
-## One repository per grouping
+## One repository per project
 
-Each configuration grouping (a project, a server, a client) has its own repository, kept in `~/.configmagic/repos/<group>.fossil`. A grouping can be shared, backed up or retired without touching the others.
+Each project (a system, a server, a client) has its own repository, kept in `~/.configmagic/repos/<project>.fossil`. A project can be shared, backed up or retired without touching the others.
 
 ## Secrets policy
 

@@ -1,0 +1,45 @@
+# Building and releasing
+
+**English** · [Français](fr/build.md)
+
+## Build from source
+
+You need Go (the version in `go.mod`). `just` lists the tasks; the `Makefile` does the same for the ones CI uses.
+
+```bash
+just build         # the configmagic program
+just test          # needs fossil installed
+just dist          # command line for Linux, macOS and Windows, amd64 and arm64, into dist/
+just desktop       # desktop app for this machine (installs the pinned Wails)
+just mkdocs        # build this website into site/
+```
+
+On Ubuntu 22.04 the desktop app needs `just webkit_tags= desktop`, because it only has WebKitGTK 4.0.
+
+## Cross-compiling
+
+| Target | From Linux |
+|---|---|
+| Command line, any platform | Yes, `just dist`. It is pure Go. |
+| Desktop app for Windows | Yes (`wails build -platform windows/amd64`) |
+| Desktop app for macOS | No. It needs Apple's frameworks, so build it on a Mac or the CI macOS runner. |
+
+## Bundling Fossil
+
+By default the program uses the `fossil` on your `PATH`. A build made with `-tags bundled` embeds Fossil instead, unpacks it to `~/.configmagic/bin/` on first use, and needs nothing installed.
+
+1. Put the official Fossil executable for each target in `fossil-bin/` (not committed), named `fossil-<os>-<arch>` (`.exe` on Windows), for example `fossil-linux-amd64`. An optional `fossil-bin/SHA256SUMS` is checked.
+2. Run `just dist-bundled`. Targets without a file are built without Fossil.
+3. For the desktop app, copy the file to `internal/fossilbin/blobs/` and add `bundled` to the Wails `-tags`.
+
+`scripts/fetch-fossil.sh VERSION` does step 1 for the releases: it downloads the official archives and verifies them against the hashes in `scripts/fossil-sha256.txt`. A platform with no hash listed there is skipped. Fill the file with `scripts/fetch-fossil.sh --print-hashes VERSION`, compare with the [Fossil download page](https://fossil-scm.org/home/uv/download.html), and commit.
+
+Fossil is 2-clause BSD licensed; ship its licence text alongside.
+
+## Releasing
+
+1. Write the notes in `.github/release-notes/<tag>.md`, in English and French.
+2. Tag and push: `git tag -a v0.1.2 -m "ConfigMagic v0.1.2"` then `git push origin v0.1.2`.
+3. The `release` workflow tests, builds the command line for six platforms and the desktop apps for Windows, Linux and macOS, adds `SHA256SUMS.txt`, and publishes one GitHub release with those notes. Run it by hand from the Actions tab (with a tag name) to rebuild an existing tag.
+
+The desktop apps are not code-signed, and the macOS app is signed ad hoc only.

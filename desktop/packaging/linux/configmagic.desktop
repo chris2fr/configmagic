@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=ConfigMagic
+GenericName=Configuration management
+Comment=Document and version configuration with Fossil
+Exec=ConfigMagic
+Icon=configmagic
+Terminal=false
+Categories=Development;Utility;
+Keywords=configuration;fossil;config;

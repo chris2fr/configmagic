@@ -1,23 +1,48 @@
 # ConfigMagic.com
 
+**English** · [Français](fr/index.md)
+
 [ConfigMagic.com](https://www.configmagic.com/) is a website for configuration management of all kinds!
 
 Now where did I put that? What was that password again? Did I do that? ConfigMagic tries to answer these questions we ask ourselves, our providers, our coworkers and more. Ambitions of this website are to :
 
 1. Document the architecture of deployed computer software and systems
 2. Document where the passwords are and how to get to them (without storing the passwords or credentials themselves)
-3. Isolate configuation information stores specific to each confguration grouping
+3. Isolate configuration information specific to each project
 
 I personally am not exactly sure how to o this, but my feeling is that as long as we put everything in one place, with one general approach shared by at least three people, we have something really powerful. 
 
 ## Current Approach
 
-ConfigMagic manages configuration with [Fossil SCM](https://fossil-scm.org). Each configuration grouping gets its own self-contained Fossil repository, and the `configmagic` command line tool (in [`bin/`](https://github.com/chris2fr/configmagic/tree/master/bin)) wraps the everyday workflow. See [Why Fossil](fossil.md) and the [CLI guide](cli.md).
+ConfigMagic manages configuration with [Fossil SCM](https://fossil-scm.org). Each *project* gets its own self-contained Fossil repository, and the `configmagic` program wraps the everyday workflow, from the command line, a browser interface or a desktop app. See [Why Fossil](fossil.md), the [CLI guide](cli.md) and [Building and releasing](build.md).
 
 The ConfigMagic repository (site, docs and tool) is here:  
 [https://github.com/chris2fr/configmagic/](https://github.com/chris2fr/configmagic/)
 
 The site is built with MkDocs and deployed to an roses.gv.je server.
+
+A **project** (Fossil's own word) is a store of configuration with its history, like a database but for configs: one Fossil repository and one working folder, for one system, server or client. The program, the interface and the commands all work on projects.
+
+**New here?** Start with [Start here](start/index.md): a short guide for each kind of user.
+
+## Download
+
+Get the program for Linux, macOS or Windows from the [releases page](https://github.com/chris2fr/configmagic/releases): the command line tool (which also contains the browser interface) and the desktop apps.
+
+## What you need
+
+ConfigMagic drives [Fossil](https://fossil-scm.org). Release builds that include Fossil need nothing else; the others need it installed, and tell you the command for your system if it is missing:
+
+| System | Command |
+|---|---|
+| Debian, Ubuntu | `sudo apt install fossil` |
+| Fedora, RHEL | `sudo dnf install fossil` |
+| Arch | `sudo pacman -S fossil` |
+| macOS | `brew install fossil` |
+| Windows | `scoop install fossil` or `choco install fossil` |
+| Other | [ready-made downloads](https://fossil-scm.org/home/uv/download.html) |
+
+To use your own Fossil, set `CONFIGMAGIC_FOSSIL=/path/to/fossil`.
 
 ## Hosted Configurations
 

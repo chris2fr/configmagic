@@ -1,22 +1,135 @@
 name: release
+# Tag v* -> test, build the command line (6 platforms) and the desktop apps (Windows, Linux, macOS),
+# optionally with Fossil bundled, and publish everything in one GitHub release.
+# By hand: Actions > release > Run workflow, tag = an existing tag to (re)build.
 on:
   push:
     tags: ['v*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to build and publish (e.g. v0.1.1)
+        required: true
 permissions:
   contents: write
+env:
+  WAILS_VERSION: v2.17.2
+  FOSSIL_VERSION: "2.28"
+  TAG: ${{ github.event.inputs.tag || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || '' }}
 jobs:
-  build:
+  cli:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG || github.ref }}
       - uses: actions/setup-go@v5
-        with: { go-version: '1.22' }
+        with: { go-version-file: go.mod }
       - run: sudo apt-get update && sudo apt-get install -y fossil
       - run: make test
-      - run: make dist
-      - uses: softprops/action-gh-release@v2
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Fetch Fossil (only platforms with a pinned checksum)
+        if: env.TAG != ''
+        run: sh scripts/fetch-fossil.sh "$FOSSIL_VERSION"
+      - run: make dist-bundled
+      - uses: actions/upload-artifact@v4
+        with: { name: cli, path: dist/* }
+      - uses: actions/upload-artifact@v4
+        if: env.TAG != ''
+        with: { name: fossil-bin, path: fossil-bin/, if-no-files-found: ignore }
+
+  desktop:
+    if: github.event_name != 'pull_request'
+    needs: cli
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            name: macos-universal
+            blob: fossil-darwin-amd64
+            build: wails build -platform darwin/universal -skipbindings
+            package: |
+              codesign --force --deep --sign - build/bin/ConfigMagic.app
+              ditto -c -k --keepParent build/bin/ConfigMagic.app ../dist/ConfigMagic-macos-universal.zip
+          - os: windows-latest
+            name: windows-amd64
+            blob: fossil-windows-amd64.exe
+            build: wails build -platform windows/amd64 -skipbindings
+            package: 7z a ../dist/ConfigMagic-windows-amd64.zip ./build/bin/ConfigMagic.exe
+          - os: ubuntu-24.04
+            name: linux-amd64
+            blob: fossil-linux-amd64
+            build: wails build -tags webkit2_41 -skipbindings
+            package: |
+              cp packaging/linux/install.sh packaging/linux/configmagic.desktop packaging/linux/configmagic.svg build/bin/
+              tar -czf ../dist/ConfigMagic-linux-amd64.tar.gz -C build/bin ConfigMagic install.sh configmagic.desktop configmagic.svg
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
         with:
-          files: dist/*
+          ref: ${{ env.TAG || github.ref }}
+      - uses: actions/setup-go@v5
+        with: { go-version-file: go.mod }
+      - name: Linux dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev
+      - name: Install Wails
+        run: go install github.com/wailsapp/wails/v2/cmd/wails@${{ env.WAILS_VERSION }}
+      - uses: actions/download-artifact@v4
+        with: { name: fossil-bin, path: fossil-bin }
+        continue-on-error: true
+      - name: Bundle Fossil when this platform has one
+        shell: bash
+        run: |
+          if [ -f "fossil-bin/${{ matrix.blob }}" ]; then
+            cp "fossil-bin/${{ matrix.blob }}" internal/fossilbin/blobs/
+            echo "BUNDLE_TAG=bundled" >> "$GITHUB_ENV"
+            # Apple silicon slice of the universal app: native Fossil if fetched, else Intel via Rosetta 2
+            if [ "${{ matrix.blob }}" = fossil-darwin-amd64 ]; then
+              src=fossil-bin/fossil-darwin-arm64; [ -f "$src" ] || src=fossil-bin/fossil-darwin-amd64
+              cp "$src" internal/fossilbin/blobs/fossil-darwin-arm64
+            fi
+          fi
+      - name: Build
+        shell: bash
+        working-directory: desktop
+        run: |
+          cmd='${{ matrix.build }}'
+          if [ -n "$BUNDLE_TAG" ]; then
+            case "$cmd" in
+              *"-tags webkit2_41"*) cmd="${cmd/-tags webkit2_41/-tags webkit2_41,bundled}" ;;
+              *) cmd="$cmd -tags bundled" ;;
+            esac
+          fi
+          echo "$cmd"
+          $cmd
+      - name: Package
+        shell: bash
+        working-directory: desktop
+        run: |
+          mkdir -p ../dist
+          ${{ matrix.package }}
+      - uses: actions/upload-artifact@v4
+        with: { name: "desktop-${{ matrix.name }}", path: dist/* }
+
+  publish:
+    if: github.event_name != 'pull_request'
+    needs: [cli, desktop]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ env.TAG || github.ref }}" }
+      - uses: actions/download-artifact@v4
+        with: { path: out, pattern: "{cli,desktop-*}", merge-multiple: true }
+      - name: Checksums and notes
+        run: |
+          cd out && sha256sum * > SHA256SUMS.txt && cd ..
+          n=".github/release-notes/${TAG}.md"
+          if [ -f "$n" ]; then echo "NOTES=$n" >> "$GITHUB_ENV"; fi
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG }}
+          files: out/*
+          body_path: ${{ env.NOTES }}
+          generate_release_notes: ${{ env.NOTES == '' }}

@@ -1,0 +1,127 @@
+package core
+
+import (
+	"encoding/json"
+	"errors"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"sync"
+
+	"github.com/chris2fr/configmagic/internal/fossilbin"
+)
+
+// Prefs are the user's application settings, kept in ~/.configmagic/prefs.json.
+// (Language and theme are display choices and live in the interface itself.)
+type Prefs struct {
+	Opener     string `json:"opener,omitempty"`      // file-manager command; empty = system default
+	WorkRoot   string `json:"work_root,omitempty"`   // parent of new working folders; empty = ~/ConfigMagic
+	FossilPath string `json:"fossil_path,omitempty"` // Fossil program to use; empty = bundled or PATH
+}
+
+var prefsMu sync.Mutex
+
+func prefsFile() string { return filepath.Join(HomeDir(), "prefs.json") }
+
+// LoadPrefs reads the settings; a missing file gives the defaults.
+func LoadPrefs() Prefs {
+	var p Prefs
+	if b, err := os.ReadFile(prefsFile()); err == nil {
+		_ = json.Unmarshal(b, &p)
+	}
+	if p.Opener == "" { // settings from before prefs.json
+		if b, err := os.ReadFile(filepath.Join(HomeDir(), "opener")); err == nil {
+			p.Opener = strings.TrimSpace(string(b))
+		}
+	}
+	return p
+}
+
+func savePrefs(p Prefs) error {
+	if err := os.MkdirAll(HomeDir(), 0o755); err != nil {
+		return err
+	}
+	b, _ := json.MarshalIndent(p, "", "  ")
+	_ = os.Remove(filepath.Join(HomeDir(), "opener")) // now stored in prefs.json
+	return os.WriteFile(prefsFile(), b, 0o644)
+}
+
+// SetPrefs validates and stores the settings.
+func SetPrefs(p Prefs) error {
+	prefsMu.Lock()
+	defer prefsMu.Unlock()
+	p.Opener = strings.TrimSpace(p.Opener)
+	p.WorkRoot = strings.TrimSpace(p.WorkRoot)
+	p.FossilPath = strings.TrimSpace(p.FossilPath)
+	for _, v := range []string{p.Opener, p.WorkRoot, p.FossilPath} {
+		if strings.ContainsAny(v, "\r\n") {
+			return errors.New("settings must be a single line")
+		}
+	}
+	if p.WorkRoot != "" {
+		r, err := expandHome(p.WorkRoot)
+		if err != nil || !filepath.IsAbs(r) {
+			return errors.New("working folder must be a full path (or start with ~)")
+		}
+		if st, err := os.Stat(r); err == nil && !st.IsDir() {
+			return errors.New(r + " is not a folder")
+		}
+		p.WorkRoot = r
+	}
+	if p.FossilPath != "" {
+		if _, err := exec.LookPath(p.FossilPath); err != nil {
+			return errors.New("Fossil program not found: " + p.FossilPath)
+		}
+		out, err := exec.Command(p.FossilPath, "version").CombinedOutput()
+		if err != nil || !strings.Contains(strings.ToLower(string(out)), "fossil") {
+			return errors.New(p.FossilPath + " does not look like Fossil")
+		}
+	}
+	return savePrefs(p)
+}
+
+func expandHome(p string) (string, error) {
+	if p == "~" || strings.HasPrefix(p, "~/") {
+		h, err := os.UserHomeDir()
+		if err != nil {
+			return "", err
+		}
+		return filepath.Join(h, strings.TrimPrefix(p, "~")), nil
+	}
+	return p, nil
+}
+
+// FossilInfo says which Fossil is used and its version line.
+type FossilInfo struct {
+	Source  string `json:"source"` // "environment", "settings", "bundled", "system" or "missing"
+	Path    string `json:"path"`
+	Version string `json:"version"`
+}
+
+// WhichFossil reports the Fossil that RunFossil would run.
+func WhichFossil() FossilInfo {
+	path, src := fossilBinary()
+	if path == "" {
+		return FossilInfo{Source: "missing"}
+	}
+	out, _ := exec.Command(path, "version").CombinedOutput()
+	return FossilInfo{Source: src, Path: path, Version: strings.TrimSpace(string(out))}
+}
+
+// fossilBinary picks the program: $CONFIGMAGIC_FOSSIL, the Settings choice, the bundled copy, then PATH.
+func fossilBinary() (path, source string) {
+	if e := os.Getenv("CONFIGMAGIC_FOSSIL"); e != "" {
+		return e, "environment"
+	}
+	if p := LoadPrefs().FossilPath; p != "" {
+		return p, "settings"
+	}
+	if b := fossilbin.Path(HomeDir()); b != "" {
+		return b, "bundled"
+	}
+	if p, err := exec.LookPath("fossil"); err == nil {
+		return p, "system"
+	}
+	return "", "missing"
+}
