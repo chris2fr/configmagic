@@ -125,6 +125,15 @@ func (s *server) routes() http.Handler {
 		u, err := core.StartFossilUI(d)
 		return map[string]any{"url": u}, err
 	}))))
+	mux.HandleFunc("/api/project", s.guard(s.withGroup(func(d string, r *http.Request) (any, error) {
+		if r.Method == http.MethodPost {
+			q := r.URL.Query()
+			if err := core.SetProject(d, core.Project{Name: q.Get("name"), Description: q.Get("description")}); err != nil {
+				return nil, err
+			}
+		}
+		return core.GetProject(d)
+	})))
 	mux.HandleFunc("/api/clone", s.guard(mustPost(s.cloneH)))
 	mux.HandleFunc("/api/sync", s.guard(mustPost(s.withGroup(func(d string, _ *http.Request) (any, error) {
 		out, err := core.SyncGroup(d)

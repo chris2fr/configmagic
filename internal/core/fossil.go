@@ -119,6 +119,7 @@ func InitGroup(name, dir string) (string, error) {
 	if _, err := RunFossil(dir, "open", repo); err != nil {
 		return "", err
 	}
+	_ = SetProject(dir, Project{Name: name}) // otherwise Fossil's pages say "Unnamed Fossil Project"
 	readme := fmt.Sprintf("# %s\n\nConfiguration grouping managed with [ConfigMagic](https://www.configmagic.com).\n\nDocument architecture and *where* credentials live (vault path, owner), never the credentials themselves.\n", name)
 	if err := os.WriteFile(filepath.Join(dir, "README.md"), []byte(readme), 0o644); err != nil {
 		return "", err

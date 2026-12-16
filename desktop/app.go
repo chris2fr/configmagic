@@ -190,6 +190,27 @@ func (a *App) OpenFossilUI(group string) (text, error) {
 	return text{"url": u}, nil
 }
 
+// Project returns the repository's project name and description.
+func (a *App) Project(group string) (core.Project, error) {
+	d, err := core.GroupDir(group)
+	if err != nil {
+		return core.Project{}, err
+	}
+	return core.GetProject(d)
+}
+
+// SetProject stores the project name and description.
+func (a *App) SetProject(group, name, description string) (core.Project, error) {
+	d, err := core.GroupDir(group)
+	if err != nil {
+		return core.Project{}, err
+	}
+	if err := core.SetProject(d, core.Project{Name: name, Description: description}); err != nil {
+		return core.Project{}, err
+	}
+	return core.GetProject(d)
+}
+
 // Adopt adds an existing checkout folder, or imports a Fossil repository file, as a group.
 func (a *App) Adopt(group, path string) (text, error) {
 	d, kind, err := core.OpenExisting(group, path)
