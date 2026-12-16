@@ -49,6 +49,7 @@
   <div class="row"><input id="opendir" placeholder="existing checkout folder or .fossil file"><button id="browse2" hidden>Folder…</button><button id="browse3" hidden>File…</button></div>
   <div class="row"><input id="openname" placeholder="group name (default: folder name)"></div>
   <div class="row"><button id="adopt">Open</button></div>
+  <div class="row"><button id="inbrowser" hidden>Open in browser</button></div>
 </aside>
 <main id="main"><p class="muted">Select or create a group.</p></main>
 <div id="msg"></div>
@@ -61,6 +62,8 @@ const FR = {
  "name (e.g. acme)": "nom (ex. acme)",
  "folder (default ~/ConfigMagic/name)": "dossier (par défaut ~/ConfigMagic/nom)",
  "Browse…": "Parcourir…",
+ "Open in browser": "Ouvrir dans le navigateur",
+ "Opened in browser": "Ouvert dans le navigateur",
  "Folder…": "Dossier…",
  "File…": "Fichier…",
  "Imported": "Importé",
@@ -146,6 +149,7 @@ const bound = window.go && window.go.main && window.go.main.App;
 const desktopCalls = {
   groups: (A, p) => A.Groups(),
   init: (A, p) => A.Init(p.group, p.dir || ''),
+  browser: (A, p) => A.OpenInBrowser(),
   adopt: (A, p) => A.Adopt(p.group || '', p.dir || ''),
   clone: (A, p) => A.Clone(p.group, p.url, p.dir || ''),
   status: (A, p) => A.Status(p.group),
@@ -167,6 +171,8 @@ const desktopCalls = {
 };
 async function api(path, params = {}, post = false) {
   if (bound) {
+  $('inbrowser').hidden = false;
+  $('inbrowser').onclick = guard(async () => { const r = await api('browser'); toast(r.text); });
     try { return await desktopCalls[path](window.go.main.App, params, post); }
     catch (e) { throw new Error(typeof e === 'string' ? e : (e && e.message) || String(e)); }
   }

@@ -1,4 +1,4 @@
-package main
+package guiserver
 
 import (
 	"net/http"
@@ -92,4 +92,28 @@ func TestGUIOpenFolder(t *testing.T) {
 		time.Sleep(50 * time.Millisecond)
 	}
 	t.Fatal("opener never ran")
+}
+
+func TestStartServesAndStops(t *testing.T) {
+	r, err := Start(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasPrefix(r.URL, "http://127.0.0.1:") || !strings.Contains(r.URL, "/?t=") {
+		t.Fatalf("url: %s", r.URL)
+	}
+	resp, err := http.Get(r.URL)
+	if err != nil || resp.StatusCode != 200 {
+		t.Fatalf("get: %v %v", resp, err)
+	}
+	resp.Body.Close()
+	bad, _ := http.Get(strings.Split(r.URL, "?")[0]) // no token
+	if bad.StatusCode != 401 {
+		t.Errorf("no token: %d", bad.StatusCode)
+	}
+	bad.Body.Close()
+	r.Stop()
+	if _, err := http.Get(r.URL); err == nil {
+		t.Error("still serving after Stop")
+	}
 }

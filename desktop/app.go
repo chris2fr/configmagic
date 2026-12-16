@@ -2,15 +2,21 @@ package main
 
 import (
 	"context"
+	"sync"
 
 	"github.com/chris2fr/configmagic/internal/core"
+	"github.com/chris2fr/configmagic/internal/guiserver"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
 // App is bound to the JavaScript side; each exported method is callable as
 // window.go.main.App.<Method>. Paths are never taken from the page: groups are
 // resolved through the registry, exactly like the browser GUI.
-type App struct{ ctx context.Context }
+type App struct {
+	ctx context.Context
+	mu  sync.Mutex
+	web *guiserver.Running
+}
 
 func (a *App) startup(ctx context.Context) { a.ctx = ctx }
 
@@ -147,4 +153,28 @@ func (a *App) PickFile() (string, error) {
 		Title:   "Choose a Fossil repository file",
 		Filters: []runtime.FileFilter{{DisplayName: "Fossil repository (*.fossil, *.fsl)", Pattern: "*.fossil;*.fsl"}, {DisplayName: "All files", Pattern: "*"}},
 	})
+}
+
+// OpenInBrowser starts the local web interface (127.0.0.1 only, one-time token)
+// the first time it is called and opens it in the default browser.
+func (a *App) OpenInBrowser() (text, error) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.web == nil {
+		r, err := guiserver.Start(0)
+		if err != nil {
+			return nil, err
+		}
+		a.web = r
+	}
+	runtime.BrowserOpenURL(a.ctx, a.web.URL)
+	return text{"text": "Opened in browser"}, nil
+}
+
+func (a *App) shutdown(ctx context.Context) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.web != nil {
+		a.web.Stop()
+	}
 }
