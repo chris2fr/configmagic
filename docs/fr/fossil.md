@@ -19,3 +19,7 @@ Chaque projet (un système, un serveur, un client) a son propre dépôt, rangé 
 ## Politique sur les secrets
 
 ConfigMagic documente **où** sont les mots de passe et identifiants et **comment y accéder**, jamais les secrets eux-mêmes. Écrivez `db_password = voir le coffre : kv/prod/db`, pas le mot de passe. La commande `configmagic commit` recherche les identifiants et refuse de valider tout ce qui y ressemble.
+
+## Un format ouvert
+
+Le dépôt est un fichier Fossil ordinaire : vous pouvez toujours l'utiliser sans ConfigMagic, voir [Utiliser Fossil sans ConfigMagic](without-configmagic.md).

@@ -36,6 +36,7 @@ nav:
         - What to write: start/writing.md
     - Reference:
         - Why Fossil: fossil.md
+        - Fossil without ConfigMagic: without-configmagic.md
         - CLI guide: cli.md
         - Single sign-on: sso.md
         - Building and releasing: build.md
@@ -57,6 +58,7 @@ nav:
             - Quoi écrire: fr/start/writing.md
         - Référence:
             - Pourquoi Fossil: fr/fossil.md
+            - Fossil sans ConfigMagic: fr/without-configmagic.md
             - Ligne de commande: fr/cli.md
             - Authentification unique: fr/sso.md
             - Compiler et publier: fr/build.md

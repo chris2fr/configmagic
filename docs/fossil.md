@@ -19,3 +19,7 @@ Each project (a system, a server, a client) has its own repository, kept in `~/.
 ## Secrets policy
 
 ConfigMagic documents **where** passwords and credentials are and **how to get to them**, never the secrets themselves. Write `db_password = see vault: kv/prod/db`, not the password. The `configmagic commit` command scans for credentials and refuses to commit anything that looks like one.
+
+## An open format
+
+The repository is a plain Fossil file, so you can always use it without ConfigMagic: see [Using Fossil without ConfigMagic](without-configmagic.md).
