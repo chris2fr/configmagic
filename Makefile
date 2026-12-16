@@ -5,7 +5,7 @@ LDFLAGS := -s -w -X main.version=$(VERSION)
 build:
 	CGO_ENABLED=0 go build -ldflags '$(LDFLAGS)' -o configmagic .
 test:
-	go test ./...
+	go test -p 1 ./...
 dist:
 	sh scripts/dist.sh '$(LDFLAGS)'
 
