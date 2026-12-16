@@ -30,13 +30,22 @@ check: lint test
 dist:
     sh scripts/dist.sh '{{ldflags}}'
 
-# Build the desktop app for this machine (needs Wails and its prerequisites; see docs/cli.md).
-desktop:
-    cd desktop && wails build -skipbindings
+wails_version := "v2.17.2"
+# On Linux the desktop app links against WebKitGTK 4.1 (Fedora, Arch, Ubuntu 24.04+). Ubuntu 22.04
+# only has 4.0: run `just webkit_tags= desktop` there.
+webkit_tags := if os() == "linux" { "webkit2_41" } else { "" }
+
+# Install Wails v2 (the version this project uses) so another wails on the PATH cannot get in the way.
+wails:
+    go install github.com/wailsapp/wails/v2/cmd/wails@{{wails_version}}
+
+# Build the desktop app for this machine into desktop/build/bin (see docs/cli.md for prerequisites).
+desktop: wails
+    cd desktop && "$(go env GOPATH)/bin/wails" build -tags '{{webkit_tags}}' -skipbindings
 
 # Vet the desktop module (on Linux this needs libgtk-3-dev and libwebkit2gtk-4.1-dev).
 vet-desktop:
-    cd desktop && go vet -tags webkit2_41 ./...
+    cd desktop && go vet -tags '{{webkit_tags}}' ./...
 
 # Open the browser GUI.
 gui: build
