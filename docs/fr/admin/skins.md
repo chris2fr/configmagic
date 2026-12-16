@@ -31,6 +31,23 @@ Ou sur le site d'administration : choisir le projet, **Apparence**, choisir la l
 
 Appliquer de nouveau remplace le thème (en-tête, pied de page, style) par celui fourni. Les modifications faites dans Admin → Skins de Fossil sont écrasées ; gardez votre variante avec `--dir`.
 
+## Suivi : état, aperçu, sauvegarde
+
+Un thème vit dans chaque projet, dans les réglages Fossil du projet ; ConfigMagic y garde donc une petite trace.
+
+```
+configmagic skin status <projet>              # ce qui est appliqué, et est-ce à jour
+configmagic skin apply <projet> --dry-run     # ce qui changerait ; rien n'est écrit
+configmagic skin restore <projet>             # remet le thème qui était là avant
+```
+
+- **Tampon.** Chaque `skin apply` enregistre le nom du thème, sa version (le fichier `VERSION` du dossier du thème ; `custom` pour un dossier donné avec `--dir`), une empreinte de ses fichiers et la langue. `skin status` compare avec le thème contenu dans votre programme ConfigMagic : après une mise à jour de ConfigMagic, on voit quels projets sont en *mise à jour disponible*. Le site d'administration affiche la même ligne dans **Apparence**.
+- **Modifié à la main.** Si quelqu'un a changé le thème dans l'éditeur de Fossil après son application, `skin status` le dit (le site d'administration aussi), car appliquer à nouveau remplace ces modifications.
+- **Sauvegarde.** Avant de rien changer, `skin apply` garde le thème en place tel que l'écrit `fossil configuration export skin` (donc pas seulement l'en-tête, le pied de page, le CSS et les détails, mais aussi le JavaScript, le logo, le fond et l'icône d'un thème fait main), plus l'ancien tampon. Une seule sauvegarde est conservée ; appliquer un thème identique à l'actuel ne la remplace pas. `skin restore` la remet (par `fossil configuration reset skin` puis `import`) et garde le thème remplacé comme nouvelle sauvegarde : deux fois de suite, on revient en arrière puis en avant. Le site d'administration a **Rétablir le thème précédent**.
+- **Aperçu.** `--dry-run` (le bouton **Aperçu des changements**) indique, pour l'en-tête, le pied de page, le CSS et les détails, s'ils sont nouveaux, modifiés ou inchangés, quel thème et quelle version sont là et lesquels suivraient, et quelles pages wiki de départ seraient créées. Rien n'est écrit.
+
+La trace tient en deux lignes de plus dans la table `config` de Fossil du projet (`configmagic-skin` et `configmagic-skin-backup`). Fossil les ignore. Rétablir un projet qui n'avait pas de thème à lui le ramène à l'apparence par défaut de Fossil. Les pages wiki créées par `--wiki` ne sont jamais supprimées par un rétablissement.
+
 ## Conventions de contenu
 
 - Les pages wiki d'une langue s'appellent `fr/…`, `en/…`, `ar/…` ; la liste du wiki montre la langue du visiteur et propose « afficher toutes les langues ».

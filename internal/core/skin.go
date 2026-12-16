@@ -1,7 +1,6 @@
 package core
 
 import (
-	"encoding/hex"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -23,6 +22,7 @@ type SkinOptions struct {
 	Lang      string // default language of the pages: fr, en or ar
 	SSOLogout string // where the sign-in proxy signs people out; empty = Fossil's own login
 	Wiki      bool   // also create the starter wiki pages that do not exist yet
+	DryRun    bool   // only report what would change; write nothing
 }
 
 var skinNameRe = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`)
@@ -85,6 +85,10 @@ func tune(header string, o SkinOptions) (string, error) {
 
 // ApplySkin writes a skin into a project's repository. The project is given as a
 // checkout folder (dir) or, on a server, as a repository file (repoFile).
+//
+// Before it changes anything it keeps the project's previous skin (one backup,
+// see SkinRestore), and afterwards it stamps the project with what was applied
+// (see SkinStatus). With DryRun it only reports.
 func ApplySkin(dir, repoFile string, o SkinOptions) (string, error) {
 	sf, err := skinFS(o)
 	if err != nil {
@@ -96,32 +100,82 @@ func ApplySkin(dir, repoFile string, o SkinOptions) (string, error) {
 	}
 	run := func(args ...string) (string, error) { return RunFossil(dir, append(args, base...)...) }
 
-	var sql strings.Builder
-	var done []string
-	for _, f := range []struct{ key, file string }{{"header", "header.txt"}, {"footer", "footer.txt"}, {"css", "css.txt"}, {"details", "details.txt"}} {
-		b, err := fs.ReadFile(sf, f.file)
-		if err != nil {
-			if f.key == "details" {
-				continue
-			}
-			return "", fmt.Errorf("the skin has no %s", f.file)
-		}
-		if len(b) > 200000 || strings.ContainsRune(string(b), 0) {
-			return "", fmt.Errorf("%s is too large or not text", f.file)
-		}
-		text := string(b)
-		if f.key == "header" {
-			if text, err = tune(text, o); err != nil {
-				return "", err
-			}
-		}
-		fmt.Fprintf(&sql, "REPLACE INTO config(name,value,mtime) VALUES('%s',CAST(x'%s' AS TEXT),strftime('%%s','now'));", f.key, hex.EncodeToString([]byte(text)))
-		done = append(done, f.key)
+	texts, order, srcHash, err := buildSkin(sf, o)
+	if err != nil {
+		return "", err
 	}
+	cur, err := readConfig(run)
+	if err != nil {
+		return "", err
+	}
+	var changes []string
+	differs := false
+	for _, k := range order {
+		old, has := cur[k]
+		switch {
+		case !has:
+			changes = append(changes, k+": new")
+			differs = true
+		case old == texts[k]:
+			changes = append(changes, k+": unchanged")
+		default:
+			changes = append(changes, fmt.Sprintf("%s: changed (%d -> %d bytes)", k, len(old), len(texts[k])))
+			differs = true
+		}
+	}
+	stamp := newStamp(skinLabel(o), skinVersion(sf), srcHash, o.Lang, texts, order)
+
+	if o.DryRun {
+		msg := "dry run, nothing written. " + strings.Join(changes, "; ")
+		if st := parseStamp(cur[stampKey]); st.Skin != "" {
+			msg += fmt.Sprintf(". Now: %s v%s (%s)", st.Skin, st.Version, st.Hash)
+		} else {
+			msg += ". Now: no ConfigMagic skin recorded"
+		}
+		msg += fmt.Sprintf(". After: %s v%s (%s)", stamp.Skin, stamp.Version, stamp.Hash)
+		if differs {
+			msg += ". The current skin would be kept as a backup (skin restore)"
+		}
+		if o.Wiki {
+			have := map[string]bool{}
+			if out, err := run("wiki", "list"); err == nil {
+				for _, l := range strings.Split(out, "\n") {
+					have[strings.TrimSpace(l)] = true
+				}
+			}
+			var would []string
+			_ = fs.WalkDir(sf, "wiki", func(p string, d fs.DirEntry, err error) error {
+				if err == nil && !d.IsDir() && !have[strings.TrimPrefix(p, "wiki/")] {
+					would = append(would, strings.TrimPrefix(p, "wiki/"))
+				}
+				return nil
+			})
+			if len(would) > 0 {
+				msg += ". Wiki pages that would be created: " + strings.Join(would, ", ")
+			}
+		}
+		return msg, nil
+	}
+
+	var sql strings.Builder
+	if differs {
+		exp, err := exportSkin(run)
+		if err != nil {
+			return "", err
+		}
+		sql.WriteString(setConfig(backupKey, backupText(cur, exp)))
+	}
+	for _, k := range order {
+		sql.WriteString(setConfig(k, texts[k]))
+	}
+	sql.WriteString(setConfig(stampKey, stamp.String()))
 	if _, err := run("sql", sql.String()); err != nil {
 		return "", err
 	}
-	msg := "skin applied: " + strings.Join(done, ", ")
+	msg := "skin applied: " + strings.Join(order, ", ") + fmt.Sprintf(" (%s v%s)", stamp.Skin, stamp.Version)
+	if differs {
+		msg += "; the previous skin is kept as a backup"
+	}
 
 	if o.Wiki {
 		have := map[string]bool{}
