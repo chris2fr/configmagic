@@ -40,6 +40,6 @@ Fossil est sous licence BSD à 2 clauses ; fournissez le texte de la licence ave
 
 1. Rédigez les notes dans `.github/release-notes/<étiquette>.md`, en anglais et en français.
 2. Étiquetez et poussez : `git tag -a v0.1.2 -m "ConfigMagic v0.1.2"` puis `git push origin v0.1.2`.
-3. Le workflow `release` teste, compile la ligne de commande pour six plateformes et les applications de bureau pour Windows et Linux, ajoute `SHA256SUMS.txt`, et publie une seule version GitHub avec ces notes. Lancez-le à la main depuis l'onglet Actions (avec un nom d'étiquette) pour reconstruire une étiquette existante.
+3. Le workflow `release` teste, compile la ligne de commande pour six plateformes et les applications de bureau pour Windows, Linux et macOS, ajoute `SHA256SUMS.txt`, et publie une seule version GitHub avec ces notes. Lancez-le à la main depuis l'onglet Actions (avec un nom d'étiquette) pour reconstruire une étiquette existante.
 
-Les applications de bureau ne sont pas signées. L'application de bureau macOS n'est pas construite pour l'instant (sur Mac, utilisez `configmagic gui`) ; la tâche macOS a été retirée de `release.yml` et peut être restaurée depuis l'historique git.
+Les applications de bureau ne sont pas signées, et l'application macOS n'est signée qu'« ad hoc ».

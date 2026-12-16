@@ -14,7 +14,7 @@ Opens a local web interface in your browser: list and create projects, see pendi
 
 ## Desktop app
 
-A native window (built with [Wails](https://wails.io)) with the same interface as `configmagic gui`, plus a native folder picker. Download `ConfigMagic-windows-amd64.zip` or `ConfigMagic-linux-amd64.tar.gz` from the releases page. The builds are not code-signed, so Windows will show a SmartScreen warning. There is no macOS desktop app for now: on a Mac use `configmagic gui`, which gives the same interface in your browser.
+A native window (built with [Wails](https://wails.io)) with the same interface as `configmagic gui`, plus a native folder picker. Download `ConfigMagic-macos-universal.zip`, `ConfigMagic-windows-amd64.zip` or `ConfigMagic-linux-amd64.tar.gz` from the releases page. The builds are not code-signed: on macOS right-click the app and choose Open the first time, and Windows will show a SmartScreen warning.
 
 **Linux menu entry:** unpack the `.tar.gz` and run `./install.sh`. It puts the program, a launcher and an icon under `~/.local`, so ConfigMagic shows up in your application menu (Manjaro/Arch: `sudo pacman -S webkit2gtk-4.1` first).
 
