@@ -121,6 +121,10 @@ func (s *server) routes() http.Handler {
 		d, kind, err := core.OpenExisting(q.Get("group"), q.Get("dir"))
 		writeJSON(w, map[string]any{"dir": d, "kind": kind, "group": core.GroupNameFor(q.Get("group"), q.Get("dir"))}, err)
 	})))
+	mux.HandleFunc("/api/fossilui", s.guard(mustPost(s.withGroup(func(d string, _ *http.Request) (any, error) {
+		u, err := core.StartFossilUI(d)
+		return map[string]any{"url": u}, err
+	}))))
 	mux.HandleFunc("/api/clone", s.guard(mustPost(s.cloneH)))
 	mux.HandleFunc("/api/sync", s.guard(mustPost(s.withGroup(func(d string, _ *http.Request) (any, error) {
 		out, err := core.SyncGroup(d)

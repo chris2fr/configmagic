@@ -3,9 +3,13 @@ package main
 import (
 	"flag"
 	"fmt"
+	"os"
 	"os/exec"
+	"os/signal"
 	"runtime"
+	"syscall"
 
+	"github.com/chris2fr/configmagic/internal/core"
 	"github.com/chris2fr/configmagic/internal/guiserver"
 )
 
@@ -20,6 +24,10 @@ func runGUI(args []string) {
 	if err != nil {
 		die(err)
 	}
+	// Stop any Fossil web interface we started when this program is stopped.
+	sig := make(chan os.Signal, 1)
+	signal.Notify(sig, os.Interrupt, syscall.SIGTERM)
+	go func() { <-sig; core.StopFossilUIs(); os.Exit(0) }()
 	fmt.Println("ConfigMagic GUI:", r.URL)
 	if !*noOpen {
 		openBrowser(r.URL)

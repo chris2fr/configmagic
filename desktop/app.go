@@ -175,6 +175,21 @@ func appVersion() string {
 	return "dev"
 }
 
+// OpenFossilUI starts Fossil's own web interface for the group (127.0.0.1 only)
+// and opens it in the default browser.
+func (a *App) OpenFossilUI(group string) (text, error) {
+	d, err := core.GroupDir(group)
+	if err != nil {
+		return nil, err
+	}
+	u, err := core.StartFossilUI(d)
+	if err != nil {
+		return nil, err
+	}
+	runtime.BrowserOpenURL(a.ctx, u)
+	return text{"url": u}, nil
+}
+
 // Adopt adds an existing checkout folder, or imports a Fossil repository file, as a group.
 func (a *App) Adopt(group, path string) (text, error) {
 	d, kind, err := core.OpenExisting(group, path)
@@ -218,6 +233,7 @@ func (a *App) OpenInBrowser() (text, error) {
 const webPort = 47831
 
 func (a *App) shutdown(ctx context.Context) {
+	core.StopFossilUIs()
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if a.web != nil {

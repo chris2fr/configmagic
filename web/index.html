@@ -201,7 +201,11 @@ const FR = {
  "from CONFIGMAGIC_FOSSIL": "d'après CONFIGMAGIC_FOSSIL",
  "on your PATH": "dans votre PATH",
  "not found": "introuvable",
- "Data folder:": "Dossier des données :"
+ "Data folder:": "Dossier des données :",
+ "Open Fossil UI": "Ouvrir l'interface Fossil",
+ "Starting Fossil…": "Démarrage de Fossil…",
+ "Fossil UI opened": "Interface Fossil ouverte",
+ "Select a group first": "Choisissez d'abord un groupe"
 };
 let lang = localStorage.getItem('cm_lang') || ((navigator.language || '').toLowerCase().startsWith('fr') ? 'fr' : 'en');
 document.documentElement.lang = lang;
@@ -232,6 +236,7 @@ const desktopCalls = {
   groups: (A, p) => A.Groups(),
   init: (A, p) => A.Init(p.group, p.dir || ''),
   browser: (A, p) => A.OpenInBrowser(),
+  fossilui: (A, p) => A.OpenFossilUI(p.group),
   adopt: (A, p) => A.Adopt(p.group || '', p.dir || ''),
   clone: (A, p) => A.Clone(p.group, p.url, p.dir || ''),
   status: (A, p) => A.Status(p.group),
@@ -283,7 +288,7 @@ const select = guard(async name => {
   const files = [...st.changes.map(f => `<li>${esc(f)} <span class="muted">(changed)</span></li>`), ...st.extras.map(f => `<li>${esc(f)} <span class="muted">(new)</span></li>`)].join('');
   $('main').innerHTML = `
     <h1>${esc(name)}</h1>
-    <div class="row"><button id="openf">Open folder</button></div>
+    <div class="row"><button id="openf">Open folder</button><button id="fossilui">Open Fossil UI</button></div>
     <h2>Pending changes</h2>
     ${files ? `<ul>${files}</ul>` : '<p class="muted">Working tree is clean.</p>'}
     <div class="row"><input id="cmsg" placeholder="Commit message"><button class="primary" id="commit">Commit</button><button id="showdiff">Show diff</button></div>
@@ -307,6 +312,7 @@ const select = guard(async name => {
   $('sync').onclick = guard(async () => { toast('Syncing…'); const r = await api('sync', { group: name }, true); toast(r.text || 'Synced'); select(name); });
   $('autosync').onchange = guard(async () => { await api('setting', { group: name, name: 'autosync', value: $('autosync').checked ? 'on' : 'off' }, true); toast('Saved'); });
   applyI18n($('main'));
+  $('fossilui').onclick = guard(() => openFossilUI(name));
   $('openf').onclick = guard(async () => { const r = await api('openfolder', { group: name }, true); toast(r.text); });
   const act = (id, fn) => $(id).onclick = guard(async () => { const r = await fn(); toast(r.text || 'Done'); select(name); });
   act('switch', () => api('switch', { group: name, name: $('swsel').value }, true));
@@ -354,7 +360,19 @@ const SITE = 'https://www.configmagic.com/', SRC = 'https://github.com/chris2fr/
 async function openURL(u) { if (bound) await api('openurl', { url: u }); else window.open(u, '_blank', 'noopener'); }
 const focusField = id => { $(id).scrollIntoView({ block: 'center' }); $(id).focus(); };
 
+async function openFossilUI(name) {
+  if (!name) throw new Error(t('Select a group first'));
+  // open the tab first (still inside the click) so pop-up blockers allow it
+  const w = bound ? null : window.open('', '_blank');
+  try {
+    toast('Starting Fossil…');
+    const r = await api('fossilui', { group: name }, true);
+    if (w) { w.opener = null; w.location = r.url; } else if (!bound) window.open(r.url, '_blank');
+    toast('Fossil UI opened');
+  } catch (e) { if (w) w.close(); throw e; }
+}
 const ACTIONS = {
+  fossilui: () => openFossilUI(cur),
   new: () => focusField('newname'), clone: () => focusField('cloneurl'), open: () => focusField('opendir'),
   browser: () => $('inbrowser').click(), settings: () => openSettings(), about: () => openAbout(),
   'lang-en': () => setLang('en'), 'lang-fr': () => setLang('fr'),
@@ -366,7 +384,7 @@ function setTheme(v) { localStorage.setItem('cm_theme', v); applyTheme(v); }
 
 // Same items as the native menu in the desktop app (desktop/menu.go).
 const MENU = [
-  ['File', [['New group…', 'new'], ['Clone…', 'clone'], ['Open existing…', 'open'], '-', ['Settings…', 'settings']]],
+  ['File', [['New group…', 'new'], ['Clone…', 'clone'], ['Open existing…', 'open'], '-', ['Open Fossil UI', 'fossilui'], ['Settings…', 'settings']]],
   ['View', [['English', 'lang-en'], ['Français', 'lang-fr'], '-', ['System', 'theme-system'], ['Light', 'theme-light'], ['Dark', 'theme-dark']]],
   ['Help', [['Documentation', 'docs'], ['Source code', 'source'], '-', ['About ConfigMagic', 'about']]],
 ];

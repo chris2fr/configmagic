@@ -12,7 +12,7 @@ import (
 // Labels in French; English is the fallback (the key itself).
 var frMenu = map[string]string{
 	"File": "Fichier", "New group…": "Nouveau groupe…", "Clone…": "Cloner…", "Open existing…": "Ouvrir un existant…",
-	"Open in browser": "Ouvrir dans le navigateur", "Settings…": "Paramètres…", "Quit": "Quitter",
+	"Open in browser": "Ouvrir dans le navigateur", "Open Fossil UI": "Ouvrir l'interface Fossil", "Settings…": "Paramètres…", "Quit": "Quitter",
 	"View": "Affichage", "Language": "Langue", "English": "English", "Français": "Français",
 	"Theme": "Thème", "System": "Système", "Light": "Clair", "Dark": "Sombre",
 	"Help": "Aide", "Documentation": "Documentation", "Source code": "Code source", "About ConfigMagic": "À propos de ConfigMagic",
@@ -48,6 +48,7 @@ func (a *App) menu(lang string) *menu.Menu {
 	f.AddText(tr("Clone…"), nil, send("clone"))
 	f.AddText(tr("Open existing…"), keys.CmdOrCtrl("o"), send("open"))
 	f.AddSeparator()
+	f.AddText(tr("Open Fossil UI"), keys.CmdOrCtrl("u"), send("fossilui"))
 	f.AddText(tr("Open in browser"), nil, send("browser"))
 	f.AddText(tr("Settings…"), keys.CmdOrCtrl(","), send("settings"))
 	f.AddSeparator()
