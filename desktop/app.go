@@ -3,6 +3,8 @@ package main
 import (
 	"context"
 	"errors"
+	"os"
+	goruntime "runtime"
 	"runtime/debug"
 	"strings"
 	"sync"
@@ -161,7 +163,18 @@ func (a *App) OpenURL(u string) error {
 
 // SetLanguage re-labels the native menu ("en" or "fr").
 func (a *App) SetLanguage(lang string) {
+	if lang != "fr" {
+		lang = "en"
+	}
+	_ = os.MkdirAll(core.HomeDir(), 0o700)
+	_ = os.WriteFile(langFile(), []byte(lang), 0o600)
 	if a.ctx == nil {
+		return
+	}
+	// On Linux, Wails cannot replace the menu once the window is shown: the new menu
+	// is never displayed and the old one loses its click handlers, which crashed the
+	// app on any menu click. The new language applies at the next start there.
+	if goruntime.GOOS == "linux" {
 		return
 	}
 	runtime.MenuSetApplicationMenu(a.ctx, a.menu(lang))

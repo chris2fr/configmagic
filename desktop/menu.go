@@ -2,7 +2,10 @@ package main
 
 import (
 	"os"
+	"path/filepath"
 	"strings"
+
+	"github.com/chris2fr/configmagic/internal/core"
 
 	"github.com/wailsapp/wails/v2/pkg/menu"
 	"github.com/wailsapp/wails/v2/pkg/menu/keys"
@@ -18,8 +21,16 @@ var frMenu = map[string]string{
 	"Help": "Aide", "Documentation": "Documentation", "Source code": "Code source", "About ConfigMagic": "À propos de ConfigMagic",
 }
 
+// langFile remembers the language the page last chose, so the menu starts in it.
+func langFile() string { return filepath.Join(core.HomeDir(), "lang") }
+
 // startLang is the menu language before the page has told us its own.
 func startLang() string {
+	if b, err := os.ReadFile(langFile()); err == nil {
+		if l := strings.TrimSpace(string(b)); l == "fr" || l == "en" {
+			return l
+		}
+	}
 	for _, v := range []string{"LC_ALL", "LC_MESSAGES", "LANG"} {
 		if l := os.Getenv(v); l != "" {
 			return map[bool]string{true: "fr", false: "en"}[strings.HasPrefix(strings.ToLower(l), "fr")]
