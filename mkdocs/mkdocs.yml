@@ -29,6 +29,7 @@ nav:
     - Why Fossil: fossil.md
     - CLI guide: cli.md
     - Single sign-on: sso.md
+    - Building and releasing: build.md
 
 docs_dir: ../docs
 

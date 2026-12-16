@@ -9,7 +9,7 @@ Site resulting from build [./site](./site). The website is not in the repositry,
 
 ## Requirements
 
-ConfigMagic needs [Fossil](https://fossil-scm.org) installed separately; it is not bundled in the programs. If it is missing, the program tells you the command for your system:
+ConfigMagic needs [Fossil](https://fossil-scm.org) installed separately; it is bundled only in release builds that say so. If it is missing, the program tells you the command for your system:
 
 | System | Command |
 |---|---|

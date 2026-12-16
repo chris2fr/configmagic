@@ -1,6 +1,6 @@
 # CLI guide
 
-`configmagic` is a single static Go binary (Linux, macOS, Windows; amd64 and arm64) that wraps Fossil. It needs the `fossil` binary on your `PATH`. Download one from the [releases page](https://github.com/chris2fr/configmagic/releases), or build with `make build`.
+`configmagic` is a single static Go binary (Linux, macOS, Windows; amd64 and arm64) that wraps Fossil. It needs Fossil: either bundled in your release build or the `fossil` on your `PATH` (see [What you need](index.md#what-you-need)). Download one from the [releases page](https://github.com/chris2fr/configmagic/releases), or build with `make build`.
 
 ## Graphical interface
 
@@ -8,13 +8,23 @@
 configmagic gui
 ```
 
-Opens a local web interface in your browser: list and create groups, see pending changes and diffs, commit (with the secret check), browse history, go back to an earlier version, and create, switch and merge branches. It listens on `127.0.0.1` only, with a one-time token in the URL printed at startup.
+Opens a local web interface in your browser: list and create groups, see pending changes and diffs, commit (with the secret check), browse history, go back to an earlier version, and create, switch and merge branches. **Open folder** opens a group's working folder in your file manager; type another program (for example `thunar` or `nautilus --new-window`) in the field beside it to use that instead of the system default. It listens on `127.0.0.1` only, with a one-time token in the URL printed at startup.
 
 ## Desktop app
 
-A native window (built with [Wails](https://wails.io)) with the same interface as `configmagic gui`, plus a native folder picker. Download `ConfigMagic-macos-universal.zip`, `ConfigMagic-windows-amd64.zip` or `ConfigMagic-linux-amd64.tar.gz` from the releases page. It also needs `fossil` on your `PATH`. The builds are not code-signed yet, so macOS and Windows will warn the first time you open it.
+A native window (built with [Wails](https://wails.io)) with the same interface as `configmagic gui`, plus a native folder picker. Download `ConfigMagic-macos-universal.zip`, `ConfigMagic-windows-amd64.zip` or `ConfigMagic-linux-amd64.tar.gz` from the releases page. The builds are not code-signed: on macOS right-click the app and choose Open the first time, and Windows will show a SmartScreen warning.
 
-macOS and Linux apps link against the system webview, so each OS is built on its own CI runner (`.github/workflows/desktop.yml`) rather than cross-compiled. To build locally, install the [Wails prerequisites](https://wails.io/docs/gettingstarted/installation) and run `make desktop`.
+The Linux app needs WebKitGTK 4.1 (Ubuntu 24.04 or later, Fedora, Arch). To build it yourself, see [Building and releasing](build.md).
+
+## Where things are stored
+
+| What | Where |
+|---|---|
+| The Fossil repository (history, branches, users) | `~/.configmagic/repos/<group>.fossil` |
+| The working folder (the files you edit) | `~/ConfigMagic/<group>/` by default, or the folder you chose when creating or cloning |
+| Which group lives in which folder, SSO logins, folder-opener choice | `~/.configmagic/` |
+
+Set `CONFIGMAGIC_HOME` to move `~/.configmagic`. Back up both the `.fossil` file and your working folder: the history is in the former, uncommitted edits in the latter.
 
 ## Quick start
 
@@ -55,13 +65,6 @@ configmagic ui                     # browse history, wiki and tickets
 
 Set `CONFIGMAGIC_HOME` to change where repositories are stored (default `~/.configmagic`). Set `CONFIGMAGIC_ALLOW_SECRETS=1` to override the secret scan for a single commit.
 
-## Tests
-
-```bash
-make test    # go test ./... (needs fossil installed)
-make dist    # cross-compile all platforms into dist/
-```
-
 ## Branches and merging
 
 ```bash
@@ -75,13 +78,11 @@ configmagic commit -m "merge tuning"
 
 A merge with conflicts leaves conflict markers in the files. `commit` refuses to record them: fix the files and commit, or run `configmagic undo` to abandon the merge. Branch names may contain letters, digits, `.`, `_`, `/` and `-`.
 
-## Bundling Fossil into the binary
+## Tests
 
-Release builds can carry their own Fossil, so nothing needs installing. Put the official
-Fossil executable for each target in `fossil-bin/` (not committed), named
-`fossil-<os>-<arch>` (`.exe` on Windows), optionally with a `SHA256SUMS` file, then run
-`just dist-bundled`. At first use the binary unpacks Fossil to `~/.configmagic/bin/`.
-`CONFIGMAGIC_FOSSIL=/path/to/fossil` overrides it; platforms without a blob use the
-`fossil` on your PATH. For the desktop app, copy the blob to
-`internal/fossilbin/blobs/` and add `-tags bundled` to the Wails build.
-Fossil is 2-clause BSD licensed; ship its licence text alongside.
+```bash
+make test    # go test ./... (needs fossil installed)
+make dist    # cross-compile all platforms into dist/
+```
+
+See [Building and releasing](build.md) for bundling Fossil and publishing a release.

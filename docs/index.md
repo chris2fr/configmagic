@@ -12,16 +12,20 @@ I personally am not exactly sure how to o this, but my feeling is that as long a
 
 ## Current Approach
 
-ConfigMagic manages configuration with [Fossil SCM](https://fossil-scm.org). Each configuration grouping gets its own self-contained Fossil repository, and the `configmagic` command line tool (in [`bin/`](https://github.com/chris2fr/configmagic/tree/master/bin)) wraps the everyday workflow. See [Why Fossil](fossil.md) and the [CLI guide](cli.md).
+ConfigMagic manages configuration with [Fossil SCM](https://fossil-scm.org). Each configuration grouping gets its own self-contained Fossil repository, and the `configmagic` program wraps the everyday workflow, from the command line, a browser interface or a desktop app. See [Why Fossil](fossil.md), the [CLI guide](cli.md) and [Building and releasing](build.md).
 
 The ConfigMagic repository (site, docs and tool) is here:  
 [https://github.com/chris2fr/configmagic/](https://github.com/chris2fr/configmagic/)
 
 The site is built with MkDocs and deployed to an roses.gv.je server.
 
+## Download
+
+Get the program for Linux, macOS or Windows from the [releases page](https://github.com/chris2fr/configmagic/releases): the command line tool (which also contains the browser interface) and the desktop apps.
+
 ## What you need
 
-ConfigMagic needs [Fossil](https://fossil-scm.org) installed separately; it is not bundled in the programs. If it is missing, the program tells you the command for your system:
+ConfigMagic drives [Fossil](https://fossil-scm.org). Release builds that include Fossil need nothing else; the others need it installed, and tell you the command for your system if it is missing:
 
 | System | Command |
 |---|---|
@@ -31,6 +35,8 @@ ConfigMagic needs [Fossil](https://fossil-scm.org) installed separately; it is n
 | macOS | `brew install fossil` |
 | Windows | `scoop install fossil` or `choco install fossil` |
 | Other | [ready-made downloads](https://fossil-scm.org/home/uv/download.html) |
+
+To use your own Fossil, set `CONFIGMAGIC_FOSSIL=/path/to/fossil`.
 
 ## Hosted Configurations
 
