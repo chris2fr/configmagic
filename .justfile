@@ -50,6 +50,7 @@ venv:
 # Build the website into ./site with MkDocs (the same build the server runs).
 mkdocs: venv
     cd mkdocs && ../.venv/bin/mkdocs build
+    rsync -a ./site/ /var/www/configmagic
 
 # Same as `mkdocs`.
 docs: mkdocs

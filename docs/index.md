@@ -25,4 +25,4 @@ These are configurations managed in some way.
 
 ### TerrAfrik
 
-https://terrafrik.configmagic.com
+<https://terrafrik.configmagic.com>
