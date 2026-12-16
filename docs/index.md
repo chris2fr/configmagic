@@ -33,9 +33,9 @@ Get the program for Linux, macOS or Windows from the [releases page](https://git
 
 ## What you need
 
-**Nothing to install.** The downloads for Linux (amd64), macOS (Intel and Apple silicon) and Windows (amd64), command line and desktop apps, include [Fossil](https://fossil-scm.org) 2.28 and unpack it the first time you run them. You do not need to know Fossil: ConfigMagic drives it for you.
+**Nothing to install.** The downloads for Linux (amd64), macOS (Intel and Apple silicon) and Windows (amd64 and arm64; the arm64 build is untested on real hardware), command line and desktop apps, include [Fossil](https://fossil-scm.org) 2.28 and unpack it the first time you run them. You do not need to know Fossil: ConfigMagic drives it for you.
 
-**Only if** you use a Linux or Windows arm64 build, or build ConfigMagic from source, Fossil must be installed (the program tells you the command for your system if it is missing):
+**Only if** you use a Linux arm64 build, or build ConfigMagic from source, Fossil must be installed (the program tells you the command for your system if it is missing):
 
 | System | Command |
 |---|---|

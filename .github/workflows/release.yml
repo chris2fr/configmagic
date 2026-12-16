@@ -122,6 +122,7 @@ jobs:
         with: { path: out, pattern: "{cli,desktop-*}", merge-multiple: true }
       - name: Checksums and notes
         run: |
+          cp licenses/FOSSIL-LICENSE.txt out/
           cd out && sha256sum * > SHA256SUMS.txt && cd ..
           n=".github/release-notes/${TAG}.md"
           if [ -f "$n" ]; then

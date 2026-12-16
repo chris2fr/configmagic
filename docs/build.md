@@ -34,7 +34,7 @@ By default the program uses the `fossil` on your `PATH`. A build made with `-tag
 
 `scripts/fetch-fossil.sh VERSION` does step 1 for the releases: it downloads the official archives and verifies them against the hashes in `scripts/fossil-sha256.txt`. A platform with no hash listed there is skipped. Fill the file with `scripts/fetch-fossil.sh --print-hashes VERSION`, compare with the [Fossil download page](https://fossil-scm.org/home/uv/download.html), and commit.
 
-Fossil is 2-clause BSD licensed; ship its licence text alongside.
+Fossil is 2-clause BSD licensed, which requires its licence text to travel with the binaries: `licenses/FOSSIL-LICENSE.txt` is attached to every release as `FOSSIL-LICENSE.txt`. The Windows arm64 build bundles the official `fossil-win-arm` archive; it is built but has never been run by the author on a Windows arm64 machine.
 
 ## Releasing
 

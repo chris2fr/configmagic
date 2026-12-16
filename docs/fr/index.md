@@ -33,9 +33,9 @@ Récupérez le programme pour Linux, macOS ou Windows sur la [page des versions]
 
 ## Ce qu'il vous faut
 
-**Rien à installer.** Les téléchargements pour Linux (amd64), macOS (Intel et Apple silicon) et Windows (amd64), en ligne de commande et applications de bureau, incluent [Fossil](https://fossil-scm.org) 2.28 et le décompressent au premier lancement. Vous n'avez pas besoin de connaître Fossil : ConfigMagic le pilote pour vous.
+**Rien à installer.** Les téléchargements pour Linux (amd64), macOS (Intel et Apple silicon) et Windows (amd64 et arm64 ; la version arm64 n'a pas été essayée sur du vrai matériel), en ligne de commande et applications de bureau, incluent [Fossil](https://fossil-scm.org) 2.28 et le décompressent au premier lancement. Vous n'avez pas besoin de connaître Fossil : ConfigMagic le pilote pour vous.
 
-**Seulement si** vous utilisez une version arm64 pour Linux ou Windows, ou compilez ConfigMagic vous-même, Fossil doit être installé (le programme vous indique la commande pour votre système s'il manque) :
+**Seulement si** vous utilisez la version arm64 pour Linux, ou compilez ConfigMagic vous-même, Fossil doit être installé (le programme vous indique la commande pour votre système s'il manque) :
 
 | Système | Commande |
 |---|---|
