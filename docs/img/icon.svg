@@ -1,13 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t">
   <title id="t">ConfigMagic</title>
   <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a5af8"/><stop offset="0.55" stop-color="#4b32c3"/><stop offset="1" stop-color="#1f2a8f"/></linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8fd3ff"/><stop offset="0.7" stop-color="#d6f0ff"/><stop offset="1" stop-color="#fff4cf"/>
+    </linearGradient>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="paper" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3"/>
+      <feColorMatrix values="0 0 0 0 .45  0 0 0 0 .35  0 0 0 0 .2  0 0 0 .16 0"/>
+    </filter>
     <clipPath id="card"><rect width="512" height="512" rx="104"/></clipPath>
   </defs>
   <g clip-path="url(#card)">
     <rect width="512" height="512" fill="url(#sky)"/>
-    <g fill="#ffe27a"><path d="M80 90l6 15 15 6-15 6-6 15-6-15-15-6 15-6z"/><path d="M432 250l5 12 12 5-12 5-5 12-5-12-12-5 12-5z"/><circle cx="70" cy="300" r="4"/><circle cx="450" cy="120" r="4"/></g>
-    <circle cx="420" cy="440" r="3" fill="#ffe27a"/>
+    <g filter="url(#wobble)">
+    <g stroke="#f5a300" stroke-width="6" stroke-linecap="round"><path d="M70 28 v16 M70 112 v16 M28 70 h16 M96 70 h16 M40 40 l11 11 M89 89 l11 11 M100 40 l-11 11 M40 100 l11 -11"/></g>
+    <circle cx="70" cy="70" r="26" fill="#ffd54a" stroke="#2f3350" stroke-width="5"/>
+    <path d="M414 380 q-6 -24 20 -24 q10 -20 34 -8 q26 -2 26 20 q18 4 8 18 H420 q-18 0 -6 -6z" transform="translate(-30 -270) scale(.9)" fill="#fff" stroke="#2f3350" stroke-width="5" stroke-linejoin="round"/>
     <g transform="translate(248 292) scale(2.05)">
       <g transform="translate(0 0)">
         <!-- ears -->
@@ -36,5 +48,8 @@
         <path d="M-16 -62 Q-8 -78 6 -92" stroke="#8d96ab" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>
       </g>
     </g>
+    </g>
+    <rect width="512" height="512" filter="url(#paper)"/>
+    <rect x="3" y="3" width="506" height="506" rx="101" fill="none" stroke="#2f3350" stroke-width="6" filter="url(#wobble)"/>
   </g>
 </svg>

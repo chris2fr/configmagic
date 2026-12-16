@@ -1,10 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
   <title id="t">ConfigMagic</title>
-  <desc id="d">A wizard cat chases a mouse, which chases a bug.</desc>
+  <desc id="d">A hand-drawn Gandalf cat chases a mouse, which chases a bug, through a tangle of network cables.</desc>
   <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#7a5af8"/><stop offset="0.55" stop-color="#4b32c3"/><stop offset="1" stop-color="#1f2a8f"/>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8fd3ff"/><stop offset="0.7" stop-color="#d6f0ff"/><stop offset="1" stop-color="#fff4cf"/>
     </linearGradient>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="paper" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3"/>
+      <feColorMatrix values="0 0 0 0 .45  0 0 0 0 .35  0 0 0 0 .2  0 0 0 .16 0"/>
+    </filter>
     <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
       <stop offset="0" stop-color="#fff6c2" stop-opacity=".95"/><stop offset="1" stop-color="#ffd54a" stop-opacity="0"/>
     </radialGradient>
@@ -13,18 +21,23 @@
 
   <g clip-path="url(#card)">
     <rect width="512" height="512" fill="url(#sky)"/>
-    <!-- moon and stars -->
-    <circle cx="414" cy="92" r="46" fill="#fff3b0"/>
-    <circle cx="432" cy="80" r="40" fill="#5a40d6"/>
-    <g fill="#ffe27a">
-      <path d="M92 70l5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/>
-      <path d="M250 44l3.5 9 9 3.5-9 3.5-3.5 9-3.5-9-9-3.5 9-3.5z"/>
-      <path d="M340 150l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/>
-      <circle cx="170" cy="40" r="3"/><circle cx="46" cy="140" r="3"/><circle cx="470" cy="190" r="3"/><circle cx="300" cy="96" r="2.5"/>
+    <g filter="url(#wobble)">
+    <!-- sun, scribbled rays -->
+    <g stroke="#f5a300" stroke-width="5" stroke-linecap="round" fill="none">
+      <path d="M414 24 v18 M414 142 v18 M354 92 h-18 M474 92 h18 M372 50 l-12 -12 M456 134 l12 12 M456 50 l12 -12 M372 134 l-12 12"/>
     </g>
-    <!-- hill -->
-    <path d="M0 392 Q140 352 270 376 T512 360 V512 H0z" fill="#23196b"/>
-    <path d="M0 424 Q170 394 330 418 T512 406 V512 H0z" fill="#1a1252"/>
+    <circle cx="414" cy="92" r="40" fill="#ffd54a" stroke="#2f3350" stroke-width="4"/>
+    <path d="M392 84 q6 -10 18 -10 M396 106 q16 12 34 0" stroke="#f5a300" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <!-- clouds -->
+    <g fill="#fff" stroke="#2f3350" stroke-width="4" stroke-linejoin="round">
+      <path d="M60 120 q-6 -26 22 -26 q10 -22 38 -8 q28 -4 28 22 q20 4 10 20 H70 q-20 0 -10 -8z"/>
+      <path d="M222 62 q-4 -18 16 -18 q8 -14 26 -4 q18 0 18 14 q12 4 6 14 H226 q-14 0 -4 -6z"/>
+    </g>
+    <!-- far hill, sketchy -->
+    <path d="M0 392 Q140 352 270 376 T512 360 V512 H0z" fill="#8fd98a" stroke="#2f3350" stroke-width="4"/>
+    <path d="M30 392 l10 -12 M70 380 l8 -12 M120 372 l10 -12 M190 372 l8 -12 M300 376 l10 -12 M380 370 l8 -12 M450 364 l10 -12" stroke="#4fae5a" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M0 424 Q170 394 330 418 T512 406 V512 H0z" fill="#5fc16a" stroke="#2f3350" stroke-width="4"/>
+    <path d="M20 440 l22 -10 M60 452 l22 -10 M120 436 l22 -10 M250 440 l22 -10 M360 432 l22 -10 M450 428 l22 -10" stroke="#3f9a4d" stroke-width="3" stroke-linecap="round"/>
 
     <!-- NETWORK-CABLE SPAGHETTI, behind the runners -->
     <g>
@@ -107,7 +120,7 @@
 
     </g>
     <!-- speed lines -->
-    <g stroke="#fff" stroke-opacity=".5" stroke-width="3.5" stroke-linecap="round">
+    <g stroke="#2f3350" stroke-opacity=".45" stroke-width="3.5" stroke-linecap="round">
       <path d="M262 346 h-34"/><path d="M270 368 h-44"/><path d="M262 390 h-30"/>
       <path d="M392 352 h-26"/><path d="M394 374 h-34"/>
     </g>
@@ -193,5 +206,8 @@
         <g stroke="#e0a800" stroke-width="2.2" stroke-linecap="round"><path d="M5 -5v10 M8.5 -5v10 M12 -5v10 M15.5 -5v10"/></g>
       </g>
     </g>
+    </g>
+    <rect width="512" height="512" filter="url(#paper)"/>
+    <rect x="3" y="3" width="506" height="506" rx="101" fill="none" stroke="#2f3350" stroke-width="5" filter="url(#wobble)"/>
   </g>
 </svg>
