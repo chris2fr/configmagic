@@ -1,5 +1,6 @@
 name: release
-# Tag v* -> test, build the command line (6 platforms) and the desktop apps (Windows, Linux, macOS),
+# Tag v* -> test, build the command line (6 platforms) and the desktop apps (Windows, Linux),
+# (no macOS desktop app for now: Mac users run `configmagic gui`; the macOS job is in git history),
 # optionally with Fossil bundled, and publish everything in one GitHub release.
 # By hand: Actions > release > Run workflow, tag = an existing tag to (re)build.
 on:
@@ -45,13 +46,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-latest
-            name: macos-universal
-            blob: fossil-darwin-amd64
-            build: wails build -platform darwin/universal -skipbindings
-            package: |
-              codesign --force --deep --sign - build/bin/ConfigMagic.app
-              ditto -c -k --keepParent build/bin/ConfigMagic.app ../dist/ConfigMagic-macos-universal.zip
           - os: windows-latest
             name: windows-amd64
             blob: fossil-windows-amd64.exe

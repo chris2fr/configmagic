@@ -14,7 +14,7 @@ Ouvre une interface web locale dans votre navigateur : lister et créer des grou
 
 ## Application de bureau
 
-Une fenêtre native (construite avec [Wails](https://wails.io)) avec la même interface que `configmagic gui`, plus un sélecteur de dossier natif. Téléchargez `ConfigMagic-macos-universal.zip`, `ConfigMagic-windows-amd64.zip` ou `ConfigMagic-linux-amd64.tar.gz` sur la page des versions. Les applications ne sont pas signées : sous macOS, faites un clic droit puis Ouvrir la première fois ; Windows affiche un avertissement SmartScreen. L'application suit la langue du système (anglais ou français).
+Une fenêtre native (construite avec [Wails](https://wails.io)) avec la même interface que `configmagic gui`, plus un sélecteur de dossier natif. Téléchargez `ConfigMagic-windows-amd64.zip` ou `ConfigMagic-linux-amd64.tar.gz` sur la page des versions. Les applications ne sont pas signées : Windows affiche un avertissement SmartScreen. Il n'y a pas d'application de bureau pour macOS pour l'instant : sur un Mac, utilisez `configmagic gui`, qui donne la même interface dans votre navigateur. L'application suit la langue du système (anglais ou français).
 
 **Entrée de menu sous Linux :** décompressez le `.tar.gz` et lancez `./install.sh`. Il installe le programme, un lanceur et une icône sous `~/.local`, et ConfigMagic apparaît dans votre menu d'applications (Manjaro/Arch : faites d'abord `sudo pacman -S webkit2gtk-4.1`).
 
