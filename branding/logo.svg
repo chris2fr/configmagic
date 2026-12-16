@@ -160,11 +160,13 @@
         <!-- bushy white eyebrows -->
         <path d="M-32 -6 Q-22 -22 -4 -8 Q-16 -12 -32 -6z M32 -6 Q22 -22 4 -8 Q16 -12 32 -6z" fill="#fff" stroke="#2f3350" stroke-width="2.6" stroke-linejoin="round"/>
         <path d="M-4 16 h8 l-4 5z" fill="#ff7aa2"/>
-        <!-- long white beard -->
-        <path d="M-30 22 Q-34 52 -22 70 Q-14 84 -4 74 Q0 94 8 76 Q22 88 24 66 Q36 48 30 22 Q16 40 0 36 Q-16 40 -30 22z" fill="#fbfcff" stroke="#2f3350" stroke-width="3.6" stroke-linejoin="round"/>
-        <path d="M-14 46 q4 12 0 20 M2 46 q2 14 -2 22 M16 46 q4 10 0 18" stroke="#c9cee0" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <!-- long white whiskers that ARE the beard -->
+        <g fill="none" stroke-linecap="round" transform="translate(0 18) scale(.86 .66) translate(0 -18)">
+          <g stroke="#2f3350" stroke-width="7.5"><path d="M-24 18 C-52 30 -46 62 -34 78 C-30 84 -26 88 -28 94"/><path d="M-18 20 C-40 40 -30 70 -20 84 C-16 92 -18 98 -14 104"/><path d="M-10 22 C-26 44 -12 72 -8 88 C-6 96 -10 104 -4 110"/><path d="M0 24 C-6 48 6 74 2 92 C0 100 4 108 2 116"/><path d="M10 22 C24 44 12 72 10 88 C8 96 14 104 8 110"/><path d="M18 20 C38 40 30 70 22 84 C18 92 22 98 18 104"/><path d="M24 18 C52 30 46 62 34 78 C30 84 34 88 30 94"/><path d="M-22 14 C-50 12 -60 22 -66 40"/><path d="M22 14 C50 12 60 22 66 40"/><path d="M-22 19 C-52 24 -62 38 -66 56"/><path d="M22 19 C52 24 62 38 66 56"/></g>
+          <g stroke="#fbfcff" stroke-width="4"><path d="M-24 18 C-52 30 -46 62 -34 78 C-30 84 -26 88 -28 94"/><path d="M-18 20 C-40 40 -30 70 -20 84 C-16 92 -18 98 -14 104"/><path d="M-10 22 C-26 44 -12 72 -8 88 C-6 96 -10 104 -4 110"/><path d="M0 24 C-6 48 6 74 2 92 C0 100 4 108 2 116"/><path d="M10 22 C24 44 12 72 10 88 C8 96 14 104 8 110"/><path d="M18 20 C38 40 30 70 22 84 C18 92 22 98 18 104"/><path d="M24 18 C52 30 46 62 34 78 C30 84 34 88 30 94"/><path d="M-22 14 C-50 12 -60 22 -66 40"/><path d="M22 14 C50 12 60 22 66 40"/><path d="M-22 19 C-52 24 -62 38 -66 56"/><path d="M22 19 C52 24 62 38 66 56"/></g>
+          <g stroke="#c9cee0" stroke-width="1.6"><path d="M-6 40 C-12 60 -2 74 -4 90 M8 40 C14 60 4 74 6 92"/></g>
+        </g>
         <path d="M-12 28 q6 6 12 0 q6 6 12 0" stroke="#2f3350" stroke-width="3" fill="none" stroke-linecap="round"/>
-        <g stroke="#2f3350" stroke-width="2" stroke-linecap="round"><path d="M-22 14 l-26 -8 M-22 18 l-26 2 M22 14 l26 -8 M22 18 l26 2"/></g>
         <!-- big floppy grey wizard hat -->
         <path d="M-58 -16 Q-30 -30 0 -28 Q34 -30 58 -14 Q30 -8 0 -8 Q-30 -8 -58 -16z" fill="#8d96ab" stroke="#2f3350" stroke-width="4" stroke-linejoin="round"/>
         <path d="M-34 -22 Q-30 -62 -12 -90 Q4 -112 34 -104 Q56 -98 64 -74 Q50 -88 34 -86 Q22 -80 22 -56 Q26 -34 34 -22z" fill="#a1a9bd" stroke="#2f3350" stroke-width="4" stroke-linejoin="round"/>
