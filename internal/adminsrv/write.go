@@ -1,0 +1,266 @@
+package adminsrv
+
+import (
+	"crypto/rand"
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/http"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/chris2fr/configmagic/internal/core"
+)
+
+var (
+	emailRe = regexp.MustCompile(`^[a-z0-9._%+'-]+@[a-z0-9.-]+\.[a-z]{2,}$`)
+	capsRe  = regexp.MustCompile(`^[a-zA-Z0-9]{0,40}$`)
+	writeMu sync.Mutex // one change at a time; changes are rare
+)
+
+func randomPassword() string {
+	b := make([]byte, 18)
+	_, _ = rand.Read(b)
+	return base64.RawURLEncoding.EncodeToString(b)
+}
+
+func (s *Server) audit(actor, project, action, target string) {
+	if s.cfg.AuditFile == "" {
+		return
+	}
+	f, err := os.OpenFile(s.cfg.AuditFile, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
+	if err != nil {
+		return
+	}
+	defer f.Close()
+	fmt.Fprintf(f, "%s\t%s\t%s\t%s\t%s\n", time.Now().UTC().Format(time.RFC3339), actor, project, action, target)
+}
+
+func countAdmins(us []User) int {
+	n := 0
+	for _, u := range us {
+		if strings.ContainsAny(u.Caps, "as") {
+			n++
+		}
+	}
+	return n
+}
+
+func (s *Server) invalidate(project string) {
+	s.mu.Lock()
+	delete(s.cache, project)
+	s.mu.Unlock()
+}
+
+// saveEmails rewrites <emails-dir>/<project>.txt atomically.
+func (s *Server) saveEmails(project string, list []string) error {
+	if s.cfg.EmailsDir == "" {
+		return errors.New("the allowed-e-mail list is not configured")
+	}
+	p := filepath.Join(s.cfg.EmailsDir, project+".txt")
+	tmp := p + ".tmp"
+	body := "# managed by configmagic admin\n" + strings.Join(list, "\n")
+	if len(list) > 0 {
+		body += "\n"
+	}
+	if err := os.WriteFile(tmp, []byte(body), 0o640); err != nil {
+		return err
+	}
+	return os.Rename(tmp, p)
+}
+
+type change struct {
+	Project string `json:"project"`
+	Email   string `json:"email"`
+	Caps    string `json:"caps"`
+}
+
+// post wraps a state-changing endpoint: POST only, custom header (CSRF), a
+// project the caller administers, one change at a time.
+func (s *Server) post(h func(c change, actor string, global bool, us []User) (any, int, error)) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		email, ok := s.identity(r)
+		if !ok {
+			writeJSON(w, 401, map[string]any{"error": "not signed in"})
+			return
+		}
+		if r.Method != http.MethodPost || r.Header.Get("X-Requested-With") != "configmagic" {
+			writeJSON(w, 400, map[string]any{"error": "bad request"})
+			return
+		}
+		var c change
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&c); err != nil {
+			writeJSON(w, 400, map[string]any{"error": "bad request"})
+			return
+		}
+		c.Email = strings.ToLower(strings.TrimSpace(c.Email))
+		if _, err := s.repoFile(c.Project); err != nil {
+			writeJSON(w, 404, map[string]any{"error": "unknown project"})
+			return
+		}
+		writeMu.Lock()
+		defer writeMu.Unlock()
+		s.invalidate(c.Project)
+		us, err := s.users(c.Project)
+		if err != nil {
+			writeJSON(w, 502, map[string]any{"error": err.Error()})
+			return
+		}
+		global := s.isGlobalAdmin(email)
+		if !global && !isProjectAdmin(us, email) {
+			writeJSON(w, 403, map[string]any{"error": "not an administrator of this project"})
+			return
+		}
+		res, code, err := h(c, email, global, us)
+		s.invalidate(c.Project)
+		if err != nil {
+			writeJSON(w, code, map[string]any{"error": err.Error()})
+			return
+		}
+		writeJSON(w, 200, res)
+	}
+}
+
+func (s *Server) writeRoutes(mux *http.ServeMux) {
+	valid := func(c change) error {
+		if !emailRe.MatchString(c.Email) || len(c.Email) > 254 {
+			return errors.New("invalid e-mail")
+		}
+		return nil
+	}
+	find := func(us []User, login string) *User {
+		for i := range us {
+			if strings.ToLower(us[i].Login) == login {
+				return &us[i]
+			}
+		}
+		return nil
+	}
+	capsOK := func(c change, global bool) error {
+		if !capsRe.MatchString(c.Caps) {
+			return errors.New("invalid rights")
+		}
+		if !global && strings.Contains(c.Caps, "s") {
+			return errors.New("only global administrators may grant the setup right")
+		}
+		return nil
+	}
+	file := func(p string) string { f, _ := s.repoFile(p); return f }
+
+	mux.HandleFunc("/api/emails/add", s.post(func(c change, actor string, g bool, us []User) (any, int, error) {
+		if err := valid(c); err != nil {
+			return nil, 400, err
+		}
+		list := s.allowedEmails(c.Project)
+		for _, e := range list {
+			if e == c.Email {
+				return map[string]any{"ok": true}, 200, nil
+			}
+		}
+		if err := s.saveEmails(c.Project, append(list, c.Email)); err != nil {
+			return nil, 500, err
+		}
+		s.audit(actor, c.Project, "email-add", c.Email)
+		return map[string]any{"ok": true}, 200, nil
+	}))
+	mux.HandleFunc("/api/emails/remove", s.post(func(c change, actor string, g bool, us []User) (any, int, error) {
+		var keep []string
+		for _, e := range s.allowedEmails(c.Project) {
+			if e != c.Email {
+				keep = append(keep, e)
+			}
+		}
+		if err := s.saveEmails(c.Project, keep); err != nil {
+			return nil, 500, err
+		}
+		s.audit(actor, c.Project, "email-remove", c.Email)
+		return map[string]any{"ok": true}, 200, nil
+	}))
+	// create an account; the generated password is shown once
+	mux.HandleFunc("/api/users/create", s.post(func(c change, actor string, g bool, us []User) (any, int, error) {
+		if err := valid(c); err != nil {
+			return nil, 400, err
+		}
+		if c.Caps == "" {
+			c.Caps = "ghjkmnorwc"
+		}
+		if err := capsOK(c, g); err != nil {
+			return nil, 400, err
+		}
+		if find(us, c.Email) != nil {
+			return nil, 409, errors.New("this account already exists")
+		}
+		pw := randomPassword()
+		d := filepath.Dir(file(c.Project))
+		if _, err := core.RunFossil(d, "user", "new", c.Email, c.Email, pw, "-R", file(c.Project)); err != nil {
+			return nil, 500, errors.New("could not create the account")
+		}
+		if _, err := core.RunFossil(d, "user", "capabilities", c.Email, c.Caps, "-R", file(c.Project)); err != nil {
+			return nil, 500, errors.New("could not set the rights")
+		}
+		s.audit(actor, c.Project, "user-create", c.Email+" "+c.Caps)
+		return map[string]any{"ok": true, "login": c.Email, "password": pw}, 200, nil
+	}))
+	mux.HandleFunc("/api/users/caps", s.post(func(c change, actor string, g bool, us []User) (any, int, error) {
+		if err := capsOK(c, g); err != nil {
+			return nil, 400, err
+		}
+		u := find(us, c.Email)
+		if u == nil {
+			return nil, 404, errors.New("unknown account")
+		}
+		if strings.ContainsAny(u.Caps, "as") && !strings.ContainsAny(c.Caps, "as") && countAdmins(us) <= 1 {
+			return nil, 409, errors.New("this is the last administrator of the project")
+		}
+		if !g && strings.Contains(u.Caps, "s") {
+			return nil, 403, errors.New("only global administrators may change a setup account")
+		}
+		if _, err := core.RunFossil(filepath.Dir(file(c.Project)), "user", "capabilities", u.Login, c.Caps, "-R", file(c.Project)); err != nil {
+			return nil, 500, errors.New("could not set the rights")
+		}
+		s.audit(actor, c.Project, "user-caps", u.Login+" "+c.Caps)
+		return map[string]any{"ok": true}, 200, nil
+	}))
+	mux.HandleFunc("/api/users/password", s.post(func(c change, actor string, g bool, us []User) (any, int, error) {
+		u := find(us, c.Email)
+		if u == nil {
+			return nil, 404, errors.New("unknown account")
+		}
+		if !g && strings.Contains(u.Caps, "s") {
+			return nil, 403, errors.New("only global administrators may change a setup account")
+		}
+		pw := randomPassword()
+		if _, err := core.RunFossil(filepath.Dir(file(c.Project)), "user", "password", u.Login, pw, "-R", file(c.Project)); err != nil {
+			return nil, 500, errors.New("could not set the password")
+		}
+		s.audit(actor, c.Project, "user-password", u.Login)
+		return map[string]any{"ok": true, "login": u.Login, "password": pw}, 200, nil
+	}))
+	mux.HandleFunc("/api/users/delete", s.post(func(c change, actor string, g bool, us []User) (any, int, error) {
+		u := find(us, c.Email)
+		if u == nil {
+			return nil, 404, errors.New("unknown account")
+		}
+		if u.Login == "anonymous" || u.Login == "nobody" || u.Login == "reader" || u.Login == "developer" {
+			return nil, 400, errors.New("built-in account")
+		}
+		if strings.ContainsAny(u.Caps, "as") && countAdmins(us) <= 1 {
+			return nil, 409, errors.New("this is the last administrator of the project")
+		}
+		if !g && strings.Contains(u.Caps, "s") {
+			return nil, 403, errors.New("only global administrators may change a setup account")
+		}
+		// the login is validated e-mail text here, but quote it anyway
+		q := strings.ReplaceAll(u.Login, "'", "''")
+		if _, err := core.RunFossil(filepath.Dir(file(c.Project)), "sql", "-R", file(c.Project), "DELETE FROM user WHERE login='"+q+"'"); err != nil {
+			return nil, 500, errors.New("could not delete the account")
+		}
+		s.audit(actor, c.Project, "user-delete", u.Login)
+		return map[string]any{"ok": true}, 200, nil
+	}))
+}

@@ -17,6 +17,7 @@ func runServeAdmin(args []string) {
 	repos := fs.String("repos", "", "folder holding <project>.fossil (required)")
 	emails := fs.String("emails-dir", "", "folder holding <project>.txt, the allowed e-mails")
 	admins := fs.String("admins", "", "file with global administrators' e-mails, one per line")
+	audit := fs.String("audit", "", "file where every change is logged")
 	listen := fs.String("listen", "127.0.0.1:8099", "address; keep it on 127.0.0.1")
 	header := fs.String("user-header", "X-Forwarded-Email", "header the proxy sets with the signed-in e-mail")
 	_ = fs.Parse(args)
@@ -26,7 +27,7 @@ func runServeAdmin(args []string) {
 	if st, err := os.Stat(*repos); err != nil || !st.IsDir() {
 		die(fmt.Errorf("serve-admin: %s is not a folder", *repos))
 	}
-	s := adminsrv.New(adminsrv.Config{ReposDir: *repos, EmailsDir: *emails, AdminsFile: *admins, UserHeader: *header})
+	s := adminsrv.New(adminsrv.Config{ReposDir: *repos, EmailsDir: *emails, AdminsFile: *admins, AuditFile: *audit, UserHeader: *header})
 	fmt.Println("configmagic admin on http://" + *listen)
 	srv := &http.Server{Addr: *listen, Handler: s.Handler(), ReadHeaderTimeout: 10 * time.Second}
 	die(srv.ListenAndServe())

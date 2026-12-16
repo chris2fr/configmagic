@@ -8,7 +8,7 @@
 //     e-mail and who hold Fossil's admin ("a") or setup ("s") right in that
 //     project, see only that project.
 //
-// This step is read-only: it lists users and the allowed e-mails.
+// It lists and edits users and the allowed e-mails; changes are audited.
 package adminsrv
 
 import (
@@ -33,6 +33,7 @@ type Config struct {
 	ReposDir   string // folder holding <project>.fossil
 	EmailsDir  string // folder holding <project>.txt, the allowed e-mails (one per line)
 	AdminsFile string // global administrators, one e-mail per line
+	AuditFile  string // optional: every change is appended here
 	UserHeader string // header the proxy fills with the signed-in e-mail
 }
 
@@ -281,5 +282,6 @@ func (s *Server) Handler() http.Handler {
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"project": project, "emails": rows})
 	}))
+	s.writeRoutes(mux)
 	return mux
 }

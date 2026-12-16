@@ -24,11 +24,12 @@ func setup(t *testing.T) *Server {
 	repo := filepath.Join(d, "sviatlana.fossil")
 	fossil(t, "new", "--admin-user", "t", repo)
 	fossil(t, "user", "new", "boss@example.org", "x", "pw1", "-R", repo)
-	fossil(t, "user", "capabilities", "boss@example.org", "as", "-R", repo)
+	fossil(t, "user", "capabilities", "boss@example.org", "a", "-R", repo)
 	fossil(t, "user", "new", "reader@example.org", "x", "pw2", "-R", repo)
 	fossil(t, "user", "capabilities", "reader@example.org", "o", "-R", repo)
 	fossil(t, "new", "--admin-user", "t", filepath.Join(d, "other.fossil")+"x")
 	os.Rename(filepath.Join(d, "other.fossil")+"x", filepath.Join(d, "other.fossil"))
+	fossil(t, "sql", "-R", repo, "DELETE FROM user WHERE login='t'")
 	em := filepath.Join(d, "emails")
 	os.Mkdir(em, 0o755)
 	os.WriteFile(filepath.Join(em, "sviatlana.txt"), []byte("# c\nBoss@Example.org\nnew@example.org\n"), 0o600)
@@ -100,5 +101,82 @@ func TestListsAndNoSecrets(t *testing.T) {
 	}
 	if get(s, "/", "boss@example.org").Code != http.StatusOK {
 		t.Fatal("page")
+	}
+}
+
+func post(s *Server, path, email, body string, csrf bool) *httptest.ResponseRecorder {
+	r := httptest.NewRequest("POST", path, strings.NewReader(body))
+	if email != "" {
+		r.Header.Set("X-Forwarded-Email", email)
+	}
+	if csrf {
+		r.Header.Set("X-Requested-With", "configmagic")
+	}
+	w := httptest.NewRecorder()
+	s.Handler().ServeHTTP(w, r)
+	return w
+}
+
+func TestEditing(t *testing.T) {
+	s := setup(t)
+	s.cfg.AuditFile = filepath.Join(s.cfg.ReposDir, "audit.log")
+	b := func(e, c string) string { return `{"project":"sviatlana","email":"` + e + `","caps":"` + c + `"}` }
+	// guards
+	if c := post(s, "/api/users/create", "boss@example.org", b("a@example.org", ""), false).Code; c != 400 {
+		t.Errorf("csrf %d", c)
+	}
+	if c := post(s, "/api/users/create", "reader@example.org", b("a@example.org", ""), true).Code; c != 403 {
+		t.Errorf("reader %d", c)
+	}
+	if c := post(s, "/api/users/create", "boss@example.org", b("bad", ""), true).Code; c != 400 {
+		t.Errorf("bad email %d", c)
+	}
+	if c := post(s, "/api/users/create", "boss@example.org", b("a@example.org", "s"), true).Code; c != 400 {
+		t.Errorf("project admin granting s %d", c)
+	}
+	// create: password shown once, account exists
+	w := post(s, "/api/users/create", "boss@example.org", b("a@example.org", ""), true)
+	if w.Code != 200 || !strings.Contains(w.Body.String(), `"password"`) {
+		t.Fatalf("create %d %s", w.Code, w.Body)
+	}
+	if post(s, "/api/users/create", "boss@example.org", b("a@example.org", ""), true).Code != 409 {
+		t.Error("duplicate")
+	}
+	if !strings.Contains(get(s, "/api/users?project=sviatlana", "boss@example.org").Body.String(), "a@example.org") {
+		t.Error("not listed")
+	}
+	// last administrator is protected
+	if c := post(s, "/api/users/caps", "boss@example.org", b("boss@example.org", "o"), true).Code; c != 409 {
+		t.Errorf("last admin caps %d", c)
+	}
+	if c := post(s, "/api/users/delete", "boss@example.org", b("boss@example.org", ""), true).Code; c != 409 {
+		t.Errorf("last admin delete %d", c)
+	}
+	// promote, then demote the other is fine
+	if c := post(s, "/api/users/caps", "boss@example.org", b("a@example.org", "a"), true).Code; c != 200 {
+		t.Errorf("promote %d", c)
+	}
+	if c := post(s, "/api/users/delete", "a@example.org", b("boss@example.org", ""), true).Code; c != 200 {
+		t.Errorf("delete %d", c)
+	}
+	if w := post(s, "/api/users/delete", "a@example.org", b("a@example.org", ""), true); w.Code != 409 {
+		t.Errorf("sole remaining admin deleted %d", w.Code)
+	}
+	// e-mail list
+	if c := post(s, "/api/emails/add", "root@example.org", b("Zed@Example.org", ""), true).Code; c != 200 {
+		t.Errorf("add %d", c)
+	}
+	if !strings.Contains(get(s, "/api/emails?project=sviatlana", "root@example.org").Body.String(), "zed@example.org") {
+		t.Error("email not added")
+	}
+	if c := post(s, "/api/emails/remove", "root@example.org", b("zed@example.org", ""), true).Code; c != 200 {
+		t.Errorf("remove %d", c)
+	}
+	if strings.Contains(get(s, "/api/emails?project=sviatlana", "root@example.org").Body.String(), "zed@") {
+		t.Error("email not removed")
+	}
+	log, _ := os.ReadFile(s.cfg.AuditFile)
+	if !strings.Contains(string(log), "user-create") {
+		t.Errorf("audit: %s", log)
 	}
 }
