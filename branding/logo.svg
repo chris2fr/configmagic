@@ -26,6 +26,43 @@
     <path d="M0 392 Q140 352 270 376 T512 360 V512 H0z" fill="#23196b"/>
     <path d="M0 424 Q170 394 330 418 T512 406 V512 H0z" fill="#1a1252"/>
 
+    <!-- NETWORK-CABLE SPAGHETTI, behind the runners -->
+    <g>
+      <path d="M-20 446 C40 384 100 484 150 434 C196 392 118 382 152 412 S262 470 330 432 S440 404 530 444" stroke="#14102f" stroke-width="13" fill="none" stroke-linecap="round"/>
+      <path d="M-20 446 C40 384 100 484 150 434 C196 392 118 382 152 412 S262 470 330 432 S440 404 530 444" stroke="#ff5a6e" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <path d="M-20 446 C40 384 100 484 150 434 C196 392 118 382 152 412 S262 470 330 432 S440 404 530 444" stroke="#fff" stroke-opacity=".28" stroke-width="2" fill="none" stroke-linecap="round" transform="translate(0 -2)"/>
+      <path d="M-10 474 C60 504 90 414 160 454 C230 494 270 402 330 444 C382 474 432 412 530 474" stroke="#14102f" stroke-width="13" fill="none" stroke-linecap="round"/>
+      <path d="M-10 474 C60 504 90 414 160 454 C230 494 270 402 330 444 C382 474 432 412 530 474" stroke="#2f80ff" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <path d="M-10 474 C60 504 90 414 160 454 C230 494 270 402 330 444 C382 474 432 412 530 474" stroke="#fff" stroke-opacity=".28" stroke-width="2" fill="none" stroke-linecap="round" transform="translate(0 -2)"/>
+      <path d="M30 404 C80 444 40 484 110 464 S210 404 250 444 S340 504 400 454 S480 404 540 434" stroke="#14102f" stroke-width="13" fill="none" stroke-linecap="round"/>
+      <path d="M30 404 C80 444 40 484 110 464 S210 404 250 444 S340 504 400 454 S480 404 540 434" stroke="#ffd54a" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <path d="M30 404 C80 444 40 484 110 464 S210 404 250 444 S340 504 400 454 S480 404 540 434" stroke="#fff" stroke-opacity=".28" stroke-width="2" fill="none" stroke-linecap="round" transform="translate(0 -2)"/>
+      <path d="M-20 502 C50 452 130 512 190 472 C250 432 300 522 360 482 S470 442 530 492" stroke="#14102f" stroke-width="13" fill="none" stroke-linecap="round"/>
+      <path d="M-20 502 C50 452 130 512 190 472 C250 432 300 522 360 482 S470 442 530 492" stroke="#3ddc84" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <path d="M-20 502 C50 452 130 512 190 472 C250 432 300 522 360 482 S470 442 530 492" stroke="#fff" stroke-opacity=".28" stroke-width="2" fill="none" stroke-linecap="round" transform="translate(0 -2)"/>
+      <path d="M196 502 C240 440 304 450 282 490 C264 522 232 470 272 438 C298 420 330 452 306 470" stroke="#14102f" stroke-width="13" fill="none" stroke-linecap="round"/>
+      <path d="M196 502 C240 440 304 450 282 490 C264 522 232 470 272 438 C298 420 330 452 306 470" stroke="#b0b6c4" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <path d="M196 502 C240 440 304 450 282 490 C264 522 232 470 272 438 C298 420 330 452 306 470" stroke="#fff" stroke-opacity=".28" stroke-width="2" fill="none" stroke-linecap="round" transform="translate(0 -2)"/>
+      <g transform="translate(112 458) rotate(-24)" stroke="#14102f" stroke-width="3" stroke-linejoin="round">
+        <rect x="-24" y="-7" width="16" height="14" rx="5" fill="#ff5a6e"/>
+        <rect x="-10" y="-9.5" width="28" height="19" rx="3" fill="#e6edf8"/>
+        <path d="M0 -9.5 l4 -5 h8 l3 5z" fill="#cdd7ea"/>
+        <g stroke="#e0a800" stroke-width="2.2" stroke-linecap="round"><path d="M5 -5v10 M8.5 -5v10 M12 -5v10 M15.5 -5v10"/></g>
+      </g>
+      <g transform="translate(404 458) rotate(168)" stroke="#14102f" stroke-width="3" stroke-linejoin="round">
+        <rect x="-24" y="-7" width="16" height="14" rx="5" fill="#2f80ff"/>
+        <rect x="-10" y="-9.5" width="28" height="19" rx="3" fill="#e6edf8"/>
+        <path d="M0 -9.5 l4 -5 h8 l3 5z" fill="#cdd7ea"/>
+        <g stroke="#e0a800" stroke-width="2.2" stroke-linecap="round"><path d="M5 -5v10 M8.5 -5v10 M12 -5v10 M15.5 -5v10"/></g>
+      </g>
+      <g transform="translate(300 468) rotate(-70)" stroke="#14102f" stroke-width="3" stroke-linejoin="round">
+        <rect x="-24" y="-7" width="16" height="14" rx="5" fill="#b0b6c4"/>
+        <rect x="-10" y="-9.5" width="28" height="19" rx="3" fill="#e6edf8"/>
+        <path d="M0 -9.5 l4 -5 h8 l3 5z" fill="#cdd7ea"/>
+        <g stroke="#e0a800" stroke-width="2.2" stroke-linecap="round"><path d="M5 -5v10 M8.5 -5v10 M12 -5v10 M15.5 -5v10"/></g>
+      </g>
+      <path d="M96 450 l-9 -9 M101 445 l-2 -12" stroke="#ffe27a" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </g>
     <g transform="translate(0 -22)">
     <!-- BUG (far right) -->
     <g transform="translate(446 372)">
@@ -68,66 +105,93 @@
       <path d="M-4 -34 q3 6 0 8 q-4 -2 0 -8z" fill="#bfe9ff"/>
     </g>
 
+    </g>
     <!-- speed lines -->
     <g stroke="#fff" stroke-opacity=".5" stroke-width="3.5" stroke-linecap="round">
       <path d="M262 346 h-34"/><path d="M270 368 h-44"/><path d="M262 390 h-30"/>
       <path d="M392 352 h-26"/><path d="M394 374 h-34"/>
     </g>
 
-    <!-- WIZARD CAT (left, big) -->
+    <!-- WIZARD CAT, Gandalf the Grey -->
     <g transform="translate(120 330)">
-      <!-- tail with a sparkle -->
-      <path d="M-70 20 Q-112 10 -104 -38 Q-100 -62 -76 -64" stroke="#e88a2e" stroke-width="16" fill="none" stroke-linecap="round"/>
-      <path d="M-70 20 Q-112 10 -104 -38 Q-100 -62 -76 -64" stroke="#f4a259" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <!-- flowing grey cloak -->
+      <path d="M-34 -30 Q-96 -36 -128 -4 Q-100 0 -112 26 Q-78 14 -64 34 Q-40 24 -22 36 Q-6 -2 -34 -30z" fill="#6d7590" stroke="#2f3350" stroke-width="4" stroke-linejoin="round"/>
+      <!-- tail -->
+      <path d="M-70 20 Q-112 10 -104 -38 Q-100 -62 -76 -64" stroke="#2f3350" stroke-width="16" fill="none" stroke-linecap="round"/>
+      <path d="M-70 20 Q-112 10 -104 -38 Q-100 -62 -76 -64" stroke="#aeb5c6" stroke-width="10" fill="none" stroke-linecap="round"/>
       <path d="M-70 -76 l4 12 12 4 -12 4 -4 12 -4 -12 -12 -4 12 -4z" fill="#ffe27a"/>
-      <!-- back legs (stretched) -->
-      <g stroke="#e88a2e" stroke-width="15" stroke-linecap="round" fill="none">
-        <path d="M-44 28 l-34 30"/><path d="M-20 34 l-20 36"/>
-      </g>
-      <g stroke="#f4a259" stroke-width="9" stroke-linecap="round" fill="none">
-        <path d="M-44 28 l-34 30"/><path d="M-20 34 l-20 36"/>
-      </g>
+      <!-- back legs -->
+      <g stroke="#2f3350" stroke-width="15" stroke-linecap="round" fill="none"><path d="M-44 28 l-34 30"/><path d="M-20 34 l-20 36"/></g>
+      <g stroke="#aeb5c6" stroke-width="9" stroke-linecap="round" fill="none"><path d="M-44 28 l-34 30"/><path d="M-20 34 l-20 36"/></g>
       <!-- body -->
-      <path d="M-76 8 Q-70 -34 -10 -34 Q50 -36 62 4 Q66 40 20 46 Q-40 54 -76 8z" fill="#f4a259" stroke="#7a3d0a" stroke-width="4"/>
-      <path d="M-30 -30 q6 10 0 22 M-8 -34 q6 10 0 22 M14 -34 q6 10 0 22" stroke="#d9791c" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <path d="M-8 30 Q30 38 56 14 Q50 44 14 46 Q-14 46 -8 30z" fill="#fff0dc"/>
-      <!-- front legs (reaching) -->
-      <g stroke="#7a3d0a" stroke-width="16" stroke-linecap="round" fill="none"><path d="M40 28 l34 22"/><path d="M26 34 l14 40"/></g>
-      <g stroke="#f4a259" stroke-width="9" stroke-linecap="round" fill="none"><path d="M40 28 l34 22"/><path d="M26 34 l14 40"/></g>
-      <circle cx="76" cy="52" r="8" fill="#fff0dc" stroke="#7a3d0a" stroke-width="3"/>
-      <circle cx="40" cy="76" r="8" fill="#fff0dc" stroke="#7a3d0a" stroke-width="3"/>
-      <!-- head -->
+      <path d="M-76 8 Q-70 -34 -10 -34 Q50 -36 62 4 Q66 40 20 46 Q-40 54 -76 8z" fill="#aeb5c6" stroke="#2f3350" stroke-width="4"/>
+      <path d="M-30 -30 q6 10 0 22 M-8 -34 q6 10 0 22 M14 -34 q6 10 0 22" stroke="#8a92a8" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M-8 30 Q30 38 56 14 Q50 44 14 46 Q-14 46 -8 30z" fill="#eef0f7"/>
+      <!-- front legs -->
+      <g stroke="#2f3350" stroke-width="16" stroke-linecap="round" fill="none"><path d="M40 28 l34 22"/><path d="M26 34 l14 40"/></g>
+      <g stroke="#aeb5c6" stroke-width="9" stroke-linecap="round" fill="none"><path d="M40 28 l34 22"/><path d="M26 34 l14 40"/></g>
+      <circle cx="76" cy="52" r="8" fill="#eef0f7" stroke="#2f3350" stroke-width="3"/>
+      <circle cx="40" cy="76" r="8" fill="#eef0f7" stroke="#2f3350" stroke-width="3"/>
       <g transform="translate(48 -44)">
-        <path d="M-42 -2 L-40 -46 L-14 -24z" fill="#f4a259" stroke="#7a3d0a" stroke-width="4" stroke-linejoin="round"/>
-        <path d="M42 -2 L40 -46 L14 -24z" fill="#f4a259" stroke="#7a3d0a" stroke-width="4" stroke-linejoin="round"/>
-        <ellipse cx="0" cy="8" rx="40" ry="34" fill="#f4a259" stroke="#7a3d0a" stroke-width="4"/>
-        <path d="M-12 -20 q4 8 0 14 M0 -22 q4 8 0 14 M12 -20 q4 8 0 14" stroke="#d9791c" stroke-width="4" fill="none" stroke-linecap="round"/>
-        <ellipse cx="0" cy="22" rx="20" ry="14" fill="#fff0dc"/>
-        <!-- determined eyes -->
-        <ellipse cx="-16" cy="6" rx="9" ry="10" fill="#e8ff7a" stroke="#7a3d0a" stroke-width="2.6"/>
-        <ellipse cx="16" cy="6" rx="9" ry="10" fill="#e8ff7a" stroke="#7a3d0a" stroke-width="2.6"/>
+        <!-- ears -->
+        <path d="M-42 -2 L-40 -46 L-14 -24z" fill="#aeb5c6" stroke="#2f3350" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M42 -2 L40 -46 L14 -24z" fill="#aeb5c6" stroke="#2f3350" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M-37 -12 L-36 -36 L-22 -24z M37 -12 L36 -36 L22 -24z" fill="#f2a6bd"/>
+        <ellipse cx="0" cy="8" rx="40" ry="34" fill="#aeb5c6" stroke="#2f3350" stroke-width="4"/>
+        <path d="M-12 -20 q4 8 0 14 M0 -22 q4 8 0 14 M12 -20 q4 8 0 14" stroke="#8a92a8" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <ellipse cx="0" cy="20" rx="22" ry="15" fill="#eef0f7"/>
+        <!-- eyes -->
+        <ellipse cx="-16" cy="6" rx="9" ry="10" fill="#e8ff7a" stroke="#2f3350" stroke-width="2.6"/>
+        <ellipse cx="16" cy="6" rx="9" ry="10" fill="#e8ff7a" stroke="#2f3350" stroke-width="2.6"/>
         <ellipse cx="-13" cy="6" rx="3" ry="8" fill="#1b1030"/><ellipse cx="19" cy="6" rx="3" ry="8" fill="#1b1030"/>
-        <path d="M-28 -8 L-8 -1 M28 -8 L8 -1" stroke="#7a3d0a" stroke-width="4" stroke-linecap="round"/>
+        <!-- bushy white eyebrows -->
+        <path d="M-32 -6 Q-22 -22 -4 -8 Q-16 -12 -32 -6z M32 -6 Q22 -22 4 -8 Q16 -12 32 -6z" fill="#fff" stroke="#2f3350" stroke-width="2.6" stroke-linejoin="round"/>
         <path d="M-4 16 h8 l-4 5z" fill="#ff7aa2"/>
-        <path d="M-10 26 q6 6 10 0 q4 6 10 0" stroke="#7a3d0a" stroke-width="3" fill="none" stroke-linecap="round"/>
-        <g stroke="#7a3d0a" stroke-width="2" stroke-linecap="round"><path d="M-22 18 l-26 -6 M-22 22 l-26 4 M22 18 l26 -6 M22 22 l26 4"/></g>
-        <!-- wizard hat -->
-        <path d="M-44 -18 Q0 -34 44 -18 Q0 -8 -44 -18z" fill="#2b1d6e" stroke="#120b3a" stroke-width="4" stroke-linejoin="round"/>
-        <path d="M-30 -22 Q-26 -66 -6 -92 Q4 -108 30 -112 Q14 -100 16 -84 Q22 -50 30 -22z" fill="#3b27a3" stroke="#120b3a" stroke-width="4" stroke-linejoin="round"/>
-        <path d="M-27 -30 Q0 -22 29 -30" stroke="#ffd54a" stroke-width="6" fill="none"/>
-        <path d="M-8 -52 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z" fill="#ffe27a"/>
-        <circle cx="10" cy="-72" r="4" fill="#ffe27a"/>
-        <path d="M30 -116 l3 6 6 3 -6 3 -3 6 -3 -6 -6 -3 6 -3z" fill="#ffe27a"/>
+        <!-- long white beard -->
+        <path d="M-30 22 Q-34 52 -22 70 Q-14 84 -4 74 Q0 94 8 76 Q22 88 24 66 Q36 48 30 22 Q16 40 0 36 Q-16 40 -30 22z" fill="#fbfcff" stroke="#2f3350" stroke-width="3.6" stroke-linejoin="round"/>
+        <path d="M-14 46 q4 12 0 20 M2 46 q2 14 -2 22 M16 46 q4 10 0 18" stroke="#c9cee0" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M-12 28 q6 6 12 0 q6 6 12 0" stroke="#2f3350" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <g stroke="#2f3350" stroke-width="2" stroke-linecap="round"><path d="M-22 14 l-26 -8 M-22 18 l-26 2 M22 14 l26 -8 M22 18 l26 2"/></g>
+        <!-- big floppy grey wizard hat -->
+        <path d="M-58 -16 Q-30 -30 0 -28 Q34 -30 58 -14 Q30 -8 0 -8 Q-30 -8 -58 -16z" fill="#8d96ab" stroke="#2f3350" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M-34 -22 Q-30 -62 -12 -90 Q4 -112 34 -104 Q56 -98 64 -74 Q50 -88 34 -86 Q22 -80 22 -56 Q26 -34 34 -22z" fill="#a1a9bd" stroke="#2f3350" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M-31 -30 Q0 -22 33 -30" stroke="#5b6078" stroke-width="7" fill="none"/>
+        <path d="M-16 -62 Q-8 -78 6 -92" stroke="#8d96ab" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>
       </g>
-      <!-- wand, zapping -->
+      <!-- staff with a glowing stone -->
       <g>
-        <path d="M82 40 L132 -4" stroke="#3b1c0a" stroke-width="7" stroke-linecap="round"/>
-        <path d="M82 40 L96 28" stroke="#ffd54a" stroke-width="7" stroke-linecap="round"/>
-        <circle cx="136" cy="-8" r="26" fill="url(#glow)"/>
-        <path d="M136 -26 l5 13 13 5 -13 5 -5 13 -5 -13 -13 -5 13 -5z" fill="#fff6c2" stroke="#ffd54a" stroke-width="2"/>
-        <g fill="#ffe27a"><circle cx="164" cy="-24" r="3.4"/><circle cx="176" cy="-4" r="2.6"/><circle cx="162" cy="14" r="3"/><circle cx="188" cy="-18" r="2"/></g>
+        <path d="M80 56 Q104 10 130 -34 Q142 -52 150 -70" stroke="#2a160a" stroke-width="9" fill="none" stroke-linecap="round"/>
+        <path d="M80 56 Q104 10 130 -34 Q142 -52 150 -70" stroke="#8a5a2b" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M142 -56 q-14 -10 -8 -24 q8 -14 22 -8 q8 6 2 14" stroke="#2a160a" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <path d="M142 -56 q-14 -10 -8 -24 q8 -14 22 -8 q8 6 2 14" stroke="#8a5a2b" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+        <circle cx="150" cy="-88" r="34" fill="url(#glow)"/>
+        <path d="M150 -106 l7 12 -7 18 -7 -18z" fill="#fff6c2" stroke="#ffd54a" stroke-width="2.2" stroke-linejoin="round"/>
+        <g fill="#ffe27a"><circle cx="182" cy="-100" r="3.4"/><circle cx="190" cy="-76" r="2.6"/><circle cx="174" cy="-122" r="2.4"/><circle cx="118" cy="-110" r="2.6"/></g>
       </g>
     </g>
+    <!-- NETWORK CABLES in front: they run through the tangle -->
+    <g>
+      <path d="M140 472 C190 432 232 502 282 468 S352 442 384 478" stroke="#14102f" stroke-width="12" fill="none" stroke-linecap="round"/>
+      <path d="M140 472 C190 432 232 502 282 468 S352 442 384 478" stroke="#e8ecf5" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <path d="M140 472 C190 432 232 502 282 468 S352 442 384 478" stroke="#fff" stroke-opacity=".28" stroke-width="2" fill="none" stroke-linecap="round" transform="translate(0 -2)"/>
+      <path d="M300 486 C340 442 382 502 432 464 S472 472 504 498" stroke="#14102f" stroke-width="12" fill="none" stroke-linecap="round"/>
+      <path d="M300 486 C340 442 382 502 432 464 S472 472 504 498" stroke="#ff9d3d" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <path d="M300 486 C340 442 382 502 432 464 S472 472 504 498" stroke="#fff" stroke-opacity=".28" stroke-width="2" fill="none" stroke-linecap="round" transform="translate(0 -2)"/>
+      <path d="M56 500 C100 458 160 510 204 482" stroke="#14102f" stroke-width="12" fill="none" stroke-linecap="round"/>
+      <path d="M56 500 C100 458 160 510 204 482" stroke="#2f80ff" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <path d="M56 500 C100 458 160 510 204 482" stroke="#fff" stroke-opacity=".28" stroke-width="2" fill="none" stroke-linecap="round" transform="translate(0 -2)"/>
+      <g transform="translate(214 486) rotate(-28)" stroke="#14102f" stroke-width="3" stroke-linejoin="round">
+        <rect x="-24" y="-7" width="16" height="14" rx="5" fill="#2f80ff"/>
+        <rect x="-10" y="-9.5" width="28" height="19" rx="3" fill="#e6edf8"/>
+        <path d="M0 -9.5 l4 -5 h8 l3 5z" fill="#cdd7ea"/>
+        <g stroke="#e0a800" stroke-width="2.2" stroke-linecap="round"><path d="M5 -5v10 M8.5 -5v10 M12 -5v10 M15.5 -5v10"/></g>
+      </g>
+      <g transform="translate(390 482) rotate(200)" stroke="#14102f" stroke-width="3" stroke-linejoin="round">
+        <rect x="-24" y="-7" width="16" height="14" rx="5" fill="#e8ecf5"/>
+        <rect x="-10" y="-9.5" width="28" height="19" rx="3" fill="#e6edf8"/>
+        <path d="M0 -9.5 l4 -5 h8 l3 5z" fill="#cdd7ea"/>
+        <g stroke="#e0a800" stroke-width="2.2" stroke-linecap="round"><path d="M5 -5v10 M8.5 -5v10 M12 -5v10 M15.5 -5v10"/></g>
+      </g>
     </g>
   </g>
 </svg>
