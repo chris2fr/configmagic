@@ -1,0 +1,4 @@
+# sha256 of the official Fossil archives to bundle: "<hash>  <archive name>".
+# Fill with: sh scripts/fetch-fossil.sh --print-hashes 2.28
+# then compare each hash with the one on https://fossil-scm.org/home/uv/download.html and commit.
+# Platforms without a line here are built without Fossil (users install it separately).
