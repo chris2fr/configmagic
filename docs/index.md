@@ -8,20 +8,20 @@ Now where did I put that? What was that password again? Did I do that? ConfigMag
 
 1. Document the architecture of deployed computer software and systems
 2. Document where the passwords are and how to get to them (without storing the passwords or credentials themselves)
-3. Isolate configuration information specific to each base
+3. Isolate configuration information specific to each project
 
 I personally am not exactly sure how to o this, but my feeling is that as long as we put everything in one place, with one general approach shared by at least three people, we have something really powerful. 
 
 ## Current Approach
 
-ConfigMagic manages configuration with [Fossil SCM](https://fossil-scm.org). Each *base* gets its own self-contained Fossil repository, and the `configmagic` program wraps the everyday workflow, from the command line, a browser interface or a desktop app. See [Why Fossil](fossil.md), the [CLI guide](cli.md) and [Building and releasing](build.md).
+ConfigMagic manages configuration with [Fossil SCM](https://fossil-scm.org). Each *project* gets its own self-contained Fossil repository, and the `configmagic` program wraps the everyday workflow, from the command line, a browser interface or a desktop app. See [Why Fossil](fossil.md), the [CLI guide](cli.md) and [Building and releasing](build.md).
 
 The ConfigMagic repository (site, docs and tool) is here:  
 [https://github.com/chris2fr/configmagic/](https://github.com/chris2fr/configmagic/)
 
 The site is built with MkDocs and deployed to an roses.gv.je server.
 
-A **base** is a store of configuration with its history, like a database but for configs: one Fossil repository and one working folder, for one project, server or client. The program, the interface and the commands all work on bases.
+A **project** (Fossil's own word) is a store of configuration with its history, like a database but for configs: one Fossil repository and one working folder, for one system, server or client. The program, the interface and the commands all work on projects.
 
 ## Download
 

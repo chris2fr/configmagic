@@ -78,7 +78,7 @@ func GroupDir(name string) (string, error) {
 	defer regMu.Unlock()
 	d, ok := LoadRegistry()[name]
 	if !ok {
-		return "", fmt.Errorf("unknown base %q", name)
+		return "", fmt.Errorf("unknown project %q", name)
 	}
 	return d, nil
 }
@@ -87,7 +87,7 @@ func GroupDir(name string) (string, error) {
 
 func InitGroup(name, dir string) (string, error) {
 	if !groupRe.MatchString(name) {
-		return "", errors.New("base name may only contain letters, digits, . _ -")
+		return "", errors.New("project name may only contain letters, digits, . _ -")
 	}
 	if dir == "" {
 		dir = "./" + name
@@ -100,7 +100,7 @@ func InitGroup(name, dir string) (string, error) {
 	defer regMu.Unlock()
 	reg := LoadRegistry()
 	if _, ok := reg[name]; ok {
-		return "", fmt.Errorf("base %q already exists", name)
+		return "", fmt.Errorf("project %q already exists", name)
 	}
 	repo := filepath.Join(HomeDir(), "repos", name+".fossil")
 	if _, err := os.Stat(repo); err == nil {
@@ -120,7 +120,7 @@ func InitGroup(name, dir string) (string, error) {
 		return "", err
 	}
 	_ = SetProject(dir, Project{Name: name}) // otherwise Fossil's pages say "Unnamed Fossil Project"
-	readme := fmt.Sprintf("# %s\n\nConfiguration base managed with [ConfigMagic](https://www.configmagic.com).\n\nDocument architecture and *where* credentials live (vault path, owner), never the credentials themselves.\n", name)
+	readme := fmt.Sprintf("# %s\n\nConfiguration project managed with [ConfigMagic](https://www.configmagic.com).\n\nDocument architecture and *where* credentials live (vault path, owner), never the credentials themselves.\n", name)
 	if err := os.WriteFile(filepath.Join(dir, "README.md"), []byte(readme), 0o644); err != nil {
 		return "", err
 	}
@@ -238,7 +238,7 @@ func maskURL(s string) string {
 // cloneGroup clones a remote Fossil repository into a new group and opens a checkout.
 func CloneGroup(name, url, dir string) (string, error) {
 	if !groupRe.MatchString(name) {
-		return "", errors.New("base name may only contain letters, digits, . _ -")
+		return "", errors.New("project name may only contain letters, digits, . _ -")
 	}
 	if err := checkURL(url); err != nil {
 		return "", err
@@ -254,7 +254,7 @@ func CloneGroup(name, url, dir string) (string, error) {
 	defer regMu.Unlock()
 	reg := LoadRegistry()
 	if _, ok := reg[name]; ok {
-		return "", fmt.Errorf("base %q already exists", name)
+		return "", fmt.Errorf("project %q already exists", name)
 	}
 	repo := filepath.Join(HomeDir(), "repos", name+".fossil")
 	if _, err := os.Stat(repo); err == nil {
