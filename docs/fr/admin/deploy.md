@@ -55,6 +55,8 @@ Le programme utilise Fossil : la copie intégrée, `CONFIGMAGIC_FOSSIL`, ou `fos
 - [ ] Le fichier d'audit est inscriptible par le service et sauvegardé.
 - [ ] Les dépôts et les listes sont dans la sauvegarde.
 
-## Pas encore prouvé
+## Vérifié sur un vrai serveur, et ce qui ne l'est pas
 
-Écrit d'après la conception et les tests, pas encore exécuté avec le vrai Keycloak et oauth2-proxy : l'aller-retour de l'en-tête et la création automatique de compte à la première connexion. Vérifiez d'abord sur un hôte de test.
+Vérifié (déploiement de décembre 2025) : connexion par Keycloak et oauth2-proxy, l'en-tête d'e-mail qui arrive au site, test d'en-tête falsifié (un en-tête envoyé de l'extérieur n'a aucun effet), changement des droits, ajout d'un e-mail autorisé (oauth2-proxy redémarre et le compte Fossil est créé en quelques secondes), et une déconnexion complète avec un `/logout` qui passe par le proxy puis Keycloak.
+
+Pas encore vérifié : appliquer un thème à un projet en production, et Fossil 2.28 avec le thème (testé sur 2.23).

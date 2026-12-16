@@ -55,6 +55,8 @@ The program uses Fossil: the bundled copy, `CONFIGMAGIC_FOSSIL`, or `fossil` on 
 - [ ] The audit file is writable by the service and backed up.
 - [ ] Repository files and the lists are in the backup.
 
-## Not yet proven
+## Verified on a real server, and what is not
 
-Written from design and tests, not yet run against the real Keycloak and oauth2-proxy: the header round trip and the automatic account creation on first sign-in. Check them on a test host first.
+Verified (December 2025 deployment): sign-in through Keycloak and oauth2-proxy, the e-mail header reaching the site, forged-header test (a header sent from outside has no effect), changing rights, adding an allowed e-mail (the oauth2-proxy restarts and the Fossil account is created within seconds), and a complete sign-out with a `/logout` that goes through the proxy to Keycloak.
+
+Not yet verified: applying a skin to a live project, and Fossil 2.28 with the skin (tested on 2.23).

@@ -68,7 +68,7 @@ If a project needs its own client (for example a narrower allowed list), create 
 In the hosting repository, add the project to the Fossil module beside `sviatlana`:
 
 - the host name and a port taken from `vars.nix` (all ports are registered there);
-- the allowed-email file `/etc/configmagic/emails/<name>.txt` **(to confirm: the project configuration now lives under `/etc/configmagic/<name>/`, for ConfigMagic itself `/etc/configmagic/configmagic/`; see below)**;
+- the allowed-email file `/etc/configmagic/emails/<name>.txt`;
 - the first-administrators file (each address in it gets a Fossil account with the setup right `s` at the next run of the account service). Currently `/etc/fossil-sviatlana/administrateurs.txt` for sviatlana. **(to confirm the new path)**;
 - the oauth2-proxy unit, which reads the e-mail list through a copy made at start: a restart is needed after the list changes (a path unit does it).
 
@@ -76,7 +76,9 @@ Then, from the flakeops checkout: `just test`, `just nonreg`, and when both are 
 
 ## Where the configuration files are
 
-On the server, ConfigMagic keeps its files under `/etc/configmagic/`: the global administrators in `admins.txt`, the allowed e-mails per project, and, for the ConfigMagic project itself, the folder `/etc/configmagic/configmagic/`. **(to confirm: what exactly sits in `/etc/configmagic/<name>/` and whether the allowed-email list moves there from `/etc/configmagic/emails/`; keep one place only, and update the administration site's `--emails-dir` and this page to match)**
+On the server, ConfigMagic keeps its files under `/etc/configmagic/`: the global administrators in `admins.txt`, and the allowed e-mails per project in `emails/<name>.txt` (confirmed: this is the one place; the administration site's `--emails-dir` points there and oauth2-proxy restarts when a list changes). For the ConfigMagic project itself `/etc/configmagic/configmagic/` also exists; **(to confirm what it holds)**.
+
+Sign-out link: when applying the skin, use `--sso-logout /logout` (the project host's `/logout`, which signs out of the proxy and of Keycloak). The proxy's `/oauth2/sign_out` alone leaves the Keycloak session open.
 
 ## 7. First administrator and the team list
 

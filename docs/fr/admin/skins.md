@@ -16,15 +16,15 @@ configmagic skin apply sviatlana --lang fr --wiki
 Sur un serveur, sur un fichier de dépôt :
 
 ```bash
-configmagic skin apply --repo /var/fossil/sviatlana.fossil --lang fr --sso-logout /oauth2/sign_out --wiki
+configmagic skin apply --repo /var/fossil/sviatlana.fossil --lang fr --sso-logout /logout --wiki
 ```
 
-Ou sur le site d'administration : choisir le projet, **Apparence**, choisir la langue, **Appliquer le thème multilingue**. Lancez `serve-admin` avec `--skin-sso-logout /oauth2/sign_out` (l'adresse de déconnexion de votre proxy) pour que le thème affiche un lien Déconnexion qui fonctionne.
+Ou sur le site d'administration : choisir le projet, **Apparence**, choisir la langue, **Appliquer le thème multilingue**. Lancez `serve-admin` avec `--skin-sso-logout /logout` (l'adresse qui déconnecte de toute la chaîne, voir plus bas) pour que le thème affiche un lien Déconnexion qui fonctionne.
 
 | Option | Sens |
 |---|---|
 | `--lang fr\|en\|ar` | Langue par défaut (les visiteurs peuvent changer ; le choix est mémorisé) |
-| `--sso-logout URL` | Derrière l'authentification unique, adresse où le proxy déconnecte. Le thème masque alors le lien Connexion de Fossil. Doit commencer par `/` ou `https://` |
+| `--sso-logout URL` | Derrière l'authentification unique, adresse où l'on se déconnecte. Utilisez `/logout` sur l'hôte du projet si votre serveur web l'associe à toute la chaîne (déconnexion du proxy, puis de Keycloak). Le `/oauth2/sign_out` du proxy seul n'efface que son cookie, et la session Keycloak encore ouverte reconnecte aussitôt la personne. Le thème masque alors le lien Connexion de Fossil. Doit commencer par `/` ou `https://` |
 | `--wiki` | Crée aussi `fr/Index`, `en/Index`, `ar/Index` si elles n'existent pas. Les pages existantes ne sont jamais modifiées |
 | `--skin NOM`, `--dir DOSSIER` | Un autre thème intégré, ou un dossier avec `header.txt`, `footer.txt`, `css.txt`, `details.txt` |
 | `--repo FICHIER` | Un fichier de dépôt au lieu d'un projet |

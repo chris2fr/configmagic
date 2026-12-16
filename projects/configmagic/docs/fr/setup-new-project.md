@@ -68,7 +68,7 @@ Si un projet a besoin de son propre client (par exemple une liste autorisée plu
 Dans le dépôt d'hébergement, ajoutez le projet au module Fossil à côté de `sviatlana` :
 
 - le nom d'hôte et un port pris dans `vars.nix` (tous les ports y sont enregistrés) ;
-- le fichier des e-mails autorisés `/etc/configmagic/emails/<nom>.txt` **(à confirmer : la configuration du projet est maintenant sous `/etc/configmagic/<nom>/`, pour ConfigMagic lui-même `/etc/configmagic/configmagic/` ; voir plus bas)** ;
+- le fichier des e-mails autorisés `/etc/configmagic/emails/<nom>.txt` ;
 - le fichier des premiers administrateurs (chaque adresse qu'il contient reçoit un compte Fossil avec le droit setup `s` au prochain passage du service de comptes). Actuellement `/etc/fossil-sviatlana/administrateurs.txt` pour sviatlana. **(à confirmer le nouveau chemin)** ;
 - l'unité oauth2-proxy, qui lit la liste d'e-mails par une copie faite au démarrage : un redémarrage est nécessaire après chaque changement de la liste (une unité « path » s'en charge).
 
@@ -76,7 +76,9 @@ Puis, depuis votre copie de flakeops : `just test`, `just nonreg`, et quand les 
 
 ## Où sont les fichiers de configuration
 
-Sur le serveur, ConfigMagic garde ses fichiers sous `/etc/configmagic/` : les administrateurs généraux dans `admins.txt`, les e-mails autorisés par projet, et, pour le projet ConfigMagic lui-même, le dossier `/etc/configmagic/configmagic/`. **(à confirmer : ce qui se trouve exactement dans `/etc/configmagic/<nom>/` et si la liste d'e-mails y passe depuis `/etc/configmagic/emails/` ; gardez un seul endroit, et mettez à jour l'option `--emails-dir` du site d'administration et cette page)**
+Sur le serveur, ConfigMagic garde ses fichiers sous `/etc/configmagic/` : les administrateurs généraux dans `admins.txt`, et les e-mails autorisés par projet dans `emails/<nom>.txt` (confirmé : c'est l'endroit unique ; l'option `--emails-dir` du site d'administration y pointe et oauth2-proxy redémarre quand une liste change). Pour le projet ConfigMagic lui-même, `/etc/configmagic/configmagic/` existe aussi ; **(à confirmer ce qu'il contient)**.
+
+Lien de déconnexion : en appliquant le thème, utilisez `--sso-logout /logout` (le `/logout` de l'hôte du projet, qui déconnecte du proxy et de Keycloak). Le `/oauth2/sign_out` du proxy seul laisse la session Keycloak ouverte.
 
 ## 7. Premier administrateur et liste de l'équipe
 
