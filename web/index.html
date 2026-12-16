@@ -41,7 +41,7 @@
   <div class="row"><input id="clonename" placeholder="group name"></div>
   <div class="row"><button id="clone">Clone</button></div>
   <h2>Open existing</h2>
-  <div class="row"><input id="opendir" placeholder="existing checkout folder"><button id="browse2" hidden>Browse…</button></div>
+  <div class="row"><input id="opendir" placeholder="existing checkout folder or .fossil file"><button id="browse2" hidden>Folder…</button><button id="browse3" hidden>File…</button></div>
   <div class="row"><input id="openname" placeholder="group name (default: folder name)"></div>
   <div class="row"><button id="adopt">Open</button></div>
 </aside>
@@ -56,11 +56,14 @@ const FR = {
  "name (e.g. acme)": "nom (ex. acme)",
  "folder (default ~/ConfigMagic/name)": "dossier (par défaut ~/ConfigMagic/nom)",
  "Browse…": "Parcourir…",
+ "Folder…": "Dossier…",
+ "File…": "Fichier…",
+ "Imported": "Importé",
  "Create": "Créer",
  "Clone": "Cloner",
  "group name": "nom du groupe",
  "Open existing": "Ouvrir un existant",
- "existing checkout folder": "dossier de travail existant",
+ "existing checkout folder or .fossil file": "dossier de travail existant ou fichier .fossil",
  "group name (default: folder name)": "nom du groupe (par défaut : nom du dossier)",
  "Open": "Ouvrir",
  "No groups yet.": "Aucun groupe pour l'instant.",
@@ -106,7 +109,7 @@ const FR = {
  "Cloning…": "Clonage…",
  "Cloned": "Cloné",
  "Opened": "Ouvert",
- "Choose the checkout folder first": "Choisissez d'abord le dossier de travail",
+ "Choose a checkout folder or a .fossil file first": "Choisissez d'abord un dossier de travail ou un fichier .fossil",
  "changed": "modifié",
  "new": "nouveau"
 };
@@ -235,12 +238,13 @@ $('clone').onclick = guard(async () => {
   $('cloneurl').value = $('clonename').value = ''; toast(t('Cloned') + ' ' + name); await loadGroups(); select(name);
 });
 $('adopt').onclick = guard(async () => {
-  const dir = $('opendir').value.trim(); if (!dir) throw new Error(t('Choose the checkout folder first'));
+  const dir = $('opendir').value.trim(); if (!dir) throw new Error(t('Choose a checkout folder or a .fossil file first'));
   const r = await api('adopt', { group: $('openname').value.trim(), dir }, true);
-  $('opendir').value = $('openname').value = ''; toast(t('Opened') + ' ' + r.group); await loadGroups(); select(r.group);
+  $('opendir').value = $('openname').value = ''; toast(t(r.kind === 'file' ? 'Imported' : 'Opened') + ' ' + r.group); await loadGroups(); select(r.group);
 });
 if (bound) {
-  $('browse2').hidden = false;
+  $('browse2').hidden = false; $('browse3').hidden = false;
+  $('browse3').onclick = guard(async () => { const d = await window.go.main.App.PickFile(); if (d) $('opendir').value = d; });
   $('browse2').onclick = guard(async () => { const d = await window.go.main.App.PickFolder(); if (d) $('opendir').value = d; });
   $('browse').hidden = false;
   $('browse').onclick = guard(async () => { const d = await window.go.main.App.PickFolder(); if (d) $('newdir').value = d; });

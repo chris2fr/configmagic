@@ -2,11 +2,15 @@
 # Install ConfigMagic for the current user: program, menu entry and icon.
 #   ./install.sh            installs under ~/.local
 #   PREFIX=/usr sudo -E ./install.sh   system-wide
-# Run it from the folder that holds ConfigMagic, configmagic.desktop and configmagic.svg.
+# Works from the unpacked release folder, or from desktop/packaging/linux in a source checkout after `just desktop`.
 set -e
 here="$(cd "$(dirname "$0")" && pwd)"
 PREFIX="${PREFIX:-$HOME/.local}"
-install -Dm755 "$here/ConfigMagic" "$PREFIX/bin/ConfigMagic"
+# The release tarball has ConfigMagic next to this script; a source checkout has it in desktop/build/bin.
+bin="$here/ConfigMagic"
+[ -f "$bin" ] || bin="$here/../../build/bin/ConfigMagic"
+[ -f "$bin" ] || { echo "ConfigMagic program not found. Unpack the release .tar.gz and run install.sh from there, or build it with 'just desktop' first." >&2; exit 1; }
+install -Dm755 "$bin" "$PREFIX/bin/ConfigMagic"
 install -Dm644 "$here/configmagic.svg" "$PREFIX/share/icons/hicolor/scalable/apps/configmagic.svg"
 install -Dm644 "$here/configmagic.desktop" "$PREFIX/share/applications/configmagic.desktop"
 # Absolute Exec so the menu entry works even when ~/.local/bin is not on PATH.
