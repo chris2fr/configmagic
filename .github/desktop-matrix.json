@@ -1,0 +1,24 @@
+[
+  {
+    "os": "macos-latest",
+    "name": "macos-universal",
+    "blob": "fossil-darwin-amd64",
+    "build": "wails build -platform darwin/universal -skipbindings",
+    "package": "codesign --force --deep --sign - build/bin/ConfigMagic.app\nditto -c -k --keepParent build/bin/ConfigMagic.app ../dist/ConfigMagic-macos-universal.zip",
+    "optional": true
+  },
+  {
+    "os": "windows-latest",
+    "name": "windows-amd64",
+    "blob": "fossil-windows-amd64.exe",
+    "build": "wails build -platform windows/amd64 -skipbindings",
+    "package": "7z a ../dist/ConfigMagic-windows-amd64.zip ./build/bin/ConfigMagic.exe"
+  },
+  {
+    "os": "ubuntu-24.04",
+    "name": "linux-amd64",
+    "blob": "fossil-linux-amd64",
+    "build": "wails build -tags webkit2_41 -skipbindings",
+    "package": "cp packaging/linux/install.sh packaging/linux/configmagic.desktop packaging/linux/configmagic.svg build/bin/\ntar -czf ../dist/ConfigMagic-linux-amd64.tar.gz -C build/bin ConfigMagic install.sh configmagic.desktop configmagic.svg"
+  }
+]

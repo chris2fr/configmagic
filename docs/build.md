@@ -43,3 +43,7 @@ Fossil is 2-clause BSD licensed; ship its licence text alongside.
 3. The `release` workflow tests, builds the command line for six platforms and the desktop apps for Windows, Linux and macOS, adds `SHA256SUMS.txt`, and publishes one GitHub release with those notes. Run it by hand from the Actions tab (with a tag name) to rebuild an existing tag.
 
 The desktop apps are not code-signed, and the macOS app is signed ad hoc only.
+
+## The macOS desktop app is optional
+
+Tag builds make the command line programs and the Windows and Linux desktop apps. GitHub's macOS runners are often short, so the macOS app is built only on request and never blocks a release: *Actions → release → Run workflow*, give the existing tag and tick **macos**. The list of desktop apps is in `.github/desktop-matrix.json`. Without the macOS app, the release notes say that macOS users run `configmagic gui`.

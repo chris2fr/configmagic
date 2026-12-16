@@ -43,3 +43,7 @@ Fossil est sous licence BSD à 2 clauses ; fournissez le texte de la licence ave
 3. Le workflow `release` teste, compile la ligne de commande pour six plateformes et les applications de bureau pour Windows, Linux et macOS, ajoute `SHA256SUMS.txt`, et publie une seule version GitHub avec ces notes. Lancez-le à la main depuis l'onglet Actions (avec un nom d'étiquette) pour reconstruire une étiquette existante.
 
 Les applications de bureau ne sont pas signées, et l'application macOS n'est signée qu'« ad hoc ».
+
+## L'application macOS est facultative
+
+Les builds de tag produisent les programmes en ligne de commande et les applications Windows et Linux. Les machines macOS de GitHub manquent souvent : l'application macOS n'est construite que sur demande et ne bloque jamais une version : *Actions → release → Run workflow*, indiquez le tag existant et cochez **macos**. La liste des applications est dans `.github/desktop-matrix.json`. Sans l'application macOS, les notes de version disent aux utilisateurs de macOS de lancer `configmagic gui`.

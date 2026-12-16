@@ -1,5 +1,5 @@
 name: release
-# Tag v* -> test, build the command line (6 platforms) and the desktop apps (Windows, Linux, macOS),
+# Tag v* -> test, build the command line (6 platforms) and the desktop apps (Windows, Linux; macOS on demand),
 # optionally with Fossil bundled, and publish everything in one GitHub release.
 # By hand: Actions > release > Run workflow, tag = an existing tag to (re)build.
 on:
@@ -11,6 +11,10 @@ on:
       tag:
         description: Existing tag to build and publish (e.g. v0.1.1)
         required: true
+      macos:
+        description: Also build the macOS desktop app (optional, may wait for a runner)
+        type: boolean
+        default: false
 permissions:
   contents: write
 env:
@@ -38,32 +42,29 @@ jobs:
         if: env.TAG != ''
         with: { name: fossil-bin, path: fossil-bin/, if-no-files-found: ignore }
 
+  # Which desktop apps to build, from .github/desktop-matrix.json. The macOS app is
+  # optional: it is built only when the workflow is started by hand with "macos" ticked,
+  # and its failure never blocks the release (GitHub's macOS runners are often short).
+  plan:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: |
+          mac=${{ format('{0}', github.event.inputs.macos) == 'true' && 'true' || 'false' }}
+          echo "matrix=$(jq -c --arg mac "$mac" 'map(select((.optional // false) == false or $mac == "true"))' .github/desktop-matrix.json)" >> "$GITHUB_OUTPUT"
+
   desktop:
     if: github.event_name != 'pull_request'
-    needs: cli
+    needs: [cli, plan]
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: macos-latest
-            name: macos-universal
-            blob: fossil-darwin-amd64
-            build: wails build -platform darwin/universal -skipbindings
-            package: |
-              codesign --force --deep --sign - build/bin/ConfigMagic.app
-              ditto -c -k --keepParent build/bin/ConfigMagic.app ../dist/ConfigMagic-macos-universal.zip
-          - os: windows-latest
-            name: windows-amd64
-            blob: fossil-windows-amd64.exe
-            build: wails build -platform windows/amd64 -skipbindings
-            package: 7z a ../dist/ConfigMagic-windows-amd64.zip ./build/bin/ConfigMagic.exe
-          - os: ubuntu-24.04
-            name: linux-amd64
-            blob: fossil-linux-amd64
-            build: wails build -tags webkit2_41 -skipbindings
-            package: |
-              cp packaging/linux/install.sh packaging/linux/configmagic.desktop packaging/linux/configmagic.svg build/bin/
-              tar -czf ../dist/ConfigMagic-linux-amd64.tar.gz -C build/bin ConfigMagic install.sh configmagic.desktop configmagic.svg
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    continue-on-error: ${{ matrix.optional == true }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -114,7 +115,7 @@ jobs:
         with: { name: "desktop-${{ matrix.name }}", path: dist/* }
 
   publish:
-    if: github.event_name != 'pull_request'
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.cli.result == 'success' && needs.desktop.result == 'success' }}
     needs: [cli, desktop]
     runs-on: ubuntu-latest
     steps:
@@ -126,7 +127,13 @@ jobs:
         run: |
           cd out && sha256sum * > SHA256SUMS.txt && cd ..
           n=".github/release-notes/${TAG}.md"
-          if [ -f "$n" ]; then echo "NOTES=$n" >> "$GITHUB_ENV"; fi
+          if [ -f "$n" ]; then
+            cp "$n" notes.md
+            if ! ls out/ConfigMagic-macos-* >/dev/null 2>&1; then
+              printf '\n---\nThe macOS desktop app is not part of this release; on macOS run `configmagic gui` (the command line program includes the same interface).\n\nL'"'"'application de bureau macOS ne fait pas partie de cette version ; sous macOS, lancez `configmagic gui` (le programme en ligne de commande contient la même interface).\n' >> notes.md
+            fi
+            echo "NOTES=notes.md" >> "$GITHUB_ENV"
+          fi
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.TAG }}
