@@ -47,26 +47,36 @@ The administration site lists every `*.fossil` it finds in `/var/fossil`, so the
 
 ## 4. DNS
 
-Add a record for `<name>.configmagic.com` pointing at the server that hosts the projects. **(to confirm: which address; the earlier notes list two machines, the main server and the Ikoula one)**. Wait until it resolves.
+DNS is at **ClouDNS**. Add a record for `<name>.configmagic.com` pointing at the server that hosts the projects (the address you already redirected for the other hosts; copy that record). Wait until it resolves: `dig +short <name>.configmagic.com`.
 
 ## 5. Single sign-on in Keycloak
 
-Realm and Keycloak address: **(to confirm, key.resdigita.org was used for sviatlana)**.
+Keycloak is at **key.resdigita.org**. Three clients already exist and are reused; create a new client only if one cannot do the job:
 
-1. Create a confidential client for the project, named `<name>`, redirect address `https://<name>.configmagic.com/oauth2/callback`. The client secret stays in the secrets store, never in this project. Record only where it is kept: `<path in the secrets store>`.
-2. Make sure `email` is a default scope of the client, so the e-mail is in the token.
-3. On the public client `configmagic-cli` (device grant on), add an *Audience* mapper for `<name>` so the app's token is accepted by this project's proxy.
+| Client | Used for | For a new project |
+|---|---|---|
+| `configmagic` | Browser sign-in to the hosted project sites (through oauth2-proxy) | Add `https://<name>.configmagic.com/oauth2/callback` to its valid redirect addresses |
+| `configmagic-cli` | The app and command line (public client, device grant on) | Add an *Audience* mapper for the project if the proxy checks audiences |
+| `configmagic-admin` | The administration site | Nothing, it serves all projects |
+
+Check that `email` is a default scope, so the e-mail is in the token. Client secrets stay in the secrets store, never in this project; record only where they are kept: `<path in the secrets store>`.
+
+If a project needs its own client (for example a narrower allowed list), create it as `<name>`, a confidential client with the redirect address above, and say so here.
 
 ## 6. Server configuration (flakeops)
 
 In the hosting repository, add the project to the Fossil module beside `sviatlana`:
 
 - the host name and a port taken from `vars.nix` (all ports are registered there);
-- the allowed-email file `/etc/configmagic/emails/<name>.txt`;
+- the allowed-email file `/etc/configmagic/emails/<name>.txt` **(to confirm: the project configuration now lives under `/etc/configmagic/<name>/`, for ConfigMagic itself `/etc/configmagic/configmagic/`; see below)**;
 - the first-administrators file (each address in it gets a Fossil account with the setup right `s` at the next run of the account service). Currently `/etc/fossil-sviatlana/administrateurs.txt` for sviatlana. **(to confirm the new path)**;
 - the oauth2-proxy unit, which reads the e-mail list through a copy made at start: a restart is needed after the list changes (a path unit does it).
 
 Then, from the flakeops checkout: `just test`, `just nonreg`, and when both are green `just switch`.
+
+## Where the configuration files are
+
+On the server, ConfigMagic keeps its files under `/etc/configmagic/`: the global administrators in `admins.txt`, the allowed e-mails per project, and, for the ConfigMagic project itself, the folder `/etc/configmagic/configmagic/`. **(to confirm: what exactly sits in `/etc/configmagic/<name>/` and whether the allowed-email list moves there from `/etc/configmagic/emails/`; keep one place only, and update the administration site's `--emails-dir` and this page to match)**
 
 ## 7. First administrator and the team list
 

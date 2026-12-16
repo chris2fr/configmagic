@@ -47,26 +47,36 @@ Le site d'administration liste tous les `*.fossil` de `/var/fossil` : le projet 
 
 ## 4. DNS
 
-Ajoutez un enregistrement pour `<nom>.configmagic.com` vers le serveur qui héberge les projets. **(à confirmer : quelle adresse ; les notes précédentes citent deux machines, le serveur principal et celui d'Ikoula)**. Attendez qu'il se résolve.
+Le DNS est chez **ClouDNS**. Ajoutez un enregistrement pour `<nom>.configmagic.com` vers le serveur qui héberge les projets (l'adresse que vous avez déjà redirigée pour les autres hôtes ; copiez cet enregistrement). Attendez qu'il se résolve : `dig +short <nom>.configmagic.com`.
 
 ## 5. Authentification unique dans Keycloak
 
-Royaume et adresse de Keycloak : **(à confirmer, key.resdigita.org servait pour sviatlana)**.
+Keycloak est sur **key.resdigita.org**. Trois clients existent déjà et sont réutilisés ; n'en créez un nouveau que si aucun ne convient :
 
-1. Créez un client confidentiel pour le projet, nommé `<nom>`, adresse de redirection `https://<nom>.configmagic.com/oauth2/callback`. Le secret du client reste dans le coffre à secrets, jamais dans ce projet. Notez seulement où il est : `<chemin dans le coffre>`.
-2. Vérifiez que `email` est une portée par défaut du client, pour que l'e-mail soit dans le jeton.
-3. Sur le client public `configmagic-cli` (flux d'appareil activé), ajoutez un mappeur *Audience* pour `<nom>`, afin que le jeton de l'application soit accepté par le proxy de ce projet.
+| Client | Sert à | Pour un nouveau projet |
+|---|---|---|
+| `configmagic` | Connexion par navigateur aux sites des projets hébergés (via oauth2-proxy) | Ajouter `https://<nom>.configmagic.com/oauth2/callback` à ses adresses de redirection valides |
+| `configmagic-cli` | L'application et la ligne de commande (client public, flux d'appareil activé) | Ajouter un mappeur *Audience* pour le projet si le proxy vérifie les audiences |
+| `configmagic-admin` | Le site d'administration | Rien, il sert tous les projets |
+
+Vérifiez que `email` est une portée par défaut, pour que l'e-mail soit dans le jeton. Les secrets des clients restent dans le coffre à secrets, jamais dans ce projet ; notez seulement où ils sont : `<chemin dans le coffre>`.
+
+Si un projet a besoin de son propre client (par exemple une liste autorisée plus étroite), créez-le sous le nom `<nom>`, client confidentiel avec l'adresse de redirection ci-dessus, et dites-le ici.
 
 ## 6. Configuration du serveur (flakeops)
 
 Dans le dépôt d'hébergement, ajoutez le projet au module Fossil à côté de `sviatlana` :
 
 - le nom d'hôte et un port pris dans `vars.nix` (tous les ports y sont enregistrés) ;
-- le fichier des e-mails autorisés `/etc/configmagic/emails/<nom>.txt` ;
+- le fichier des e-mails autorisés `/etc/configmagic/emails/<nom>.txt` **(à confirmer : la configuration du projet est maintenant sous `/etc/configmagic/<nom>/`, pour ConfigMagic lui-même `/etc/configmagic/configmagic/` ; voir plus bas)** ;
 - le fichier des premiers administrateurs (chaque adresse qu'il contient reçoit un compte Fossil avec le droit setup `s` au prochain passage du service de comptes). Actuellement `/etc/fossil-sviatlana/administrateurs.txt` pour sviatlana. **(à confirmer le nouveau chemin)** ;
 - l'unité oauth2-proxy, qui lit la liste d'e-mails par une copie faite au démarrage : un redémarrage est nécessaire après chaque changement de la liste (une unité « path » s'en charge).
 
 Puis, depuis votre copie de flakeops : `just test`, `just nonreg`, et quand les deux sont verts `just switch`.
+
+## Où sont les fichiers de configuration
+
+Sur le serveur, ConfigMagic garde ses fichiers sous `/etc/configmagic/` : les administrateurs généraux dans `admins.txt`, les e-mails autorisés par projet, et, pour le projet ConfigMagic lui-même, le dossier `/etc/configmagic/configmagic/`. **(à confirmer : ce qui se trouve exactement dans `/etc/configmagic/<nom>/` et si la liste d'e-mails y passe depuis `/etc/configmagic/emails/` ; gardez un seul endroit, et mettez à jour l'option `--emails-dir` du site d'administration et cette page)**
 
 ## 7. Premier administrateur et liste de l'équipe
 
