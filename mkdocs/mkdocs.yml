@@ -42,6 +42,7 @@ nav:
     - Technical administration:
         - Overview: admin/index.md
         - Administration site: admin/site.md
+        - Skins: admin/skins.md
         - Deploying: admin/deploy.md
         - Operations: admin/operations.md
     - Français:
@@ -62,6 +63,7 @@ nav:
         - Administration technique:
             - Vue d'ensemble: fr/admin/index.md
             - Site d'administration: fr/admin/site.md
+            - Thèmes: fr/admin/skins.md
             - Déployer: fr/admin/deploy.md
             - Exploitation: fr/admin/operations.md
 

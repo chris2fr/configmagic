@@ -1,4 +1,7 @@
 <th1>
+  # Set by "configmagic skin apply --sso-logout URL": where the proxy signs people out.
+  # Leave empty when people sign in with Fossil's own login.
+  set sso_logout ""
   # 1. Determine active language (default to 'fr')
   set lang "fr"
   if {[info exists ::COOKIE(lang)]} {
@@ -63,6 +66,7 @@
 <base href="$baseurl/$current_page" />
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#5b3fd1">
 <title>$<project_name>: $<title></title>
 <link rel="alternate" type="application/rss+xml" title="RSS" href="$home/timeline.rss" />
 <link rel="stylesheet" href="$stylesheet_url" type="text/css" />
@@ -82,9 +86,13 @@
     &nbsp;•&nbsp;
     <th1>
       if {[info exists login]} {
-        html "$t_logged_in <b>[htmlize $login]</b> — <a href='$home/login'>$t_logout</a>"
+        if {$sso_logout ne ""} {
+          html "$t_logged_in <b>[htmlize $login]</b> — <a href='[htmlize $sso_logout]'>$t_logout</a>"
+        } else {
+          html "$t_logged_in <b>[htmlize $login]</b> — <a href='$home/login'>$t_logout</a>"
+        }
       } else {
-        html "<a href='$home/login'>$t_login</a>"
+        if {$sso_logout eq ""} { html "<a href='$home/login'>$t_login</a>" }
       }
     </th1>
   </div>
@@ -98,12 +106,11 @@
       if {[string match "$url*" "/$current"]} { set cls " class='active'" }
       html "<a href='$home$url'$cls>$label</a>"
     }
-    if {$lang eq "en"} {
-      menulink /doc/trunk/docs/en/home.md $t_home
-    } elseif {$lang eq "ar"} {
-      menulink /doc/trunk/docs/ar/home.md $t_home
+    # Home: the language's home page if the project has docs/<lang>/home.md, else /home
+    if {[catch {artifact trunk docs/$lang/home.md} homedoc] || $homedoc eq ""} {
+      menulink /home $t_home
     } else {
-      menulink /doc/trunk/docs/fr/home.md $t_home
+      menulink /doc/trunk/docs/$lang/home.md $t_home
     }
     menulink /timeline $t_timeline
     menulink /dir $t_files
@@ -116,5 +123,5 @@
   </th1>
 </nav>
 
-<div class="content">
+<div class="skincontent">
 

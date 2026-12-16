@@ -11,6 +11,7 @@ For the people who run ConfigMagic servers. Nothing here is needed to *use* a pr
 | Fossil repository | One `<project>.fossil` file per project. Users and rights live inside it. | [Hosting a project](../start/hosting.md) |
 | Single sign-on | Keycloak and oauth2-proxy in front of Fossil. | [Single sign-on](../sso.md) |
 | Administration site | `configmagic serve-admin`: one web page for all projects on a server. | [Administration site](site.md) |
+| Skins | The look of the hosted project pages, in three languages. | [Skins](skins.md) |
 | Deployment | Running it behind the proxy, with a service manager. | [Deploying](deploy.md) |
 | Operations | Backups, audit log, troubleshooting. | [Operations](operations.md) |
 

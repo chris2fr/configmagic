@@ -10,7 +10,7 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #1e293b;
+  background: #4a32b0;
   color: #f8fafc;
   padding: 1rem 1.5rem;
 }
@@ -18,7 +18,7 @@ body {
   font-size: 0.85rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #94a3b8;
+  color: #cfc6ff;
 }
 .page-title {
   font-size: 1.4rem;
@@ -28,14 +28,14 @@ body {
   font-size: 0.9rem;
 }
 .status a {
-  color: #38bdf8;
+  color: #e0d9ff;
   text-decoration: none;
 }
 .mainmenu {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem;
-  background: #334155;
+  background: #5b3fd1;
   padding: 0.5rem 1.5rem;
 }
 .mainmenu a {
@@ -46,10 +46,10 @@ body {
   font-size: 0.95rem;
 }
 .mainmenu a:hover, .mainmenu a.active {
-  background: #0f172a;
+  background: #2e1f7a;
   color: #fff;
 }
-.content {
+.skincontent {
   max-width: 1100px;
   margin: 1.5rem auto;
   padding: 0 1.5rem;
@@ -75,3 +75,20 @@ pre {
 }
 .footer a { color: #475569; }
 
+
+/* phones */
+@media (max-width: 640px) {
+  .header { flex-direction: column; align-items: flex-start; gap: 0.5rem; padding: 0.75rem 1rem; }
+  .mainmenu { padding: 0.5rem 0.75rem; }
+  .mainmenu a { padding: 0.6rem 0.8rem; }
+  .skincontent { padding: 0 0.75rem; margin: 1rem auto; }
+}
+/* dark mode follows the device */
+@media (prefers-color-scheme: dark) {
+  body { color: #e8eaed; background: #14161a; }
+  pre { background: #1e2127; }
+  .footer { border-top-color: #2f343c; color: #9aa3b2; }
+  .footer a { color: #b9aef7; }
+  .skincontent a { color: #b9aef7; }
+  .skincontent table { color: inherit; }
+}

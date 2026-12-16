@@ -30,11 +30,12 @@ import (
 
 // Config says where things are on the server.
 type Config struct {
-	ReposDir   string // folder holding <project>.fossil
-	EmailsDir  string // folder holding <project>.txt, the allowed e-mails (one per line)
-	AdminsFile string // global administrators, one e-mail per line
-	AuditFile  string // optional: every change is appended here
-	UserHeader string // header the proxy fills with the signed-in e-mail
+	ReposDir      string // folder holding <project>.fossil
+	EmailsDir     string // folder holding <project>.txt, the allowed e-mails (one per line)
+	AdminsFile    string // global administrators, one e-mail per line
+	SkinSSOLogout string // sign-out address written into applied skins (optional)
+	AuditFile     string // optional: every change is appended here
+	UserHeader    string // header the proxy fills with the signed-in e-mail
 }
 
 // Server serves the administration site.

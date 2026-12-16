@@ -11,6 +11,7 @@ Pour les personnes qui font tourner les serveurs ConfigMagic. Rien ici n'est né
 | Dépôt Fossil | Un fichier `<projet>.fossil` par projet. Utilisateurs et droits y sont stockés. | [Héberger un projet](../start/hosting.md) |
 | Authentification unique | Keycloak et oauth2-proxy devant Fossil. | [Authentification unique](../sso.md) |
 | Site d'administration | `configmagic serve-admin` : une page web pour tous les projets d'un serveur. | [Site d'administration](site.md) |
+| Thèmes | L'apparence des pages des projets hébergés, en trois langues. | [Thèmes](skins.md) |
 | Déploiement | Derrière le proxy, avec un gestionnaire de services. | [Déployer](deploy.md) |
 | Exploitation | Sauvegardes, journal d'audit, dépannage. | [Exploitation](operations.md) |
 

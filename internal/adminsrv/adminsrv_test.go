@@ -183,3 +183,24 @@ func TestEditing(t *testing.T) {
 		t.Errorf("audit: %s", log)
 	}
 }
+
+func TestApplySkin(t *testing.T) {
+	s := setup(t)
+	b := `{"project":"sviatlana","lang":"en","wiki":true}`
+	if c := post(s, "/api/skin/apply", "reader@example.org", b, true).Code; c != 403 {
+		t.Errorf("reader %d", c)
+	}
+	if c := post(s, "/api/skin/apply", "boss@example.org", `{"project":"sviatlana","lang":"xx"}`, true).Code; c != 400 {
+		t.Errorf("bad lang %d", c)
+	}
+	if w := post(s, "/api/skin/apply", "boss@example.org", b, true); w.Code != 200 {
+		t.Fatalf("apply %d %s", w.Code, w.Body)
+	}
+	out, err := exec.Command("fossil", "sql", "-R", filepath.Join(s.cfg.ReposDir, "sviatlana.fossil"), "SELECT value FROM config WHERE name='header'").CombinedOutput()
+	if err != nil || !strings.Contains(string(out), `set lang "en"`) {
+		t.Fatalf("skin not stored: %v %s", err, out)
+	}
+	if o, _ := exec.Command("fossil", "wiki", "list", "-R", filepath.Join(s.cfg.ReposDir, "sviatlana.fossil")).CombinedOutput(); !strings.Contains(string(o), "en/Index") {
+		t.Errorf("starter wiki missing: %s", o)
+	}
+}

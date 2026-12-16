@@ -69,6 +69,8 @@ func main() {
 	switch cmd {
 	case "gui":
 		runGUI(rest)
+	case "skin":
+		runSkin(rest)
 	case "serve-admin":
 		runServeAdmin(rest)
 	case "init":

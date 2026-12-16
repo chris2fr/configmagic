@@ -82,6 +82,8 @@ type change struct {
 	Project string `json:"project"`
 	Email   string `json:"email"`
 	Caps    string `json:"caps"`
+	Lang    string `json:"lang"`
+	Wiki    bool   `json:"wiki"`
 }
 
 // post wraps a state-changing endpoint: POST only, custom header (CSRF), a
@@ -156,6 +158,18 @@ func (s *Server) writeRoutes(mux *http.ServeMux) {
 	}
 	file := func(p string) string { f, _ := s.repoFile(p); return f }
 
+	mux.HandleFunc("/api/skin/apply", s.post(func(c change, actor string, g bool, us []User) (any, int, error) {
+		if c.Lang != "" && c.Lang != "fr" && c.Lang != "en" && c.Lang != "ar" {
+			return nil, 400, errors.New("language must be fr, en or ar")
+		}
+		f := file(c.Project)
+		msg, err := core.ApplySkin(filepath.Dir(f), f, core.SkinOptions{Lang: c.Lang, SSOLogout: s.cfg.SkinSSOLogout, Wiki: c.Wiki})
+		if err != nil {
+			return nil, 500, errors.New("could not apply the skin")
+		}
+		s.audit(actor, c.Project, "skin-apply", c.Lang)
+		return map[string]any{"ok": true, "message": msg}, 200, nil
+	}))
 	mux.HandleFunc("/api/emails/add", s.post(func(c change, actor string, g bool, us []User) (any, int, error) {
 		if err := valid(c); err != nil {
 			return nil, 400, err
