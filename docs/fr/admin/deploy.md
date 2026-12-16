@@ -57,6 +57,6 @@ Le programme utilise Fossil : la copie intégrée, `CONFIGMAGIC_FOSSIL`, ou `fos
 
 ## Vérifié sur un vrai serveur, et ce qui ne l'est pas
 
-Vérifié (déploiement de décembre 2025) : connexion par Keycloak et oauth2-proxy, l'en-tête d'e-mail qui arrive au site, test d'en-tête falsifié (un en-tête envoyé de l'extérieur n'a aucun effet), changement des droits, ajout d'un e-mail autorisé (oauth2-proxy redémarre et le compte Fossil est créé en quelques secondes), et une déconnexion complète avec un `/logout` qui passe par le proxy puis Keycloak.
+Vérifié (déploiement de décembre 2026) : connexion par Keycloak et oauth2-proxy, l'en-tête d'e-mail qui arrive au site, test d'en-tête falsifié (un en-tête envoyé de l'extérieur n'a aucun effet), changement des droits, ajout d'un e-mail autorisé (oauth2-proxy redémarre et le compte Fossil est créé en quelques secondes), et une déconnexion complète avec un `/logout` qui passe par le proxy puis Keycloak.
 
 Pas encore vérifié : appliquer un thème à un projet en production, et Fossil 2.28 avec le thème (testé sur 2.23).
