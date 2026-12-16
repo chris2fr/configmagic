@@ -1,5 +1,7 @@
 # Building and releasing
 
+**English** · [Français](fr/build.md)
+
 ## Build from source
 
 You need Go (the version in `go.mod`). `just` lists the tasks; the `Makefile` does the same for the ones CI uses.

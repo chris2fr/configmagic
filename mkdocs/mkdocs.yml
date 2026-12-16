@@ -30,6 +30,12 @@ nav:
     - CLI guide: cli.md
     - Single sign-on: sso.md
     - Building and releasing: build.md
+    - Français:
+        - Accueil: fr/index.md
+        - Pourquoi Fossil: fr/fossil.md
+        - Ligne de commande: fr/cli.md
+        - Authentification unique: fr/sso.md
+        - Compiler et publier: fr/build.md
 
 docs_dir: ../docs
 

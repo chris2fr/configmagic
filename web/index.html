@@ -30,6 +30,7 @@
 <body>
 <aside>
   <h1>✨ ConfigMagic</h1>
+  <div class="muted" style="margin:-6px 0 10px"><a href="#" onclick="setLang('en');return false">EN</a> | <a href="#" onclick="setLang('fr');return false">FR</a></div>
   <div id="groups"></div>
   <h2>New group</h2>
   <div class="row"><input id="newname" placeholder="name (e.g. acme)"></div>
@@ -46,6 +47,85 @@
 </aside>
 <main id="main"><p class="muted">Select or create a group.</p></main>
 <div id="msg"></div>
+<script>
+// Interface language: English or French. Follows the browser/system language,
+// or the choice made with the EN | FR links (kept in localStorage).
+const FR = {
+ "Select or create a group.": "Choisissez ou créez un groupe.",
+ "New group": "Nouveau groupe",
+ "name (e.g. acme)": "nom (ex. acme)",
+ "folder (default ~/ConfigMagic/name)": "dossier (par défaut ~/ConfigMagic/nom)",
+ "Browse…": "Parcourir…",
+ "Create": "Créer",
+ "Clone": "Cloner",
+ "group name": "nom du groupe",
+ "Open existing": "Ouvrir un existant",
+ "existing checkout folder": "dossier de travail existant",
+ "group name (default: folder name)": "nom du groupe (par défaut : nom du dossier)",
+ "Open": "Ouvrir",
+ "No groups yet.": "Aucun groupe pour l'instant.",
+ "Open folder": "Ouvrir le dossier",
+ "file manager program (empty = system default)": "gestionnaire de fichiers (vide = celui du système)",
+ "Set": "Définir",
+ "Pending changes": "Modifications en attente",
+ "(changed)": "(modifié)",
+ "(new)": "(nouveau)",
+ "Working tree is clean.": "Aucune modification.",
+ "Commit message": "Message de validation",
+ "Commit": "Valider",
+ "Show diff": "Voir les différences",
+ "History": "Historique",
+ "Branches": "Branches",
+ "Current:": "Actuelle :",
+ "Switch": "Changer",
+ "new branch name": "nom de la nouvelle branche",
+ "New branch": "Nouvelle branche",
+ "close after merge": "fermer après la fusion",
+ "Undo last merge": "Annuler la dernière fusion",
+ "Merge into": "Fusionner dans",
+ "Merging leaves the result uncommitted so you can review it. Commit to finish, or undo.": "La fusion laisse le résultat non validé pour que vous puissiez le relire. Validez pour terminer, ou annulez.",
+ "Remote & sync": "Serveur distant et synchronisation",
+ "https://host/repo": "https://hôte/dépôt",
+ "Set remote": "Définir le serveur",
+ "Sync": "Synchroniser",
+ "Auto-sync on commit": "Synchroniser automatiquement à la validation",
+ "Go to version": "Aller à une version",
+ "version hash, tag or date": "empreinte, étiquette ou date de la version",
+ "Check out": "Extraire",
+ "Back to latest": "Revenir à la dernière",
+ "No differences in tracked files (new files are added on commit).": "Aucune différence dans les fichiers suivis (les nouveaux fichiers sont ajoutés à la validation).",
+ "Remote saved": "Serveur enregistré",
+ "Synced": "Synchronisé",
+ "Saved": "Enregistré",
+ "Done": "Terminé",
+ "Committed": "Validé",
+ "Syncing…": "Synchronisation…",
+ "Checked out": "Extrait",
+ "At latest version": "À la dernière version",
+ "Created": "Créé",
+ "Cloning…": "Clonage…",
+ "Cloned": "Cloné",
+ "Opened": "Ouvert",
+ "Choose the checkout folder first": "Choisissez d'abord le dossier de travail",
+ "changed": "modifié",
+ "new": "nouveau"
+};
+let lang = localStorage.getItem('cm_lang') || ((navigator.language || '').toLowerCase().startsWith('fr') ? 'fr' : 'en');
+document.documentElement.lang = lang;
+const t = s => (lang === 'fr' && FR[s]) || s;
+function applyI18n(root) {
+  if (lang !== 'fr') return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n; (n = w.nextNode());) {
+    const k = n.nodeValue.trim();
+    if (k && FR[k]) n.nodeValue = n.nodeValue.replace(k, FR[k]);
+  }
+  root.querySelectorAll('[placeholder],[title]').forEach(e => {
+    for (const a of ['placeholder', 'title']) { const v = e.getAttribute(a); if (v && FR[v]) e.setAttribute(a, FR[v]); }
+  });
+}
+function setLang(l) { localStorage.setItem('cm_lang', l); location.reload(); }
+</script>
 <script>
 let cur = null;
 const $ = id => document.getElementById(id);
@@ -87,12 +167,12 @@ async function api(path, params = {}, post = false) {
   if (!r.ok) throw new Error(j.error || r.statusText);
   return j;
 }
-function toast(t, err) { const m = $('msg'); m.textContent = t; m.className = err ? 'err' : ''; m.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => m.style.display = 'none', err ? 8000 : 3500); }
+function toast(msg, err) { const m = $('msg'); m.textContent = t(msg); m.className = err ? 'err' : ''; m.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => m.style.display = 'none', err ? 8000 : 3500); }
 const guard = f => async (...a) => { try { await f(...a); } catch (e) { toast(e.message, true); } };
 
 const loadGroups = guard(async () => {
   const gs = await api('groups');
-  $('groups').innerHTML = gs.map(g => `<div class="group ${g.name === cur ? 'sel' : ''}" data-g="${esc(g.name)}" title="${esc(g.dir)}"><span>${esc(g.name)}</span>${g.changed ? `<span class="badge">${g.changed}</span>` : ''}</div>`).join('') || '<p class="muted">No groups yet.</p>';
+  $('groups').innerHTML = gs.map(g => `<div class="group ${g.name === cur ? 'sel' : ''}" data-g="${esc(g.name)}" title="${esc(g.dir)}"><span>${esc(g.name)}</span>${g.changed ? `<span class="badge">${g.changed}</span>` : ''}</div>`).join('') || '<p class="muted">' + t('No groups yet.') + '</p>';
   document.querySelectorAll('.group').forEach(e => e.onclick = () => select(e.dataset.g));
 });
 
@@ -116,7 +196,7 @@ const select = guard(async name => {
     <div class="row"><select id="swsel" ${others.length ? '' : 'disabled'}>${opts(others)}</select><button id="switch" ${others.length ? '' : 'disabled'}>Switch</button>
       <input id="newbranch" placeholder="new branch name"><button id="newb">New branch</button></div>
     <div class="row"><select id="mgsel" ${others.length ? '' : 'disabled'}>${opts(others)}</select>
-      <label><input type="checkbox" id="integrate"> close after merge</label><button id="merge" ${others.length ? '' : 'disabled'}>Merge into ${esc(curBranch)}</button><button id="undo">Undo last merge</button></div>
+      <label><input type="checkbox" id="integrate"> close after merge</label><button id="merge" ${others.length ? '' : 'disabled'}>${t('Merge into')} ${esc(curBranch)}</button><button id="undo">Undo last merge</button></div>
     <p class="muted">Merging leaves the result uncommitted so you can review it. Commit to finish, or undo.</p>
     <h2>Remote &amp; sync</h2>
     <div class="row"><input id="remote" placeholder="https://host/repo"><button id="setremote">Set remote</button><button class="primary" id="sync">Sync</button></div>
@@ -128,6 +208,7 @@ const select = guard(async name => {
   $('setremote').onclick = guard(async () => { await api('remote', { group: name, url: $('remote').value.trim() }, true); toast('Remote saved'); });
   $('sync').onclick = guard(async () => { toast('Syncing…'); const r = await api('sync', { group: name }, true); toast(r.text || 'Synced'); select(name); });
   $('autosync').onchange = guard(async () => { await api('setting', { group: name, name: 'autosync', value: $('autosync').checked ? 'on' : 'off' }, true); toast('Saved'); });
+  applyI18n($('main'));
   api('opener').then(r => $('opener').value = r.text).catch(() => {});
   $('openf').onclick = guard(async () => { const r = await api('openfolder', { group: name }, true); toast(r.text); });
   $('setopener').onclick = guard(async () => { await api('opener', { value: $('opener').value.trim() }, true); toast('Saved'); });
@@ -138,25 +219,25 @@ const select = guard(async name => {
   act('undo', () => api('undo', { group: name }, true));
   $('commit').onclick = guard(async () => { const r = await api('commit', { group: name, message: $('cmsg').value }, true); toast(r.text || 'Committed'); select(name); });
   $('showdiff').onclick = guard(async () => { const r = await api('diff', { group: name }); const d = $('diff'); d.hidden = false;
-    d.innerHTML = r.text ? r.text.split('\n').map(l => `<div class="${l[0] === '+' ? 'add' : l[0] === '-' ? 'del' : ''}">${esc(l)}</div>`).join('') : 'No differences in tracked files (new files are added on commit).'; });
-  $('rb').onclick = guard(async () => { await api('rollback', { group: name, version: $('ver').value }, true); toast('Checked out ' + $('ver').value); select(name); });
+    d.innerHTML = r.text ? r.text.split('\n').map(l => `<div class="${l[0] === '+' ? 'add' : l[0] === '-' ? 'del' : ''}">${esc(l)}</div>`).join('') : t('No differences in tracked files (new files are added on commit).'); });
+  $('rb').onclick = guard(async () => { await api('rollback', { group: name, version: $('ver').value }, true); toast(t('Checked out') + ' ' + $('ver').value); select(name); });
   $('up').onclick = guard(async () => { await api('update', { group: name }, true); toast('At latest version'); select(name); });
 });
 
 $('create').onclick = guard(async () => {
   const name = $('newname').value.trim();
   await api('init', { group: name, dir: $('newdir').value.trim() }, true);
-  $('newname').value = $('newdir').value = ''; toast('Created ' + name); await loadGroups(); select(name);
+  $('newname').value = $('newdir').value = ''; toast(t('Created') + ' ' + name); await loadGroups(); select(name);
 });
 $('clone').onclick = guard(async () => {
   const url = $('cloneurl').value.trim(), name = $('clonename').value.trim() || url.replace(/\/+$/, '').split('/').pop().replace(/\.fossil$/, '');
   toast('Cloning…'); await api('clone', { group: name, url }, true);
-  $('cloneurl').value = $('clonename').value = ''; toast('Cloned ' + name); await loadGroups(); select(name);
+  $('cloneurl').value = $('clonename').value = ''; toast(t('Cloned') + ' ' + name); await loadGroups(); select(name);
 });
 $('adopt').onclick = guard(async () => {
-  const dir = $('opendir').value.trim(); if (!dir) throw new Error('Choose the checkout folder first');
+  const dir = $('opendir').value.trim(); if (!dir) throw new Error(t('Choose the checkout folder first'));
   const r = await api('adopt', { group: $('openname').value.trim(), dir }, true);
-  $('opendir').value = $('openname').value = ''; toast('Opened ' + r.group); await loadGroups(); select(r.group);
+  $('opendir').value = $('openname').value = ''; toast(t('Opened') + ' ' + r.group); await loadGroups(); select(r.group);
 });
 if (bound) {
   $('browse2').hidden = false;
@@ -164,6 +245,8 @@ if (bound) {
   $('browse').hidden = false;
   $('browse').onclick = guard(async () => { const d = await window.go.main.App.PickFolder(); if (d) $('newdir').value = d; });
 }
+applyI18n(document.querySelector('aside'));
+applyI18n($('main'));
 loadGroups();
 </script>
 </body>
