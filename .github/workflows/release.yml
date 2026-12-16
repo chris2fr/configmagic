@@ -83,6 +83,11 @@ jobs:
           if [ -f "fossil-bin/${{ matrix.blob }}" ]; then
             cp "fossil-bin/${{ matrix.blob }}" internal/fossilbin/blobs/
             echo "BUNDLE_TAG=bundled" >> "$GITHUB_ENV"
+            # Apple silicon slice of the universal app: native Fossil if fetched, else Intel via Rosetta 2
+            if [ "${{ matrix.blob }}" = fossil-darwin-amd64 ]; then
+              src=fossil-bin/fossil-darwin-arm64; [ -f "$src" ] || src=fossil-bin/fossil-darwin-amd64
+              cp "$src" internal/fossilbin/blobs/fossil-darwin-arm64
+            fi
           fi
       - name: Build
         shell: bash

@@ -2,3 +2,5 @@
 # Fill with: sh scripts/fetch-fossil.sh --print-hashes 2.28
 # then compare each hash with the one on https://fossil-scm.org/home/uv/download.html and commit.
 # Platforms without a line here are built without Fossil (users install it separately).
+c9d2bf9d150dff1076eae1b0b822ed3cde892e1273f78b040c4f8ace1b59dd40  fossil-linux-x64-2.28.tar.gz
+39475d5a763363e0bdccdfafa0c7f46f7946bb4ae7381b4346924400c5bd9fc1  fossil-mac-x64-2.28.tar.gz

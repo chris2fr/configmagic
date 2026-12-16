@@ -18,8 +18,13 @@ for t in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 windows
   if [ "$os" = windows ]; then ext=".exe"; fi
   tags=""
   name="fossil-$os-$arch$ext"
-  if [ -n "$BUNDLE" ] && [ -f "fossil-bin/$name" ]; then
-    cp "fossil-bin/$name" "$BLOBS/$name"
+  src="fossil-bin/$name"
+  # No native Apple-silicon Fossil: embed the Intel one, which runs through Rosetta 2.
+  if [ "$os/$arch" = darwin/arm64 ] && [ ! -f "$src" ] && [ -f fossil-bin/fossil-darwin-amd64 ]; then
+    src=fossil-bin/fossil-darwin-amd64
+  fi
+  if [ -n "$BUNDLE" ] && [ -f "$src" ]; then
+    cp "$src" "$BLOBS/$name"
     tags="-tags bundled"
     echo "building $os/$arch (with Fossil)"
   else
