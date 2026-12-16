@@ -1,0 +1,55 @@
+# Work with files: the app
+
+**English** · [Français](../fr/start/app.md)
+
+Use the app when you want the project's **files** on your computer: configuration, scripts, documents. You edit them with your usual tools, then share your changes.
+
+## 1. Install
+
+Download from the [releases page](https://github.com/chris2fr/configmagic/releases).
+
+| System | Download | Then |
+|---|---|---|
+| Windows | `ConfigMagic-windows-amd64.zip` | Unzip and open `ConfigMagic.exe`. Windows may warn about an unknown publisher: *More info → Run anyway*. |
+| macOS | `ConfigMagic-macos-universal.zip` | Unzip, then **right-click the app → Open** the first time. |
+| Linux | `ConfigMagic-linux-amd64.tar.gz` | Unpack and run `./install.sh`. ConfigMagic appears in your menu. On Manjaro/Arch first run `sudo pacman -S webkit2gtk-4.1`. |
+
+The apps are not code-signed yet, which is why the warnings appear. The download includes the Fossil program it needs on Linux, Windows and macOS.
+
+## 2. Copy a project to your computer
+
+If the project is behind the team's sign-in, **sign in once first** (see [Command line and sign-in](admin.md#sign-in-for-hosts-behind-single-sign-on)). The app can use that sign-in, but the sign-in step itself is still done from the command line for now.
+
+In the sidebar, under **Clone**, type the project's address (for example `https://sviatlana.configmagic.com/`) and a name, then **Clone**. The project appears in the list.
+
+If you already have a project on your computer (a folder or a `.fossil` file), use **Open existing** instead.
+
+## 3. Change files
+
+Click **Open folder** to open the project's working folder in your file manager. Edit files as usual. Back in ConfigMagic, **Pending changes** lists what you changed; **Show diff** shows exactly what.
+
+## 4. Save a version (Commit)
+
+Type a short message saying **why** ("add backup server to inventory") and press **Commit**.
+
+ConfigMagic checks for passwords and keys first. If it stops you, it names the file: replace the secret with a note of *where it is kept*, then commit again.
+
+## 5. Share (Sync)
+
+Press **Sync** to send your versions to the server and receive other people's. With **Auto-sync on commit** ticked, this happens at every commit.
+
+If it says your copy is behind, press **Back to latest**, check the result, commit if needed, and sync again.
+
+## 6. Look around, undo, go back
+
+- **History** lists every version. **Go to version** returns to an earlier one; **Back to latest** returns.
+- **Branches** let you try something separately. **Merge** brings it back; the result is left unsaved so you can check it, and **Undo last merge** abandons it.
+- **Open Fossil UI** opens the full Fossil web interface for your copy (timeline, wiki, tickets, file browser).
+
+## Settings and menus
+
+**File → Settings** (Ctrl+,) sets the language, theme, the folder where new projects are copied, your file manager, and which Fossil to use. The menu also has **Open in browser** (the same interface in a browser tab).
+
+## Language
+
+The interface is in English and French (EN | FR at the top of the sidebar).

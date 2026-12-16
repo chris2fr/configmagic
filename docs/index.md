@@ -23,6 +23,8 @@ The site is built with MkDocs and deployed to an roses.gv.je server.
 
 A **project** (Fossil's own word) is a store of configuration with its history, like a database but for configs: one Fossil repository and one working folder, for one system, server or client. The program, the interface and the commands all work on projects.
 
+**New here?** Start with [Start here](start/index.md): a short guide for each kind of user.
+
 ## Download
 
 Get the program for Linux, macOS or Windows from the [releases page](https://github.com/chris2fr/configmagic/releases): the command line tool (which also contains the browser interface) and the desktop apps.

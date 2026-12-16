@@ -23,6 +23,8 @@ Le site est construit avec MkDocs.
 
 Un **projet** (le mot de Fossil lui-même) est un magasin de configuration avec son historique, comme une base de données, mais pour les configurations : un dépôt Fossil et un dossier de travail, pour un système, un serveur ou un client. Le programme, l'interface et les commandes travaillent sur des projets.
 
+**Nouveau ici ?** Commencez par [Par où commencer](start/index.md) : un court guide pour chaque type d'utilisateur.
+
 ## Télécharger
 
 Récupérez le programme pour Linux, macOS ou Windows sur la [page des versions](https://github.com/chris2fr/configmagic/releases) : l'outil en ligne de commande (qui contient aussi l'interface web) et les applications de bureau.

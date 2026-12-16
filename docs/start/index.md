@@ -1,0 +1,33 @@
+# Start here
+
+**English** · [Français](../fr/start/index.md)
+
+ConfigMagic keeps the *map* of your systems: what is deployed, where it lives, who owns it, and **where the passwords are kept and how to get to them** (never the passwords themselves). Each system, server or client is a **project**, stored on a shared server so everyone sees the same thing.
+
+Pick the path that matches what you do:
+
+| I am… | I want to… | Go to |
+|---|---|---|
+| A colleague who needs to **read and edit notes** | Open the project in a browser, edit the wiki, add a ticket. No installation. | [I just joined](joined.md) |
+| Someone who **works with the files** (configs, documents) | Install the app, copy a project to my computer, change files, share my changes. | [Work with files: the app](app.md) |
+| A **technical team member or admin** | Use the command line, branches, merges, single sign-on, recover from mistakes. | [Command line and sign-in](admin.md) |
+| The person who **runs the server** | Put a project online, give people access, set up sign-in. | [Hosting a project](hosting.md) |
+| The person who **starts a project** | Decide what goes in it and what never does. | [What to write](writing.md) |
+
+## The picture in one minute
+
+1. A project lives on a **server** (for example `https://sviatlana.configmagic.com/`). People sign in once with the team's single sign-on.
+2. In a **browser** you can read it and edit its **wiki** and **tickets**. That is all most people need.
+3. If you also want the **files** (configuration, scripts, documents), the ConfigMagic **app** copies the project to your computer. You change files, **Commit** (save a version with a message), then **Sync** (exchange changes with the server).
+4. History is never lost: every version is kept, and you can go back to any of them.
+5. ConfigMagic **refuses to save anything that looks like a password or key**. Write *where* the secret is kept ("vault: kv/prod/db"), not the secret.
+
+## Words you will meet
+
+| Word | Meaning |
+|---|---|
+| **Project** | One system, server or client: its files, wiki, tickets and history. |
+| **Commit** | Save a version of your changes, with a short message saying why. |
+| **Sync** | Send your commits to the server and receive other people's. |
+| **Branch** | A separate line of work, for trying something without disturbing the main one. |
+| **Fossil** | The program underneath. ConfigMagic wraps it; you rarely need to know it. |
