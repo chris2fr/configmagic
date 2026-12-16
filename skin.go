@@ -8,17 +8,18 @@ import (
 	"github.com/chris2fr/configmagic/internal/core"
 )
 
-// runSkin: configmagic skin list | apply [project]
+// runSkin: configmagic skin list | apply | status | restore [project]
 func runSkin(args []string) {
 	if len(args) == 0 || args[0] == "list" {
 		fmt.Println("Built-in skins:\n  " + strings.Join(core.ListSkins(), "\n  "))
-		fmt.Println("\nApply one: configmagic skin apply [project] [--skin NAME] [--lang fr|en|ar] [--sso-logout URL] [--wiki]")
+		fmt.Println("\nApply one: configmagic skin apply [project] [--skin NAME] [--lang fr|en|ar] [--sso-logout URL] [--wiki] [--dry-run]\n  configmagic skin status [project]   what is applied, and whether it is current\n  configmagic skin restore [project]  put back the skin that was there before")
 		return
 	}
-	if args[0] != "apply" {
-		die(fmt.Errorf("skin: unknown subcommand %q (use list or apply)", args[0]))
+	if args[0] != "apply" && args[0] != "status" && args[0] != "restore" {
+		die(fmt.Errorf("skin: unknown subcommand %q (use list, apply, status or restore)", args[0]))
 	}
-	fs := flag.NewFlagSet("skin apply", flag.ExitOnError)
+	fs := flag.NewFlagSet("skin "+args[0], flag.ExitOnError)
+	dry := fs.Bool("dry-run", false, "apply: only say what would change")
 	name := fs.String("skin", "", "built-in skin (default "+core.DefaultSkin+")")
 	dir := fs.String("dir", "", "a folder of skin files instead")
 	lang := fs.String("lang", "", "default language: fr, en or ar")
@@ -41,7 +42,37 @@ func runSkin(args []string) {
 			wd = d
 		}
 	}
-	msg, err := core.ApplySkin(wd, *repo, core.SkinOptions{Name: *name, Dir: *dir, Lang: *lang, SSOLogout: *out, Wiki: *wiki})
+	opts := core.SkinOptions{Name: *name, Dir: *dir, Lang: *lang, SSOLogout: *out, Wiki: *wiki, DryRun: *dry}
+	switch args[0] {
+	case "restore":
+		msg, err := core.SkinRestore(wd, *repo)
+		if err != nil {
+			die(err)
+		}
+		fmt.Println(msg)
+		return
+	case "status":
+		st, err := core.SkinStatus(wd, *repo, opts)
+		if err != nil {
+			die(err)
+		}
+		switch {
+		case !st.Applied:
+			fmt.Println("No skin applied with ConfigMagic (Fossil's own skin, or one set by hand).")
+		case st.UpToDate:
+			fmt.Printf("%s v%s (%s), applied %s: up to date.\n", st.Skin, st.Version, st.Lang, st.At)
+		default:
+			fmt.Printf("%s v%s (%s), applied %s: the program has v%s or changed files; run skin apply to update.\n", st.Skin, st.Version, st.Lang, st.At, st.Latest)
+		}
+		if st.Edited {
+			fmt.Println("Someone edited the skin since it was applied; applying again replaces those edits (they go to the backup).")
+		}
+		if st.HasBackup {
+			fmt.Println("A backup of the previous skin exists (skin restore), from " + st.BackupAt + ".")
+		}
+		return
+	}
+	msg, err := core.ApplySkin(wd, *repo, opts)
 	if err != nil {
 		die(err)
 	}

@@ -207,6 +207,40 @@ func TestApplySkin(t *testing.T) {
 	}
 }
 
+func TestSkinStatusPreviewRestore(t *testing.T) {
+	s := setup(t)
+	skinGet := func(who string) *httptest.ResponseRecorder { return get(s, "/api/skin?project=sviatlana", who) }
+	if c := skinGet("reader@example.org").Code; c != 403 {
+		t.Errorf("reader status %d", c)
+	}
+	if w := skinGet("boss@example.org"); w.Code != 200 || !strings.Contains(w.Body.String(), `"applied":false`) {
+		t.Fatalf("fresh %d %s", w.Code, w.Body)
+	}
+	if c := post(s, "/api/skin/restore", "boss@example.org", `{"project":"sviatlana"}`, true).Code; c != 400 {
+		t.Errorf("restore without backup %d", c)
+	}
+	b := `{"project":"sviatlana","lang":"en","dry_run":true}`
+	if w := post(s, "/api/skin/apply", "boss@example.org", b, true); w.Code != 200 || !strings.Contains(w.Body.String(), "dry run") {
+		t.Fatalf("preview %d %s", w.Code, w.Body)
+	}
+	if w := skinGet("boss@example.org"); !strings.Contains(w.Body.String(), `"applied":false`) {
+		t.Errorf("preview wrote: %s", w.Body)
+	}
+	post(s, "/api/skin/apply", "boss@example.org", `{"project":"sviatlana","lang":"en"}`, true)
+	if w := skinGet("boss@example.org"); !strings.Contains(w.Body.String(), `"up_to_date":true`) || !strings.Contains(w.Body.String(), `"has_backup":true`) {
+		t.Errorf("after apply: %s", w.Body)
+	}
+	if c := post(s, "/api/skin/restore", "reader@example.org", `{"project":"sviatlana"}`, true).Code; c != 403 {
+		t.Errorf("reader restore %d", c)
+	}
+	if w := post(s, "/api/skin/restore", "boss@example.org", `{"project":"sviatlana"}`, true); w.Code != 200 {
+		t.Fatalf("restore %d %s", w.Code, w.Body)
+	}
+	if w := skinGet("boss@example.org"); !strings.Contains(w.Body.String(), `"applied":false`) {
+		t.Errorf("after restore: %s", w.Body)
+	}
+}
+
 func TestFailureIsLoggedWithoutSecrets(t *testing.T) {
 	s := setup(t)
 	var buf strings.Builder

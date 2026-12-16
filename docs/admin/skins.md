@@ -31,6 +31,23 @@ Or on the administration site: pick the project, **Appearance**, choose the lang
 
 Applying again replaces the skin (header, footer, style) with the shipped one. Local edits made through Fossil's Admin → Skins pages are overwritten; keep your own variant with `--dir`.
 
+## Keeping track: status, preview, backup
+
+A skin lives inside each project, in the project's Fossil settings, so ConfigMagic keeps a small record there.
+
+```
+configmagic skin status <project>              # what is applied, and is it current
+configmagic skin apply <project> --dry-run     # what would change; nothing is written
+configmagic skin restore <project>             # put back the skin that was there before
+```
+
+- **Stamp.** Every `skin apply` records the skin's name, its version (the `VERSION` file in the skin folder; `custom` for a folder you give with `--dir`), a fingerprint of its files and the language. `skin status` compares that with the skin inside your ConfigMagic program, so after you upgrade ConfigMagic you can see which projects are *update available*. The administration site shows the same line in **Appearance**.
+- **Edited by hand.** If someone changed the skin in Fossil's own editor after it was applied, `skin status` says so (the administration site too), because applying again replaces those edits.
+- **Backup.** Before it changes anything, `skin apply` keeps the skin that was in place (the four skin values and the previous stamp). One backup is kept; applying a skin identical to the current one does not replace it. `skin restore` puts it back and keeps the skin it replaced as the new backup, so running it twice goes back and forth. The administration site has **Restore the previous skin**.
+- **Preview.** `--dry-run` (the **Preview the changes** button) lists, for the header, footer, CSS and details, whether each is new, changed or unchanged, which skin and version are there now and which would follow, and which starter wiki pages would be created. Nothing is written.
+
+The record is two extra rows in the project's Fossil `config` table (`configmagic-skin` and `configmagic-skin-backup`). Fossil ignores them. Restoring a project that had no skin of its own returns it to Fossil's default look. Wiki pages created by `--wiki` are never removed by a restore.
+
 ## Content conventions
 
 - Wiki pages in a language are named `fr/…`, `en/…`, `ar/…`; the wiki list shows the visitor's language and offers "show all languages".

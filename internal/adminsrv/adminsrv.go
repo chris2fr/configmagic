@@ -293,6 +293,16 @@ func (s *Server) Handler() http.Handler {
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"project": project, "emails": rows})
 	}))
+	mux.HandleFunc("/api/skin", proj(func(w http.ResponseWriter, project string, us []User) {
+		f, _ := s.repoFile(project)
+		st, err := core.SkinStatus(filepath.Dir(f), f, core.SkinOptions{})
+		if err != nil {
+			s.failed(project, "read skin", err, "")
+			writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "could not read the skin (details in the server log)"})
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"project": project, "skin": st})
+	}))
 	s.writeRoutes(mux)
 	return mux
 }

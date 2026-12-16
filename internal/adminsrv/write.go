@@ -98,6 +98,7 @@ type change struct {
 	Caps    string `json:"caps"`
 	Lang    string `json:"lang"`
 	Wiki    bool   `json:"wiki"`
+	DryRun  bool   `json:"dry_run"`
 }
 
 // post wraps a state-changing endpoint: POST only, custom header (CSRF), a
@@ -177,11 +178,26 @@ func (s *Server) writeRoutes(mux *http.ServeMux) {
 			return nil, 400, errors.New("language must be fr, en or ar")
 		}
 		f := file(c.Project)
-		msg, err := core.ApplySkin(filepath.Dir(f), f, core.SkinOptions{Lang: c.Lang, SSOLogout: s.cfg.SkinSSOLogout, Wiki: c.Wiki})
+		msg, err := core.ApplySkin(filepath.Dir(f), f, core.SkinOptions{Lang: c.Lang, SSOLogout: s.cfg.SkinSSOLogout, Wiki: c.Wiki, DryRun: c.DryRun})
 		if err != nil {
 			return nil, 500, s.failed(c.Project, "apply skin", err, "could not apply the skin")
 		}
+		if c.DryRun {
+			return map[string]any{"ok": true, "message": msg, "dry_run": true}, 200, nil
+		}
 		s.audit(actor, c.Project, "skin-apply", c.Lang)
+		return map[string]any{"ok": true, "message": msg}, 200, nil
+	}))
+	mux.HandleFunc("/api/skin/restore", s.post(func(c change, actor string, g bool, us []User) (any, int, error) {
+		f := file(c.Project)
+		msg, err := core.SkinRestore(filepath.Dir(f), f)
+		if err != nil {
+			if strings.HasPrefix(err.Error(), "there is no backup") {
+				return nil, 400, err
+			}
+			return nil, 500, s.failed(c.Project, "restore skin", err, "could not restore the skin")
+		}
+		s.audit(actor, c.Project, "skin-restore", "")
 		return map[string]any{"ok": true, "message": msg}, 200, nil
 	}))
 	mux.HandleFunc("/api/emails/add", s.post(func(c change, actor string, g bool, us []User) (any, int, error) {
