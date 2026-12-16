@@ -1,6 +1,6 @@
-# skin-fr
+# configmagic-multilingual
 
-A trilingual (French, English, Arabic) skin for Fossil projects, with a starter wiki index in each language. Added as received; not yet changed.
+A multilingual (French, English, Arabic) skin for Fossil projects, with a starter wiki index in each language. Added as received; not yet changed.
 
 | File | Fossil setting |
 |---|---|
