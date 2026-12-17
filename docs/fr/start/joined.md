@@ -56,3 +56,5 @@ Voir [Quoi écrire](writing.md) pour une organisation conseillée.
 **« On m'a dit que je n'ai pas accès. »** Vous êtes connecté mais pas sur la liste autorisée du projet. Demandez à la personne qui gère le serveur ; un administrateur ajoute votre e-mail et vous pouvez réessayer aussitôt ([comment cela marche](../../admin/site.md#scenarios)).
 
 **« Je n'ai que mon téléphone. »** Tout ce qui est sur cette page marche dans le navigateur d'un téléphone, et il existe une [appli pour téléphone](phone.md).
+
+**La page « non autorisé » de Fossil.** Dans le navigateur, Fossil affiche sa propre page, qui ne montre que le nom sous lequel vous êtes connecté (dans l'en-tête de la page). Envoyez ce nom, avec l'adresse du projet, à la personne qui gère le serveur. L'application et la ligne de commande expliquent cela plus en détail au clonage et à la synchronisation.

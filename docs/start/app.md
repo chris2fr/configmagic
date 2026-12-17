@@ -76,3 +76,5 @@ The interface is in English and French (EN | FR at the top of the sidebar).
 **The project's look.** The **Skin** section applies the ConfigMagic skin to a project (preview first, restore any time): see [Skins](../admin/skins.md).
 
 **Managing people.** If your administrator has set it up, the project's **Accounts** section lists who has an account, creates one, changes rights, gives a new password or deletes it, from the app itself. Set the administration site's address in **Settings** first ([Administration site](../admin/site.md#from-the-desktop-app-and-the-browser-gui)).
+
+**"Access denied" when I clone or sync.** The server answered, but not for you. The app shows who it saw (your e-mail and Fossil account, from your sign-in), what was refused (read, copy, send changes) and a ready-made request. **Copy the request** and send it to the person who runs that server; they add you in the [administration site](../admin/site.md). If instead it says the sign-in was not accepted, use **Sign in…** again, and check your Fossil password if you keep one.

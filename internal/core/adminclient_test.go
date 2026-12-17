@@ -2,6 +2,7 @@ package core
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -90,8 +91,10 @@ func TestAdminOp(t *testing.T) {
 	}
 	// the server's own refusal is passed on
 	mode = "denied"
-	if _, err := AdminOp("delete", map[string]string{"project": "p", "email": "a@x.org"}); err == nil || err.Error() != "not an administrator of this project" {
-		t.Errorf("denied: %v", err)
+	_, err := AdminOp("delete", map[string]string{"project": "p", "email": "a@x.org"})
+	var ae *AccessError
+	if !errors.As(err, &ae) || ae.Need != "admin" || ae.Cause != "rights" || ae.Project != "p" || ae.Host != u.Host || ae.Detail != "not an administrator of this project" {
+		t.Errorf("denied: %#v", err)
 	}
 	if _, err := AdminOp("rm-rf", nil); err == nil {
 		t.Error("unknown operation accepted")

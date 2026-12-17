@@ -133,6 +133,16 @@ func AdminOp(op string, args map[string]string) (json.RawMessage, error) {
 		if e.Error == "" {
 			e.Error = http.StatusText(resp.StatusCode)
 		}
+		if resp.StatusCode == http.StatusForbidden {
+			// a 403 with the site's own words means "signed in, but not an administrator
+			// of that project"; a bare one comes from the sign-in gate (not on its list)
+			cause := "gate"
+			if json.Valid(body) && e.Error != http.StatusText(resp.StatusCode) {
+				cause = "rights"
+			}
+			a := accessFor(u.Host, args["project"], "admin", cause, e.Error)
+			return nil, a
+		}
 		return nil, errors.New(e.Error)
 	}
 	if !json.Valid(body) {

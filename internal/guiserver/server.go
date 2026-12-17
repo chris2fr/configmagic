@@ -258,7 +258,12 @@ func writeJSON(w http.ResponseWriter, v any, err error) {
 	w.Header().Set("Content-Type", "application/json")
 	if err != nil {
 		w.WriteHeader(http.StatusBadRequest)
-		v = map[string]any{"error": err.Error()}
+		body := map[string]any{"error": err.Error()}
+		var ae *core.AccessError
+		if errors.As(err, &ae) {
+			body["access"] = ae.Info() // the page words it in the person's language
+		}
+		v = body
 	}
 	_ = json.NewEncoder(w).Encode(v)
 }

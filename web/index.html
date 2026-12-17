@@ -59,6 +59,7 @@
   dialog::backdrop { background:rgba(0,0,0,.45); }
   dialog h1 { margin:0 0 6px; } dialog label { display:block; margin:14px 0 4px; font-weight:600; }
   dialog .hint { color:var(--muted); font-size:13px; margin:3px 0 0; } dialog input, dialog select { width:100%; }
+  #ac-req { white-space:pre-wrap; background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:10px; margin:0; font:inherit; }
   dialog .row.end { justify-content:flex-end; margin-top:18px; }
   .lang { display:inline-flex; margin:-4px 0 12px; border:1px solid var(--line); border-radius:6px; overflow:hidden; }
   .lang button { border:0; border-radius:0; padding:4px 12px; font-size:13px; font-weight:600; background:var(--card); color:var(--fg); }
@@ -149,6 +150,15 @@
   </div>
   <p id="si-error" class="muted" role="alert" hidden></p>
   <div class="row end"><button id="si-close">Close</button><button class="primary" id="si-go">Sign in</button></div>
+</dialog>
+<dialog id="access-dlg" aria-labelledby="ac-title">
+  <h1 id="ac-title"></h1>
+  <p id="ac-msg"></p>
+  <div id="ac-ask" hidden>
+    <p id="ac-how"></p>
+    <pre id="ac-req" tabindex="0"></pre>
+  </div>
+  <div class="row end"><button id="ac-signin" hidden></button><button id="ac-copy" hidden></button><button class="primary" id="ac-close"></button></div>
 </dialog>
 <dialog id="about">
   <h1>✨ ConfigMagic</h1>
@@ -409,7 +419,11 @@ async function api(path, params = {}, post = false) {
   $('inbrowser').hidden = false;
   $('inbrowser').onclick = guard(async () => { const r = await api('browser'); toast(r.text); });
     try { return await desktopCalls[path](window.go.main.App, params, post); }
-    catch (e) { throw new Error(typeof e === 'string' ? e : (e && e.message) || String(e)); }
+    catch (e) {
+      const m = typeof e === 'string' ? e : (e && e.message) || String(e);
+      if (m.startsWith('ACCESS:')) { try { const j = JSON.parse(m.slice(7)); throw Object.assign(new Error(j.error), { access: j.access }); } catch (x) { if (x.access) throw x; } }
+      throw new Error(m);
+    }
   }
   // a body (secrets such as a password) goes in the request body, not the address
   const { body, ...rest } = params;
@@ -418,11 +432,11 @@ async function api(path, params = {}, post = false) {
   if (body) headers['Content-Type'] = 'application/json';
   const r = await fetch('/api/' + path + (q ? '?' + q : ''), post ? { method: 'POST', headers, body: body ? JSON.stringify(body) : undefined } : {});
   const j = await r.json().catch(() => ({ error: r.statusText }));
-  if (!r.ok) throw new Error(j.error || r.statusText);
+  if (!r.ok) throw Object.assign(new Error(j.error || r.statusText), { access: j.access });
   return j;
 }
 function toast(msg, err) { const m = $('msg'); m.textContent = t(msg); m.className = err ? 'err' : ''; m.setAttribute('role', err ? 'alert' : 'status'); m.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => m.style.display = 'none', err ? 8000 : 3500); }
-const guard = f => async (...a) => { try { await f(...a); } catch (e) { toast(e.message, true); } };
+const guard = f => async (...a) => { try { await f(...a); } catch (e) { if (e.access) showAccess(e.access); else toast(e.message, true); } };
 
 const loadGroups = guard(async () => {
   const gs = await api('groups');
@@ -647,6 +661,56 @@ $('s-save').onclick = guard(async () => {
   $('settings').close(); toast('Saved');
   if ($('s-lang').value !== lang) setLang($('s-lang').value);
 });
+// A refusal, explained: who the server saw, what was refused, and what to send to
+// whoever can change it. The data comes from the program (core.AccessError.Info).
+const A18 = {
+  en: {
+    titleLogin: 'Sign-in not accepted', titleDenied: 'Access denied',
+    who: i => [i.email, i.user && i.user !== i.email ? 'user ' + i.user : '', i.fossil_user ? 'Fossil account ' + i.fossil_user : ''].filter(Boolean).join(', ') || 'you (not signed in: sign in first so the answer names you)',
+    need: { read: 'read this project', clone: 'copy (clone) this project', write: 'send changes to this project', admin: 'manage the accounts of this project', '': 'use this project' },
+    rights: (w, n, i) => `${w} may not ${n}${i.project ? ` (project “${i.project}”)` : ''} on ${i.host}.`,
+    gate: (w, i) => `${w} is signed in to ${i.host} but is not on the list of people let in.`,
+    login: (w, i) => `${i.host} did not accept the sign-in (${w}). Sign in again; if you keep a Fossil password for this server, check that it is still right.`,
+    how: h => `To ask for access, send this to the person who runs ${h}:`,
+    req: (w, i) => { const what = i.project ? `the project “${i.project}”` : 'the project';
+      return i.need === 'write' ? `Please give ${w} the right to read and write ${what} on ${i.host}.` : i.need === 'admin' ? `Please make ${w} an administrator of ${what} on ${i.host}.` : `Please give ${w} access to ${what} on ${i.host} (read, and write if they should change it).`; },
+    copy: 'Copy the request', copied: 'Request copied', signin: 'Sign in…', close: 'Close',
+  },
+  fr: {
+    titleLogin: 'Connexion non acceptée', titleDenied: 'Accès refusé',
+    who: i => [i.email, i.user && i.user !== i.email ? 'utilisateur ' + i.user : '', i.fossil_user ? 'compte Fossil ' + i.fossil_user : ''].filter(Boolean).join(', ') || 'moi (non connecté : connectez-vous d’abord pour que la réponse vous nomme)',
+    need: { read: 'lire ce projet', clone: 'copier (cloner) ce projet', write: 'envoyer des changements à ce projet', admin: 'gérer les comptes de ce projet', '': 'utiliser ce projet' },
+    rights: (w, n, i) => `${w} n’a pas le droit de ${n}${i.project ? ` (projet « ${i.project} »)` : ''} sur ${i.host}.`,
+    gate: (w, i) => `${w} est connecté à ${i.host} mais ne figure pas sur la liste des personnes admises.`,
+    login: (w, i) => `${i.host} n’a pas accepté la connexion (${w}). Reconnectez-vous ; si vous gardez un mot de passe Fossil pour ce serveur, vérifiez qu’il est toujours bon.`,
+    how: h => `Pour demander l’accès, envoyez ceci à la personne qui gère ${h} :`,
+    req: (w, i) => { const p = i.project ? ` « ${i.project} »` : '';
+      return i.need === 'write' ? `Merci de donner à ${w} le droit de lire et d’écrire le projet${p} sur ${i.host}.` : i.need === 'admin' ? `Merci de faire de ${w} un administrateur du projet${p} sur ${i.host}.` : `Merci de donner à ${w} l’accès au projet${p} sur ${i.host} (lecture, et écriture s’il ou elle doit le modifier).`; },
+    copy: 'Copier la demande', copied: 'Demande copiée', signin: 'Se connecter…', close: 'Fermer',
+  },
+};
+function showAccess(i) {
+  const L = A18[lang] || A18.en, w = L.who(i), login = i.cause === 'login';
+  $('ac-title').textContent = login ? L.titleLogin : L.titleDenied;
+  const up = x => x.charAt(0).toUpperCase() + x.slice(1);
+  $('ac-msg').textContent = up(login ? L.login(w, i) : i.cause === 'gate' ? L.gate(w, i) : L.rights(w, L.need[i.need] || L.need[''], i));
+  $('ac-ask').hidden = login;
+  $('ac-how').textContent = L.how(i.host); $('ac-req').textContent = L.req(w, i);
+  $('ac-copy').hidden = login; $('ac-copy').textContent = L.copy;
+  $('ac-signin').hidden = !login; $('ac-signin').textContent = L.signin;
+  $('ac-close').textContent = L.close;
+  $('access-dlg').showModal();
+}
+$('ac-close').onclick = () => $('access-dlg').close();
+$('ac-copy').onclick = async () => {
+  const el = $('ac-req');
+  try { await navigator.clipboard.writeText(el.textContent); toast((A18[lang] || A18.en).copied); }
+  catch (e) { // no clipboard access (some desktop web views): select it so Ctrl+C works
+    const r = document.createRange(); r.selectNodeContents(el); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); el.focus();
+  }
+};
+$('ac-signin').onclick = () => { $('access-dlg').close(); openSignin(); };
+
 // Signing in: the same device login as `configmagic login`.
 const siState = { 'signed-in': 'Signed in', 'refreshable': 'Signed in (renews by itself)', 'expired': 'Expired: sign in again', 'signed-out': 'Not signed in' };
 const siWhere = { keychain: 'secrets in the keychain', file: 'secrets in the settings file' };

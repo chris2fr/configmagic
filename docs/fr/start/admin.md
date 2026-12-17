@@ -71,3 +71,5 @@ Administration des utilisateurs et des e-mails, déploiement et sauvegardes : [A
 **Je travaille seulement en SSH.** Utilisez `configmagic ui` pour les pages web de Fossil sur votre propre copie, ou la ligne de commande partout ; voir [Héberger un projet](hosting.md#synchroniser-par-ssh) pour les serveurs qui acceptent SSH.
 
 **J'ai changé d'avis sur une fusion ou une mise à jour.** `configmagic undo`, puis vérifiez avec `configmagic status`.
+
+**La commande se termine par « Access denied: … may not … ».** Elle nomme la personne que le serveur a vue, par exemple `alice@example.org, Fossil account alice`, ce qui a été refusé, et affiche une ligne commençant par `>` à envoyer à la personne qui gère le serveur, comme « Please give alice@example.org access to the project "sviatlana" on example.org ». Si le message dit plutôt que la connexion n'a pas été acceptée, relancez `configmagic login`. (Ce message de la ligne de commande est en anglais ; l'application le formule en français.)

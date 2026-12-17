@@ -71,3 +71,5 @@ User and e-mail administration, deployment and backups are in [Technical adminis
 **I work only over SSH.** Use `configmagic ui` for Fossil's web pages on your own copy, or the command line throughout; see [Hosting a project](hosting.md#syncing-over-ssh) for servers that take SSH.
 
 **I changed my mind about a merge or an update.** `configmagic undo`, then check with `configmagic status`.
+
+**The command ends with "Access denied: … may not …".** It names who the server saw, for example `alice@example.org, Fossil account alice`, what was refused, and prints a line starting with `>` to send to the person who runs the server, such as "Please give alice@example.org access to the project "sviatlana" on example.org". If the message says the sign-in was not accepted instead, run `configmagic login` again.

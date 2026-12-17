@@ -56,3 +56,5 @@ See [What to write](writing.md) for a suggested layout.
 **"I was told I have no access."** You are signed in but not on the project's allowed list. Ask the person who runs the server; an administrator adds your e-mail and you can try again straight away ([how that works](../admin/site.md#scenarios)).
 
 **"I only have my phone."** Everything on this page works in a phone browser, and there is a [phone app](phone.md).
+
+**Fossil's own "not authorized" page.** In the browser, Fossil shows its own page, and it shows only the name you are signed in with (in the page's header). Send that name, with the project's address, to the person who runs the server. The app and the command line explain this in more detail when you clone or sync.

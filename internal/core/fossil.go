@@ -299,7 +299,11 @@ func CloneGroup(name, url, dir string) (string, error) {
 		// Clone through the SSO proxy, then remember the real address (no password)
 		// and keep autosync off: plain fossil cannot pass the SSO gate by itself.
 		if out, err := route.withProxy(func(eff string) (string, error) { return RunFossil(dir, "clone", eff, repo) }); err != nil {
-			return "", errors.New(maskURL(firstNonEmpty(out, err.Error())))
+			text := firstNonEmpty(out, err.Error())
+			if a := explainDenied(url, text); a != nil {
+				return "", a
+			}
+			return "", errors.New(maskURL(text))
 		}
 		if _, err := RunFossil(dir, "remote", route.realURL(), "-R", repo); err != nil {
 			return "", errors.New(maskURL(err.Error()))
@@ -309,7 +313,11 @@ func CloneGroup(name, url, dir string) (string, error) {
 			_, _ = RunFossil(dir, "user", "default", route.user, "-R", repo)
 		}
 	} else if out, err := RunFossil(dir, "clone", url, repo); err != nil {
-		return "", errors.New(maskURL(firstNonEmpty(out, err.Error())))
+		text := firstNonEmpty(out, err.Error())
+		if a := explainDenied(url, text); a != nil {
+			return "", a
+		}
+		return "", errors.New(maskURL(text))
 	}
 	if _, err := RunFossil(dir, "open", repo); err != nil {
 		return "", err
@@ -337,16 +345,33 @@ func SetRemote(dir, url string) (string, error) {
 }
 
 func SyncGroup(dir string) (string, error) {
-	if raw, err := RunFossil(dir, "remote"); err == nil {
-		if route, ok := routeFor(raw); ok {
-			return route.withProxy(func(eff string) (string, error) {
-				return RunFossil(dir, "sync", eff, "--once")
-			})
+	remote, _ := RunFossil(dir, "remote")
+	if route, ok := routeFor(remote); ok {
+		out, err := route.withProxy(func(eff string) (string, error) {
+			return RunFossil(dir, "sync", eff, "--once")
+		})
+		if err != nil || strings.Contains(strings.ToLower(out), "error: not authorized") {
+			text := out
+			if err != nil {
+				text = err.Error() + "\n" + out
+			}
+			if a := explainDenied(route.realURL(), text); a != nil {
+				return out, a
+			}
 		}
+		return out, err
 	}
 	out, err := RunFossil(dir, "sync")
 	if err != nil {
+		if a := explainDenied(remote, err.Error()+"\n"+out); a != nil {
+			return "", a
+		}
 		return "", errors.New(maskURL(err.Error()))
+	}
+	if strings.Contains(strings.ToLower(out), "error: not authorized") {
+		if a := explainDenied(remote, out); a != nil {
+			return "", a
+		}
 	}
 	return maskURL(out), nil
 }

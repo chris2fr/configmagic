@@ -43,7 +43,7 @@ func (a *App) Clone(group, url, dir string) (text, error) {
 		dir = core.DefaultDir(group)
 	}
 	d, err := core.CloneGroup(group, url, dir)
-	return text{"dir": d}, err
+	return text{"dir": d}, accessFail(err)
 }
 
 func (a *App) Status(group string) (text, error) {
@@ -85,7 +85,19 @@ func (a *App) Update(group string) (text, error) {
 }
 
 func (a *App) Sync(group string) (text, error) {
-	return a.run(group, core.SyncGroup)
+	t, err := a.run(group, core.SyncGroup)
+	return t, accessFail(err)
+}
+
+// accessFail passes a refusal to the page with its data, so the page can word it in
+// the person's language: the error text is "ACCESS:" and the JSON of AccessError.Info.
+func accessFail(err error) error {
+	var ae *core.AccessError
+	if errors.As(err, &ae) {
+		b, _ := json.Marshal(map[string]any{"error": ae.Error(), "access": ae.Info()})
+		return errors.New("ACCESS:" + string(b))
+	}
+	return err
 }
 
 func (a *App) Remote(group string) (text, error) {
@@ -240,7 +252,7 @@ func (a *App) SkinRestore(group string) (text, error) {
 func (a *App) AdminOp(op, project, email, caps string) (any, error) {
 	out, err := core.AdminOp(op, map[string]string{"project": project, "email": email, "caps": caps})
 	if err != nil {
-		return nil, err
+		return nil, accessFail(err)
 	}
 	var v any
 	_ = json.Unmarshal(out, &v)
