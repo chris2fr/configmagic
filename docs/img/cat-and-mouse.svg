@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 280" role="img" aria-labelledby="t"><title id="t">ConfigMagic the cat sits in profile, one paw on a keyboard and the other on a mouse whose tail is a cable running off the page</title>
+  <!-- desk -->
+  <path d="M0 252 H480" stroke="#c9c4e8" stroke-width="4"/>
+  <!-- keyboard -->
+  <g stroke="#2f3350" stroke-width="3" stroke-linejoin="round">
+    <path d="M118 252 L132 226 H292 L306 252 Z" fill="#e4e1f7"/>
+  </g>
+  <g stroke="#9a96c4" stroke-width="2" stroke-linecap="round">
+    <path d="M150 238 H280 M141 246 H292 M182 230 V252 M214 230 V252 M246 230 V252"/>
+  </g>
+  <!-- cat: tail -->
+  <path d="M52 238 Q4 236 10 190 Q14 160 40 160" stroke="#2f3350" stroke-width="17" fill="none" stroke-linecap="round"/>
+  <path d="M52 238 Q4 236 10 190 Q14 160 40 160" stroke="#aeb5c6" stroke-width="11" fill="none" stroke-linecap="round"/>
+  <!-- cat: body sitting -->
+  <path d="M46 250 Q36 190 84 160 Q120 140 138 150 L156 214 Q150 250 120 252 Z" fill="#aeb5c6" stroke="#2f3350" stroke-width="4" stroke-linejoin="round"/>
+  <!-- haunch and hind paw -->
+  <ellipse cx="88" cy="224" rx="34" ry="28" fill="#9ea6bb" stroke="#2f3350" stroke-width="4"/>
+  <path d="M96 252 H134" stroke="#2f3350" stroke-width="12" stroke-linecap="round"/>
+  <path d="M96 252 H134" stroke="#e9ecf4" stroke-width="6" stroke-linecap="round"/>
+  <!-- chest patch -->
+  <path d="M136 156 Q150 190 146 224 Q132 200 130 160 Z" fill="#e9ecf4"/>
+  <!-- far arm to the keyboard -->
+  <path d="M142 184 L190 226" stroke="#2f3350" stroke-width="15" stroke-linecap="round" fill="none"/>
+  <path d="M142 184 L190 226" stroke="#8a92a8" stroke-width="9" stroke-linecap="round" fill="none"/>
+  <ellipse cx="196" cy="230" rx="11" ry="7" fill="#e9ecf4" stroke="#2f3350" stroke-width="3.5"/>
+  <!-- mouse (animal), facing the cat, tail = cable going off right -->
+  <path d="M390 238 Q420 238 424 226 Q430 210 456 214 Q472 216 484 214" stroke="#2f3350" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M390 238 Q420 238 424 226 Q430 210 456 214 Q472 216 484 214" stroke="#8b90a3" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <path d="M338 252 l-6 6 M358 252 l2 7 M378 252 l6 6" stroke="#6a6f80" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="358" cy="232" rx="38" ry="22" fill="#cfd4e2" stroke="#3a3d55" stroke-width="3.5"/>
+  <ellipse cx="362" cy="242" rx="26" ry="9" fill="#eef0f7"/>
+  <ellipse cx="324" cy="228" rx="18" ry="15" fill="#cfd4e2" stroke="#3a3d55" stroke-width="3.5"/>
+  <circle cx="338" cy="210" r="12" fill="#ff9db8" stroke="#3a3d55" stroke-width="3.5"/>
+  <circle cx="338" cy="210" r="5.5" fill="#ffd1df"/>
+  <circle cx="307" cy="232" r="4" fill="#ff7aa2" stroke="#3a3d55" stroke-width="2"/>
+  <circle cx="322" cy="223" r="5.5" fill="#fff" stroke="#3a3d55" stroke-width="2"/>
+  <circle cx="320" cy="223" r="2.6" fill="#2a2640"/>
+  <path d="M310 236 q4 3 8 0" stroke="#3a3d55" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <g stroke="#3a3d55" stroke-width="1.5" stroke-linecap="round"><path d="M308 229 l-14 -4 M308 232 l-14 3"/></g>
+  <!-- cat: near arm resting on the mouse -->
+  <path d="M146 176 Q230 170 300 206" stroke="#2f3350" stroke-width="16" stroke-linecap="round" fill="none"/>
+  <path d="M146 176 Q230 170 300 206" stroke="#aeb5c6" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <ellipse cx="318" cy="209" rx="14" ry="9" transform="rotate(25 318 209)" fill="#e9ecf4" stroke="#2f3350" stroke-width="3.5"/>
+  <!-- cat: head in profile, looking down at the screen/mouse -->
+  <path d="M130 150 L128 100 L150 118 Q176 110 196 122 L200 100 L214 124 Q232 138 226 156 Q216 178 186 178 Q150 180 130 150 Z" fill="#aeb5c6" stroke="#2f3350" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M138 112 l4 14 10 -8z" fill="#ff9db8"/>
+  <path d="M198 110 l2 12 8 -2z" fill="#ff9db8"/>
+  <ellipse cx="206" cy="146" rx="8" ry="10" fill="#d4ef63" stroke="#2f3350" stroke-width="3"/>
+  <ellipse cx="208" cy="147" rx="2.6" ry="7" fill="#1d2038"/>
+  <path d="M226 154 l6 2 -4 5z" fill="#ff9db8" stroke="#2f3350" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M222 164 q-6 6 -14 2" stroke="#2f3350" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <g stroke="#2f3350" stroke-width="1.8" stroke-linecap="round" fill="none"><path d="M224 158 q22 -4 36 2 M224 162 q20 6 32 14"/></g>
+  <!-- tiny wizard hat -->
+  <path d="M150 112 Q162 60 196 44 Q190 70 202 74 Q214 80 216 112 Z" fill="#9ea6bb" stroke="#2f3350" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M142 114 H224" stroke="#2f3350" stroke-width="12" stroke-linecap="round"/>
+  <path d="M142 114 H224" stroke="#6d7590" stroke-width="6" stroke-linecap="round"/>
+  <path d="M174 88 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z" fill="#ffe27a"/>
+</svg>
