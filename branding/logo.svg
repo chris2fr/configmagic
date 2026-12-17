@@ -1,14 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
   <title id="t">ConfigMagic</title>
-  <desc id="d">A friendly dog, the user, rests a paw on a computer mouse.</desc>
+  <desc id="d">Close-up of a dog’s paw resting on a computer mouse.</desc>
   <defs>
     <radialGradient id="sky" cx="0.35" cy="0.3" r="0.9"><stop offset="0" stop-color="#e8eaea"/><stop offset="0.6" stop-color="#b3b7b7"/><stop offset="1" stop-color="#868a8a"/></radialGradient>
     <clipPath id="card"><rect width="512" height="512" rx="104"/></clipPath>
   </defs>
   <g clip-path="url(#card)">
     <rect width="512" height="512" fill="url(#sky)"/>
-    <rect x="14" y="14" width="484" height="484" rx="92" fill="none" stroke="#b5e3b0" stroke-width="7"/><rect x="30" y="30" width="452" height="452" rx="78" fill="none" stroke="#b5e3b0" stroke-width="2.5" opacity=".7"/>
-    <g transform="translate(32.8 55.2) scale(3.6)">
+    <g transform="translate(-754 -674) scale(10)">
   <g stroke="#0d2b1a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
     <!-- tail -->
     <path d="M30 96 q-18 -4 -16 -24 q2 -8 8 -4 q-2 14 12 18z" fill="#d9a066"/>
@@ -40,5 +39,6 @@
   <circle cx="50" cy="39" r="2.2" fill="#0d2b1a"/><circle cx="72" cy="39" r="2.2" fill="#0d2b1a"/>
   <path d="M43 30 q6 -4 12 -1 M65 29 q6 -3 12 1" fill="none" stroke="#0d2b1a" stroke-width="2.4" stroke-linecap="round"/>
 </g>
+    <rect x="14" y="14" width="484" height="484" rx="92" fill="none" stroke="#b5e3b0" stroke-width="7"/><rect x="30" y="30" width="452" height="452" rx="78" fill="none" stroke="#b5e3b0" stroke-width="2.5" opacity=".7"/>
   </g>
 </svg>
