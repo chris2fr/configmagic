@@ -46,6 +46,15 @@ Modification (`POST`, corps JSON `{"project","email","caps"}`) : `/api/users/cre
 
 Réponses : 401 non connecté, 403 pas administrateur de ce projet, 404 projet ou compte inconnu, 409 conflit (compte existant, dernier administrateur).
 
+## Depuis l'application de bureau et l'interface web
+
+La section **Comptes** d'un projet, dans l'application, fait la même chose que la page des comptes du site : lister les comptes, en créer un (le mot de passe est affiché une seule fois), changer les droits, donner un nouveau mot de passe et supprimer. Elle parle au site d'administration, pas à votre copie locale, car les comptes sont sur le serveur.
+
+1. Dans les **Réglages**, saisissez l'adresse du site d'administration (`https://admin.example.org/`).
+2. Connectez-vous-y une fois en ligne de commande, avec le même service de connexion que pour `clone` : `configmagic login --issuer … --client-id configmagic-cli https://admin.example.org/`.
+
+Les mêmes règles s'appliquent que sur le site : vous ne voyez que les projets que vous administrez, et tout est écrit dans le journal d'audit. La passerelle de connexion devant le site doit accepter le jeton de la connexion en ligne de commande (pour oauth2-proxy : `--skip-jwt-bearer-tokens` avec la bonne audience, et un 401 au lieu d'une redirection quand un jeton est envoyé) ; sinon l'application dit que le site « did not accept the sign-in token ».
+
 ## Journal d'audit
 
 Une ligne par modification : heure UTC, qui, projet, action, cible (séparés par des tabulations). Les droits sont journalisés, jamais les mots de passe.

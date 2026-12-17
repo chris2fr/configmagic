@@ -46,6 +46,15 @@ Change (`POST`, JSON body `{"project","email","caps"}`): `/api/users/create`, `/
 
 Answers: 401 not signed in, 403 not an administrator of that project, 404 unknown project or account, 409 conflict (existing account, last administrator).
 
+## From the desktop app and the browser GUI
+
+The **Accounts** section of a project in the app does the same as the site's accounts page: list the accounts, create one (the password is shown once), change rights, give a new password and delete. It talks to the administration site, not to your local copy, because the accounts live on the server.
+
+1. In **Settings**, type the address of the administration site (`https://admin.example.org/`).
+2. Log in to it once from the command line, with the same login service as for `clone`: `configmagic login --issuer … --client-id configmagic-cli https://admin.example.org/`.
+
+The same rules apply as on the site: you only see projects you administer, and everything is written to the audit log. The sign-in gate in front of the site must accept the command-line login's token (for oauth2-proxy: `--skip-jwt-bearer-tokens` with the right audience, and a 401 instead of a redirect when a token is sent); if it does not, the app says the site "did not accept the sign-in token".
+
 ## Audit log
 
 One line per change: UTC time, who, project, action, target (tab separated). Rights are logged, passwords never.

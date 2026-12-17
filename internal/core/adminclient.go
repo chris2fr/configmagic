@@ -1,0 +1,142 @@
+package core
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"net/url"
+	"strings"
+	"time"
+
+	"github.com/chris2fr/configmagic/internal/sso"
+)
+
+// The administration site (configmagic serve-admin) keeps the accounts of each
+// project on the server. These functions let the desktop app and the browser GUI
+// use it, with the same single sign-on login as clone and sync: they send the
+// stored bearer token and never follow a redirect to a login page.
+
+// AdminURL checks and cleans the address of the administration site.
+func AdminURL(raw string) (string, error) {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return "", nil
+	}
+	u, err := url.Parse(raw)
+	if err != nil || u.Host == "" {
+		return "", errors.New("the administration site address must look like https://admin.example.org/")
+	}
+	loopback := false
+	if h, _, err := net.SplitHostPort(u.Host); err == nil {
+		loopback = h == "localhost" || h == "127.0.0.1" || h == "::1"
+	} else {
+		loopback = u.Hostname() == "localhost"
+	}
+	if u.Scheme != "https" && !(u.Scheme == "http" && loopback) {
+		return "", errors.New("the administration site address must start with https://")
+	}
+	if u.User != nil {
+		return "", errors.New("do not put a user name or password in the address")
+	}
+	if u.RawQuery != "" || u.Fragment != "" || (u.Path != "" && u.Path != "/") {
+		return "", errors.New("give only the address of the site, with no path")
+	}
+	return u.Scheme + "://" + u.Host, nil
+}
+
+// adminHTTP never follows redirects: a redirect means the gate did not accept the token.
+var adminHTTP = &http.Client{
+	Timeout:       30 * time.Second,
+	CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+}
+
+// adminOps are the only calls the app makes: operation -> path, and whether it changes anything.
+var adminOps = map[string]struct {
+	path  string
+	write bool
+	keys  []string // fields sent
+}{
+	"whoami":   {"/api/whoami", false, nil},
+	"users":    {"/api/users", false, []string{"project"}},
+	"create":   {"/api/users/create", true, []string{"project", "email", "caps"}},
+	"caps":     {"/api/users/caps", true, []string{"project", "email", "caps"}},
+	"password": {"/api/users/password", true, []string{"project", "email"}},
+	"delete":   {"/api/users/delete", true, []string{"project", "email"}},
+}
+
+// AdminWrites says whether an operation changes anything (so callers can require POST).
+func AdminWrites(op string) (known, write bool) {
+	o, ok := adminOps[op]
+	return ok, o.write
+}
+
+// AdminOp calls one operation on the administration site and returns its JSON answer.
+func AdminOp(op string, args map[string]string) (json.RawMessage, error) {
+	o, ok := adminOps[op]
+	if !ok {
+		return nil, errors.New("unknown administration operation")
+	}
+	base, err := AdminURL(LoadPrefs().AdminURL)
+	if err != nil {
+		return nil, err
+	}
+	if base == "" {
+		return nil, errors.New("set the administration site address in Settings first")
+	}
+	u, _ := url.Parse(base)
+	tok, err := sso.Token(context.Background(), SSOStore(), u.Host)
+	if err != nil {
+		return nil, fmt.Errorf("%v (log in to the administration site: configmagic login --issuer … --client-id … %s/)", err, base)
+	}
+	var req *http.Request
+	if o.write {
+		body := map[string]string{}
+		for _, k := range o.keys {
+			body[k] = args[k]
+		}
+		b, _ := json.Marshal(body)
+		req, _ = http.NewRequest("POST", base+o.path, bytes.NewReader(b))
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("X-Requested-With", "configmagic")
+	} else {
+		q := url.Values{}
+		for _, k := range o.keys {
+			q.Set(k, args[k])
+		}
+		full := base + o.path
+		if len(q) > 0 {
+			full += "?" + q.Encode()
+		}
+		req, _ = http.NewRequest("GET", full, nil)
+	}
+	req.Header.Set("Authorization", "Bearer "+tok)
+	req.Header.Set("Accept", "application/json")
+	resp, err := adminHTTP.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("could not reach the administration site %s: %v", u.Host, err)
+	}
+	defer resp.Body.Close()
+	body, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	switch {
+	case resp.StatusCode >= 300 && resp.StatusCode < 400, resp.StatusCode == http.StatusUnauthorized && !json.Valid(body):
+		return nil, fmt.Errorf("the administration site did not accept the sign-in token (status %d): its sign-in gate may not allow command-line logins yet", resp.StatusCode)
+	case resp.StatusCode >= 400:
+		var e struct {
+			Error string `json:"error"`
+		}
+		_ = json.Unmarshal(body, &e)
+		if e.Error == "" {
+			e.Error = http.StatusText(resp.StatusCode)
+		}
+		return nil, errors.New(e.Error)
+	}
+	if !json.Valid(body) {
+		return nil, errors.New("the administration site answered with something that is not data; is the address right?")
+	}
+	return body, nil
+}

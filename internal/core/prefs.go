@@ -18,6 +18,7 @@ type Prefs struct {
 	Opener     string `json:"opener,omitempty"`      // file-manager command; empty = system default
 	WorkRoot   string `json:"work_root,omitempty"`   // parent of new working folders; empty = ~/ConfigMagic
 	FossilPath string `json:"fossil_path,omitempty"` // Fossil program to use; empty = bundled or PATH
+	AdminURL   string `json:"admin_url,omitempty"`   // address of the administration site (accounts panel); empty = off
 }
 
 var prefsMu sync.Mutex
@@ -54,11 +55,16 @@ func SetPrefs(p Prefs) error {
 	p.Opener = strings.TrimSpace(p.Opener)
 	p.WorkRoot = strings.TrimSpace(p.WorkRoot)
 	p.FossilPath = strings.TrimSpace(p.FossilPath)
-	for _, v := range []string{p.Opener, p.WorkRoot, p.FossilPath} {
+	for _, v := range []string{p.Opener, p.WorkRoot, p.FossilPath, p.AdminURL} {
 		if strings.ContainsAny(v, "\r\n") {
 			return errors.New("settings must be a single line")
 		}
 	}
+	au, err := AdminURL(p.AdminURL)
+	if err != nil {
+		return err
+	}
+	p.AdminURL = au
 	if p.WorkRoot != "" {
 		r, err := expandHome(p.WorkRoot)
 		if err != nil || !filepath.IsAbs(r) {
