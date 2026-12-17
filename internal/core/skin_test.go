@@ -1,11 +1,14 @@
 package core
 
 import (
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/chris2fr/configmagic/skins"
 )
 
 func TestSkinTune(t *testing.T) {
@@ -79,7 +82,7 @@ func TestSkinStampBackupDryRun(t *testing.T) {
 		t.Fatal(err)
 	}
 	st, _ = SkinStatus(d, repo, SkinOptions{})
-	if !st.Applied || st.Skin != DefaultSkin || st.Version != "1" || !st.UpToDate || st.Edited || !st.HasBackup || st.Lang != "en" {
+	if !st.Applied || st.Skin != DefaultSkin || st.Version != shippedVersion(t) || !st.UpToDate || st.Edited || !st.HasBackup || st.Lang != "en" {
 		t.Fatalf("after apply: %+v", st)
 	}
 	// applying the same skin again changes nothing and keeps the real backup
@@ -202,4 +205,15 @@ func TestSkinOutsideProject(t *testing.T) {
 	if _, err := SkinRestore(d, ""); err == nil || !strings.Contains(err.Error(), "not an open project") {
 		t.Errorf("restore: %v", err)
 	}
+}
+
+// shippedVersion is the VERSION of the built-in default skin, so tests do not
+// break each time the skin is revised.
+func shippedVersion(t *testing.T) string {
+	t.Helper()
+	sub, err := fs.Sub(skins.FS, DefaultSkin)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return skinVersion(sub)
 }

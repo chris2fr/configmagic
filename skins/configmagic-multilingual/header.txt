@@ -32,6 +32,11 @@
     set t_login "Login"
     set t_logout "Logout"
     set t_logged_in "Logged in as"
+    set t_skip "Skip to content"
+    set t_menu "Main menu"
+    set t_langs "Language"
+    set t_search "Search"
+    set t_select "Select"
   } elseif {$lang eq "ar"} {
     set t_home "الرئيسية"
     set t_timeline "السجل الزمني"
@@ -45,6 +50,11 @@
     set t_login "تسجيل الدخول"
     set t_logout "تسجيل الخروج"
     set t_logged_in "مسجل الدخول باسم"
+    set t_skip "انتقل إلى المحتوى"
+    set t_menu "القائمة الرئيسية"
+    set t_langs "اللغة"
+    set t_search "بحث"
+    set t_select "تحديد"
   } else {
     set t_home "Accueil"
     set t_timeline "Historique"
@@ -58,6 +68,11 @@
     set t_login "Connexion"
     set t_logout "Déconnexion"
     set t_logged_in "Connecté en tant que"
+    set t_skip "Aller au contenu"
+    set t_menu "Menu principal"
+    set t_langs "Langue"
+    set t_search "Recherche"
+    set t_select "Sélectionner"
   }
 </th1>
 <!DOCTYPE html>
@@ -72,16 +87,17 @@
 <link rel="stylesheet" href="$stylesheet_url" type="text/css" />
 </head>
 <body>
-<div class="header">
+<a class="skip-link" href="#main">$<t_skip></a>
+<header class="header">
   <div class="title">
     <div class="project-name">$<project_name></div>
-    <div class="page-title">$<title></div>
+    <h1 class="page-title">$<title></h1>
   </div>
   <div class="status">
-    <span class="lang-switch" dir="ltr">
-      <a href="?lang=fr" onclick="document.cookie='lang=fr;path=/;max-age=31536000'">FR</a> |
-      <a href="?lang=en" onclick="document.cookie='lang=en;path=/;max-age=31536000'">EN</a> |
-      <a href="?lang=ar" onclick="document.cookie='lang=ar;path=/;max-age=31536000'">عربي</a>
+    <span class="lang-switch" dir="ltr" role="group" aria-label="$<t_langs>">
+      <a href="?lang=fr" lang="fr" hreflang="fr" onclick="document.cookie='lang=fr;path=/;max-age=31536000'">FR</a> |
+      <a href="?lang=en" lang="en" hreflang="en" onclick="document.cookie='lang=en;path=/;max-age=31536000'">EN</a> |
+      <a href="?lang=ar" lang="ar" hreflang="ar" onclick="document.cookie='lang=ar;path=/;max-age=31536000'">عربي</a>
     </span>
     &nbsp;•&nbsp;
     <th1>
@@ -96,9 +112,9 @@
       }
     </th1>
   </div>
-</div>
+</header>
 
-<nav class="mainmenu">
+<nav class="mainmenu" aria-label="$<t_menu>">
   <th1>
     proc menulink {url label} {
       upvar home home current_page current
@@ -123,5 +139,5 @@
   </th1>
 </nav>
 
-<div class="skincontent">
+<main class="skincontent" id="main" tabindex="-1">
 

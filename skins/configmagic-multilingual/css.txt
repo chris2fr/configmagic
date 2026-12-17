@@ -21,6 +21,7 @@ body {
   color: #cfc6ff;
 }
 .page-title {
+  margin: 0;
   font-size: 1.4rem;
   font-weight: 600;
 }
@@ -75,6 +76,46 @@ pre {
 }
 .footer a { color: #475569; }
 
+/* skip link: hidden until focused */
+.skip-link {
+  position: absolute;
+  inset-inline-start: 0.5rem;
+  top: -4rem;
+  z-index: 10;
+  background: #fff;
+  color: #2e1f7a;
+  padding: 0.5rem 1rem;
+  border: 2px solid #2e1f7a;
+  border-radius: 4px;
+}
+.skip-link:focus { top: 0.5rem; }
+main:focus { outline: none; }
+
+/* visible keyboard focus everywhere */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
+  outline: 3px solid #f5b400;
+  outline-offset: 2px;
+}
+.status a, .mainmenu a { text-decoration: underline; text-underline-offset: 3px; }
+.mainmenu a { text-decoration: none; }
+.mainmenu a.active { text-decoration: underline; }
+
+/* Fossil's own messages and controls */
+.generalError, p.generalError { color: #b00020; }
+.submenu a.label:empty { display: none; }  /* Fossil adds it empty on /brlist */
+.submenu label, .submenu a.label { padding: 0.25rem 0.1rem; }
+input[type=checkbox], input[type=radio] { width: 1.5rem; height: 1.5rem; vertical-align: middle; }
+input[type=text], input[type=password], input[type=search], select, textarea { max-width: 100%; box-sizing: border-box; }
+
+/* narrow screens: nothing may push the page sideways */
+.skincontent { overflow-wrap: anywhere; }
+.skincontent table { max-width: 100%; }
+.skincontent table.captcha, table.login_out, .brlist, .skincontent .content > table.sortable { display: block; overflow-x: auto; }
+.skincontent th, .skincontent td { overflow-wrap: normal; }
+.skincontent img { max-width: 100%; height: auto; }
+
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
+
 
 /* phones */
 @media (max-width: 640px) {
@@ -91,4 +132,9 @@ pre {
   .footer a { color: #b9aef7; }
   .skincontent a { color: #b9aef7; }
   .skincontent table { color: inherit; }
+  .generalError, p.generalError { color: #ff8a80; }
+  .timelineModernCell[id], .timelineColumnarCell[id], .timelineDetailCell[id] { background-color: #1e2127; color: #e8eaed; }
+  .timelineModernDetail { color: #b8c0cc; }
+  .timelineHash { color: #cfc6ff; }
+  .skip-link { background: #14161a; color: #e8eaed; border-color: #b9aef7; }
 }

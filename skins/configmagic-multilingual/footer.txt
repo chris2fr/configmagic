@@ -1,5 +1,5 @@
-</div>
-<div class="footer">
+</main>
+<footer class="footer">
   <th1>
     if {$lang eq "en"} {
       html "Powered by <a href='https://fossil-scm.org'>Fossil</a> $release_version — Page generated in [expr {([utime]+[stime])/1000.0}] ms"
@@ -9,13 +9,44 @@
       html "Propulsé par <a href='https://fossil-scm.org'>Fossil</a> $release_version — Page générée en [expr {([utime]+[stime])/1000.0}] ms"
     }
   </th1>
-</div>
+</footer>
 
 <script nonce="$nonce">
 (function() {
   var lang = document.documentElement.lang || "fr";
   var prefixes = ["fr/", "en/", "ar/"];
   var activePrefix = lang + "/";
+
+  var T = {fr:["Rechercher","Sélectionner","Option","Contenu défilant"], en:["Search","Select","Option","Scrollable content"], ar:["بحث","تحديد","خيار","محتوى قابل للتمرير"]}[lang] || ["Search","Select","Option","Scrollable content"];
+  // Scrolling areas must be reachable by keyboard.
+  var nscroll = 0;
+  document.querySelectorAll("pre, table.captcha, table.login_out, .brlist").forEach(function(e){
+    if (e.scrollWidth > e.clientWidth + 1 && !e.hasAttribute("tabindex")) {
+      e.setAttribute("tabindex", "0");
+      e.setAttribute("role", "region");
+      e.setAttribute("aria-label", T[3] + " " + (++nscroll));
+    }
+  });
+  // Fossil's own controls have no accessible name: give them one.
+  document.querySelectorAll("input[type=text]:not([aria-label]),input[type=search]:not([aria-label])").forEach(function(i){
+    if (!i.labels || !i.labels.length) i.setAttribute("aria-label", i.placeholder || i.title || T[0]);
+  });
+  document.querySelectorAll("select:not([aria-label])").forEach(function(s){
+    if (s.labels && s.labels.length) return;
+    var p = s.previousSibling, txt = "";
+    while (p && !txt) { txt = (p.textContent || "").trim(); p = p.previousSibling; }
+    s.setAttribute("aria-label", s.title || txt || s.name || T[1]);
+  });
+  document.querySelectorAll("input[type=checkbox]:not([aria-label])").forEach(function(c){
+    if (c.labels && c.labels.length) return;
+    var row = c.closest("tr"), a = row && row.querySelector("a, td");
+    c.setAttribute("aria-label", (a && a.textContent.trim()) || c.name || T[2]);
+  });
+  document.querySelectorAll("a.label:not([aria-label])").forEach(function(a){
+    if (a.textContent.trim()) return;
+    var row = a.closest("tr");
+    a.setAttribute("aria-label", (row && row.cells[0] && row.cells[0].textContent.trim()) || T[2]);
+  });
 
   // Filter wiki list items on /wcontent
   if (window.location.pathname.indexOf("/wcontent") !== -1) {
