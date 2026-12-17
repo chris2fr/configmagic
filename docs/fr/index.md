@@ -1,6 +1,6 @@
 # ConfigMagic.com
 
-<img src="../img/logo.svg" alt="Un chat magicien poursuit une souris, qui poursuit un bug" width="240" style="float:right;margin:0 0 1rem 1rem">
+<img src="../img/logo.svg" alt="Un chien pose la patte sur une souris d'ordinateur" width="240" style="float:right;margin:0 0 1rem 1rem">
 
 [English](../index.md) · **Français**
 

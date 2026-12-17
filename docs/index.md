@@ -1,6 +1,6 @@
 # ConfigMagic.com
 
-<img src="img/logo.svg" alt="A wizard cat chases a mouse, which chases a bug" width="240" style="float:right;margin:0 0 1rem 1rem">
+<img src="img/logo.svg" alt="A dog resting a paw on a computer mouse" width="240" style="float:right;margin:0 0 1rem 1rem">
 
 **English** · [Français](fr/index.md)
 
