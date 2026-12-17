@@ -43,6 +43,15 @@ func RunFossil(dir string, args ...string) (string, error) {
 	cmd.Stdout, cmd.Stderr = &out, &out
 	err := cmd.Run()
 	s := strings.TrimRight(out.String(), "\r\n")
+	if err == nil && len(args) > 0 && args[0] == "sql" {
+		// `fossil sql` prints "Error: attempt to write a readonly database" and
+		// still exits 0, so a failed write would look like a success.
+		for _, l := range strings.Split(s, "\n") {
+			if strings.HasPrefix(l, "Error:") {
+				return s, fmt.Errorf("fossil sql: %s", strings.TrimSpace(strings.TrimPrefix(l, "Error:")))
+			}
+		}
+	}
 	if err != nil {
 		return s, fmt.Errorf("fossil %s: %s", strings.Join(args, " "), firstNonEmpty(s, err.Error()))
 	}

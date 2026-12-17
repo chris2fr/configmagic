@@ -322,3 +322,15 @@ func TestCreateAccountRollsBackWhenRightsFail(t *testing.T) {
 		t.Fatalf("second try %d %s", w.Code, w.Body)
 	}
 }
+
+func TestFailedExplainsAReadOnlyRepository(t *testing.T) {
+	s := &Server{}
+	err := s.failed("p", "apply skin", errors.New("fossil sql: attempt to write a readonly database"), "could not apply the skin")
+	if !strings.Contains(err.Error(), "read-only") || !strings.Contains(err.Error(), "server log") {
+		t.Fatalf("no hint: %v", err)
+	}
+	err = s.failed("p", "apply skin", errors.New("something else"), "could not apply the skin")
+	if strings.Contains(err.Error(), "read-only") {
+		t.Fatalf("hint on an unrelated error: %v", err)
+	}
+}

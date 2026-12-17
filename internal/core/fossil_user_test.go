@@ -39,3 +39,22 @@ func TestInitGroupWithoutUser(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// `fossil sql` reports a failed statement on its output and still exits 0.
+func TestRunFossilSQLErrorIsAnError(t *testing.T) {
+	if bin, _ := fossilBinary(); bin == "" {
+		t.Skip("no fossil")
+	}
+	t.Setenv("CONFIGMAGIC_HOME", t.TempDir())
+	dir, err := InitGroup("sqlerr", t.TempDir()+"/w")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := RunFossil(dir, "sql", "SELECT 1"); err != nil {
+		t.Fatalf("good statement failed: %v", err)
+	}
+	_, err = RunFossil(dir, "sql", "INSERT INTO no_such_table VALUES(1)")
+	if err == nil || !strings.Contains(err.Error(), "no_such_table") {
+		t.Fatalf("a failed statement was reported as success: %v", err)
+	}
+}

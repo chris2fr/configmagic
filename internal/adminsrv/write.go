@@ -62,6 +62,9 @@ func (s *Server) failed(project, what string, err error, msg string, secrets ...
 		}
 	}
 	log.Printf("admin: %s on %s failed: %s", what, project, e)
+	if strings.Contains(e, "readonly database") {
+		msg += ": the repository file is read-only for this service (check its mode and group on the server)"
+	}
 	return errors.New(msg + " (details in the server log)")
 }
 
