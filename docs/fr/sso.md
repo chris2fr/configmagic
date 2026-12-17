@@ -50,7 +50,11 @@ J'ai testé tout le côté programme face à un faux Keycloak et une fausse barr
 
 ## Ce qui est stocké, et les risques
 
-- `~/.configmagic/sso.json`, lisible par vous seul, contient les jetons **et votre mot de passe Fossil en clair** pour chaque serveur. Fossil lui-même protège ainsi ses mots de passe enregistrés. Un trousseau du système est prévu dans la feuille de route.
+- **Les jetons et votre mot de passe Fossil sont gardés dans le trousseau du système** quand il y en a un : le Trousseau de macOS, le Gestionnaire d'identifiants de Windows, ou un Secret Service sous Linux (GNOME Keyring, KWallet, KeePassXC ; cela demande le programme `secret-tool` du paquet `libsecret-tools` et une session de bureau). `~/.configmagic/sso.json` ne garde alors que ce qui n'est pas secret : l'émetteur, le nom du client, l'expiration et votre nom d'utilisateur Fossil.
+- **Sans trousseau** (un serveur, un conteneur, une session SSH, ou un trousseau verrouillé ou qui refuse), tout reste dans `~/.configmagic/sso.json`, lisible par vous seul, avec les jetons et le mot de passe en clair, comme dans les versions précédentes. `configmagic sso` et la fin de `configmagic login` disent lequel est utilisé. Une connexion n'est jamais perdue parce qu'un trousseau l'a refusée, et un ancien `sso.json` est déplacé dans le trousseau à sa prochaine lecture.
+- `CONFIGMAGIC_KEYRING=off` n'utilise jamais le trousseau. `CONFIGMAGIC_KEYRING=require` refuse de garder une connexion ailleurs : l'absence de trousseau est alors une erreur, pas un repli silencieux vers le fichier.
+- Une connexion très longue (plus d'environ 8 Ko de jetons) ne tient pas dans le trousseau Linux et reste dans le fichier.
+- Un trousseau protège d'un dossier personnel copié, d'une sauvegarde, d'un disque volé et des autres comptes de la machine. Il ne protège pas d'un programme qui tourne sous votre compte et interroge le trousseau ; sous Linux, tout programme de votre session le peut.
 - Pendant une synchronisation, le proxy local n'accepte de requêtes que sur `127.0.0.1`, et seulement sous un préfixe de chemin aléatoire ; un autre programme de la machine ne peut donc pas simplement emprunter le jeton.
 - Les erreurs et les sorties masquent tout mot de passe présent dans une URL.
 

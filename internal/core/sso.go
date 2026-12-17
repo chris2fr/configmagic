@@ -9,8 +9,10 @@ import (
 	"github.com/chris2fr/configmagic/internal/sso"
 )
 
-// SSOStore is where logins are kept (~/.configmagic/sso.json).
-func SSOStore() *sso.Store { return &sso.Store{Dir: HomeDir()} }
+// SSOStore is where logins are kept: the secrets in the operating system's
+// keychain when there is one (see sso.KeysFromEnv), the rest in
+// ~/.configmagic/sso.json, which holds everything when there is no keychain.
+func SSOStore() *sso.Store { return &sso.Store{Dir: HomeDir(), Keys: sso.KeysFromEnv()} }
 
 // ssoRoute describes a remote that sits behind an SSO gate we have a login for.
 type ssoRoute struct {

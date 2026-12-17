@@ -37,10 +37,14 @@ type Entry struct {
 	FossilPassword string `json:"fossil_password,omitempty"`
 }
 
-// Store keeps entries in <Dir>/sso.json, readable by the owner only.
+// Store keeps entries in <Dir>/sso.json, readable by the owner only. When Keys
+// is set, the secrets of a login (tokens and the Fossil password) go to the
+// operating system's keychain instead, and sso.json keeps only what is not
+// secret. Without a keychain, or when it refuses, everything stays in sso.json.
 type Store struct {
-	Dir string
-	mu  sync.Mutex
+	Dir  string
+	Keys SecretStore // nil: no keychain, keep everything in the file
+	mu   sync.Mutex
 }
 
 func (s *Store) path() string { return filepath.Join(s.Dir, "sso.json") }
@@ -65,12 +69,61 @@ func (s *Store) save(m map[string]Entry) error {
 	return os.Rename(tmp, s.path())
 }
 
+// keep stores a login's secrets in the keychain and reads them back: some
+// backends cut long values (secret-tool stops at 8 KiB), and a login that was
+// stored half would be lost once sso.json no longer has it.
+func (s *Store) keep(host string, b secretBlob) error {
+	want := b.String()
+	if err := s.Keys.Set(host, want); err != nil {
+		return err
+	}
+	if got, err := s.Keys.Get(host); err != nil || got != want {
+		_ = s.Keys.Delete(host)
+		if err != nil {
+			return err
+		}
+		return errors.New("the keychain did not keep the whole secret")
+	}
+	return nil
+}
+
+// resolve returns the entry with its secrets filled in. Secrets still in the
+// file (from an older version, or because the keychain was unavailable) win and
+// are moved to the keychain when it will take them.
+func (s *Store) resolve(host string, e Entry, m map[string]Entry) Entry {
+	if s.Keys == nil {
+		return e
+	}
+	if e.hasSecrets() {
+		if s.keep(host, e.secrets()) == nil {
+			stripped := e
+			stripped.stripSecrets()
+			m[host] = stripped
+			_ = s.save(m)
+		}
+		return e
+	}
+	raw, err := s.Keys.Get(host)
+	if err != nil || raw == "" {
+		return e
+	}
+	var b secretBlob
+	if json.Unmarshal([]byte(raw), &b) == nil {
+		e.setSecrets(b)
+	}
+	return e
+}
+
 // Get returns the entry for a host (host or host:port).
 func (s *Store) Get(host string) (Entry, bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	e, ok := s.load()[host]
-	return e, ok
+	m := s.load()
+	e, ok := m[host]
+	if !ok {
+		return e, false
+	}
+	return s.resolve(host, e, m), true
 }
 
 // Put stores an entry.
@@ -78,16 +131,30 @@ func (s *Store) Put(host string, e Entry) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	m := s.load()
-	m[host] = e
+	stored := e
+	if s.Keys != nil {
+		if !e.hasSecrets() {
+			_ = s.Keys.Delete(host)
+		} else if err := s.keep(host, e.secrets()); err == nil {
+			stored.stripSecrets()
+		} else if _, required := s.Keys.(unavailable); required {
+			return err
+		}
+		// otherwise the keychain refused: keep the secrets in the file
+	}
+	m[host] = stored
 	return s.save(m)
 }
 
-// Delete removes an entry.
+// Delete removes an entry, and its secrets from the keychain.
 func (s *Store) Delete(host string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	m := s.load()
 	delete(m, host)
+	if s.Keys != nil {
+		_ = s.Keys.Delete(host)
+	}
 	return s.save(m)
 }
 
@@ -95,7 +162,32 @@ func (s *Store) Delete(host string) error {
 func (s *Store) Hosts() map[string]Entry {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return s.load()
+	m := s.load()
+	out := make(map[string]Entry, len(m))
+	for h, e := range m {
+		out[h] = s.resolve(h, e, m)
+	}
+	return out
+}
+
+// Where says where a host's secrets are kept: "keychain", "file" (sso.json,
+// readable by you only), or "" when the host has no secrets.
+func (s *Store) Where(host string) string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	e, ok := s.load()[host]
+	if !ok {
+		return ""
+	}
+	if e.hasSecrets() {
+		return "file"
+	}
+	if s.Keys != nil {
+		if raw, err := s.Keys.Get(host); err == nil && raw != "" {
+			return "keychain"
+		}
+	}
+	return ""
 }
 
 // HTTPClient and the intervals are variables so tests can speed them up.

@@ -50,7 +50,11 @@ I tested all of the program side against a mock Keycloak and a mock gate. I coul
 
 ## What is stored, and the risks
 
-- `~/.configmagic/sso.json`, readable by you only, holds the tokens **and your Fossil password in plain text** for each host. Fossil itself stores saved passwords with similar protection. An operating-system keychain is on the roadmap.
+- **The tokens and your Fossil password are kept in the operating system's keychain** when there is one: the macOS Keychain, the Windows Credential Manager, or a Secret Service on Linux (GNOME Keyring, KWallet, KeePassXC; this needs the `secret-tool` program from `libsecret-tools` and a desktop session). `~/.configmagic/sso.json` then keeps only what is not secret: the issuer, client name, expiry and your Fossil user name.
+- **With no keychain** (a server, a container, an SSH session, or a keychain that is locked or refuses), everything stays in `~/.configmagic/sso.json`, readable by you only, with the tokens and the password in plain text, as in earlier versions. `configmagic sso` and the end of `configmagic login` say which one is in use. A login is never lost because a keychain refused it, and an old `sso.json` is moved to the keychain the next time it is read.
+- `CONFIGMAGIC_KEYRING=off` never uses the keychain. `CONFIGMAGIC_KEYRING=require` refuses to store a login anywhere else, so a missing keychain is an error and not a silent fall back to the file.
+- A very long login (more than about 8 KB of tokens) does not fit in the Linux keychain and stays in the file.
+- A keychain protects against a copied home folder, a backup, a stolen disk and other accounts on the machine. It does not protect against a program that runs as you and asks the keychain; on Linux any program in your session can.
 - While a sync runs, the local proxy accepts requests on `127.0.0.1` only, and only on a random path prefix, so another program on the machine cannot simply borrow the token.
 - Errors and output have any password in a URL hidden.
 

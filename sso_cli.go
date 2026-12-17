@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/url"
 	"os"
+	"path/filepath"
 	"sort"
 	"strings"
 	"time"
@@ -105,6 +106,12 @@ func runLogin(args []string) {
 		die(err)
 	}
 	fmt.Printf("Logged in to %s.\n", host)
+	switch st.Where(host) {
+	case "keychain":
+		fmt.Println("The tokens and the Fossil password are kept in your operating system's keychain.")
+	case "file":
+		fmt.Printf("No keychain in use: the tokens are kept in %s, readable by you only. (CONFIGMAGIC_KEYRING=require refuses this.)\n", filepath.Join(core.HomeDir(), "sso.json"))
+	}
 }
 
 func runLogout(args []string) {
@@ -125,7 +132,8 @@ func runLogout(args []string) {
 }
 
 func runSSOStatus() {
-	hosts := core.SSOStore().Hosts()
+	st := core.SSOStore()
+	hosts := st.Hosts()
 	if len(hosts) == 0 {
 		fmt.Println("No SSO logins. Use: configmagic login --issuer URL --client-id ID https://host/")
 		return
@@ -152,7 +160,13 @@ func runSSOStatus() {
 		if e.FossilPassword != "" {
 			pw = "Fossil password stored"
 		}
-		fmt.Fprintf(r, "%s\n  issuer: %s  client: %s\n  fossil user: %s (%s)\n  %s\n", h, e.Issuer, e.ClientID, firstNonEmpty(e.FossilUser, "-"), pw, state)
+		where := ""
+		if w := st.Where(h); w == "keychain" {
+			where = "\n  secrets kept in the operating system's keychain"
+		} else if w == "file" {
+			where = "\n  secrets kept in " + filepath.Join(core.HomeDir(), "sso.json") + " (no keychain in use; readable by you only)"
+		}
+		fmt.Fprintf(r, "%s\n  issuer: %s  client: %s\n  fossil user: %s (%s)\n  %s%s\n", h, e.Issuer, e.ClientID, firstNonEmpty(e.FossilUser, "-"), pw, state, where)
 	}
 }
 
