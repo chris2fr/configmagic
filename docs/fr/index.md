@@ -47,18 +47,7 @@ Récupérez le programme pour Linux, macOS ou Windows sur la [page des versions]
 
 **Rien à installer.** Les téléchargements pour Linux (amd64), macOS (Intel et Apple silicon) et Windows (amd64 et arm64 ; la version arm64 n'a pas été essayée sur du vrai matériel), en ligne de commande et applications de bureau, incluent [Fossil](https://fossil-scm.org) 2.28 et le décompressent au premier lancement. Vous n'avez pas besoin de connaître Fossil : ConfigMagic le pilote pour vous.
 
-**Seulement si** vous utilisez la version arm64 pour Linux, ou compilez ConfigMagic vous-même, Fossil doit être installé (le programme vous indique la commande pour votre système s'il manque) :
-
-| Système | Commande |
-|---|---|
-| Debian, Ubuntu | `sudo apt install fossil` |
-| Fedora, RHEL | `sudo dnf install fossil` |
-| Arch, Manjaro | `sudo pacman -S fossil` |
-| macOS | `brew install fossil` |
-| Windows | `scoop install fossil` ou `choco install fossil` |
-| Autre | [téléchargements prêts à l'emploi](https://fossil-scm.org/home/uv/download.html) |
-
-Pour utiliser votre propre Fossil plutôt que celui inclus, définissez `CONFIGMAGIC_FOSSIL=/chemin/vers/fossil` ou choisissez-le dans les Paramètres. Un serveur qui héberge des projets fait tourner Fossil comme serveur web et doit l'avoir installé ; voir [Héberger un projet](start/hosting.md).
+Seuls quelques cas demandent d'installer Fossil à part (Linux arm64, compilation depuis les sources, ou serveur qui héberge des projets) : voir [Installer Fossil](cli.md#installer-fossil).
 
 ## Configurations hébergées
 

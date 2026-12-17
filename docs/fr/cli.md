@@ -32,6 +32,21 @@ L'application Linux a besoin de WebKitGTK 4.1 (Ubuntu 24.04 ou plus récent, Fed
 
 Définissez `CONFIGMAGIC_HOME` pour déplacer `~/.configmagic`. Sauvegardez à la fois le fichier `.fossil` et votre dossier de travail : l'historique est dans le premier, les modifications non validées dans le second.
 
+## Installer Fossil
+
+**Seulement si** vous utilisez la version arm64 pour Linux, ou compilez ConfigMagic vous-même, Fossil doit être installé (le programme vous indique la commande pour votre système s'il manque) :
+
+| Système | Commande |
+|---|---|
+| Debian, Ubuntu | `sudo apt install fossil` |
+| Fedora, RHEL | `sudo dnf install fossil` |
+| Arch, Manjaro | `sudo pacman -S fossil` |
+| macOS | `brew install fossil` |
+| Windows | `scoop install fossil` ou `choco install fossil` |
+| Autre | [téléchargements prêts à l'emploi](https://fossil-scm.org/home/uv/download.html) |
+
+Pour utiliser votre propre Fossil plutôt que celui inclus, définissez `CONFIGMAGIC_FOSSIL=/chemin/vers/fossil` ou choisissez-le dans les Paramètres. Un serveur qui héberge des projets fait tourner Fossil comme serveur web et doit l'avoir installé ; voir [Héberger un projet](start/hosting.md).
+
 ## Démarrage rapide
 
 ```bash
