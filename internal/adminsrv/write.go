@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -98,7 +99,64 @@ func (s *Server) saveEmails(project string, list []string) error {
 	if err := os.WriteFile(tmp, []byte(body), 0o640); err != nil {
 		return err
 	}
-	return os.Rename(tmp, p)
+	if err := os.Rename(tmp, p); err != nil {
+		return err
+	}
+	if err := s.SyncHostList(); err != nil {
+		return fmt.Errorf("the list was saved, but the host list for the sign-in gate could not be written: %v", err)
+	}
+	return nil
+}
+
+// hostListBody is the union file for a gate that reads a single list: the global
+// administrators and everyone on the list of a project that lives in a subfolder
+// (team/beta), lower-cased, sorted, one per line. Lists of flat projects are not
+// in it: their own hosts have their own gates and lists.
+func (s *Server) hostListBody() string {
+	seen := map[string]bool{}
+	add := func(list []string) {
+		for _, e := range list {
+			if emailRe.MatchString(e) {
+				seen[e] = true
+			}
+		}
+	}
+	add(readList(s.cfg.AdminsFile))
+	for _, p := range s.projects() {
+		if strings.Contains(p, "/") {
+			add(s.allowedEmails(p))
+		}
+	}
+	all := make([]string, 0, len(seen))
+	for e := range seen {
+		all = append(all, e)
+	}
+	sort.Strings(all)
+	body := "# managed by configmagic admin: the administrators and the lists of the projects in subfolders. Do not edit by hand.\n"
+	if len(all) > 0 {
+		body += strings.Join(all, "\n") + "\n"
+	}
+	return body
+}
+
+// SyncHostList rewrites the host list when it differs (atomically, and not at all when
+// nothing changed, so whatever watches the file is not woken for nothing). It does
+// nothing when no host list is configured.
+func (s *Server) SyncHostList() error {
+	if s.cfg.HostList == "" {
+		return nil
+	}
+	s.hostMu.Lock()
+	defer s.hostMu.Unlock()
+	body := s.hostListBody()
+	if old, err := os.ReadFile(s.cfg.HostList); err == nil && string(old) == body {
+		return nil
+	}
+	tmp := s.cfg.HostList + ".tmp"
+	if err := os.WriteFile(tmp, []byte(body), 0o640); err != nil {
+		return err
+	}
+	return os.Rename(tmp, s.cfg.HostList)
 }
 
 type change struct {

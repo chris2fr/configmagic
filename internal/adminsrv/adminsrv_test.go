@@ -399,3 +399,76 @@ func TestSubfolderProjects(t *testing.T) {
 		t.Fatalf("emails file: %v %q", err, b)
 	}
 }
+
+// The host list: one file for a gate that reads a single list.
+func TestHostList(t *testing.T) {
+	s := setup(t)
+	d := s.cfg.ReposDir
+	host := filepath.Join(t.TempDir(), "host.txt")
+	s.cfg.HostList = host
+	mk := func(rel string) {
+		p := filepath.Join(d, filepath.FromSlash(rel)+".fossil")
+		os.MkdirAll(filepath.Dir(p), 0o755)
+		fossil(t, "new", "--admin-user", "t", p)
+	}
+	mk("team/beta")
+	mk("team/sub/gamma")
+	os.WriteFile(filepath.Join(s.cfg.EmailsDir, "team~beta.txt"), []byte("# c\nAna@Example.org\n"), 0o600)
+	os.WriteFile(filepath.Join(s.cfg.EmailsDir, "team~sub~gamma.txt"), []byte("bob@example.org\nana@example.org\nnot an address\n"), 0o600)
+	read := func() string { b, _ := os.ReadFile(host); return string(b) }
+
+	if err := s.SyncHostList(); err != nil {
+		t.Fatal(err)
+	}
+	got := read()
+	// administrators, then everyone on a nested project's list, once each, sorted; the flat
+	// project's list (sviatlana: boss, new) is not in it
+	for _, want := range []string{"root@example.org\n", "ana@example.org\n", "bob@example.org\n"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("missing %q in\n%s", want, got)
+		}
+	}
+	for _, no := range []string{"boss@example.org", "new@example.org", "not an address", "Ana@"} {
+		if strings.Contains(got, no) {
+			t.Errorf("%q must not be in the host list:\n%s", no, got)
+		}
+	}
+	if strings.Count(got, "ana@example.org") != 1 {
+		t.Errorf("duplicates:\n%s", got)
+	}
+	// nothing changed: the file is not rewritten
+	st1, _ := os.Stat(host)
+	time.Sleep(20 * time.Millisecond)
+	if err := s.SyncHostList(); err != nil {
+		t.Fatal(err)
+	}
+	if st2, _ := os.Stat(host); !st2.ModTime().Equal(st1.ModTime()) {
+		t.Error("the file was rewritten although nothing changed")
+	}
+	// adding an address through the admin site updates it at once
+	if c := post(s, "/api/emails/add", "root@example.org", `{"project":"team/beta","email":"zoe@example.org"}`, true).Code; c != 200 {
+		t.Fatalf("add: %d", c)
+	}
+	if !strings.Contains(read(), "zoe@example.org\n") {
+		t.Errorf("zoe not in\n%s", read())
+	}
+	// ...and a removal drops it
+	if c := post(s, "/api/emails/remove", "root@example.org", `{"project":"team/beta","email":"zoe@example.org"}`, true).Code; c != 200 {
+		t.Fatalf("remove: %d", c)
+	}
+	if strings.Contains(read(), "zoe@") {
+		t.Errorf("zoe still in\n%s", read())
+	}
+	// a flat project's change does not put its people in the host list
+	if c := post(s, "/api/emails/add", "root@example.org", `{"project":"sviatlana","email":"flat@example.org"}`, true).Code; c != 200 {
+		t.Fatalf("flat add: %d", c)
+	}
+	if strings.Contains(read(), "flat@") {
+		t.Errorf("flat project leaked into\n%s", read())
+	}
+	// no host list configured: nothing is written
+	s.cfg.HostList = ""
+	if err := s.SyncHostList(); err != nil {
+		t.Fatal(err)
+	}
+}

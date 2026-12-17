@@ -19,11 +19,12 @@ configmagic serve-admin --repos /var/fossil \
 | `--repos` | Dossier des fichiers `.fossil`, aussi dans des sous-dossiers, jusqu'à trois niveaux (obligatoire) | |
 | `--emails-dir` | Dossier des `<projet>.txt` (`team~beta.txt` pour le projet `team/beta`) : e-mails autorisés, un par ligne, `#` pour les commentaires | aucun (liste désactivée) |
 | `--admins` | Fichier des administrateurs généraux, un e-mail par ligne | aucun |
+| `--host-list` | Un seul fichier pour une passerelle qui ne sait lire qu'une liste : l'union des listes des projets en sous-dossiers et des administrateurs. Réécrit au démarrage et après chaque changement d'une telle liste (et seulement s'il diffère) | aucun |
 | `--audit` | Fichier où chaque modification est ajoutée | aucun |
 | `--listen` | Adresse. **Gardez 127.0.0.1.** | `127.0.0.1:8099` |
 | `--user-header` | En-tête portant l'e-mail connecté | `X-Forwarded-Email` |
 
-**Projets dans des sous-dossiers.** Un dépôt `<repos>/team/beta.fossil` est le projet `team/beta` (jusqu'à trois niveaux, comme un serveur Fossil lancé sur un dossier : il est servi sur `/team/beta`). Chaque partie du nom doit être un nom simple : pas de point au début, pas de `..`, pas de dossier atteint par un lien. Sa liste d'e-mails autorisés est `team~beta.txt`, avec `/` écrit `~`. La passerelle devant un hôte qui sert tout un dossier peut garder une seule liste pour l'hôte ; dans ce cas, la liste par projet d'ici n'est pas celle que lit la passerelle.
+**Projets dans des sous-dossiers.** Un dépôt `<repos>/team/beta.fossil` est le projet `team/beta` (jusqu'à trois niveaux, comme un serveur Fossil lancé sur un dossier : il est servi sur `/team/beta`). Chaque partie du nom doit être un nom simple : pas de point au début, pas de `..`, pas de dossier atteint par un lien. Sa liste d'e-mails autorisés est `team~beta.txt`, avec `/` écrit `~`. Une passerelle ne sait lire qu'un fichier : pour un hôte qui sert tout un dossier, pointez-la sur `--host-list` : ce fichier est tenu à jour pour vous, union triée des administrateurs et des listes de chaque projet en sous-dossier (les projets plats gardent leurs passerelles et listes, et n'y sont pas). Les listes par projet restent la source de vérité : ne créez le compte Fossil d'une personne dans un dépôt que si elle figure sur la liste de ce dépôt, pour qu'être admis par la passerelle ne donne pas accès à tous les dépôts.
 
 ## Ce qu'il fait
 

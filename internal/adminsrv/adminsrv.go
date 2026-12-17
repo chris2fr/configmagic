@@ -33,6 +33,7 @@ type Config struct {
 	ReposDir      string // folder holding <project>.fossil
 	EmailsDir     string // folder holding <project>.txt, the allowed e-mails (one per line)
 	AdminsFile    string // global administrators, one e-mail per line
+	HostList      string // optional: one file for a sign-in gate that can read only one list: the union of the lists of projects in subfolders and the administrators
 	SkinSSOLogout string // sign-out address written into applied skins (optional)
 	AuditFile     string // optional: every change is appended here
 	UserHeader    string // header the proxy fills with the signed-in e-mail
@@ -42,8 +43,9 @@ type Config struct {
 type Server struct {
 	cfg Config
 
-	mu    sync.Mutex
-	cache map[string]cachedUsers
+	mu     sync.Mutex
+	hostMu sync.Mutex // one rewrite of the host list at a time
+	cache  map[string]cachedUsers
 }
 
 type cachedUsers struct {

@@ -19,11 +19,12 @@ configmagic serve-admin --repos /var/fossil \
 | `--repos` | Folder holding the `.fossil` files, also in subfolders up to three levels deep (required) | |
 | `--emails-dir` | Folder holding `<project>.txt` (`team~beta.txt` for the project `team/beta`): allowed e-mails, one per line, `#` for comments | none (list disabled) |
 | `--admins` | File of global administrators, one e-mail per line | none |
+| `--host-list` | One file for a sign-in gate that can read only a single list: the union of the lists of the projects in subfolders and the administrators. Rewritten at start and after every change to such a list (and only when it differs) | none |
 | `--audit` | File where every change is appended | none |
 | `--listen` | Address. **Keep it on 127.0.0.1.** | `127.0.0.1:8099` |
 | `--user-header` | Header carrying the signed-in e-mail | `X-Forwarded-Email` |
 
-**Projects in subfolders.** A repository at `<repos>/team/beta.fossil` is the project `team/beta` (up to three levels, like a Fossil server run on a folder: it is served at `/team/beta`). Every part of the name must be a plain name: no leading dot, no `..`, no folders reached through a link. Its allowed-e-mail list is `team~beta.txt`, with `/` written `~`. The sign-in gate in front of a host that serves a whole folder may keep one list for the host; in that case the per-project list here is not what the gate reads.
+**Projects in subfolders.** A repository at `<repos>/team/beta.fossil` is the project `team/beta` (up to three levels, like a Fossil server run on a folder: it is served at `/team/beta`). Every part of the name must be a plain name: no leading dot, no `..`, no folders reached through a link. Its allowed-e-mail list is `team~beta.txt`, with `/` written `~`. A sign-in gate can read only one file, so for a host that serves a whole folder point the gate at `--host-list`: that file is kept up to date for you as the sorted union of the administrators and the lists of every project in a subfolder (flat projects keep their own gates and lists and are not in it). The per-project lists stay the source of truth: create each person's Fossil account in a repository only if they are on that repository's list, so being let through the gate does not give access to every repository.
 
 ## What it does
 
