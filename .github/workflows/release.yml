@@ -1,6 +1,6 @@
 name: release
 # Tag v* -> test, build the command line (6 platforms) and the desktop apps (Windows, Linux; macOS on demand),
-# optionally with Fossil bundled, and publish everything in one GitHub release.
+# optionally with Fossil bundled, the Android app (iOS on demand), and publish everything in one GitHub release.
 # By hand: Actions > release > Run workflow, tag = an existing tag to (re)build.
 on:
   push:
@@ -111,15 +111,62 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: "desktop-${{ matrix.name }}", path: dist/* }
 
+  # Phone apps (a thin shell around the server's phone-friendly pages, see mobile/README.md).
+  # Neither can block the release. Android is built on every tag, debug-signed so it can be
+  # installed by hand; iOS needs a macOS runner, so like the macOS desktop app it is built only
+  # when started by hand with "macos" ticked, and it is unsigned.
+  android:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG || github.ref }}
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.14.3" }
+      - name: Build the APK
+        run: |
+          v="${TAG#v}"; [ -n "$v" ] || v="0.0.0-dev"
+          gradle -p mobile/android --no-daemon assembleRelease -PversionName="$v" -PversionCode="$GITHUB_RUN_NUMBER"
+          mkdir -p dist
+          cp mobile/android/app/build/outputs/apk/release/app-release.apk dist/ConfigMagic-android.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: mobile-android, path: dist/* }
+
+  ios:
+    if: ${{ format('{0}', github.event.inputs.macos) == 'true' }}
+    runs-on: macos-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG || github.ref }}
+      - run: brew install xcodegen
+      - name: Build the unsigned app
+        working-directory: mobile/ios
+        run: |
+          v="${TAG#v}"; [ -n "$v" ] || v="0.0.0"
+          xcodegen generate
+          xcodebuild -project ConfigMagic.xcodeproj -scheme ConfigMagic -configuration Release -sdk iphoneos \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            MARKETING_VERSION="$v" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER"
+          rm -rf Payload && mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/ConfigMagic.app Payload/
+          mkdir -p ../../dist && zip -qry ../../dist/ConfigMagic-ios-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with: { name: mobile-ios, path: dist/* }
+
   publish:
     if: ${{ !cancelled() && needs.cli.result == 'success' && needs.desktop.result == 'success' }}
-    needs: [cli, desktop]
+    needs: [cli, desktop, android, ios]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with: { ref: "${{ env.TAG || github.ref }}" }
       - uses: actions/download-artifact@v4
-        with: { path: out, pattern: "{cli,desktop-*}", merge-multiple: true }
+        with: { path: out, pattern: "{cli,desktop-*,mobile-*}", merge-multiple: true }
       - name: Checksums and notes
         run: |
           cp licenses/FOSSIL-LICENSE.txt out/

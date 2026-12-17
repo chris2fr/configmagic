@@ -2,7 +2,14 @@
 
 **English** · [Français](../fr/start/phone.md)
 
-There is no ConfigMagic app for Android or iOS yet. The app works by running Fossil on your computer, which phones do not allow. What works on a phone today is the web.
+## The ConfigMagic app for Android and iOS
+
+There is a small ConfigMagic app for phones. It does not run Fossil on the phone, which phones do not allow; it is a shell around the pages your server serves. You add the address your administrator gave you (`https://…`, plain web addresses only), sign in as usual, and use the wiki, tickets and administration site below. The app remembers your servers and your sign-in, and opens the last server you used. Menu: **Servers** goes back to the list, **Reload** refreshes the page. Downloads open in the phone's browser, and only `https` pages are ever loaded.
+
+- **Android:** download `ConfigMagic-android.apk` from the [releases page](https://github.com/chris2fr/configmagic/releases) and open it (Android asks you to allow installing from that source). It is signed with a debug key, not a Play Store key.
+- **iOS:** `ConfigMagic-ios-unsigned.ipa` is built only on request and is unsigned, so it cannot be installed as it is: re-sign it with your own Apple ID (for example with AltStore or Sideloadly) or build it from `mobile/ios` in Xcode. See `mobile/README.md` in the source.
+
+This is new and the author has checked the Android build but has not yet run either app on a real phone. Without the app, what works on a phone is the web:
 
 ## Read and edit wiki and tickets
 
@@ -19,4 +26,4 @@ To install it like an app: in Chrome (Android) choose *Add to Home screen* or *I
 - Working folders and syncing files: use a computer for that.
 - Passwords shown once (new accounts, resets) are displayed on the page only; copy or pass them on straight away.
 
-Native apps are possible later; they would work with the hosted sites only (view and edit wiki and tickets), not with local folders.
+The phone apps work with hosted sites only (view and edit wiki and tickets, administer), not with local folders.

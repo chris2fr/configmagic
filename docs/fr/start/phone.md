@@ -2,7 +2,14 @@
 
 [English](../../start/phone.md) · **Français**
 
-Il n'existe pas encore d'application ConfigMagic pour Android ou iOS. L'application fait tourner Fossil sur votre ordinateur, ce que les téléphones n'autorisent pas. Ce qui marche aujourd'hui sur un téléphone, c'est le web.
+## L'application ConfigMagic pour Android et iOS
+
+Il existe une petite application ConfigMagic pour téléphones. Elle ne fait pas tourner Fossil sur le téléphone, ce que les téléphones n'autorisent pas ; c'est une coque autour des pages que votre serveur propose. Vous ajoutez l'adresse que votre administrateur vous a donnée (`https://…`, simples adresses web seulement), vous vous connectez comme d'habitude, puis vous utilisez le wiki, les tickets et le site d'administration décrits plus bas. L'application retient vos serveurs et votre connexion, et ouvre le dernier serveur utilisé. Menu : **Serveurs** revient à la liste, **Actualiser** recharge la page. Les téléchargements s'ouvrent dans le navigateur du téléphone, et seules les pages `https` sont chargées.
+
+- **Android :** téléchargez `ConfigMagic-android.apk` sur la [page des versions](https://github.com/chris2fr/configmagic/releases) et ouvrez-le (Android demande d'autoriser l'installation depuis cette source). Il est signé avec une clé de débogage, pas avec une clé du Play Store.
+- **iOS :** `ConfigMagic-ios-unsigned.ipa` n'est construit que sur demande et n'est pas signé : on ne peut pas l'installer tel quel. Resignez-le avec votre propre identifiant Apple (par exemple avec AltStore ou Sideloadly) ou compilez-le depuis `mobile/ios` dans Xcode. Voir `mobile/README.md` dans les sources.
+
+C'est nouveau : l'auteur a vérifié la construction Android mais n'a pas encore lancé les applications sur un vrai téléphone. Sans l'application, ce qui marche sur un téléphone, c'est le web :
 
 ## Lire et modifier le wiki et les tickets
 
@@ -19,4 +26,4 @@ Pour l'installer comme une application : dans Chrome (Android), *Ajouter à l'é
 - Les dossiers de travail et la synchronisation des fichiers : utilisez un ordinateur.
 - Les mots de passe affichés une fois (nouveaux comptes, réinitialisations) ne sont montrés que sur la page ; copiez-les ou transmettez-les aussitôt.
 
-Des applications natives sont possibles plus tard ; elles ne travailleraient qu'avec les sites hébergés (voir et modifier le wiki et les tickets), pas avec des dossiers locaux.
+Les applications pour téléphones ne travaillent qu'avec les sites hébergés (voir et modifier le wiki et les tickets, administrer), pas avec des dossiers locaux.

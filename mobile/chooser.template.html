@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>ConfigMagic</title>
+<style>
+:root{--bg:#f5f6fa;--card:#fff;--fg:#1c1b2e;--mut:#6b6f85;--line:#dcdfea;--accent:#5b3fd1;--err:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#14121f;--card:#1e1b2e;--fg:#ececf6;--mut:#9a9db5;--line:#34314a;--accent:#8c78f0;--err:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+header img{width:56px;height:56px;border-radius:14px}
+h1{font-size:1.4rem;margin:0}
+p{color:var(--mut);margin:6px 0 16px}
+.item{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin:8px 0}
+.item button.open{flex:1;text-align:left;background:none;border:0;color:var(--fg);padding:12px 14px;min-height:56px;font:inherit}
+.item b{display:block}
+.item span{color:var(--mut);font-size:.85rem;word-break:break-all}
+button.drop{background:none;border:0;color:var(--mut);min-width:44px;min-height:44px;font-size:1.2rem}
+form{display:grid;gap:8px;margin-top:20px}
+input{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:inherit}
+button.add{min-height:44px;border:0;border-radius:10px;background:var(--accent);color:#fff;font:inherit;font-weight:600}
+h2{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:24px 0 4px}
+#msg{color:var(--err);min-height:1.4em}
+#none{color:var(--mut)}
+</style></head><body><main>
+<header><img alt="" src="data:image/svg+xml;base64,@@ICON@@"><h1>ConfigMagic</h1></header>
+<p id="intro"></p>
+<div id="msg" role="alert"></div>
+<h2 id="hs"></h2>
+<div id="list"></div><div id="none"></div>
+<form id="f" autocomplete="off">
+ <input id="n" autocapitalize="words" spellcheck="false">
+ <input id="u" type="url" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="https://">
+ <button class="add" id="a" type="submit"></button>
+</form>
+</main>
+<script>
+"use strict";
+const L={en:{intro:"Open your ConfigMagic projects hosted on a server. Add the address your administrator gave you, then sign in as usual.",servers:"Servers",none:"No server yet.",name:"Name (optional)",url:"Address (https://admin.example.org)",add:"Add",drop:"Remove",bad:"The address must start with https:// and be a plain web address (no user name or password).",fail:"Could not open ",dup:"This server is already in the list."},
+fr:{intro:"Ouvrez vos projets ConfigMagic hébergés sur un serveur. Ajoutez l’adresse que votre administrateur vous a donnée, puis connectez-vous comme d’habitude.",servers:"Serveurs",none:"Aucun serveur pour l’instant.",name:"Nom (facultatif)",url:"Adresse (https://admin.exemple.org)",add:"Ajouter",drop:"Retirer",bad:"L’adresse doit commencer par https:// et être une simple adresse web (sans nom d’utilisateur ni mot de passe).",fail:"Impossible d’ouvrir ",dup:"Ce serveur est déjà dans la liste."}};
+const lang=(navigator.language||"en").toLowerCase().startsWith("fr")?"fr":"en", T=L[lang];
+document.documentElement.lang=lang;
+intro.textContent=T.intro;hs.textContent=T.servers;n.placeholder=T.name;u.placeholder=T.url;a.textContent=T.add;
+const KEY="configmagic.servers",LAST="configmagic.last";
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(v)?v.filter(s=>s&&typeof s.url=="string"&&typeof s.name=="string"):[]}catch(e){return[]}}
+// The iOS app also keeps what is stored here in its own settings (webkit.messageHandlers.cm),
+// because a bundled page has no durable localStorage there. Elsewhere that call does not exist.
+function put(k,v){if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);
+ try{window.webkit.messageHandlers.cm.postMessage({k:k,v:v===null?"":v})}catch(e){}}
+function save(v){put(KEY,JSON.stringify(v))}
+// Only plain https addresses: no credentials, no other scheme.
+function clean(raw){let x;try{x=new URL(String(raw).trim())}catch(e){return null}
+ if(x.protocol!=="https:"||x.username||x.password||!x.hostname)return null;x.hash="";return x.href}
+function go(url){put(LAST,url);location.replace(url)}
+function draw(){const v=load();list.textContent="";none.textContent=v.length?"":T.none;
+ v.forEach((s,i)=>{const d=document.createElement("div");d.className="item";
+  const o=document.createElement("button");o.className="open";o.type="button";
+  const b=document.createElement("b");b.textContent=s.name;const sp=document.createElement("span");sp.textContent=s.url;o.append(b,sp);o.onclick=()=>go(s.url);
+  const r=document.createElement("button");r.className="drop";r.type="button";r.textContent="✕";r.setAttribute("aria-label",T.drop+" "+s.name);
+  r.onclick=()=>{const w=load();w.splice(i,1);save(w);if(localStorage.getItem(LAST)===s.url)put(LAST,null);draw()};
+  d.append(o,r);list.append(d)})}
+f.onsubmit=e=>{e.preventDefault();msg.textContent="";const url=clean(u.value);if(!url){msg.textContent=T.bad;return}
+ const v=load();if(v.some(s=>s.url===url)){msg.textContent=T.dup;return}
+ v.push({name:(n.value.trim()||new URL(url).hostname).slice(0,60),url});save(v);n.value=u.value="";draw()};
+draw();
+// options come as ?auto=0&error=... (Android) or #auto=0&error=... (iOS)
+const q=new URLSearchParams(location.search||location.hash.replace(/^#/,""));
+if(q.get("error"))msg.textContent=T.fail+String(q.get("error")).slice(0,200);
+else if(q.get("auto")!=="0"){const last=localStorage.getItem(LAST);if(last&&load().some(s=>s.url===last))go(last)}
+</script></body></html>

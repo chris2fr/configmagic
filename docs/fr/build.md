@@ -22,6 +22,8 @@ Sous Ubuntu 22.04, l'application de bureau demande `just webkit_tags= desktop`, 
 |---|---|
 | Ligne de commande, toute plateforme | Oui, `just dist`. C'est du Go pur. |
 | Application de bureau pour Windows | Oui (`wails build -platform windows/amd64` ou `windows/arm64` ; les deux sont construites sur la machine Windows de la version) |
+| Application Android | Oui, avec le SDK Android : `cd mobile/android && gradle assembleRelease` (voir `mobile/README.md`). |
+| Application iOS | Non. Il faut Xcode : compilez-la sur un Mac ou la machine macOS de la CI. |
 | Application de bureau pour macOS | Non. Elle a besoin des bibliothèques d'Apple : compilez sur un Mac ou sur l'exécuteur macOS de la CI. |
 
 ## Inclure Fossil
