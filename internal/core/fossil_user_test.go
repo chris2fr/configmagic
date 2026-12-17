@@ -58,3 +58,34 @@ func TestRunFossilSQLErrorIsAnError(t *testing.T) {
 		t.Fatalf("a failed statement was reported as success: %v", err)
 	}
 }
+
+// Every reader that goes through `fossil sql` must see a failed statement as an
+// error, on the Fossil versions we bundle and the ones people have installed.
+func TestSQLReadersReportFailures(t *testing.T) {
+	if bin, _ := fossilBinary(); bin == "" {
+		t.Skip("no fossil")
+	}
+	t.Setenv("CONFIGMAGIC_HOME", t.TempDir())
+	dir, err := InitGroup("readers", t.TempDir()+"/w")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, q := range []string{"SELEC 1", "SELECT * FROM no_such_table", "SELECT 1; SELECT * FROM no_such_table", "SELECT json('{bad')"} {
+		if out, err := RunFossil(dir, "sql", q); err == nil {
+			t.Errorf("%q reported success: %q", q, out)
+		}
+	}
+	// a readable repository still reads
+	if _, err := GetProject(dir); err != nil {
+		t.Fatalf("GetProject: %v", err)
+	}
+	run := projectRunner(dir, "")
+	if _, err := readConfig(run); err != nil {
+		t.Fatalf("readConfig: %v", err)
+	}
+	// and a reader whose query fails reports it instead of "nothing there"
+	bad := func(args ...string) (string, error) { return RunFossil(dir, "sql", "SELECT * FROM no_such_table") }
+	if _, err := readConfig(bad); err == nil {
+		t.Fatal("readConfig turned a failed read into an empty result")
+	}
+}

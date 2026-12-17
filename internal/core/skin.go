@@ -208,9 +208,12 @@ func ApplySkin(dir, repoFile string, o SkinOptions) (string, error) {
 		}
 		// the page is recorded under a real user of the project: one who may administer it
 		author := ""
-		if out, err := run("sql", "SELECT login FROM user WHERE cap LIKE '%s%' OR cap LIKE '%a%' ORDER BY login LIMIT 1"); err == nil {
-			author = strings.ReplaceAll(strings.Trim(strings.TrimSpace(out), "'"), "''", "'")
+		out, aerr := run("sql", "SELECT login FROM user WHERE cap LIKE '%s%' OR cap LIKE '%a%' ORDER BY login LIMIT 1")
+		if aerr != nil {
+			// not "no administrator": we could not look
+			return msg + "; wiki pages not created (could not read the project's accounts: " + aerr.Error() + ")", nil
 		}
+		author = strings.ReplaceAll(strings.Trim(strings.TrimSpace(out), "'"), "''", "'")
 		if author == "" {
 			return msg + "; wiki pages not created (the project has no administrator account)", nil
 		}
