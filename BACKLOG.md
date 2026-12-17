@@ -18,3 +18,10 @@ Things noticed and not done yet. Newest first. Delete a line when it is done.
   - **What the message means.** It is Keycloak's, raised when one login session already holds one user (here `chris`) and a later step identifies a different one. Likely ways in, none confirmed: the address opened in a second tab or reused after a first attempt; typing a different username (or choosing a different identity provider) while the browser still has a session for `chris`; a login started from another client in the same browser.
   - **What would settle it.** Ask Chris: which username was typed, whether the page was opened twice, and whether the realm offers an upstream identity provider. A repeat in a private window with only the printed address would show whether it is the browser's old session.
   - **Still open:** whether the `master` realm is the right one for this client (a realm for people may be better). (The hint is now printed with the first address too.)
+
+## Multilingual site (added after v0.1.10)
+
+French pages are marked `lang="fr"` and the theme's own words (search, previous, next, edit) are translated by `mkdocs/hooks.py`. What is still shared: one navigation menu that lists English then French, and one search index.
+
+- Try `mkdocs-static-i18n` for a real per-language site: language switcher, a French menu, French search. It needs the English pages moved (`docs/en/` or `page.en.md`), a new build dependency, and a check of what it offers on the plain MkDocs theme (its switcher is made for Material).
+- Keep the URLs: English at `/`, French at `/fr/`.

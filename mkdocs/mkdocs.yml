@@ -71,6 +71,9 @@ nav:
             - Déployer: fr/admin/deploy.md
             - Exploitation: fr/admin/operations.md
 
+hooks:
+    - hooks.py
+
 docs_dir: ../docs
 
 site_dir: ../site
