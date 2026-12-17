@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ConfigMagic</title>
 <style>
+ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top:1px solid #8884}.rqmsg{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0}
   :root { --bg:#f6f7f9; --fg:#1b1f24; --muted:#667085; --card:#fff; --line:#dde1e7; --accent:#5b3fd1; --bad:#b42318; --ok:#067647; }
   :root { color-scheme:light dark; }
   @media (prefers-color-scheme: dark) { :root { --bg:#14161a; --fg:#e8eaed; --muted:#9aa3b2; --card:#1e2127; --line:#2f343c; --accent:#7357e4; --bad:#f97066; --on-bad:#14161a; --ok:#47cd89; } }
@@ -163,7 +164,7 @@
 </dialog>
 <dialog id="about" class="about">
   <!-- the logo, inlined from branding/logo.svg (re-inline it when the logo changes) -->
-  <img class="about-logo" alt="" width="112" height="112" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idCBkIj4KICA8dGl0bGUgaWQ9InQiPkNvbmZpZ01hZ2ljPC90aXRsZT4KICA8ZGVzYyBpZD0iZCI+QSBmcmllbmRseSBkb2csIHRoZSB1c2VyLCByZXN0cyBhIHBhdyBvbiBhIGNvbXB1dGVyIG1vdXNlLjwvZGVzYz4KICA8ZGVmcz4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0ic2t5IiBjeD0iMC4zNSIgY3k9IjAuMyIgcj0iMC45Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNlOGVhZWEiLz48c3RvcCBvZmZzZXQ9IjAuNiIgc3RvcC1jb2xvcj0iI2IzYjdiNyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzg2OGE4YSIvPjwvcmFkaWFsR3JhZGllbnQ+CiAgICA8Y2xpcFBhdGggaWQ9ImNhcmQiPjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTA0Ii8+PC9jbGlwUGF0aD4KICA8L2RlZnM+CiAgPGcgY2xpcC1wYXRoPSJ1cmwoI2NhcmQpIj4KICAgIDxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiBmaWxsPSJ1cmwoI3NreSkiLz4KICAgIDxyZWN0IHg9IjE0IiB5PSIxNCIgd2lkdGg9IjQ4NCIgaGVpZ2h0PSI0ODQiIHJ4PSI5MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYjVlM2IwIiBzdHJva2Utd2lkdGg9IjciLz48cmVjdCB4PSIzMCIgeT0iMzAiIHdpZHRoPSI0NTIiIGhlaWdodD0iNDUyIiByeD0iNzgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2I1ZTNiMCIgc3Ryb2tlLXdpZHRoPSIyLjUiIG9wYWNpdHk9Ii43Ii8+CiAgICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzMi44IDU1LjIpIHNjYWxlKDMuNikiPgogIDxnIHN0cm9rZT0iIzBkMmIxYSIgc3Ryb2tlLXdpZHRoPSIzLjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+CiAgICA8IS0tIHRhaWwgLS0+CiAgICA8cGF0aCBkPSJNMzAgOTYgcS0xOCAtNCAtMTYgLTI0IHEyIC04IDggLTQgcS0yIDE0IDEyIDE4eiIgZmlsbD0iI2Q5YTA2NiIvPgogICAgPCEtLSBib2R5LCBzaXR0aW5nIC0tPgogICAgPHBhdGggZD0iTTMyIDExMiBxLTYgLTMwIDYgLTQ2IGg0MCBxMTQgMTYgOCA0NnoiIGZpbGw9IiNkOWEwNjYiLz4KICAgIDxwYXRoIGQ9Ik01MiAxMTIgcS0yIC0yMiA4IC0zNCBxMTAgMTIgOCAzNHoiIGZpbGw9IiNmM2RjYzAiIHN0cm9rZS13aWR0aD0iMi40Ii8+CiAgICA8IS0tIGNvbXB1dGVyIG1vdXNlIGFuZCBpdHMgY2FibGUgLS0+CiAgICA8cGF0aCBkPSJNMTA0IDEwNCBxMTQgLTIgMTQgLTE0IHEwIC0xNCAtMTQgLTEyIiBmaWxsPSJub25lIiBzdHJva2U9IiM1YjY1NzMiIHN0cm9rZS13aWR0aD0iMi42Ii8+CiAgICA8cGF0aCBkPSJNODYgOTggcTAgLTE2IDE0IC0xNiBxMTQgMCAxNCAxNiBxMCAxNCAtMTQgMTQgcS0xNCAwIC0xNCAtMTR6IiBmaWxsPSIjYzlkMWQ5Ii8+CiAgICA8cGF0aCBkPSJNODYgOTYgaDI4IE0xMDAgODIgdjE0IiBmaWxsPSJub25lIiBzdHJva2Utd2lkdGg9IjIuNCIvPgogICAgPCEtLSB0aGUgcGF3IG9uIHRoZSBtb3VzZSAtLT4KICAgIDxlbGxpcHNlIGN4PSI5NCIgY3k9IjkyIiByeD0iMTEiIHJ5PSI4IiBmaWxsPSIjZDlhMDY2Ii8+CiAgICA8cGF0aCBkPSJNODkgOTIgdjMgTTk0IDkxIHY0IE05OSA5MiB2MyIgZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgICA8cGF0aCBkPSJNNzAgNzAgcTggOCAxNCAxOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDlhMDY2IiBzdHJva2Utd2lkdGg9IjkiLz4KICAgIDxwYXRoIGQ9Ik03MCA3MCBxOCA4IDE0IDE4IiBmaWxsPSJub25lIiBzdHJva2Utd2lkdGg9IjMuMiIgb3BhY2l0eT0iMCIvPgogICAgPCEtLSBlYXJzIChmbG9wcHkpIC0tPgogICAgPHBhdGggZD0iTTM0IDI2IHEtMTQgNCAtMTIgMjQgcTIgMTAgMTIgOCBxNCAtMTQgMiAtMzB6IiBmaWxsPSIjOGE1YTMzIi8+CiAgICA8cGF0aCBkPSJNODYgMjYgcTE0IDQgMTIgMjQgcS0yIDEwIC0xMiA4IHEtNCAtMTQgLTIgLTMweiIgZmlsbD0iIzhhNWEzMyIvPgogICAgPCEtLSBoZWFkIC0tPgogICAgPHBhdGggZD0iTTM0IDQyIHEwIC0yNiAyNiAtMjYgcTI2IDAgMjYgMjYgcTAgMjggLTI2IDI4IHEtMjYgMCAtMjYgLTI4eiIgZmlsbD0iI2Q5YTA2NiIvPgogICAgPCEtLSBtdXp6bGUgLS0+CiAgICA8ZWxsaXBzZSBjeD0iNjAiIGN5PSI1NSIgcng9IjE1IiByeT0iMTEiIGZpbGw9IiNmM2RjYzAiLz4KICAgIDxlbGxpcHNlIGN4PSI2MCIgY3k9IjQ4IiByeD0iNS4yIiByeT0iMy42IiBmaWxsPSIjMGQyYjFhIi8+CiAgICA8cGF0aCBkPSJNNjAgNTIgdjUgTTYwIDU3IHEtNSA1IC0xMCAxIE02MCA1NyBxNSA1IDEwIDEiIGZpbGw9Im5vbmUiIHN0cm9rZS13aWR0aD0iMi40Ii8+CiAgICA8cGF0aCBkPSJNNTYgNjIgcTQgOCA4IDAgeiIgZmlsbD0iI2ZmOGZhMyIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPC9nPgogIDwhLS0gZXllcyAtLT4KICA8Y2lyY2xlIGN4PSI0OSIgY3k9IjM4IiByPSI0LjQiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzBkMmIxYSIgc3Ryb2tlLXdpZHRoPSIyIi8+PGNpcmNsZSBjeD0iNzEiIGN5PSIzOCIgcj0iNC40IiBmaWxsPSIjZmZmIiBzdHJva2U9IiMwZDJiMWEiIHN0cm9rZS13aWR0aD0iMiIvPgogIDxjaXJjbGUgY3g9IjUwIiBjeT0iMzkiIHI9IjIuMiIgZmlsbD0iIzBkMmIxYSIvPjxjaXJjbGUgY3g9IjcyIiBjeT0iMzkiIHI9IjIuMiIgZmlsbD0iIzBkMmIxYSIvPgogIDxwYXRoIGQ9Ik00MyAzMCBxNiAtNCAxMiAtMSBNNjUgMjkgcTYgLTMgMTIgMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMGQyYjFhIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CjwvZz4KICA8L2c+Cjwvc3ZnPgo=">
+  <img class="about-logo" alt="" width="112" height="112" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idCBkIj4KICA8dGl0bGUgaWQ9InQiPkNvbmZpZ01hZ2ljPC90aXRsZT4KICA8ZGVzYyBpZD0iZCI+Q2xvc2UtdXAgb2YgYSBkb2figJlzIHBhdyByZXN0aW5nIG9uIGEgY29tcHV0ZXIgbW91c2UuPC9kZXNjPgogIDxkZWZzPgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJza3kiIGN4PSIwLjM1IiBjeT0iMC4zIiByPSIwLjkiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2U4ZWFlYSIvPjxzdG9wIG9mZnNldD0iMC42IiBzdG9wLWNvbG9yPSIjYjNiN2I3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjODY4YThhIi8+PC9yYWRpYWxHcmFkaWVudD4KICAgIDxjbGlwUGF0aCBpZD0iY2FyZCI+PHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMDQiLz48L2NsaXBQYXRoPgogIDwvZGVmcz4KICA8ZyBjbGlwLXBhdGg9InVybCgjY2FyZCkiPgogICAgPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIGZpbGw9InVybCgjc2t5KSIvPgogICAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTc1NCAtNjc0KSBzY2FsZSgxMCkiPgogIDxnIHN0cm9rZT0iIzBkMmIxYSIgc3Ryb2tlLXdpZHRoPSIzLjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+CiAgICA8IS0tIHRhaWwgLS0+CiAgICA8cGF0aCBkPSJNMzAgOTYgcS0xOCAtNCAtMTYgLTI0IHEyIC04IDggLTQgcS0yIDE0IDEyIDE4eiIgZmlsbD0iI2Q5YTA2NiIvPgogICAgPCEtLSBib2R5LCBzaXR0aW5nIC0tPgogICAgPHBhdGggZD0iTTMyIDExMiBxLTYgLTMwIDYgLTQ2IGg0MCBxMTQgMTYgOCA0NnoiIGZpbGw9IiNkOWEwNjYiLz4KICAgIDxwYXRoIGQ9Ik01MiAxMTIgcS0yIC0yMiA4IC0zNCBxMTAgMTIgOCAzNHoiIGZpbGw9IiNmM2RjYzAiIHN0cm9rZS13aWR0aD0iMi40Ii8+CiAgICA8IS0tIGNvbXB1dGVyIG1vdXNlIGFuZCBpdHMgY2FibGUgLS0+CiAgICA8cGF0aCBkPSJNMTA0IDEwNCBxMTQgLTIgMTQgLTE0IHEwIC0xNCAtMTQgLTEyIiBmaWxsPSJub25lIiBzdHJva2U9IiM1YjY1NzMiIHN0cm9rZS13aWR0aD0iMi42Ii8+CiAgICA8cGF0aCBkPSJNODYgOTggcTAgLTE2IDE0IC0xNiBxMTQgMCAxNCAxNiBxMCAxNCAtMTQgMTQgcS0xNCAwIC0xNCAtMTR6IiBmaWxsPSIjYzlkMWQ5Ii8+CiAgICA8cGF0aCBkPSJNODYgOTYgaDI4IE0xMDAgODIgdjE0IiBmaWxsPSJub25lIiBzdHJva2Utd2lkdGg9IjIuNCIvPgogICAgPCEtLSB0aGUgcGF3IG9uIHRoZSBtb3VzZSAtLT4KICAgIDxlbGxpcHNlIGN4PSI5NCIgY3k9IjkyIiByeD0iMTEiIHJ5PSI4IiBmaWxsPSIjZDlhMDY2Ii8+CiAgICA8cGF0aCBkPSJNODkgOTIgdjMgTTk0IDkxIHY0IE05OSA5MiB2MyIgZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgICA8cGF0aCBkPSJNNzAgNzAgcTggOCAxNCAxOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDlhMDY2IiBzdHJva2Utd2lkdGg9IjkiLz4KICAgIDxwYXRoIGQ9Ik03MCA3MCBxOCA4IDE0IDE4IiBmaWxsPSJub25lIiBzdHJva2Utd2lkdGg9IjMuMiIgb3BhY2l0eT0iMCIvPgogICAgPCEtLSBlYXJzIChmbG9wcHkpIC0tPgogICAgPHBhdGggZD0iTTM0IDI2IHEtMTQgNCAtMTIgMjQgcTIgMTAgMTIgOCBxNCAtMTQgMiAtMzB6IiBmaWxsPSIjOGE1YTMzIi8+CiAgICA8cGF0aCBkPSJNODYgMjYgcTE0IDQgMTIgMjQgcS0yIDEwIC0xMiA4IHEtNCAtMTQgLTIgLTMweiIgZmlsbD0iIzhhNWEzMyIvPgogICAgPCEtLSBoZWFkIC0tPgogICAgPHBhdGggZD0iTTM0IDQyIHEwIC0yNiAyNiAtMjYgcTI2IDAgMjYgMjYgcTAgMjggLTI2IDI4IHEtMjYgMCAtMjYgLTI4eiIgZmlsbD0iI2Q5YTA2NiIvPgogICAgPCEtLSBtdXp6bGUgLS0+CiAgICA8ZWxsaXBzZSBjeD0iNjAiIGN5PSI1NSIgcng9IjE1IiByeT0iMTEiIGZpbGw9IiNmM2RjYzAiLz4KICAgIDxlbGxpcHNlIGN4PSI2MCIgY3k9IjQ4IiByeD0iNS4yIiByeT0iMy42IiBmaWxsPSIjMGQyYjFhIi8+CiAgICA8cGF0aCBkPSJNNjAgNTIgdjUgTTYwIDU3IHEtNSA1IC0xMCAxIE02MCA1NyBxNSA1IDEwIDEiIGZpbGw9Im5vbmUiIHN0cm9rZS13aWR0aD0iMi40Ii8+CiAgICA8cGF0aCBkPSJNNTYgNjIgcTQgOCA4IDAgeiIgZmlsbD0iI2ZmOGZhMyIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPC9nPgogIDwhLS0gZXllcyAtLT4KICA8Y2lyY2xlIGN4PSI0OSIgY3k9IjM4IiByPSI0LjQiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzBkMmIxYSIgc3Ryb2tlLXdpZHRoPSIyIi8+PGNpcmNsZSBjeD0iNzEiIGN5PSIzOCIgcj0iNC40IiBmaWxsPSIjZmZmIiBzdHJva2U9IiMwZDJiMWEiIHN0cm9rZS13aWR0aD0iMiIvPgogIDxjaXJjbGUgY3g9IjUwIiBjeT0iMzkiIHI9IjIuMiIgZmlsbD0iIzBkMmIxYSIvPjxjaXJjbGUgY3g9IjcyIiBjeT0iMzkiIHI9IjIuMiIgZmlsbD0iIzBkMmIxYSIvPgogIDxwYXRoIGQ9Ik00MyAzMCBxNiAtNCAxMiAtMSBNNjUgMjkgcTYgLTMgMTIgMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMGQyYjFhIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CjwvZz4KICAgIDxyZWN0IHg9IjE0IiB5PSIxNCIgd2lkdGg9IjQ4NCIgaGVpZ2h0PSI0ODQiIHJ4PSI5MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYjVlM2IwIiBzdHJva2Utd2lkdGg9IjciLz48cmVjdCB4PSIzMCIgeT0iMzAiIHdpZHRoPSI0NTIiIGhlaWdodD0iNDUyIiByeD0iNzgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2I1ZTNiMCIgc3Ryb2tlLXdpZHRoPSIyLjUiIG9wYWNpdHk9Ii43Ii8+CiAgPC9nPgo8L3N2Zz4K">
   <h1>ConfigMagic</h1>
   <p id="about-version" class="muted"></p>
   <p>Configuration management on top of Fossil: document where things are, never the secrets themselves.</p>
@@ -331,6 +332,7 @@ const FR = {
  "Where accounts are managed. You must be logged in to it (configmagic login). Leave empty to hide the Accounts section.": "Là où les comptes sont gérés. Vous devez y être connecté (configmagic login). Laissez vide pour masquer la section Comptes.",
  "Project on the administration site": "Projet sur le site d'administration",
  "Accounts of this project": "Comptes de ce projet",
+ "Access requests": "Demandes d’accès", "No requests are waiting.": "Aucune demande en attente.", "Accept": "Accepter", "Refuse": "Refuser", "Request accepted": "Demande acceptée", "Request refused": "Demande refusée", "Accept the request of": "Accepter la demande de", "Refuse the request of": "Refuser la demande de", "Requests are not set up on the administration site.": "Les demandes ne sont pas configurées sur le site d’administration.",
  "Account": "Compte", "Rights": "Droits", "Actions": "Actions",
  "e-mail of the new account": "e-mail du nouveau compte",
  "rights (empty = default)": "droits (vide = par défaut)",
@@ -491,6 +493,9 @@ const select = guard(async name => {
       <p id="acpw" role="status" hidden></p>
       <table id="actable"><caption class="muted">Accounts of this project</caption><thead><tr><th scope="col">Account</th><th scope="col">Rights</th><th scope="col">Actions</th></tr></thead><tbody></tbody></table>
       <div class="row"><input id="acemail" placeholder="e-mail of the new account"><input id="accaps" placeholder="rights (empty = default)"><button class="primary" id="accreate">Create account</button></div>
+      <h3>Access requests</h3>
+      <p class="muted" id="rqmsg" role="status"></p>
+      <ul id="rqlist" class="plain"></ul>
     </div>
     <h2>Go to version</h2>
     <div class="row"><input id="ver" placeholder="version hash, tag or date"><button id="rb">Check out</button><button id="up">Back to latest</button></div>`;
@@ -538,12 +543,27 @@ const select = guard(async name => {
       }));
     });
     const showPw = (login, pw) => { const e = $('acpw'); e.hidden = false; e.textContent = t('Password for') + ' ' + login + ': ' + pw + ' — ' + t('shown once, copy it now.'); e.focus && e.setAttribute('tabindex', '-1'); e.focus(); };
-    sel.onchange = load;
+    const loadReq = guard(async () => {
+      const r = await api('admin', { op: 'requests', project: sel.value });
+      $('rqmsg').textContent = !r.configured ? t('Requests are not set up on the administration site.') : r.requests.length ? '' : t('No requests are waiting.');
+      // the message is free text written by the person asking: it goes in as text, never as markup
+      $('rqlist').innerHTML = r.requests.map((q, i) => `<li><strong>${esc(q.email)}</strong>${q.service ? ' · ' + esc(q.service) : ''}${q.date ? ' · ' + esc(q.date.slice(0, 10)) : ''}
+        <div class="rqmsg" data-i="${i}"></div>
+        <button data-a="accept" data-i="${i}" aria-label="${t('Accept the request of')} ${esc(q.email)}">${t('Accept')}</button>
+        <button data-a="refuse" data-i="${i}" aria-label="${t('Refuse the request of')} ${esc(q.email)}">${t('Refuse')}</button></li>`).join('');
+      $('rqlist').querySelectorAll('.rqmsg').forEach(e => { e.textContent = r.requests[+e.dataset.i].message || ''; });
+      $('rqlist').querySelectorAll('button').forEach(b => b.onclick = guard(async () => {
+        const q = r.requests[+b.dataset.i], acc = b.dataset.a === 'accept';
+        await api('admin', { op: acc ? 'request-accept' : 'request-refuse', project: sel.value, id: q.id, email: q.id }, true);
+        toast(t(acc ? 'Request accepted' : 'Request refused')); loadReq(); load();
+      }));
+    });
+    sel.onchange = () => { load(); loadReq(); };
     $('accreate').onclick = guard(async () => {
       const x = await api('admin', { op: 'create', project: sel.value, email: $('acemail').value.trim(), caps: $('accaps').value.trim() }, true);
       $('acemail').value = ''; showPw(x.login, x.password); load();
     });
-    load();
+    load(); loadReq();
   };
   acct();
   $('fossilui').onclick = guard(() => openFossilUI(name));

@@ -262,7 +262,11 @@ func (a *App) SkinRestore(group string) (text, error) {
 // AdminOp calls the administration site (accounts panel): whoami, users, create, caps,
 // password or delete. It uses the SSO login stored for that site.
 func (a *App) AdminOp(op, project, email, caps string) (any, error) {
-	out, err := core.AdminOp(op, map[string]string{"project": project, "email": email, "caps": caps})
+	args := map[string]string{"project": project, "email": email, "caps": caps}
+	if strings.HasPrefix(op, "request-") {
+		args["id"] = email // the page's fourth slot carries the request's id for these operations
+	}
+	out, err := core.AdminOp(op, args)
 	if err != nil {
 		return nil, accessFail(err)
 	}

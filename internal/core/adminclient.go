@@ -61,12 +61,15 @@ var adminOps = map[string]struct {
 	write bool
 	keys  []string // fields sent
 }{
-	"whoami":   {"/api/whoami", false, nil},
-	"users":    {"/api/users", false, []string{"project"}},
-	"create":   {"/api/users/create", true, []string{"project", "email", "caps"}},
-	"caps":     {"/api/users/caps", true, []string{"project", "email", "caps"}},
-	"password": {"/api/users/password", true, []string{"project", "email"}},
-	"delete":   {"/api/users/delete", true, []string{"project", "email"}},
+	"whoami":         {"/api/whoami", false, nil},
+	"users":          {"/api/users", false, []string{"project"}},
+	"create":         {"/api/users/create", true, []string{"project", "email", "caps"}},
+	"caps":           {"/api/users/caps", true, []string{"project", "email", "caps"}},
+	"password":       {"/api/users/password", true, []string{"project", "email"}},
+	"delete":         {"/api/users/delete", true, []string{"project", "email"}},
+	"requests":       {"/api/requests", false, []string{"project"}},
+	"request-accept": {"/api/requests/accept", true, []string{"project", "id"}},
+	"request-refuse": {"/api/requests/refuse", true, []string{"project", "id"}},
 }
 
 // AdminWrites says whether an operation changes anything (so callers can require POST).

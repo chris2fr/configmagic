@@ -20,6 +20,7 @@ configmagic serve-admin --repos /var/fossil \
 | `--emails-dir` | Folder holding `<project>.txt` (`team~beta.txt` for the project `team/beta`): allowed e-mails, one per line, `#` for comments | none (list disabled) |
 | `--admins` | File of global administrators, one e-mail per line | none |
 | `--host-list` | One file for a sign-in gate that can read only a single list: the union of the lists of the projects in subfolders and the administrators. Rewritten at start and after every change to such a list (and only when it differs) | none |
+| `--requests-dir` | Folder where the access-request page drops one JSON file per request. When set, administrators see the waiting requests and accept or refuse them | none |
 | `--audit` | File where every change is appended | none |
 | `--listen` | Address. **Keep it on 127.0.0.1.** | `127.0.0.1:8099` |
 | `--user-header` | Header carrying the signed-in e-mail | `X-Forwarded-Email` |
@@ -93,3 +94,13 @@ When the sign-in gate refuses someone, ConfigMagic can offer an **Ask for access
 - for programs, a JSON body on the 403: `{"error":"access_denied","cause":"gate","request_url":"https://example.org/ask?…"}`.
 
 Put only the service host and the project name in the address, never a token or the person's e-mail address. A refusal that says nothing keeps today's behaviour: the person gets a request text to send to whoever runs the server. The address is not used for sign-in problems, only for "not allowed".
+
+## Access requests
+
+Someone refused by the gate can ask for access on a request page. That page writes one JSON file per request into the folder given to `--requests-dir` (the folder must be writable by the group that runs `serve-admin`, mode 0660 on the files):
+
+```json
+{"id":"2026-12-01-ab12","date":"2026-12-01T09:30:00Z","courriel":"alex@example.org","projet":"team/beta","service":"fossil.example.org","message":"free text, 500 characters at most","statut":"attente"}
+```
+
+The administrators of the project see the requests with `statut` `attente` under **Access requests**, in the app (Accounts) and in the browser administration page. **Accept** adds the e-mail to the project's allowed list (and to the `--host-list` file) and sets `acceptee`; **Refuse** sets `refusee`. Both are audited, rewrite the file in one step, and refuse a request already answered. The message is shown as plain text, never as markup. Nothing is e-mailed: tell the person yourself, or let your request page do it. Accepting does not create a Fossil account; do that under Users.
