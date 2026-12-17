@@ -19,6 +19,8 @@ While it waits, it repeats the address and code every minute, with the time left
 
 If the page says **"You are already authenticated as different user … Please sign out first"**, your browser is signed in to the login service as someone else. Sign out there (for Keycloak, the account page of that realm) or open the address in a private window.
 
+If `clone` or `sync` ends with **"502 Bad Gateway"**, the request never reached the server: ConfigMagic's local relay could not connect. It now prints the real reason on your terminal first, for example "could not reach host: … (the server answered the secure handshake badly: it may have no site or certificate for this name)". Check the address; a project that does not exist on that server gives this kind of error.
+
 After that, nothing changes in how you work:
 
 ```bash

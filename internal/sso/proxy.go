@@ -4,11 +4,14 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"fmt"
+	"io"
 	"net"
 	"net/http"
 	"net/http/httputil"
 	"net/url"
+	"os"
 	"strings"
+	"sync"
 )
 
 // Proxy is a local reverse proxy that adds the SSO bearer token to requests to
@@ -60,7 +63,10 @@ func StartProxy(target *url.URL, token func() (string, error)) (*Proxy, error) {
 			return nil
 		},
 		ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) {
-			http.Error(w, fmt.Sprintf("sso proxy: %v", err), http.StatusBadGateway)
+			// Fossil shows only "502 Bad Gateway", so say the real reason on the terminal too.
+			msg := unreachable(target.Host, err)
+			reportOnce(msg)
+			http.Error(w, "sso proxy: "+msg, http.StatusBadGateway)
 		},
 	}
 	h := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -81,3 +87,39 @@ func StartProxy(target *url.URL, token func() (string, error)) (*Proxy, error) {
 
 // Close stops the proxy.
 func (p *Proxy) Close() { _ = p.srv.Close() }
+
+// ErrorLog is where the relay says why it could not reach the server.
+var ErrorLog io.Writer = os.Stderr
+
+var (
+	lastMu  sync.Mutex
+	lastMsg string
+)
+
+// reportOnce prints a problem, but not the same one twice in a row (Fossil retries).
+func reportOnce(msg string) {
+	lastMu.Lock()
+	defer lastMu.Unlock()
+	if msg == lastMsg {
+		return
+	}
+	lastMsg = msg
+	fmt.Fprintln(ErrorLog, "configmagic: "+msg)
+}
+
+// unreachable words a connection failure with a hint when the cause is common.
+func unreachable(host string, err error) string {
+	e := err.Error()
+	msg := fmt.Sprintf("could not reach %s: %v", host, err)
+	switch {
+	case strings.Contains(e, "tls:") || strings.Contains(e, "x509:"):
+		msg += " (the server answered the secure handshake badly: it may have no site or certificate for this name, so check the address)"
+	case strings.Contains(e, "no such host"):
+		msg += " (the name does not resolve: check the address)"
+	case strings.Contains(e, "connection refused"):
+		msg += " (nothing is listening there: is the server running?)"
+	case strings.Contains(e, "deadline exceeded") || strings.Contains(e, "timeout"):
+		msg += " (no answer in time: check the network and the server)"
+	}
+	return msg
+}

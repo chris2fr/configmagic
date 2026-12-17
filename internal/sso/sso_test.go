@@ -3,7 +3,9 @@ package sso
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -226,5 +228,44 @@ func TestLoginRepeatsTheAddressWhileWaiting(t *testing.T) {
 	}
 	if n < 2 || !strings.Contains(gotURL, "ABCD-1234") || left <= 0 {
 		t.Fatalf("reminders=%d url=%q left=%v", n, gotURL, left)
+	}
+}
+
+func TestProxySaysWhyItCannotReachTheServer(t *testing.T) {
+	// a port nobody listens on
+	ln, _ := net.Listen("tcp", "127.0.0.1:0")
+	addr := ln.Addr().String()
+	ln.Close()
+	target, _ := url.Parse("http://" + addr)
+	var log strings.Builder
+	old := ErrorLog
+	ErrorLog = &log
+	lastMsg = ""
+	defer func() { ErrorLog = old }()
+	p, err := StartProxy(target, func() (string, error) { return "tok", nil })
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer p.Close()
+	for i := 0; i < 2; i++ {
+		resp, err := http.Get(p.BaseURL + "/x")
+		if err != nil {
+			t.Fatal(err)
+		}
+		body, _ := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		if resp.StatusCode != 502 || !strings.Contains(string(body), "could not reach "+addr) {
+			t.Fatalf("%d %s", resp.StatusCode, body)
+		}
+	}
+	out := log.String()
+	if !strings.Contains(out, "could not reach "+addr) || !strings.Contains(out, "nothing is listening") || strings.Contains(out, "tok") {
+		t.Fatalf("terminal message: %q", out)
+	}
+	if strings.Count(out, "could not reach") != 1 {
+		t.Fatalf("the same problem should be said once: %q", out)
+	}
+	if m := unreachable("h", errors.New("remote error: tls: internal error")); !strings.Contains(m, "no site or certificate") {
+		t.Fatalf("tls hint missing: %s", m)
 	}
 }
