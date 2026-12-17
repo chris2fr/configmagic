@@ -6,10 +6,17 @@
 <title>ConfigMagic</title>
 <style>
   :root { --bg:#f6f7f9; --fg:#1b1f24; --muted:#667085; --card:#fff; --line:#dde1e7; --accent:#5b3fd1; --bad:#b42318; --ok:#067647; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#14161a; --fg:#e8eaed; --muted:#9aa3b2; --card:#1e2127; --line:#2f343c; --accent:#9b87f5; --bad:#f97066; --ok:#47cd89; } }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14161a; --fg:#e8eaed; --muted:#9aa3b2; --card:#1e2127; --line:#2f343c; --accent:#7357e4; --bad:#f97066; --on-bad:#14161a; --ok:#47cd89; } }
   html[data-theme="light"] { --bg:#f6f7f9; --fg:#1b1f24; --muted:#667085; --card:#fff; --line:#dde1e7; --accent:#5b3fd1; --bad:#b42318; --ok:#067647; color-scheme:light; }
-  html[data-theme="dark"] { --bg:#14161a; --fg:#e8eaed; --muted:#9aa3b2; --card:#1e2127; --line:#2f343c; --accent:#9b87f5; --bad:#f97066; --ok:#47cd89; color-scheme:dark; }
+  html[data-theme="dark"] { --bg:#14161a; --fg:#e8eaed; --muted:#9aa3b2; --card:#1e2127; --line:#2f343c; --accent:#7357e4; --bad:#f97066; --on-bad:#14161a; --ok:#47cd89; color-scheme:dark; }
   * { box-sizing: border-box; }
+  a { color:var(--accent); } @media (prefers-color-scheme: dark) { html:not([data-theme="light"]) a { color:#b9aef7; } } html[data-theme="dark"] a { color:#b9aef7; }
+  :focus-visible { outline:3px solid #f5b400; outline-offset:2px; }
+  .skip { position:absolute; left:8px; top:-60px; z-index:20; background:var(--card); color:var(--fg); padding:8px 14px; border:2px solid var(--accent); border-radius:6px; } .skip:focus { top:8px; }
+  .group { background:none; border:0; width:100%; text-align:left; color:inherit; font:inherit; }
+  button, input, select, textarea { min-height:32px; }
+  input[type=checkbox] { min-height:0; width:20px; height:20px; }
+  @media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; scroll-behavior:auto !important; } }
   body { margin:0; font:15px/1.45 system-ui,sans-serif; background:var(--bg); color:var(--fg); display:flex; flex-direction:column; min-height:100vh; }
   #app { display:flex; flex:1; min-height:0; }
   aside { width:260px; padding:16px; border-right:1px solid var(--line); background:var(--card); }
@@ -17,7 +24,7 @@
   h1 { font-size:18px; margin:0 0 12px; } h2 { font-size:14px; margin:20px 0 8px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
   .group { display:flex; justify-content:space-between; padding:8px 10px; border-radius:6px; cursor:pointer; }
   .group:hover { background:var(--bg); } .group.sel { background:var(--accent); color:#fff; }
-  .badge { background:var(--bad); color:#fff; border-radius:10px; padding:0 7px; font-size:12px; }
+  .badge { background:var(--bad); color:var(--on-bad,#fff); border-radius:10px; padding:0 7px; font-size:12px; }
   input[type=checkbox] { flex:none; min-width:0 !important; padding:0; margin-right:6px; }
   select { font:inherit; padding:7px 10px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--fg); }
   textarea { font:inherit; padding:7px 10px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--fg); width:100%; resize:vertical; }
@@ -59,12 +66,13 @@
 </style>
 </head>
 <body>
-<nav id="menubar" hidden></nav>
+<a class="skip" href="#main" id="skip">Skip to content</a>
+<nav id="menubar" aria-label="Menu" hidden></nav>
 <div id="app">
 <aside>
   <h1>✨ ConfigMagic</h1>
   <div class="lang" role="group" aria-label="Language"><button id="lang-en" onclick="setLang('en')">EN</button><button id="lang-fr" onclick="setLang('fr')">FR</button></div>
-  <div id="groups"></div>
+  <div id="groups" role="group" aria-label="Projects"></div>
   <h2>New project</h2>
   <div class="row"><input id="newname" placeholder="name (e.g. acme)"></div>
   <div class="row"><input id="newdir" placeholder="folder (default ~/ConfigMagic/name)"><button id="browse" hidden>Browse…</button></div>
@@ -79,7 +87,7 @@
   <div class="row"><button id="adopt">Open</button></div>
   <div class="row"><button id="inbrowser" hidden>Open in browser</button></div>
 </aside>
-<main id="main"><p class="muted">Select or create a project.</p></main>
+<main id="main" tabindex="-1"><p class="muted">Select or create a project.</p></main>
 </div>
 <dialog id="settings">
   <h1>Settings</h1>
@@ -106,7 +114,7 @@
   <p><a href="https://www.configmagic.com/" id="about-site">www.configmagic.com</a></p>
   <div class="row end"><button class="primary" id="about-close">Close</button></div>
 </dialog>
-<div id="msg"></div>
+<div id="msg" role="status" aria-live="polite" aria-atomic="true"></div>
 <script>
 // Interface language: English or French. Follows the browser/system language,
 // or the choice made with the EN | FR links (kept in localStorage).
@@ -231,20 +239,33 @@ const FR = {
  "display name": "nom affiché",
  "description": "description",
  "Save details": "Enregistrer les détails",
- "Details saved": "Détails enregistrés"
+ "Details saved": "Détails enregistrés",
+ "Skip to content": "Aller au contenu",
+ "pending changes": "modifications en attente",
+ "Menu": "Menu",
+ "Projects": "Projets",
+ "Language": "Langue",
+ "Switch to branch": "Passer à la branche",
+ "Branch to merge": "Branche à fusionner",
+ "Default language": "Langue par défaut"
 };
 let lang = localStorage.getItem('cm_lang') || ((navigator.language || '').toLowerCase().startsWith('fr') ? 'fr' : 'en');
 document.documentElement.lang = lang;
+(() => { for (const l of ["en", "fr"]) { const b = document.getElementById("lang-" + l); if (b) { b.setAttribute("aria-pressed", String(l === lang)); b.lang = l; b.classList.toggle("on", l === lang); } } })();
 const t = s => (lang === 'fr' && FR[s]) || s;
 function applyI18n(root) {
+  // names for fields that only have a placeholder, and for the project pickers
+  root.querySelectorAll('input:not([type=checkbox]):not([type=hidden]):not([aria-label]),textarea:not([aria-label])').forEach(e => {
+    if (!e.labels || !e.labels.length) e.setAttribute('aria-label', e.getAttribute('placeholder') || e.getAttribute('title') || '');
+  });
   if (lang !== 'fr') return;
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   for (let n; (n = w.nextNode());) {
     const k = n.nodeValue.trim();
     if (k && FR[k]) n.nodeValue = n.nodeValue.replace(k, FR[k]);
   }
-  root.querySelectorAll('[placeholder],[title]').forEach(e => {
-    for (const a of ['placeholder', 'title']) { const v = e.getAttribute(a); if (v && FR[v]) e.setAttribute(a, FR[v]); }
+  root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(e => {
+    for (const a of ['placeholder', 'title', 'aria-label']) { const v = e.getAttribute(a); if (v && FR[v]) e.setAttribute(a, FR[v]); }
   });
 }
 document.getElementById('lang-' + lang).classList.add('on');
@@ -300,12 +321,12 @@ async function api(path, params = {}, post = false) {
   if (!r.ok) throw new Error(j.error || r.statusText);
   return j;
 }
-function toast(msg, err) { const m = $('msg'); m.textContent = t(msg); m.className = err ? 'err' : ''; m.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => m.style.display = 'none', err ? 8000 : 3500); }
+function toast(msg, err) { const m = $('msg'); m.textContent = t(msg); m.className = err ? 'err' : ''; m.setAttribute('role', err ? 'alert' : 'status'); m.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => m.style.display = 'none', err ? 8000 : 3500); }
 const guard = f => async (...a) => { try { await f(...a); } catch (e) { toast(e.message, true); } };
 
 const loadGroups = guard(async () => {
   const gs = await api('groups');
-  $('groups').innerHTML = gs.map(g => `<div class="group ${g.name === cur ? 'sel' : ''}" data-g="${esc(g.name)}" title="${esc(g.dir)}"><span>${esc(g.name)}</span>${g.changed ? `<span class="badge">${g.changed}</span>` : ''}</div>`).join('') || '<p class="muted">' + t('No projects yet.') + '</p>';
+  $('groups').innerHTML = gs.map(g => `<button type="button" class="group ${g.name === cur ? 'sel' : ''}" data-g="${esc(g.name)}" title="${esc(g.dir)}"${g.name === cur ? ' aria-current="true"' : ''}><span>${esc(g.name)}</span>${g.changed ? `<span class="badge" aria-label="${g.changed} ${t('pending changes')}">${g.changed}</span>` : ''}</button>`).join('') || '<p class="muted">' + t('No projects yet.') + '</p>';
   document.querySelectorAll('.group').forEach(e => e.onclick = () => select(e.dataset.g));
 });
 
@@ -330,9 +351,9 @@ const select = guard(async name => {
     <h2>History</h2><pre>${esc(lg.text)}</pre>
     <h2>Branches</h2>
     <div class="row"><span class="muted">Current: <b>${esc(curBranch)}</b></span></div>
-    <div class="row"><select id="swsel" ${others.length ? '' : 'disabled'}>${opts(others)}</select><button id="switch" ${others.length ? '' : 'disabled'}>Switch</button>
+    <div class="row"><select id="swsel" aria-label="Switch to branch" ${others.length ? '' : 'disabled'}>${opts(others)}</select><button id="switch" ${others.length ? '' : 'disabled'}>Switch</button>
       <input id="newbranch" placeholder="new branch name"><button id="newb">New branch</button></div>
-    <div class="row"><select id="mgsel" ${others.length ? '' : 'disabled'}>${opts(others)}</select>
+    <div class="row"><select id="mgsel" aria-label="Branch to merge" ${others.length ? '' : 'disabled'}>${opts(others)}</select>
       <label><input type="checkbox" id="integrate"> close after merge</label><button id="merge" ${others.length ? '' : 'disabled'}>${t('Merge into')} ${esc(curBranch)}</button><button id="undo">Undo last merge</button></div>
     <p class="muted">Merging leaves the result uncommitted so you can review it. Commit to finish, or undo.</p>
     <h2>Remote &amp; sync</h2>
@@ -340,7 +361,7 @@ const select = guard(async name => {
     <div class="row"><label><input type="checkbox" id="autosync"> Auto-sync on commit</label></div>
     <h2>Skin</h2>
     <p class="muted" id="skinstat"></p>
-    <div class="row"><select id="skl"><option value="fr">Français</option><option value="en">English</option><option value="ar">العربية</option></select>
+    <div class="row"><select id="skl" aria-label="Default language"><option value="fr">Français</option><option value="en">English</option><option value="ar">العربية</option></select>
       <label><input type="checkbox" id="skw" checked> Starter wiki pages</label></div>
     <div class="row"><input id="ski" placeholder="home page, e.g. /wiki?name=en/Index (optional)"></div>
     <div class="row"><button id="skprev">Preview</button><button class="primary" id="skapply">Apply skin</button><button id="skrestore">Restore previous skin</button></div>
@@ -443,12 +464,21 @@ const MENU = [
 ];
 function buildMenubar() {
   const bar = $('menubar'); bar.hidden = false;
-  bar.innerHTML = MENU.map(([name, items], i) => `<div><button class="top" data-i="${i}">${t(name)}</button><div class="pop" id="pop${i}">${
-    items.map(it => it === '-' ? '<hr>' : `<button data-a="${it[1]}">${t(it[0])}</button>`).join('')}</div></div>`).join('');
-  const closeAll = () => bar.querySelectorAll('.open').forEach(e => e.classList.remove('open'));
-  bar.querySelectorAll('.top').forEach(b => b.onclick = e => { e.stopPropagation(); const p = $('pop' + b.dataset.i), was = p.classList.contains('open'); closeAll(); if (!was) { p.classList.add('open'); b.classList.add('open'); } });
+  bar.innerHTML = MENU.map(([name, items], i) => `<div><button class="top" data-i="${i}" aria-haspopup="menu" aria-expanded="false">${t(name)}</button><div class="pop" id="pop${i}" role="menu" aria-label="${t(name)}">${
+    items.map(it => it === '-' ? '<hr role="separator">' : `<button role="menuitem" data-a="${it[1]}">${t(it[0])}</button>`).join('')}</div></div>`).join('');
+  const closeAll = () => { bar.querySelectorAll('.open').forEach(e => e.classList.remove('open')); bar.querySelectorAll('.top').forEach(b => b.setAttribute('aria-expanded', 'false')); };
+  const openMenu = b => { closeAll(); $('pop' + b.dataset.i).classList.add('open'); b.classList.add('open'); b.setAttribute('aria-expanded', 'true'); };
+  bar.querySelectorAll('.top').forEach(b => b.onclick = e => { e.stopPropagation(); const p = $('pop' + b.dataset.i), was = p.classList.contains('open'); closeAll(); if (!was) openMenu(b); });
   bar.querySelectorAll('.pop button').forEach(b => b.onclick = () => { closeAll(); doAction(b.dataset.a); });
   document.addEventListener('click', closeAll);
+  // keyboard: arrows move, Escape closes and gives focus back to the menu title
+  bar.addEventListener('keydown', e => {
+    const top = e.target.closest('.top'), item = e.target.closest('.pop button'), tops = [...bar.querySelectorAll('.top')];
+    if (e.key === 'Escape') { const o = bar.querySelector('.top.open'); closeAll(); if (o) o.focus(); return; }
+    if (top && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); openMenu(top); const its = $('pop' + top.dataset.i).querySelectorAll('button'); its[e.key === 'ArrowDown' ? 0 : its.length - 1].focus(); }
+    else if (item && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); const its = [...item.parentNode.querySelectorAll('button')], i = its.indexOf(item) + (e.key === 'ArrowDown' ? 1 : -1); its[(i + its.length) % its.length].focus(); }
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const cur = top || bar.querySelector('.top.open'); if (!cur) return; e.preventDefault(); const n = tops[(tops.indexOf(cur) + (e.key === 'ArrowRight' ? 1 : -1) + tops.length) % tops.length]; if (cur.classList.contains('open')) openMenu(n); n.focus(); }
+  });
 }
 if (bound) {
   // native menu: the app sends what was chosen; tell it our language so it can re-label
@@ -485,6 +515,7 @@ if (!bound) {
   ping(); setInterval(ping, 5000);
   addEventListener('pagehide', () => fetch('/api/bye', { method: 'POST', keepalive: true, headers: { 'X-Requested-With': 'configmagic' } }).catch(() => {}));
 }
+applyI18n(document.body); // skip link, menu names
 loadGroups();
 </script>
 </body>
