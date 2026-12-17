@@ -23,13 +23,14 @@ func fast() {
 
 // mockOIDC is a tiny stand-in for Keycloak's discovery, device and token endpoints.
 type mockOIDC struct {
-	srv       *httptest.Server
-	polls     int32
-	refreshes int32
-	denied    bool
-	slowOnce  int32
-	lastRT    string
-	pending   int32 // answer authorization_pending for this many polls first
+	srv        *httptest.Server
+	polls      int32
+	refreshes  int32
+	denied     bool
+	slowOnce   int32
+	lastRT     string
+	deviceForm url.Values // what the device request carried
+	pending    int32      // answer authorization_pending for this many polls first
 }
 
 func newMock(t *testing.T) *mockOIDC {
@@ -43,6 +44,7 @@ func newMock(t *testing.T) *mockOIDC {
 	})
 	mux.HandleFunc("/device", func(w http.ResponseWriter, r *http.Request) {
 		r.ParseForm()
+		m.deviceForm = r.Form
 		if r.Form.Get("client_id") != "cli" {
 			w.WriteHeader(400)
 			return
@@ -267,5 +269,24 @@ func TestProxySaysWhyItCannotReachTheServer(t *testing.T) {
 	}
 	if m := unreachable("h", errors.New("remote error: tls: internal error")); !strings.Contains(m, "no site or certificate") {
 		t.Fatalf("tls hint missing: %s", m)
+	}
+}
+
+// The login service shows "already authenticated as different user" when the
+// browser's session and the person signing in disagree. Make sure we are not
+// the ones steering it: the device request names only the client and the scope,
+// with nothing like login_hint, prompt or a user name.
+func TestDeviceRequestSteersNoUser(t *testing.T) {
+	fast()
+	m := newMock(t)
+	st := &Store{Dir: t.TempDir()}
+	e := Entry{Issuer: m.srv.URL, ClientID: "cli", FossilUser: "alice", FossilPassword: "pw"}
+	if err := DeviceLogin(context.Background(), st, "h.example", e, func(string, string, string) {}); err != nil {
+		t.Fatal(err)
+	}
+	for k := range m.deviceForm {
+		if k != "client_id" && k != "scope" {
+			t.Errorf("device request carries %q", k)
+		}
 	}
 }
