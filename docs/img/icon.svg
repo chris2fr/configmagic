@@ -8,39 +8,23 @@
   </defs>
   <g clip-path="url(#card)">
     <rect width="512" height="512" fill="url(#sky)"/>
-    <g>
-    <g stroke="#f5a300" stroke-width="6" stroke-linecap="round"><path d="M70 28 v16 M70 112 v16 M28 70 h16 M96 70 h16 M40 40 l11 11 M89 89 l11 11 M100 40 l-11 11 M40 100 l11 -11"/></g>
-    <circle cx="70" cy="70" r="26" fill="#ffd54a" stroke="#2f3350" stroke-width="5"/>
-    <path d="M414 380 q-6 -24 20 -24 q10 -20 34 -8 q26 -2 26 20 q18 4 8 18 H420 q-18 0 -6 -6z" transform="translate(-30 -270) scale(.9)" fill="#fff" stroke="#2f3350" stroke-width="5" stroke-linejoin="round"/>
-    <g transform="translate(248 292) scale(2.05)">
-      <g transform="translate(0 0)">
-        <!-- ears -->
-        <path d="M-42 -2 L-40 -46 L-14 -24z" fill="#aeb5c6" stroke="#2f3350" stroke-width="4" stroke-linejoin="round"/>
-        <path d="M42 -2 L40 -46 L14 -24z" fill="#aeb5c6" stroke="#2f3350" stroke-width="4" stroke-linejoin="round"/>
-        <path d="M-37 -12 L-36 -36 L-22 -24z M37 -12 L36 -36 L22 -24z" fill="#f2a6bd"/>
-        <ellipse cx="0" cy="8" rx="40" ry="34" fill="#aeb5c6" stroke="#2f3350" stroke-width="4"/>
-        <path d="M-12 -20 q4 8 0 14 M0 -22 q4 8 0 14 M12 -20 q4 8 0 14" stroke="#8a92a8" stroke-width="4" fill="none" stroke-linecap="round"/>
-        <ellipse cx="0" cy="20" rx="22" ry="15" fill="#eef0f7"/>
-        <!-- eyes -->
-        <ellipse cx="-16" cy="6" rx="9" ry="10" fill="#e8ff7a" stroke="#2f3350" stroke-width="2.6"/>
-        <ellipse cx="16" cy="6" rx="9" ry="10" fill="#e8ff7a" stroke="#2f3350" stroke-width="2.6"/>
-        <ellipse cx="-13" cy="6" rx="3" ry="8" fill="#1b1030"/><ellipse cx="19" cy="6" rx="3" ry="8" fill="#1b1030"/>
-        <!-- bushy white eyebrows -->
-        <path d="M-32 -6 Q-22 -22 -4 -8 Q-16 -12 -32 -6z M32 -6 Q22 -22 4 -8 Q16 -12 32 -6z" fill="#fff" stroke="#2f3350" stroke-width="2.6" stroke-linejoin="round"/>
-        <path d="M-4 16 h8 l-4 5z" fill="#ff7aa2"/>
-        <!-- long white whiskers that ARE the beard -->
-        <g fill="none" stroke-linecap="round" transform="translate(0 18) scale(.86 .66) translate(0 -18)">
-          <g stroke="#2f3350" stroke-width="7.5"><path d="M-24 18 C-52 30 -46 62 -34 78 C-30 84 -26 88 -28 94"/><path d="M-18 20 C-40 40 -30 70 -20 84 C-16 92 -18 98 -14 104"/><path d="M18 20 C38 40 30 70 22 84 C18 92 22 98 18 104"/><path d="M24 18 C52 30 46 62 34 78 C30 84 34 88 30 94"/><path d="M-22 14 C-50 12 -60 22 -66 40"/><path d="M22 14 C50 12 60 22 66 40"/><path d="M-22 19 C-52 24 -62 38 -66 56"/><path d="M22 19 C52 24 62 38 66 56"/></g>
-          <g stroke="#fbfcff" stroke-width="4"><path d="M-24 18 C-52 30 -46 62 -34 78 C-30 84 -26 88 -28 94"/><path d="M-18 20 C-40 40 -30 70 -20 84 C-16 92 -18 98 -14 104"/><path d="M18 20 C38 40 30 70 22 84 C18 92 22 98 18 104"/><path d="M24 18 C52 30 46 62 34 78 C30 84 34 88 30 94"/><path d="M-22 14 C-50 12 -60 22 -66 40"/><path d="M22 14 C50 12 60 22 66 40"/><path d="M-22 19 C-52 24 -62 38 -66 56"/><path d="M22 19 C52 24 62 38 66 56"/></g>
-                  </g>
-        <path d="M-12 28 q6 6 12 0 q6 6 12 0" stroke="#2f3350" stroke-width="3" fill="none" stroke-linecap="round"/>
-        <!-- big floppy grey wizard hat -->
-        <path d="M-58 -16 Q-30 -30 0 -28 Q34 -30 58 -14 Q30 -8 0 -8 Q-30 -8 -58 -16z" fill="#8d96ab" stroke="#2f3350" stroke-width="4" stroke-linejoin="round"/>
-        <path d="M-34 -22 Q-30 -62 -12 -90 Q4 -112 34 -104 Q56 -98 64 -74 Q50 -88 34 -86 Q22 -80 22 -56 Q26 -34 34 -22z" fill="#a1a9bd" stroke="#2f3350" stroke-width="4" stroke-linejoin="round"/>
-        <path d="M-31 -30 Q0 -22 33 -30" stroke="#5b6078" stroke-width="7" fill="none"/>
-        <path d="M-16 -62 Q-8 -78 6 -92" stroke="#8d96ab" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>
-      </g>
-    </g>
-    </g>
+    <g transform="translate(-44.0 41.0) scale(5.0)">
+  <g stroke="#0d2b1a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- ears (floppy) -->
+    <path d="M34 26 q-14 4 -12 24 q2 10 12 8 q4 -14 2 -30z" fill="#8a5a33"/>
+    <path d="M86 26 q14 4 12 24 q-2 10 -12 8 q-4 -14 -2 -30z" fill="#8a5a33"/>
+    <!-- head -->
+    <path d="M34 42 q0 -26 26 -26 q26 0 26 26 q0 28 -26 28 q-26 0 -26 -28z" fill="#d9a066"/>
+    <!-- muzzle -->
+    <ellipse cx="60" cy="55" rx="15" ry="11" fill="#f3dcc0"/>
+    <ellipse cx="60" cy="48" rx="5.2" ry="3.6" fill="#0d2b1a"/>
+    <path d="M60 52 v5 M60 57 q-5 5 -10 1 M60 57 q5 5 10 1" fill="none" stroke-width="2.4"/>
+    <path d="M56 62 q4 8 8 0 z" fill="#ff8fa3" stroke-width="2"/>
+  </g>
+  <!-- eyes -->
+  <circle cx="49" cy="38" r="4.4" fill="#fff" stroke="#0d2b1a" stroke-width="2"/><circle cx="71" cy="38" r="4.4" fill="#fff" stroke="#0d2b1a" stroke-width="2"/>
+  <circle cx="50" cy="39" r="2.2" fill="#0d2b1a"/><circle cx="72" cy="39" r="2.2" fill="#0d2b1a"/>
+  <path d="M43 30 q6 -4 12 -1 M65 29 q6 -3 12 1" fill="none" stroke="#0d2b1a" stroke-width="2.4" stroke-linecap="round"/>
+</g>
   </g>
 </svg>
