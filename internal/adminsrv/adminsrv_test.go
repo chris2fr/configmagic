@@ -334,3 +334,68 @@ func TestFailedExplainsAReadOnlyRepository(t *testing.T) {
 		t.Fatalf("hint on an unrelated error: %v", err)
 	}
 }
+
+// Repositories in subfolders are projects named by their path.
+func TestSubfolderProjects(t *testing.T) {
+	s := setup(t)
+	d := s.cfg.ReposDir
+	mk := func(rel string) string {
+		p := filepath.Join(d, filepath.FromSlash(rel)+".fossil")
+		os.MkdirAll(filepath.Dir(p), 0o755)
+		fossil(t, "new", "--admin-user", "t", p)
+		fossil(t, "user", "new", "lead@example.org", "x", "pw", "-R", p)
+		fossil(t, "user", "capabilities", "lead@example.org", "a", "-R", p)
+		return p
+	}
+	mk("team/beta")
+	mk("team/sub/gamma")
+	mk("a/b/c/toodeep") // four levels: not a project
+	outside := t.TempDir()
+	os.MkdirAll(filepath.Join(outside, "x"), 0o755)
+	fossil(t, "new", "--admin-user", "t", filepath.Join(outside, "x", "evil.fossil"))
+	if err := os.Symlink(outside, filepath.Join(d, "link")); err != nil {
+		t.Skip("no symlinks here")
+	}
+
+	got := strings.Join(s.projects(), ",")
+	if got != "other,sviatlana,team/beta,team/sub/gamma" {
+		t.Fatalf("projects: %s", got)
+	}
+	// who sees what: a project's own administrator sees only theirs
+	w := get(s, "/api/whoami", "lead@example.org")
+	var me struct {
+		Projects []string `json:"projects"`
+	}
+	json.Unmarshal(w.Body.Bytes(), &me)
+	if strings.Join(me.Projects, ",") != "team/beta,team/sub/gamma" {
+		t.Fatalf("lead sees %v", me.Projects)
+	}
+	for path, want := range map[string]int{
+		"/api/users?project=team/beta":          200,
+		"/api/users?project=team%2Fsub%2Fgamma": 200,
+		"/api/users?project=team/nothing":       404,
+		"/api/users?project=team/../sviatlana":  404,
+		"/api/users?project=team//beta":         404,
+		"/api/users?project=/team/beta":         404,
+		"/api/users?project=a/b/c/toodeep":      404,
+		"/api/users?project=link/x/evil":        404,
+		"/api/users?project=.hidden/x":          404,
+	} {
+		who := "lead@example.org"
+		if c := get(s, path, who).Code; c != want {
+			t.Errorf("%s: %d want %d", path, c, want)
+		}
+	}
+	// a person who administers only another project is refused
+	if c := get(s, "/api/users?project=team/beta", "boss@example.org").Code; c != 403 {
+		t.Errorf("boss on team/beta: %d", c)
+	}
+	// the allowed-e-mail list of team/beta is team~beta.txt in the emails folder
+	if c := post(s, "/api/emails/add", "root@example.org", `{"project":"team/beta","email":"new@example.org"}`, true).Code; c != 200 {
+		t.Fatalf("add e-mail: %d", c)
+	}
+	b, err := os.ReadFile(filepath.Join(s.cfg.EmailsDir, "team~beta.txt"))
+	if err != nil || !strings.Contains(string(b), "new@example.org") {
+		t.Fatalf("emails file: %v %q", err, b)
+	}
+}

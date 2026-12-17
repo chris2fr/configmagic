@@ -16,12 +16,14 @@ configmagic serve-admin --repos /var/fossil \
 
 | Option | Sens | Défaut |
 |---|---|---|
-| `--repos` | Dossier des `<projet>.fossil` (obligatoire) | |
-| `--emails-dir` | Dossier des `<projet>.txt` : e-mails autorisés, un par ligne, `#` pour les commentaires | aucun (liste désactivée) |
+| `--repos` | Dossier des fichiers `.fossil`, aussi dans des sous-dossiers, jusqu'à trois niveaux (obligatoire) | |
+| `--emails-dir` | Dossier des `<projet>.txt` (`team~beta.txt` pour le projet `team/beta`) : e-mails autorisés, un par ligne, `#` pour les commentaires | aucun (liste désactivée) |
 | `--admins` | Fichier des administrateurs généraux, un e-mail par ligne | aucun |
 | `--audit` | Fichier où chaque modification est ajoutée | aucun |
 | `--listen` | Adresse. **Gardez 127.0.0.1.** | `127.0.0.1:8099` |
 | `--user-header` | En-tête portant l'e-mail connecté | `X-Forwarded-Email` |
+
+**Projets dans des sous-dossiers.** Un dépôt `<repos>/team/beta.fossil` est le projet `team/beta` (jusqu'à trois niveaux, comme un serveur Fossil lancé sur un dossier : il est servi sur `/team/beta`). Chaque partie du nom doit être un nom simple : pas de point au début, pas de `..`, pas de dossier atteint par un lien. Sa liste d'e-mails autorisés est `team~beta.txt`, avec `/` écrit `~`. La passerelle devant un hôte qui sert tout un dossier peut garder une seule liste pour l'hôte ; dans ce cas, la liste par projet d'ici n'est pas celle que lit la passerelle.
 
 ## Ce qu'il fait
 

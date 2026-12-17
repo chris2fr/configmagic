@@ -22,7 +22,7 @@ Sauvegardez les fichiers `.fossil`, le dossier `emails`, `admins.txt` et le jour
 |---|---|
 | 401 partout | Le proxy ne met aucun en-tête d'e-mail, ou `--user-header` en nomme un autre |
 | 403 pour un administrateur de projet | Son identifiant Fossil n'est pas exactement son e-mail en minuscules, ou il n'a pas `a`/`s` |
-| Projet absent de la liste | Pas de `<projet>.fossil` dans `--repos`, nom à caractères inhabituels, ou la personne ne l'administre pas |
+| Projet absent de la liste | Pas de `<projet>.fossil` dans `--repos` (les sous-dossiers comptent, jusqu'à trois niveaux), nom à caractères inhabituels, dossier qui est un lien, ou la personne ne l'administre pas |
 | Erreurs « fossil: ... » | Fossil introuvable, ou l'utilisateur du service ne peut pas écrire le fichier ou son dossier |
 | « could not set the rights » (ou création, mot de passe, suppression) | Lisez le journal du service (`journalctl -u configmagic-admin`) pour le vrai message de Fossil. Le plus souvent, le **dossier** des dépôts n'est pas inscriptible par le service : SQLite doit créer un fichier journal à côté du fichier `.fossil`, donc le dossier doit avoir l'écriture pour le groupe (mode `2770`, groupe de l'utilisateur du service), pas seulement le fichier (`0660`) |
 | Impossible de rétrograder | Règle du dernier administrateur ; en nommer un autre d'abord |

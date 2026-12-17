@@ -66,7 +66,37 @@ func New(cfg Config) *Server {
 	return &Server{cfg: cfg, cache: map[string]cachedUsers{}}
 }
 
-var projectRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*$`)
+// A project is a Fossil file under the repositories folder, named by its path without
+// ".fossil": "sviatlana", or "team/beta" for team/beta.fossil, up to three levels deep.
+// Every part must look like a plain name (no dot first, so no ".." and no hidden folders).
+var projectPartRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*$`)
+
+const (
+	maxProjectDepth = 3
+	maxProjects     = 5000
+)
+
+func validProject(p string) bool {
+	if p == "" || len(p) > 200 {
+		return false
+	}
+	parts := strings.Split(p, "/")
+	if len(parts) > maxProjectDepth {
+		return false
+	}
+	for _, x := range parts {
+		if !projectPartRe.MatchString(x) {
+			return false
+		}
+	}
+	return true
+}
+
+// emailsFile is the allowed-e-mail list of a project: its path with "/" written "~"
+// (which a project name cannot contain), so team/beta is team~beta.txt.
+func (s *Server) emailsFile(project string) string {
+	return filepath.Join(s.cfg.EmailsDir, strings.ReplaceAll(project, "/", "~")+".txt")
+}
 
 // ---- who is asking ----
 
@@ -109,30 +139,49 @@ func (s *Server) isGlobalAdmin(email string) bool {
 // ---- projects ----
 
 func (s *Server) projects() []string {
-	ents, err := os.ReadDir(s.cfg.ReposDir)
-	if err != nil {
-		return nil
-	}
 	var out []string
-	for _, e := range ents {
-		n := e.Name()
-		if e.IsDir() || !strings.HasSuffix(n, ".fossil") {
-			continue
+	var walk func(dir, prefix string, depth int)
+	walk = func(dir, prefix string, depth int) {
+		ents, err := os.ReadDir(dir)
+		if err != nil {
+			return
 		}
-		p := strings.TrimSuffix(n, ".fossil")
-		if projectRe.MatchString(p) {
-			out = append(out, p)
+		for _, e := range ents {
+			if len(out) >= maxProjects {
+				return
+			}
+			n := e.Name()
+			switch {
+			case e.IsDir(): // a link to a folder is not a folder here: it is never followed
+				if depth < maxProjectDepth && projectPartRe.MatchString(n) {
+					walk(filepath.Join(dir, n), prefix+n+"/", depth+1)
+				}
+			case strings.HasSuffix(n, ".fossil"):
+				if p := prefix + strings.TrimSuffix(n, ".fossil"); validProject(p) {
+					out = append(out, p)
+				}
+			}
 		}
 	}
+	walk(s.cfg.ReposDir, "", 1)
 	sort.Strings(out)
 	return out
 }
 
 func (s *Server) repoFile(project string) (string, error) {
-	if !projectRe.MatchString(project) {
+	if !validProject(project) {
 		return "", errors.New("unknown project")
 	}
-	p := filepath.Join(s.cfg.ReposDir, project+".fossil")
+	// the folders on the way must be real folders of the repositories folder, not links out of it
+	dir := s.cfg.ReposDir
+	parts := strings.Split(project, "/")
+	for _, d := range parts[:len(parts)-1] {
+		dir = filepath.Join(dir, d)
+		if st, err := os.Lstat(dir); err != nil || !st.IsDir() {
+			return "", errors.New("unknown project")
+		}
+	}
+	p := filepath.Join(dir, parts[len(parts)-1]+".fossil")
 	if st, err := os.Stat(p); err != nil || st.IsDir() {
 		return "", errors.New("unknown project")
 	}
@@ -197,10 +246,10 @@ func (s *Server) visible(email string) (list []string, global bool) {
 }
 
 func (s *Server) allowedEmails(project string) []string {
-	if !projectRe.MatchString(project) || s.cfg.EmailsDir == "" {
+	if !validProject(project) || s.cfg.EmailsDir == "" {
 		return nil
 	}
-	return readList(filepath.Join(s.cfg.EmailsDir, project+".txt"))
+	return readList(s.emailsFile(project))
 }
 
 // ---- HTTP ----

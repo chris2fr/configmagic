@@ -84,12 +84,12 @@ func (s *Server) invalidate(project string) {
 	s.mu.Unlock()
 }
 
-// saveEmails rewrites <emails-dir>/<project>.txt atomically.
+// saveEmails rewrites the project's list (<emails-dir>/<project>.txt, "/" written "~") atomically.
 func (s *Server) saveEmails(project string, list []string) error {
 	if s.cfg.EmailsDir == "" {
 		return errors.New("the allowed-e-mail list is not configured")
 	}
-	p := filepath.Join(s.cfg.EmailsDir, project+".txt")
+	p := s.emailsFile(project)
 	tmp := p + ".tmp"
 	body := "# managed by configmagic admin\n" + strings.Join(list, "\n")
 	if len(list) > 0 {

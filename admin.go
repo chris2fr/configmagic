@@ -14,7 +14,7 @@ import (
 // localhost behind the single sign-on proxy, which sets the e-mail header.
 func runServeAdmin(args []string) {
 	fs := flag.NewFlagSet("serve-admin", flag.ExitOnError)
-	repos := fs.String("repos", "", "folder holding <project>.fossil (required)")
+	repos := fs.String("repos", "", "folder holding the .fossil files, subfolders included up to three levels (required)")
 	emails := fs.String("emails-dir", "", "folder holding <project>.txt, the allowed e-mails")
 	admins := fs.String("admins", "", "file with global administrators' e-mails, one per line")
 	audit := fs.String("audit", "", "file where every change is logged")

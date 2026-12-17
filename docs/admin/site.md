@@ -16,12 +16,14 @@ configmagic serve-admin --repos /var/fossil \
 
 | Flag | Meaning | Default |
 |---|---|---|
-| `--repos` | Folder holding `<project>.fossil` (required) | |
-| `--emails-dir` | Folder holding `<project>.txt`: allowed e-mails, one per line, `#` for comments | none (list disabled) |
+| `--repos` | Folder holding the `.fossil` files, also in subfolders up to three levels deep (required) | |
+| `--emails-dir` | Folder holding `<project>.txt` (`team~beta.txt` for the project `team/beta`): allowed e-mails, one per line, `#` for comments | none (list disabled) |
 | `--admins` | File of global administrators, one e-mail per line | none |
 | `--audit` | File where every change is appended | none |
 | `--listen` | Address. **Keep it on 127.0.0.1.** | `127.0.0.1:8099` |
 | `--user-header` | Header carrying the signed-in e-mail | `X-Forwarded-Email` |
+
+**Projects in subfolders.** A repository at `<repos>/team/beta.fossil` is the project `team/beta` (up to three levels, like a Fossil server run on a folder: it is served at `/team/beta`). Every part of the name must be a plain name: no leading dot, no `..`, no folders reached through a link. Its allowed-e-mail list is `team~beta.txt`, with `/` written `~`. The sign-in gate in front of a host that serves a whole folder may keep one list for the host; in that case the per-project list here is not what the gate reads.
 
 ## What it does
 

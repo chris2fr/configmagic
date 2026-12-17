@@ -22,7 +22,7 @@ Back up the `.fossil` files, the `emails` folder, `admins.txt` and the audit log
 |---|---|
 | 401 on every page | The proxy sets no e-mail header, or `--user-header` names another one |
 | 403 for a project administrator | Their Fossil login is not exactly their lowercase e-mail, or they lack `a`/`s` |
-| Project missing from the list | No `<project>.fossil` in `--repos`, name has odd characters, or the person does not administer it |
+| Project missing from the list | No `<project>.fossil` in `--repos` (subfolders count, up to three levels), name has odd characters, a folder that is a link, or the person does not administer it |
 | "fossil: ..." errors | Fossil is not found or the service user cannot write the file or its folder |
 | "could not set the rights" (or create, password, delete) | Read the service log (`journalctl -u configmagic-admin`) for the real Fossil message. Most often the **folder** holding the repositories is not writable by the service: SQLite must create a journal file next to the `.fossil` file, so the directory needs group write (mode `2770`, group of the service user), not only the file (`0660`) |
 | Cannot demote someone | The last administrator rule; make another one first |
