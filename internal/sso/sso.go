@@ -103,6 +103,8 @@ var (
 	HTTPClient   = &http.Client{Timeout: 30 * time.Second}
 	MinInterval  = 1 * time.Second
 	SlowDownStep = 5 * time.Second
+	// RemindEvery is how often a waiting login repeats the address and code.
+	RemindEvery = time.Minute
 )
 
 type discovery struct {
@@ -172,7 +174,10 @@ func (e *Entry) apply(tr tokenResponse) {
 
 // DeviceLogin runs the device authorization grant and stores the tokens.
 // announce is called once with the code and URL the user must visit.
-func DeviceLogin(ctx context.Context, st *Store, host string, e Entry, announce func(userCode, verifyURL, verifyURLComplete string)) error {
+// DeviceLogin runs the device authorization grant. announce is called once with
+// the code and addresses; remind (optional) is called about every RemindEvery
+// while nobody has approved yet, with the time left before the code expires.
+func DeviceLogin(ctx context.Context, st *Store, host string, e Entry, announce func(userCode, verifyURL, verifyURLComplete string), remind ...func(userCode, verifyURL, verifyURLComplete string, left time.Duration)) error {
 	if e.Issuer == "" || e.ClientID == "" {
 		return errors.New("issuer and client id are required")
 	}
@@ -214,6 +219,7 @@ func DeviceLogin(ctx context.Context, st *Store, host string, e Entry, announce 
 	if dc.ExpiresIn <= 0 {
 		deadline = time.Now().Add(10 * time.Minute)
 	}
+	lastNote := time.Now()
 	for {
 		select {
 		case <-ctx.Done():
@@ -222,6 +228,10 @@ func DeviceLogin(ctx context.Context, st *Store, host string, e Entry, announce 
 		}
 		if time.Now().After(deadline) {
 			return errors.New("login timed out")
+		}
+		if len(remind) > 0 && remind[0] != nil && time.Since(lastNote) >= RemindEvery {
+			lastNote = time.Now()
+			remind[0](dc.UserCode, dc.VerificationURI, dc.VerificationURIComplete, time.Until(deadline))
 		}
 		tr, err := postForm(ctx, d.TokenEndpoint, url.Values{
 			"grant_type":  {"urn:ietf:params:oauth:grant-type:device_code"},

@@ -97,6 +97,13 @@ func runLogin(args []string) {
 			}
 		}
 		fmt.Println("Waiting for you to approve the login…")
+	}, func(code, uri, full string, left time.Duration) {
+		where := uri
+		if full != "" {
+			where = full
+		}
+		fmt.Printf("Still waiting (%s left). Open %s and approve; the code is %s.\n", left.Round(time.Second), where, code)
+		fmt.Println("If the page says you are already signed in as another user, sign out of that Keycloak session or use a private window.")
 	})
 	if err != nil {
 		die(err)

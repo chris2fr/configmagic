@@ -15,6 +15,10 @@ configmagic login --issuer https://keycloak.example/realms/main --client-id conf
 
 Il affiche un code et une adresse web (et l'ouvre). Approuvez la connexion dans le navigateur. Avec `--fossil-user`, il demande aussi votre mot de passe Fossil pour ce serveur, sans l'afficher ; définissez `CONFIGMAGIC_FOSSIL_PASSWORD` pour le fournir sans question.
 
+Pendant l'attente, la commande répète l'adresse et le code chaque minute, avec le temps restant. Sur un serveur sans navigateur (SSH, conteneur), utilisez `--no-browser` et ouvrez l'adresse sur un autre appareil.
+
+Si la page dit **« You are already authenticated as different user … Please sign out first »**, votre navigateur est connecté au service de connexion sous un autre nom. Déconnectez-vous là-bas (pour Keycloak, la page de compte de ce domaine) ou ouvrez l'adresse dans une fenêtre privée.
+
 Ensuite, rien ne change dans votre façon de travailler :
 
 ```bash

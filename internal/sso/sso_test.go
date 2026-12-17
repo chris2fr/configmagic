@@ -27,6 +27,7 @@ type mockOIDC struct {
 	denied    bool
 	slowOnce  int32
 	lastRT    string
+	pending   int32 // answer authorization_pending for this many polls first
 }
 
 func newMock(t *testing.T) *mockOIDC {
@@ -63,6 +64,9 @@ func newMock(t *testing.T) *mockOIDC {
 			case n == 2 && atomic.CompareAndSwapInt32(&m.slowOnce, 0, 1):
 				w.WriteHeader(400)
 				json.NewEncoder(w).Encode(map[string]string{"error": "slow_down"})
+			case n <= m.pending:
+				w.WriteHeader(400)
+				json.NewEncoder(w).Encode(map[string]string{"error": "authorization_pending"})
 			default:
 				json.NewEncoder(w).Encode(map[string]any{"access_token": "access-1", "id_token": "id-1", "refresh_token": "refresh-1", "expires_in": 300})
 			}
@@ -200,5 +204,27 @@ func TestProxyRefusesWhenTokenUnavailable(t *testing.T) {
 	resp, _ := http.Get(p.BaseURL + "/x")
 	if resp.StatusCode != 401 {
 		t.Fatalf("want 401, got %d", resp.StatusCode)
+	}
+}
+
+func TestLoginRepeatsTheAddressWhileWaiting(t *testing.T) {
+	fast()
+	old := RemindEvery
+	RemindEvery = 25 * time.Millisecond
+	defer func() { RemindEvery = old }()
+	m := newMock(t)
+	m.pending = 15
+	st := &Store{Dir: t.TempDir()}
+	var n int
+	var gotURL string
+	var left time.Duration
+	err := DeviceLogin(context.Background(), st, "h", Entry{Issuer: m.srv.URL, ClientID: "cli"},
+		func(string, string, string) {},
+		func(code, uri, full string, l time.Duration) { n++; gotURL, left = full, l })
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n < 2 || !strings.Contains(gotURL, "ABCD-1234") || left <= 0 {
+		t.Fatalf("reminders=%d url=%q left=%v", n, gotURL, left)
 	}
 }
