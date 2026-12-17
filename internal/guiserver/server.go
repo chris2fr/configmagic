@@ -6,6 +6,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net"
 	"net/http"
@@ -147,6 +148,27 @@ func (s *server) routes() http.Handler {
 		msg, err := core.SkinRestore(d, "")
 		return map[string]any{"text": msg}, err
 	}))))
+	// the accounts panel talks to the administration site with the stored SSO login
+	mux.HandleFunc("/api/admin", s.guard(func(w http.ResponseWriter, r *http.Request) {
+		q := r.URL.Query()
+		op := q.Get("op")
+		known, write := core.AdminWrites(op)
+		if !known {
+			writeJSON(w, nil, errors.New("unknown administration operation"))
+			return
+		}
+		if write && r.Method != http.MethodPost {
+			http.Error(w, "POST only", http.StatusMethodNotAllowed)
+			return
+		}
+		args := map[string]string{"project": q.Get("project"), "email": q.Get("email"), "caps": q.Get("caps")}
+		out, err := core.AdminOp(op, args)
+		var v any
+		if err == nil {
+			_ = json.Unmarshal(out, &v)
+		}
+		writeJSON(w, v, err)
+	}))
 	mux.HandleFunc("/api/clone", s.guard(mustPost(s.cloneH)))
 	mux.HandleFunc("/api/sync", s.guard(mustPost(s.withGroup(func(d string, _ *http.Request) (any, error) {
 		out, err := core.SyncGroup(d)
@@ -178,7 +200,7 @@ func (s *server) routes() http.Handler {
 		var err error
 		if r.Method == http.MethodPost {
 			q := r.URL.Query()
-			err = core.SetPrefs(core.Prefs{Opener: q.Get("opener"), WorkRoot: q.Get("work_root"), FossilPath: q.Get("fossil_path")})
+			err = core.SetPrefs(core.Prefs{Opener: q.Get("opener"), WorkRoot: q.Get("work_root"), FossilPath: q.Get("fossil_path"), AdminURL: q.Get("admin_url")})
 		}
 		writeJSON(w, PrefsView(), err)
 	}))

@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"os"
 	goruntime "runtime"
@@ -143,9 +144,10 @@ func (a *App) Prefs() (map[string]any, error) {
 	return guiserver.PrefsView(), nil
 }
 
-// SetPrefs stores the settings: file manager, working-folder root and Fossil program.
-func (a *App) SetPrefs(opener, workRoot, fossilPath string) (map[string]any, error) {
-	err := core.SetPrefs(core.Prefs{Opener: opener, WorkRoot: workRoot, FossilPath: fossilPath})
+// SetPrefs stores the settings: file manager, working-folder root, Fossil program and
+// the address of the administration site.
+func (a *App) SetPrefs(opener, workRoot, fossilPath, adminURL string) (map[string]any, error) {
+	err := core.SetPrefs(core.Prefs{Opener: opener, WorkRoot: workRoot, FossilPath: fossilPath, AdminURL: adminURL})
 	return guiserver.PrefsView(), err
 }
 
@@ -231,6 +233,18 @@ func (a *App) SkinApply(group, lang string, wiki bool, indexPage string, dryRun 
 // SkinRestore puts back the skin that was in place before the last apply.
 func (a *App) SkinRestore(group string) (text, error) {
 	return a.run(group, func(d string) (string, error) { return core.SkinRestore(d, "") })
+}
+
+// AdminOp calls the administration site (accounts panel): whoami, users, create, caps,
+// password or delete. It uses the SSO login stored for that site.
+func (a *App) AdminOp(op, project, email, caps string) (any, error) {
+	out, err := core.AdminOp(op, map[string]string{"project": project, "email": email, "caps": caps})
+	if err != nil {
+		return nil, err
+	}
+	var v any
+	_ = json.Unmarshal(out, &v)
+	return v, nil
 }
 
 // SetProject stores the project name and description.

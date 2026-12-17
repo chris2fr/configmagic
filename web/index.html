@@ -112,6 +112,9 @@
   <label for="s-opener">File manager program</label>
   <input id="s-opener" placeholder="(system default)">
   <p class="hint">Used by Open folder, for example thunar or nautilus --new-window. Empty uses the system's.</p>
+  <label for="s-admin">Administration site</label>
+  <input id="s-admin" placeholder="https://admin.example.org/">
+  <p class="hint">Where accounts are managed. You must be logged in to it (configmagic login). Leave empty to hide the Accounts section.</p>
   <label for="s-fossil">Fossil program</label>
   <input id="s-fossil" placeholder="(bundled or on your PATH)">
   <p class="hint" id="s-fossil-now"></p>
@@ -252,6 +255,22 @@ const FR = {
  "Save details": "Enregistrer les détails",
  "Details saved": "Détails enregistrés",
  "Skip to content": "Aller au contenu",
+ "Accounts": "Comptes",
+ "Administration site": "Site d'administration",
+ "Where accounts are managed. You must be logged in to it (configmagic login). Leave empty to hide the Accounts section.": "Là où les comptes sont gérés. Vous devez y être connecté (configmagic login). Laissez vide pour masquer la section Comptes.",
+ "Project on the administration site": "Projet sur le site d'administration",
+ "Accounts of this project": "Comptes de ce projet",
+ "Account": "Compte", "Rights": "Droits", "Actions": "Actions",
+ "e-mail of the new account": "e-mail du nouveau compte",
+ "rights (empty = default)": "droits (vide = par défaut)",
+ "Create account": "Créer le compte",
+ "Save rights": "Enregistrer les droits", "Rights of": "Droits de", "Save rights of": "Enregistrer les droits de",
+ "New password": "Nouveau mot de passe", "New password for": "Nouveau mot de passe pour",
+ "Delete": "Supprimer", "Delete the account": "Supprimer le compte", "Account deleted": "Compte supprimé",
+ "Signed in as": "Connecté en tant que",
+ "Password for": "Mot de passe de", "shown once, copy it now.": "affiché une seule fois, copiez-le maintenant.",
+ "You do not administer any project on the administration site.": "Vous n'administrez aucun projet sur le site d'administration.",
+ "set the administration site address in Settings first": "indiquez d'abord l'adresse du site d'administration dans les Réglages",
  "no other branch": "aucune autre branche",
  "pending changes": "modifications en attente",
  "Menu": "Menu",
@@ -312,7 +331,8 @@ const desktopCalls = {
   merge: (A, p) => A.Merge(p.group, p.name, p.integrate === '1'),
   undo: (A, p) => A.Undo(p.group),
   openfolder: (A, p) => A.OpenFolder(p.group),
-  prefs: (A, p, post) => post ? A.SetPrefs(p.opener || '', p.work_root || '', p.fossil_path || '') : A.Prefs(),
+  prefs: (A, p, post) => post ? A.SetPrefs(p.opener || '', p.work_root || '', p.fossil_path || '', p.admin_url || '') : A.Prefs(),
+  admin: (A, p) => A.AdminOp(p.op, p.project || '', p.email || '', p.caps || ''),
   openurl: (A, p) => A.OpenURL(p.url),
   remote: (A, p, post) => post ? A.SetRemote(p.group, p.url) : A.Remote(p.group),
   skin: (A, p) => A.SkinStatus(p.group),
@@ -378,6 +398,14 @@ const select = guard(async name => {
     <div class="row"><input id="ski" placeholder="home page, e.g. /wiki?name=en/Index (optional)"></div>
     <div class="row"><button id="skprev">Preview</button><button class="primary" id="skapply">Apply skin</button><button id="skrestore">Restore previous skin</button></div>
     <pre id="skout" hidden></pre>
+    <h2>Accounts</h2>
+    <p class="muted" id="acmsg">…</p>
+    <div id="acbox" hidden>
+      <div class="row"><label for="acproj">Project on the administration site</label><select id="acproj"></select></div>
+      <p id="acpw" role="status" hidden></p>
+      <table id="actable"><caption class="muted">Accounts of this project</caption><thead><tr><th scope="col">Account</th><th scope="col">Rights</th><th scope="col">Actions</th></tr></thead><tbody></tbody></table>
+      <div class="row"><input id="acemail" placeholder="e-mail of the new account"><input id="accaps" placeholder="rights (empty = default)"><button class="primary" id="accreate">Create account</button></div>
+    </div>
     <h2>Go to version</h2>
     <div class="row"><input id="ver" placeholder="version hash, tag or date"><button id="rb">Check out</button><button id="up">Back to latest</button></div>`;
   api('remote', { group: name }).then(r => { const m = r.text.match(/(https?|ssh|file):\/\/\S+/); $('remote').value = m ? m[0] : ''; }).catch(() => {});
@@ -398,6 +426,40 @@ const select = guard(async name => {
   $('skprev').onclick = guard(async () => { const r = await api('skinapply', skinArgs(true), true); const o = $('skout'); o.hidden = false; o.textContent = r.text.replace(/; /g, '\n').replace(/\. /g, '.\n'); });
   $('skapply').onclick = guard(async () => { const r = await api('skinapply', skinArgs(false), true); $('skout').hidden = true; toast(t('Skin applied.')); skinInfo(); });
   $('skrestore').onclick = guard(async () => { await api('skinrestore', { group: name }, true); $('skout').hidden = true; toast(t('Previous skin restored.')); skinInfo(); });
+  const acct = async () => {
+    const msg = $('acmsg'), box = $('acbox');
+    let who;
+    try { who = await api('admin', { op: 'whoami' }); } catch (e) { msg.textContent = t(e.message); box.hidden = true; return; }
+    if (!who.projects.length) { msg.textContent = t('You do not administer any project on the administration site.'); box.hidden = true; return; }
+    msg.textContent = t('Signed in as') + ' ' + who.email;
+    box.hidden = false;
+    const sel = $('acproj');
+    sel.innerHTML = who.projects.map(p => `<option>${esc(p)}</option>`).join('');
+    if (who.projects.includes(name)) sel.value = name;
+    const load = guard(async () => {
+      const r = await api('admin', { op: 'users', project: sel.value });
+      $('actable').querySelector('tbody').innerHTML = r.users.map((u, i) => `<tr><th scope="row">${esc(u.login)}</th>
+        <td><input class="accaps" data-i="${i}" value="${esc(u.caps)}" aria-label="${t('Rights of')} ${esc(u.login)}" size="14"></td>
+        <td><button data-a="save" data-i="${i}" aria-label="${t('Save rights of')} ${esc(u.login)}">${t('Save rights')}</button>
+        <button data-a="pw" data-i="${i}" aria-label="${t('New password for')} ${esc(u.login)}">${t('New password')}</button>
+        <button data-a="del" data-i="${i}" aria-label="${t('Delete')} ${esc(u.login)}">${t('Delete')}</button></td></tr>`).join('');
+      $('actable').querySelectorAll('button').forEach(b => b.onclick = guard(async () => {
+        const u = r.users[+b.dataset.i], p = sel.value;
+        if (b.dataset.a === 'save') { await api('admin', { op: 'caps', project: p, email: u.login, caps: $('actable').querySelector(`.accaps[data-i="${b.dataset.i}"]`).value.trim() }, true); toast('Saved'); }
+        if (b.dataset.a === 'pw') { const x = await api('admin', { op: 'password', project: p, email: u.login }, true); showPw(u.login, x.password); }
+        if (b.dataset.a === 'del') { if (!confirm(t('Delete the account') + ' ' + u.login + '?')) return; await api('admin', { op: 'delete', project: p, email: u.login }, true); toast('Account deleted'); }
+        load();
+      }));
+    });
+    const showPw = (login, pw) => { const e = $('acpw'); e.hidden = false; e.textContent = t('Password for') + ' ' + login + ': ' + pw + ' — ' + t('shown once, copy it now.'); e.focus && e.setAttribute('tabindex', '-1'); e.focus(); };
+    sel.onchange = load;
+    $('accreate').onclick = guard(async () => {
+      const x = await api('admin', { op: 'create', project: sel.value, email: $('acemail').value.trim(), caps: $('accaps').value.trim() }, true);
+      $('acemail').value = ''; showPw(x.login, x.password); load();
+    });
+    load();
+  };
+  acct();
   $('fossilui').onclick = guard(() => openFossilUI(name));
   $('openf').onclick = guard(async () => { const r = await api('openfolder', { group: name }, true); toast(r.text); });
   const act = (id, fn) => $(id).onclick = guard(async () => { const r = await fn(); toast(r.text || 'Done'); select(name); });
@@ -504,7 +566,7 @@ async function openSettings() {
   const v = await api('prefs'), p = v.prefs;
   $('s-lang').value = lang; $('s-theme').value = theme();
   $('s-root').value = p.work_root || ''; $('s-root').placeholder = v.default_root;
-  $('s-opener').value = p.opener || ''; $('s-fossil').value = p.fossil_path || '';
+  $('s-opener').value = p.opener || ''; $('s-fossil').value = p.fossil_path || ''; $('s-admin').value = p.admin_url || '';
   const f = v.fossil;
   $('s-fossil-now').textContent = t('Fossil in use:') + ' ' + (f.source === 'missing' ? t('not found') : `${f.version.split('\n')[0].replace(/^This is /, '').replace(/ \[.*$/, '')} (${t(fossilWhere[f.source])})`);
   $('s-home').textContent = t('Data folder:') + ' ' + v.home;
@@ -512,7 +574,7 @@ async function openSettings() {
 }
 $('s-cancel').onclick = () => $('settings').close();
 $('s-save').onclick = guard(async () => {
-  await api('prefs', { opener: $('s-opener').value, work_root: $('s-root').value, fossil_path: $('s-fossil').value }, true);
+  await api('prefs', { opener: $('s-opener').value, work_root: $('s-root').value, fossil_path: $('s-fossil').value, admin_url: $('s-admin').value }, true);
   setTheme($('s-theme').value);
   $('settings').close(); toast('Saved');
   if ($('s-lang').value !== lang) setLang($('s-lang').value);
