@@ -59,6 +59,7 @@
   dialog::backdrop { background:rgba(0,0,0,.45); }
   dialog h1 { margin:0 0 6px; } dialog label { display:block; margin:14px 0 4px; font-weight:600; }
   dialog .hint { color:var(--muted); font-size:13px; margin:3px 0 0; } dialog input, dialog select { width:100%; }
+  .about { text-align:center; } .about .about-logo { display:block; margin:0 auto 6px; } .about .row.end { justify-content:center; }
   #ac-req { white-space:pre-wrap; background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:10px; margin:0; font:inherit; }
   dialog .row.end { justify-content:flex-end; margin-top:18px; }
   .lang { display:inline-flex; margin:-4px 0 12px; border:1px solid var(--line); border-radius:6px; overflow:hidden; }
@@ -158,10 +159,12 @@
     <p id="ac-how"></p>
     <pre id="ac-req" tabindex="0"></pre>
   </div>
-  <div class="row end"><button id="ac-signin" hidden></button><button id="ac-copy" hidden></button><button class="primary" id="ac-close"></button></div>
+  <div class="row end"><button id="ac-signin" hidden></button><button id="ac-request" hidden></button><button id="ac-copy" hidden></button><button class="primary" id="ac-close"></button></div>
 </dialog>
-<dialog id="about">
-  <h1>✨ ConfigMagic</h1>
+<dialog id="about" class="about">
+  <!-- the logo, inlined from branding/logo.svg (re-inline it when the logo changes) -->
+  <img class="about-logo" alt="" width="112" height="112" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idCBkIj4KICA8dGl0bGUgaWQ9InQiPkNvbmZpZ01hZ2ljPC90aXRsZT4KICA8ZGVzYyBpZD0iZCI+QSBmcmllbmRseSBkb2csIHRoZSB1c2VyLCByZXN0cyBhIHBhdyBvbiBhIGNvbXB1dGVyIG1vdXNlLjwvZGVzYz4KICA8ZGVmcz4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0ic2t5IiBjeD0iMC4zNSIgY3k9IjAuMyIgcj0iMC45Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNlOGVhZWEiLz48c3RvcCBvZmZzZXQ9IjAuNiIgc3RvcC1jb2xvcj0iI2IzYjdiNyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzg2OGE4YSIvPjwvcmFkaWFsR3JhZGllbnQ+CiAgICA8Y2xpcFBhdGggaWQ9ImNhcmQiPjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTA0Ii8+PC9jbGlwUGF0aD4KICA8L2RlZnM+CiAgPGcgY2xpcC1wYXRoPSJ1cmwoI2NhcmQpIj4KICAgIDxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiBmaWxsPSJ1cmwoI3NreSkiLz4KICAgIDxyZWN0IHg9IjE0IiB5PSIxNCIgd2lkdGg9IjQ4NCIgaGVpZ2h0PSI0ODQiIHJ4PSI5MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYjVlM2IwIiBzdHJva2Utd2lkdGg9IjciLz48cmVjdCB4PSIzMCIgeT0iMzAiIHdpZHRoPSI0NTIiIGhlaWdodD0iNDUyIiByeD0iNzgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2I1ZTNiMCIgc3Ryb2tlLXdpZHRoPSIyLjUiIG9wYWNpdHk9Ii43Ii8+CiAgICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzMi44IDU1LjIpIHNjYWxlKDMuNikiPgogIDxnIHN0cm9rZT0iIzBkMmIxYSIgc3Ryb2tlLXdpZHRoPSIzLjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+CiAgICA8IS0tIHRhaWwgLS0+CiAgICA8cGF0aCBkPSJNMzAgOTYgcS0xOCAtNCAtMTYgLTI0IHEyIC04IDggLTQgcS0yIDE0IDEyIDE4eiIgZmlsbD0iI2Q5YTA2NiIvPgogICAgPCEtLSBib2R5LCBzaXR0aW5nIC0tPgogICAgPHBhdGggZD0iTTMyIDExMiBxLTYgLTMwIDYgLTQ2IGg0MCBxMTQgMTYgOCA0NnoiIGZpbGw9IiNkOWEwNjYiLz4KICAgIDxwYXRoIGQ9Ik01MiAxMTIgcS0yIC0yMiA4IC0zNCBxMTAgMTIgOCAzNHoiIGZpbGw9IiNmM2RjYzAiIHN0cm9rZS13aWR0aD0iMi40Ii8+CiAgICA8IS0tIGNvbXB1dGVyIG1vdXNlIGFuZCBpdHMgY2FibGUgLS0+CiAgICA8cGF0aCBkPSJNMTA0IDEwNCBxMTQgLTIgMTQgLTE0IHEwIC0xNCAtMTQgLTEyIiBmaWxsPSJub25lIiBzdHJva2U9IiM1YjY1NzMiIHN0cm9rZS13aWR0aD0iMi42Ii8+CiAgICA8cGF0aCBkPSJNODYgOTggcTAgLTE2IDE0IC0xNiBxMTQgMCAxNCAxNiBxMCAxNCAtMTQgMTQgcS0xNCAwIC0xNCAtMTR6IiBmaWxsPSIjYzlkMWQ5Ii8+CiAgICA8cGF0aCBkPSJNODYgOTYgaDI4IE0xMDAgODIgdjE0IiBmaWxsPSJub25lIiBzdHJva2Utd2lkdGg9IjIuNCIvPgogICAgPCEtLSB0aGUgcGF3IG9uIHRoZSBtb3VzZSAtLT4KICAgIDxlbGxpcHNlIGN4PSI5NCIgY3k9IjkyIiByeD0iMTEiIHJ5PSI4IiBmaWxsPSIjZDlhMDY2Ii8+CiAgICA8cGF0aCBkPSJNODkgOTIgdjMgTTk0IDkxIHY0IE05OSA5MiB2MyIgZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgICA8cGF0aCBkPSJNNzAgNzAgcTggOCAxNCAxOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDlhMDY2IiBzdHJva2Utd2lkdGg9IjkiLz4KICAgIDxwYXRoIGQ9Ik03MCA3MCBxOCA4IDE0IDE4IiBmaWxsPSJub25lIiBzdHJva2Utd2lkdGg9IjMuMiIgb3BhY2l0eT0iMCIvPgogICAgPCEtLSBlYXJzIChmbG9wcHkpIC0tPgogICAgPHBhdGggZD0iTTM0IDI2IHEtMTQgNCAtMTIgMjQgcTIgMTAgMTIgOCBxNCAtMTQgMiAtMzB6IiBmaWxsPSIjOGE1YTMzIi8+CiAgICA8cGF0aCBkPSJNODYgMjYgcTE0IDQgMTIgMjQgcS0yIDEwIC0xMiA4IHEtNCAtMTQgLTIgLTMweiIgZmlsbD0iIzhhNWEzMyIvPgogICAgPCEtLSBoZWFkIC0tPgogICAgPHBhdGggZD0iTTM0IDQyIHEwIC0yNiAyNiAtMjYgcTI2IDAgMjYgMjYgcTAgMjggLTI2IDI4IHEtMjYgMCAtMjYgLTI4eiIgZmlsbD0iI2Q5YTA2NiIvPgogICAgPCEtLSBtdXp6bGUgLS0+CiAgICA8ZWxsaXBzZSBjeD0iNjAiIGN5PSI1NSIgcng9IjE1IiByeT0iMTEiIGZpbGw9IiNmM2RjYzAiLz4KICAgIDxlbGxpcHNlIGN4PSI2MCIgY3k9IjQ4IiByeD0iNS4yIiByeT0iMy42IiBmaWxsPSIjMGQyYjFhIi8+CiAgICA8cGF0aCBkPSJNNjAgNTIgdjUgTTYwIDU3IHEtNSA1IC0xMCAxIE02MCA1NyBxNSA1IDEwIDEiIGZpbGw9Im5vbmUiIHN0cm9rZS13aWR0aD0iMi40Ii8+CiAgICA8cGF0aCBkPSJNNTYgNjIgcTQgOCA4IDAgeiIgZmlsbD0iI2ZmOGZhMyIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPC9nPgogIDwhLS0gZXllcyAtLT4KICA8Y2lyY2xlIGN4PSI0OSIgY3k9IjM4IiByPSI0LjQiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzBkMmIxYSIgc3Ryb2tlLXdpZHRoPSIyIi8+PGNpcmNsZSBjeD0iNzEiIGN5PSIzOCIgcj0iNC40IiBmaWxsPSIjZmZmIiBzdHJva2U9IiMwZDJiMWEiIHN0cm9rZS13aWR0aD0iMiIvPgogIDxjaXJjbGUgY3g9IjUwIiBjeT0iMzkiIHI9IjIuMiIgZmlsbD0iIzBkMmIxYSIvPjxjaXJjbGUgY3g9IjcyIiBjeT0iMzkiIHI9IjIuMiIgZmlsbD0iIzBkMmIxYSIvPgogIDxwYXRoIGQ9Ik00MyAzMCBxNiAtNCAxMiAtMSBNNjUgMjkgcTYgLTMgMTIgMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMGQyYjFhIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CjwvZz4KICA8L2c+Cjwvc3ZnPgo=">
+  <h1>ConfigMagic</h1>
   <p id="about-version" class="muted"></p>
   <p>Configuration management on top of Fossil: document where things are, never the secrets themselves.</p>
   <p><a href="https://www.configmagic.com/" id="about-site">www.configmagic.com</a></p>
@@ -408,6 +411,7 @@ const desktopCalls = {
   ssologout: (A, p) => A.SSOLogout(p.host),
   admin: (A, p) => A.AdminOp(p.op, p.project || '', p.email || '', p.caps || ''),
   openurl: (A, p) => A.OpenURL(p.url),
+  requestopen: (A) => A.OpenRequestPage(),
   remote: (A, p, post) => post ? A.SetRemote(p.group, p.url) : A.Remote(p.group),
   skin: (A, p) => A.SkinStatus(p.group),
   skinapply: (A, p) => A.SkinApply(p.group, p.lang || '', p.wiki === '1', p.index_page || '', p.dry === '1'),
@@ -674,7 +678,7 @@ const A18 = {
     how: h => `To ask for access, send this to the person who runs ${h}:`,
     req: (w, i) => { const what = i.project ? `the project “${i.project}”` : 'the project';
       return i.need === 'write' ? `Please give ${w} the right to read and write ${what} on ${i.host}.` : i.need === 'admin' ? `Please make ${w} an administrator of ${what} on ${i.host}.` : `Please give ${w} access to ${what} on ${i.host} (read, and write if they should change it).`; },
-    copy: 'Copy the request', copied: 'Request copied', signin: 'Sign in…', close: 'Close',
+    copy: 'Copy the request', copied: 'Request copied', signin: 'Sign in…', close: 'Close', ask: 'Ask for access…', how2: h => `Or send this to the person who runs ${h}:`,
   },
   fr: {
     titleLogin: 'Connexion non acceptée', titleDenied: 'Accès refusé',
@@ -686,16 +690,20 @@ const A18 = {
     how: h => `Pour demander l’accès, envoyez ceci à la personne qui gère ${h} :`,
     req: (w, i) => { const p = i.project ? ` « ${i.project} »` : '';
       return i.need === 'write' ? `Merci de donner à ${w} le droit de lire et d’écrire le projet${p} sur ${i.host}.` : i.need === 'admin' ? `Merci de faire de ${w} un administrateur du projet${p} sur ${i.host}.` : `Merci de donner à ${w} l’accès au projet${p} sur ${i.host} (lecture, et écriture s’il ou elle doit le modifier).`; },
-    copy: 'Copier la demande', copied: 'Demande copiée', signin: 'Se connecter…', close: 'Fermer',
+    copy: 'Copier la demande', copied: 'Demande copiée', signin: 'Se connecter…', close: 'Fermer', ask: 'Demander l’accès…', how2: h => `Ou envoyez ceci à la personne qui gère ${h} :`,
   },
 };
+let accessNow = null;
 function showAccess(i) {
+  accessNow = i;
   const L = A18[lang] || A18.en, w = L.who(i), login = i.cause === 'login';
   $('ac-title').textContent = login ? L.titleLogin : L.titleDenied;
   const up = x => x.charAt(0).toUpperCase() + x.slice(1);
   $('ac-msg').textContent = up(login ? L.login(w, i) : i.cause === 'gate' ? L.gate(w, i) : L.rights(w, L.need[i.need] || L.need[''], i));
   $('ac-ask').hidden = login;
-  $('ac-how').textContent = L.how(i.host); $('ac-req').textContent = L.req(w, i);
+  const asked = !login && !!i.request_url; // the server named a page to ask on
+  $('ac-request').hidden = !asked; $('ac-request').textContent = L.ask;
+  $('ac-how').textContent = asked ? L.how2(i.host) : L.how(i.host); $('ac-req').textContent = L.req(w, i);
   $('ac-copy').hidden = login; $('ac-copy').textContent = L.copy;
   $('ac-signin').hidden = !login; $('ac-signin').textContent = L.signin;
   $('ac-close').textContent = L.close;
@@ -710,6 +718,9 @@ $('ac-copy').onclick = async () => {
   }
 };
 $('ac-signin').onclick = () => { $('access-dlg').close(); openSignin(); };
+$('ac-request').onclick = guard(async () => {
+  if (bound) await api('requestopen'); else if (accessNow && accessNow.request_url) window.open(accessNow.request_url, '_blank', 'noopener');
+});
 
 // Signing in: the same device login as `configmagic login`.
 const siState = { 'signed-in': 'Signed in', 'refreshable': 'Signed in (renews by itself)', 'expired': 'Expired: sign in again', 'signed-out': 'Not signed in' };

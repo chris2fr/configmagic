@@ -1,11 +1,16 @@
 package core
 
 import (
+	"context"
+	"encoding/json"
 	"fmt"
 	"net"
+	"net/http"
 	"net/url"
 	"regexp"
 	"strings"
+	"sync"
+	"time"
 
 	"github.com/chris2fr/configmagic/internal/sso"
 )
@@ -23,6 +28,9 @@ type AccessError struct {
 	SignedUser string // the sign-in's user name
 	FossilUser string // the Fossil account name stored for the host
 	Detail     string // what the server said, with passwords hidden
+	// RequestURL is where the server says to ask for access (its Link header or
+	// JSON "request_url"), when it says so. Never built from anything but that answer.
+	RequestURL string
 }
 
 // Who is how the person is named in the request: e-mail first, then the names.
@@ -89,7 +97,12 @@ func (a *AccessError) Error() string {
 		b.WriteString(".")
 	}
 	if a.Cause != "login" {
-		fmt.Fprintf(&b, "\nTo ask for access, send this to the person who runs %s:\n> %s", a.Host, a.Request())
+		if a.RequestURL != "" {
+			fmt.Fprintf(&b, "\nTo ask for access, open: %s", a.RequestURL)
+			fmt.Fprintf(&b, "\nor send this to the person who runs %s:\n> %s", a.Host, a.Request())
+		} else {
+			fmt.Fprintf(&b, "\nTo ask for access, send this to the person who runs %s:\n> %s", a.Host, a.Request())
+		}
 	}
 	return b.String()
 }
@@ -97,7 +110,7 @@ func (a *AccessError) Error() string {
 // Info is the data for the app's own wording.
 func (a *AccessError) Info() map[string]string {
 	return map[string]string{"host": a.Host, "project": a.Project, "need": a.Need, "cause": a.Cause,
-		"email": a.Email, "user": a.SignedUser, "fossil_user": a.FossilUser, "who": a.Who(), "detail": a.Detail}
+		"email": a.Email, "user": a.SignedUser, "fossil_user": a.FossilUser, "who": a.Who(), "detail": a.Detail, "request_url": a.RequestURL}
 }
 
 var (
@@ -157,8 +170,126 @@ func explainDenied(rawURL, output string) *AccessError {
 		need = "read"
 	}
 	a := accessFor(u.Host, project, need, cause, output)
+	if cause == "gate" && probeRequestURL != nil {
+		a.RequestURL = probeRequestURL(rawURL)
+	}
 	if a.FossilUser == "" && u.User != nil { // a remote written with its user name: user@host
 		a.FossilUser = u.User.Username()
 	}
 	return a
+}
+
+// ---- where to ask for access
+//
+// A server (its sign-in gate) may say where a refused person can ask for access:
+//   Link: <https://…/demande?service=host&projet=name>; rel="https://configmagic.com/rel/request-access"
+// or, for programs, a JSON body {"error":"access_denied","cause":"gate","request_url":"https://…"}.
+// The program only reads this when it is there, and only keeps a plain https address.
+
+const requestRel = "https://configmagic.com/rel/request-access"
+
+var reLink = regexp.MustCompile(`<([^>]*)>((?:\s*;\s*[^;,<]*)*)`)
+
+// safeRequestURL returns s when it is fit to show and open (https, or http on this
+// computer for tests; no user name or password in it), else "".
+func safeRequestURL(s string) string {
+	s = strings.TrimSpace(s)
+	if s == "" || len(s) > 2000 || strings.ContainsAny(s, " \t\r\n\x00") {
+		return ""
+	}
+	u, err := url.Parse(s)
+	if err != nil || u.Host == "" || u.User != nil {
+		return ""
+	}
+	switch u.Scheme {
+	case "https":
+		return u.String()
+	case "http":
+		if h := u.Hostname(); h == "localhost" || h == "127.0.0.1" || h == "::1" {
+			return u.String()
+		}
+	}
+	return ""
+}
+
+// requestURLFrom reads the address from a refusal's headers, then its JSON body.
+func requestURLFrom(h http.Header, body []byte) string {
+	for _, line := range h.Values("Link") {
+		for _, m := range reLink.FindAllStringSubmatch(line, -1) {
+			for _, param := range strings.Split(m[2], ";") {
+				k, v, ok := strings.Cut(strings.TrimSpace(param), "=")
+				if !ok || strings.ToLower(strings.TrimSpace(k)) != "rel" {
+					continue
+				}
+				for _, rel := range strings.Fields(strings.Trim(strings.TrimSpace(v), `"`)) {
+					if rel == requestRel || strings.EqualFold(rel, "request-access") {
+						if u := safeRequestURL(m[1]); u != "" {
+							return u
+						}
+					}
+				}
+			}
+		}
+	}
+	var j struct {
+		RequestURL string `json:"request_url"`
+	}
+	if json.Valid(body) && json.Unmarshal(body, &j) == nil {
+		return safeRequestURL(j.RequestURL)
+	}
+	return ""
+}
+
+// probeRequestURL asks a refusing host where to ask for access: Fossil's own output
+// carries no headers, so one short request to the host (with the sign-in token when
+// there is one) reads the refusal's Link header. Tests turn probeRequestURL off.
+func probeHost(rawURL string) string {
+	u, err := url.Parse(strings.TrimSpace(rawURL))
+	if err != nil || u.Host == "" || (u.Scheme != "https" && u.Scheme != "http") {
+		return ""
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, "GET", u.Scheme+"://"+u.Host+u.Path, nil)
+	if err != nil {
+		return ""
+	}
+	req.Header.Set("Accept", "application/json")
+	if tok, err := sso.Token(ctx, SSOStore(), u.Host); err == nil {
+		req.Header.Set("Authorization", "Bearer "+tok)
+	}
+	c := &http.Client{Timeout: 4 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	resp, err := c.Do(req)
+	if err != nil {
+		return ""
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusForbidden {
+		return ""
+	}
+	buf := make([]byte, 64<<10)
+	n, _ := resp.Body.Read(buf)
+	return requestURLFrom(resp.Header, buf[:n])
+}
+
+var probeRequestURL = probeHost
+
+// the address of the last refusal, so the app can open it without being able to open anything else
+var (
+	requestMu   sync.Mutex
+	requestPage string
+)
+
+// RememberRequestPage keeps the address a refusal named (called when it reaches the page).
+func RememberRequestPage(u string) {
+	requestMu.Lock()
+	requestPage = u
+	requestMu.Unlock()
+}
+
+// RequestPage is the address the last refusal named, or "".
+func RequestPage() string {
+	requestMu.Lock()
+	defer requestMu.Unlock()
+	return requestPage
 }

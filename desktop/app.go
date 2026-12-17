@@ -94,6 +94,7 @@ func (a *App) Sync(group string) (text, error) {
 func accessFail(err error) error {
 	var ae *core.AccessError
 	if errors.As(err, &ae) {
+		core.RememberRequestPage(ae.RequestURL)
 		b, _ := json.Marshal(map[string]any{"error": ae.Error(), "access": ae.Info()})
 		return errors.New("ACCESS:" + string(b))
 	}
@@ -173,6 +174,17 @@ func (a *App) OpenURL(u string) error {
 		}
 	}
 	return errors.New("address not allowed")
+}
+
+// OpenRequestPage opens, in the default browser, the page the last refusal said to ask
+// for access on. It takes no address from the page: only the one the server named.
+func (a *App) OpenRequestPage() error {
+	u := core.RequestPage()
+	if u == "" || !strings.HasPrefix(u, "https://") && !strings.HasPrefix(u, "http://127.0.0.1") && !strings.HasPrefix(u, "http://localhost") {
+		return errors.New("no page to ask for access was named")
+	}
+	runtime.BrowserOpenURL(a.ctx, u)
+	return nil
 }
 
 // SetLanguage re-labels the native menu ("en" or "fr").

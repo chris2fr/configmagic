@@ -77,3 +77,12 @@ La création d'un compte se fait en tout ou rien. Fossil ne donne à un nouveau 
 **La création d'un compte a échoué à mi-chemin.** Le site réessaie l'étape des droits une fois et, si cela échoue encore, supprime le compte et le dit : vous pouvez simplement recommencer ; dans le cas rare où la suppression échoue aussi, le journal d'audit écrit `user-create-incomplete` et le compte est à supprimer ou à réparer depuis la liste.
 
 **Je veux faire cela depuis l'application, pas depuis le site.** Réglez une fois l'adresse du site d'administration dans **Réglages**, connectez-vous avec le bouton **Se connecter…** (ou `configmagic login`), ouvrez le projet et utilisez sa section **Comptes** : liste, création, droits, nouveau mot de passe, suppression, comme sur le site et dans le même journal d'audit ([détails](#depuis-lapplication-de-bureau-et-linterface-web)). Si elle dit que le site « n'a pas accepté le jeton de connexion », la passerelle devant le site n'est pas encore réglée pour accepter les jetons : utilisez le site web et prévenez la personne qui gère le serveur.
+
+## Dire aux personnes refusées où demander
+
+Quand la passerelle de connexion refuse quelqu'un, ConfigMagic peut proposer un bouton **Demander l'accès…** (et afficher l'adresse en ligne de commande) si le refus indique où demander. Il ne lit cela que si le serveur le fournit, et ne garde qu'une adresse `https` simple, sans nom d'utilisateur ni mot de passe :
+
+- un en-tête `Link` : `Link: <https://exemple.org/demande?service=hote&projet=nom>; rel="https://configmagic.com/rel/request-access"` (le court `rel="request-access"` est accepté aussi), ou
+- pour les programmes, un corps JSON sur le 403 : `{"error":"access_denied","cause":"gate","request_url":"https://exemple.org/demande?…"}`.
+
+Ne mettez dans l'adresse que l'hôte du service et le nom du projet, jamais un jeton ni l'adresse e-mail de la personne. Un refus qui n'indique rien garde le comportement actuel : la personne reçoit un texte de demande à envoyer à qui gère le serveur. L'adresse n'est pas utilisée pour les problèmes de connexion, seulement pour « non autorisé ».

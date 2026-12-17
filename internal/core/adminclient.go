@@ -141,6 +141,7 @@ func AdminOp(op string, args map[string]string) (json.RawMessage, error) {
 				cause = "rights"
 			}
 			a := accessFor(u.Host, args["project"], "admin", cause, e.Error)
+			a.RequestURL = requestURLFrom(resp.Header, body)
 			return nil, a
 		}
 		return nil, errors.New(e.Error)
