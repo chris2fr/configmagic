@@ -134,6 +134,19 @@ func (s *server) routes() http.Handler {
 		}
 		return core.GetProject(d)
 	})))
+	// The project's skin: status, apply (or preview with dry=1) and restore.
+	mux.HandleFunc("/api/skin", s.guard(s.withGroup(func(d string, _ *http.Request) (any, error) {
+		return core.SkinStatus(d, "", core.SkinOptions{})
+	})))
+	mux.HandleFunc("/api/skinapply", s.guard(mustPost(s.withGroup(func(d string, r *http.Request) (any, error) {
+		q := r.URL.Query()
+		msg, err := core.ApplySkin(d, "", core.SkinOptions{Lang: q.Get("lang"), Wiki: q.Get("wiki") == "1", IndexPage: q.Get("index_page"), DryRun: q.Get("dry") == "1"})
+		return map[string]any{"text": msg}, err
+	}))))
+	mux.HandleFunc("/api/skinrestore", s.guard(mustPost(s.withGroup(func(d string, _ *http.Request) (any, error) {
+		msg, err := core.SkinRestore(d, "")
+		return map[string]any{"text": msg}, err
+	}))))
 	mux.HandleFunc("/api/clone", s.guard(mustPost(s.cloneH)))
 	mux.HandleFunc("/api/sync", s.guard(mustPost(s.withGroup(func(d string, _ *http.Request) (any, error) {
 		out, err := core.SyncGroup(d)

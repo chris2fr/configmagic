@@ -212,6 +212,27 @@ func (a *App) Project(group string) (core.Project, error) {
 	return core.GetProject(d)
 }
 
+// SkinStatus says which skin the project has and whether it is current.
+func (a *App) SkinStatus(group string) (core.SkinState, error) {
+	d, err := core.GroupDir(group)
+	if err != nil {
+		return core.SkinState{}, err
+	}
+	return core.SkinStatus(d, "", core.SkinOptions{})
+}
+
+// SkinApply applies the multilingual skin to the project, or only reports what would change.
+func (a *App) SkinApply(group, lang string, wiki bool, indexPage string, dryRun bool) (text, error) {
+	return a.run(group, func(d string) (string, error) {
+		return core.ApplySkin(d, "", core.SkinOptions{Lang: lang, Wiki: wiki, IndexPage: indexPage, DryRun: dryRun})
+	})
+}
+
+// SkinRestore puts back the skin that was in place before the last apply.
+func (a *App) SkinRestore(group string) (text, error) {
+	return a.run(group, func(d string) (string, error) { return core.SkinRestore(d, "") })
+}
+
 // SetProject stores the project name and description.
 func (a *App) SetProject(group, name, description string) (core.Project, error) {
 	d, err := core.GroupDir(group)

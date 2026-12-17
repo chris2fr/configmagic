@@ -101,11 +101,7 @@ func ApplySkin(dir, repoFile string, o SkinOptions) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	base := []string{}
-	if repoFile != "" {
-		base = []string{"-R", repoFile}
-	}
-	run := func(args ...string) (string, error) { return RunFossil(dir, append(args, base...)...) }
+	run := projectRunner(dir, repoFile)
 
 	texts, order, srcHash, err := buildSkin(sf, o)
 	if err != nil {

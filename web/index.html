@@ -121,6 +121,18 @@ const FR = {
  "Folder…": "Dossier…",
  "File…": "Fichier…",
  "Imported": "Importé",
+ "Skin": "Thème",
+ "Starter wiki pages": "Pages wiki de départ",
+ "home page, e.g. /wiki?name=en/Index (optional)": "page d’accueil, ex. /wiki?name=fr/Index (facultatif)",
+ "Preview": "Aperçu",
+ "Apply skin": "Appliquer le thème",
+ "Restore previous skin": "Rétablir le thème précédent",
+ "No ConfigMagic skin applied.": "Aucun thème ConfigMagic appliqué.",
+ "up to date": "à jour",
+ "update available": "mise à jour disponible",
+ "edited by hand since": "modifié à la main depuis",
+ "Skin applied.": "Thème appliqué.",
+ "Previous skin restored.": "Thème précédent rétabli.",
  "Create": "Créer",
  "Clone": "Cloner",
  "project name": "nom du projet",
@@ -270,6 +282,9 @@ const desktopCalls = {
   prefs: (A, p, post) => post ? A.SetPrefs(p.opener || '', p.work_root || '', p.fossil_path || '') : A.Prefs(),
   openurl: (A, p) => A.OpenURL(p.url),
   remote: (A, p, post) => post ? A.SetRemote(p.group, p.url) : A.Remote(p.group),
+  skin: (A, p) => A.SkinStatus(p.group),
+  skinapply: (A, p) => A.SkinApply(p.group, p.lang || '', p.wiki === '1', p.index_page || '', p.dry === '1'),
+  skinrestore: (A, p) => A.SkinRestore(p.group),
   setting: (A, p, post) => post ? A.SetSetting(p.group, p.name, p.value) : A.Setting(p.group, p.name),
 };
 async function api(path, params = {}, post = false) {
@@ -323,6 +338,13 @@ const select = guard(async name => {
     <h2>Remote &amp; sync</h2>
     <div class="row"><input id="remote" placeholder="https://host/repo"><button id="setremote">Set remote</button><button class="primary" id="sync">Sync</button></div>
     <div class="row"><label><input type="checkbox" id="autosync"> Auto-sync on commit</label></div>
+    <h2>Skin</h2>
+    <p class="muted" id="skinstat"></p>
+    <div class="row"><select id="skl"><option value="fr">Français</option><option value="en">English</option><option value="ar">العربية</option></select>
+      <label><input type="checkbox" id="skw" checked> Starter wiki pages</label></div>
+    <div class="row"><input id="ski" placeholder="home page, e.g. /wiki?name=en/Index (optional)"></div>
+    <div class="row"><button id="skprev">Preview</button><button class="primary" id="skapply">Apply skin</button><button id="skrestore">Restore previous skin</button></div>
+    <pre id="skout" hidden></pre>
     <h2>Go to version</h2>
     <div class="row"><input id="ver" placeholder="version hash, tag or date"><button id="rb">Check out</button><button id="up">Back to latest</button></div>`;
   api('remote', { group: name }).then(r => { const m = r.text.match(/(https?|ssh|file):\/\/\S+/); $('remote').value = m ? m[0] : ''; }).catch(() => {});
@@ -333,6 +355,16 @@ const select = guard(async name => {
   applyI18n($('main'));
   api('project', { group: name }).then(r => { $('pname').value = r.name; $('pdesc').value = r.description; }).catch(() => {});
   $('psave').onclick = guard(async () => { await api('project', { group: name, name: $('pname').value, description: $('pdesc').value }, true); toast('Details saved'); });
+  const skinInfo = () => api('skin', { group: name }).then(k => {
+    $('skinstat').textContent = !k.applied ? t('No ConfigMagic skin applied.')
+      : `${k.skin} v${k.version} · ` + (k.up_to_date ? t('up to date') : `${t('update available')} (v${k.latest})`) + (k.edited ? ' · ' + t('edited by hand since') : '') + (k.index_page ? ' · / → ' + k.index_page : '');
+    $('skrestore').disabled = !k.has_backup;
+  }).catch(() => { $('skinstat').textContent = ''; $('skrestore').disabled = true; });
+  skinInfo();
+  const skinArgs = dry => ({ group: name, lang: $('skl').value, wiki: $('skw').checked ? '1' : '0', index_page: $('ski').value.trim(), dry: dry ? '1' : '0' });
+  $('skprev').onclick = guard(async () => { const r = await api('skinapply', skinArgs(true), true); const o = $('skout'); o.hidden = false; o.textContent = r.text.replace(/; /g, '\n').replace(/\. /g, '.\n'); });
+  $('skapply').onclick = guard(async () => { const r = await api('skinapply', skinArgs(false), true); $('skout').hidden = true; toast(t('Skin applied.')); skinInfo(); });
+  $('skrestore').onclick = guard(async () => { await api('skinrestore', { group: name }, true); $('skout').hidden = true; toast(t('Previous skin restored.')); skinInfo(); });
   $('fossilui').onclick = guard(() => openFossilUI(name));
   $('openf').onclick = guard(async () => { const r = await api('openfolder', { group: name }, true); toast(r.text); });
   const act = (id, fn) => $(id).onclick = guard(async () => { const r = await fn(); toast(r.text || 'Done'); select(name); });

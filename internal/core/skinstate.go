@@ -232,12 +232,21 @@ func parseBackup(text string) (rows map[string]string, at string) {
 	return
 }
 
+// ErrNoProject is what a skin command says when it is not inside a project folder.
+var ErrNoProject = errors.New("this folder is not an open project: give a project name (skin apply NAME), run the command from the project's folder, or use --repo FILE for a repository file")
+
 func projectRunner(dir, repoFile string) func(args ...string) (string, error) {
 	base := []string{}
 	if repoFile != "" {
 		base = []string{"-R", repoFile}
 	}
-	return func(args ...string) (string, error) { return RunFossil(dir, append(args, base...)...) }
+	return func(args ...string) (string, error) {
+		out, err := RunFossil(dir, append(args, base...)...)
+		if err != nil && repoFile == "" && strings.Contains(err.Error(), "use --repository or -R") {
+			return out, ErrNoProject
+		}
+		return out, err
+	}
 }
 
 // SkinRestore puts back the skin that was in place before the last apply. The skin

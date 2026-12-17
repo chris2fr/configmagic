@@ -217,3 +217,49 @@ func TestStandaloneIgnoresBye(t *testing.T) {
 		t.Fatal("configmagic gui must keep running")
 	}
 }
+
+func TestGUISkin(t *testing.T) {
+	t.Setenv("CONFIGMAGIC_HOME", t.TempDir())
+	t.Setenv("USER", "tester")
+	dir := filepath.Join(t.TempDir(), "g")
+	if _, err := core.InitGroup("demo", dir); err != nil {
+		t.Skip("fossil unavailable: ", err)
+	}
+	s := &server{token: "tok", host: "127.0.0.1:1"}
+	h := s.routes()
+	do := func(method, path string, hdr bool) (int, string) {
+		r := httptest.NewRequest(method, path, nil)
+		r.Host = s.host
+		r.AddCookie(&http.Cookie{Name: "cm", Value: "tok"})
+		if hdr {
+			r.Header.Set("X-Requested-With", "configmagic")
+		}
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		return w.Code, w.Body.String()
+	}
+	if c, b := do("GET", "/api/skin?group=demo", false); c != 200 || !strings.Contains(b, `"applied":false`) {
+		t.Fatalf("status %d %s", c, b)
+	}
+	if c, _ := do("GET", "/api/skinapply?group=demo", false); c != 405 {
+		t.Errorf("GET apply %d", c)
+	}
+	if c, b := do("POST", "/api/skinapply?group=demo&lang=en&wiki=1&dry=1", true); c != 200 || !strings.Contains(b, "dry run") {
+		t.Fatalf("preview %d %s", c, b)
+	}
+	if _, b := do("GET", "/api/skin?group=demo", false); !strings.Contains(b, `"applied":false`) {
+		t.Errorf("preview wrote: %s", b)
+	}
+	if c, b := do("POST", "/api/skinapply?group=demo&lang=en&index_page=/wiki%3Fname%3Den/Index", true); c != 200 || !strings.Contains(b, "skin applied") {
+		t.Fatalf("apply %d %s", c, b)
+	}
+	if _, b := do("GET", "/api/skin?group=demo", false); !strings.Contains(b, `"up_to_date":true`) || !strings.Contains(b, `"index_page":"/wiki?name=en/Index"`) {
+		t.Errorf("after apply: %s", b)
+	}
+	if c, b := do("POST", "/api/skinrestore?group=demo", true); c != 200 || !strings.Contains(b, "restored") {
+		t.Fatalf("restore %d %s", c, b)
+	}
+	if c, _ := do("POST", "/api/skinapply?group=demo&index_page=//evil.example", true); c == 200 {
+		t.Error("bad index page accepted")
+	}
+}

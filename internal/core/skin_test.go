@@ -190,3 +190,16 @@ func TestSkinIndexPage(t *testing.T) {
 		t.Errorf("hand-set index-page was removed: %q", o)
 	}
 }
+
+func TestSkinOutsideProject(t *testing.T) {
+	d := t.TempDir() // not a checkout, no repository given
+	if _, err := SkinStatus(d, "", SkinOptions{}); err == nil || !strings.Contains(err.Error(), "not an open project") {
+		t.Errorf("status: %v", err)
+	}
+	if _, err := ApplySkin(d, "", SkinOptions{}); err == nil || !strings.Contains(err.Error(), "--repo FILE") {
+		t.Errorf("apply: %v", err)
+	}
+	if _, err := SkinRestore(d, ""); err == nil || !strings.Contains(err.Error(), "not an open project") {
+		t.Errorf("restore: %v", err)
+	}
+}
