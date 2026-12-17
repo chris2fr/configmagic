@@ -14,6 +14,18 @@ Où ai-je mis ça ? C'était quoi déjà ce mot de passe ? Est-ce que j'ai fait 
 
 Je ne suis pas certain de la meilleure façon d'y arriver, mais j'ai le sentiment qu'en mettant tout au même endroit, avec une approche commune partagée par au moins trois personnes, on obtient quelque chose de très puissant.
 
+## Qui est qui
+
+<table><tr>
+<td style="text-align:center"><img src="../img/cat.svg" alt="Le chat" width="80"><br><b>Le chat</b><br>c'est ConfigMagic : le programme et le site qui gardent tout en ordre.</td>
+<td style="text-align:center"><img src="../img/mouse.svg" alt="La souris" width="80"><br><b>La souris</b><br>c'est vous, l'utilisateur, qui travaillez avec une souris.</td>
+<td style="text-align:center"><img src="../img/bug.svg" alt="Le bug" width="80"><br><b>Le bug</b><br>c'est un changement, comme la correction d'un bug : une nouvelle version de quelque chose.</td>
+</tr></table>
+
+La souris demande au chat de garder un changement, et le chat le garde pour tout le monde, avec son historique.
+
+![L'utilisateur (souris) travaille avec ConfigMagic (chat) sur un changement (bug), gardé dans un projet Fossil que les autres peuvent lire](../img/diagram-overview.fr.svg)
+
 ## Approche actuelle
 
 ConfigMagic gère la configuration avec [Fossil SCM](https://fossil-scm.org). Chaque *projet* a son propre dépôt Fossil autonome, et le programme `configmagic` encadre le travail quotidien, en ligne de commande, dans une interface web ou dans une application de bureau. Voir [Pourquoi Fossil](fossil.md), le [guide en ligne de commande](cli.md) et [Compiler et publier](build.md).

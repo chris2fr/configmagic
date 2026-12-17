@@ -4,6 +4,8 @@
 
 Pour la personne qui gère le serveur. Un projet hébergé est un fichier de dépôt Fossil servi à sa propre adresse, par exemple `https://sviatlana.configmagic.com/`. On l'ouvre dans un navigateur et on synchronise avec l'application ConfigMagic.
 
+![Un administrateur passe la passerelle jusqu'au site d'administration, qui ajoute les e-mails, crée les comptes et journalise chaque changement](../../img/diagram-access.fr.svg)
+
 ## Ce qu'il faut
 
 - Un serveur avec Fossil installé (le dépôt est un seul fichier `.fossil`). Installez-le depuis les paquets du système ; le programme porte aussi sa propre copie, mais un serveur web devrait utiliser un Fossil que vous gérez.
@@ -58,3 +60,15 @@ Donnez aux membres ordinaires les droits de lecture, de wiki et de tickets, et r
 |---|---|---|
 | TerrAfrik | `https://terrafrik.configmagic.com/` | Authentification unique |
 | Sviatlana | `https://sviatlana.configmagic.com/` (en préparation) | Authentification unique, utilisateur créé à la première connexion |
+
+## Scénarios
+
+**Mettre un nouveau projet en ligne.** Créez le fichier de dépôt (`configmagic init` puis copiez le fichier `.fossil`, ou `fossil new`), donnez-lui un nom d'hôte et un enregistrement DNS, pointez le frontal web dessus, puis appliquez le thème ([Thèmes](../../admin/skins.md)). La liste de contrôle ci-dessus couvre chaque étape ; un projet qui n'est pas installé sur le serveur répond par une erreur (comme un 502 du relais local), pas par une page vide.
+
+**Donner accès à quelqu'un.** Ajoutez son e-mail à la liste autorisée sur le [site d'administration](../../admin/site.md). La personne se connecte avec son compte habituel et un compte est créé à la première connexion ; vous pouvez aussi le créer vous-même et régler ses droits.
+
+**Quelqu'un part.** Retirez l'e-mail de la liste autorisée et supprimez le compte. L'historique reste : le travail qu'il ou elle a fait lui est toujours attribué.
+
+**Sauvegarder, déplacer ou retirer un projet.** Le dépôt est un seul fichier. Copiez-le pour sauvegarder ; mettez-le sur un autre serveur pour déplacer ; gardez-le, non servi, pour retirer. Rien d'autre n'a besoin de voyager avec.
+
+**Voir ce qui est hébergé.** Le site d'administration liste les projets que vous administrez. Le journal d'audit enregistre chaque changement de comptes et de thèmes.

@@ -27,3 +27,13 @@ To install it like an app: in Chrome (Android) choose *Add to Home screen* or *I
 - Passwords shown once (new accounts, resets) are displayed on the page only; copy or pass them on straight away.
 
 The phone apps work with hosted sites only (view and edit wiki and tickets, administer), not with local folders.
+
+## Scenarios
+
+**On the train, someone asks "what is the address of the backup server?"** Open the app (or the project's address in the browser), search the wiki, read. Nothing to download.
+
+**A new colleague needs access, and you are away from your desk.** Open the administration site, pick the project, add their e-mail; reset a password if they are locked out. The password is shown once on the page: pass it on straight away.
+
+**You spot a mistake in a page.** Edit it from the phone like on a computer: short text, a comment saying why, Save.
+
+**You need the files.** The phone is for reading, writing wiki pages and tickets, and administration. Files and syncing are done on a computer.

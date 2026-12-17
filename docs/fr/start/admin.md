@@ -4,6 +4,8 @@
 
 Pour les membres techniques de l'équipe et les administrateurs. Tout ce que fait l'application existe aussi en commandes `configmagic`. Voir le [guide de la ligne de commande](../cli.md) pour la liste complète.
 
+![Se connecter une fois : vous approuvez un code dans le navigateur, ConfigMagic garde le jeton et l'ajoute aux requêtes](../../img/diagram-sso.fr.svg)
+
 ## Aide-mémoire
 
 ```bash
@@ -55,3 +57,17 @@ Dépôt : `~/.configmagic/repos/<projet>.fossil`. Dossier de travail : `~/Config
 ## Vous faites tourner un serveur ?
 
 Administration des utilisateurs et des e-mails, déploiement et sauvegardes : [Administration technique](../admin/index.md).
+
+## Scénarios
+
+**Une nouvelle machine.** Installez le programme, `configmagic login …` une fois par hôte (il affiche une adresse et un code, et les répète chaque minute pendant qu'il attend), puis `configmagic clone`. Si la page dit que vous êtes déjà connecté sous un autre nom, déconnectez-vous du service de connexion ou utilisez une fenêtre privée ([détails](../../sso.md)).
+
+**Le jeton a expiré.** Les jetons durent quelques minutes mais sont renouvelés pour vous. Si la connexion elle-même a expiré, la commande le dit et vous demande de relancer `configmagic login`.
+
+**`clone` se termine par « 502 Bad Gateway ».** La requête n'a jamais atteint le serveur. ConfigMagic affiche maintenant d'abord la vraie raison : un nom qui ne se résout pas, rien qui écoute, ou un serveur sans certificat pour ce nom (souvent un projet qui n'existe pas encore sur ce serveur).
+
+**Scripts et vérifications.** `configmagic status` et `configmagic diff` ne changent rien et peuvent être lancés n'importe où. `configmagic log` montre qui a changé quoi, et quand.
+
+**Je travaille seulement en SSH.** Utilisez `configmagic ui` pour les pages web de Fossil sur votre propre copie, ou la ligne de commande partout ; voir [Héberger un projet](hosting.md#synchroniser-par-ssh) pour les serveurs qui acceptent SSH.
+
+**J'ai changé d'avis sur une fusion ou une mise à jour.** `configmagic undo`, puis vérifiez avec `configmagic status`.

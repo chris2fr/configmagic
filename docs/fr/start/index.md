@@ -24,6 +24,18 @@ Vous ne savez pas quelle partie utiliser ? Voyez [Ce que fait chaque partie](../
 4. L'historique n'est jamais perdu : chaque version est conservée et on peut revenir à n'importe laquelle.
 5. ConfigMagic **refuse d'enregistrer ce qui ressemble à un mot de passe ou une clé**. Écrivez *où* le secret est rangé (« coffre : kv/prod/db »), pas le secret.
 
+## Qui est qui
+
+<table><tr>
+<td style="text-align:center"><img src="../../img/cat.svg" alt="Le chat" width="80"><br><b>Le chat</b><br>c'est ConfigMagic : le programme et le site qui gardent tout en ordre.</td>
+<td style="text-align:center"><img src="../../img/mouse.svg" alt="La souris" width="80"><br><b>La souris</b><br>c'est vous, l'utilisateur, qui travaillez avec une souris.</td>
+<td style="text-align:center"><img src="../../img/bug.svg" alt="Le bug" width="80"><br><b>Le bug</b><br>c'est un changement, comme la correction d'un bug : une nouvelle version de quelque chose.</td>
+</tr></table>
+
+La souris demande au chat de garder un changement, et le chat le garde pour tout le monde, avec son historique.
+
+![L'utilisateur (souris) travaille avec ConfigMagic (chat) sur un changement (bug), gardé dans un projet Fossil que les autres peuvent lire](../../img/diagram-overview.fr.svg)
+
 ## Les mots que vous croiserez
 
 | Mot | Sens |

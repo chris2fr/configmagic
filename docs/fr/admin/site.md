@@ -4,6 +4,8 @@
 
 `configmagic serve-admin` est un petit serveur web, un mode du même programme que l'application. Il liste et modifie les utilisateurs Fossil et les e-mails autorisés de chaque projet d'un serveur. La page existe en français et en anglais.
 
+![Un administrateur passe la passerelle jusqu'au site d'administration, qui ajoute les e-mails, crée les comptes et journalise chaque changement](../../img/diagram-access.fr.svg)
+
 ```bash
 configmagic serve-admin --repos /var/fossil \
     --emails-dir /etc/configmagic/emails \
@@ -49,3 +51,18 @@ Réponses : 401 non connecté, 403 pas administrateur de ce projet, 404 projet o
 Une ligne par modification : heure UTC, qui, projet, action, cible (séparés par des tabulations). Les droits sont journalisés, jamais les mots de passe.
 
 La création d'un compte se fait en tout ou rien. Fossil ne donne à un nouveau compte que ses droits par défaut ; le site règle ensuite les droits, avec deux essais. Si cela échoue encore, il supprime le compte et écrit `user-create-failed` (la vraie raison est dans le journal du service) : vous pouvez simplement réessayer. Dans le cas rare où le compte ne peut pas non plus être supprimé, il écrit `user-create-incomplete` : le compte existe avec des droits minimaux, et vous le supprimez ou réglez ses droits depuis la liste.
+
+## Scénarios
+
+**Un nouveau collègue arrive.** Choisissez le projet, ajoutez son e-mail à la liste autorisée, puis créez le compte tout de suite (le mot de passe généré est affiché une fois : transmettez-le, ou laissez la personne utiliser la connexion unique) ou laissez-le se créer à sa première connexion. Vérifiez les droits : par défaut, la personne peut lire, modifier et valider, mais pas administrer.
+
+**Quelqu'un a oublié son mot de passe.** Ouvrez son compte et donnez un nouveau mot de passe. Il est affiché une fois sur la page. Si les gens se connectent par connexion unique, il se peut qu'ils n'aient aucun mot de passe Fossil.
+
+**Quelqu'un a besoin de plus (ou moins) de droits.** Changez les droits de son compte. Vous ne pouvez pas retirer le dernier administrateur d'un projet, et seuls les administrateurs globaux touchent aux comptes de configuration.
+
+**Quelqu'un part.** Retirez son e-mail de la liste autorisée (il ou elle ne peut plus se connecter) et supprimez le compte. Ses changements passés restent dans l'historique, toujours à son nom.
+
+**Qui a fait ça ?** Le journal d'audit enregistre qui a changé quel compte ou quel thème, et quand. Les droits sont journalisés, jamais les mots de passe.
+
+
+**La création d'un compte a échoué à mi-chemin.** Le site réessaie l'étape des droits une fois et, si cela échoue encore, supprime le compte et le dit : vous pouvez simplement recommencer ; dans le cas rare où la suppression échoue aussi, le journal d'audit écrit `user-create-incomplete` et le compte est à supprimer ou à réparer depuis la liste.

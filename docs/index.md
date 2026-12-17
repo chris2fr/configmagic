@@ -14,6 +14,18 @@ Now where did I put that? What was that password again? Did I do that? ConfigMag
 
 I personally am not exactly sure how to o this, but my feeling is that as long as we put everything in one place, with one general approach shared by at least three people, we have something really powerful. 
 
+## Who is who
+
+<table><tr>
+<td style="text-align:center"><img src="img/cat.svg" alt="The cat" width="80"><br><b>The cat</b><br>is ConfigMagic: the program and the site that keep everything in order.</td>
+<td style="text-align:center"><img src="img/mouse.svg" alt="The mouse" width="80"><br><b>The mouse</b><br>is you, the user, working with a mouse.</td>
+<td style="text-align:center"><img src="img/bug.svg" alt="The bug" width="80"><br><b>The bug</b><br>is a change, like a bug fix: a new version of something.</td>
+</tr></table>
+
+The mouse asks the cat to keep a change, and the cat keeps it for everyone, with its history.
+
+![The user (mouse) works with ConfigMagic (cat) on a change (bug), kept in a Fossil project that others can read](img/diagram-overview.svg)
+
 ## Current Approach
 
 ConfigMagic manages configuration with [Fossil SCM](https://fossil-scm.org). Each *project* gets its own self-contained Fossil repository, and the `configmagic` program wraps the everyday workflow, from the command line, a browser interface or a desktop app. See [Why Fossil](fossil.md), the [CLI guide](cli.md) and [Building and releasing](build.md).

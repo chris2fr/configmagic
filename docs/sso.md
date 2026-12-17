@@ -4,6 +4,8 @@
 
 Some Fossil hosts, such as `terrafrik.configmagic.com`, sit behind a login proxy (oauth2-proxy with Keycloak). Plain `fossil clone` cannot pass it, because Fossil cannot do an OpenID Connect login. `configmagic` can: it logs in for you, then talks to the host through a small local proxy that adds your login token.
 
+![Signing in once: you approve a code in the browser, ConfigMagic keeps the token and adds it to requests](img/diagram-sso.svg)
+
 ## Use
 
 Log in once per host (the first time you must say where the login service is):
@@ -51,3 +53,17 @@ I tested all of the program side against a mock Keycloak and a mock gate. I coul
 - `~/.configmagic/sso.json`, readable by you only, holds the tokens **and your Fossil password in plain text** for each host. Fossil itself stores saved passwords with similar protection. An operating-system keychain is on the roadmap.
 - While a sync runs, the local proxy accepts requests on `127.0.0.1` only, and only on a random path prefix, so another program on the machine cannot simply borrow the token.
 - Errors and output have any password in a URL hidden.
+
+## Scenarios
+
+**First login to a host.** `configmagic login --issuer … --client-id … https://host/`: it prints the address and the code, opens the page, and repeats them every minute with the time left. Approve in the browser, and it finishes by itself.
+
+**On a server with no browser.** Add `--no-browser`, then open the address on any other device.
+
+**The page says "already authenticated as different user".** Your browser is signed in to the login service as someone else. Sign out there, or use a private window.
+
+**Clone fails with 502.** The relay could not reach the server; it prints why (see [Command line and sign-in](start/admin.md)). A host with a login you have not set up gets a redirect, which the program reports instead of following.
+
+**Using the app.** After one command-line login the app clones and syncs through the same token.
+
+**Leaving a machine.** `configmagic logout <host>` removes the token and the stored Fossil password.

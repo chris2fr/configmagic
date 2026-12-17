@@ -4,6 +4,8 @@
 
 For technical team members and administrators. Everything the app does is also available as `configmagic` commands. See the [CLI guide](../cli.md) for the full list.
 
+![Signing in once: you approve a code in the browser, ConfigMagic keeps the token and adds it to requests](../img/diagram-sso.svg)
+
 ## Cheat sheet
 
 ```bash
@@ -55,3 +57,17 @@ Repository: `~/.configmagic/repos/<project>.fossil`. Working folder: `~/ConfigMa
 ## Running a server?
 
 User and e-mail administration, deployment and backups are in [Technical administration](../admin/index.md).
+
+## Scenarios
+
+**A new machine.** Install the program, `configmagic login …` once per host (it prints an address and a code, and repeats them every minute while it waits), then `configmagic clone`. If the page says you are already signed in as someone else, sign out of the login service or use a private window ([details](../sso.md)).
+
+**The token ran out.** Tokens last minutes but are refreshed for you. If the login itself has expired, the command says so and tells you to run `configmagic login` again.
+
+**`clone` ends with "502 Bad Gateway".** The request never reached the server. ConfigMagic now prints the real reason first: a name that does not resolve, nothing listening, or a server with no certificate for that name (often a project that does not exist on that server yet).
+
+**Scripts and checks.** `configmagic status` and `configmagic diff` change nothing and are safe to run anywhere. `configmagic log` shows who changed what, and when.
+
+**I work only over SSH.** Use `configmagic ui` for Fossil's web pages on your own copy, or the command line throughout; see [Hosting a project](hosting.md#syncing-over-ssh) for servers that take SSH.
+
+**I changed my mind about a merge or an update.** `configmagic undo`, then check with `configmagic status`.

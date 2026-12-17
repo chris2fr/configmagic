@@ -27,3 +27,13 @@ Pour l'installer comme une application : dans Chrome (Android), *Ajouter à l'é
 - Les mots de passe affichés une fois (nouveaux comptes, réinitialisations) ne sont montrés que sur la page ; copiez-les ou transmettez-les aussitôt.
 
 Les applications pour téléphones ne travaillent qu'avec les sites hébergés (voir et modifier le wiki et les tickets, administrer), pas avec des dossiers locaux.
+
+## Scénarios
+
+**Dans le train, quelqu'un demande « c'est quoi l'adresse du serveur de sauvegarde ? »** Ouvrez l'appli (ou l'adresse du projet dans le navigateur), cherchez dans le wiki, lisez. Rien à télécharger.
+
+**Un nouveau collègue a besoin d'un accès, et vous n'êtes pas à votre bureau.** Ouvrez le site d'administration, choisissez le projet, ajoutez son e-mail ; réinitialisez un mot de passe s'il est bloqué. Le mot de passe est affiché une seule fois sur la page : transmettez-le tout de suite.
+
+**Vous repérez une erreur dans une page.** Modifiez-la depuis le téléphone comme sur un ordinateur : texte court, un commentaire disant pourquoi, Enregistrer.
+
+**Vous avez besoin des fichiers.** Le téléphone sert à lire, écrire des pages de wiki et des tickets, et administrer. Les fichiers et la synchronisation se font sur un ordinateur.

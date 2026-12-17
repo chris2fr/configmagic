@@ -12,6 +12,35 @@ ConfigMagic utilise [Fossil SCM](https://fossil-scm.org) pour gérer la configur
 | Fonctionne hors ligne, synchronise plus tard | Entièrement distribué : validez en local, puis `sync` vers un serveur quand c'est possible. |
 | Documentation à côté de la configuration | Le wiki et les tickets intégrés notent *pourquoi* un changement a été fait et *où* sont les identifiants. |
 
+## Une base d'information qu'on maîtrise vite
+
+Le savoir sur la configuration n'aide que s'il est tenu à jour, et cela dépend de la rapidité avec laquelle une nouvelle personne se sent à l'aise avec l'outil. Fossil est exceptionnellement petit à apprendre, et c'est la principale raison pour laquelle ConfigMagic s'appuie sur lui.
+
+- **Un programme, un fichier.** Fossil est un seul exécutable et chaque projet est un seul fichier. Pas de serveur de base de données, pas de modules, pas de service d'hébergement à configurer. Ce que vous apprenez sur votre portable est ce qui tourne sur le serveur.
+- **Une poignée de mots.** Cloner, modifier, valider, synchroniser, mettre à jour. Le [tableau des mots](start/index.md#les-mots-que-vous-croiserez) est court, et l'application les transforme en boutons.
+- **Tout au même endroit.** Historique, wiki, tickets, forum et chronologie sont le même outil, avec la même connexion et la même recherche. Inutile d'apprendre lequel de quatre systèmes contient la réponse.
+- **Apprendre en regardant.** Fossil a une interface web intégrée (`configmagic ui`) qui montre chaque version, qui l'a faite et pourquoi. Un débutant peut lire l'histoire d'un projet avant d'écrire quoi que ce soit.
+- **Difficile à casser.** L'historique est immuable et adressé par empreinte : une erreur est une nouvelle version, pas une perte. Les branches permettent d'essayer à part, et `undo` annule une fusion.
+- **Fonctionne hors ligne.** Votre copie est complète. Validez dans le train ; synchronisez à l'arrivée.
+- **Facile à exploiter.** Un projet est un fichier : copiez-le pour sauvegarder, déplacez-le vers un autre serveur, ou gardez-le non servi pour le retirer. Une sauvegarde n'exige aucun outil spécial, et un lecteur n'a pas besoin de ConfigMagic ([Utiliser Fossil sans ConfigMagic](without-configmagic.md)).
+- **Un format stable et documenté.** Le fichier est du SQLite, l'un des formats les plus répandus et les plus durables, le savoir reste donc lisible pendant des décennies.
+- **Pas seulement pour les développeurs.** Un collègue qui n'installe rien peut lire et améliorer le wiki dans un navigateur ([Je viens d'arriver](start/joined.md)).
+
+![Les erreurs coûtent peu : un changement erroné est suivi d'une nouvelle version, jamais d'une perte](../img/diagram-recover.fr.svg)
+
+### Un parcours d'apprentissage
+
+| Quand | Ce que vous faites | Ce qu'il faut savoir |
+|---|---|---|
+| Jour 1 | Lire et modifier le wiki dans un navigateur | Rien à installer |
+| Jour 2 | Utiliser l'application pour cloner, modifier, synchroniser | Valider et Synchroniser |
+| Semaine 1 | Utiliser la ligne de commande, les branches et `undo` | Six commandes ([aide-mémoire](start/admin.md#aide-memoire)) |
+| Plus tard | Thèmes, comptes et hébergement | Seulement si vous gérez le serveur |
+
+### Des compromis assumés
+
+Fossil est moins répandu que Git : moins de gens le connaissent déjà, moins d'outils le comprennent, et il n'a pas de flux de demandes de fusion comme les grands services d'hébergement. Pour la *carte des systèmes* d'une équipe, où l'essentiel est que chacun puisse la lire, la mettre à jour et lui faire confiance, ces pertes comptent peu, et la simplicité compte beaucoup. Si un projet a un jour besoin de Git, Fossil peut exporter son historique.
+
 ## Un dépôt par projet
 
 Chaque projet (un système, un serveur, un client) a son propre dépôt, rangé dans `~/.configmagic/repos/<projet>.fossil`. Un projet peut être partagé, sauvegardé ou retiré sans toucher aux autres.

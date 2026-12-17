@@ -45,3 +45,13 @@ You can change this, but a shared habit makes projects easy to read for everyone
 2. Fill in **Details** (display name and description) so people recognise it.
 3. Write the Home page and the suggested pages above.
 4. Ask the person who runs the server to host it ([Hosting a project](hosting.md)).
+
+## Scenarios
+
+**I found a password in a file.** Do not leave it there and do not commit it. Change the password first (treat it as exposed), then replace it in the file with where the new one is kept: "vault: kv/prod/db, ask the platform team for access". ConfigMagic refuses commits that look like secrets, so you will be stopped before it is saved.
+
+**Where does a runbook go?** In the wiki, one page per task ("renew the TLS certificate"), with the *why* before the *how*. Link it from the server's page so a person who lands on the server finds the runbook.
+
+**Who owns this?** Every page that describes a system says who to ask and how to reach them. A page with no owner is the first thing to fix.
+
+**I am starting a new project.** Make a page for what it is, where it runs, who owns it, and where its secrets are kept, before anything else. Everything after is easier to add to a project that is already described.

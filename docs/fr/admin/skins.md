@@ -4,6 +4,8 @@
 
 Un *thème* (skin) Fossil est l'apparence des pages web d'un projet : en-tête, pied de page, style. Il est stocké **dans chaque dépôt** : chaque projet doit donc l'avoir appliqué une fois. ConfigMagic fournit un thème, `configmagic-multilingual` : français, anglais et arabe (de droite à gauche), clair et sombre, adapté aux téléphones, avec un sélecteur de langue (FR | EN | عربي) et une page d'accueil de wiki par langue.
 
+![L'aperçu n'écrit rien ; appliquer garde l'ancien thème en sauvegarde ; rétablir échange](../../img/diagram-skin.fr.svg)
+
 ## Appliquer
 
 Sur un ordinateur qui a le projet :
@@ -59,3 +61,17 @@ La trace tient en deux lignes de plus dans la table `config` de Fossil du projet
 - L'entrée Accueil du menu ouvre `docs/<lang>/home.md` sur trunk si le projet l'a, sinon la page d'accueil de Fossil.
 
 Les écrans propres à Fossil (chronologie, formulaires de tickets) restent en anglais ; seuls l'en-tête, le menu et le pied de page du thème sont traduits.
+
+## Scénarios
+
+**Première fois sur un projet.** `configmagic skin apply --dry-run <projet>` liste ce qui changerait et n'écrit rien. Si cela convient, `configmagic skin apply --lang fr --wiki <projet>`. L'ancien aspect est gardé en sauvegarde.
+
+**Une nouvelle version de ConfigMagic a un thème plus récent.** `configmagic skin status <projet>` dit que le projet n'est pas à jour. Appliquez à nouveau ; la sauvegarde est rafraîchie, on peut donc toujours revenir.
+
+**Ce n'est pas bien.** `configmagic skin restore <projet>` remet l'ancien thème. Relancez et vous êtes de retour sur le nouveau : rétablir échange, rien n'est perdu dans les deux sens.
+
+**Quelqu'un a modifié le thème à la main.** `skin status` dit « modifié à la main depuis ». Appliquer écrase ces modifications (la sauvegarde les garde), regardez donc d'abord avec `--dry-run`.
+
+**Je veux que les gens arrivent sur une page précise.** `--index-page /wiki?name=fr/Index` règle aussi ce que `/` affiche. C'est facultatif ; sans l'option la page d'accueil n'est pas touchée, et le rétablissement ne l'annule que si cette application l'avait réglée.
+
+**Je préfère cliquer.** Les mêmes quatre étapes (état, aperçu, appliquer, rétablir) sont dans le site d'administration sous **Apparence** et dans la section **Thème** de l'application.

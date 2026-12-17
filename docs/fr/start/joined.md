@@ -4,6 +4,8 @@
 
 Il n'y a rien à installer pour lire et améliorer un projet. Il suffit d'un navigateur et de l'adresse du projet, que vous donne la personne qui le gère (par exemple `https://sviatlana.configmagic.com/`).
 
+![Quatre étapes avec un navigateur : se connecter, lire, modifier le wiki, ouvrir un ticket](../../img/diagram-join.fr.svg)
+
 ## 1. Se connecter
 
 Ouvrez l'adresse. Vous êtes envoyé vers la page de connexion de l'équipe (authentification unique). Connectez-vous avec votre compte habituel. La première fois, un compte est créé automatiquement pour vous sur le projet : il n'y a pas de mot de passe supplémentaire à choisir.
@@ -40,3 +42,17 @@ Voir [Quoi écrire](writing.md) pour une organisation conseillée.
 | Pas d'accès, ou une boucle de connexion | Demandez à la personne qui gère le serveur. |
 | Vous pouvez lire mais pas modifier | Votre compte n'a peut-être pas encore les droits de modification. Demandez au responsable du projet. |
 | Vous voulez les vrais fichiers, pas seulement le wiki | Voir [Travailler avec les fichiers : l'application](app.md). |
+
+## Scénarios
+
+**« Où est rangé le mot de passe de ce serveur ? »** Ouvrez le wiki du projet et cherchez le nom du serveur. Une bonne page dit *où* se trouve le secret (« vault: kv/prod/db ») et *comment y accéder*, jamais le secret lui-même. Si la page ne le dit pas, c'est un trou à combler : modifiez-la quand vous savez, pour que la personne suivante n'ait pas à demander.
+
+**« J'ai vu une erreur dans le wiki. »** Ouvrez la page, **Modifier**, corrigez, écrivez dans le commentaire *pourquoi* (« l'hôte a déménagé dans la nouvelle baie »), **Enregistrer**. Pas besoin de permission pour améliorer une page, et chaque version précédente est gardée.
+
+**« J'ai fait une erreur. »** Ouvrez l'**Historique** de la page, trouvez la version d'avant votre changement, recopiez son texte dans l'éditeur et enregistrez avec le commentaire « annule mon dernier changement ». Rien n'est perdu. Si tout un ensemble de changements est faux, demandez à un administrateur.
+
+**« Il y a quelque chose à décider ou à corriger, et ce n'est pas une retouche rapide. »** Ouvrez un ticket : un titre clair (« renouveler le certificat de l'intranet »), ce que vous attendez, qui est concerné. Les tickets gardent ensemble la conversation et le résultat, et la réponse reste retrouvable dans un an.
+
+**« On m'a dit que je n'ai pas accès. »** Vous êtes connecté mais pas sur la liste autorisée du projet. Demandez à la personne qui gère le serveur ; un administrateur ajoute votre e-mail et vous pouvez réessayer aussitôt ([comment cela marche](../../admin/site.md#scenarios)).
+
+**« Je n'ai que mon téléphone. »** Tout ce qui est sur cette page marche dans le navigateur d'un téléphone, et il existe une [appli pour téléphone](phone.md).

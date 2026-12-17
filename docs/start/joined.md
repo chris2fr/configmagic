@@ -4,6 +4,8 @@
 
 You do not need to install anything to read and improve a project. You need only a browser and the project's address, which the person who runs it gives you (for example `https://sviatlana.configmagic.com/`).
 
+![Four steps with a browser: sign in, read, edit the wiki, raise a ticket](../img/diagram-join.svg)
+
 ## 1. Sign in
 
 Open the address. You are sent to the team's sign-in page (single sign-on). Sign in with your usual account. The first time, an account is created for you on the project automatically, so there is no separate password to choose.
@@ -40,3 +42,17 @@ See [What to write](writing.md) for a suggested layout.
 | No access, or a sign-in loop | Ask the person who runs the server. |
 | You can read but not edit | Your account may not have edit rights yet. Ask the project owner. |
 | You want the actual files, not just the wiki | See [Work with files: the app](app.md). |
+
+## Scenarios
+
+**"Where is the password for this server kept?"** Open the project's wiki and search for the server's name. A good page says *where* the secret lives ("vault: kv/prod/db") and *how to get to it*, never the secret itself. If the page does not say, that is a gap worth filling: edit it once you know, so the next person does not have to ask.
+
+**"I spotted something wrong in the wiki."** Open the page, **Edit**, fix it, write in the comment *why* ("the host moved to the new rack"), **Save**. You do not need anyone's permission to improve a page, and every earlier version is kept.
+
+**"I made a mistake."** Open the page's **History**, find the version before your change, copy its text back into the editor and save with the comment "undo my last change". Nothing is lost either way. If a whole set of changes went wrong, ask an administrator.
+
+**"Something needs deciding or fixing, and it is not a quick edit."** Raise a ticket: a clear title ("renew the certificate for the intranet"), what you expect, who is concerned. Tickets keep the conversation and the outcome together, so the answer is still findable in a year.
+
+**"I was told I have no access."** You are signed in but not on the project's allowed list. Ask the person who runs the server; an administrator adds your e-mail and you can try again straight away ([how that works](../admin/site.md#scenarios)).
+
+**"I only have my phone."** Everything on this page works in a phone browser, and there is a [phone app](phone.md).

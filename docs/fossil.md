@@ -12,6 +12,35 @@ ConfigMagic uses [Fossil SCM](https://fossil-scm.org) to manage configuration. F
 | Works offline, syncs later | Fully distributed: commit locally, `sync` to a server when you can. |
 | Documentation next to config | Built-in wiki and tickets record *why* a change was made and *where* credentials live. |
 
+## An information base you can master
+
+Configuration knowledge only helps if people actually keep it up to date. That depends on how quickly someone new can become comfortable with the tool. Fossil is unusually small to learn, and this is the main reason ConfigMagic is built on it.
+
+- **One program, one file.** Fossil is a single executable and each project is a single file. There is no database server, no plug-ins, no hosting service to configure. What you learn on your laptop is what runs on the server.
+- **A handful of words.** Clone, edit, commit, sync, update. The [words table](start/index.md#words-you-will-meet) is short, and the app turns them into buttons.
+- **Everything in one place.** History, wiki, tickets, forum and a timeline are the same tool, with the same sign-in and the same search. You never have to learn which of four systems holds the answer.
+- **Learn by looking.** Fossil has a built-in web interface (`configmagic ui`) that shows every version, who made it and why. A beginner can read a project's story before writing anything.
+- **Hard to break.** History is immutable and addressed by hash, so a mistake is a new version, not a loss. Branches let you try things apart, and `undo` takes back a merge.
+- **Works offline.** Your copy is complete. Commit on a train; sync when you are back.
+- **Easy to run.** A project is a file: copy it to back it up, move it to another server, or keep it unserved to retire it. A backup needs no special tool, and a reader needs no ConfigMagic ([Using Fossil without ConfigMagic](without-configmagic.md)).
+- **A stable, documented format.** The file is SQLite, one of the most widely understood and long-lived formats there is, so the knowledge stays readable for decades.
+- **Not only for developers.** A colleague who never installs anything can still read and improve the wiki in a browser ([I just joined](start/joined.md)).
+
+![Mistakes are cheap: a mistaken change is followed by a new version, never a loss](img/diagram-recover.svg)
+
+### A learning path
+
+| When | What you do | You need to know |
+|---|---|---|
+| Day 1 | Read and edit the wiki in a browser | Nothing to install |
+| Day 2 | Use the app to clone, change and sync files | Commit and Sync |
+| Week 1 | Use the command line, branches and `undo` | Six commands ([cheat sheet](start/admin.md#cheat-sheet)) |
+| Later | Skins, accounts and hosting | Only if you run the server |
+
+### Honest trade-offs
+
+Fossil is less widespread than Git, so fewer people already know it and fewer tools speak it, and it has no pull-request workflow like the big hosting services. For a team's *map of its systems*, where the main need is that everyone can read, update and trust it, those losses matter little, and the simplicity matters a lot. If a project ever needs Git, Fossil can export its history.
+
 ## One repository per project
 
 Each project (a system, a server, a client) has its own repository, kept in `~/.configmagic/repos/<project>.fossil`. A project can be shared, backed up or retired without touching the others.

@@ -4,6 +4,8 @@
 
 Use the app when you want the project's **files** on your computer: configuration, scripts, documents. You edit them with your usual tools, then share your changes.
 
+![The loop: clone, edit, commit (secrets are refused), sync, repeat](../img/diagram-files.svg)
+
 ## 1. Install
 
 Download from the [releases page](https://github.com/chris2fr/configmagic/releases).
@@ -54,3 +56,21 @@ If it says your copy is behind, press **Back to latest**, check the result, comm
 ## Language
 
 The interface is in English and French (EN | FR at the top of the sidebar).
+
+## Scenarios
+
+**First day.** Install, sign in once if the project needs it, **Clone** the project, **Open folder**, look around. You have changed nothing yet and nothing can go wrong.
+
+**Every day.** Edit files with your usual tools, then in the app: **Pending changes** shows what you changed, **Commit** with a message saying *why*, **Sync**. Three clicks, and a colleague has your change.
+
+**I am offline.** Everything except **Sync** works: edit, commit, look at the history. Commits are saved on your computer; the next **Sync** sends them all. With **Auto-sync on commit** ticked, it happens by itself whenever you are online.
+
+**Commit was refused.** The file looks like it contains a password or key. Replace it with a note of where it is kept, commit again. If the secret was real, treat it as exposed and change it ([why](admin.md#if-a-secret-was-committed-by-mistake)).
+
+**Sync says I am behind.** Someone else saved a change first. **Back to latest**, check the result, commit if needed, and sync again. Nothing of yours is lost.
+
+**I want to try something risky.** Make a **branch** ("try-new-layout"), work there; if it is good, **Merge** it (the result is left unsaved so you can check it), if not, **Undo last merge** or just switch back.
+
+**I need an older version.** **History** lists every version; **Go to version** returns to one; **Back to latest** returns.
+
+**The project's look.** The **Skin** section applies the ConfigMagic skin to a project (preview first, restore any time): see [Skins](../admin/skins.md).

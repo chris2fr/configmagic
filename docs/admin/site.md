@@ -4,6 +4,8 @@
 
 `configmagic serve-admin` is a small web server, a mode of the same program as the app. It lists and edits the Fossil users and the allowed e-mails of every project on a server. The page is in English and French.
 
+![An administrator signs in through the gate to the administration site, which adds e-mails, creates accounts and logs every change](../img/diagram-access.svg)
+
 ```bash
 configmagic serve-admin --repos /var/fossil \
     --emails-dir /etc/configmagic/emails \
@@ -53,3 +55,18 @@ One line per change: UTC time, who, project, action, target (tab separated). Rig
 ```
 
 Creating an account is all or nothing. Fossil gives a new account only its default rights, so the site then sets the rights, trying twice. If that still fails, it removes the account again and logs `user-create-failed` (the real reason is in the service log), so you can simply try again. In the rare case where the account cannot be removed either, it logs `user-create-incomplete`: the account exists with minimal rights, and you delete it or set its rights from the list.
+
+## Scenarios
+
+**A new colleague joins.** Choose the project, add their e-mail to the allowed list, then either create the account now (the generated password is shown once: pass it on, or let them use single sign-on) or let it be made at their first sign-in. Check the rights: the default lets them read, edit and commit, but not administer.
+
+**Someone forgot their password.** Open their account and give a new password. It is shown once on the page. If people sign in through single sign-on, they may not need a Fossil password at all.
+
+**Someone needs more (or fewer) rights.** Change the rights on their account. You cannot remove the last administrator of a project, and only global administrators touch setup accounts.
+
+**Someone leaves.** Remove their e-mail from the allowed list (so they cannot sign in) and delete the account. Their past changes stay in the history, still under their name.
+
+**Who did that?** The audit log records who changed which account or skin, and when. Rights are logged, passwords never.
+
+
+**Creating an account failed half way.** The site retries the rights step once and, if that still fails, removes the account again and says so, so you can simply retry; in the rare case where removal fails too, the audit log says `user-create-incomplete` and the account needs deleting or fixing from the list.

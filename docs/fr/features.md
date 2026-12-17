@@ -4,6 +4,8 @@
 
 ConfigMagic a quatre façons d'atteindre un projet. Elles partagent les mêmes projets et le même historique, mais chacune est bonne pour des choses différentes.
 
+![Quatre façons d'entrer : Fossil natif, l'application de bureau, le site d'administration et l'appli mobile atteignent le même projet](../img/diagram-ways.fr.svg)
+
 | Partie | Ce que c'est | Où ça tourne |
 |---|---|---|
 | **Fossil natif** | Les pages web de Fossil (et le programme `fossil`) sur le serveur, ou sur votre ordinateur avec `configmagic ui` | Dans un navigateur |

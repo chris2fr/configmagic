@@ -4,6 +4,8 @@
 
 Utilisez l'application quand vous voulez les **fichiers** du projet sur votre ordinateur : configuration, scripts, documents. Vous les modifiez avec vos outils habituels, puis vous partagez vos changements.
 
+![La boucle : cloner, modifier, valider (les secrets sont refusés), synchroniser, recommencer](../../img/diagram-files.fr.svg)
+
 ## 1. Installer
 
 Téléchargez depuis la [page des versions](https://github.com/chris2fr/configmagic/releases).
@@ -54,3 +56,21 @@ S'il dit que votre copie est en retard, appuyez sur **Revenir à la dernière**,
 ## Langue
 
 L'interface existe en anglais et en français (EN | FR en haut du menu latéral).
+
+## Scénarios
+
+**Premier jour.** Installez, connectez-vous une fois si le projet l'exige, **Clonez** le projet, **Ouvrez le dossier**, regardez autour de vous. Vous n'avez encore rien changé et rien ne peut mal tourner.
+
+**Tous les jours.** Modifiez les fichiers avec vos outils habituels, puis dans l'application : **Changements en attente** montre ce que vous avez changé, **Valider** avec un message disant *pourquoi*, **Synchroniser**. Trois clics, et un collègue a votre changement.
+
+**Je suis hors ligne.** Tout marche sauf **Synchroniser** : modifier, valider, regarder l'historique. Les validations sont gardées sur votre ordinateur ; la **Synchronisation** suivante les envoie toutes. Avec **Synchroniser automatiquement à la validation** cochée, cela se fait tout seul dès que vous êtes en ligne.
+
+**La validation a été refusée.** Le fichier semble contenir un mot de passe ou une clé. Remplacez-le par une note de l'endroit où il est gardé, validez à nouveau. Si le secret était réel, considérez-le comme exposé et changez-le ([pourquoi](admin.md#si-un-secret-a-ete-valide-par-erreur)).
+
+**La synchro dit que je suis en retard.** Quelqu'un a enregistré un changement avant vous. **Revenir à la dernière**, vérifiez le résultat, validez si besoin, synchronisez à nouveau. Rien de vous n'est perdu.
+
+**Je veux essayer quelque chose de risqué.** Créez une **branche** (« essai-nouvelle-structure »), travaillez dessus ; si c'est bien, **Fusionnez** (le résultat est laissé non validé pour que vous le vérifiiez), sinon **Annuler la dernière fusion** ou revenez simplement.
+
+**J'ai besoin d'une version plus ancienne.** **Historique** liste toutes les versions ; **Aller à une version** y retourne ; **Revenir à la dernière** revient.
+
+**L'aspect du projet.** La section **Thème** applique le thème ConfigMagic à un projet (aperçu d'abord, rétablissement à tout moment) : voir [Thèmes](../../admin/skins.md).

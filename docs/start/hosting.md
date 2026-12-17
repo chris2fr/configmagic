@@ -4,6 +4,8 @@
 
 For the person who runs the server. A hosted project is one Fossil repository file served at its own address, for example `https://sviatlana.configmagic.com/`. People open it in a browser and sync with the ConfigMagic app.
 
+![An administrator signs in through the gate to the administration site, which adds e-mails, creates accounts and logs every change](../img/diagram-access.svg)
+
 ## What you need
 
 - A server with Fossil installed (the repository is one `.fossil` file). Install it from your system packages; the program also carries its own copy, but a web server should run a Fossil you manage.
@@ -58,3 +60,15 @@ Give normal members read, wiki and ticket rights, and keep administrator rights 
 |---|---|---|
 | TerrAfrik | `https://terrafrik.configmagic.com/` | Single sign-on |
 | Sviatlana | `https://sviatlana.configmagic.com/` (being set up) | Single sign-on, user created on first sign-in |
+
+## Scenarios
+
+**Put a new project online.** Create the repository file (`configmagic init` then copy the `.fossil` file, or `fossil new`), give it a host name and a DNS record, point the web front end at it, then apply the skin ([Skins](../admin/skins.md)). The checklist above covers each step; a project that is not set up on the server answers with an error (such as a 502 from the local relay), not with an empty page.
+
+**Give someone access.** Add their e-mail to the allowed list on the [administration site](../admin/site.md). They sign in with their usual account and an account is made for them on first sign-in; you can also create it yourself and set its rights.
+
+**Someone leaves.** Remove the e-mail from the allowed list and delete the account. The history stays: the work they did is still attributed to them.
+
+**Back up, move, or retire a project.** The repository is one file. Copy it for a backup; put it on another server to move; keep it, unserved, to retire. Nothing else needs to travel with it.
+
+**Check what is hosted.** The administration site lists the projects you administer. The audit log records every change to accounts and skins.

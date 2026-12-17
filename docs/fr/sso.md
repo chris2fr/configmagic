@@ -4,6 +4,8 @@
 
 Certains serveurs Fossil, comme `terrafrik.configmagic.com`, sont placés derrière un proxy d'authentification (oauth2-proxy avec Keycloak). Un simple `fossil clone` ne peut pas le franchir, car Fossil ne sait pas faire une connexion OpenID Connect. `configmagic` le sait : il se connecte pour vous, puis parle au serveur par un petit proxy local qui ajoute votre jeton de connexion.
 
+![Se connecter une fois : vous approuvez un code dans le navigateur, ConfigMagic garde le jeton et l'ajoute aux requêtes](../img/diagram-sso.fr.svg)
+
 ## Utilisation
 
 Connectez-vous une fois par serveur (la première fois, indiquez où se trouve le service de connexion) :
@@ -51,3 +53,17 @@ J'ai testé tout le côté programme face à un faux Keycloak et une fausse barr
 - `~/.configmagic/sso.json`, lisible par vous seul, contient les jetons **et votre mot de passe Fossil en clair** pour chaque serveur. Fossil lui-même protège ainsi ses mots de passe enregistrés. Un trousseau du système est prévu dans la feuille de route.
 - Pendant une synchronisation, le proxy local n'accepte de requêtes que sur `127.0.0.1`, et seulement sous un préfixe de chemin aléatoire ; un autre programme de la machine ne peut donc pas simplement emprunter le jeton.
 - Les erreurs et les sorties masquent tout mot de passe présent dans une URL.
+
+## Scénarios
+
+**Première connexion à un hôte.** `configmagic login --issuer … --client-id … https://hôte/` : il affiche l'adresse et le code, ouvre la page, et les répète chaque minute avec le temps restant. Approuvez dans le navigateur, et il se termine tout seul.
+
+**Sur un serveur sans navigateur.** Ajoutez `--no-browser`, puis ouvrez l'adresse sur un autre appareil.
+
+**La page dit « already authenticated as different user ».** Votre navigateur est connecté au service de connexion sous un autre nom. Déconnectez-vous là-bas, ou utilisez une fenêtre privée.
+
+**Le clone échoue avec un 502.** Le relais n'a pas pu joindre le serveur ; il dit pourquoi (voir [Ligne de commande et connexion](start/admin.md)). Un hôte dont vous n'avez pas configuré la connexion renvoie une redirection, que le programme signale au lieu de la suivre.
+
+**Avec l'application.** Après une connexion en ligne de commande, l'application clone et synchronise avec le même jeton.
+
+**Quitter une machine.** `configmagic logout <hôte>` supprime le jeton et le mot de passe Fossil gardé.

@@ -45,3 +45,13 @@ Vous pouvez la changer, mais une habitude commune rend les projets lisibles par 
 2. Remplissez **Détails** (nom affiché et description) pour que les gens le reconnaissent.
 3. Écrivez la page d'accueil et les pages conseillées ci-dessus.
 4. Demandez à la personne qui gère le serveur de l'héberger ([Héberger un projet](hosting.md)).
+
+## Scénarios
+
+**J'ai trouvé un mot de passe dans un fichier.** Ne le laissez pas là et ne le validez pas. Changez d'abord le mot de passe (considérez-le comme exposé), puis remplacez-le dans le fichier par l'endroit où le nouveau est gardé : « vault: kv/prod/db, demander l'accès à l'équipe plateforme ». ConfigMagic refuse les validations qui ressemblent à des secrets, vous serez donc arrêté avant l'enregistrement.
+
+**Où va un mode opératoire ?** Dans le wiki, une page par tâche (« renouveler le certificat TLS »), avec le *pourquoi* avant le *comment*. Faites un lien depuis la page du serveur pour que la personne qui arrive sur le serveur trouve le mode opératoire.
+
+**À qui est-ce ?** Chaque page qui décrit un système dit à qui demander et comment le joindre. Une page sans responsable est la première chose à corriger.
+
+**Je démarre un nouveau projet.** Faites d'abord une page sur ce que c'est, où ça tourne, à qui c'est, et où sont gardés ses secrets. Tout le reste est plus facile à ajouter à un projet déjà décrit.

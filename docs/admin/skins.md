@@ -4,6 +4,8 @@
 
 A Fossil *skin* is the look of a project's web pages: header, footer, style. It is stored **inside each repository**, so every project needs it applied once. ConfigMagic ships one skin, `configmagic-multilingual`: French, English and Arabic (right-to-left), light and dark, phone-friendly, with a language switch (FR | EN | عربي) and a starter wiki index per language.
 
+![Preview writes nothing; apply keeps the previous skin as a backup; restore swaps back](../img/diagram-skin.svg)
+
 ## Apply
 
 On a computer with the project:
@@ -59,3 +61,17 @@ The record is two extra rows in the project's Fossil `config` table (`configmagi
 - The Home menu entry opens `docs/<lang>/home.md` on trunk when the project has it, otherwise Fossil's home page.
 
 Fossil's own screens (timeline, ticket forms) stay in English; only the skin's header, menu and footer are translated.
+
+## Scenarios
+
+**First time on a project.** `configmagic skin apply --dry-run <project>` lists what would change and writes nothing. If it looks right, `configmagic skin apply --lang fr --wiki <project>`. The previous look is kept as a backup.
+
+**A new ConfigMagic release has a newer skin.** `configmagic skin status <project>` says the project is out of date. Apply again; the backup is refreshed, so you can still go back.
+
+**It does not look right.** `configmagic skin restore <project>` puts the previous skin back. Run it again and you are back on the new one: restore swaps, nothing is lost either way.
+
+**Someone edited the skin by hand.** `skin status` says "edited by hand since". Applying overwrites those edits (the backup keeps them), so look first with `--dry-run`.
+
+**I want people to land on a specific page.** `--index-page /wiki?name=en/Index` also sets what `/` shows. It is optional; without it the home page is left alone, and restore only undoes it if that apply set it.
+
+**I would rather click.** The same four steps (status, preview, apply, restore) are in the administration site under **Appearance** and in the **Skin** section of the app.
