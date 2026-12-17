@@ -20,6 +20,7 @@ configmagic serve-admin --repos /var/fossil \
 | `--emails-dir` | Dossier des `<projet>.txt` (`team~beta.txt` pour le projet `team/beta`) : e-mails autorisés, un par ligne, `#` pour les commentaires | aucun (liste désactivée) |
 | `--admins` | Fichier des administrateurs généraux, un e-mail par ligne | aucun |
 | `--host-list` | Un seul fichier pour une passerelle qui ne sait lire qu'une liste : l'union des listes des projets en sous-dossiers et des administrateurs. Réécrit au démarrage et après chaque changement d'une telle liste (et seulement s'il diffère) | aucun |
+| `--requests-dir` | Dossier où la page de demande dépose un fichier JSON par demande. S'il est défini, les administrateurs voient les demandes en attente et les acceptent ou les refusent | aucun |
 | `--audit` | Fichier où chaque modification est ajoutée | aucun |
 | `--listen` | Adresse. **Gardez 127.0.0.1.** | `127.0.0.1:8099` |
 | `--user-header` | En-tête portant l'e-mail connecté | `X-Forwarded-Email` |
@@ -89,3 +90,13 @@ Quand la passerelle de connexion refuse quelqu'un, ConfigMagic peut proposer un 
 - pour les programmes, un corps JSON sur le 403 : `{"error":"access_denied","cause":"gate","request_url":"https://exemple.org/demande?…"}`.
 
 Ne mettez dans l'adresse que l'hôte du service et le nom du projet, jamais un jeton ni l'adresse e-mail de la personne. Un refus qui n'indique rien garde le comportement actuel : la personne reçoit un texte de demande à envoyer à qui gère le serveur. L'adresse n'est pas utilisée pour les problèmes de connexion, seulement pour « non autorisé ».
+
+## Demandes d'accès
+
+Une personne refusée par la barrière peut demander l'accès sur une page de demande. Cette page écrit un fichier JSON par demande dans le dossier donné à `--requests-dir` (modifiable par le groupe qui exécute `serve-admin`, mode 0660 sur les fichiers) :
+
+```json
+{"id":"2026-12-01-ab12","date":"2026-12-01T09:30:00Z","courriel":"alex@example.org","projet":"team/beta","service":"fossil.example.org","message":"texte libre, 500 caractères au plus","statut":"attente"}
+```
+
+Les administrateurs du projet voient les demandes dont le `statut` est `attente` sous **Demandes d'accès**, dans l'application (Comptes) et dans la page d'administration du navigateur. **Accepter** ajoute le courriel à la liste autorisée du projet (et au fichier `--host-list`) et passe le statut à `acceptee` ; **Refuser** le passe à `refusee`. Les deux sont journalisés, réécrivent le fichier d'un seul coup et refusent une demande déjà traitée. Le message s'affiche en texte brut, jamais en balisage. Rien n'est envoyé par courriel : prévenez la personne vous-même, ou laissez votre page de demande le faire. Accepter ne crée pas de compte Fossil ; faites-le sous Utilisateurs.

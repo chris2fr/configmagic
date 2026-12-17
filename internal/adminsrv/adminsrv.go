@@ -33,6 +33,7 @@ type Config struct {
 	ReposDir      string // folder holding <project>.fossil
 	EmailsDir     string // folder holding <project>.txt, the allowed e-mails (one per line)
 	AdminsFile    string // global administrators, one e-mail per line
+	RequestsDir   string // optional: folder of access requests (one JSON file each) left by a request page
 	HostList      string // optional: one file for a sign-in gate that can read only one list: the union of the lists of projects in subfolders and the administrators
 	SkinSSOLogout string // sign-out address written into applied skins (optional)
 	AuditFile     string // optional: every change is appended here
@@ -296,6 +297,7 @@ func (s *Server) Handler() http.Handler {
 			h(w, project, us)
 		})
 	}
+	s.requestRoutes(mux, proj)
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" {
 			http.NotFound(w, r)

@@ -167,6 +167,7 @@ type change struct {
 	Wiki      bool   `json:"wiki"`
 	DryRun    bool   `json:"dry_run"`
 	IndexPage string `json:"index_page"`
+	ID        string `json:"id"`
 }
 
 // post wraps a state-changing endpoint: POST only, custom header (CSRF), a

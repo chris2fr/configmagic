@@ -472,3 +472,99 @@ func TestHostList(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// Access requests: left by the request page, answered by the project's administrators.
+func TestAccessRequests(t *testing.T) {
+	s := setup(t)
+	d := s.cfg.ReposDir
+	rq := filepath.Join(t.TempDir(), "demandes")
+	os.Mkdir(rq, 0o770)
+	s.cfg.RequestsDir = rq
+	s.cfg.HostList = filepath.Join(t.TempDir(), "host.txt")
+	// a project in a subfolder with its own administrator
+	p := filepath.Join(d, "team", "beta.fossil")
+	os.MkdirAll(filepath.Dir(p), 0o755)
+	fossil(t, "new", "--admin-user", "t", p)
+	fossil(t, "user", "new", "lead@example.org", "x", "pw", "-R", p)
+	fossil(t, "user", "capabilities", "lead@example.org", "a", "-R", p)
+	put := func(name, body string) { os.WriteFile(filepath.Join(rq, name), []byte(body), 0o660) }
+	put("2026-12-17-a1.json", `{"id":"a1","date":"2026-12-17T10:00:00Z","courriel":"Ana@Example.org","projet":"team/beta","service":"fossil.configmagic.com","message":"<script>alert(1)</script> hello","statut":"attente"}`)
+	put("2026-12-17-a2.json", `{"id":"a2","date":"2026-12-17T11:00:00Z","courriel":"bob@example.org","projet":"sviatlana","service":"x","message":"hi","statut":"attente"}`)
+	put("2026-12-16-a3.json", `{"id":"a3","date":"2026-12-16T09:00:00Z","courriel":"old@example.org","projet":"team/beta","service":"x","message":"","statut":"acceptee"}`)
+	put("junk.json", `not json`)
+	put("2026-12-17-bad.json", `{"id":"../x","courriel":"c@example.org","projet":"team/beta","statut":"attente"}`)
+	put("2026-12-17-bad2.json", `{"id":"b2","courriel":"not an address","projet":"team/beta","statut":"attente"}`)
+	put("2026-12-17-long.json", `{"id":"l1","date":"2026-12-17T12:00:00Z","courriel":"long@example.org","projet":"team/beta","service":"x","message":"`+strings.Repeat("é", 900)+`","statut":"attente"}`)
+
+	// the project's administrator sees only the waiting requests of their project
+	w := get(s, "/api/requests?project=team/beta", "lead@example.org")
+	var got struct {
+		Requests   []requestView `json:"requests"`
+		Configured bool          `json:"configured"`
+	}
+	json.Unmarshal(w.Body.Bytes(), &got)
+	if w.Code != 200 || !got.Configured || len(got.Requests) != 2 || got.Requests[0].ID != "a1" || got.Requests[0].Email != "ana@example.org" || got.Requests[1].ID != "l1" {
+		t.Fatalf("list: %d %s", w.Code, w.Body)
+	}
+	if n := len([]rune(got.Requests[1].Message)); n != 500 {
+		t.Errorf("message not cut to 500: %d", n)
+	}
+	if got.Requests[0].Message != "<script>alert(1)</script> hello" {
+		t.Errorf("the message is data and is returned as it is: %q", got.Requests[0].Message)
+	}
+	if c := get(s, "/api/requests?project=team/beta", "boss@example.org").Code; c != 403 {
+		t.Errorf("another project's administrator: %d", c)
+	}
+	if c := get(s, "/api/requests?project=team/beta", "").Code; c != 401 {
+		t.Errorf("not signed in: %d", c)
+	}
+	// a request for another project cannot be answered through this one
+	if c := post(s, "/api/requests/accept", "lead@example.org", `{"project":"team/beta","id":"a2"}`, true).Code; c != 404 {
+		t.Errorf("wrong project: %d", c)
+	}
+	for _, id := range []string{"../a1", "a1/../a1", "", "nope"} {
+		if c := post(s, "/api/requests/accept", "lead@example.org", `{"project":"team/beta","id":"`+id+`"}`, true).Code; c != 404 {
+			t.Errorf("id %q: %d", id, c)
+		}
+	}
+	if c := post(s, "/api/requests/accept", "boss@example.org", `{"project":"team/beta","id":"a1"}`, true).Code; c != 403 {
+		t.Errorf("another project's administrator may not answer: %d", c)
+	}
+	// accept: the address joins the project's list (and the host list), the request is marked
+	if c := post(s, "/api/requests/accept", "lead@example.org", `{"project":"team/beta","id":"a1"}`, true).Code; c != 200 {
+		t.Fatalf("accept: %d", c)
+	}
+	if b, _ := os.ReadFile(filepath.Join(s.cfg.EmailsDir, "team~beta.txt")); !strings.Contains(string(b), "ana@example.org") {
+		t.Errorf("not in the project list: %q", b)
+	}
+	if b, _ := os.ReadFile(s.cfg.HostList); !strings.Contains(string(b), "ana@example.org") {
+		t.Errorf("not in the host list: %q", b)
+	}
+	if b, _ := os.ReadFile(filepath.Join(rq, "2026-12-17-a1.json")); !strings.Contains(string(b), `"statut": "acceptee"`) || !strings.Contains(string(b), "<script>") {
+		t.Errorf("request file: %s", b)
+	}
+	if c := post(s, "/api/requests/accept", "lead@example.org", `{"project":"team/beta","id":"a1"}`, true).Code; c != 409 {
+		t.Errorf("answered twice: %d", c)
+	}
+	// refuse: nothing is added
+	if c := post(s, "/api/requests/refuse", "lead@example.org", `{"project":"team/beta","id":"l1"}`, true).Code; c != 200 {
+		t.Fatalf("refuse: %d", c)
+	}
+	if b, _ := os.ReadFile(filepath.Join(s.cfg.EmailsDir, "team~beta.txt")); strings.Contains(string(b), "long@") {
+		t.Errorf("refused address was added: %q", b)
+	}
+	w = get(s, "/api/requests?project=team/beta", "lead@example.org")
+	json.Unmarshal(w.Body.Bytes(), &got)
+	if len(got.Requests) != 0 {
+		t.Errorf("still waiting: %v", got.Requests)
+	}
+	// no folder configured: an empty list, and answering is refused
+	s.cfg.RequestsDir = ""
+	w = get(s, "/api/requests?project=team/beta", "lead@example.org")
+	if w.Code != 200 || strings.Contains(w.Body.String(), `"configured":true`) {
+		t.Errorf("unconfigured: %d %s", w.Code, w.Body)
+	}
+	if c := post(s, "/api/requests/accept", "lead@example.org", `{"project":"team/beta","id":"a1"}`, true).Code; c != 404 {
+		t.Errorf("unconfigured accept: %d", c)
+	}
+}

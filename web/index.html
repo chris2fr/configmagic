@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ConfigMagic</title>
 <style>
+ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top:1px solid #8884}.rqmsg{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0}
   :root { --bg:#f6f7f9; --fg:#1b1f24; --muted:#667085; --card:#fff; --line:#dde1e7; --accent:#5b3fd1; --bad:#b42318; --ok:#067647; }
   :root { color-scheme:light dark; }
   @media (prefers-color-scheme: dark) { :root { --bg:#14161a; --fg:#e8eaed; --muted:#9aa3b2; --card:#1e2127; --line:#2f343c; --accent:#7357e4; --bad:#f97066; --on-bad:#14161a; --ok:#47cd89; } }
@@ -331,6 +332,7 @@ const FR = {
  "Where accounts are managed. You must be logged in to it (configmagic login). Leave empty to hide the Accounts section.": "Là où les comptes sont gérés. Vous devez y être connecté (configmagic login). Laissez vide pour masquer la section Comptes.",
  "Project on the administration site": "Projet sur le site d'administration",
  "Accounts of this project": "Comptes de ce projet",
+ "Access requests": "Demandes d’accès", "No requests are waiting.": "Aucune demande en attente.", "Accept": "Accepter", "Refuse": "Refuser", "Request accepted": "Demande acceptée", "Request refused": "Demande refusée", "Accept the request of": "Accepter la demande de", "Refuse the request of": "Refuser la demande de", "Requests are not set up on the administration site.": "Les demandes ne sont pas configurées sur le site d’administration.",
  "Account": "Compte", "Rights": "Droits", "Actions": "Actions",
  "e-mail of the new account": "e-mail du nouveau compte",
  "rights (empty = default)": "droits (vide = par défaut)",
@@ -491,6 +493,9 @@ const select = guard(async name => {
       <p id="acpw" role="status" hidden></p>
       <table id="actable"><caption class="muted">Accounts of this project</caption><thead><tr><th scope="col">Account</th><th scope="col">Rights</th><th scope="col">Actions</th></tr></thead><tbody></tbody></table>
       <div class="row"><input id="acemail" placeholder="e-mail of the new account"><input id="accaps" placeholder="rights (empty = default)"><button class="primary" id="accreate">Create account</button></div>
+      <h3>Access requests</h3>
+      <p class="muted" id="rqmsg" role="status"></p>
+      <ul id="rqlist" class="plain"></ul>
     </div>
     <h2>Go to version</h2>
     <div class="row"><input id="ver" placeholder="version hash, tag or date"><button id="rb">Check out</button><button id="up">Back to latest</button></div>`;
@@ -538,12 +543,27 @@ const select = guard(async name => {
       }));
     });
     const showPw = (login, pw) => { const e = $('acpw'); e.hidden = false; e.textContent = t('Password for') + ' ' + login + ': ' + pw + ' — ' + t('shown once, copy it now.'); e.focus && e.setAttribute('tabindex', '-1'); e.focus(); };
-    sel.onchange = load;
+    const loadReq = guard(async () => {
+      const r = await api('admin', { op: 'requests', project: sel.value });
+      $('rqmsg').textContent = !r.configured ? t('Requests are not set up on the administration site.') : r.requests.length ? '' : t('No requests are waiting.');
+      // the message is free text written by the person asking: it goes in as text, never as markup
+      $('rqlist').innerHTML = r.requests.map((q, i) => `<li><strong>${esc(q.email)}</strong>${q.service ? ' · ' + esc(q.service) : ''}${q.date ? ' · ' + esc(q.date.slice(0, 10)) : ''}
+        <div class="rqmsg" data-i="${i}"></div>
+        <button data-a="accept" data-i="${i}" aria-label="${t('Accept the request of')} ${esc(q.email)}">${t('Accept')}</button>
+        <button data-a="refuse" data-i="${i}" aria-label="${t('Refuse the request of')} ${esc(q.email)}">${t('Refuse')}</button></li>`).join('');
+      $('rqlist').querySelectorAll('.rqmsg').forEach(e => { e.textContent = r.requests[+e.dataset.i].message || ''; });
+      $('rqlist').querySelectorAll('button').forEach(b => b.onclick = guard(async () => {
+        const q = r.requests[+b.dataset.i], acc = b.dataset.a === 'accept';
+        await api('admin', { op: acc ? 'request-accept' : 'request-refuse', project: sel.value, id: q.id, email: q.id }, true);
+        toast(t(acc ? 'Request accepted' : 'Request refused')); loadReq(); load();
+      }));
+    });
+    sel.onchange = () => { load(); loadReq(); };
     $('accreate').onclick = guard(async () => {
       const x = await api('admin', { op: 'create', project: sel.value, email: $('acemail').value.trim(), caps: $('accaps').value.trim() }, true);
       $('acemail').value = ''; showPw(x.login, x.password); load();
     });
-    load();
+    load(); loadReq();
   };
   acct();
   $('fossilui').onclick = guard(() => openFossilUI(name));
