@@ -290,3 +290,12 @@ func TestDeviceRequestSteersNoUser(t *testing.T) {
 		}
 	}
 }
+
+func TestAnnouncementCarriesTheSignOutHint(t *testing.T) {
+	a := Announcement("ABCD-1234", "https://l/verify", "https://l/verify?c=ABCD-1234")
+	for _, want := range []string{"ABCD-1234", "https://l/verify?c=ABCD-1234", "Waiting for you", SignOutHint} {
+		if !strings.Contains(a, want) {
+			t.Errorf("announcement lacks %q:\n%s", want, a)
+		}
+	}
+}

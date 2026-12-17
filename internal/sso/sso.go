@@ -173,6 +173,22 @@ func (e *Entry) apply(tr tokenResponse) {
 }
 
 // DeviceLogin runs the device authorization grant and stores the tokens.
+// SignOutHint is printed with the first address and with every reminder: the
+// login service refuses a browser whose session belongs to someone else.
+const SignOutHint = "If the page says you are already authenticated as a different user, sign out of that login session or open the address in a private window."
+
+// Announcement is what `configmagic login` prints once, when the code is known.
+func Announcement(code, uri, full string) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "To log in, open %s and enter the code %s\n", uri, code)
+	if full != "" {
+		fmt.Fprintf(&b, "(or go straight to %s)\n", full)
+	}
+	b.WriteString("Waiting for you to approve the login…\n")
+	b.WriteString(SignOutHint + "\n")
+	return b.String()
+}
+
 // announce is called once with the code and URL the user must visit.
 // DeviceLogin runs the device authorization grant. announce is called once with
 // the code and addresses; remind (optional) is called about every RemindEvery

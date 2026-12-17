@@ -89,21 +89,17 @@ func runLogin(args []string) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
 	defer cancel()
 	err = sso.DeviceLogin(ctx, st, host, e, func(code, uri, full string) {
-		fmt.Printf("To log in, open %s and enter the code %s\n", uri, code)
-		if full != "" {
-			fmt.Printf("(or go straight to %s)\n", full)
-			if !*noOpen {
-				openBrowser(full)
-			}
+		fmt.Print(sso.Announcement(code, uri, full))
+		if full != "" && !*noOpen {
+			openBrowser(full)
 		}
-		fmt.Println("Waiting for you to approve the login…")
 	}, func(code, uri, full string, left time.Duration) {
 		where := uri
 		if full != "" {
 			where = full
 		}
 		fmt.Printf("Still waiting (%s left). Open %s and approve; the code is %s.\n", left.Round(time.Second), where, code)
-		fmt.Println("If the page says you are already signed in as another user, sign out of that Keycloak session or use a private window.")
+		fmt.Println(sso.SignOutHint)
 	})
 	if err != nil {
 		die(err)

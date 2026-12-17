@@ -19,7 +19,7 @@ It prints a code and a web address (and opens it). Approve the login in the brow
 
 While it waits, it repeats the address and code every minute, with the time left. On a server with no browser (SSH, a container), use `--no-browser` and open the address on any other device.
 
-If the page says **"You are already authenticated as different user … Please sign out first"**, your browser is signed in to the login service as someone else. Sign out there (for Keycloak, the account page of that realm) or open the address in a private window.
+If the page says **"You are already authenticated as different user … Please sign out first"**, your browser is signed in to the login service as someone else. Sign out there (for Keycloak, the account page of that realm) or open the address in a private window. The command prints this hint together with the first address, and again with every reminder.
 
 If `clone` or `sync` ends with **"502 Bad Gateway"**, the request never reached the server: ConfigMagic's local relay could not connect. It now prints the real reason on your terminal first, for example "could not reach host: … (the server answered the secure handshake badly: it may have no site or certificate for this name)". Check the address; a project that does not exist on that server gives this kind of error.
 

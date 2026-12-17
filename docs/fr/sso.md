@@ -19,7 +19,7 @@ Il affiche un code et une adresse web (et l'ouvre). Approuvez la connexion dans 
 
 Pendant l'attente, la commande répète l'adresse et le code chaque minute, avec le temps restant. Sur un serveur sans navigateur (SSH, conteneur), utilisez `--no-browser` et ouvrez l'adresse sur un autre appareil.
 
-Si la page dit **« You are already authenticated as different user … Please sign out first »**, votre navigateur est connecté au service de connexion sous un autre nom. Déconnectez-vous là-bas (pour Keycloak, la page de compte de ce domaine) ou ouvrez l'adresse dans une fenêtre privée.
+Si la page dit **« You are already authenticated as different user … Please sign out first »**, votre navigateur est connecté au service de connexion sous un autre nom. Déconnectez-vous là-bas (pour Keycloak, la page de compte de ce domaine) ou ouvrez l'adresse dans une fenêtre privée. La commande affiche cette aide avec la première adresse, puis à chaque rappel.
 
 Si `clone` ou `sync` se termine par **« 502 Bad Gateway »**, la requête n'a jamais atteint le serveur : le relais local de ConfigMagic n'a pas pu s'y connecter. Il affiche maintenant la vraie raison dans votre terminal (en anglais) avant, par exemple « could not reach hôte: … (the server answered the secure handshake badly: it may have no site or certificate for this name) ». Vérifiez l'adresse ; un projet qui n'existe pas sur ce serveur donne ce genre d'erreur.
 
