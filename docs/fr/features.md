@@ -1,0 +1,88 @@
+# Ce que fait chaque partie
+
+[English](../features.md) · **Français**
+
+ConfigMagic a quatre façons d'atteindre un projet. Elles partagent les mêmes projets et le même historique, mais chacune est bonne pour des choses différentes.
+
+| Partie | Ce que c'est | Où ça tourne |
+|---|---|---|
+| **Fossil natif** | Les pages web de Fossil (et le programme `fossil`) sur le serveur, ou sur votre ordinateur avec `configmagic ui` | Dans un navigateur |
+| **Bureau** | L'application de bureau ConfigMagic, et `configmagic gui`, qui est la même fenêtre dans votre navigateur | Sur votre ordinateur |
+| **Admin** | Le site d'administration (`configmagic serve-admin`) | Dans un navigateur, pensé aussi pour les téléphones |
+| **Application mobile** | L'application Android et iOS : une coque autour des pages que votre serveur propose | Sur votre téléphone |
+
+Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqué dans la case, et **Non** veut dire qu'il faut une autre partie. La [ligne de commande](cli.md) sait tout faire ce que fait la colonne Bureau, et plus.
+
+## Fichiers et versions
+
+| Fonction | Fossil natif | Bureau | Admin | Appli mobile |
+|---|---|---|---|---|
+| Parcourir les fichiers, l'historique (chronologie), les branches et les étiquettes | Oui | En partie : historique et branches ; le reste dans les pages de Fossil | Non | Oui, par les pages de Fossil |
+| Copier un projet sur votre ordinateur (clone), ou ouvrir un projet que vous avez déjà | Non | Oui | Non | Non |
+| Modifier les fichiers de travail avec vos outils | Non | Oui (ouvrir le dossier de travail) | Non | Non |
+| Voir les changements en attente et les différences exactes | Oui, sur le serveur | Oui, sur votre ordinateur | Non | Non |
+| Valider, avec la vérification qui refuse mots de passe et clés | En partie : le programme `fossil` valide, mais sans la vérification de ConfigMagic | Oui | Non | Non |
+| Créer une branche, changer, fusionner, annuler la dernière fusion | En partie : avec le programme `fossil`, pas les pages web | Oui | Non | Non |
+| Revenir à une version antérieure, ou à la dernière | Oui | Oui | Non | Non |
+| Synchroniser avec le serveur (y compris derrière la connexion unique) | En partie : `fossil sync` marche, mais pas derrière la passerelle de connexion | Oui | Non | Non |
+| Démarrer un nouveau projet | Non | Oui | Non | Non |
+
+## Wiki, tickets et discussion
+
+| Fonction | Fossil natif | Bureau | Admin | Appli mobile |
+|---|---|---|---|---|
+| Lire et modifier le wiki | Oui | Non : utilisez **Ouvrir l'interface Fossil** | Non | Oui |
+| Créer et suivre des tickets | Oui | Non : utilisez **Ouvrir l'interface Fossil** | Non | Oui |
+| Forum, recherche, notes techniques | Oui | Non | Non | Oui |
+
+## Apparence (thèmes)
+
+| Fonction | Fossil natif | Bureau | Admin | Appli mobile |
+|---|---|---|---|---|
+| Choisir parmi les thèmes intégrés de Fossil | Oui | Non | Non | Non |
+| Appliquer le thème ConfigMagic (français, anglais, arabe ; accessible ; mise en page téléphone) | En partie : un administrateur Fossil peut coller les fichiers du thème à la main | Oui | Oui | Non |
+| Voir quel thème et quelle version a un projet, et s'il est à jour | Non | Oui | Oui | Non |
+| Prévisualiser les changements sans rien écrire | Non | Oui | Oui | Non |
+| Rétablir le thème précédent | Non | Oui | Oui | Non |
+| Choisir ce que `/` affiche (page d'accueil) | En partie : un réglage de Fossil | Oui | Oui | Non |
+| Créer les pages wiki de départ | Non | Oui | Oui | Non |
+
+## Personnes et accès
+
+| Fonction | Fossil natif | Bureau | Admin | Appli mobile |
+|---|---|---|---|---|
+| Lister les comptes d'un projet | Oui (*Admin → Users* de Fossil, pour ses administrateurs) | En partie : demande l'adresse du site d'administration et une connexion (voir plus bas) | Oui | Oui, par le site d'administration |
+| Créer un compte, avec un mot de passe généré affiché une seule fois | Oui, avec un mot de passe que vous choisissez | En partie (voir plus bas) | Oui | Oui |
+| Changer les droits d'un compte | Oui | En partie (voir plus bas) | Oui | Oui |
+| Donner un nouveau mot de passe | Oui | En partie (voir plus bas) | Oui | Oui |
+| Supprimer un compte | Oui | En partie (voir plus bas) | Oui | Oui |
+| Tenir la liste des adresses e-mail autorisées à se connecter | Non | Non | Oui | Oui |
+| Règles de sécurité (le dernier administrateur ne peut pas être retiré ; seuls les administrateurs globaux touchent aux comptes de configuration) | Non | Appliquées par le site d'administration | Oui | Appliquées par le site d'administration |
+| Journal d'audit de chaque changement | Non | Le site d'administration l'écrit | Oui | Le site d'administration l'écrit |
+
+**Bureau et comptes :** la section **Comptes** passe par le site d'administration, car les comptes sont sur le serveur. Dans les **Réglages**, indiquez l'adresse du site et connectez-vous-y une fois avec `configmagic login`. Cela ne marche que si la passerelle de connexion du site accepte le jeton de cette connexion ; sinon l'application le dit.
+
+## À l'usage
+
+| Fonction | Fossil natif | Bureau | Admin | Appli mobile |
+|---|---|---|---|---|
+| Demande une installation | Non | Oui | Non | Oui |
+| Marche sans réseau | Non (seulement `configmagic ui` sur votre copie locale) | Oui, sauf synchronisation et comptes | Non | Non |
+| Anglais et français | En partie : le thème ConfigMagic ajoute le français et l'arabe | Oui | Oui | Les pages affichées décident |
+| Clair et sombre | Oui, avec le thème ConfigMagic | Oui, suit le système ou votre choix | Oui | Les pages affichées décident |
+| Clavier et lecteurs d'écran | Oui, avec le thème ConfigMagic (vérifié avec des outils automatiques) | Oui (vérifié avec des outils automatiques et l'arbre d'accessibilité de la fenêtre) | Pas encore vérifié | Pas encore vérifié |
+| Connexion avec l'authentification unique de l'équipe | Oui, dans le navigateur | Par la connexion en ligne de commande | Oui, dans le navigateur | Oui, dans la page |
+
+## Ce qui n'est pas prouvé
+
+- Les applications mobiles n'ont jamais tourné sur un vrai téléphone, et le code iOS n'a jamais été compilé.
+- La section **Comptes** de l'application de bureau marche contre une passerelle simulée dans les tests ; il faut que la vraie passerelle accepte les connexions en ligne de commande.
+- La version Windows sur Arm n'a pas tourné sur un vrai matériel Arm, et les versions macOS et Windows n'ont pas été testées par l'auteur sur ces systèmes.
+- Personne n'a utilisé de lecteur d'écran sur aucune d'elles.
+
+## Laquelle utiliser ?
+
+- Lire ou modifier le wiki ou les tickets : **Fossil natif** dans un navigateur, ou l'**application mobile**.
+- Travailler sur des fichiers : **Bureau** (ou la ligne de commande).
+- Donner un accès, réinitialiser un mot de passe, changer l'aspect d'un projet : **Admin** (ou la section Thème du **Bureau**).
+- Sur votre téléphone : l'**application mobile** ou le navigateur ; utilisez un ordinateur pour les fichiers.

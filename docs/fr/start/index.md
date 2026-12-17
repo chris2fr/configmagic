@@ -14,6 +14,8 @@ Choisissez le parcours qui correspond à ce que vous faites :
 | La personne qui **gère le serveur** | Mettre un projet en ligne, donner l'accès, configurer la connexion. | [Héberger un projet](hosting.md) |
 | La personne qui **démarre un projet** | Décider de ce qu'il contient et de ce qui n'y entre jamais. | [Quoi écrire](writing.md) |
 
+Vous ne savez pas quelle partie utiliser ? Voyez [Ce que fait chaque partie](../features.md).
+
 ## L'image en une minute
 
 1. Un projet vit sur un **serveur** (par exemple `https://sviatlana.configmagic.com/`). On s'y connecte une fois avec l'authentification unique de l'équipe.

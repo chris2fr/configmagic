@@ -14,6 +14,8 @@ Pick the path that matches what you do:
 | The person who **runs the server** | Put a project online, give people access, set up sign-in. | [Hosting a project](hosting.md) |
 | The person who **starts a project** | Decide what goes in it and what never does. | [What to write](writing.md) |
 
+Not sure which part to use? See [What each part can do](../features.md).
+
 ## The picture in one minute
 
 1. A project lives on a **server** (for example `https://sviatlana.configmagic.com/`). People sign in once with the team's single sign-on.

@@ -1,0 +1,88 @@
+# What each part can do
+
+**English** · [Français](fr/features.md)
+
+ConfigMagic has four ways to reach a project. They share the same projects and the same history, but each is good at different things.
+
+| Part | What it is | Where it runs |
+|---|---|---|
+| **Native Fossil** | Fossil's own web pages (and the `fossil` program) on the server, or on your computer through `configmagic ui` | In a browser |
+| **Desktop** | The ConfigMagic desktop app, and `configmagic gui`, which is the same window in your browser | On your computer |
+| **Admin** | The administration site (`configmagic serve-admin`) | In a browser, built for phones too |
+| **Mobile app** | The Android and iOS app: a shell around the pages your server serves | On your phone |
+
+In the table, **Yes** means it does it, **Partly** is explained in the note, and **No** means use another part. The [command line](cli.md) can do everything the Desktop column does, and more.
+
+## Working with files and versions
+
+| Feature | Native Fossil | Desktop | Admin | Mobile app |
+|---|---|---|---|---|
+| Browse the files, history (timeline), branches and tags | Yes | Partly: history and branches; open Fossil's pages for the rest | No | Yes, through Fossil's pages |
+| Copy a project to your computer (clone), or open one you already have | No | Yes | No | No |
+| Edit the working files with your own tools | No | Yes (open the working folder) | No | No |
+| See pending changes and the exact differences | Yes, on the server | Yes, on your computer | No | No |
+| Commit, with the check that refuses passwords and keys | Partly: the `fossil` program commits, but without ConfigMagic's check | Yes | No | No |
+| Create a branch, switch, merge, undo the last merge | Partly: with the `fossil` program, not the web pages | Yes | No | No |
+| Go back to an earlier version, or return to the latest | Yes | Yes | No | No |
+| Sync with the server (including servers behind single sign-on) | Partly: `fossil sync` works, but not behind the sign-in gate | Yes | No | No |
+| Start a new project | No | Yes | No | No |
+
+## Wiki, tickets and discussion
+
+| Feature | Native Fossil | Desktop | Admin | Mobile app |
+|---|---|---|---|---|
+| Read and edit the wiki | Yes | No: use **Open Fossil UI** | No | Yes |
+| Create and follow tickets | Yes | No: use **Open Fossil UI** | No | Yes |
+| Forum, search, technical notes | Yes | No | No | Yes |
+
+## Appearance (skins)
+
+| Feature | Native Fossil | Desktop | Admin | Mobile app |
+|---|---|---|---|---|
+| Choose among Fossil's own built-in skins | Yes | No | No | No |
+| Apply the ConfigMagic skin (French, English, Arabic; accessible; phone layout) | Partly: a Fossil administrator can paste skin files by hand | Yes | Yes | No |
+| See which skin and version a project has, and whether it is up to date | No | Yes | Yes | No |
+| Preview the changes without writing anything | No | Yes | Yes | No |
+| Restore the previous skin | No | Yes | Yes | No |
+| Choose what `/` shows (home page) | Partly: a Fossil setting | Yes | Yes | No |
+| Create the starter wiki pages | No | Yes | Yes | No |
+
+## People and access
+
+| Feature | Native Fossil | Desktop | Admin | Mobile app |
+|---|---|---|---|---|
+| List the accounts of a project | Yes (Fossil's *Admin → Users*, for its administrators) | Partly: needs the administration site's address and a login (see below) | Yes | Yes, through the administration site |
+| Create an account, with a generated password shown once | Yes, with a password you choose | Partly (see below) | Yes | Yes |
+| Change an account's rights | Yes | Partly (see below) | Yes | Yes |
+| Give a new password | Yes | Partly (see below) | Yes | Yes |
+| Delete an account | Yes | Partly (see below) | Yes | Yes |
+| Keep the list of e-mail addresses allowed to sign in | No | No | Yes | Yes |
+| Safety rules (the last administrator cannot be removed; only global administrators touch setup accounts) | No | Applied by the administration site | Yes | Applied by the administration site |
+| Audit log of every change | No | The administration site logs it | Yes | The administration site logs it |
+
+**Desktop and accounts:** the **Accounts** section works through the administration site, because the accounts live on the server. In **Settings**, give the site's address, and log in to it once with `configmagic login`. It only works when the site's sign-in gate accepts that login's token; otherwise the app says so.
+
+## Using it
+
+| Feature | Native Fossil | Desktop | Admin | Mobile app |
+|---|---|---|---|---|
+| Needs an installation | No | Yes | No | Yes |
+| Works with no network | No (only `configmagic ui` on your local copy) | Yes, apart from sync and accounts | No | No |
+| English and French | Partly: the ConfigMagic skin adds French and Arabic | Yes | Yes | The pages it shows decide |
+| Light and dark | Yes, with the ConfigMagic skin | Yes, follows the system or your choice | Yes | The pages it shows decide |
+| Keyboard use and screen readers | Yes, with the ConfigMagic skin (checked with automated tools) | Yes (checked with automated tools and the window's accessibility tree) | Not checked yet | Not checked yet |
+| Sign in with your team's single sign-on | Yes, in the browser | Through the command line's login | Yes, in the browser | Yes, in the page |
+
+## What has not been proven
+
+- The mobile apps have not run on a real phone, and the iOS code has never been compiled.
+- The desktop app's **Accounts** section works against a stand-in gate in tests; it needs the real gate to accept command-line logins.
+- The Windows on Arm build has not run on real Arm hardware, and the macOS and Windows builds have not been tested by the author on those systems.
+- Nobody has used a screen reader on any of them.
+
+## Which one should I use?
+
+- Read or edit the wiki or tickets: **Native Fossil** in a browser, or the **Mobile app**.
+- Work on files: **Desktop** (or the command line).
+- Give someone access, reset a password, change the look of a project: **Admin** (or the Skin section of **Desktop**).
+- On your phone: **Mobile app** or the browser; use a computer for files.
