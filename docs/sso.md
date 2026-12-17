@@ -67,3 +67,5 @@ I tested all of the program side against a mock Keycloak and a mock gate. I coul
 **Using the app.** After one command-line login the app clones and syncs through the same token.
 
 **Leaving a machine.** `configmagic logout <host>` removes the token and the stored Fossil password.
+
+**Using the administration site from the app.** The app's **Accounts** section calls the administration site with the same token. It works only if the gate in front of that site accepts bearer tokens; otherwise it reports that the token was not accepted.

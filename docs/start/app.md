@@ -74,3 +74,5 @@ The interface is in English and French (EN | FR at the top of the sidebar).
 **I need an older version.** **History** lists every version; **Go to version** returns to one; **Back to latest** returns.
 
 **The project's look.** The **Skin** section applies the ConfigMagic skin to a project (preview first, restore any time): see [Skins](../admin/skins.md).
+
+**Managing people.** If your administrator has set it up, the project's **Accounts** section lists who has an account, creates one, changes rights, gives a new password or deletes it, from the app itself. Set the administration site's address in **Settings** first ([Administration site](../admin/site.md#from-the-desktop-app-and-the-browser-gui)).

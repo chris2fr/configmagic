@@ -67,3 +67,5 @@ J'ai testé tout le côté programme face à un faux Keycloak et une fausse barr
 **Avec l'application.** Après une connexion en ligne de commande, l'application clone et synchronise avec le même jeton.
 
 **Quitter une machine.** `configmagic logout <hôte>` supprime le jeton et le mot de passe Fossil gardé.
+
+**Utiliser le site d'administration depuis l'application.** La section **Comptes** de l'application appelle le site d'administration avec le même jeton. Cela ne marche que si la passerelle devant ce site accepte les jetons ; sinon elle signale que le jeton n'a pas été accepté.
