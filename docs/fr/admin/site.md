@@ -47,3 +47,5 @@ Réponses : 401 non connecté, 403 pas administrateur de ce projet, 404 projet o
 ## Journal d'audit
 
 Une ligne par modification : heure UTC, qui, projet, action, cible (séparés par des tabulations). Les droits sont journalisés, jamais les mots de passe.
+
+La création d'un compte se fait en tout ou rien. Fossil ne donne à un nouveau compte que ses droits par défaut ; le site règle ensuite les droits, avec deux essais. Si cela échoue encore, il supprime le compte et écrit `user-create-failed` (la vraie raison est dans le journal du service) : vous pouvez simplement réessayer. Dans le cas rare où le compte ne peut pas non plus être supprimé, il écrit `user-create-incomplete` : le compte existe avec des droits minimaux, et vous le supprimez ou réglez ses droits depuis la liste.

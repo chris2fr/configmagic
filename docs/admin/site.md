@@ -51,3 +51,5 @@ One line per change: UTC time, who, project, action, target (tab separated). Rig
 ```
 2026-12-16T13:20:27Z	boss@example.org	sviatlana	user-create	a@example.org ghijkmnoprwc
 ```
+
+Creating an account is all or nothing. Fossil gives a new account only its default rights, so the site then sets the rights, trying twice. If that still fails, it removes the account again and logs `user-create-failed` (the real reason is in the service log), so you can simply try again. In the rare case where the account cannot be removed either, it logs `user-create-incomplete`: the account exists with minimal rights, and you delete it or set its rights from the list.

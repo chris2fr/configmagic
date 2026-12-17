@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func fossil(t *testing.T, args ...string) {
@@ -279,5 +280,45 @@ func TestFailureIsLoggedWithoutSecrets(t *testing.T) {
 	}
 	if !strings.Contains(err.Error(), "server log") || strings.Contains(err.Error(), "readonly") {
 		t.Fatalf("page message: %v", err)
+	}
+}
+
+// If setting the rights fails, no half-made account is left behind.
+func TestCreateAccountRollsBackWhenRightsFail(t *testing.T) {
+	s := setup(t)
+	old, oldPause := runFossil, retryPause
+	retryPause = time.Millisecond
+	defer func() { runFossil, retryPause = old, oldPause }()
+	calls := 0
+	runFossil = func(dir string, args ...string) (string, error) {
+		if len(args) > 1 && args[0] == "user" && args[1] == "capabilities" {
+			calls++
+			return "", errors.New("boom")
+		}
+		return old(dir, args...)
+	}
+	s.cfg.AuditFile = filepath.Join(t.TempDir(), "audit.log")
+	b := func(e, caps string) string {
+		x, _ := json.Marshal(map[string]string{"project": "sviatlana", "email": e, "caps": caps})
+		return string(x)
+	}
+	w := post(s, "/api/users/create", "boss@example.org", b("half@example.org", ""), true)
+	if w.Code != 500 || !strings.Contains(w.Body.String(), "account was not created") {
+		t.Fatalf("%d %s", w.Code, w.Body)
+	}
+	if calls != 2 {
+		t.Errorf("rights step tried %d times, want 2", calls)
+	}
+	if strings.Contains(get(s, "/api/users?project=sviatlana", "boss@example.org").Body.String(), "half@example.org") {
+		t.Error("half-made account left behind")
+	}
+	au, _ := os.ReadFile(s.cfg.AuditFile)
+	if !strings.Contains(string(au), "user-create-failed") || strings.Contains(string(au), "\tuser-create\t") {
+		t.Errorf("audit: %s", au)
+	}
+	// and the same address can be created afterwards, once Fossil works again
+	runFossil = old
+	if w := post(s, "/api/users/create", "boss@example.org", b("half@example.org", ""), true); w.Code != 200 {
+		t.Fatalf("second try %d %s", w.Code, w.Body)
 	}
 }
