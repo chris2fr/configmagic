@@ -247,19 +247,18 @@ def ways(T):
 
 
 def sso(T):
-    s = Scene(820, 500, T["so_t"], T["so_d"])
-    cols = [(70, T["so_you"], "dog"), (290, [T["so_cm"]], None), (520, T["so_kc"], None), (730, T["so_srv"], None)]
-    for x, label, ch in cols:
-        s.body.append(f'<line x1="{x}" y1="120" x2="{x}" y2="480" stroke="#cfc8f0" stroke-width="2" stroke-dasharray="5 6"/>')
-        if ch:
-            w = s.char(ch, x - 36, 18, 70 if ch == "dog" else 76)
-        else:
-            s.box(x - 78, 26, 156, 56, label if isinstance(label, list) else [label], fill=SOFT, bold=True, size=13)
-        if ch:
-            s.text(x, 104, label, bold=True, size=14)
+    s = Scene(820, 470, T["so_t"], T["so_d"])
+    # the dog is both you and ConfigMagic, so there is one column for the two
+    xd, xl, xs = 110, 430, 740
+    for x in (xd, xl, xs):
+        s.body.append(f'<line x1="{x}" y1="130" x2="{x}" y2="450" stroke="#cfc8f0" stroke-width="2" stroke-dasharray="5 6"/>')
+    s.char("dog", xd - 52, 16, 84)
+    s.text(xd, 118, T["so_you"], bold=True, size=14)
+    s.box(xl - 78, 26, 156, 56, T["so_kc"], fill=SOFT, bold=True, size=13)
+    s.box(xs - 78, 26, 156, 56, T["so_srv"], fill=SOFT, bold=True, size=13)
     steps = [
-        (290, 520, 155, "so_1"), (70, 520, 215, "so_2"), (520, 290, 275, "so_3"),
-        (290, 730, 335, "so_4"), (730, 290, 395, "so_5"), (290, 70, 455, "so_6"),
+        (xd, xl, 165, "so_1"), (xd, xl, 235, "so_2"), (xl, xd, 305, "so_3"),
+        (xd, xs, 375, "so_4"), (xs, xd, 435, "so_5"),
     ]
     for i, (a, b, y, k) in enumerate(steps):
         s.arrow(a + (4 if b > a else -4), y, b - (4 if b > a else -4), y, None)
@@ -294,8 +293,8 @@ EN = dict(
     wy_t="Four ways in", wy_d="Native Fossil in a browser, the desktop app, the administration site and the phone app all reach the same project.",
     wy_proj="The project", wy_f=["Native Fossil", "wiki, tickets, timeline", "in a browser"], wy_d2=["Desktop", "files, versions, skin", "on your computer"], wy_a=["Admin", "people, access, skin", "in a browser or phone"], wy_m=["Mobile app", "the web pages,", "on your phone"], wy_you="you",
     so_t="Signing in once for command-line and app", so_d="You approve a code in the browser; ConfigMagic keeps the token and adds it to requests to the server, which sits behind a sign-in gate.",
-    so_you="You", so_cm="ConfigMagic", so_kc=["Login", "service"], so_srv=["Server", "gate + Fossil"],
-    so_1="asks for a code", so_2="you approve the code in the browser", so_3="token issued", so_4="clone and sync, token added", so_5="the gate checks the token", so_6="your files arrive",
+    so_you="You, with ConfigMagic", so_kc=["Login", "service"], so_srv=["Server", "gate + Fossil"],
+    so_1="asks for a code", so_2="you approve the code in the browser", so_3="token issued", so_4="clone and sync, token added", so_5="the gate checks the token, your files arrive",
 )
 FR = dict(
     ov_t="Vous, avec ConfigMagic, et le projet", ov_d="Un chien (vous, qui travaillez avec ConfigMagic) garde et partage vos changements, figurés par une coccinelle, dans le projet : un seul fichier Fossil avec tout son historique.",
@@ -323,8 +322,8 @@ FR = dict(
     wy_t="Quatre façons d'entrer", wy_d="Fossil natif dans un navigateur, l'application de bureau, le site d'administration et l'appli mobile atteignent le même projet.",
     wy_proj="Le projet", wy_f=["Fossil natif", "wiki, tickets, chronologie", "dans un navigateur"], wy_d2=["Bureau", "fichiers, versions, thème", "sur votre ordinateur"], wy_a=["Admin", "personnes, accès, thème", "navigateur ou téléphone"], wy_m=["Appli mobile", "les pages web,", "sur votre téléphone"], wy_you="vous",
     so_t="Se connecter une fois pour la ligne de commande et l'application", so_d="Vous approuvez un code dans le navigateur ; ConfigMagic garde le jeton et l'ajoute aux requêtes vers le serveur, derrière une passerelle de connexion.",
-    so_you="Vous", so_cm="ConfigMagic", so_kc=["Service de", "connexion"], so_srv=["Serveur", "passerelle + Fossil"],
-    so_1="demande un code", so_2="vous approuvez le code dans le navigateur", so_3="jeton délivré", so_4="clone et synchro, jeton ajouté", so_5="la passerelle vérifie le jeton", so_6="vos fichiers arrivent",
+    so_you="Vous, avec ConfigMagic", so_kc=["Service de", "connexion"], so_srv=["Serveur", "passerelle + Fossil"],
+    so_1="demande un code", so_2="vous approuvez le code dans le navigateur", so_3="jeton délivré", so_4="clone et synchro, jeton ajouté", so_5="la passerelle vérifie le jeton, vos fichiers arrivent",
 )
 
 if __name__ == "__main__":
