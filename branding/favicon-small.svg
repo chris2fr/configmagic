@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 6 60 52" role="img" aria-labelledby="t">
+  <title id="t">ConfigMagic</title>
+  <defs>
+    <radialGradient id="sv" cx="0.35" cy="0.3" r="0.9"><stop offset="0" stop-color="#eef0f0"/><stop offset="0.6" stop-color="#bcc0c0"/><stop offset="1" stop-color="#8f9393"/></radialGradient>
+  </defs>
+  <g stroke="#0d2b1a" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M13 17 Q4 20 6 36 Q8 44 16 42 Q19 30 17 17z" fill="#8a5a33"/>
+    <path d="M51 17 Q60 20 58 36 Q56 44 48 42 Q45 30 47 17z" fill="#8a5a33"/>
+    <path d="M14 33 Q14 11 32 11 Q50 11 50 33 Q50 54 32 54 Q14 54 14 33z" fill="#d9a066"/>
+  </g>
+  <ellipse cx="32" cy="43" rx="12" ry="9" fill="#f3dcc0"/>
+  <circle cx="23" cy="30" r="4.2" fill="#0d2b1a"/><circle cx="41" cy="30" r="4.2" fill="#0d2b1a"/>
+  <ellipse cx="32" cy="40" rx="6" ry="4.4" fill="#0d2b1a"/>
+</svg>
