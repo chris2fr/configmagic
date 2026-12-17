@@ -21,6 +21,10 @@ Pendant l'attente, la commande répète l'adresse et le code chaque minute, avec
 
 Si la page dit **« You are already authenticated as different user … Please sign out first »**, votre navigateur est connecté au service de connexion sous un autre nom. Déconnectez-vous là-bas (pour Keycloak, la page de compte de ce domaine) ou ouvrez l'adresse dans une fenêtre privée. La commande affiche cette aide avec la première adresse, puis à chaque rappel.
 
+### Depuis l'application
+
+L'application de bureau et l'interface web ont un bouton **Se connecter…** (sous **Serveurs** dans la barre latérale). Indiquez l'adresse du serveur et, la première fois, le service de connexion (émetteur) et le nom du client ; pour un serveur déjà utilisé, l'adresse suffit. L'application ouvre la page d'approbation dans votre navigateur, affiche le code, le temps restant et la même aide à la déconnexion, et **Annuler la connexion** l'arrête. La liste montre chaque serveur, si vous y êtes connecté et où sont gardés ses secrets, avec **Se déconnecter**. Les champs facultatifs **Compte Fossil** font comme `--fossil-user` et la demande de mot de passe. Une connexion faite dans l'application et une faite avec `configmagic login` sont la même connexion.
+
 Si `clone` ou `sync` se termine par **« 502 Bad Gateway »**, la requête n'a jamais atteint le serveur : le relais local de ConfigMagic n'a pas pu s'y connecter. Il affiche maintenant la vraie raison dans votre terminal (en anglais) avant, par exemple « could not reach hôte: … (the server answered the secure handshake badly: it may have no site or certificate for this name) ». Vérifiez l'adresse ; un projet qui n'existe pas sur ce serveur donne ce genre d'erreur.
 
 Ensuite, rien ne change dans votre façon de travailler :

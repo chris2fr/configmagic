@@ -62,7 +62,7 @@ In the table, **Yes** means it does it, **Partly** is explained in the note, and
 | Safety rules (the last administrator cannot be removed; only global administrators touch setup accounts) | No | Applied by the administration site | Yes | Applied by the administration site |
 | Audit log of every change | No | The administration site logs it | Yes | The administration site logs it |
 
-**Desktop and accounts:** the **Accounts** section works through the administration site, because the accounts live on the server. In **Settings**, give the site's address, and log in to it once with `configmagic login`. It only works when the site's sign-in gate accepts that login's token; otherwise the app says so.
+**Desktop and accounts:** the **Accounts** section works through the administration site, because the accounts live on the server. In **Settings**, give the site's address, and sign in to it once with the **Sign in…** button (or `configmagic login`). It only works when the site's sign-in gate accepts that login's token; otherwise the app says so.
 
 ## Using it
 
@@ -73,12 +73,13 @@ In the table, **Yes** means it does it, **Partly** is explained in the note, and
 | English and French | Partly: the ConfigMagic skin adds French and Arabic | Yes | Yes | The pages it shows decide |
 | Light and dark | Yes, with the ConfigMagic skin | Yes, follows the system or your choice | Yes | The pages it shows decide |
 | Keyboard use and screen readers | Yes, with the ConfigMagic skin (checked with automated tools) | Yes (checked with automated tools and the window's accessibility tree) | Not checked yet | Not checked yet |
-| Sign in with your team's single sign-on | Yes, in the browser | Through the command line's login | Yes, in the browser | Yes, in the page |
+| Sign in with your team's single sign-on | Yes, in the browser | Yes, with the **Sign in…** button (or the command line) | Yes, in the browser | Yes, in the page |
 
 ## What has not been proven
 
 - The mobile apps have not run on a real phone, and the iOS code has never been compiled.
-- The desktop app's **Accounts** section works against a stand-in gate in tests; it needs the real gate to accept command-line logins.
+- The desktop app's **Accounts** section works against a stand-in gate in tests; it needs the real gate to accept logins from the app or the command line.
+- The **Sign in…** button was tested in the browser interface against a stand-in login service, not in the desktop window and not against a real Keycloak.
 - The Windows on Arm build has not run on real Arm hardware, and the macOS and Windows builds have not been tested by the author on those systems.
 - Nobody has used a screen reader on any of them.
 

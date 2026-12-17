@@ -97,6 +97,8 @@
   <div class="row"><input id="openname" placeholder="project name (default: folder name)"></div>
   <div class="row"><button id="adopt">Open</button></div>
   <div class="row"><button id="inbrowser" hidden>Open in browser</button></div>
+  <h2>Servers</h2>
+  <div class="row"><button id="signin">Sign in…</button></div>
 </aside>
 <main id="main" tabindex="-1"><p class="muted">Select or create a project.</p></main>
 </div>
@@ -121,6 +123,33 @@
   <p class="hint" id="s-home"></p>
   <div class="row end"><button id="s-cancel">Cancel</button><button class="primary" id="s-save">Save</button></div>
 </dialog>
+<dialog id="signin-dlg" aria-labelledby="si-title">
+  <h1 id="si-title">Sign in</h1>
+  <p class="hint">Sign in to a server behind single sign-on, the same as configmagic login. You approve in your browser; this window never sees your password for the login service.</p>
+  <h2>Servers</h2>
+  <div id="si-hosts" class="muted">None yet.</div>
+  <label for="si-address">Server address</label>
+  <input id="si-address" placeholder="https://admin.example.org/">
+  <label for="si-issuer">Login service (issuer)</label>
+  <input id="si-issuer" placeholder="https://login.example.org/realms/main">
+  <label for="si-client">Client name</label>
+  <input id="si-client" placeholder="configmagic-cli">
+  <p class="hint">The first time, ask whoever runs the server for the login service and the client name. For a server you signed in to before, leave both empty.</p>
+  <details><summary>Fossil account (optional)</summary>
+    <label for="si-fuser">Fossil user name</label>
+    <input id="si-fuser" autocomplete="off">
+    <label for="si-fpass">Fossil password</label>
+    <input id="si-fpass" type="password" autocomplete="off">
+    <p class="hint">Needed to sync projects on that server. Kept in the keychain when there is one.</p>
+  </details>
+  <div id="si-wait" hidden role="status" aria-live="polite">
+    <p>Your browser was asked to open the approval page. If it did not, open <b id="si-url"></b> and enter the code <b id="si-code"></b>.</p>
+    <p class="muted"><span id="si-left"></span> <span id="si-hint"></span></p>
+    <div class="row"><button id="si-open">Open the page again</button><button id="si-cancel">Cancel sign-in</button></div>
+  </div>
+  <p id="si-error" class="muted" role="alert" hidden></p>
+  <div class="row end"><button id="si-close">Close</button><button class="primary" id="si-go">Sign in</button></div>
+</dialog>
 <dialog id="about">
   <h1>✨ ConfigMagic</h1>
   <p id="about-version" class="muted"></p>
@@ -133,6 +162,35 @@
 // Interface language: English or French. Follows the browser/system language,
 // or the choice made with the EN | FR links (kept in localStorage).
 const FR = {
+ "Servers": "Serveurs",
+ "Sign in…": "Se connecter…",
+ "Sign in": "Se connecter",
+ "Sign out": "Se déconnecter",
+ "Signed in": "Connecté",
+ "Signed out": "Déconnecté",
+ "Use": "Utiliser",
+ "None yet.": "Aucun pour l'instant.",
+ "Sign in to a server behind single sign-on, the same as configmagic login. You approve in your browser; this window never sees your password for the login service.": "Connectez-vous à un serveur protégé par l'authentification unique, comme avec configmagic login. Vous approuvez dans votre navigateur ; cette fenêtre ne voit jamais votre mot de passe du service de connexion.",
+ "Server address": "Adresse du serveur",
+ "Login service (issuer)": "Service de connexion (émetteur)",
+ "Client name": "Nom du client",
+ "The first time, ask whoever runs the server for the login service and the client name. For a server you signed in to before, leave both empty.": "La première fois, demandez le service de connexion et le nom du client à la personne qui gère le serveur. Pour un serveur déjà utilisé, laissez les deux vides.",
+ "Fossil account (optional)": "Compte Fossil (facultatif)",
+ "Fossil user name": "Nom d'utilisateur Fossil",
+ "Fossil password": "Mot de passe Fossil",
+ "Needed to sync projects on that server. Kept in the keychain when there is one.": "Nécessaire pour synchroniser les projets de ce serveur. Gardé dans le trousseau s'il y en a un.",
+ "Your browser was asked to open the approval page. If it did not, open": "Il a été demandé à votre navigateur d'ouvrir la page d'approbation. S'il ne l'a pas fait, ouvrez",
+ "and enter the code": "et saisissez le code",
+ "Open the page again": "Rouvrir la page",
+ "Cancel sign-in": "Annuler la connexion",
+ "Time left:": "Temps restant :",
+ "Sign-in cancelled.": "Connexion annulée.",
+ "Signed in (renews by itself)": "Connecté (se renouvelle seul)",
+ "Expired: sign in again": "Expiré : reconnectez-vous",
+ "Not signed in": "Non connecté",
+ "secrets in the keychain": "secrets dans le trousseau",
+ "secrets in the settings file": "secrets dans le fichier de réglages",
+ "If the page says you are already authenticated as a different user, sign out of that login session or open the address in a private window.": "Si la page dit que vous êtes déjà authentifié sous un autre utilisateur, déconnectez-vous de cette session de connexion ou ouvrez l'adresse dans une fenêtre privée.",
  "Select or create a project.": "Choisissez ou créez un projet.",
  "New project": "Nouveau projet",
  "name (e.g. acme)": "nom (ex. acme)",
@@ -332,6 +390,12 @@ const desktopCalls = {
   undo: (A, p) => A.Undo(p.group),
   openfolder: (A, p) => A.OpenFolder(p.group),
   prefs: (A, p, post) => post ? A.SetPrefs(p.opener || '', p.work_root || '', p.fossil_path || '', p.admin_url || '') : A.Prefs(),
+  ssohosts: (A, p) => A.SSOHosts(),
+  ssologin: (A, p) => A.SSOLogin(p.body.address, p.body.issuer, p.body.client_id, p.body.fossil_user, p.body.fossil_password),
+  ssoprogress: (A, p) => A.SSOProgress(),
+  ssoopen: (A, p) => A.SSOOpen(),
+  ssocancel: (A, p) => A.SSOCancel(),
+  ssologout: (A, p) => A.SSOLogout(p.host),
   admin: (A, p) => A.AdminOp(p.op, p.project || '', p.email || '', p.caps || ''),
   openurl: (A, p) => A.OpenURL(p.url),
   remote: (A, p, post) => post ? A.SetRemote(p.group, p.url) : A.Remote(p.group),
@@ -347,8 +411,12 @@ async function api(path, params = {}, post = false) {
     try { return await desktopCalls[path](window.go.main.App, params, post); }
     catch (e) { throw new Error(typeof e === 'string' ? e : (e && e.message) || String(e)); }
   }
-  const q = new URLSearchParams(params).toString();
-  const r = await fetch('/api/' + path + (q ? '?' + q : ''), post ? { method: 'POST', headers: { 'X-Requested-With': 'configmagic' } } : {});
+  // a body (secrets such as a password) goes in the request body, not the address
+  const { body, ...rest } = params;
+  const q = new URLSearchParams(rest).toString();
+  const headers = { 'X-Requested-With': 'configmagic' };
+  if (body) headers['Content-Type'] = 'application/json';
+  const r = await fetch('/api/' + path + (q ? '?' + q : ''), post ? { method: 'POST', headers, body: body ? JSON.stringify(body) : undefined } : {});
   const j = await r.json().catch(() => ({ error: r.statusText }));
   if (!r.ok) throw new Error(j.error || r.statusText);
   return j;
@@ -579,6 +647,56 @@ $('s-save').onclick = guard(async () => {
   $('settings').close(); toast('Saved');
   if ($('s-lang').value !== lang) setLang($('s-lang').value);
 });
+// Signing in: the same device login as `configmagic login`.
+const siState = { 'signed-in': 'Signed in', 'refreshable': 'Signed in (renews by itself)', 'expired': 'Expired: sign in again', 'signed-out': 'Not signed in' };
+const siWhere = { keychain: 'secrets in the keychain', file: 'secrets in the settings file' };
+let siTimer = null, siSeen = false; // siSeen: this dialog has watched a sign-in, so an old result is not shown again
+async function siHosts() {
+  const hs = await api('ssohosts');
+  const box = $('si-hosts');
+  if (!hs.length) { box.className = 'muted'; box.textContent = t('None yet.'); return; }
+  box.className = '';
+  box.innerHTML = '<ul>' + hs.map(h => `<li><b>${esc(h.host)}</b> <span class="muted">${t(siState[h.state] || h.state)}${h.where ? ', ' + t(siWhere[h.where] || h.where) : ''}</span> <button type="button" data-fill="${esc(h.host)}">${t('Use')}</button> <button type="button" data-out="${esc(h.host)}">${t('Sign out')}</button></li>`).join('') + '</ul>';
+  box.querySelectorAll('[data-fill]').forEach(b => b.onclick = () => { const h = hs.find(x => x.host === b.dataset.fill); $('si-address').value = 'https://' + h.host + '/'; $('si-issuer').value = h.issuer || ''; $('si-client').value = h.client_id || ''; $('si-fuser').value = h.fossil_user || ''; $('si-fpass').value = ''; });
+  box.querySelectorAll('[data-out]').forEach(b => b.onclick = guard(async () => { await api('ssologout', { host: b.dataset.out }, true); toast('Signed out'); await siHosts(); }));
+}
+function siShow(v) {
+  const err = $('si-error');
+  $('si-wait').hidden = !v.active;
+  $('si-go').disabled = !!v.active;
+  if (v.active) {
+    $('si-url').textContent = v.url || ''; $('si-code').textContent = v.code || '…';
+    const m = Math.floor((v.left || 0) / 60), s = String((v.left || 0) % 60).padStart(2, '0');
+    $('si-left').textContent = t('Time left:') + ` ${m}:${s}.`; $('si-hint').textContent = v.hint ? t(v.hint) : '';
+    err.hidden = true;
+  } else if (v.error && siSeen) { err.textContent = t(v.error === 'cancelled' ? 'Sign-in cancelled.' : v.error); err.hidden = false; }
+  else err.hidden = true;
+}
+async function siPoll() {
+  clearTimeout(siTimer);
+  const v = await api('ssoprogress');
+  siShow(v);
+  if (v.active) { siSeen = true; siTimer = setTimeout(guard(siPoll), 1500); }
+  else if (v.done && siSeen) { siSeen = false; toast('Signed in'); $('si-fpass').value = ''; await siHosts(); }
+}
+async function openSignin() {
+  siSeen = false;
+  $('signin-dlg').showModal();
+  await siHosts();
+  if (!$('si-address').value) { try { const p = (await api('prefs')).prefs; if (p.admin_url) $('si-address').value = p.admin_url; } catch (e) {} }
+  await siPoll();
+}
+$('signin').onclick = guard(openSignin);
+$('si-close').onclick = () => { clearTimeout(siTimer); $('signin-dlg').close(); };
+$('signin-dlg').addEventListener('close', () => clearTimeout(siTimer));
+$('si-go').onclick = guard(async () => {
+  $('si-error').hidden = true;
+  const v = await api('ssologin', { body: { address: $('si-address').value, issuer: $('si-issuer').value, client_id: $('si-client').value, fossil_user: $('si-fuser').value, fossil_password: $('si-fpass').value } }, true);
+  siSeen = true; siShow(v); await siPoll();
+});
+$('si-open').onclick = guard(async () => { await api('ssoopen', {}, true); });
+$('si-cancel').onclick = guard(async () => { siShow(await api('ssocancel', {}, true)); });
+
 async function openAbout() { const v = await api('prefs'); $('about-version').textContent = t('Version') + ' ' + v.version; $('about').showModal(); }
 $('about-close').onclick = () => $('about').close();
 $('about-site').onclick = e => { e.preventDefault(); doAction('docs'); };

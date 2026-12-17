@@ -169,6 +169,33 @@ func (s *server) routes() http.Handler {
 		}
 		writeJSON(w, v, err)
 	}))
+	// signing in (the device authorization grant), the same as `configmagic login`
+	mux.HandleFunc("/api/ssohosts", s.guard(func(w http.ResponseWriter, r *http.Request) { writeJSON(w, core.SSOHosts(), nil) }))
+	mux.HandleFunc("/api/ssologin", s.guard(mustPost(func(w http.ResponseWriter, r *http.Request) {
+		var b struct {
+			Address        string `json:"address"`
+			Issuer         string `json:"issuer"`
+			ClientID       string `json:"client_id"`
+			FossilUser     string `json:"fossil_user"`
+			FossilPassword string `json:"fossil_password"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10)).Decode(&b); err != nil {
+			writeJSON(w, nil, errors.New("could not read the sign-in form"))
+			return
+		}
+		v, err := core.StartLogin(b.Address, b.Issuer, b.ClientID, b.FossilUser, b.FossilPassword)
+		writeJSON(w, v, err)
+	})))
+	mux.HandleFunc("/api/ssoprogress", s.guard(func(w http.ResponseWriter, r *http.Request) { writeJSON(w, core.LoginProgress(), nil) }))
+	mux.HandleFunc("/api/ssoopen", s.guard(mustPost(func(w http.ResponseWriter, r *http.Request) {
+		core.ReopenLoginPage()
+		writeJSON(w, map[string]any{"ok": true}, nil)
+	})))
+	mux.HandleFunc("/api/ssocancel", s.guard(mustPost(func(w http.ResponseWriter, r *http.Request) { writeJSON(w, core.CancelLogin(), nil) })))
+	mux.HandleFunc("/api/ssologout", s.guard(mustPost(func(w http.ResponseWriter, r *http.Request) {
+		err := core.SSOLogout(r.URL.Query().Get("host"))
+		writeJSON(w, map[string]any{"ok": err == nil}, err)
+	})))
 	mux.HandleFunc("/api/clone", s.guard(mustPost(s.cloneH)))
 	mux.HandleFunc("/api/sync", s.guard(mustPost(s.withGroup(func(d string, _ *http.Request) (any, error) {
 		out, err := core.SyncGroup(d)

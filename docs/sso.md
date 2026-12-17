@@ -21,6 +21,10 @@ While it waits, it repeats the address and code every minute, with the time left
 
 If the page says **"You are already authenticated as different user … Please sign out first"**, your browser is signed in to the login service as someone else. Sign out there (for Keycloak, the account page of that realm) or open the address in a private window. The command prints this hint together with the first address, and again with every reminder.
 
+### From the app
+
+The desktop app and the browser interface have a **Sign in…** button (under **Servers** in the side bar). Give the server's address, and the first time the login service (issuer) and the client name; for a server you signed in to before, the address is enough. The app opens the approval page in your browser, shows the code, the time left and the same sign-out hint, and **Cancel sign-in** stops it. The list shows each server, whether you are signed in, and where its secrets are kept, with **Sign out**. The optional **Fossil account** fields do the same as `--fossil-user` and the password prompt. A login made in the app and one made with `configmagic login` are the same login.
+
 If `clone` or `sync` ends with **"502 Bad Gateway"**, the request never reached the server: ConfigMagic's local relay could not connect. It now prints the real reason on your terminal first, for example "could not reach host: … (the server answered the secure handshake badly: it may have no site or certificate for this name)". Check the address; a project that does not exist on that server gives this kind of error.
 
 After that, nothing changes in how you work:

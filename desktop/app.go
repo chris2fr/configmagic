@@ -247,6 +247,23 @@ func (a *App) AdminOp(op, project, email, caps string) (any, error) {
 	return v, nil
 }
 
+// SSOHosts lists the signed-in hosts (no secrets); SSOLogin starts a sign-in and
+// returns the code to show; SSOProgress is polled until it is done; SSOCancel and
+// SSOLogout end a waiting sign-in and forget a host.
+func (a *App) SSOHosts() []core.SSOHost { return core.SSOHosts() }
+
+func (a *App) SSOLogin(address, issuer, clientID, fossilUser, fossilPassword string) (core.LoginView, error) {
+	return core.StartLogin(address, issuer, clientID, fossilUser, fossilPassword)
+}
+
+func (a *App) SSOProgress() core.LoginView { return core.LoginProgress() }
+
+func (a *App) SSOOpen() { core.ReopenLoginPage() }
+
+func (a *App) SSOCancel() core.LoginView { return core.CancelLogin() }
+
+func (a *App) SSOLogout(host string) error { return core.SSOLogout(host) }
+
 // SetProject stores the project name and description.
 func (a *App) SetProject(group, name, description string) (core.Project, error) {
 	d, err := core.GroupDir(group)
