@@ -17,7 +17,7 @@ OK, WARN = "#067647", "#b42318"
 
 def load_chars():
     chars, defs = {}, ""
-    for n in ("dog", "ladybug"):
+    for n in ("cat", "dog", "ladybug"):
         s = (IMG / f"{n}.svg").read_text()
         vb = [float(v) for v in re.search(r'viewBox="([^"]+)"', s).group(1).split()]
         inner = s.split("</title>", 1)[1].rsplit("</svg>", 1)[0]
@@ -71,12 +71,15 @@ class Scene:
         if label:
             self.text(lx, ly, label, size=size, fill=color)
 
-    def char(self, name, x, y, h):
+    def char(self, name, x, y, h, flip=False):
         """place a character with its top-left at (x, y) and height h; returns its width"""
         vb, inner = CHARS[name]
         s = h / vb[3]
         self.used.add("c" + name)
-        self.body.append(f'<g transform="translate({x - vb[0] * s:.1f} {y - vb[1] * s:.1f}) scale({s:.4f})">{inner}</g>')
+        if flip:  # mirror horizontally inside the same box
+            self.body.append(f'<g transform="translate({x + vb[2] * s + vb[0] * s:.1f} {y - vb[1] * s:.1f}) scale({-s:.4f} {s:.4f})">{inner}</g>')
+        else:
+            self.body.append(f'<g transform="translate({x - vb[0] * s:.1f} {y - vb[1] * s:.1f}) scale({s:.4f})">{inner}</g>')
         return vb[2] * s
 
     def num(self, x, y, n, color=ACCENT):
@@ -108,11 +111,16 @@ def overview(T):
     s.char("dog", 60, 85, 130)
     s.text(130, 245, T["ov_you"], bold=True)
     s.text(130, 265, T["ov_you2"], size=13)
-    server(s, 630, 110, 170, 90, T["ov_srv"])
-    s.arrow(225, 165, 625, 165, T["ov_keep"], ly=150, both=True)
+    # the cat keeps the project (one Fossil file, all its history)
+    s.char("cat", 600, 70, 130, flip=True)
+    s.body.append(f'<rect x="700" y="204" width="46" height="34" rx="5" fill="#fff" stroke="{LINE}" stroke-width="2.5"/>')
+    s.body.append(f'<path d="M708 214 h30 M708 222 h30 M708 230 h20" stroke="{LINE}" stroke-width="2" stroke-linecap="round"/>')
+    s.text(700, 262, T["ov_srv"][0], bold=True)
+    s.text(700, 280, " ".join(T["ov_srv"][1:]), size=13)
+    s.arrow(225, 165, 605, 165, T["ov_keep"], ly=150, both=True)
     s.char("ladybug", 400, 178, 52)
     s.text(426, 252, T["ov_bug"], size=13)
-    s.text(410, 300, T["ov_note"], size=14, fill="#444")
+    s.text(410, 316, T["ov_note"], size=14, fill="#444")
     return s
 
 

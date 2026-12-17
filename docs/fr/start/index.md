@@ -27,6 +27,7 @@ Vous ne savez pas quelle partie utiliser ? Voyez [Ce que fait chaque partie](../
 ## Qui est qui
 
 <table><tr>
+<td style="text-align:center"><img src="../../img/cat.svg" alt="Le chat" width="80"><br><b>Le chat</b><br>est un guide dont le rôle change d'une image à l'autre. Ici, il garde le projet et tout son historique.</td>
 <td style="text-align:center"><img src="../../img/dog.svg" alt="Le chien" width="80"><br><b>Le chien</b><br>c'est vous, l'utilisateur, et aussi ConfigMagic : le programme et le site qui gardent tout en ordre, avec une souris d'ordinateur.</td>
 <td style="text-align:center"><img src="../../img/ladybug.svg" alt="La coccinelle" width="80"><br><b>La coccinelle</b><br>c'est un changement, comme la correction d'un bug : une nouvelle version de quelque chose.</td>
 </tr></table>

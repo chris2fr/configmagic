@@ -27,6 +27,7 @@ Not sure which part to use? See [What each part can do](../features.md).
 ## Who is who
 
 <table><tr>
+<td style="text-align:center"><img src="../img/cat.svg" alt="The cat" width="80"><br><b>The cat</b><br>is a guide with a different job in each picture. Here it keeps the project and its whole history.</td>
 <td style="text-align:center"><img src="../img/dog.svg" alt="The dog" width="80"><br><b>The dog</b><br>is you, the user, and ConfigMagic too: the program and the site that keep everything in order, working with a computer mouse.</td>
 <td style="text-align:center"><img src="../img/ladybug.svg" alt="The ladybug" width="80"><br><b>The ladybug</b><br>is a change, like a bug fix: a new version of something.</td>
 </tr></table>
