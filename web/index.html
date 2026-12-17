@@ -36,6 +36,7 @@
   #msg { position:fixed; bottom:16px; right:16px; max-width:480px; padding:10px 14px; border-radius:8px; background:var(--card); border:1px solid var(--line); white-space:pre-wrap; display:none; }
   #msg.err { border-color:var(--bad); color:var(--bad); }
   #menubar { display:flex; gap:2px; padding:3px 8px; background:var(--card); border-bottom:1px solid var(--line); position:relative; z-index:5; }
+  #menubar[hidden] { display:none; }
   #menubar > div { position:relative; }
   #menubar .top { border:0; background:none; padding:4px 10px; border-radius:5px; }
   #menubar .top:hover, #menubar .top.open { background:var(--bg); }
