@@ -17,14 +17,14 @@ I personally am not exactly sure how to o this, but my feeling is that as long a
 ## Who is who
 
 <table><tr>
-<td style="text-align:center"><img src="img/cat.svg" alt="The cat" width="80"><br><b>The cat</b><br>is ConfigMagic: the program and the site that keep everything in order.</td>
+<td style="text-align:center"><img src="img/magic.svg" alt="A magic wand" width="80"><br><b>The wand</b><br>is ConfigMagic: the program and the site that keep everything in order.</td>
 <td style="text-align:center"><img src="img/dog.svg" alt="The dog" width="80"><br><b>The dog</b><br>is you, the user, working with a computer mouse.</td>
 <td style="text-align:center"><img src="img/ladybug.svg" alt="The ladybug" width="80"><br><b>The ladybug</b><br>is a change, like a bug fix: a new version of something.</td>
 </tr></table>
 
-The dog asks the cat to keep a change, and the cat keeps it for everyone, with its history.
+The dog asks ConfigMagic to keep a change, and ConfigMagic keeps it for everyone, with its history.
 
-![The user (dog) works with ConfigMagic (cat) on a change (ladybug), kept in a Fossil project that others can read](img/diagram-overview.svg)
+![The user (dog) works with ConfigMagic (wand) on a change (ladybug), kept in a Fossil project that others can read](img/diagram-overview.svg)
 
 ## Current Approach
 

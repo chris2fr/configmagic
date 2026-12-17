@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Draws the diagrams in docs/img/diagram-*.svg (English) and diagram-*.fr.svg.
 
-The three characters come from the logo: the cat is ConfigMagic, the dog is you
-(the user), the ladybug is a change. Their art is read from docs/img/{cat,dog,ladybug}.svg.
+The characters come from the logo: the dog is you
+(the user), the ladybug is a change. Their art is read from docs/img/{dog,ladybug}.svg.
+ConfigMagic itself is a drawn badge (a wand and sparkles), see MAGIC below.
 Run from the repository root:  python3 scripts/make-diagrams.py
 """
 import re, pathlib, html
@@ -14,9 +15,20 @@ INK, LINE, ACCENT, SOFT, PAPER = "#1b1f24", "#5b3fd1", "#5b3fd1", "#ece8ff", "#f
 OK, WARN = "#067647", "#b42318"
 
 
+# ConfigMagic: a badge with a wand and sparkles (no animal)
+MAGIC = (
+    '<rect x="4" y="4" width="192" height="142" rx="26" fill="#ece8ff" stroke="#5b3fd1" stroke-width="5"/>'
+    '<path d="M54 118 L128 52" stroke="#2a160a" stroke-width="11" stroke-linecap="round"/>'
+    '<path d="M54 118 L128 52" stroke="#8a5a2b" stroke-width="6" stroke-linecap="round"/>'
+    '<path d="M138 18 l9 26 26 9 -26 9 -9 26 -9 -26 -26 -9 26 -9z" fill="#ffd54a" stroke="#c98a00" stroke-width="3" stroke-linejoin="round"/>'
+    '<path d="M50 40 l4 11 11 4 -11 4 -4 11 -4 -11 -11 -4 11 -4z" fill="#ffe27a"/>'
+    '<path d="M164 100 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z" fill="#ffe27a"/>'
+)
+
+
 def load_chars():
     chars, defs = {}, ""
-    for n in ("cat", "dog", "ladybug"):
+    for n in ("dog", "ladybug"):
         s = (IMG / f"{n}.svg").read_text()
         vb = [float(v) for v in re.search(r'viewBox="([^"]+)"', s).group(1).split()]
         inner = s.split("</title>", 1)[1].rsplit("</svg>", 1)[0]
@@ -24,6 +36,7 @@ def load_chars():
         d = m.group(0) if m else ""
         defs = defs or d
         chars[n] = (vb, inner.replace(d, "") if d else inner)
+    chars["magic"] = ([-40.0, -30.0, 280.0, 210.0], MAGIC)
     return chars, defs
 
 
@@ -107,7 +120,7 @@ def overview(T):
     s.char("dog", 30, 105, 100)
     s.text(100, 235, T["ov_you"], bold=True)
     s.text(100, 255, T["ov_you2"], size=13)
-    s.char("cat", 300, 60, 150)
+    s.char("magic", 296, 80, 125)
     s.text(380, 235, T["ov_cat"], bold=True)
     s.text(380, 255, T["ov_cat2"], size=13)
     server(s, 630, 110, 170, 90, T["ov_srv"])
@@ -151,7 +164,7 @@ def files(T):
             s.arrow(x + 182, 150, xs[i + 1] - 2, 150)
     s.char("dog", 60, 20, 62)
     s.char("ladybug", 270, 26, 52)
-    s.char("cat", 440, 6, 82)
+    s.char("magic", 440, 6, 82)
     server(s, 630, 26, 150, 58, T["fl_srv"])
     s.path_arrow("M695 202 C695 256 305 256 305 204", T["fl_again"], 560, 282)
     s.box(20, 300, 410, 90, T["fl_refused"], fill="#fff5f3", stroke=WARN, size=13)
@@ -165,7 +178,7 @@ def access(T):
     s.char("dog", 24, 90, 90)
     s.text(90, 215, T["ac_admin"], bold=True)
     s.box(190, 100, 130, 90, T["ac_gate"], fill="#fff", size=14)
-    s.char("cat", 350, 70, 120)
+    s.char("magic", 350, 70, 120)
     s.text(430, 215, T["ac_site"], bold=True)
     s.text(430, 235, T["ac_site2"], size=13)
     server(s, 630, 100, 180, 100, T["ac_srv"])
@@ -197,7 +210,7 @@ def skin(T):
     s.path_arrow("M312 280 C150 280 115 240 115 184", T["sk_a4"], 160, 278)
     s.char("ladybug", 664, 20, 52)
     s.text(740, 52, T["sk_bug"], size=13, anchor="start")
-    s.char("cat", 30, 235, 86)
+    s.char("magic", 30, 235, 86)
     s.text(60, 345, T["sk_cat"], size=13, anchor="start")
     s.text(560, 345, T["sk_note"], size=13, anchor="start")
     return s
@@ -229,7 +242,7 @@ def recover(T):
 def ways(T):
     s = Scene(820, 440, T["wy_t"], T["wy_d"])
     s.box(300, 160, 220, 120, [], fill=SOFT)
-    s.char("cat", 330, 165, 82)
+    s.char("magic", 330, 165, 82)
     s.text(410, 268, T["wy_proj"], bold=True, size=14)
     cells = [(30, 20, "wy_f"), (570, 20, "wy_d2"), (30, 320, "wy_a"), (570, 320, "wy_m")]
     for x, y, k in cells:
@@ -247,7 +260,7 @@ def ways(T):
 
 def sso(T):
     s = Scene(820, 500, T["so_t"], T["so_d"])
-    cols = [(70, T["so_you"], "dog"), (290, T["so_cm"], "cat"), (520, T["so_kc"], None), (730, T["so_srv"], None)]
+    cols = [(70, T["so_you"], "dog"), (290, T["so_cm"], "magic"), (520, T["so_kc"], None), (730, T["so_srv"], None)]
     for x, label, ch in cols:
         s.body.append(f'<line x1="{x}" y1="120" x2="{x}" y2="480" stroke="#cfc8f0" stroke-width="2" stroke-dasharray="5 6"/>')
         if ch:
@@ -268,8 +281,8 @@ def sso(T):
 
 
 EN = dict(
-    ov_t="You, ConfigMagic and the project", ov_d="A dog (you) asks a wizard cat (ConfigMagic) to keep and share your changes, shown as a ladybug, in the project: one Fossil file with its whole history.",
-    ov_you="You", ov_you2="the dog", ov_cat="ConfigMagic", ov_cat2="the cat", ov_srv=["The project", "one Fossil file,", "all its history"],
+    ov_t="You, ConfigMagic and the project", ov_d="A dog (you) asks a ConfigMagic to keep and share your changes, shown as a ladybug, in the project: one Fossil file with its whole history.",
+    ov_you="You", ov_you2="the dog", ov_cat="ConfigMagic", ov_cat2="the program", ov_srv=["The project", "one Fossil file,", "all its history"],
     ov_ask="you ask", ov_keep="saves and shares", ov_bug="a change", ov_note="Every change you make is kept, with who made it and why.",
     jn_t="I just joined", jn_d="Four steps with a browser only: sign in, read, edit the wiki, raise a ticket.",
     jn_1="Sign in", jn_1b=["with your usual", "account"], jn_2="Read", jn_2b=["wiki and", "timeline"], jn_3="Edit the wiki", jn_3b=["short text,", "say why, Save"], jn_4="Raise a ticket", jn_4b=["something to fix", "or decide"],
@@ -280,12 +293,12 @@ EN = dict(
     fl_refused=["Commit refused? It looks like a password or key.", "Write where it is kept (\"vault: kv/prod/db\"),", "not the secret, and commit again."],
     fl_behind=["Sync says you are behind?", "Update, check, commit if needed, sync again."],
     ac_t="Giving someone access", ac_d="An administrator signs in through the gate to the administration site, which adds the person's e-mail, creates the account and writes every change to an audit log.",
-    ac_admin="Administrator", ac_gate=["Sign-in", "gate"], ac_site="Administration site", ac_site2="the cat at work", ac_srv=["The project", "accounts and rights", "(its Fossil file)"], ac_api="changes",
+    ac_admin="Administrator", ac_gate=["Sign-in", "gate"], ac_site="Administration site", ac_site2="the site at work", ac_srv=["The project", "accounts and rights", "(its Fossil file)"], ac_api="changes",
     ac_s1="Add the person's e-mail to the allowed list", ac_s2="Create the account (password shown once) or let it be made at first sign-in", ac_s3="Set the rights, or reset a password later", ac_s4="When someone leaves: remove the e-mail and delete the account",
     ac_log="every change is logged",
     sk_t="Applying a skin, safely", sk_d="Preview writes nothing. Apply keeps the previous skin as a backup. Restore swaps back; run twice it goes back and forth.",
     sk_cur="Current look", sk_prev=["Preview", "writes nothing"], sk_new=["ConfigMagic skin", "French, English, Arabic"], sk_bak=["Backup", "the previous skin"],
-    sk_a1="preview", sk_a2="apply", sk_a3="old look kept", sk_a4="restore", sk_bug="the change", sk_cat="the cat applies it", sk_note="skin status tells you if it is up to date",
+    sk_a1="preview", sk_a2="apply", sk_a3="old look kept", sk_a4="restore", sk_bug="the change", sk_cat="ConfigMagic applies it", sk_note="skin status tells you if it is up to date",
     rc_t="Going back, trying things, undoing", rc_d="History is a line of versions. You can return to an older one, try something on a branch, merge it back, or undo the merge.",
     rc_old="older", rc_now="latest", rc_branch="a branch: try something separately", rc_merge=["merge: left unsaved", "so you can check"], rc_mine="your change",
     rc_back="Go to version: look at an older one, then Back to latest",
@@ -297,8 +310,8 @@ EN = dict(
     so_1="asks for a code", so_2="you approve the code in the browser", so_3="token issued", so_4="clone and sync, token added", so_5="the gate checks the token", so_6="your files arrive",
 )
 FR = dict(
-    ov_t="Vous, ConfigMagic et le projet", ov_d="Un chien (vous) demande à un chat magicien (ConfigMagic) de garder et partager vos changements, figurés par une coccinelle, dans le projet : un seul fichier Fossil avec tout son historique.",
-    ov_you="Vous", ov_you2="le chien", ov_cat="ConfigMagic", ov_cat2="le chat", ov_srv=["Le projet", "un fichier Fossil,", "tout son historique"],
+    ov_t="Vous, ConfigMagic et le projet", ov_d="Un chien (vous) demande à ConfigMagic de garder et partager vos changements, figurés par une coccinelle, dans le projet : un seul fichier Fossil avec tout son historique.",
+    ov_you="Vous", ov_you2="le chien", ov_cat="ConfigMagic", ov_cat2="le programme", ov_srv=["Le projet", "un fichier Fossil,", "tout son historique"],
     ov_ask="vous demandez", ov_keep="enregistre et partage", ov_bug="un changement", ov_note="Chaque changement est gardé, avec qui l'a fait et pourquoi.",
     jn_t="Je viens d'arriver", jn_d="Quatre étapes avec un simple navigateur : se connecter, lire, modifier le wiki, ouvrir un ticket.",
     jn_1="Se connecter", jn_1b=["avec votre", "compte habituel"], jn_2="Lire", jn_2b=["wiki et", "chronologie"], jn_3="Modifier le wiki", jn_3b=["texte court,", "dire pourquoi"], jn_4="Ouvrir un ticket", jn_4b=["quelque chose à", "corriger ou décider"],
@@ -309,12 +322,12 @@ FR = dict(
     fl_refused=["Validation refusée ? On dirait un mot de passe ou une clé.", "Écrivez où il est gardé (« vault: kv/prod/db »),", "pas le secret, puis revalidez."],
     fl_behind=["La synchro dit que vous êtes en retard ?", "Mettez à jour, vérifiez, validez, synchronisez."],
     ac_t="Donner un accès", ac_d="Un administrateur passe la passerelle de connexion jusqu'au site d'administration, qui ajoute l'e-mail, crée le compte et écrit chaque changement dans un journal d'audit.",
-    ac_admin="Administrateur", ac_gate=["Passerelle", "de connexion"], ac_site="Site d'administration", ac_site2="le chat au travail", ac_srv=["Le projet", "comptes et droits", "(fichier Fossil)"], ac_api="changements",
+    ac_admin="Administrateur", ac_gate=["Passerelle", "de connexion"], ac_site="Site d'administration", ac_site2="le site au travail", ac_srv=["Le projet", "comptes et droits", "(fichier Fossil)"], ac_api="changements",
     ac_s1="Ajouter l'e-mail de la personne à la liste autorisée", ac_s2="Créer le compte (mot de passe affiché une fois) ou le laisser se créer à la première connexion", ac_s3="Régler les droits, ou réinitialiser un mot de passe plus tard", ac_s4="Quand quelqu'un part : retirer l'e-mail et supprimer le compte",
     ac_log="tout est journalisé",
     sk_t="Appliquer un thème sans risque", sk_d="L'aperçu n'écrit rien. Appliquer garde l'ancien thème en sauvegarde. Rétablir échange ; deux fois de suite, on va et vient.",
     sk_cur="Aspect actuel", sk_prev=["Aperçu", "n'écrit rien"], sk_new=["Thème ConfigMagic", "français, anglais, arabe"], sk_bak=["Sauvegarde", "l'ancien thème"],
-    sk_a1="aperçu", sk_a2="appliquer", sk_a3="ancien aspect gardé", sk_a4="rétablir", sk_bug="le changement", sk_cat="le chat l'applique", sk_note="skin status dit si le thème est à jour",
+    sk_a1="aperçu", sk_a2="appliquer", sk_a3="ancien aspect gardé", sk_a4="rétablir", sk_bug="le changement", sk_cat="ConfigMagic l'applique", sk_note="skin status dit si le thème est à jour",
     rc_t="Revenir en arrière, essayer, annuler", rc_d="L'historique est une ligne de versions. On peut revenir à une version plus ancienne, essayer sur une branche, fusionner, ou annuler la fusion.",
     rc_old="ancien", rc_now="dernier", rc_branch="une branche : essayer à part", rc_merge=["fusion : laissée non", "validée pour vérifier"], rc_mine="votre changement",
     rc_back="Aller à une version : regarder une ancienne, puis Revenir à la dernière",

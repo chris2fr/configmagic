@@ -17,14 +17,14 @@ Je ne suis pas certain de la meilleure façon d'y arriver, mais j'ai le sentimen
 ## Qui est qui
 
 <table><tr>
-<td style="text-align:center"><img src="../img/cat.svg" alt="Le chat" width="80"><br><b>Le chat</b><br>c'est ConfigMagic : le programme et le site qui gardent tout en ordre.</td>
+<td style="text-align:center"><img src="../img/magic.svg" alt="Une baguette magique" width="80"><br><b>La baguette</b><br>c'est ConfigMagic : le programme et le site qui gardent tout en ordre.</td>
 <td style="text-align:center"><img src="../img/dog.svg" alt="Le chien" width="80"><br><b>Le chien</b><br>c'est vous, l'utilisateur, qui travaillez avec une souris d'ordinateur.</td>
 <td style="text-align:center"><img src="../img/ladybug.svg" alt="La coccinelle" width="80"><br><b>La coccinelle</b><br>c'est un changement, comme la correction d'un bug : une nouvelle version de quelque chose.</td>
 </tr></table>
 
-Le chien demande au chat de garder un changement, et le chat le garde pour tout le monde, avec son historique.
+Le chien demande à ConfigMagic de garder un changement, et ConfigMagic le garde pour tout le monde, avec son historique.
 
-![L'utilisateur (chien) travaille avec ConfigMagic (chat) sur un changement (coccinelle), gardé dans un projet Fossil que les autres peuvent lire](../img/diagram-overview.fr.svg)
+![L'utilisateur (chien) travaille avec ConfigMagic (baguette) sur un changement (coccinelle), gardé dans un projet Fossil que les autres peuvent lire](../img/diagram-overview.fr.svg)
 
 ## Approche actuelle
 
