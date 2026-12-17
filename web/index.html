@@ -6,6 +6,7 @@
 <title>ConfigMagic</title>
 <style>
   :root { --bg:#f6f7f9; --fg:#1b1f24; --muted:#667085; --card:#fff; --line:#dde1e7; --accent:#5b3fd1; --bad:#b42318; --ok:#067647; }
+  :root { color-scheme:light dark; }
   @media (prefers-color-scheme: dark) { :root { --bg:#14161a; --fg:#e8eaed; --muted:#9aa3b2; --card:#1e2127; --line:#2f343c; --accent:#7357e4; --bad:#f97066; --on-bad:#14161a; --ok:#47cd89; } }
   html[data-theme="light"] { --bg:#f6f7f9; --fg:#1b1f24; --muted:#667085; --card:#fff; --line:#dde1e7; --accent:#5b3fd1; --bad:#b42318; --ok:#067647; color-scheme:light; }
   html[data-theme="dark"] { --bg:#14161a; --fg:#e8eaed; --muted:#9aa3b2; --card:#1e2127; --line:#2f343c; --accent:#7357e4; --bad:#f97066; --on-bad:#14161a; --ok:#47cd89; color-scheme:dark; }
@@ -26,7 +27,16 @@
   .group:hover { background:var(--bg); } .group.sel { background:var(--accent); color:#fff; }
   .badge { background:var(--bad); color:var(--on-bad,#fff); border-radius:10px; padding:0 7px; font-size:12px; }
   input[type=checkbox] { flex:none; min-width:0 !important; padding:0; margin-right:6px; }
-  select { font:inherit; padding:7px 10px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--fg); }
+  select { font:inherit; padding:7px 30px 7px 10px; border:1px solid var(--line); border-radius:6px; background-color:var(--card); color:var(--fg);
+    /* drawn by us, not by the system theme: the system one ignores our colours in some windows */
+    -webkit-appearance:none; appearance:none;
+    background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+    background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%; background-size:5px 5px,5px 5px; background-repeat:no-repeat; }
+  select:disabled, input:disabled, button:disabled { opacity:.55; cursor:not-allowed; }
+  select option { background:var(--card); color:var(--fg); }
+  input[type=checkbox] { -webkit-appearance:none; appearance:none; border:2px solid var(--muted); border-radius:4px; background:var(--card) center/14px no-repeat; vertical-align:middle; }
+  input[type=checkbox]:checked { background-color:var(--accent); border-color:var(--accent); background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3.2L13 4.8' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  input[type=radio] { accent-color:var(--accent); }
   textarea { font:inherit; padding:7px 10px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--fg); width:100%; resize:vertical; }
   input,button { font:inherit; padding:7px 10px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--fg); }
   button { cursor:pointer; } button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
@@ -242,6 +252,7 @@ const FR = {
  "Save details": "Enregistrer les détails",
  "Details saved": "Détails enregistrés",
  "Skip to content": "Aller au contenu",
+ "no other branch": "aucune autre branche",
  "pending changes": "modifications en attente",
  "Menu": "Menu",
  "Projects": "Projets",
@@ -335,7 +346,7 @@ const select = guard(async name => {
   cur = name; loadGroups();
   const [st, lg, br] = await Promise.all([api('status', { group: name }), api('log', { group: name }), api('branches', { group: name })]);
   const curBranch = (br.find(b => b.current) || {}).name || '';
-  const opts = list => list.map(b => `<option>${esc(b.name)}</option>`).join('');
+  const opts = list => list.length ? list.map(b => `<option>${esc(b.name)}</option>`).join('') : `<option>${t('no other branch')}</option>`;
   const others = br.filter(b => !b.current);
   const files = [...st.changes.map(f => `<li>${esc(f)} <span class="muted">(changed)</span></li>`), ...st.extras.map(f => `<li>${esc(f)} <span class="muted">(new)</span></li>`)].join('');
   $('main').innerHTML = `
