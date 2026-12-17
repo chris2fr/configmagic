@@ -6,39 +6,53 @@
       <stop offset="0" stop-color="#fff6c2" stop-opacity=".95"></stop><stop offset="1" stop-color="#ffd54a" stop-opacity="0"></stop>
     </radialGradient>
     <clipPath id="card"><rect width="512" height="512" rx="104"></rect></clipPath>
-  </defs><defs><marker id="ah5b3fd1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b3fd1"/></marker><marker id="ahs5b3fd1" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b3fd1"/></marker></defs><rect width="820" height="300" rx="16" fill="#fbfaff" stroke="#d9d4f5"/><rect x="20" y="110" width="180" height="110" rx="12" fill="#fff" stroke="#5b3fd1" stroke-width="2"/><text x="110.0" y="179.625" text-anchor="middle" font-size="15" fill="#1b1f24"></text><circle cx="42" cy="132" r="13" fill="#5b3fd1"/><text x="42" y="137" text-anchor="middle" font-size="14" fill="#fff" font-weight="700"><tspan x="42" dy="0">1</tspan></text><text x="110" y="160" text-anchor="middle" font-size="15" fill="#1b1f24" font-weight="700"><tspan x="110" dy="0">Sign in</tspan></text><text x="110" y="184" text-anchor="middle" font-size="13" fill="#1b1f24"><tspan x="110" dy="0">with your usual</tspan><tspan x="110" dy="17">account</tspan></text><line x1="202" y1="165" x2="213" y2="165" stroke="#5b3fd1" stroke-width="2.5" marker-end="url(#ah5b3fd1)"/><rect x="215" y="110" width="180" height="110" rx="12" fill="#fff" stroke="#5b3fd1" stroke-width="2"/><text x="305.0" y="179.625" text-anchor="middle" font-size="15" fill="#1b1f24"></text><circle cx="237" cy="132" r="13" fill="#5b3fd1"/><text x="237" y="137" text-anchor="middle" font-size="14" fill="#fff" font-weight="700"><tspan x="237" dy="0">2</tspan></text><text x="305" y="160" text-anchor="middle" font-size="15" fill="#1b1f24" font-weight="700"><tspan x="305" dy="0">Read</tspan></text><text x="305" y="184" text-anchor="middle" font-size="13" fill="#1b1f24"><tspan x="305" dy="0">wiki and</tspan><tspan x="305" dy="17">timeline</tspan></text><line x1="397" y1="165" x2="408" y2="165" stroke="#5b3fd1" stroke-width="2.5" marker-end="url(#ah5b3fd1)"/><rect x="410" y="110" width="180" height="110" rx="12" fill="#fff" stroke="#5b3fd1" stroke-width="2"/><text x="500.0" y="179.625" text-anchor="middle" font-size="15" fill="#1b1f24"></text><circle cx="432" cy="132" r="13" fill="#5b3fd1"/><text x="432" y="137" text-anchor="middle" font-size="14" fill="#fff" font-weight="700"><tspan x="432" dy="0">3</tspan></text><text x="500" y="160" text-anchor="middle" font-size="15" fill="#1b1f24" font-weight="700"><tspan x="500" dy="0">Edit the wiki</tspan></text><text x="500" y="184" text-anchor="middle" font-size="13" fill="#1b1f24"><tspan x="500" dy="0">short text,</tspan><tspan x="500" dy="17">say why, Save</tspan></text><line x1="592" y1="165" x2="603" y2="165" stroke="#5b3fd1" stroke-width="2.5" marker-end="url(#ah5b3fd1)"/><rect x="605" y="110" width="180" height="110" rx="12" fill="#fff" stroke="#5b3fd1" stroke-width="2"/><text x="695.0" y="179.625" text-anchor="middle" font-size="15" fill="#1b1f24"></text><circle cx="627" cy="132" r="13" fill="#5b3fd1"/><text x="627" y="137" text-anchor="middle" font-size="14" fill="#fff" font-weight="700"><tspan x="627" dy="0">4</tspan></text><text x="695" y="160" text-anchor="middle" font-size="15" fill="#1b1f24" font-weight="700"><tspan x="695" dy="0">Raise a ticket</tspan></text><text x="695" y="184" text-anchor="middle" font-size="13" fill="#1b1f24"><tspan x="695" dy="0">something to fix</tspan><tspan x="695" dy="17">or decide</tspan></text><g transform="translate(-133.1 -154.2) scale(0.6327)"><g transform="translate(0 -22)"><g transform="translate(330 368)">
-      <!-- tail -->
-      <path d="M-44 6 Q-70 -4 -66 -30 Q-62 -46 -78 -48" stroke="#ff9db8" stroke-width="5" fill="none" stroke-linecap="round"></path>
-      <!-- legs -->
-      <g stroke="#6a6f80" stroke-width="5" stroke-linecap="round">
-        <path d="M-22 14 l-14 12 M-8 16 l-4 14 M14 16 l10 14 M26 12 l14 8"></path>
-      </g>
-      <!-- body -->
-      <ellipse cx="0" cy="0" rx="40" ry="24" fill="#cfd4e2" stroke="#3a3d55" stroke-width="3.2"></ellipse>
-      <ellipse cx="2" cy="10" rx="28" ry="12" fill="#eef0f7"></ellipse>
-      <!-- head, looking back at the cat -->
-      <ellipse cx="38" cy="-4" rx="20" ry="16" fill="#cfd4e2" stroke="#3a3d55" stroke-width="3.2"></ellipse>
-      <circle cx="26" cy="-22" r="13" fill="#ff9db8" stroke="#3a3d55" stroke-width="3.2"></circle>
-      <circle cx="26" cy="-22" r="6" fill="#ffd1df"></circle>
-      <circle cx="56" cy="2" r="4.2" fill="#ff7aa2" stroke="#3a3d55" stroke-width="2"></circle>
-      <!-- eyes wide, brows up -->
-      <circle cx="42" cy="-9" r="6.5" fill="#fff" stroke="#3a3d55" stroke-width="2.2"></circle>
-      <circle cx="40" cy="-9" r="3" fill="#2a2640"></circle>
-      <path d="M36 -19 q6 -6 12 -2" stroke="#3a3d55" stroke-width="2.4" fill="none" stroke-linecap="round"></path>
-      <path d="M48 8 q4 3 8 0" stroke="#3a3d55" stroke-width="2.2" fill="none" stroke-linecap="round"></path>
-      <g stroke="#3a3d55" stroke-width="1.6" stroke-linecap="round"><path d="M56 4 l14 -3 M56 6 l14 4"></path></g>
-      <path d="M-4 -34 q3 6 0 8 q-4 -2 0 -8z" fill="#bfe9ff"></path>
-    </g></g></g><text x="150" y="62" text-anchor="start" font-size="13" fill="#1b1f24"><tspan x="150" dy="0">you, with only a browser</tspan></text><g transform="translate(285.1 -147.5) scale(0.6216)"><g transform="translate(0 -22)"><g transform="translate(446 372)">
-      <g stroke="#0d2b1a" stroke-width="3.2" stroke-linecap="round" fill="none">
-        <path d="M-14 4 l-12 10 M-2 8 l-4 14 M12 4 l12 10"></path>
-        <path d="M-6 -16 q-8 -14 -18 -16 M8 -16 q8 -14 18 -16"></path>
-      </g>
-      <ellipse cx="0" cy="-2" rx="22" ry="17" fill="#5ee08a" stroke="#0d2b1a" stroke-width="3.2"></ellipse>
-      <path d="M0 -19 V15" stroke="#0d2b1a" stroke-width="3"></path>
-      <circle cx="-9" cy="-4" r="3.6" fill="#0d2b1a"></circle><circle cx="9" cy="3" r="3.6" fill="#0d2b1a"></circle><circle cx="-8" cy="9" r="3" fill="#0d2b1a"></circle>
-      <circle cx="0" cy="-22" r="8" fill="#5ee08a" stroke="#0d2b1a" stroke-width="3.2"></circle>
-      <circle cx="-3" cy="-24" r="2" fill="#fff"></circle><circle cx="3.5" cy="-24" r="2" fill="#fff"></circle>
-      <circle cx="-3" cy="-24" r="0.9" fill="#0d2b1a"></circle><circle cx="3.5" cy="-24" r="0.9" fill="#0d2b1a"></circle>
-      <!-- sweat drops: it knows -->
-      <path d="M26 -30 q3 6 0 8 q-4 -2 0 -8z" fill="#bfe9ff"></path>
-    </g></g></g><text x="600" y="62" text-anchor="start" font-size="13" fill="#1b1f24"><tspan x="600" dy="0">your change is kept</tspan></text><text x="410" y="262" text-anchor="middle" font-size="14" fill="#444"><tspan x="410" dy="0">Nothing to install. A mistake can always be undone.</tspan></text></svg>
+  </defs><defs><marker id="ah5b3fd1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b3fd1"/></marker><marker id="ahs5b3fd1" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b3fd1"/></marker></defs><rect width="820" height="300" rx="16" fill="#fbfaff" stroke="#d9d4f5"/><rect x="20" y="110" width="180" height="110" rx="12" fill="#fff" stroke="#5b3fd1" stroke-width="2"/><text x="110.0" y="179.625" text-anchor="middle" font-size="15" fill="#1b1f24"></text><circle cx="42" cy="132" r="13" fill="#5b3fd1"/><text x="42" y="137" text-anchor="middle" font-size="14" fill="#fff" font-weight="700"><tspan x="42" dy="0">1</tspan></text><text x="110" y="160" text-anchor="middle" font-size="15" fill="#1b1f24" font-weight="700"><tspan x="110" dy="0">Sign in</tspan></text><text x="110" y="184" text-anchor="middle" font-size="13" fill="#1b1f24"><tspan x="110" dy="0">with your usual</tspan><tspan x="110" dy="17">account</tspan></text><line x1="202" y1="165" x2="213" y2="165" stroke="#5b3fd1" stroke-width="2.5" marker-end="url(#ah5b3fd1)"/><rect x="215" y="110" width="180" height="110" rx="12" fill="#fff" stroke="#5b3fd1" stroke-width="2"/><text x="305.0" y="179.625" text-anchor="middle" font-size="15" fill="#1b1f24"></text><circle cx="237" cy="132" r="13" fill="#5b3fd1"/><text x="237" y="137" text-anchor="middle" font-size="14" fill="#fff" font-weight="700"><tspan x="237" dy="0">2</tspan></text><text x="305" y="160" text-anchor="middle" font-size="15" fill="#1b1f24" font-weight="700"><tspan x="305" dy="0">Read</tspan></text><text x="305" y="184" text-anchor="middle" font-size="13" fill="#1b1f24"><tspan x="305" dy="0">wiki and</tspan><tspan x="305" dy="17">timeline</tspan></text><line x1="397" y1="165" x2="408" y2="165" stroke="#5b3fd1" stroke-width="2.5" marker-end="url(#ah5b3fd1)"/><rect x="410" y="110" width="180" height="110" rx="12" fill="#fff" stroke="#5b3fd1" stroke-width="2"/><text x="500.0" y="179.625" text-anchor="middle" font-size="15" fill="#1b1f24"></text><circle cx="432" cy="132" r="13" fill="#5b3fd1"/><text x="432" y="137" text-anchor="middle" font-size="14" fill="#fff" font-weight="700"><tspan x="432" dy="0">3</tspan></text><text x="500" y="160" text-anchor="middle" font-size="15" fill="#1b1f24" font-weight="700"><tspan x="500" dy="0">Edit the wiki</tspan></text><text x="500" y="184" text-anchor="middle" font-size="13" fill="#1b1f24"><tspan x="500" dy="0">short text,</tspan><tspan x="500" dy="17">say why, Save</tspan></text><line x1="592" y1="165" x2="603" y2="165" stroke="#5b3fd1" stroke-width="2.5" marker-end="url(#ah5b3fd1)"/><rect x="605" y="110" width="180" height="110" rx="12" fill="#fff" stroke="#5b3fd1" stroke-width="2"/><text x="695.0" y="179.625" text-anchor="middle" font-size="15" fill="#1b1f24"></text><circle cx="627" cy="132" r="13" fill="#5b3fd1"/><text x="627" y="137" text-anchor="middle" font-size="14" fill="#fff" font-weight="700"><tspan x="627" dy="0">4</tspan></text><text x="695" y="160" text-anchor="middle" font-size="15" fill="#1b1f24" font-weight="700"><tspan x="695" dy="0">Raise a ticket</tspan></text><text x="695" y="184" text-anchor="middle" font-size="13" fill="#1b1f24"><tspan x="695" dy="0">something to fix</tspan><tspan x="695" dy="17">or decide</tspan></text><g transform="translate(20.0 28.0) scale(0.5345)">
+  <g stroke="#0d2b1a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- tail -->
+    <path d="M30 96 q-18 -4 -16 -24 q2 -8 8 -4 q-2 14 12 18z" fill="#d9a066"/>
+    <!-- body, sitting -->
+    <path d="M32 112 q-6 -30 6 -46 h40 q14 16 8 46z" fill="#d9a066"/>
+    <path d="M52 112 q-2 -22 8 -34 q10 12 8 34z" fill="#f3dcc0" stroke-width="2.4"/>
+    <!-- computer mouse and its cable -->
+    <path d="M104 104 q14 -2 14 -14 q0 -14 -14 -12" fill="none" stroke="#5b6573" stroke-width="2.6"/>
+    <path d="M86 98 q0 -16 14 -16 q14 0 14 16 q0 14 -14 14 q-14 0 -14 -14z" fill="#c9d1d9"/>
+    <path d="M86 96 h28 M100 82 v14" fill="none" stroke-width="2.4"/>
+    <!-- the paw on the mouse -->
+    <ellipse cx="94" cy="92" rx="11" ry="8" fill="#d9a066"/>
+    <path d="M89 92 v3 M94 91 v4 M99 92 v3" fill="none" stroke-width="2"/>
+    <path d="M70 70 q8 8 14 18" fill="none" stroke="#d9a066" stroke-width="9"/>
+    <path d="M70 70 q8 8 14 18" fill="none" stroke-width="3.2" opacity="0"/>
+    <!-- ears (floppy) -->
+    <path d="M34 26 q-14 4 -12 24 q2 10 12 8 q4 -14 2 -30z" fill="#8a5a33"/>
+    <path d="M86 26 q14 4 12 24 q-2 10 -12 8 q-4 -14 -2 -30z" fill="#8a5a33"/>
+    <!-- head -->
+    <path d="M34 42 q0 -26 26 -26 q26 0 26 26 q0 28 -26 28 q-26 0 -26 -28z" fill="#d9a066"/>
+    <!-- muzzle -->
+    <ellipse cx="60" cy="55" rx="15" ry="11" fill="#f3dcc0"/>
+    <ellipse cx="60" cy="48" rx="5.2" ry="3.6" fill="#0d2b1a"/>
+    <path d="M60 52 v5 M60 57 q-5 5 -10 1 M60 57 q5 5 10 1" fill="none" stroke-width="2.4"/>
+    <path d="M56 62 q4 8 8 0 z" fill="#ff8fa3" stroke-width="2"/>
+  </g>
+  <!-- eyes -->
+  <circle cx="49" cy="38" r="4.4" fill="#fff" stroke="#0d2b1a" stroke-width="2"/><circle cx="71" cy="38" r="4.4" fill="#fff" stroke="#0d2b1a" stroke-width="2"/>
+  <circle cx="50" cy="39" r="2.2" fill="#0d2b1a"/><circle cx="72" cy="39" r="2.2" fill="#0d2b1a"/>
+  <path d="M43 30 q6 -4 12 -1 M65 29 q6 -3 12 1" fill="none" stroke="#0d2b1a" stroke-width="2.4" stroke-linecap="round"/>
+</g><text x="150" y="62" text-anchor="start" font-size="13" fill="#1b1f24"><tspan x="150" dy="0">you, with only a browser</tspan></text><g transform="translate(540.0 44.0) scale(0.6216)">
+  <g transform="translate(37 40)">
+    <g stroke="#1a1a1a" stroke-width="3" stroke-linecap="round" fill="none">
+      <path d="M-15 -2 l-14 -6 M-15 8 l-14 6 M-12 16 l-8 12 M15 -2 l14 -6 M15 8 l14 6 M12 16 l8 12"/>
+      <path d="M-5 -26 q-6 -12 -15 -13 M5 -26 q6 -12 15 -13"/>
+    </g>
+    <ellipse cx="0" cy="4" rx="22" ry="24" fill="#e5322d" stroke="#1a1a1a" stroke-width="3.2"/>
+    <path d="M0 -20 V28" stroke="#1a1a1a" stroke-width="3"/>
+    <circle cx="-11" cy="-6" r="4.6" fill="#1a1a1a"/><circle cx="11" cy="-6" r="4.6" fill="#1a1a1a"/>
+    <circle cx="-12" cy="9" r="4" fill="#1a1a1a"/><circle cx="12" cy="9" r="4" fill="#1a1a1a"/>
+    <circle cx="-6" cy="21" r="3.2" fill="#1a1a1a"/><circle cx="6" cy="21" r="3.2" fill="#1a1a1a"/>
+    <path d="M-17 -12 q4 -6 9 -8 M17 -12 q-4 -6 -9 -8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>
+    <path d="M-14 -22 a15 13 0 0 1 28 0 z" fill="#1a1a1a" stroke="#1a1a1a" stroke-width="3.2" stroke-linejoin="round"/>
+    <circle cx="-5" cy="-28" r="3.4" fill="#fff"/><circle cx="5" cy="-28" r="3.4" fill="#fff"/>
+    <circle cx="-4.3" cy="-28" r="1.5" fill="#1a1a1a"/><circle cx="5.7" cy="-28" r="1.5" fill="#1a1a1a"/>
+    <!-- sweat drop: it knows -->
+    <path d="M26 -30 q3 6 0 8 q-4 -2 0 -8z" fill="#bfe9ff" stroke="#1a1a1a" stroke-width="1.2"/>
+  </g>
+</g><text x="600" y="62" text-anchor="start" font-size="13" fill="#1b1f24"><tspan x="600" dy="0">your change is kept</tspan></text><text x="410" y="262" text-anchor="middle" font-size="14" fill="#444"><tspan x="410" dy="0">Nothing to install. A mistake can always be undone.</tspan></text></svg>

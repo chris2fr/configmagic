@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Draws the diagrams in docs/img/diagram-*.svg (English) and diagram-*.fr.svg.
 
-The three characters come from the logo: the cat is ConfigMagic, the mouse is you
-(the user), the bug is a change. Their art is read from docs/img/{cat,mouse,bug}.svg.
+The three characters come from the logo: the cat is ConfigMagic, the dog is you
+(the user), the ladybug is a change. Their art is read from docs/img/{cat,dog,ladybug}.svg.
 Run from the repository root:  python3 scripts/make-diagrams.py
 """
 import re, pathlib, html
@@ -16,13 +16,14 @@ OK, WARN = "#067647", "#b42318"
 
 def load_chars():
     chars, defs = {}, ""
-    for n in ("cat", "mouse", "bug"):
+    for n in ("cat", "dog", "ladybug"):
         s = (IMG / f"{n}.svg").read_text()
         vb = [float(v) for v in re.search(r'viewBox="([^"]+)"', s).group(1).split()]
         inner = s.split("</title>", 1)[1].rsplit("</svg>", 1)[0]
-        d = re.search(r"<defs>.*?</defs>", inner, re.S).group(0)
-        defs = d
-        chars[n] = (vb, inner.replace(d, ""))
+        m = re.search(r"<defs>.*?</defs>", inner, re.S)
+        d = m.group(0) if m else ""
+        defs = defs or d
+        chars[n] = (vb, inner.replace(d, "") if d else inner)
     return chars, defs
 
 
@@ -103,7 +104,7 @@ def server(sc, x, y, w=150, h=70, lines=("Project", "one Fossil file")):
 # ---------------------------------------------------------------- the diagrams
 def overview(T):
     s = Scene(820, 330, T["ov_t"], T["ov_d"])
-    s.char("mouse", 30, 105, 100)
+    s.char("dog", 30, 105, 100)
     s.text(100, 235, T["ov_you"], bold=True)
     s.text(100, 255, T["ov_you2"], size=13)
     s.char("cat", 300, 60, 150)
@@ -112,7 +113,7 @@ def overview(T):
     server(s, 630, 110, 170, 90, T["ov_srv"])
     s.arrow(190, 165, 290, 165, T["ov_ask"], ly=150)
     s.arrow(455, 165, 625, 165, T["ov_keep"], ly=150, both=True)
-    s.char("bug", 520, 178, 52)
+    s.char("ladybug", 520, 178, 52)
     s.text(546, 252, T["ov_bug"], size=13)
     s.text(410, 300, T["ov_note"], size=14, fill="#444")
     return s
@@ -130,9 +131,9 @@ def join(T):
         s.text(x + 90, 184, subs[i], size=13, gap=1.3)
         if i < 3:
             s.arrow(x + 182, 165, xs[i + 1] - 2, 165)
-    s.char("mouse", 20, 28, 62)
+    s.char("dog", 20, 28, 62)
     s.text(150, 62, T["jn_you"], size=13, anchor="start")
-    s.char("bug", 540, 44, 46)
+    s.char("ladybug", 540, 44, 46)
     s.text(600, 62, T["jn_bug"], size=13, anchor="start")
     s.text(410, 262, T["jn_note"], size=14, fill="#444")
     return s
@@ -148,8 +149,8 @@ def files(T):
         s.text(x + 90, 176, T[f"fl_{i + 1}b"], size=13, gap=1.3)
         if i < 3:
             s.arrow(x + 182, 150, xs[i + 1] - 2, 150)
-    s.char("mouse", 60, 20, 62)
-    s.char("bug", 270, 26, 52)
+    s.char("dog", 60, 20, 62)
+    s.char("ladybug", 270, 26, 52)
     s.char("cat", 440, 6, 82)
     server(s, 630, 26, 150, 58, T["fl_srv"])
     s.path_arrow("M695 202 C695 256 305 256 305 204", T["fl_again"], 560, 282)
@@ -161,7 +162,7 @@ def files(T):
 
 def access(T):
     s = Scene(820, 400, T["ac_t"], T["ac_d"])
-    s.char("mouse", 24, 90, 90)
+    s.char("dog", 24, 90, 90)
     s.text(90, 215, T["ac_admin"], bold=True)
     s.box(190, 100, 130, 90, T["ac_gate"], fill="#fff", size=14)
     s.char("cat", 350, 70, 120)
@@ -179,7 +180,7 @@ def access(T):
     s.text(84, 349, T["ac_s3"], size=14, anchor="start")
     s.num(60, 376, 4)
     s.text(84, 381, T["ac_s4"], size=14, anchor="start")
-    s.char("bug", 560, 232, 46)
+    s.char("ladybug", 560, 232, 46)
     s.text(612, 262, T["ac_log"], size=13, anchor="start")
     return s
 
@@ -194,7 +195,7 @@ def skin(T):
     s.arrow(212, 150, 606, 150, T["sk_a2"], ly=140)
     s.path_arrow("M705 182 C705 260 560 280 508 280", T["sk_a3"], 650, 275)
     s.path_arrow("M312 280 C150 280 115 240 115 184", T["sk_a4"], 160, 278)
-    s.char("bug", 664, 20, 52)
+    s.char("ladybug", 664, 20, 52)
     s.text(740, 52, T["sk_bug"], size=13, anchor="start")
     s.char("cat", 30, 235, 86)
     s.text(60, 345, T["sk_cat"], size=13, anchor="start")
@@ -216,10 +217,10 @@ def recover(T):
     s.body.append(f'<circle cx="370" cy="200" r="10" fill="#fff" stroke="{OK}" stroke-width="3"/><circle cx="470" cy="200" r="10" fill="#fff" stroke="{OK}" stroke-width="3"/>')
     s.text(420, 230, T["rc_branch"], size=13, fill=OK)
     s.text(600, 172, T["rc_merge"], size=13, fill=OK, anchor="start")
-    s.char("bug", 744, 146, 46)
+    s.char("ladybug", 744, 146, 46)
     s.text(756, 212, T["rc_mine"], size=13)
     s.path_arrow("M690 94 C690 40 170 40 170 96", T["rc_back"], 430, 36, color=WARN)
-    s.char("mouse", 24, 250, 70)
+    s.char("dog", 24, 250, 70)
     s.box(130, 268, 300, 70, T["rc_undo"], fill="#fff", size=13)
     s.box(450, 268, 340, 70, T["rc_secret"], fill="#fff5f3", stroke=WARN, size=13)
     return s
@@ -237,8 +238,8 @@ def ways(T):
     s.arrow(570, 90, 495, 175, None, both=True)
     s.arrow(250, 350, 330, 270, None, both=True)
     s.arrow(570, 350, 495, 270, None, both=True)
-    s.char("mouse", 340, 20, 52)
-    s.char("mouse", 340, 350, 52)
+    s.char("dog", 340, 20, 52)
+    s.char("dog", 340, 350, 52)
     s.text(480, 55, T["wy_you"], size=13, anchor="start")
     s.text(480, 385, T["wy_you"], size=13, anchor="start")
     return s
@@ -246,11 +247,11 @@ def ways(T):
 
 def sso(T):
     s = Scene(820, 500, T["so_t"], T["so_d"])
-    cols = [(70, T["so_you"], "mouse"), (290, T["so_cm"], "cat"), (520, T["so_kc"], None), (730, T["so_srv"], None)]
+    cols = [(70, T["so_you"], "dog"), (290, T["so_cm"], "cat"), (520, T["so_kc"], None), (730, T["so_srv"], None)]
     for x, label, ch in cols:
         s.body.append(f'<line x1="{x}" y1="120" x2="{x}" y2="480" stroke="#cfc8f0" stroke-width="2" stroke-dasharray="5 6"/>')
         if ch:
-            w = s.char(ch, x - 36, 18, 70 if ch == "mouse" else 76)
+            w = s.char(ch, x - 36, 18, 70 if ch == "dog" else 76)
         else:
             s.box(x - 78, 26, 156, 56, label if isinstance(label, list) else [label], fill=SOFT, bold=True, size=13)
         if ch:
@@ -267,8 +268,8 @@ def sso(T):
 
 
 EN = dict(
-    ov_t="You, ConfigMagic and the project", ov_d="A mouse (you) asks a wizard cat (ConfigMagic) to keep and share your changes, shown as a bug, in the project: one Fossil file with its whole history.",
-    ov_you="You", ov_you2="the mouse", ov_cat="ConfigMagic", ov_cat2="the cat", ov_srv=["The project", "one Fossil file,", "all its history"],
+    ov_t="You, ConfigMagic and the project", ov_d="A dog (you) asks a wizard cat (ConfigMagic) to keep and share your changes, shown as a ladybug, in the project: one Fossil file with its whole history.",
+    ov_you="You", ov_you2="the dog", ov_cat="ConfigMagic", ov_cat2="the cat", ov_srv=["The project", "one Fossil file,", "all its history"],
     ov_ask="you ask", ov_keep="saves and shares", ov_bug="a change", ov_note="Every change you make is kept, with who made it and why.",
     jn_t="I just joined", jn_d="Four steps with a browser only: sign in, read, edit the wiki, raise a ticket.",
     jn_1="Sign in", jn_1b=["with your usual", "account"], jn_2="Read", jn_2b=["wiki and", "timeline"], jn_3="Edit the wiki", jn_3b=["short text,", "say why, Save"], jn_4="Raise a ticket", jn_4b=["something to fix", "or decide"],
@@ -296,8 +297,8 @@ EN = dict(
     so_1="asks for a code", so_2="you approve the code in the browser", so_3="token issued", so_4="clone and sync, token added", so_5="the gate checks the token", so_6="your files arrive",
 )
 FR = dict(
-    ov_t="Vous, ConfigMagic et le projet", ov_d="Une souris (vous) demande à un chat magicien (ConfigMagic) de garder et partager vos changements, figurés par un insecte, dans le projet : un seul fichier Fossil avec tout son historique.",
-    ov_you="Vous", ov_you2="la souris", ov_cat="ConfigMagic", ov_cat2="le chat", ov_srv=["Le projet", "un fichier Fossil,", "tout son historique"],
+    ov_t="Vous, ConfigMagic et le projet", ov_d="Un chien (vous) demande à un chat magicien (ConfigMagic) de garder et partager vos changements, figurés par une coccinelle, dans le projet : un seul fichier Fossil avec tout son historique.",
+    ov_you="Vous", ov_you2="le chien", ov_cat="ConfigMagic", ov_cat2="le chat", ov_srv=["Le projet", "un fichier Fossil,", "tout son historique"],
     ov_ask="vous demandez", ov_keep="enregistre et partage", ov_bug="un changement", ov_note="Chaque changement est gardé, avec qui l'a fait et pourquoi.",
     jn_t="Je viens d'arriver", jn_d="Quatre étapes avec un simple navigateur : se connecter, lire, modifier le wiki, ouvrir un ticket.",
     jn_1="Se connecter", jn_1b=["avec votre", "compte habituel"], jn_2="Lire", jn_2b=["wiki et", "chronologie"], jn_3="Modifier le wiki", jn_3b=["texte court,", "dire pourquoi"], jn_4="Ouvrir un ticket", jn_4b=["quelque chose à", "corriger ou décider"],

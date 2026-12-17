@@ -62,48 +62,66 @@
         <path d="M150 -106 l7 12 -7 18 -7 -18z" fill="#fff6c2" stroke="#ffd54a" stroke-width="2.2" stroke-linejoin="round"></path>
         <g fill="#ffe27a"><circle cx="182" cy="-100" r="3.4"></circle><circle cx="190" cy="-76" r="2.6"></circle><circle cx="174" cy="-122" r="2.4"></circle><circle cx="118" cy="-110" r="2.6"></circle></g>
       </g>
-    </g></g><text x="410" y="268" text-anchor="middle" font-size="14" fill="#1b1f24" font-weight="700"><tspan x="410" dy="0">Le projet</tspan></text><rect x="30" y="20" width="220" height="100" rx="12" fill="#fff" stroke="#5b3fd1" stroke-width="2"/><text x="140.0" y="57.4" text-anchor="middle" font-size="14" fill="#1b1f24"><tspan x="140.0" dy="0">Fossil natif</tspan><tspan x="140.0" dy="18">wiki, tickets, chronologie</tspan><tspan x="140.0" dy="18">dans un navigateur</tspan></text><rect x="570" y="20" width="220" height="100" rx="12" fill="#fff" stroke="#5b3fd1" stroke-width="2"/><text x="680.0" y="57.4" text-anchor="middle" font-size="14" fill="#1b1f24"><tspan x="680.0" dy="0">Bureau</tspan><tspan x="680.0" dy="18">fichiers, versions, thème</tspan><tspan x="680.0" dy="18">sur votre ordinateur</tspan></text><rect x="30" y="320" width="220" height="100" rx="12" fill="#fff" stroke="#5b3fd1" stroke-width="2"/><text x="140.0" y="357.4" text-anchor="middle" font-size="14" fill="#1b1f24"><tspan x="140.0" dy="0">Admin</tspan><tspan x="140.0" dy="18">personnes, accès, thème</tspan><tspan x="140.0" dy="18">navigateur ou téléphone</tspan></text><rect x="570" y="320" width="220" height="100" rx="12" fill="#fff" stroke="#5b3fd1" stroke-width="2"/><text x="680.0" y="357.4" text-anchor="middle" font-size="14" fill="#1b1f24"><tspan x="680.0" dy="0">Appli mobile</tspan><tspan x="680.0" dy="18">les pages web,</tspan><tspan x="680.0" dy="18">sur votre téléphone</tspan></text><line x1="250" y1="90" x2="330" y2="175" stroke="#5b3fd1" stroke-width="2.5" marker-end="url(#ah5b3fd1)" marker-start="url(#ahs5b3fd1)"/><line x1="570" y1="90" x2="495" y2="175" stroke="#5b3fd1" stroke-width="2.5" marker-end="url(#ah5b3fd1)" marker-start="url(#ahs5b3fd1)"/><line x1="250" y1="350" x2="330" y2="270" stroke="#5b3fd1" stroke-width="2.5" marker-end="url(#ah5b3fd1)" marker-start="url(#ahs5b3fd1)"/><line x1="570" y1="350" x2="495" y2="270" stroke="#5b3fd1" stroke-width="2.5" marker-end="url(#ah5b3fd1)" marker-start="url(#ahs5b3fd1)"/><g transform="translate(211.6 -132.8) scale(0.5306)"><g transform="translate(0 -22)"><g transform="translate(330 368)">
-      <!-- tail -->
-      <path d="M-44 6 Q-70 -4 -66 -30 Q-62 -46 -78 -48" stroke="#ff9db8" stroke-width="5" fill="none" stroke-linecap="round"></path>
-      <!-- legs -->
-      <g stroke="#6a6f80" stroke-width="5" stroke-linecap="round">
-        <path d="M-22 14 l-14 12 M-8 16 l-4 14 M14 16 l10 14 M26 12 l14 8"></path>
-      </g>
-      <!-- body -->
-      <ellipse cx="0" cy="0" rx="40" ry="24" fill="#cfd4e2" stroke="#3a3d55" stroke-width="3.2"></ellipse>
-      <ellipse cx="2" cy="10" rx="28" ry="12" fill="#eef0f7"></ellipse>
-      <!-- head, looking back at the cat -->
-      <ellipse cx="38" cy="-4" rx="20" ry="16" fill="#cfd4e2" stroke="#3a3d55" stroke-width="3.2"></ellipse>
-      <circle cx="26" cy="-22" r="13" fill="#ff9db8" stroke="#3a3d55" stroke-width="3.2"></circle>
-      <circle cx="26" cy="-22" r="6" fill="#ffd1df"></circle>
-      <circle cx="56" cy="2" r="4.2" fill="#ff7aa2" stroke="#3a3d55" stroke-width="2"></circle>
-      <!-- eyes wide, brows up -->
-      <circle cx="42" cy="-9" r="6.5" fill="#fff" stroke="#3a3d55" stroke-width="2.2"></circle>
-      <circle cx="40" cy="-9" r="3" fill="#2a2640"></circle>
-      <path d="M36 -19 q6 -6 12 -2" stroke="#3a3d55" stroke-width="2.4" fill="none" stroke-linecap="round"></path>
-      <path d="M48 8 q4 3 8 0" stroke="#3a3d55" stroke-width="2.2" fill="none" stroke-linecap="round"></path>
-      <g stroke="#3a3d55" stroke-width="1.6" stroke-linecap="round"><path d="M56 4 l14 -3 M56 6 l14 4"></path></g>
-      <path d="M-4 -34 q3 6 0 8 q-4 -2 0 -8z" fill="#bfe9ff"></path>
-    </g></g></g><g transform="translate(211.6 197.2) scale(0.5306)"><g transform="translate(0 -22)"><g transform="translate(330 368)">
-      <!-- tail -->
-      <path d="M-44 6 Q-70 -4 -66 -30 Q-62 -46 -78 -48" stroke="#ff9db8" stroke-width="5" fill="none" stroke-linecap="round"></path>
-      <!-- legs -->
-      <g stroke="#6a6f80" stroke-width="5" stroke-linecap="round">
-        <path d="M-22 14 l-14 12 M-8 16 l-4 14 M14 16 l10 14 M26 12 l14 8"></path>
-      </g>
-      <!-- body -->
-      <ellipse cx="0" cy="0" rx="40" ry="24" fill="#cfd4e2" stroke="#3a3d55" stroke-width="3.2"></ellipse>
-      <ellipse cx="2" cy="10" rx="28" ry="12" fill="#eef0f7"></ellipse>
-      <!-- head, looking back at the cat -->
-      <ellipse cx="38" cy="-4" rx="20" ry="16" fill="#cfd4e2" stroke="#3a3d55" stroke-width="3.2"></ellipse>
-      <circle cx="26" cy="-22" r="13" fill="#ff9db8" stroke="#3a3d55" stroke-width="3.2"></circle>
-      <circle cx="26" cy="-22" r="6" fill="#ffd1df"></circle>
-      <circle cx="56" cy="2" r="4.2" fill="#ff7aa2" stroke="#3a3d55" stroke-width="2"></circle>
-      <!-- eyes wide, brows up -->
-      <circle cx="42" cy="-9" r="6.5" fill="#fff" stroke="#3a3d55" stroke-width="2.2"></circle>
-      <circle cx="40" cy="-9" r="3" fill="#2a2640"></circle>
-      <path d="M36 -19 q6 -6 12 -2" stroke="#3a3d55" stroke-width="2.4" fill="none" stroke-linecap="round"></path>
-      <path d="M48 8 q4 3 8 0" stroke="#3a3d55" stroke-width="2.2" fill="none" stroke-linecap="round"></path>
-      <g stroke="#3a3d55" stroke-width="1.6" stroke-linecap="round"><path d="M56 4 l14 -3 M56 6 l14 4"></path></g>
-      <path d="M-4 -34 q3 6 0 8 q-4 -2 0 -8z" fill="#bfe9ff"></path>
-    </g></g></g><text x="480" y="55" text-anchor="start" font-size="13" fill="#1b1f24"><tspan x="480" dy="0">vous</tspan></text><text x="480" y="385" text-anchor="start" font-size="13" fill="#1b1f24"><tspan x="480" dy="0">vous</tspan></text></svg>
+    </g></g><text x="410" y="268" text-anchor="middle" font-size="14" fill="#1b1f24" font-weight="700"><tspan x="410" dy="0">Le projet</tspan></text><rect x="30" y="20" width="220" height="100" rx="12" fill="#fff" stroke="#5b3fd1" stroke-width="2"/><text x="140.0" y="57.4" text-anchor="middle" font-size="14" fill="#1b1f24"><tspan x="140.0" dy="0">Fossil natif</tspan><tspan x="140.0" dy="18">wiki, tickets, chronologie</tspan><tspan x="140.0" dy="18">dans un navigateur</tspan></text><rect x="570" y="20" width="220" height="100" rx="12" fill="#fff" stroke="#5b3fd1" stroke-width="2"/><text x="680.0" y="57.4" text-anchor="middle" font-size="14" fill="#1b1f24"><tspan x="680.0" dy="0">Bureau</tspan><tspan x="680.0" dy="18">fichiers, versions, thème</tspan><tspan x="680.0" dy="18">sur votre ordinateur</tspan></text><rect x="30" y="320" width="220" height="100" rx="12" fill="#fff" stroke="#5b3fd1" stroke-width="2"/><text x="140.0" y="357.4" text-anchor="middle" font-size="14" fill="#1b1f24"><tspan x="140.0" dy="0">Admin</tspan><tspan x="140.0" dy="18">personnes, accès, thème</tspan><tspan x="140.0" dy="18">navigateur ou téléphone</tspan></text><rect x="570" y="320" width="220" height="100" rx="12" fill="#fff" stroke="#5b3fd1" stroke-width="2"/><text x="680.0" y="357.4" text-anchor="middle" font-size="14" fill="#1b1f24"><tspan x="680.0" dy="0">Appli mobile</tspan><tspan x="680.0" dy="18">les pages web,</tspan><tspan x="680.0" dy="18">sur votre téléphone</tspan></text><line x1="250" y1="90" x2="330" y2="175" stroke="#5b3fd1" stroke-width="2.5" marker-end="url(#ah5b3fd1)" marker-start="url(#ahs5b3fd1)"/><line x1="570" y1="90" x2="495" y2="175" stroke="#5b3fd1" stroke-width="2.5" marker-end="url(#ah5b3fd1)" marker-start="url(#ahs5b3fd1)"/><line x1="250" y1="350" x2="330" y2="270" stroke="#5b3fd1" stroke-width="2.5" marker-end="url(#ah5b3fd1)" marker-start="url(#ahs5b3fd1)"/><line x1="570" y1="350" x2="495" y2="270" stroke="#5b3fd1" stroke-width="2.5" marker-end="url(#ah5b3fd1)" marker-start="url(#ahs5b3fd1)"/><g transform="translate(340.0 20.0) scale(0.4483)">
+  <g stroke="#0d2b1a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- tail -->
+    <path d="M30 96 q-18 -4 -16 -24 q2 -8 8 -4 q-2 14 12 18z" fill="#d9a066"/>
+    <!-- body, sitting -->
+    <path d="M32 112 q-6 -30 6 -46 h40 q14 16 8 46z" fill="#d9a066"/>
+    <path d="M52 112 q-2 -22 8 -34 q10 12 8 34z" fill="#f3dcc0" stroke-width="2.4"/>
+    <!-- computer mouse and its cable -->
+    <path d="M104 104 q14 -2 14 -14 q0 -14 -14 -12" fill="none" stroke="#5b6573" stroke-width="2.6"/>
+    <path d="M86 98 q0 -16 14 -16 q14 0 14 16 q0 14 -14 14 q-14 0 -14 -14z" fill="#c9d1d9"/>
+    <path d="M86 96 h28 M100 82 v14" fill="none" stroke-width="2.4"/>
+    <!-- the paw on the mouse -->
+    <ellipse cx="94" cy="92" rx="11" ry="8" fill="#d9a066"/>
+    <path d="M89 92 v3 M94 91 v4 M99 92 v3" fill="none" stroke-width="2"/>
+    <path d="M70 70 q8 8 14 18" fill="none" stroke="#d9a066" stroke-width="9"/>
+    <path d="M70 70 q8 8 14 18" fill="none" stroke-width="3.2" opacity="0"/>
+    <!-- ears (floppy) -->
+    <path d="M34 26 q-14 4 -12 24 q2 10 12 8 q4 -14 2 -30z" fill="#8a5a33"/>
+    <path d="M86 26 q14 4 12 24 q-2 10 -12 8 q-4 -14 -2 -30z" fill="#8a5a33"/>
+    <!-- head -->
+    <path d="M34 42 q0 -26 26 -26 q26 0 26 26 q0 28 -26 28 q-26 0 -26 -28z" fill="#d9a066"/>
+    <!-- muzzle -->
+    <ellipse cx="60" cy="55" rx="15" ry="11" fill="#f3dcc0"/>
+    <ellipse cx="60" cy="48" rx="5.2" ry="3.6" fill="#0d2b1a"/>
+    <path d="M60 52 v5 M60 57 q-5 5 -10 1 M60 57 q5 5 10 1" fill="none" stroke-width="2.4"/>
+    <path d="M56 62 q4 8 8 0 z" fill="#ff8fa3" stroke-width="2"/>
+  </g>
+  <!-- eyes -->
+  <circle cx="49" cy="38" r="4.4" fill="#fff" stroke="#0d2b1a" stroke-width="2"/><circle cx="71" cy="38" r="4.4" fill="#fff" stroke="#0d2b1a" stroke-width="2"/>
+  <circle cx="50" cy="39" r="2.2" fill="#0d2b1a"/><circle cx="72" cy="39" r="2.2" fill="#0d2b1a"/>
+  <path d="M43 30 q6 -4 12 -1 M65 29 q6 -3 12 1" fill="none" stroke="#0d2b1a" stroke-width="2.4" stroke-linecap="round"/>
+</g><g transform="translate(340.0 350.0) scale(0.4483)">
+  <g stroke="#0d2b1a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- tail -->
+    <path d="M30 96 q-18 -4 -16 -24 q2 -8 8 -4 q-2 14 12 18z" fill="#d9a066"/>
+    <!-- body, sitting -->
+    <path d="M32 112 q-6 -30 6 -46 h40 q14 16 8 46z" fill="#d9a066"/>
+    <path d="M52 112 q-2 -22 8 -34 q10 12 8 34z" fill="#f3dcc0" stroke-width="2.4"/>
+    <!-- computer mouse and its cable -->
+    <path d="M104 104 q14 -2 14 -14 q0 -14 -14 -12" fill="none" stroke="#5b6573" stroke-width="2.6"/>
+    <path d="M86 98 q0 -16 14 -16 q14 0 14 16 q0 14 -14 14 q-14 0 -14 -14z" fill="#c9d1d9"/>
+    <path d="M86 96 h28 M100 82 v14" fill="none" stroke-width="2.4"/>
+    <!-- the paw on the mouse -->
+    <ellipse cx="94" cy="92" rx="11" ry="8" fill="#d9a066"/>
+    <path d="M89 92 v3 M94 91 v4 M99 92 v3" fill="none" stroke-width="2"/>
+    <path d="M70 70 q8 8 14 18" fill="none" stroke="#d9a066" stroke-width="9"/>
+    <path d="M70 70 q8 8 14 18" fill="none" stroke-width="3.2" opacity="0"/>
+    <!-- ears (floppy) -->
+    <path d="M34 26 q-14 4 -12 24 q2 10 12 8 q4 -14 2 -30z" fill="#8a5a33"/>
+    <path d="M86 26 q14 4 12 24 q-2 10 -12 8 q-4 -14 -2 -30z" fill="#8a5a33"/>
+    <!-- head -->
+    <path d="M34 42 q0 -26 26 -26 q26 0 26 26 q0 28 -26 28 q-26 0 -26 -28z" fill="#d9a066"/>
+    <!-- muzzle -->
+    <ellipse cx="60" cy="55" rx="15" ry="11" fill="#f3dcc0"/>
+    <ellipse cx="60" cy="48" rx="5.2" ry="3.6" fill="#0d2b1a"/>
+    <path d="M60 52 v5 M60 57 q-5 5 -10 1 M60 57 q5 5 10 1" fill="none" stroke-width="2.4"/>
+    <path d="M56 62 q4 8 8 0 z" fill="#ff8fa3" stroke-width="2"/>
+  </g>
+  <!-- eyes -->
+  <circle cx="49" cy="38" r="4.4" fill="#fff" stroke="#0d2b1a" stroke-width="2"/><circle cx="71" cy="38" r="4.4" fill="#fff" stroke="#0d2b1a" stroke-width="2"/>
+  <circle cx="50" cy="39" r="2.2" fill="#0d2b1a"/><circle cx="72" cy="39" r="2.2" fill="#0d2b1a"/>
+  <path d="M43 30 q6 -4 12 -1 M65 29 q6 -3 12 1" fill="none" stroke="#0d2b1a" stroke-width="2.4" stroke-linecap="round"/>
+</g><text x="480" y="55" text-anchor="start" font-size="13" fill="#1b1f24"><tspan x="480" dy="0">vous</tspan></text><text x="480" y="385" text-anchor="start" font-size="13" fill="#1b1f24"><tspan x="480" dy="0">vous</tspan></text></svg>

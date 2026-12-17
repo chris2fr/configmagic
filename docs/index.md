@@ -18,13 +18,13 @@ I personally am not exactly sure how to o this, but my feeling is that as long a
 
 <table><tr>
 <td style="text-align:center"><img src="img/cat.svg" alt="The cat" width="80"><br><b>The cat</b><br>is ConfigMagic: the program and the site that keep everything in order.</td>
-<td style="text-align:center"><img src="img/mouse.svg" alt="The mouse" width="80"><br><b>The mouse</b><br>is you, the user, working with a mouse.</td>
-<td style="text-align:center"><img src="img/bug.svg" alt="The bug" width="80"><br><b>The bug</b><br>is a change, like a bug fix: a new version of something.</td>
+<td style="text-align:center"><img src="img/dog.svg" alt="The dog" width="80"><br><b>The dog</b><br>is you, the user, working with a computer mouse.</td>
+<td style="text-align:center"><img src="img/ladybug.svg" alt="The ladybug" width="80"><br><b>The ladybug</b><br>is a change, like a bug fix: a new version of something.</td>
 </tr></table>
 
-The mouse asks the cat to keep a change, and the cat keeps it for everyone, with its history.
+The dog asks the cat to keep a change, and the cat keeps it for everyone, with its history.
 
-![The user (mouse) works with ConfigMagic (cat) on a change (bug), kept in a Fossil project that others can read](img/diagram-overview.svg)
+![The user (dog) works with ConfigMagic (cat) on a change (ladybug), kept in a Fossil project that others can read](img/diagram-overview.svg)
 
 ## Current Approach
 

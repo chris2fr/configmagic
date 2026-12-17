@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 74 74" role="img" aria-labelledby="t"><title id="t">The ladybug: a change</title>
+  <g transform="translate(37 40)">
+    <g stroke="#1a1a1a" stroke-width="3" stroke-linecap="round" fill="none">
+      <path d="M-15 -2 l-14 -6 M-15 8 l-14 6 M-12 16 l-8 12 M15 -2 l14 -6 M15 8 l14 6 M12 16 l8 12"/>
+      <path d="M-5 -26 q-6 -12 -15 -13 M5 -26 q6 -12 15 -13"/>
+    </g>
+    <ellipse cx="0" cy="4" rx="22" ry="24" fill="#e5322d" stroke="#1a1a1a" stroke-width="3.2"/>
+    <path d="M0 -20 V28" stroke="#1a1a1a" stroke-width="3"/>
+    <circle cx="-11" cy="-6" r="4.6" fill="#1a1a1a"/><circle cx="11" cy="-6" r="4.6" fill="#1a1a1a"/>
+    <circle cx="-12" cy="9" r="4" fill="#1a1a1a"/><circle cx="12" cy="9" r="4" fill="#1a1a1a"/>
+    <circle cx="-6" cy="21" r="3.2" fill="#1a1a1a"/><circle cx="6" cy="21" r="3.2" fill="#1a1a1a"/>
+    <path d="M-17 -12 q4 -6 9 -8 M17 -12 q-4 -6 -9 -8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>
+    <path d="M-14 -22 a15 13 0 0 1 28 0 z" fill="#1a1a1a" stroke="#1a1a1a" stroke-width="3.2" stroke-linejoin="round"/>
+    <circle cx="-5" cy="-28" r="3.4" fill="#fff"/><circle cx="5" cy="-28" r="3.4" fill="#fff"/>
+    <circle cx="-4.3" cy="-28" r="1.5" fill="#1a1a1a"/><circle cx="5.7" cy="-28" r="1.5" fill="#1a1a1a"/>
+    <!-- sweat drop: it knows -->
+    <path d="M26 -30 q3 6 0 8 q-4 -2 0 -8z" fill="#bfe9ff" stroke="#1a1a1a" stroke-width="1.2"/>
+  </g>
+</svg>
