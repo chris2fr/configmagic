@@ -51,9 +51,9 @@ def on_post_page(output, page, config):
     output = output.replace('<html lang="en"', '<html lang="fr"', 1)
     for old, msgid in _WORDS:
         output = output.replace(old, _tr(old, msgid))
-    edit = _FR.gettext("Edit on {repo_name}")
-    if edit != "Edit on {repo_name}":
-        output = output.replace("</i> Edit on GitHub</a>", "</i> " + edit.format(repo_name="GitHub") + "</a>")
+    edit = _FR.gettext("Edit on %(repo_name)s")
+    if edit != "Edit on %(repo_name)s":
+        output = output.replace("</i> Edit on GitHub</a>", "</i> " + edit % {"repo_name": "GitHub"} + "</a>")
     output = output.replace(
         '<p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>',
         '<p>Documentation générée avec <a href="https://www.mkdocs.org/">MkDocs</a>.</p>',
