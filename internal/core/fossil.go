@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"os/user"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -37,6 +38,7 @@ func RunFossil(dir string, args ...string) (string, error) {
 	}
 	cmd := exec.Command(bin, args...)
 	cmd.Dir = dir
+	cmd.Env = withFossilUser(os.Environ())
 	var out bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &out
 	err := cmd.Run()
@@ -45,6 +47,23 @@ func RunFossil(dir string, args ...string) (string, error) {
 		return s, fmt.Errorf("fossil %s: %s", strings.Join(args, " "), firstNonEmpty(s, err.Error()))
 	}
 	return s, nil
+}
+
+// withFossilUser makes sure Fossil can tell who is committing. Fossil looks at
+// FOSSIL_USER, USER, LOGNAME and USERNAME and gives up ("cannot determine
+// user") when none is set, which is common for apps started from a launcher,
+// a service or a minimal container. We fill in the account name, or "configmagic".
+func withFossilUser(env []string) []string {
+	for _, k := range []string{"FOSSIL_USER", "USER", "LOGNAME", "USERNAME"} {
+		if os.Getenv(k) != "" {
+			return env
+		}
+	}
+	name := "configmagic"
+	if u, err := user.Current(); err == nil && u.Username != "" {
+		name = u.Username
+	}
+	return append(env, "FOSSIL_USER="+name)
 }
 
 func firstNonEmpty(a, b string) string {
