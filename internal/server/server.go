@@ -88,6 +88,12 @@ func Main(version string, args []string, stdout, stderr io.Writer) int {
 		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 		defer stop()
 		return ExitCode(RunAdmin(ctx, args[0], args[1:], stdout, stderr), stderr)
+	case "hostlist":
+		if len(args) < 2 || args[1] != "write" {
+			fmt.Fprint(stderr, "usage: configmagic-server hostlist write [flags of run]\n")
+			return 2
+		}
+		return HostListWrite(args[2:], stdout, stderr)
 	case "accounts":
 		if len(args) < 2 || args[1] != "sync" {
 			fmt.Fprint(stderr, "usage: configmagic-server accounts sync [--dry-run] [--revoke] [flags of run]\n")
@@ -120,11 +126,12 @@ const usage = `configmagic-server: the server side of ConfigMagic, one program (
   admin [flags]    the same, named after the service
   serve-admin      the same, for people used to "configmagic serve-admin"
   accounts sync    one pass of the accounts service now (--dry-run, --revoke), for cron or CI
+  hostlist write   write the --host-list file now (only when it differs), for cron or CI
   check [flags]    read the configuration as run would, look at what it points to, start nothing
   version          print the version
 
 Flags of run (see "configmagic-server run -h"): --config FILE, --repos DIR (required), --emails-dir,
 --admins, --host-list, --requests-dir, --audit, --skin-sso-logout, --listen, --user-header,
---trusted-proxy, --project-url, --accounts-every, --accounts-revoke. The user header is believed only from this machine unless
+--trusted-proxy, --project-url, --accounts-every, --accounts-revoke, --request-page-listen, --host-list-every. The user header is believed only from this machine unless
 --trusted-proxy names the proxies; a flag wins over the configuration file.
 `

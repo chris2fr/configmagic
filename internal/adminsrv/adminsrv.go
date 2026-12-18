@@ -31,18 +31,20 @@ import (
 
 // Config says where things are on the server.
 type Config struct {
-	ReposDir       string             // folder holding <project>.fossil
-	EmailsDir      string             // folder holding <project>.txt, the allowed e-mails (one per line)
-	AdminsFile     string             // global administrators, one e-mail per line
-	RequestsDir    string             // optional: folder of access requests (one JSON file each) left by a request page
-	HostList       string             // optional: one file for a sign-in gate that can read only one list: the union of the lists of projects in subfolders and the administrators
-	SkinSSOLogout  string             // sign-out address written into applied skins (optional)
-	AuditFile      string             // optional: every change is appended here
-	UserHeader     string             // used only when Auth is nil: header the proxy fills with the signed-in e-mail
-	Auth           auth.Authenticator // who is asking; nil means the header, trusted from this machine only
-	AccountsEvery  time.Duration      // > 0: the accounts service runs at start and then this often
-	AccountsRevoke bool               // the accounts service also removes the rights of people who left a list
-	ProjectURLs    []string           // optional rules PATTERN=URL giving each project's public address (see projecturl.go)
+	ReposDir          string             // folder holding <project>.fossil
+	EmailsDir         string             // folder holding <project>.txt, the allowed e-mails (one per line)
+	AdminsFile        string             // global administrators, one e-mail per line
+	RequestsDir       string             // optional: folder of access requests (one JSON file each) left by a request page
+	HostList          string             // optional: one file for a sign-in gate that can read only one list: the union of the lists of projects in subfolders and the administrators
+	SkinSSOLogout     string             // sign-out address written into applied skins (optional)
+	AuditFile         string             // optional: every change is appended here
+	UserHeader        string             // used only when Auth is nil: header the proxy fills with the signed-in e-mail
+	Auth              auth.Authenticator // who is asking; nil means the header, trusted from this machine only
+	RequestPageListen string             // when set, the public request page is served on this address
+	HostListEvery     time.Duration      // > 0: the host list is rewritten at this period (it always is at start and after a change)
+	AccountsEvery     time.Duration      // > 0: the accounts service runs at start and then this often
+	AccountsRevoke    bool               // the accounts service also removes the rights of people who left a list
+	ProjectURLs       []string           // optional rules PATTERN=URL giving each project's public address (see projecturl.go)
 }
 
 // Server serves the administration site.
@@ -54,6 +56,7 @@ type Server struct {
 	cache  map[string]cachedUsers
 
 	urlRules []projectURLRule
+	sends    sendLog // how often each person used the request page
 }
 
 type cachedUsers struct {

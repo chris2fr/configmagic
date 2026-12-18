@@ -190,3 +190,16 @@ In the configuration file: `"services": { "accounts": { "enabled": true, "every"
 - A project **with no list file is left alone**: a missing list is not an empty list.
 - With `--accounts-revoke` (`revoke_strays`), an account whose login is an e-mail address, that is on no list and is not a global administrator **loses all its rights** (the account stays so that the history keeps its author, and an administrator can restore the rights). Accounts that hold the administrator (`a`) or setup (`s`) right are only reported, never touched, and so are logins that are not e-mail addresses (`anonymous`, `developer`…). Leave this off until you have read a `--dry-run`.
 - Every creation and revocation goes to the audit log with the actor `accounts`. The pass is safe to repeat; a failed account is reported and the pass goes on with the others.
+
+
+## The request page and the host list as services
+
+**The request page.** `--request-page-listen 127.0.0.1:8100` (or `"services": { "requests": { "enabled": true, "listen": "127.0.0.1:8100" } }`, with `--requests-dir`) serves the public "ask for access" page that writes the request files described above, so no separate program is needed. Put it behind your front door on its own host name (for example `acces.example.org`) and give that address in the `request-access` link your refusal page sends. The link may carry `?project=name&service=host`, which prefill the form.
+
+- The person must be signed in with the same backends as the administration site: the e-mail is the one the backend proved, **never one typed in the form**.
+- The file is the one the administration site already reads (`courriel`, `projet`, `service`, `message`, `statut`), written in one step with mode 0660, so a request page you already run keeps working alongside it.
+- It never says whether a project exists or whether the person is already on its list: those cases answer "sent" and write nothing. The same goes for a second request for the same project while the first waits.
+- Limits: five sends an hour and ten waiting requests per person, a message of at most 500 characters in plain text (control characters are dropped), and the folder stops taking requests a hundred files before the administration site's own limit.
+- Nothing is e-mailed. The person is told to wait for the project's administrators to answer.
+
+**The host list.** The file is already rewritten at start and after every change made through the site. `--host-list-every 5m` (or `"services": { "hostlist": { "enabled": true, "every": "5m" } }`) also rewrites it periodically, for lists edited by hand or by another tool; the file is only touched when its content differs. `configmagic-server hostlist write --repos … --emails-dir … --admins … --host-list FILE` does it once and exits, for cron or CI.

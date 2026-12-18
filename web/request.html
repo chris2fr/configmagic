@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ask for access</title>
+<meta name="theme-color" content="#5b3fd1">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#f6f7f9;--fg:#1b1f24;--muted:#667085;--card:#fff;--line:#dde1e7;--accent:#5b3fd1;--bad:#b42318;--ok:#067647;color-scheme:light dark;font:16px/1.45 system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#14161a;--fg:#e8eaed;--muted:#9aa3b2;--card:#1e2127;--line:#2f343c;--accent:#9b87f5;--bad:#f97066;--ok:#47cd89}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+main{max-width:34rem;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font-size:1.25rem;margin:.5rem 0}
+input,textarea,button{font:inherit;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);width:100%}
+textarea{min-height:7rem;resize:vertical}
+label{display:block;margin:12px 0 4px;color:var(--muted);font-size:.9rem}
+button{cursor:pointer;width:auto}button.primary{background:var(--accent);border-color:var(--accent);color:#fff;margin-top:14px}
+.seg{display:flex}.seg button{border-radius:0;min-width:48px;margin:0}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.muted{color:var(--muted)}.err{color:var(--bad)}.ok{color:var(--ok)}
+</style></head><body><main>
+<header><h1 data-i="title">Ask for access</h1><span class="seg"><button id="en" type="button">EN</button><button id="fr" type="button">FR</button></span></header>
+<p id="who" class="muted"></p>
+<form id="f">
+<label for="proj" data-i="project">Project</label><input id="proj" required maxlength="200" autocapitalize="none" autocomplete="off" spellcheck="false">
+<label for="msg" data-i="message">Message for the administrators (optional)</label><textarea id="msg" maxlength="500"></textarea>
+<button class="primary" id="go" data-i="send">Send the request</button>
+</form>
+<p id="out" role="status"></p>
+<script>
+const FR={title:"Demander l’accès",project:"Projet",message:"Message pour les administrateurs (facultatif)",send:"Envoyer la demande",signed:"Connecté :",sent:"Demande envoyée. Une personne qui administre le projet l’examinera ; elle vous répondra elle-même, rien n’est envoyé par e-mail d’ici.",fail:"La demande n’a pas pu être envoyée :"};
+const EN={title:"Ask for access",project:"Project",message:"Message for the administrators (optional)",send:"Send the request",signed:"Signed in:",sent:"Request sent. A person who administers the project will look at it and answer you themselves; nothing is e-mailed from here.",fail:"The request could not be sent:"};
+let lang=localStorage.cmlang||((navigator.language||"").startsWith("fr")?"fr":"en"),email="";
+const $=id=>document.getElementById(id),t=k=>(lang=="fr"?FR:EN)[k];
+function i18n(){document.documentElement.lang=lang;document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));document.title=t("title");$("en").className=lang=="en"?"on":"";$("fr").className=lang=="fr"?"on":"";if(email)$("who").textContent=t("signed")+" "+email}
+$("en").onclick=()=>{lang="en";localStorage.cmlang=lang;i18n()};$("fr").onclick=()=>{lang="fr";localStorage.cmlang=lang;i18n()};
+const q=new URLSearchParams(location.search);$("proj").value=q.get("project")||"";
+fetch("/api/request/who").then(r=>r.json()).then(d=>{email=d.email||"";i18n()}).catch(()=>{});
+$("f").onsubmit=async e=>{e.preventDefault();$("out").textContent="";$("go").disabled=true;
+ try{const r=await fetch("/api/request",{method:"POST",headers:{"Content-Type":"application/json","X-Requested-With":"configmagic"},body:JSON.stringify({project:$("proj").value.trim(),message:$("msg").value,service:q.get("service")||""})});
+  const d=await r.json();if(!r.ok)throw new Error(d.error||r.status);$("out").className="ok";$("out").textContent=t("sent");$("f").hidden=true}
+ catch(x){$("out").className="err";$("out").textContent=t("fail")+" "+x.message;$("go").disabled=false}};
+i18n();
+</script></main></body></html>

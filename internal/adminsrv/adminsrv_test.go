@@ -824,3 +824,109 @@ func hasLogin(us []User, l string) bool {
 	}
 	return false
 }
+
+func TestRequestPage(t *testing.T) {
+	s := setup(t)
+	s.cfg.RequestsDir = t.TempDir()
+	s.cfg.AuditFile = filepath.Join(t.TempDir(), "audit")
+	h := s.RequestHandler()
+	call := func(method, path, email, body string, csrf bool) *httptest.ResponseRecorder {
+		r := httptest.NewRequest(method, path, strings.NewReader(body))
+		if email != "" {
+			r.Header.Set("X-Forwarded-Email", email)
+		}
+		if csrf {
+			r.Header.Set("X-Requested-With", "configmagic")
+		}
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		return w
+	}
+	count := func() int { return len(s.requests()) }
+
+	// the page and the endpoints need a signed-in person
+	if call("GET", "/", "", "", false).Code != 401 || call("POST", "/api/request", "", `{"project":"sviatlana"}`, true).Code != 401 {
+		t.Error("anonymous access")
+	}
+	if w := call("GET", "/", "stranger@example.org", "", false); w.Code != 200 || !strings.Contains(w.Body.String(), "Ask for access") {
+		t.Errorf("page: %d", w.Code)
+	}
+	if w := call("GET", "/api/request/who", "Stranger@Example.org", "", false); !strings.Contains(w.Body.String(), `"stranger@example.org"`) {
+		t.Errorf("who: %s", w.Body.String())
+	}
+	// a request is stored under the signed-in e-mail, never one from the body
+	body := `{"project":"sviatlana","service":"Fossil.Example.org","message":"hello\u0000 <b>please</b>","courriel":"boss@example.org","email":"x@y.zz"}`
+	if w := call("POST", "/api/request", "stranger@example.org", body, false); w.Code != 400 {
+		t.Errorf("without the header: %d", w.Code)
+	}
+	if w := call("POST", "/api/request", "stranger@example.org", body, true); w.Code != 200 {
+		t.Fatalf("send: %d %s", w.Code, w.Body.String())
+	}
+	rs := s.requests()
+	if len(rs) != 1 || rs[0].Email != "stranger@example.org" || rs[0].Project != "sviatlana" || rs[0].Status != "attente" || rs[0].Service != "fossil.example.org" || rs[0].Message != "hello <b>please</b>" {
+		t.Fatalf("stored: %+v", rs)
+	}
+	fi, _ := os.Stat(rs[0].file)
+	if fi.Mode().Perm()&0o007 != 0 {
+		t.Errorf("mode %v", fi.Mode())
+	}
+	// the admin site sees it and can accept it (the contract is unchanged)
+	if w := get(s, "/api/requests?project=sviatlana", "boss@example.org"); w.Code != 200 || !strings.Contains(w.Body.String(), "stranger@example.org") {
+		t.Errorf("admin view: %d %s", w.Code, w.Body.String())
+	}
+	// asking again for the same project, an unknown project, an already allowed person:
+	// all look like success and write nothing
+	for name, c := range map[string][2]string{
+		"again":    {"stranger@example.org", `{"project":"sviatlana"}`},
+		"unknown":  {"stranger@example.org", `{"project":"nope"}`},
+		"on list":  {"new@example.org", `{"project":"sviatlana"}`},
+		"everyone": {"boss@example.org", `{"project":"sviatlana"}`},
+	} {
+		if w := call("POST", "/api/request", c[0], c[1], true); w.Code != 200 {
+			t.Errorf("%s: %d", name, w.Code)
+		}
+	}
+	if count() != 1 {
+		t.Errorf("%d requests, want 1", count())
+	}
+	// a bad project name is a plain error
+	if w := call("POST", "/api/request", "stranger@example.org", `{"project":"../x"}`, true); w.Code != 400 {
+		t.Errorf("bad name: %d", w.Code)
+	}
+	// at most five sends an hour per person
+	var last int
+	for i := 0; i < 8; i++ {
+		last = call("POST", "/api/request", "spam@example.org", `{"project":"nope"}`, true).Code
+	}
+	if last != 429 {
+		t.Errorf("rate limit: %d", last)
+	}
+	// and at most ten waiting requests per person
+	for i := 0; i < 12; i++ {
+		os.WriteFile(filepath.Join(s.cfg.RequestsDir, "x"+string(rune('a'+i))+".json"), []byte(`{"id":"x`+string(rune('a'+i))+`","date":"2026-01-01T00:00:00Z","courriel":"busy@example.org","projet":"other","service":"","message":"","statut":"attente"}`), 0o660)
+	}
+	before := count()
+	call("POST", "/api/request", "busy@example.org", `{"project":"sviatlana"}`, true)
+	if count() != before {
+		t.Error("a person with ten waiting requests got another")
+	}
+	// not configured: an honest error
+	s.cfg.RequestsDir = ""
+	if w := call("POST", "/api/request", "late@example.org", `{"project":"sviatlana"}`, true); w.Code != 503 {
+		t.Errorf("not configured: %d", w.Code)
+	}
+	b, _ := os.ReadFile(s.cfg.AuditFile)
+	if !strings.Contains(string(b), "stranger@example.org\tsviatlana\trequest-create") {
+		t.Errorf("audit: %s", b)
+	}
+}
+
+func TestCleanMessage(t *testing.T) {
+	if got := cleanMessage("  a\x00b\r\nc\u2028d\te  "); got != "ab\ncde" {
+		t.Errorf("%q", got)
+	}
+	long := strings.Repeat("é", 900)
+	if n := len([]rune(cleanMessage(long))); n != 500 {
+		t.Errorf("%d", n)
+	}
+}

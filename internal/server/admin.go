@@ -48,7 +48,13 @@ func (a *AdminService) Run(ctx context.Context) error {
 	}
 	fmt.Fprintln(a.out, "configmagic admin on http://"+a.listen)
 	a.Started <- ln.Addr().String()
-	srv := &http.Server{Handler: s.Handler(), ReadHeaderTimeout: 10 * time.Second}
+	return serveHTTP(ctx, ln, s.Handler())
+}
+
+// serveHTTP serves h on ln until ctx is cancelled, then finishes the requests in progress
+// (up to five seconds).
+func serveHTTP(ctx context.Context, ln net.Listener, h http.Handler) error {
+	srv := &http.Server{Handler: h, ReadHeaderTimeout: 10 * time.Second}
 	done := make(chan error, 1)
 	go func() { done <- srv.Serve(ln) }()
 	select {
@@ -93,6 +99,8 @@ func adminFlags(prog string, args []string, errOut io.Writer, extra func(*flag.F
 	fs.Var(&urlRules, "project-url", "PATTERN=URL, repeatable: a project's public address, shown as links on the administration page (e.g. 'fossil/*=https://fossil.example.org/*'); the first matching rule wins")
 	accEvery := fs.Duration("accounts-every", 0, "create the Fossil accounts of the people on the lists, at start and then this often (for example 5m); 0 = never")
 	accRevoke := fs.Bool("accounts-revoke", false, "the accounts service also removes the rights of e-mail accounts that are on no list (administrators are only reported)")
+	reqListen := fs.String("request-page-listen", "", "serve the public \"ask for access\" page on this address (needs --requests-dir); keep it on 127.0.0.1 behind your front door")
+	hostEvery := fs.Duration("host-list-every", 0, "also rewrite the --host-list file at this period (at least a minute), for lists edited outside the server; 0 = only at start and after a change")
 	if extra != nil {
 		extra(fs)
 	}
@@ -147,6 +155,22 @@ func adminFlags(prog string, args []string, errOut io.Writer, extra func(*flag.F
 				*accRevoke = a.RevokeStrays
 			}
 		}
+		if a := fc.Services.Requests; a != nil && a.Enabled && !set["request-page-listen"] {
+			if a.Listen == "" {
+				return adminsrv.Config{}, "", fmt.Errorf("%s: services.requests.listen is required", prog)
+			}
+			*reqListen = a.Listen
+		}
+		if a := fc.Services.HostList; a != nil && a.Enabled && !set["host-list-every"] {
+			d := 5 * time.Minute
+			if a.Every != "" {
+				var err error
+				if d, err = time.ParseDuration(a.Every); err != nil {
+					return adminsrv.Config{}, "", fmt.Errorf("%s: services.hostlist.every must be a duration like 5m", prog)
+				}
+			}
+			*hostEvery = d
+		}
 		if a := fc.Services.Admin; a != nil && !a.Enabled {
 			return adminsrv.Config{}, "", fmt.Errorf("%s: the admin service is disabled in %s and there is no other service to run", prog, *cfgPath)
 		}
@@ -166,6 +190,20 @@ func adminFlags(prog string, args []string, errOut io.Writer, extra func(*flag.F
 	if (*accEvery > 0 || *accRevoke) && *emails == "" {
 		return adminsrv.Config{}, "", fmt.Errorf("%s: the accounts service needs --emails-dir (the lists it follows)", prog)
 	}
+	if *hostEvery < 0 || (*hostEvery > 0 && *hostEvery < time.Minute) {
+		return adminsrv.Config{}, "", fmt.Errorf("%s: --host-list-every must be at least a minute", prog)
+	}
+	if *hostEvery > 0 && *hostList == "" {
+		return adminsrv.Config{}, "", fmt.Errorf("%s: --host-list-every needs --host-list (the file to rewrite)", prog)
+	}
+	if *reqListen != "" {
+		if *requests == "" {
+			return adminsrv.Config{}, "", fmt.Errorf("%s: the request page needs --requests-dir (where the requests are kept)", prog)
+		}
+		if _, _, err := net.SplitHostPort(*reqListen); err != nil {
+			return adminsrv.Config{}, "", fmt.Errorf("%s: --request-page-listen %q is not host:port", prog, *reqListen)
+		}
+	}
 	if len(authList) == 0 {
 		if *cfgPath != "" {
 			return adminsrv.Config{}, "", fmt.Errorf("%s: %w", prog, errNoBackend)
@@ -180,7 +218,7 @@ func adminFlags(prog string, args []string, errOut io.Writer, extra func(*flag.F
 	if !isLoopbackAddr(*listen) && !explicit {
 		return adminsrv.Config{}, "", fmt.Errorf("%s: listening on %s, which is not this machine, needs --trusted-proxy (the addresses allowed to say who is signed in)", prog, *listen)
 	}
-	return adminsrv.Config{ProjectURLs: urlRules, ReposDir: *repos, EmailsDir: *emails, AdminsFile: *admins, HostList: *hostList, RequestsDir: *requests, AuditFile: *audit, SkinSSOLogout: *logout, Auth: chain, AccountsEvery: *accEvery, AccountsRevoke: *accRevoke}, *listen, nil
+	return adminsrv.Config{ProjectURLs: urlRules, ReposDir: *repos, EmailsDir: *emails, AdminsFile: *admins, HostList: *hostList, RequestsDir: *requests, AuditFile: *audit, SkinSSOLogout: *logout, Auth: chain, AccountsEvery: *accEvery, AccountsRevoke: *accRevoke, RequestPageListen: *reqListen, HostListEvery: *hostEvery}, *listen, nil
 }
 
 // BuildAuth turns the configured backends into a chain. explicit says every header backend
@@ -288,6 +326,12 @@ func RunAdmin(ctx context.Context, prog string, args []string, out, errOut io.Wr
 	services := []Service{NewAdminService(cfg, listen, out, errOut)}
 	if cfg.AccountsEvery > 0 {
 		services = append(services, NewAccountsService(cfg, out, errOut))
+	}
+	if cfg.HostListEvery > 0 {
+		services = append(services, NewHostListService(cfg, out, errOut))
+	}
+	if cfg.RequestPageListen != "" {
+		services = append(services, NewRequestService(cfg, out, errOut))
 	}
 	return RunServices(ctx, services...)
 }

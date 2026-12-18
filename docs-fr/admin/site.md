@@ -186,3 +186,16 @@ Dans le fichier de configuration : `"services": { "accounts": { "enabled": true,
 - Un projet **sans fichier de liste est laissé tranquille** : une liste absente n'est pas une liste vide.
 - Avec `--accounts-revoke` (`revoke_strays`), un compte dont l'identifiant est une adresse e-mail, qui est sur aucune liste et n'est pas administrateur général **perd tous ses droits** (le compte reste pour que l'historique garde son auteur, et un administrateur peut rendre les droits). Les comptes qui ont le droit d'administration (`a`) ou de configuration (`s`) sont seulement signalés, jamais touchés, de même que les identifiants qui ne sont pas des e-mails (`anonymous`, `developer`…). Laissez cette option éteinte tant que vous n'avez pas lu un `--dry-run`.
 - Chaque création et chaque retrait de droits va au journal d'audit avec l'acteur `accounts`. Le passage peut être répété sans risque ; un compte qui échoue est signalé et le passage continue avec les autres.
+
+
+## La page de demande et la liste d'hôte comme services
+
+**La page de demande.** `--request-page-listen 127.0.0.1:8100` (ou `"services": { "requests": { "enabled": true, "listen": "127.0.0.1:8100" } }`, avec `--requests-dir`) sert la page publique « demander l'accès » qui écrit les fichiers de demande décrits plus haut : aucun programme séparé n'est nécessaire. Placez-la derrière votre porte d'entrée sur son propre nom d'hôte (par exemple `acces.example.org`) et donnez cette adresse dans le lien `request-access` que renvoie votre page de refus. Le lien peut porter `?project=nom&service=hôte`, qui préremplissent le formulaire.
+
+- La personne doit être connectée par les mêmes moyens que le site d'administration : l'e-mail est celui que le moyen de connexion a prouvé, **jamais un e-mail saisi dans le formulaire**.
+- Le fichier est celui que le site d'administration lit déjà (`courriel`, `projet`, `service`, `message`, `statut`), écrit en une fois en mode 0660 : une page de demande que vous faites déjà tourner continue de fonctionner à côté.
+- Elle ne dit jamais si un projet existe ni si la personne est déjà sur sa liste : ces cas répondent « envoyée » et n'écrivent rien. Il en va de même d'une deuxième demande pour le même projet tant que la première attend.
+- Limites : cinq envois par heure et dix demandes en attente par personne, un message de 500 caractères au plus en texte brut (les caractères de contrôle sont retirés), et le dossier cesse d'accepter des demandes cent fichiers avant la limite du site d'administration.
+- Rien n'est envoyé par e-mail. La personne est invitée à attendre la réponse des administrateurs du projet.
+
+**La liste d'hôte.** Le fichier est déjà réécrit au démarrage et après chaque changement fait par le site. `--host-list-every 5m` (ou `"services": { "hostlist": { "enabled": true, "every": "5m" } }`) le réécrit aussi périodiquement, pour des listes modifiées à la main ou par un autre outil ; le fichier n'est touché que si son contenu diffère. `configmagic-server hostlist write --repos … --emails-dir … --admins … --host-list FICHIER` le fait une fois et s'arrête, pour cron ou la CI.

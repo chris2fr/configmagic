@@ -351,3 +351,81 @@ func TestAccountsFlagsAndSync(t *testing.T) {
 		t.Errorf("usage: %d", c)
 	}
 }
+
+func TestRequestPageAndHostListFlags(t *testing.T) {
+	var errb bytes.Buffer
+	d := t.TempDir()
+	if _, _, err := AdminFlags("run", []string{"--repos", d, "--request-page-listen", "127.0.0.1:8100"}, &errb); err == nil || !strings.Contains(err.Error(), "--requests-dir") {
+		t.Errorf("request page without a folder: %v", err)
+	}
+	if _, _, err := AdminFlags("run", []string{"--repos", d, "--requests-dir", d, "--request-page-listen", "nonsense"}, &errb); err == nil {
+		t.Error("bad address accepted")
+	}
+	if _, _, err := AdminFlags("run", []string{"--repos", d, "--host-list-every", "5m"}, &errb); err == nil || !strings.Contains(err.Error(), "--host-list") {
+		t.Errorf("period without a file: %v", err)
+	}
+	if _, _, err := AdminFlags("run", []string{"--repos", d, "--host-list", filepath.Join(d, "h"), "--host-list-every", "5s"}, &errb); err == nil {
+		t.Error("too often accepted")
+	}
+	c := writeFile(t, `{"repos":"`+d+`","requests_dir":"`+d+`","host_list":"`+filepath.Join(d, "h")+`","auth":[{"type":"header"}],
+	  "services":{"requests":{"enabled":true,"listen":"127.0.0.1:8100"},"hostlist":{"enabled":true,"every":"2m"}}}`)
+	cfg, _, err := AdminFlags("run", []string{"--config", c}, &errb)
+	if err != nil || cfg.RequestPageListen != "127.0.0.1:8100" || cfg.HostListEvery != 2*time.Minute {
+		t.Errorf("%+v %v", cfg, err)
+	}
+	c = writeFile(t, `{"repos":"`+d+`","requests_dir":"`+d+`","auth":[{"type":"header"}],"services":{"requests":{"enabled":true}}}`)
+	if _, _, err := AdminFlags("run", []string{"--config", c}, &errb); err == nil {
+		t.Error("requests service without a listen address")
+	}
+}
+
+func TestRequestServiceAndHostListWrite(t *testing.T) {
+	d, em, rq := t.TempDir(), t.TempDir(), t.TempDir()
+	if out, err := exec.Command("fossil", "new", "--admin-user", "t", filepath.Join(d, "p.fossil")).CombinedOutput(); err != nil {
+		t.Fatalf("%v %s", err, out)
+	}
+	svc := NewRequestService(adminsrv.Config{ReposDir: d, EmailsDir: em, RequestsDir: rq, RequestPageListen: "127.0.0.1:0", Auth: auth.TrustEveryone("X-Forwarded-Email")}, io.Discard, io.Discard)
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan error, 1)
+	go func() { done <- RunServices(ctx, svc) }()
+	var addr string
+	select {
+	case addr = <-svc.Started:
+	case <-time.After(5 * time.Second):
+		t.Fatal("no start")
+	}
+	req, _ := http.NewRequest("POST", "http://"+addr+"/api/request", strings.NewReader(`{"project":"p","message":"hi"}`))
+	req.Header.Set("X-Forwarded-Email", "a@example.org")
+	req.Header.Set("X-Requested-With", "configmagic")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil || resp.StatusCode != 200 {
+		t.Fatalf("%v %v", err, resp)
+	}
+	files, _ := filepath.Glob(filepath.Join(rq, "*.json"))
+	if len(files) != 1 {
+		t.Errorf("files: %v", files)
+	}
+	cancel()
+	if err := <-done; err != nil {
+		t.Errorf("stop: %v", err)
+	}
+
+	// hostlist write, once
+	host := filepath.Join(t.TempDir(), "hosts.txt")
+	os.WriteFile(filepath.Join(t.TempDir(), "x"), nil, 0o600)
+	adm := filepath.Join(t.TempDir(), "admins.txt")
+	os.WriteFile(adm, []byte("root@example.org\n"), 0o600)
+	var out, errb bytes.Buffer
+	if c := Main("x", []string{"hostlist", "write", "--repos", d, "--emails-dir", em, "--admins", adm, "--host-list", host}, &out, &errb); c != 0 {
+		t.Fatalf("%d %s", c, errb.String())
+	}
+	if b, _ := os.ReadFile(host); !strings.Contains(string(b), "root@example.org") {
+		t.Errorf("host list: %q", b)
+	}
+	if c := Main("x", []string{"hostlist", "write", "--repos", d}, &out, &errb); c != 2 {
+		t.Errorf("without --host-list: %d", c)
+	}
+	if c := Main("x", []string{"hostlist"}, &out, &errb); c != 2 {
+		t.Errorf("usage: %d", c)
+	}
+}
