@@ -150,7 +150,7 @@ One JSON file (comments are not JSON: keep the explanation in the docs and in `c
 3. **`bearer` and `oidc`.** A fake OIDC provider in the tests (`httptest`), discovery, JWKS, PKCE, sessions. Reuses what `internal/sso` already knows about the device flow on the client side.
 4. **`accounts`.** The lists → Fossil accounts reconcile in Go (idempotent, dry-run, audit), replacing flakeops' script. **Spike here**: `remote-user-ok` and `REMOTE_USER` with real Fossil 2.28.
 5. **`requests` and `hostlist` as services.** The request page moves in; the file contract stays exactly as shipped (`courriel`, `projet`, `statut`…), so nothing already deployed breaks.
-6. **`front`** if the spike in step 4 holds. Per-repository access check, identity hand-off, supervision of the Fossil process.
+6. **`front`**, now in scope (section 12): per-repository access check, identity hand-off, supervision of the Fossil process, the 403/404 pages and `/logout`. Preceded by a small step **5b: discovery and the project directory** (`/.well-known/configmagic`, `/api/projects`, the apps reading them), which needs no new authentication. TLS and host routing follow once `front` works behind a proxy.
 7. **`password`, `mtls`, `oauth2`, `fossil`** as asked for; each is small once the interface exists.
 8. **`federation`** (section 11), in three cuts: (a) the journal and serial in the primary, `/.well-known/configmagic` and `zone status`; (b) signed `zones`/IXFR/AXFR and a secondary that pulls settings; (c) NOTIFY, Fossil content pull, expiry, forwarding and promotion.
 
@@ -239,6 +239,51 @@ Commands: `configmagic-server zone list`, `zone status [project]` (role, serial,
 - Federation of *people* (one sign-in across servers) is the identity provider's job, not this feature's: two servers that trust the same OIDC issuer already accept the same person.
 - Fossil already replicates repositories and nothing here changes that; what is new is the settings, the discovery, the permissions and the roles.
 
+## 12. The point of it: any app links to a server, and the server replaces the proxy config
+
+Chris's framing (added after the first draft): **any ConfigMagic desktop app or phone app can link to a configmagic server. The default is `https://fossil.configmagic.com/`, but it can be anywhere. The configuration that lives today in Caddy and its neighbours moves into `configmagic-server`.** That settles two questions of section 9 in the same direction: `front` is **in scope**, and the server is something clients know about, not only something administrators run.
+
+### 12.1 What today's proxy configuration does, and where it goes
+
+| Today (Caddy, nginx, oauth2-proxy, scripts) | In `configmagic-server` |
+|---|---|
+| TLS certificates and renewal | `tls` setting, three ways, chosen per server: **behind a proxy** (as today, the server speaks plain HTTP on loopback), **certificate files** (paths; reload on change), or **built-in ACME** (automatic certificates). The third needs `golang.org/x/crypto/acme/autocert`, a new dependency: a decision, not an assumption |
+| Host names and routing (`fossil.…`, `admin.…`, `acces.…`, `www.…`) | `hosts`: each name maps to a service (`front`, `admin`, `requests`, `static`); one server can answer several names, so the separate admin and request ports disappear behind one front door |
+| Redirect http → https | Built in when TLS is on |
+| `reverse_proxy` to the Fossil servers | `front` supervises Fossil and passes requests to it |
+| `auth_request` to oauth2-proxy and the `authenticated-emails-file` | The authentication backends (section 3) plus the project's allowed list (section 4); the host list file is no longer needed when `front` is the gate (it stays for sites that keep a proxy) |
+| The `/logout` chain (proxy sign-out, then the identity provider) | `GET /logout` clears the session and redirects to the provider's end-session address from the discovery document |
+| The 403 page with "Request access" and the 404 page | Served by the server, with the request-access address from its own settings |
+| Static site (`file_server`, the documentation) | A small `static` service for a folder, with the 404 page, or leave it to the web server: optional |
+| Security headers, compression, access log | A short fixed set of headers (CSP, `Referrer-Policy` that keeps the `Origin` the request page needs, `X-Content-Type-Options`), gzip for text, one access log line per request without query strings or tokens |
+| Services started in the right order, restarted, given credentials | Still the service manager's job (systemd, NixOS, a container); the server only reads its credentials from files or environment |
+
+It is **not** a general web server. Anything beyond that table stays in whatever web server a site already runs, and `configmagic-server` can sit behind it unchanged.
+
+### 12.2 What the apps get
+
+A person adds a server once; the app asks it who it is.
+
+1. **A default server, and a list.** The desktop app, the browser GUI and the phone apps keep a list of servers; the first run proposes `https://fossil.configmagic.com/` (and the phone chooser keeps its suggestions). Any address works; none is required to use ConfigMagic locally.
+2. **Discovery.** The app fetches `GET /.well-known/configmagic` (section 11.3) and learns, in one small document: the server's name and version, the **API versions** it speaks, how to **sign in** (the issuer and client id for the device flow, or "password", or "none"), the **request-access** address, the **administration** address, and the **project directory** endpoint. A plain Fossil server or a Caddy site with no such document keeps working exactly as today, by the typed URL.
+3. **Sign-in.** The existing device flow (`configmagic login`, **Sign in…**) is pointed at the issuer the server declared, so the person does not have to know the Keycloak address. The token is stored in the operating system's keychain as now, keyed by the server.
+4. **A project directory.** `GET /api/projects` (authenticated) returns the projects *this person* may reach, each with its name, description, role (reader, contributor, administrator), clone address and whether it is a secondary copy. The app shows them as a list to clone, so people stop being sent addresses by e-mail.
+5. **The right addresses everywhere.** The **Administration site** setting stops being a separate thing to type: the discovery document says where it is (a path on the same server, `/admin/`, once the services share a front door). The **Sites** menu and the **Ask for access…** button read the same document instead of a list built into the app; the built-in list stays only as the default for `fossil.configmagic.com` while the server does not yet publish the document.
+6. **Refusals explain themselves** the same way, with the server naming the cause (rights, gate or sign-in) in a small JSON body the app already knows how to read, plus the request-access address.
+
+### 12.3 Consequences for the plan
+
+- `front` moves up: it is the point of the exercise, not an option. The spike on `REMOTE_USER` (section 5) is the first thing in step 4, and step 6 follows directly.
+- A new small step before it: **discovery and the project directory** (`/.well-known/configmagic`, `/api/projects`) with the apps reading them. It needs no new authentication, works behind today's Caddy, and is useful the day it ships.
+- TLS and host routing come after `front` works behind a proxy: first prove it replaces the gate, then take over the certificates.
+- Versioning: the discovery document carries an `api` list (`["1"]`); clients refuse a server that offers no version they speak and say so, instead of guessing.
+
+### 12.4 What this does not change
+
+- Fossil stays Fossil: `fossil clone https://fossil.configmagic.com/<project>` keeps working for people with a password and no ConfigMagic.
+- Nothing is mandatory for the apps: a server without `configmagic-server` is a server the person types by URL.
+- Secrets are still pointers: the discovery document publishes the **client id** of the device flow (public by nature), never a client secret.
+
 ## 9. Decisions needed (and what I would pick)
 
 | # | Question | Recommendation |
@@ -246,17 +291,20 @@ Commands: `configmagic-server zone list`, `zone status [project]` (role, serial,
 | 1 | One binary with services, or several small ones? | One binary: one config, one audit log, one thing to package; services stay separable in code |
 | 2 | Keep `serve-admin` as an alias? | Yes, for at least two releases; flakeops' module and the docs keep working |
 | 3 | Configuration format | JSON file + flags/env now (no dependency); revisit TOML only if people complain |
-| 4 | Is `front` in scope, or only the helper services? | Do steps 1–5 first; decide on `front` after the `REMOTE_USER` spike |
+| 4 | Is `front` in scope, or only the helper services? | **In scope** (Chris, section 12): the server replaces the Caddy/gate configuration; the `REMOTE_USER` spike comes first |
 | 5 | Which backends first? | `header` (exists), then `oidc` + `bearer` (Keycloak today); `password` next for sites without an IdP |
-| 6 | Does the server bundle Fossil like the desktop does? | No: it needs Fossil on the server anyway; accept a `--fossil` path and check the version in `check` |
+| 6 | Does the server bundle Fossil like the desktop does? (now that it supervises Fossil: reconsider) | No: it needs Fossil on the server anyway; accept a `--fossil` path and check the version in `check` |
 | 7 | Multi-host (one server, several hostnames, different IdPs) | Not in the first versions; one configuration per instance, run several instances |
 | 8 | Name | `configmagic-server`, as asked |
 | 9 | Federation: BIND-style primary/secondary per project, signed with shared keys? | Yes, after steps 1–5; one writer per project, promotion by hand, no election |
 | 10 | Which things may a secondary do without the primary (reads only, or also new admissions from a stale list)? | Reads always; no new admissions after the `stale_admit` limit |
 | 11 | Is `/.well-known/configmagic` the right place to publish the request-access address too (so clients stop depending on a `Link` header alone)? | Yes, keep the `Link` header as well |
+| 12 | TLS: leave to a proxy only, or also certificate files and built-in ACME (new dependency `x/crypto/acme/autocert`)? | Proxy and certificate files first; ACME after `front` has proved itself |
+| 13 | Should the apps ship with `https://fossil.configmagic.com/` as the default server? | Yes, as a suggestion on first run that can be changed or removed |
 
 ## 10. What this does not settle
 
 - Whether flakeops' NixOS module should run this one service or keep its separate units: its call; the design only promises the alias and the unchanged file contracts.
 - Backup, restore and upgrade of repositories (a `maintenance` service is the natural place, later).
 - Mobile apps talking to a server that uses `password` or `mtls`: they use the OIDC device flow today; other backends would need a client-side story first.
+
