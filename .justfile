@@ -10,9 +10,10 @@ ldflags := "-s -w -X main.version=" + version
 default:
     @just --list
 
-# Build the command-line program (static, no CGO) into ./configmagic.
+# Build the command-line program and the server program (static, no CGO) into ./configmagic and ./configmagic-server.
 build:
     CGO_ENABLED=0 go build -ldflags '{{ldflags}}' -o configmagic .
+    CGO_ENABLED=0 go build -ldflags '{{ldflags}}' -o configmagic-server ./cmd/configmagic-server
 
 # Run the tests (needs fossil on the PATH, otherwise the Fossil tests are skipped).
 test:

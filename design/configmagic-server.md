@@ -1,6 +1,6 @@
 # `configmagic-server` — design
 
-Status: **proposal**, nothing built. English only. Written to be argued with: section 9 lists what needs a decision.
+Status: **proposal**; step 1 of section 8 is built (`cmd/configmagic-server`, `internal/server`: `configmagic-server run` is the administration site, `configmagic serve-admin` calls the same code); the rest is not. English only. Written to be argued with: section 9 lists what needs a decision.
 
 ## 1. What it is for
 

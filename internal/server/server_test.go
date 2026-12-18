@@ -1,0 +1,138 @@
+package server
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"io"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/chris2fr/configmagic/internal/adminsrv"
+)
+
+func TestMainCommands(t *testing.T) {
+	var out, errb bytes.Buffer
+	if c := Main("v1.2.3", []string{"version"}, &out, &errb); c != 0 || !strings.Contains(out.String(), "configmagic-server v1.2.3") {
+		t.Errorf("version: %d %q", c, out.String())
+	}
+	out.Reset()
+	if c := Main("x", []string{"help"}, &out, &errb); c != 0 || !strings.Contains(out.String(), "run [flags]") {
+		t.Errorf("help: %d %q", c, out.String())
+	}
+	if c := Main("x", nil, &out, &errb); c != 2 {
+		t.Errorf("no command: %d", c)
+	}
+	errb.Reset()
+	if c := Main("x", []string{"frobnicate"}, &out, &errb); c != 2 || !strings.Contains(errb.String(), "unknown command") {
+		t.Errorf("unknown: %d %q", c, errb.String())
+	}
+}
+
+func TestAdminFlags(t *testing.T) {
+	var errb bytes.Buffer
+	if _, _, err := AdminFlags("serve-admin", nil, &errb); err == nil || !strings.Contains(err.Error(), "serve-admin: --repos is required") {
+		t.Errorf("missing --repos: %v", err)
+	}
+	if _, _, err := AdminFlags("serve-admin", []string{"--repos", "/no/such/folder"}, &errb); err == nil || !strings.Contains(err.Error(), "is not a folder") {
+		t.Errorf("bad folder: %v", err)
+	}
+	if _, _, err := AdminFlags("serve-admin", []string{"--bogus"}, &errb); !errors.Is(err, ErrUsage) {
+		t.Errorf("bad flag: %v", err)
+	}
+	if _, _, err := AdminFlags("serve-admin", []string{"-h"}, &errb); !errors.Is(err, ErrHelp) {
+		t.Errorf("-h: %v", err)
+	}
+	d := t.TempDir()
+	cfg, listen, err := AdminFlags("run", []string{"--repos", d, "--emails-dir", "e", "--admins", "a", "--host-list", "h", "--requests-dir", "r", "--audit", "au", "--skin-sso-logout", "/logout", "--listen", "127.0.0.1:1", "--user-header", "X-U"}, &errb)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := adminsrv.Config{ReposDir: d, EmailsDir: "e", AdminsFile: "a", HostList: "h", RequestsDir: "r", AuditFile: "au", SkinSSOLogout: "/logout", UserHeader: "X-U"}
+	if cfg != want || listen != "127.0.0.1:1" {
+		t.Errorf("config %+v listen %q", cfg, listen)
+	}
+	// defaults are the ones serve-admin always had
+	cfg, listen, _ = AdminFlags("run", []string{"--repos", d}, &errb)
+	if listen != "127.0.0.1:8099" || cfg.UserHeader != "X-Forwarded-Email" {
+		t.Errorf("defaults: %+v %q", cfg, listen)
+	}
+}
+
+func TestAdminServiceRunsAndStops(t *testing.T) {
+	d := t.TempDir()
+	emails := t.TempDir()
+	admins := filepath.Join(t.TempDir(), "admins.txt")
+	os.WriteFile(admins, []byte("root@example.org\n"), 0o600)
+	var out, errb bytes.Buffer
+	svc := NewAdminService(adminsrv.Config{ReposDir: d, EmailsDir: emails, AdminsFile: admins}, "127.0.0.1:0", &out, &errb)
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan error, 1)
+	go func() { done <- RunServices(ctx, svc) }()
+	var addr string
+	select {
+	case addr = <-svc.Started:
+	case <-time.After(5 * time.Second):
+		t.Fatal("the service did not start")
+	}
+	req, _ := http.NewRequest("GET", "http://"+addr+"/api/whoami", nil)
+	req.Header.Set("X-Forwarded-Email", "root@example.org")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if resp.StatusCode != 200 || !strings.Contains(string(body), "root@example.org") {
+		t.Errorf("whoami: %d %s", resp.StatusCode, body)
+	}
+	// without the header the site refuses
+	resp, _ = http.Get("http://" + addr + "/api/whoami")
+	if resp.StatusCode != 401 && resp.StatusCode != 403 {
+		t.Errorf("no identity: %d", resp.StatusCode)
+	}
+	resp.Body.Close()
+	cancel()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Errorf("clean stop returned %v", err)
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("the service did not stop")
+	}
+}
+
+type failing struct{}
+
+func (failing) Name() string              { return "boom" }
+func (failing) Run(context.Context) error { return errors.New("it broke") }
+
+type waiting struct{ stopped chan struct{} }
+
+func (waiting) Name() string { return "wait" }
+func (w waiting) Run(ctx context.Context) error {
+	<-ctx.Done()
+	close(w.stopped)
+	return nil
+}
+
+func TestRunServicesStopsAllWhenOneFails(t *testing.T) {
+	w := waiting{make(chan struct{})}
+	err := RunServices(context.Background(), failing{}, w)
+	if err == nil || !strings.Contains(err.Error(), "boom: it broke") {
+		t.Errorf("error %v", err)
+	}
+	select {
+	case <-w.stopped:
+	default:
+		t.Error("the other service was not stopped")
+	}
+	if err := RunServices(context.Background()); err == nil {
+		t.Error("no service must be an error")
+	}
+}

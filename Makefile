@@ -4,6 +4,7 @@ LDFLAGS := -s -w -X main.version=$(VERSION)
 .PHONY: build test dist
 build:
 	CGO_ENABLED=0 go build -ldflags '$(LDFLAGS)' -o configmagic .
+	CGO_ENABLED=0 go build -ldflags '$(LDFLAGS)' -o configmagic-server ./cmd/configmagic-server
 test:
 	go test -p 1 ./...
 dist:

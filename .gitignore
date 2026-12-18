@@ -1,6 +1,8 @@
 site
 /dist/
 /configmagic
+/configmagic-server
+/configmagic-server.exe
 /configmagic.exe
 /.venv/
 /internal/fossilbin/blobs/fossil-*
