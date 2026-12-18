@@ -1,6 +1,6 @@
 # ConfigMagic.com
 
-<img src="img/logo.svg" alt="Un chien pose la patte sur une souris d'ordinateur" width="240" style="float:right;margin:0 0 1rem 1rem">
+<img src="img/logo.svg" alt="Le chat de ConfigMagic, coiffé d'un grand chapeau rayé, tenant un bâton lumineux" width="240" style="float:right;margin:0 0 1rem 1rem">
 
 [ConfigMagic.com](https://www.configmagic.com/) est un site de gestion de configuration en tout genre !
 

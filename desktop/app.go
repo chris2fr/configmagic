@@ -164,10 +164,16 @@ func (a *App) SetPrefs(opener, workRoot, fossilPath, adminURL string) (map[strin
 	return guiserver.PrefsView(), err
 }
 
-// OpenURL opens a documentation link in the default browser. Only ConfigMagic's own
-// site and repository are allowed; the page cannot open arbitrary addresses.
+// OpenURL opens a link in the default browser. Only ConfigMagic's own sites, its
+// repository and the administration site set in Settings are allowed; the page cannot open arbitrary addresses.
 func (a *App) OpenURL(u string) error {
-	for _, ok := range []string{"https://www.configmagic.com/", "https://github.com/chris2fr/configmagic"} {
+	allowed := []string{"https://www.configmagic.com/", "https://github.com/chris2fr/configmagic",
+		"https://admin.configmagic.com/", "https://fossil.configmagic.com/", "https://configmagic.configmagic.com/"}
+	// the administration site the person set in Settings (plain https only)
+	if u := core.LoadPrefs().AdminURL; strings.HasPrefix(u, "https://") {
+		allowed = append(allowed, u)
+	}
+	for _, ok := range allowed {
 		if strings.HasPrefix(u, ok) {
 			runtime.BrowserOpenURL(a.ctx, u)
 			return nil

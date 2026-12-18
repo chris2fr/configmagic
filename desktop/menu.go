@@ -18,7 +18,7 @@ var frMenu = map[string]string{
 	"Open in browser": "Ouvrir dans le navigateur", "Open Fossil UI": "Ouvrir l'interface Fossil", "Settings…": "Paramètres…", "Quit": "Quitter",
 	"View": "Affichage", "Language": "Langue", "English": "English", "Français": "Français",
 	"Theme": "Thème", "System": "Système", "Light": "Clair", "Dark": "Sombre",
-	"Help": "Aide", "Documentation": "Documentation", "The ConfigMagic sites": "Les sites de ConfigMagic", "Source code": "Code source", "About ConfigMagic": "À propos de ConfigMagic",
+	"Help": "Aide", "Documentation": "Documentation", "The ConfigMagic sites": "Les sites de ConfigMagic", "Sites": "Sites", "Administration site": "Site d'administration", "Fossil server": "Serveur Fossil", "ConfigMagic's own project": "Projet de ConfigMagic", "Source code": "Code source", "About ConfigMagic": "À propos de ConfigMagic",
 }
 
 // langFile remembers the language the page last chose, so the menu starts in it.
@@ -73,6 +73,11 @@ func (a *App) menu(lang string) *menu.Menu {
 	th.AddText(tr("System"), nil, send("theme-system"))
 	th.AddText(tr("Light"), nil, send("theme-light"))
 	th.AddText(tr("Dark"), nil, send("theme-dark"))
+
+	si := m.AddSubmenu(tr("Sites"))
+	si.AddText(tr("Administration site"), nil, send("site-admin"))
+	si.AddText(tr("Fossil server"), nil, send("site-fossil"))
+	si.AddText(tr("ConfigMagic's own project"), nil, send("site-project"))
 
 	h := m.AddSubmenu(tr("Help"))
 	h.AddText(tr("Documentation"), nil, send("docs"))
