@@ -37,7 +37,7 @@
   <circle cx="49" cy="38" r="4.4" fill="#fff" stroke="#0d2b1a" stroke-width="2"/><circle cx="71" cy="38" r="4.4" fill="#fff" stroke="#0d2b1a" stroke-width="2"/>
   <circle cx="50" cy="39" r="2.2" fill="#0d2b1a"/><circle cx="72" cy="39" r="2.2" fill="#0d2b1a"/>
   <path d="M43 30 q6 -4 12 -1 M65 29 q6 -3 12 1" fill="none" stroke="#0d2b1a" stroke-width="2.4" stroke-linecap="round"/>
-</g><text x="130" y="245" text-anchor="middle" font-size="15" fill="#1b1f24" font-weight="700"><tspan x="130" dy="0">You, with ConfigMagic</tspan></text><text x="130" y="265" text-anchor="middle" font-size="13" fill="#1b1f24"><tspan x="130" dy="0">the dog and its mouse</tspan></text><g transform="translate(765.3 -17.0) scale(-0.5118 0.5118)"><g transform="translate(120 330)">
+</g><text x="130" y="245" text-anchor="middle" font-size="15" fill="#1b1f24" font-weight="700"><tspan x="130" dy="0">You, with ConfigMagic</tspan></text><text x="130" y="265" text-anchor="middle" font-size="13" fill="#1b1f24"><tspan x="130" dy="0">the dog and its mouse</tspan></text><g transform="translate(755.5 -4.1) scale(-0.4815 0.4815)"><g transform="translate(120 330)">
       <!-- flowing grey cloak -->
       <path d="M-34 -30 Q-96 -36 -128 -4 Q-100 0 -112 26 Q-78 14 -64 34 Q-40 24 -22 36 Q-6 -2 -34 -30z" fill="#6d7590" stroke="#2f3350" stroke-width="4" stroke-linejoin="round"></path>
       <!-- tail -->
@@ -77,11 +77,14 @@
           <g stroke="#fbfcff" stroke-width="4"><path d="M-24 18 C-52 30 -46 62 -34 78 C-30 84 -26 88 -28 94"></path><path d="M-18 20 C-40 40 -30 70 -20 84 C-16 92 -18 98 -14 104"></path><path d="M18 20 C38 40 30 70 22 84 C18 92 22 98 18 104"></path><path d="M24 18 C52 30 46 62 34 78 C30 84 34 88 30 94"></path><path d="M-22 14 C-50 12 -60 22 -66 40"></path><path d="M22 14 C50 12 60 22 66 40"></path><path d="M-22 19 C-52 24 -62 38 -66 56"></path><path d="M22 19 C52 24 62 38 66 56"></path></g>
                   </g>
         <path d="M-12 28 q6 6 12 0 q6 6 12 0" stroke="#2f3350" stroke-width="3" fill="none" stroke-linecap="round"></path>
-        <!-- big floppy grey wizard hat -->
-        <path d="M-58 -16 Q-30 -30 0 -28 Q34 -30 58 -14 Q30 -8 0 -8 Q-30 -8 -58 -16z" fill="#8d96ab" stroke="#2f3350" stroke-width="4" stroke-linejoin="round"></path>
-        <path d="M-34 -22 Q-30 -62 -12 -90 Q4 -112 34 -104 Q56 -98 64 -74 Q50 -88 34 -86 Q22 -80 22 -56 Q26 -34 34 -22z" fill="#a1a9bd" stroke="#2f3350" stroke-width="4" stroke-linejoin="round"></path>
-        <path d="M-31 -30 Q0 -22 33 -30" stroke="#5b6078" stroke-width="7" fill="none"></path>
-        <path d="M-16 -62 Q-8 -78 6 -92" stroke="#8d96ab" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"></path>
+        <!-- tall red-and-white striped hat, with a brim -->
+        <clipPath id="hatbody"><path d="M-31 -20 C-37 -50 -30 -88 -25 -120 L25 -120 C31 -88 37 -50 31 -20z"></path></clipPath>
+        <g clip-path="url(#hatbody)"><rect x="-44" y="-124" width="88" height="106" fill="#fffdf6"></rect>
+          <rect x="-44" y="-40" width="88" height="17" fill="#d63b3b"></rect><rect x="-44" y="-74" width="88" height="17" fill="#d63b3b"></rect><rect x="-44" y="-108" width="88" height="17" fill="#d63b3b"></rect></g>
+        <path d="M-31 -20 C-37 -50 -30 -88 -25 -120 L25 -120 C31 -88 37 -50 31 -20" fill="none" stroke="#2f3350" stroke-width="4" stroke-linejoin="round"></path>
+        <ellipse cx="0" cy="-120" rx="25" ry="6" fill="#b32d2d" stroke="#2f3350" stroke-width="4"></ellipse>
+        <ellipse cx="0" cy="-17" rx="55" ry="10" fill="#d63b3b" stroke="#2f3350" stroke-width="4"></ellipse>
+        <path d="M-40 -15 Q0 -8 40 -15" stroke="#9c2626" stroke-width="3" fill="none" stroke-linecap="round"></path>
       </g>
       <!-- staff with a glowing stone -->
       <g>
