@@ -29,11 +29,16 @@ type FileConfig struct {
 	} `json:"services"`
 }
 
-// AuthConfig is one sign-in backend. Only "header" exists so far.
+// AuthConfig is one sign-in backend: "header" or "bearer" so far.
 type AuthConfig struct {
 	Type           string   `json:"type"`
 	Header         string   `json:"header"`
 	TrustedProxies []string `json:"trusted_proxies"`
+	// bearer
+	Issuer               string `json:"issuer"`
+	Audience             string `json:"audience"`
+	JWKSURL              string `json:"jwks_url"`
+	RequireEmailVerified bool   `json:"require_email_verified"`
 }
 
 // LoadConfig reads and checks a configuration file: unknown keys are refused (a typo must

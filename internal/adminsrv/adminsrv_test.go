@@ -668,3 +668,33 @@ func TestDefaultTrustsOnlyThisMachine(t *testing.T) {
 		}
 	}
 }
+
+type stubAuth struct{}
+
+func (stubAuth) Name() string { return "stub" }
+func (stubAuth) Identity(r *http.Request) (*auth.Identity, error) {
+	switch r.Header.Get("Authorization") {
+	case "Bearer good":
+		return &auth.Identity{Email: "root@example.org", Source: "stub"}, nil
+	case "Bearer bad":
+		return nil, errors.New("expired")
+	}
+	return nil, nil
+}
+
+func TestAnyBackendDrivesTheSite(t *testing.T) {
+	s := setup(t)
+	s.cfg.Auth = stubAuth{}
+	for hdr, want := range map[string]int{"Bearer good": 200, "Bearer bad": 401, "": 401} {
+		r := httptest.NewRequest("GET", "/api/whoami", nil)
+		if hdr != "" {
+			r.Header.Set("Authorization", hdr)
+		}
+		r.Header.Set("X-Forwarded-Email", "root@example.org") // not this backend's business
+		w := httptest.NewRecorder()
+		s.Handler().ServeHTTP(w, r)
+		if w.Code != want {
+			t.Errorf("%q: %d, want %d", hdr, w.Code, want)
+		}
+	}
+}

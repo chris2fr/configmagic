@@ -207,14 +207,17 @@ func TestConfigFile(t *testing.T) {
 		t.Error("two places for the backends")
 	}
 	bad := map[string]string{
-		"typo":        `{"repos":"` + d + `","auht":[]}`,
-		"no backend":  `{"repos":"` + d + `"}`,
-		"secret":      `{"repos":"` + d + `","auth":[{"type":"oidc","client_secret":"hunter2"}]}`,
-		"secret file": `{"repos":"` + d + `","auth":[{"type":"header","token":"x"}]}`,
-		"not yet":     `{"repos":"` + d + `","auth":[{"type":"oidc","issuer":"https://x"}]}`,
-		"not json":    `{"repos":`,
-		"disabled":    `{"repos":"` + d + `","auth":[{"type":"header"}],"services":{"admin":{"enabled":false}}}`,
-		"two docs":    `{"repos":"` + d + `","auth":[{"type":"header"}]} {}`,
+		"typo":               `{"repos":"` + d + `","auht":[]}`,
+		"no backend":         `{"repos":"` + d + `"}`,
+		"secret":             `{"repos":"` + d + `","auth":[{"type":"oidc","client_secret":"hunter2"}]}`,
+		"secret file":        `{"repos":"` + d + `","auth":[{"type":"header","token":"x"}]}`,
+		"not yet":            `{"repos":"` + d + `","auth":[{"type":"oidc","issuer":"https://x"}]}`,
+		"bearer no audience": `{"repos":"` + d + `","auth":[{"type":"bearer","issuer":"https://sso.example.org"}]}`,
+		"bearer http issuer": `{"repos":"` + d + `","auth":[{"type":"bearer","issuer":"http://sso.example.org","audience":"x"}]}`,
+		"bearer http keys":   `{"repos":"` + d + `","auth":[{"type":"bearer","issuer":"https://sso.example.org","audience":"x","jwks_url":"http://evil.example/k"}]}`,
+		"not json":           `{"repos":`,
+		"disabled":           `{"repos":"` + d + `","auth":[{"type":"header"}],"services":{"admin":{"enabled":false}}}`,
+		"two docs":           `{"repos":"` + d + `","auth":[{"type":"header"}]} {}`,
 	}
 	for name, body := range bad {
 		if _, _, err := AdminFlags("run", []string{"--config", writeFile(t, body)}, &errb); err == nil {
@@ -245,5 +248,22 @@ func TestCheck(t *testing.T) {
 	out.Reset()
 	if ok, err := Check([]string{"--repos", d, "--emails-dir", d, "--admins", filepath.Join(d, "admins.txt")}, &out, &errb); err != nil || !ok {
 		t.Errorf("%v %v\n%s", ok, err, out.String())
+	}
+}
+
+func TestBearerConfigAndHeaderFallthrough(t *testing.T) {
+	var errb bytes.Buffer
+	d := t.TempDir()
+	c := writeFile(t, `{"repos":"`+d+`","listen":"0.0.0.0:8099","auth":[
+	  {"type":"bearer","issuer":"https://sso.example.org/realms/team","audience":"configmagic","require_email_verified":true},
+	  {"type":"header","header":"X-U","trusted_proxies":["10.0.0.0/8"]}]}`)
+	cfg, _, err := AdminFlags("run", []string{"--config", c}, &errb)
+	if err != nil || cfg.Auth == nil {
+		t.Fatal(err)
+	}
+	// a bearer-only server may listen on a public address: it trusts no header
+	c = writeFile(t, `{"repos":"`+d+`","listen":"0.0.0.0:8099","auth":[{"type":"bearer","issuer":"https://sso.example.org","audience":"x"}]}`)
+	if _, _, err := AdminFlags("run", []string{"--config", c}, &errb); err != nil {
+		t.Errorf("bearer only, public address: %v", err)
 	}
 }

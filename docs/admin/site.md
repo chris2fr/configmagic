@@ -147,7 +147,15 @@ configmagic-server admin --repos /var/fossil \
 }
 ```
 
-Keys are `listen`, `repos`, `emails_dir`, `admins`, `host_list`, `requests_dir`, `audit`, `skin_sso_logout`, `project_urls`, `auth`, `services`. An unknown key is refused (a typo must not turn a protection off), and so is any key whose name holds `secret`, `password` or `token` and that is not a pointer (`…_file` or `…_env`): secrets never go in the file. With a file, a missing `auth` list is an error: the server will not start without a sign-in backend. `header` is the only backend so far; the others in the design (`oidc`, `bearer`, `password`, `mtls`…) are refused with "not available yet".
+Keys are `listen`, `repos`, `emails_dir`, `admins`, `host_list`, `requests_dir`, `audit`, `skin_sso_logout`, `project_urls`, `auth`, `services`. An unknown key is refused (a typo must not turn a protection off), and so is any key whose name holds `secret`, `password` or `token` and that is not a pointer (`…_file` or `…_env`): secrets never go in the file. With a file, a missing `auth` list is an error: the server will not start without a sign-in backend. Two backends exist so far, `header` and `bearer`; the others in the design (`oidc`, `password`, `mtls`…) are refused with "not available yet". Backends are tried in the listed order, the first that recognises the request wins, and a bad credential stops the request (it never falls through to a weaker backend).
+
+**`bearer`** accepts an OpenID Connect access token in `Authorization: Bearer …`, which is what the apps hold after **Sign in…**. No proxy is needed for those requests.
+
+```json
+{ "type": "bearer", "issuer": "https://sso.example.org/realms/team", "audience": "configmagic", "require_email_verified": true }
+```
+
+The server fetches the provider's discovery document and signing keys (or `jwks_url`, if you give it) and nothing else; the addresses must be `https` (`http` on this machine only). Keys are cached for ten minutes, and an unknown key id causes at most one new fetch every thirty seconds. A token is accepted only if it is signed with RS256 or ES256 (never `none` or a shared secret), comes from exactly that `issuer`, names that `audience`, has not expired, and carries an `e-mail` claim; with `require_email_verified` the provider must also say that address is verified. The `audience` is required: configure your provider so that tokens for ConfigMagic carry it. A server that has only `bearer` trusts no header, so it may listen on a public address without `--trusted-proxy`.
 
 **Behaviour change.** The user header used to be believed from anyone who could reach the port. It is now believed only from the addresses in `trusted_proxies` (`--trusted-proxy`), by default this machine (`127.0.0.1`, `::1`). A proxy on the same host needs nothing; a proxy elsewhere or in a container must be named, or every request gets 401.
 

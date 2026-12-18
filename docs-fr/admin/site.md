@@ -143,7 +143,15 @@ configmagic-server admin --repos /var/fossil \
 }
 ```
 
-Les clés sont `listen`, `repos`, `emails_dir`, `admins`, `host_list`, `requests_dir`, `audit`, `skin_sso_logout`, `project_urls`, `auth`, `services`. Une clé inconnue est refusée (une faute de frappe ne doit pas désactiver une protection), de même que toute clé dont le nom contient `secret`, `password` ou `token` et qui n'est pas un pointeur (`…_file` ou `…_env`) : les secrets ne vont jamais dans le fichier. Avec un fichier, une liste `auth` absente est une erreur : le serveur ne démarre pas sans moyen de connexion. `header` est le seul pour l'instant ; les autres du plan (`oidc`, `bearer`, `password`, `mtls`…) sont refusés avec « not available yet ».
+Les clés sont `listen`, `repos`, `emails_dir`, `admins`, `host_list`, `requests_dir`, `audit`, `skin_sso_logout`, `project_urls`, `auth`, `services`. Une clé inconnue est refusée (une faute de frappe ne doit pas désactiver une protection), de même que toute clé dont le nom contient `secret`, `password` ou `token` et qui n'est pas un pointeur (`…_file` ou `…_env`) : les secrets ne vont jamais dans le fichier. Avec un fichier, une liste `auth` absente est une erreur : le serveur ne démarre pas sans moyen de connexion. Deux moyens existent pour l'instant, `header` et `bearer` ; les autres du plan (`oidc`, `password`, `mtls`…) sont refusés avec « not available yet ». Ils sont essayés dans l'ordre de la liste, le premier qui reconnaît la requête l'emporte, et un identifiant invalide arrête la requête (jamais de repli vers un moyen plus faible).
+
+**`bearer`** accepte un jeton d'accès OpenID Connect dans `Authorization: Bearer …`, ce que détiennent les applications après **Se connecter…**. Aucun proxy n'est nécessaire pour ces requêtes.
+
+```json
+{ "type": "bearer", "issuer": "https://sso.example.org/realms/team", "audience": "configmagic", "require_email_verified": true }
+```
+
+Le serveur va chercher le document de découverte du fournisseur et ses clés de signature (ou `jwks_url`, si vous l'indiquez) et rien d'autre ; les adresses doivent être en `https` (`http` seulement sur cette machine). Les clés sont gardées dix minutes, et un identifiant de clé inconnu provoque au plus une nouvelle lecture toutes les trente secondes. Un jeton n'est accepté que s'il est signé en RS256 ou ES256 (jamais `none` ni un secret partagé), émis par exactement cet `issuer`, destiné à cette `audience`, non expiré, et porteur d'une revendication `email` ; avec `require_email_verified`, le fournisseur doit aussi dire que l'adresse est vérifiée. L'`audience` est obligatoire : configurez votre fournisseur pour que les jetons destinés à ConfigMagic la portent. Un serveur qui n'a que `bearer` ne fait confiance à aucun en-tête : il peut écouter sur une adresse publique sans `--trusted-proxy`.
 
 **Changement de comportement.** L'en-tête d'identité était cru de quiconque atteignait le port. Il n'est plus cru que des adresses de `trusted_proxies` (`--trusted-proxy`), par défaut cette machine (`127.0.0.1`, `::1`). Un proxy sur la même machine n'a rien à faire ; un proxy ailleurs ou dans un conteneur doit être nommé, sinon toutes les requêtes reçoivent 401.
 

@@ -177,10 +177,23 @@ func BuildAuth(list []AuthConfig) (auth.Chain, bool, error) {
 				}
 			}
 			chain = append(chain, &auth.Header{Header: name, Trusted: trusted})
+		case "bearer":
+			if err := auth.CheckProviderURL(a.Issuer); err != nil {
+				return nil, false, fmt.Errorf("auth %d: issuer: %w", i+1, err)
+			}
+			if a.Audience == "" {
+				return nil, false, fmt.Errorf("auth %d: bearer needs an audience (what the tokens are issued for)", i+1)
+			}
+			if a.JWKSURL != "" {
+				if err := auth.CheckProviderURL(a.JWKSURL); err != nil {
+					return nil, false, fmt.Errorf("auth %d: jwks_url: %w", i+1, err)
+				}
+			}
+			chain = append(chain, &auth.Bearer{Issuer: a.Issuer, Audience: a.Audience, JWKSURL: a.JWKSURL, RequireVerified: a.RequireEmailVerified, Leeway: 30 * time.Second})
 		case "":
 			return nil, false, fmt.Errorf("auth %d: no type", i+1)
 		default:
-			return nil, false, fmt.Errorf("auth %d: backend %q is not available yet (only \"header\" is)", i+1, a.Type)
+			return nil, false, fmt.Errorf("auth %d: backend %q is not available yet (only \"header\" and \"bearer\" are)", i+1, a.Type)
 		}
 	}
 	if len(chain) == 0 {
