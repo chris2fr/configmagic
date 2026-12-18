@@ -71,6 +71,7 @@ func (s *Server) RequestHandler() http.Handler {
 	if m, ok := s.cfg.Auth.(auth.Router); ok {
 		m.Mount(mux)
 	}
+	s.discoveryRoutes(mux)
 	signedIn := func(h func(w http.ResponseWriter, r *http.Request, email string)) http.HandlerFunc {
 		return func(w http.ResponseWriter, r *http.Request) {
 			email, ok := s.identity(r)

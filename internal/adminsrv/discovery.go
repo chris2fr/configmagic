@@ -1,0 +1,174 @@
+package adminsrv
+
+import (
+	"encoding/json"
+	"net/http"
+	"sort"
+	"strings"
+	"time"
+
+	"github.com/chris2fr/configmagic/internal/core"
+)
+
+// Discovery is what a server says about itself at /.well-known/configmagic, so an app that
+// was given only a server's address can find the rest. Everything in it is public by
+// nature: addresses and the public client id of the device sign-in, never a secret.
+type Discovery struct {
+	Name       string // the server's name, for people ("ConfigMagic")
+	AdminURL   string // where its administration site is
+	RequestURL string // where to ask for access
+	SignInType string // "oidc" (browser and device sign-in at an issuer), "bearer" (apps bring a token), "none" or ""
+	Issuer     string
+	ClientID   string // the public client id the apps use for the device flow
+}
+
+// DiscoveryVersion is the version of the discovery document and of the /api/projects answer.
+const DiscoveryVersion = "1"
+
+func (s *Server) discoveryDoc() map[string]any {
+	d := s.cfg.Discovery
+	signin := map[string]any{"type": "none"}
+	if d.SignInType != "" {
+		signin["type"] = d.SignInType
+	}
+	if d.Issuer != "" {
+		signin["issuer"] = d.Issuer
+	}
+	if d.ClientID != "" {
+		signin["client_id"] = d.ClientID
+	}
+	doc := map[string]any{
+		"name":     firstOr(d.Name, "ConfigMagic"),
+		"server":   "configmagic-server",
+		"version":  s.cfg.Version,
+		"api":      []string{DiscoveryVersion},
+		"signin":   signin,
+		"projects": "/api/projects",
+	}
+	if d.AdminURL != "" {
+		doc["admin"] = d.AdminURL
+	}
+	if d.RequestURL != "" {
+		doc["request_access"] = d.RequestURL
+	}
+	return doc
+}
+
+func firstOr(a, b string) string {
+	if a != "" {
+		return a
+	}
+	return b
+}
+
+// discoveryRoutes adds the public discovery document to a mux.
+func (s *Server) discoveryRoutes(mux *http.ServeMux) {
+	mux.HandleFunc("/.well-known/configmagic", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet && r.Method != http.MethodHead {
+			w.Header().Set("Allow", "GET, HEAD")
+			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Cache-Control", "public, max-age=300")
+		_ = json.NewEncoder(w).Encode(s.discoveryDoc())
+	})
+}
+
+// ---- the project directory ----
+
+// DirectoryEntry is one project a person may reach.
+type DirectoryEntry struct {
+	Name        string `json:"name"`
+	Description string `json:"description,omitempty"`
+	Role        string `json:"role"` // "administrator", "contributor" or "reader"
+	Account     bool   `json:"account"`
+	CloneURL    string `json:"clone_url,omitempty"`
+	Secondary   bool   `json:"secondary"`
+}
+
+// Directory lists the projects this person may reach: every project for a global
+// administrator, otherwise those whose allowed list names them or holds the wildcard. A project they cannot reach
+// is not mentioned at all (an account without a place on a list is not looked for: the
+// accounts service only makes accounts for people on lists).
+func (s *Server) Directory(email string) []DirectoryEntry {
+	global := s.isGlobalAdmin(email)
+	out := []DirectoryEntry{}
+	for _, p := range s.projects() {
+		listed := false
+		for _, e := range s.allowedEmails(p) {
+			if e == email || e == Everyone {
+				listed = true
+				break
+			}
+		}
+		if !global && !listed {
+			continue // not named anywhere: not mentioned, and no Fossil is asked about them
+		}
+		role, account := "reader", false
+		if global {
+			role = "administrator"
+		}
+		if us, err := s.users(p); err == nil {
+			for _, u := range us {
+				if strings.ToLower(u.Login) != email || u.Caps == "" {
+					continue
+				}
+				account = true
+				switch {
+				case strings.ContainsAny(u.Caps, "as"):
+					role = "administrator"
+				case strings.ContainsAny(u.Caps, "ciknwfmpt"):
+					if role != "administrator" {
+						role = "contributor"
+					}
+				}
+			}
+		}
+		out = append(out, DirectoryEntry{Name: p, Description: s.projectDescription(p), Role: role, Account: account, CloneURL: s.projectURL(p)})
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
+	return out
+}
+
+type cachedText struct {
+	at   time.Time
+	text string
+}
+
+// projectDescription reads Fossil's own project description (cached for a minute).
+func (s *Server) projectDescription(project string) string {
+	s.mu.Lock()
+	if c, ok := s.descs[project]; ok && time.Since(c.at) < time.Minute {
+		s.mu.Unlock()
+		return c.text
+	}
+	s.mu.Unlock()
+	f, err := s.repoFile(project)
+	if err != nil {
+		return ""
+	}
+	out, err := core.RunFossil(s.cfg.ReposDir, "sql", "--readonly", "-R", f,
+		"SELECT json_quote(coalesce((SELECT value FROM config WHERE name='project-description'),''))")
+	text := ""
+	if err == nil {
+		out = strings.TrimSpace(out)
+		if len(out) >= 2 && out[0] == '\'' && out[len(out)-1] == '\'' {
+			out = strings.ReplaceAll(out[1:len(out)-1], "''", "'")
+		}
+		var v string
+		if json.Unmarshal([]byte(out), &v) == nil {
+			text = strings.Join(strings.Fields(v), " ")
+			if r := []rune(text); len(r) > 300 {
+				text = string(r[:300])
+			}
+		}
+	}
+	s.mu.Lock()
+	if s.descs == nil {
+		s.descs = map[string]cachedText{}
+	}
+	s.descs[project] = cachedText{time.Now(), text}
+	s.mu.Unlock()
+	return text
+}

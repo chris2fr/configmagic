@@ -15,6 +15,7 @@ var version = "dev" // set with -ldflags "-X main.version=..."
 const usage = `configmagic %s: configuration management on Fossil SCM
 
   gui [--no-open] [--port N]  open the graphical interface in your browser
+  discover <https://host/>    ask a ConfigMagic server who it is (sign-in, administration, request access)
   login [flags] <https://host/>  log in to a host behind SSO (Keycloak/OIDC)
   logout <host>               forget the SSO login for a host
   sso                         show SSO logins
@@ -86,6 +87,24 @@ func main() {
 			die(err)
 		}
 		fmt.Printf("Created project %q\n  checkout: %s\n", rest[0], d)
+	case "discover":
+		if len(rest) != 1 {
+			die(fmt.Errorf("usage: configmagic discover <https://host/>"))
+		}
+		si, err := core.Discover(rest[0])
+		if err != nil {
+			die(err)
+		}
+		fmt.Printf("%s (%s %s)\n  interface versions: %s\n  sign-in: %s", si.Name, si.Server, si.Version, strings.Join(si.API, ", "), si.SignIn.Type)
+		if si.SignIn.Issuer != "" {
+			fmt.Printf(" at %s (client %s)", si.SignIn.Issuer, si.SignIn.ClientID)
+		}
+		fmt.Println()
+		for _, kv := range [][2]string{{"administration", si.Admin}, {"request access", si.RequestAccess}, {"projects", si.Projects}} {
+			if kv[1] != "" {
+				fmt.Printf("  %s: %s\n", kv[0], kv[1])
+			}
+		}
 	case "login":
 		runLogin(rest)
 	case "logout":

@@ -141,6 +141,28 @@ Dans le fichier de configuration : `"services": { "accounts": { "enabled": true,
 
 **La liste d'hôte.** Le fichier est déjà réécrit au démarrage et après chaque changement fait par le site. `--host-list-every 5m` (ou `"services": { "hostlist": { "enabled": true, "every": "5m" } }`) le réécrit aussi périodiquement, pour des listes modifiées à la main ou par un autre outil ; le fichier n'est touché que si son contenu diffère. `configmagic-server hostlist write --repos … --emails-dir … --admins … --host-list FICHIER` le fait une fois et s'arrête, pour cron ou la CI.
 
+## Dire aux applications qui est le serveur (découverte et annuaire des projets)
+
+Une application à qui l'on ne donne que l'adresse d'un serveur peut trouver le reste. `GET /.well-known/configmagic` est public et répond par un petit document JSON :
+
+```json
+{ "name": "Team", "server": "configmagic-server", "version": "0.2.0", "api": ["1"],
+  "signin": { "type": "oidc", "issuer": "https://sso.example.org/realms/team", "client_id": "configmagic-cli" },
+  "admin": "https://admin.example.org/", "request_access": "https://acces.example.org/", "projects": "/api/projects" }
+```
+
+Il est servi par le site d'administration et par la page de demande. Remplissez-le depuis le fichier de configuration ; tout ce qu'il contient est public par nature (des adresses et un identifiant de client public), jamais un secret :
+
+```json
+"discovery": { "name": "Team", "admin_url": "https://admin.example.org/",
+               "request_url": "https://acces.example.org/", "client_id": "configmagic-cli" }
+```
+
+`signin.type` et `issuer` viennent de votre liste `auth` (`oidc` d'abord, sinon `bearer`, sinon `none`) ; `client_id` est le client public que les applications utilisent pour la connexion par appareil. Les adresses doivent être en `https`. `api` liste les versions de l'interface que le serveur parle ; un programme qui n'en parle aucune le dit au lieu de deviner.
+
+`GET /api/projects` (connecté) liste **les projets que cette personne peut atteindre** : tous pour un administrateur général, pour les autres ceux dont la liste autorisée les nomme ou contient `*@*`. Chaque entrée a `name`, `description` (la description de projet de Fossil), `role` (`administrator`, `contributor` ou `reader`, d'après les droits de leur compte Fossil), `account` (s'ils en ont déjà un), `clone_url` (d'après `--project-url`) et `secondary`. Un projet que la personne ne peut pas atteindre n'est pas mentionné.
+
+Depuis un terminal, `configmagic discover https://admin.example.org/` affiche ce qu'un serveur dit de lui-même, ou dit que le site n'est pas un serveur ConfigMagic (il reste utilisable par son adresse). Les applications de bureau et de téléphone ne lisent pas encore ceci.
 
 ## Passer de `serve-admin`
 

@@ -76,6 +76,7 @@ func ExitCode(err error, stderr io.Writer) int {
 
 // Main is the command line of configmagic-server. It returns the exit code.
 func Main(version string, args []string, stdout, stderr io.Writer) int {
+	Version = version
 	if len(args) == 0 {
 		fmt.Fprint(stderr, usage)
 		return 2

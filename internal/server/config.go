@@ -22,7 +22,14 @@ type FileConfig struct {
 	SkinSSOLogout string       `json:"skin_sso_logout"`
 	ProjectURLs   []string     `json:"project_urls"`
 	Auth          []AuthConfig `json:"auth"`
-	Services      struct {
+	// what the server says about itself to the apps (public values only)
+	Discovery struct {
+		Name       string `json:"name"`
+		AdminURL   string `json:"admin_url"`
+		RequestURL string `json:"request_url"`
+		ClientID   string `json:"client_id"`
+	} `json:"discovery"`
+	Services struct {
 		Requests *struct {
 			Enabled bool   `json:"enabled"`
 			Listen  string `json:"listen"`

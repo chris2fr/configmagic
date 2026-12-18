@@ -71,6 +71,9 @@ func serveHTTP(ctx context.Context, ln net.Listener, h http.Handler) error {
 	}
 }
 
+// Version is the program's version, said in the discovery document (Main sets it).
+var Version = "dev"
+
 // AdminFlags reads the flags of the administration site: the same ones, with the same
 // meaning, `configmagic serve-admin` has always had, plus --config and --trusted-proxy.
 // A flag given on the command line wins over the configuration file, which wins over the
@@ -115,6 +118,7 @@ func adminFlags(prog string, args []string, errOut io.Writer, extra func(*flag.F
 
 	// The file fills what the command line left alone.
 	var authList []AuthConfig
+	var disc adminsrv.Discovery
 	if *cfgPath != "" {
 		fc, err := LoadConfig(*cfgPath)
 		if err != nil {
@@ -137,6 +141,22 @@ func adminFlags(prog string, args []string, errOut io.Writer, extra func(*flag.F
 			urlRules = append(multiFlag(nil), fc.ProjectURLs...)
 		}
 		authList = fc.Auth
+		disc = adminsrv.Discovery{Name: fc.Discovery.Name, AdminURL: fc.Discovery.AdminURL, RequestURL: fc.Discovery.RequestURL, ClientID: fc.Discovery.ClientID}
+		for _, u := range []string{disc.AdminURL, disc.RequestURL} {
+			if u != "" {
+				if err := auth.CheckProviderURL(u); err != nil {
+					return adminsrv.Config{}, "", fmt.Errorf("%s: discovery address %q: %w", prog, u, err)
+				}
+			}
+		}
+		if len(disc.Name) > 100 || len(disc.ClientID) > 200 {
+			return adminsrv.Config{}, "", fmt.Errorf("%s: discovery name or client_id too long", prog)
+		}
+		for _, a := range fc.Auth { // what the apps are told about signing in
+			if a.Type == "oidc" || (a.Type == "bearer" && disc.SignInType != "oidc") {
+				disc.SignInType, disc.Issuer = a.Type, a.Issuer
+			}
+		}
 		if len(authList) > 0 && (set["user-header"] || set["trusted-proxy"]) {
 			return adminsrv.Config{}, "", fmt.Errorf("%s: the sign-in backends come from the configuration file: do not also give --user-header or --trusted-proxy", prog)
 		}
@@ -218,7 +238,7 @@ func adminFlags(prog string, args []string, errOut io.Writer, extra func(*flag.F
 	if !isLoopbackAddr(*listen) && !explicit {
 		return adminsrv.Config{}, "", fmt.Errorf("%s: listening on %s, which is not this machine, needs --trusted-proxy (the addresses allowed to say who is signed in)", prog, *listen)
 	}
-	return adminsrv.Config{ProjectURLs: urlRules, ReposDir: *repos, EmailsDir: *emails, AdminsFile: *admins, HostList: *hostList, RequestsDir: *requests, AuditFile: *audit, SkinSSOLogout: *logout, Auth: chain, AccountsEvery: *accEvery, AccountsRevoke: *accRevoke, RequestPageListen: *reqListen, HostListEvery: *hostEvery}, *listen, nil
+	return adminsrv.Config{ProjectURLs: urlRules, ReposDir: *repos, EmailsDir: *emails, AdminsFile: *admins, HostList: *hostList, RequestsDir: *requests, AuditFile: *audit, SkinSSOLogout: *logout, Auth: chain, Version: Version, Discovery: disc, AccountsEvery: *accEvery, AccountsRevoke: *accRevoke, RequestPageListen: *reqListen, HostListEvery: *hostEvery}, *listen, nil
 }
 
 // BuildAuth turns the configured backends into a chain. explicit says every header backend

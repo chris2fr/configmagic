@@ -40,6 +40,8 @@ type Config struct {
 	AuditFile         string             // optional: every change is appended here
 	UserHeader        string             // used only when Auth is nil: header the proxy fills with the signed-in e-mail
 	Auth              auth.Authenticator // who is asking; nil means the header, trusted from this machine only
+	Version           string             // the server's version, said in the discovery document
+	Discovery         Discovery          // what the server says about itself
 	RequestPageListen string             // when set, the public request page is served on this address
 	HostListEvery     time.Duration      // > 0: the host list is rewritten at this period (it always is at start and after a change)
 	AccountsEvery     time.Duration      // > 0: the accounts service runs at start and then this often
@@ -54,6 +56,7 @@ type Server struct {
 	mu     sync.Mutex
 	hostMu sync.Mutex // one rewrite of the host list at a time
 	cache  map[string]cachedUsers
+	descs  map[string]cachedText
 
 	urlRules []projectURLRule
 	sends    sendLog // how often each person used the request page
@@ -312,6 +315,10 @@ func (s *Server) Handler() http.Handler {
 		})
 	}
 	s.requestRoutes(mux, proj)
+	s.discoveryRoutes(mux)
+	mux.HandleFunc("/api/projects", signedIn(func(w http.ResponseWriter, r *http.Request, email string) {
+		writeJSON(w, http.StatusOK, map[string]any{"api": DiscoveryVersion, "projects": s.Directory(email)})
+	}))
 	if m, ok := s.cfg.Auth.(auth.Router); ok {
 		m.Mount(mux) // a backend with sign-in pages of its own
 	}

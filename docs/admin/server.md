@@ -141,6 +141,28 @@ In the configuration file: `"services": { "accounts": { "enabled": true, "every"
 
 **The host list.** The file is already rewritten at start and after every change made through the site. `--host-list-every 5m` (or `"services": { "hostlist": { "enabled": true, "every": "5m" } }`) also rewrites it periodically, for lists edited by hand or by another tool; the file is only touched when its content differs. `configmagic-server hostlist write --repos … --emails-dir … --admins … --host-list FILE` does it once and exits, for cron or CI.
 
+## Telling the apps who the server is (discovery and the project directory)
+
+An app that is given only a server's address can find the rest. `GET /.well-known/configmagic` is public and answers a small JSON document:
+
+```json
+{ "name": "Team", "server": "configmagic-server", "version": "0.2.0", "api": ["1"],
+  "signin": { "type": "oidc", "issuer": "https://sso.example.org/realms/team", "client_id": "configmagic-cli" },
+  "admin": "https://admin.example.org/", "request_access": "https://acces.example.org/", "projects": "/api/projects" }
+```
+
+It is served by the administration site and the request page. Fill it in from the configuration file; everything in it is public by nature (addresses and a public client id), never a secret:
+
+```json
+"discovery": { "name": "Team", "admin_url": "https://admin.example.org/",
+               "request_url": "https://acces.example.org/", "client_id": "configmagic-cli" }
+```
+
+`signin.type` and `issuer` come from your `auth` list (`oidc` first, otherwise `bearer`, otherwise `none`); `client_id` is the public client the apps use for the device sign-in. Addresses must be `https`. `api` lists the interface versions the server speaks; a program that speaks none of them says so instead of guessing.
+
+`GET /api/projects` (signed in) lists **the projects that person may reach**: for a global administrator all of them, for anyone else those whose allowed list names them or holds `*@*`. Each entry has `name`, `description` (Fossil's own project description), `role` (`administrator`, `contributor` or `reader`, from the rights of their Fossil account), `account` (whether they have one yet), `clone_url` (from `--project-url`) and `secondary`. A project the person cannot reach is not mentioned.
+
+From a terminal, `configmagic discover https://admin.example.org/` prints what a server says about itself, or says that the site is not a ConfigMagic server (it can still be used by its address). The desktop and phone apps do not read this yet.
 
 ## Moving from `serve-admin`
 

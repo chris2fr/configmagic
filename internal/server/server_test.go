@@ -429,3 +429,19 @@ func TestRequestServiceAndHostListWrite(t *testing.T) {
 		t.Errorf("usage: %d", c)
 	}
 }
+
+func TestDiscoveryConfig(t *testing.T) {
+	var errb bytes.Buffer
+	d := t.TempDir()
+	good := `{"repos":"` + d + `","listen":"0.0.0.0:8099","discovery":{"name":"Team","admin_url":"https://admin.example.org/","request_url":"https://acces.example.org/","client_id":"configmagic-cli"},
+	  "auth":[{"type":"bearer","issuer":"https://sso.example.org/realms/t","audience":"x"},{"type":"oidc","issuer":"https://sso.example.org/realms/t","client_id":"c","redirect_url":"https://admin.example.org/auth/callback","session_key_env":"CM_TEST_KEY2"}]}`
+	t.Setenv("CM_TEST_KEY2", "0123456789abcdef0123456789abcdef0123456789")
+	cfg, _, err := AdminFlags("run", []string{"--config", writeFile(t, good)}, &errb)
+	if err != nil || cfg.Discovery.Name != "Team" || cfg.Discovery.SignInType != "oidc" || cfg.Discovery.Issuer != "https://sso.example.org/realms/t" || cfg.Discovery.ClientID != "configmagic-cli" {
+		t.Fatalf("%+v %v", cfg.Discovery, err)
+	}
+	bad := strings.Replace(good, "https://admin.example.org/\"", "javascript:alert(1)\"", 1)
+	if _, _, err := AdminFlags("run", []string{"--config", writeFile(t, bad)}, &errb); err == nil {
+		t.Error("a bad discovery address was accepted")
+	}
+}

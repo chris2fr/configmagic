@@ -930,3 +930,85 @@ func TestCleanMessage(t *testing.T) {
 		t.Errorf("%d", n)
 	}
 }
+
+func TestDiscoveryAndDirectory(t *testing.T) {
+	s := setup(t)
+	s.cfg.Version = "9.9"
+	s.cfg.Discovery = Discovery{Name: "Team", AdminURL: "https://admin.example.org/", RequestURL: "https://acces.example.org/", SignInType: "oidc", Issuer: "https://sso.example.org/realms/t", ClientID: "cli"}
+	s.cfg.ProjectURLs = []string{"*=https://*.example.org/"}
+	s.urlRules, _ = ParseProjectURLRules(s.cfg.ProjectURLs)
+
+	// the discovery document is public, carries no secret and says what it speaks
+	w := get(s, "/.well-known/configmagic", "")
+	if w.Code != 200 || w.Header().Get("Cache-Control") == "" {
+		t.Fatalf("%d", w.Code)
+	}
+	var doc map[string]any
+	json.Unmarshal(w.Body.Bytes(), &doc)
+	si, _ := doc["signin"].(map[string]any)
+	if doc["server"] != "configmagic-server" || doc["version"] != "9.9" || doc["name"] != "Team" || doc["admin"] != "https://admin.example.org/" ||
+		doc["request_access"] != "https://acces.example.org/" || doc["projects"] != "/api/projects" || si["type"] != "oidc" || si["client_id"] != "cli" {
+		t.Errorf("%v", doc)
+	}
+	if r := httptest.NewRecorder(); true {
+		req := httptest.NewRequest("POST", "/.well-known/configmagic", nil)
+		s.Handler().ServeHTTP(r, req)
+		if r.Code != 405 {
+			t.Errorf("POST: %d", r.Code)
+		}
+	}
+	// with nothing configured it still answers, honestly
+	bare := New(Config{ReposDir: s.cfg.ReposDir, Auth: s.cfg.Auth})
+	w = get(bare, "/.well-known/configmagic", "")
+	if !strings.Contains(w.Body.String(), `"type":"none"`) || strings.Contains(w.Body.String(), "admin") {
+		t.Errorf("%s", w.Body.String())
+	}
+	// the request page serves it too
+	if w := httptest.NewRecorder(); true {
+		s.RequestHandler().ServeHTTP(w, httptest.NewRequest("GET", "/.well-known/configmagic", nil))
+		if w.Code != 200 {
+			t.Errorf("request page: %d", w.Code)
+		}
+	}
+
+	// the directory needs a sign-in
+	if get(s, "/api/projects", "").Code != 401 {
+		t.Error("directory without sign-in")
+	}
+	dir := func(email string) []DirectoryEntry {
+		w := get(s, "/api/projects", email)
+		var out struct {
+			API      string
+			Projects []DirectoryEntry
+		}
+		if w.Code != 200 {
+			t.Fatalf("%s: %d", email, w.Code)
+		}
+		json.Unmarshal(w.Body.Bytes(), &out)
+		if out.API != "1" {
+			t.Errorf("api %q", out.API)
+		}
+		return out.Projects
+	}
+	// boss is on sviatlana's list and holds the "a" right there
+	if p := dir("boss@example.org"); len(p) != 1 || p[0].Name != "sviatlana" || p[0].Role != "administrator" || !p[0].Account || p[0].CloneURL != "https://sviatlana.example.org/" {
+		t.Errorf("boss: %+v", p)
+	}
+	// new@ is on the list but has no account yet
+	if p := dir("new@example.org"); len(p) != 1 || p[0].Role != "reader" || p[0].Account {
+		t.Errorf("new: %+v", p)
+	}
+	// a stranger sees nothing, and it is not an error
+	if p := dir("stranger@example.org"); len(p) != 0 {
+		t.Errorf("stranger: %+v", p)
+	}
+	// a global administrator sees every project
+	if p := dir("root@example.org"); len(p) != 2 || p[0].Role != "administrator" {
+		t.Errorf("root: %+v", p)
+	}
+	// a project open to everyone is listed for any signed-in person
+	os.WriteFile(filepath.Join(s.cfg.EmailsDir, "other.txt"), []byte("*@*\n"), 0o600)
+	if p := dir("stranger@example.org"); len(p) != 1 || p[0].Name != "other" {
+		t.Errorf("everyone: %+v", p)
+	}
+}
