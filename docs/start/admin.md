@@ -1,7 +1,5 @@
 # Command line and sign-in
 
-**English** · [Français](../fr/start/admin.md)
-
 For technical team members and administrators. Everything the app does is also available as `configmagic` commands. See the [CLI guide](../cli.md) for the full list.
 
 ![Signing in once: you approve a code in the browser, ConfigMagic keeps the token and adds it to requests](../img/diagram-sso.svg)

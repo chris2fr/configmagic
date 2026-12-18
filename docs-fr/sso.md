@@ -1,10 +1,8 @@
 # Serveurs derrière une authentification unique (SSO)
 
-[English](../sso.md) · **Français**
-
 Certains serveurs Fossil, comme `terrafrik.configmagic.com`, sont placés derrière un proxy d'authentification (oauth2-proxy avec Keycloak). Un simple `fossil clone` ne peut pas le franchir, car Fossil ne sait pas faire une connexion OpenID Connect. `configmagic` le sait : il se connecte pour vous, puis parle au serveur par un petit proxy local qui ajoute votre jeton de connexion.
 
-![Se connecter une fois : vous approuvez un code dans le navigateur, ConfigMagic garde le jeton et l'ajoute aux requêtes](../img/diagram-sso.fr.svg)
+![Se connecter une fois : vous approuvez un code dans le navigateur, ConfigMagic garde le jeton et l'ajoute aux requêtes](img/diagram-sso.fr.svg)
 
 ## Utilisation
 

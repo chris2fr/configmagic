@@ -1,7 +1,5 @@
 # Quoi écrire
 
-[English](../../start/writing.md) · **Français**
-
 Un projet répond à une question pour la personne suivante : **« c'est quoi, c'est où, et à qui je demande ? »**
 
 ## La règle unique

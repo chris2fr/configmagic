@@ -1,7 +1,5 @@
 # Deploying
 
-**English** · [Français](../fr/admin/deploy.md)
-
 The administration site must sit behind the same sign-in as the projects. It trusts one header, so nothing but the proxy may reach it.
 
 ## Shape

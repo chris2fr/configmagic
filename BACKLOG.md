@@ -21,7 +21,4 @@ Things noticed and not done yet. Newest first. Delete a line when it is done.
 
 ## Multilingual site (added after v0.1.10)
 
-French pages are marked `lang="fr"` and the theme's own words (search, previous, next, edit) are translated by `mkdocs/hooks.py`. What is still shared: one navigation menu that lists English then French, and one search index.
-
-- Try `mkdocs-static-i18n` for a real per-language site: language switcher, a French menu, French search. It needs the English pages moved (`docs/en/` or `page.en.md`), a new build dependency, and a check of what it offers on the plain MkDocs theme (its switcher is made for Material).
-- Keep the URLs: English at `/`, French at `/fr/`.
+Done in v0.1.12: two sites, `/en/` and `/fr/`, each with its own menu, search and theme words, and a landing page at `/` that picks the language from the browser (`?choose` shows the choice). Left: a French page that has no English twin (or the reverse) gets no language link; keep `docs/` and `docs-fr/` in step by hand.

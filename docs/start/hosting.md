@@ -1,7 +1,5 @@
 # Hosting a project
 
-**English** · [Français](../fr/start/hosting.md)
-
 For the person who runs the server. A hosted project is one Fossil repository file served at its own address, for example `https://sviatlana.configmagic.com/`. People open it in a browser and sync with the ConfigMagic app.
 
 ![An administrator signs in through the gate to the administration site, which adds e-mails, creates accounts and logs every change](../img/diagram-access.svg)

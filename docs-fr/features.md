@@ -1,10 +1,8 @@
 # Ce que fait chaque partie
 
-[English](../features.md) · **Français**
-
 ConfigMagic a quatre façons d'atteindre un projet. Elles partagent les mêmes projets et le même historique, mais chacune est bonne pour des choses différentes.
 
-![Quatre façons d'entrer : Fossil natif, l'application de bureau, le site d'administration et l'appli mobile atteignent le même projet](../img/diagram-ways.fr.svg)
+![Quatre façons d'entrer : Fossil natif, l'application de bureau, le site d'administration et l'appli mobile atteignent le même projet](img/diagram-ways.fr.svg)
 
 | Partie | Ce que c'est | Où ça tourne |
 |---|---|---|

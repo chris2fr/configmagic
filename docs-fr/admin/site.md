@@ -1,10 +1,8 @@
 # Site d'administration
 
-[English](../../admin/site.md) · **Français**
-
 `configmagic serve-admin` est un petit serveur web, un mode du même programme que l'application. Il liste et modifie les utilisateurs Fossil et les e-mails autorisés de chaque projet d'un serveur. La page existe en français et en anglais.
 
-![Un administrateur passe la passerelle jusqu'au site d'administration, qui ajoute les e-mails, crée les comptes et journalise chaque changement](../../img/diagram-access.fr.svg)
+![Un administrateur passe la passerelle jusqu'au site d'administration, qui ajoute les e-mails, crée les comptes et journalise chaque changement](../img/diagram-access.fr.svg)
 
 ```bash
 configmagic serve-admin --repos /var/fossil \

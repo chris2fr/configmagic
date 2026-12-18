@@ -1,7 +1,5 @@
 # CLI guide
 
-**English** · [Français](fr/cli.md)
-
 `configmagic` is a single static Go binary (Linux, macOS, Windows; amd64 and arm64) that wraps Fossil. The release downloads include Fossil, so there is nothing else to install; only the Linux arm64 build and builds from source use the `fossil` on your `PATH` (see [What you need](index.md#what-you-need)). Download one from the [releases page](https://github.com/chris2fr/configmagic/releases), or build with `make build`.
 
 ## Graphical interface

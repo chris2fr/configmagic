@@ -1,10 +1,8 @@
 # Je viens d'arriver
 
-[English](../../start/joined.md) · **Français**
-
 Il n'y a rien à installer pour lire et améliorer un projet. Il suffit d'un navigateur et de l'adresse du projet, que vous donne la personne qui le gère (par exemple `https://sviatlana.configmagic.com/`).
 
-![Quatre étapes avec un navigateur : se connecter, lire, modifier le wiki, ouvrir un ticket](../../img/diagram-join.fr.svg)
+![Quatre étapes avec un navigateur : se connecter, lire, modifier le wiki, ouvrir un ticket](../img/diagram-join.fr.svg)
 
 ## 1. Se connecter
 
@@ -53,7 +51,7 @@ Voir [Quoi écrire](writing.md) pour une organisation conseillée.
 
 **« Il y a quelque chose à décider ou à corriger, et ce n'est pas une retouche rapide. »** Ouvrez un ticket : un titre clair (« renouveler le certificat de l'intranet »), ce que vous attendez, qui est concerné. Les tickets gardent ensemble la conversation et le résultat, et la réponse reste retrouvable dans un an.
 
-**« On m'a dit que je n'ai pas accès. »** Vous êtes connecté mais pas sur la liste autorisée du projet. Demandez à la personne qui gère le serveur ; un administrateur ajoute votre e-mail et vous pouvez réessayer aussitôt ([comment cela marche](../../admin/site.md#scenarios)).
+**« On m'a dit que je n'ai pas accès. »** Vous êtes connecté mais pas sur la liste autorisée du projet. Demandez à la personne qui gère le serveur ; un administrateur ajoute votre e-mail et vous pouvez réessayer aussitôt ([comment cela marche](../admin/site.md#scenarios)).
 
 **« Je n'ai que mon téléphone. »** Tout ce qui est sur cette page marche dans le navigateur d'un téléphone, et il existe une [appli pour téléphone](phone.md).
 

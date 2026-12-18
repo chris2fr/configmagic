@@ -1,7 +1,5 @@
 # What each part can do
 
-**English** · [Français](fr/features.md)
-
 ConfigMagic has four ways to reach a project. They share the same projects and the same history, but each is good at different things.
 
 ![Four ways in: native Fossil, the desktop app, the administration site and the phone app all reach the same project](img/diagram-ways.svg)

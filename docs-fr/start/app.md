@@ -1,10 +1,8 @@
 # Travailler avec les fichiers : l'application
 
-[English](../../start/app.md) · **Français**
-
 Utilisez l'application quand vous voulez les **fichiers** du projet sur votre ordinateur : configuration, scripts, documents. Vous les modifiez avec vos outils habituels, puis vous partagez vos changements.
 
-![La boucle : cloner, modifier, valider (les secrets sont refusés), synchroniser, recommencer](../../img/diagram-files.fr.svg)
+![La boucle : cloner, modifier, valider (les secrets sont refusés), synchroniser, recommencer](../img/diagram-files.fr.svg)
 
 ## 1. Installer
 
@@ -73,8 +71,8 @@ L'interface existe en anglais et en français (EN | FR en haut du menu latéral)
 
 **J'ai besoin d'une version plus ancienne.** **Historique** liste toutes les versions ; **Aller à une version** y retourne ; **Revenir à la dernière** revient.
 
-**L'aspect du projet.** La section **Thème** applique le thème ConfigMagic à un projet (aperçu d'abord, rétablissement à tout moment) : voir [Thèmes](../../admin/skins.md).
+**L'aspect du projet.** La section **Thème** applique le thème ConfigMagic à un projet (aperçu d'abord, rétablissement à tout moment) : voir [Thèmes](../admin/skins.md).
 
-**Gérer les personnes.** Si votre administrateur l'a mis en place, la section **Comptes** du projet liste qui a un compte, en crée un, change les droits, donne un nouveau mot de passe ou supprime, depuis l'application elle-même. Réglez d'abord l'adresse du site d'administration dans **Réglages** ([Site d'administration](../../admin/site.md#depuis-lapplication-de-bureau-et-linterface-web)).
+**Gérer les personnes.** Si votre administrateur l'a mis en place, la section **Comptes** du projet liste qui a un compte, en crée un, change les droits, donne un nouveau mot de passe ou supprime, depuis l'application elle-même. Réglez d'abord l'adresse du site d'administration dans **Réglages** ([Site d'administration](../admin/site.md#depuis-lapplication-de-bureau-et-linterface-web)).
 
-**« Accès refusé » au clonage ou à la synchronisation.** Le serveur a répondu, mais pas en votre faveur. L'application montre qui il a vu (votre e-mail et votre compte Fossil, d'après votre connexion), ce qui a été refusé (lire, copier, envoyer des changements) et une demande toute prête. **Copiez la demande** et envoyez-la à la personne qui gère ce serveur ; elle vous ajoute dans le [site d'administration](../../admin/site.md). Si c'est la connexion qui n'a pas été acceptée, utilisez à nouveau **Se connecter…**, et vérifiez votre mot de passe Fossil si vous en gardez un.
+**« Accès refusé » au clonage ou à la synchronisation.** Le serveur a répondu, mais pas en votre faveur. L'application montre qui il a vu (votre e-mail et votre compte Fossil, d'après votre connexion), ce qui a été refusé (lire, copier, envoyer des changements) et une demande toute prête. **Copiez la demande** et envoyez-la à la personne qui gère ce serveur ; elle vous ajoute dans le [site d'administration](../admin/site.md). Si c'est la connexion qui n'a pas été acceptée, utilisez à nouveau **Se connecter…**, et vérifiez votre mot de passe Fossil si vous en gardez un.

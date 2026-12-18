@@ -1,7 +1,5 @@
 # Why Fossil
 
-**English** · [Français](fr/fossil.md)
-
 ConfigMagic uses [Fossil SCM](https://fossil-scm.org) to manage configuration. Fossil suits configuration management well:
 
 | Need | What Fossil gives you |

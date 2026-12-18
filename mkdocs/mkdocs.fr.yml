@@ -1,0 +1,58 @@
+site_name: ConfigMagic.com
+repo_url: https://github.com/chris2fr/configmagic
+edit_uri: edit/master/docs-fr/
+markdown_extensions:
+    - pymdownx.tasklist
+    - toc:
+        permalink: True
+        toc_depth: 3
+    #- smarty
+    #- sane_lists
+    
+theme:
+    name: mkdocs
+    locale: fr
+    #name: readthedocs
+    #name: material
+    navigation_depth: 3
+    #nav_style: dark
+    #custom_dir: mannmkdocstheme/
+    prev_next_buttons_location: both
+    collapse_navigation: true
+    #features:
+    #    - tabs
+
+extra_css:
+    - css/custom.css
+
+nav:
+    - Accueil: index.md
+    - Par où commencer:
+        - Choisir son parcours: start/index.md
+        - Je viens d'arriver: start/joined.md
+        - Travailler avec les fichiers: start/app.md
+        - Ligne de commande et connexion: start/admin.md
+        - Sur votre téléphone: start/phone.md
+        - Héberger un projet: start/hosting.md
+        - Quoi écrire: start/writing.md
+    - Référence:
+        - Ce que fait chaque partie: features.md
+        - Pourquoi Fossil: fossil.md
+        - Fossil sans ConfigMagic: without-configmagic.md
+        - Ligne de commande: cli.md
+        - Authentification unique: sso.md
+        - Les sites de ConfigMagic: sites.md
+        - Compiler et publier: build.md
+    - Administration technique:
+        - Vue d'ensemble: admin/index.md
+        - Site d'administration: admin/site.md
+        - Thèmes: admin/skins.md
+        - Déployer: admin/deploy.md
+        - Exploitation: admin/operations.md
+
+hooks:
+    - hooks.py
+
+site_url: https://www.configmagic.com/fr/
+docs_dir: ../docs-fr
+site_dir: ../site/fr

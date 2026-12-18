@@ -1,7 +1,5 @@
 # Administration technique
 
-[English](../../admin/index.md) · **Français**
-
 Pour les personnes qui font tourner les serveurs ConfigMagic. Rien ici n'est nécessaire pour *utiliser* un projet ; voir [Par où commencer](../start/index.md).
 
 ## Les éléments

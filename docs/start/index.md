@@ -1,7 +1,5 @@
 # Start here
 
-**English** · [Français](../fr/start/index.md)
-
 ConfigMagic keeps the *map* of your systems: what is deployed, where it lives, who owns it, and **where the passwords are kept and how to get to them** (never the passwords themselves). Each system, server or client is a **project**, stored on a shared server so everyone sees the same thing.
 
 Pick the path that matches what you do:

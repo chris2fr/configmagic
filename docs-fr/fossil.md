@@ -1,7 +1,5 @@
 # Pourquoi Fossil
 
-[English](../fossil.md) · **Français**
-
 ConfigMagic utilise [Fossil SCM](https://fossil-scm.org) pour gérer la configuration. Fossil convient bien à cet usage :
 
 | Besoin | Ce que Fossil apporte |
@@ -26,7 +24,7 @@ Le savoir sur la configuration n'aide que s'il est tenu à jour, et cela dépend
 - **Un format stable et documenté.** Le fichier est du SQLite, l'un des formats les plus répandus et les plus durables, le savoir reste donc lisible pendant des décennies.
 - **Pas seulement pour les développeurs.** Un collègue qui n'installe rien peut lire et améliorer le wiki dans un navigateur ([Je viens d'arriver](start/joined.md)).
 
-![Les erreurs coûtent peu : un changement erroné est suivi d'une nouvelle version, jamais d'une perte](../img/diagram-recover.fr.svg)
+![Les erreurs coûtent peu : un changement erroné est suivi d'une nouvelle version, jamais d'une perte](img/diagram-recover.fr.svg)
 
 ### Un parcours d'apprentissage
 

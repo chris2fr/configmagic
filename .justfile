@@ -58,11 +58,11 @@ gui: build
 # Create the Python virtualenv (.venv) with what the website build needs. Safe to run again.
 venv:
     test -x .venv/bin/python || python3 -m venv .venv
-    .venv/bin/pip install --quiet --upgrade mkdocs pymdown-extensions
+    .venv/bin/pip install --quiet --upgrade mkdocs babel pymdown-extensions
 
 # Build the website into ./site with MkDocs (the same build the server runs).
 mkdocs: venv
-    cd mkdocs && ../.venv/bin/mkdocs build
+    PATH="$PWD/.venv/bin:$PATH" scripts/build-site.sh
     rsync -a ./site/ /var/www/configmagic
 
 # Same as `mkdocs`.

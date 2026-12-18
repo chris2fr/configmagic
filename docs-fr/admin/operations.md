@@ -1,7 +1,5 @@
 # Exploitation
 
-[English](../../admin/operations.md) · **Français**
-
 ## Sauvegardes
 
 Sauvegardez les fichiers `.fossil`, le dossier `emails`, `admins.txt` et le journal d'audit. Un dépôt Fossil est un fichier SQLite : arrêtez les écritures ou utilisez `fossil backup` (ou `sqlite3 .backup`) pour une copie cohérente.

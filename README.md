@@ -2,9 +2,9 @@
 
 <p align="center"><img src="branding/logo.svg" alt="A dog resting a paw on a computer mouse" width="220"></p>
 
-Documentation in [./docs](./docs).
+Documentation: English in [./docs](./docs), French in [./docs-fr](./docs-fr).
 
-Build command `cd mkdocs; mkdocs build`
+Two websites, English in [./docs](./docs) and French in [./docs-fr](./docs-fr), plus a landing page that picks the language: build all of it with `scripts/build-site.sh` (needs `pip install mkdocs babel pymdown-extensions`); the result is in `site/` (`en/`, `fr/`, `index.html`).
 
 Site resulting from build [./site](./site). The website is not in the repositry, .gitignore is configured this way, but a webhook publishes it to [ConfigMagic.com](https://www.configmagic.com)
 

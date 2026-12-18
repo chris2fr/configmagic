@@ -1,7 +1,5 @@
 # Using Fossil without ConfigMagic
 
-**English** · [Français](fr/without-configmagic.md)
-
 ConfigMagic is a convenience layer. Everything it stores is plain Fossil, an open and documented format, so you are never locked in. If ConfigMagic disappeared tomorrow, your history, wiki and tickets would still be yours, readable with free tools.
 
 ## What ConfigMagic actually keeps

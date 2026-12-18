@@ -1,7 +1,5 @@
 # Déployer
 
-[English](../../admin/deploy.md) · **Français**
-
 Le site d'administration doit se trouver derrière la même connexion que les projets. Il fait confiance à un en-tête : seul le proxy doit pouvoir l'atteindre.
 
 ## Schéma

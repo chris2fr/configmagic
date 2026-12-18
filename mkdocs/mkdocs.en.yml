@@ -48,34 +48,10 @@ nav:
         - Skins: admin/skins.md
         - Deploying: admin/deploy.md
         - Operations: admin/operations.md
-    - Français:
-        - Accueil: fr/index.md
-        - Par où commencer:
-            - Choisir son parcours: fr/start/index.md
-            - Je viens d'arriver: fr/start/joined.md
-            - Travailler avec les fichiers: fr/start/app.md
-            - Ligne de commande et connexion: fr/start/admin.md
-            - Sur votre téléphone: fr/start/phone.md
-            - Héberger un projet: fr/start/hosting.md
-            - Quoi écrire: fr/start/writing.md
-        - Référence:
-            - Ce que fait chaque partie: fr/features.md
-            - Pourquoi Fossil: fr/fossil.md
-            - Fossil sans ConfigMagic: fr/without-configmagic.md
-            - Ligne de commande: fr/cli.md
-            - Authentification unique: fr/sso.md
-            - Les sites de ConfigMagic: fr/sites.md
-            - Compiler et publier: fr/build.md
-        - Administration technique:
-            - Vue d'ensemble: fr/admin/index.md
-            - Site d'administration: fr/admin/site.md
-            - Thèmes: fr/admin/skins.md
-            - Déployer: fr/admin/deploy.md
-            - Exploitation: fr/admin/operations.md
 
 hooks:
     - hooks.py
 
+site_url: https://www.configmagic.com/en/
 docs_dir: ../docs
-
-site_dir: ../site
+site_dir: ../site/en

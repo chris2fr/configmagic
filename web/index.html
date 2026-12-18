@@ -633,7 +633,7 @@ const ACTIONS = {
   browser: () => $('inbrowser').click(), settings: () => openSettings(), about: () => openAbout(),
   'lang-en': () => setLang('en'), 'lang-fr': () => setLang('fr'),
   'theme-system': () => setTheme('system'), 'theme-light': () => setTheme('light'), 'theme-dark': () => setTheme('dark'),
-  docs: () => openURL(SITE), sites: () => openURL(SITE + 'sites/'), source: () => openURL(SRC),
+  docs: () => openURL(SITE + lang + '/'), sites: () => openURL(SITE + lang + '/sites/'), source: () => openURL(SRC),
 };
 const doAction = a => guard(async () => { if (ACTIONS[a]) await ACTIONS[a](); })();
 function setTheme(v) { localStorage.setItem('cm_theme', v); applyTheme(v); }

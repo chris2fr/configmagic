@@ -1,7 +1,5 @@
 # Compiler et publier
 
-[English](../build.md) · **Français**
-
 ## Compiler depuis les sources
 
 Il faut Go (la version indiquée dans `go.mod`). `just` liste les tâches ; le `Makefile` fait la même chose pour celles que la CI utilise.

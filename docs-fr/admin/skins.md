@@ -1,10 +1,8 @@
 # Thèmes
 
-[English](../../admin/skins.md) · **Français**
-
 Un *thème* (skin) Fossil est l'apparence des pages web d'un projet : en-tête, pied de page, style. Il est stocké **dans chaque dépôt** : chaque projet doit donc l'avoir appliqué une fois. ConfigMagic fournit un thème, `configmagic-multilingual` : français, anglais et arabe (de droite à gauche), clair et sombre, adapté aux téléphones, avec un sélecteur de langue (FR | EN | عربي) et une page d'accueil de wiki par langue.
 
-![L'aperçu n'écrit rien ; appliquer garde l'ancien thème en sauvegarde ; rétablir échange](../../img/diagram-skin.fr.svg)
+![L'aperçu n'écrit rien ; appliquer garde l'ancien thème en sauvegarde ; rétablir échange](../img/diagram-skin.fr.svg)
 
 ## Appliquer
 

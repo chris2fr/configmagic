@@ -1,8 +1,6 @@
 # ConfigMagic.com
 
-<img src="../img/logo.svg" alt="Un chien pose la patte sur une souris d'ordinateur" width="240" style="float:right;margin:0 0 1rem 1rem">
-
-[English](../index.md) · **Français**
+<img src="img/logo.svg" alt="Un chien pose la patte sur une souris d'ordinateur" width="240" style="float:right;margin:0 0 1rem 1rem">
 
 [ConfigMagic.com](https://www.configmagic.com/) est un site de gestion de configuration en tout genre !
 
@@ -17,14 +15,14 @@ Je ne suis pas certain de la meilleure façon d'y arriver, mais j'ai le sentimen
 ## Qui est qui
 
 <table><tr>
-<td style="text-align:center"><img src="../img/cat.svg" alt="Le chat" width="80"><br><b>Le chat</b><br>est un guide dont le rôle change d'une image à l'autre. Ici, il garde le projet et tout son historique.</td>
-<td style="text-align:center"><img src="../img/dog.svg" alt="Le chien" width="80"><br><b>Le chien</b><br>c'est vous, l'utilisateur, et aussi ConfigMagic : le programme et le site qui gardent tout en ordre, avec une souris d'ordinateur.</td>
-<td style="text-align:center"><img src="../img/ladybug.svg" alt="La coccinelle" width="80"><br><b>La coccinelle</b><br>c'est un changement, comme la correction d'un bug : une nouvelle version de quelque chose.</td>
+<td style="text-align:center"><img src="img/cat.svg" alt="Le chat" width="80"><br><b>Le chat</b><br>est un guide dont le rôle change d'une image à l'autre. Ici, il garde le projet et tout son historique.</td>
+<td style="text-align:center"><img src="img/dog.svg" alt="Le chien" width="80"><br><b>Le chien</b><br>c'est vous, l'utilisateur, et aussi ConfigMagic : le programme et le site qui gardent tout en ordre, avec une souris d'ordinateur.</td>
+<td style="text-align:center"><img src="img/ladybug.svg" alt="La coccinelle" width="80"><br><b>La coccinelle</b><br>c'est un changement, comme la correction d'un bug : une nouvelle version de quelque chose.</td>
 </tr></table>
 
 Le chien, avec ConfigMagic, garde un changement, et il est gardé pour tout le monde, avec son historique.
 
-![L'utilisateur (chien, avec ConfigMagic) travaille sur un changement (coccinelle), gardé dans un projet Fossil que les autres peuvent lire](../img/diagram-overview.fr.svg)
+![L'utilisateur (chien, avec ConfigMagic) travaille sur un changement (coccinelle), gardé dans un projet Fossil que les autres peuvent lire](img/diagram-overview.fr.svg)
 
 ## Approche actuelle
 

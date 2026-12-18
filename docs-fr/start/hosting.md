@@ -1,10 +1,8 @@
 # Héberger un projet
 
-[English](../../start/hosting.md) · **Français**
-
 Pour la personne qui gère le serveur. Un projet hébergé est un fichier de dépôt Fossil servi à sa propre adresse, par exemple `https://sviatlana.configmagic.com/`. On l'ouvre dans un navigateur et on synchronise avec l'application ConfigMagic.
 
-![Un administrateur passe la passerelle jusqu'au site d'administration, qui ajoute les e-mails, crée les comptes et journalise chaque changement](../../img/diagram-access.fr.svg)
+![Un administrateur passe la passerelle jusqu'au site d'administration, qui ajoute les e-mails, crée les comptes et journalise chaque changement](../img/diagram-access.fr.svg)
 
 ## Ce qu'il faut
 
@@ -63,9 +61,9 @@ Donnez aux membres ordinaires les droits de lecture, de wiki et de tickets, et r
 
 ## Scénarios
 
-**Mettre un nouveau projet en ligne.** Créez le fichier de dépôt (`configmagic init` puis copiez le fichier `.fossil`, ou `fossil new`), donnez-lui un nom d'hôte et un enregistrement DNS, pointez le frontal web dessus, puis appliquez le thème ([Thèmes](../../admin/skins.md)). La liste de contrôle ci-dessus couvre chaque étape ; un projet qui n'est pas installé sur le serveur répond par une erreur (comme un 502 du relais local), pas par une page vide.
+**Mettre un nouveau projet en ligne.** Créez le fichier de dépôt (`configmagic init` puis copiez le fichier `.fossil`, ou `fossil new`), donnez-lui un nom d'hôte et un enregistrement DNS, pointez le frontal web dessus, puis appliquez le thème ([Thèmes](../admin/skins.md)). La liste de contrôle ci-dessus couvre chaque étape ; un projet qui n'est pas installé sur le serveur répond par une erreur (comme un 502 du relais local), pas par une page vide.
 
-**Donner accès à quelqu'un.** Ajoutez son e-mail à la liste autorisée sur le [site d'administration](../../admin/site.md). La personne se connecte avec son compte habituel et un compte est créé à la première connexion ; vous pouvez aussi le créer vous-même et régler ses droits.
+**Donner accès à quelqu'un.** Ajoutez son e-mail à la liste autorisée sur le [site d'administration](../admin/site.md). La personne se connecte avec son compte habituel et un compte est créé à la première connexion ; vous pouvez aussi le créer vous-même et régler ses droits.
 
 **Quelqu'un part.** Retirez l'e-mail de la liste autorisée et supprimez le compte. L'historique reste : le travail qu'il ou elle a fait lui est toujours attribué.
 

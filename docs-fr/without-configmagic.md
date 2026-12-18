@@ -1,7 +1,5 @@
 # Utiliser Fossil sans ConfigMagic
 
-[English](../without-configmagic.md) · **Français**
-
 ConfigMagic est une couche de confort. Tout ce qu'il conserve est du Fossil ordinaire, un format ouvert et documenté : vous n'êtes jamais enfermé. Si ConfigMagic disparaissait demain, votre historique, votre wiki et vos tickets resteraient à vous, lisibles avec des outils libres.
 
 ## Ce que ConfigMagic conserve réellement

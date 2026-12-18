@@ -1,7 +1,5 @@
 # What to write
 
-**English** · [Français](../fr/start/writing.md)
-
 A project answers one question for the next person: **"what is this, where is it, and who do I ask?"**
 
 ## The one rule

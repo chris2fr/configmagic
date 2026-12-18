@@ -1,7 +1,5 @@
 # Work with files: the app
 
-**English** · [Français](../fr/start/app.md)
-
 Use the app when you want the project's **files** on your computer: configuration, scripts, documents. You edit them with your usual tools, then share your changes.
 
 ![The loop: clone, edit, commit (secrets are refused), sync, repeat](../img/diagram-files.svg)

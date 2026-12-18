@@ -1,7 +1,5 @@
 # Skins
 
-**English** · [Français](../fr/admin/skins.md)
-
 A Fossil *skin* is the look of a project's web pages: header, footer, style. It is stored **inside each repository**, so every project needs it applied once. ConfigMagic ships one skin, `configmagic-multilingual`: French, English and Arabic (right-to-left), light and dark, phone-friendly, with a language switch (FR | EN | عربي) and a starter wiki index per language.
 
 ![Preview writes nothing; apply keeps the previous skin as a backup; restore swaps back](../img/diagram-skin.svg)

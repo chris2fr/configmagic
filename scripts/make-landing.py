@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Write site/index.html (the language landing page) and small redirect pages at the
+old English addresses (www.configmagic.com/cli/ -> /en/cli/). Run after both MkDocs
+builds; see scripts/build-site.sh."""
+import pathlib
+
+site = pathlib.Path(__file__).resolve().parent.parent / "site"
+
+LANDING = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ConfigMagic.com</title>
+<link rel="icon" href="en/img/favicon.ico">
+<link rel="alternate" hreflang="en" href="en/">
+<link rel="alternate" hreflang="fr" href="fr/">
+<link rel="alternate" hreflang="x-default" href="en/">
+<noscript><meta http-equiv="refresh" content="8;url=en/"></noscript>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;font:1.1rem/1.5 system-ui,sans-serif;color:#1c1f22;background:#f4f6f6;text-align:center}
+main{padding:2rem;max-width:34rem}
+img{width:160px;height:auto}
+h1{font-size:1.8rem;margin:.5rem 0 1.5rem}
+.go{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+.go a{display:block;min-width:9rem;padding:.9rem 1.4rem;border-radius:10px;background:#2f6f3e;color:#fff;text-decoration:none;font-weight:600}
+.go a:focus,.go a:hover{background:#245830}
+p{color:#4a5258}
+</style>
+</head>
+<body>
+<main>
+<img src="en/img/logo.svg" alt="">
+<h1>ConfigMagic.com</h1>
+<p>Choose your language · Choisissez votre langue</p>
+<div class="go"><a href="en/" lang="en" hreflang="en">English</a><a href="fr/" lang="fr" hreflang="fr">Français</a></div>
+</main>
+<script>
+// Go to the language the browser prefers (first of its list that we have; English if none).
+// "?choose" or "#choose" shows this page without redirecting.
+(function(){
+  if(/choose/.test(location.search+location.hash))return;
+  var l=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||"en"]);
+  for(var i=0;i<l.length;i++){var c=String(l[i]).toLowerCase().slice(0,2);
+    if(c==="fr"||c==="en"){location.replace(c+"/");return}}
+  location.replace("en/");
+})();
+</script>
+</body>
+</html>
+"""
+
+STUB = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>ConfigMagic.com</title>
+<link rel="canonical" href="/en/{u}"><meta http-equiv="refresh" content="0;url=/en/{u}">
+<script>location.replace("/en/{u}"+location.hash)</script></head>
+<body><p><a href="/en/{u}">Moved to /en/{u}</a></p></body></html>
+"""
+
+(site / "index.html").write_text(LANDING, encoding="utf-8")
+n = 0
+for f in sorted((site / "en").rglob("index.html")):
+    u = f.parent.relative_to(site / "en").as_posix()
+    if u == ".":
+        continue
+    dest = site / u
+    if dest.exists():          # /fr/ and /en/ themselves, or anything real
+        continue
+    dest.mkdir(parents=True)
+    (dest / "index.html").write_text(STUB.format(u=u + "/"), encoding="utf-8")
+    n += 1
+print("landing page and", n, "redirect pages written in", site)

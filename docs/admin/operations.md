@@ -1,7 +1,5 @@
 # Operations
 
-**English** · [Français](../fr/admin/operations.md)
-
 ## Backups
 
 Back up the `.fossil` files, the `emails` folder, `admins.txt` and the audit log. A Fossil repository is one SQLite file: stop writers or use `fossil backup` (or `sqlite3 .backup`) for a consistent copy.

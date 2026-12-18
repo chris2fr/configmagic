@@ -1,7 +1,5 @@
 # Administration site
 
-**English** · [Français](../fr/admin/site.md)
-
 `configmagic serve-admin` is a small web server, a mode of the same program as the app. It lists and edits the Fossil users and the allowed e-mails of every project on a server. The page is in English and French.
 
 ![An administrator signs in through the gate to the administration site, which adds e-mails, creates accounts and logs every change](../img/diagram-access.svg)

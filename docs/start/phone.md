@@ -1,7 +1,5 @@
 # On your phone
 
-**English** · [Français](../fr/start/phone.md)
-
 ## The ConfigMagic app for Android and iOS
 
 There is a small ConfigMagic app for phones. It does not run Fossil on the phone, which phones do not allow; it is a shell around the pages your server serves. You add the address your administrator gave you (`https://…`, plain web addresses only), sign in as usual, and use the wiki, tickets and administration site below. The app remembers your servers and your sign-in, and opens the last server you used. Menu: **Servers** goes back to the list, **Reload** refreshes the page. Downloads open in the phone's browser, and only `https` pages are ever loaded.
