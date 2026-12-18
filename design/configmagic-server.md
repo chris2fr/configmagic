@@ -39,6 +39,7 @@ One process, one configuration, **services that are switched on one by one**. A 
 | `requests` | The public "ask for access" page, writes request files the admin site already reads | flakeops' request page |
 | `front` | Optional: serves the repositories itself (supervises `fossil server`/`fossil http`, checks who may reach which repository, hands Fossil the identity) | new |
 | `skins` | Applies or updates the skin on projects on demand or on a schedule | `core.ApplySkin` |
+| `federation` | Lets servers exchange projects and their settings, primary to secondary, the way BIND servers exchange zones (section 11) | new |
 
 The commands people already know stay: `configmagic serve-admin …` keeps working as a thin alias of `configmagic-server run` with only `admin` on. `configmagic` (the desktop/CLI program) and `configmagic-server` share `internal/core`; only the server pulls in the HTTP services.
 
@@ -151,8 +152,92 @@ One JSON file (comments are not JSON: keep the explanation in the docs and in `c
 5. **`requests` and `hostlist` as services.** The request page moves in; the file contract stays exactly as shipped (`courriel`, `projet`, `statut`…), so nothing already deployed breaks.
 6. **`front`** if the spike in step 4 holds. Per-repository access check, identity hand-off, supervision of the Fossil process.
 7. **`password`, `mtls`, `oauth2`, `fossil`** as asked for; each is small once the interface exists.
+8. **`federation`** (section 11), in three cuts: (a) the journal and serial in the primary, `/.well-known/configmagic` and `zone status`; (b) signed `zones`/IXFR/AXFR and a secondary that pulls settings; (c) NOTIFY, Fossil content pull, expiry, forwarding and promotion.
 
 Release shape: `configmagic-server-linux-amd64/arm64` (and macOS, Windows if wanted) as release assets next to the existing ones, same Fossil binary bundling question as the desktop (decision in section 9).
+
+## 11. Servers talking to each other (inspired by BIND)
+
+I read "stuff between them" as: **servers keep each other's projects up to date**, as BIND servers do with zones. DNS solved this well and the vocabulary maps closely, so the design borrows it on purpose.
+
+### 11.1 The mapping
+
+| BIND | ConfigMagic |
+|---|---|
+| Zone | A **project**: the Fossil repository plus its ConfigMagic settings (allowed list, skin stamp, request-access address, project description) |
+| Primary (master) / secondary (slave) | A server is **primary** for the projects it owns and **secondary** for copies it holds. One server can be both, per project. One writer per project: no multi-master, so no merge conflicts |
+| SOA serial | A **serial** per project: a counter that goes up on every change to its settings, and Fossil's own state for the repository content |
+| NOTIFY | The primary tells its secondaries "this project changed"; the secondary then pulls. Polling is only the fallback |
+| AXFR / IXFR | **Full copy** / **incremental copy since serial N** of the settings; the repository content moves by Fossil's own sync, which is already incremental |
+| SOA refresh / retry / expire | Same three timers per secondary: how often to check, how soon to retry after a failure, and how long to keep serving a stale copy before going read-only and saying so |
+| TSIG keys, `allow-transfer`, `allow-notify` | Shared **signing keys** (pointers to files) and per-project lists of which peer may notify and which may fetch |
+| Delegation (NS records) | A project name or prefix (`fossil/*`) **delegated** to another server: the parent answers with a redirect to it and lists it in the admin site as "hosted elsewhere" |
+| Views (split horizon) | Different **listings** for different audiences: what a peer or an anonymous visitor may learn about a project is a choice per audience |
+| Stub / forwarder | A server that only knows **where** a project lives and sends the person there; and "update forwarding": a request or edit made on a secondary is forwarded to the primary |
+
+### 11.2 What moves, and what never does
+
+| Moves | Why | How |
+|---|---|---|
+| Repository content (check-ins, wiki, tickets, forum) | The point of a secondary: a read copy that survives the primary | Fossil's own `sync`/`clone`, pull-only on the secondary, triggered by NOTIFY. Nothing new to invent |
+| The project's allowed list (including `*@*`), administrators' list | So a secondary admits the same people | Settings transfer (IXFR/AXFR below) |
+| Skin stamp and skin | Same look everywhere | Settings transfer; the secondary applies it to its copy |
+| Where to ask for access (`request-access` address) | A refused person on the secondary is sent to the right page | Settings transfer |
+| The list of projects a peer offers, and their serials | Discovery | `GET /.well-known/configmagic` and the zone list |
+| **Never:** passwords or password hashes, tokens, signing keys, the audit log, access requests in progress, anything in a secret file | Pointers, never secrets; each server's history is its own | Not in the wire format at all |
+
+**Accounts are derived, not copied.** A secondary computes its Fossil accounts from the transferred allowed list (the `accounts` service), exactly as the primary does. With the `REMOTE_USER` bridge of section 5 nobody needs a Fossil password, so there is nothing secret to keep in step. Passwords (for people who use `fossil clone` with one) are per server by design.
+
+**Access requests** are written where the person asked (the secondary's request page) but are *forwarded to the primary*, which owns the list; the secondary shows the person that the request was sent.
+
+**Audit logs** stay local. Each change records its server and, for a forwarded one, the origin; an optional log-shipping service can send them to one place, but that is a separate feature.
+
+### 11.3 The wire protocol
+
+HTTPS and JSON, no new transport. All of it under one prefix so a gate or firewall can treat it as one thing.
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /.well-known/configmagic` | Public, small: server name, version, the request-access address, the peer API prefix, which projects it lists publicly. Also what a client reads to find where to ask for access |
+| `GET /xfer/zones` (signed) | The projects this peer may see, each with its serial, role and a digest of its settings |
+| `GET /xfer/zone/<project>?since=<serial>` (signed) | **IXFR**: the changes after that serial, as an ordered list of operations (`list-add`, `list-remove`, `skin-set`, `option-set`), each with its serial; the **AXFR** fallback (the whole settings document) when the serial is older than the primary's journal or unknown |
+| `POST /xfer/notify` (signed) | `{project, serial}`: "I changed". The receiver checks the sender is its configured primary for that project, then pulls. Answered with 202; a repeated NOTIFY is harmless |
+| Fossil's own sync URL | Repository content; secondary pulls with a service identity |
+
+**Signing** is a TSIG-style HMAC-SHA256 over method, path, body hash, a timestamp and a nonce, with a short replay window; keys are named pairs shared by two servers and held as **files**, rotated by adding a second key before removing the first. A peer can instead present a `bearer` token from the identity provider (service account) where there is one; the key remains the default because it needs nothing but the two servers. Every endpoint also checks the peer is on the project's `allow_transfer` / `allow_notify` list.
+
+**Journal and serial.** The primary keeps, per project, an append-only journal of settings changes (one line per operation with its serial) next to the data, trimmed when it grows past a limit. The serial is a counter, not a date, so it is the same however the clocks disagree. The `admin` and `requests` services write changes through one function that appends to the journal; a change made by editing a list file by hand is noticed at the next check (digest differs) and recorded as one `replace` operation.
+
+### 11.4 Roles, failure and promotion
+
+- **One primary per project.** Writes (admin site, accept/refuse, skin) are accepted only by the primary; a secondary refuses with a clear message and, if `update_forwarding` is on, forwards the request.
+- **Secondary expiry.** If the secondary cannot reach the primary for the `expire` time, it keeps serving reads but marks the project **stale** (banner in the admin site and the app, a header on the pages, `check` and `zone status` say so) and stops granting *new* admissions from its old list after a second, shorter limit. Pick the second limit knowing a revoked person stays admitted on a secondary until the next transfer: that is the real price of a copy, and the docs say so.
+- **Promotion is a human act**: `configmagic-server zone promote <project>` on the secondary (bumps the serial past the old primary's), and `zone demote` on the old primary when it returns. There is no automatic election, so no split brain by surprise.
+- A secondary that is behind catches up by IXFR, falls back to AXFR, and the Fossil content by a normal pull; none of it needs the primary's disk.
+
+### 11.5 Configuration
+
+```json
+"federation": {
+  "name": "paris.configmagic.com",
+  "keys":  { "paris-lyon": { "algorithm": "hmac-sha256", "secret_file": "/run/credentials/configmagic.service/paris-lyon" } },
+  "peers": { "lyon": { "url": "https://lyon.configmagic.example/", "key": "paris-lyon" } },
+  "zones": [
+    { "match": "fossil/*", "role": "primary",   "notify": ["lyon"], "allow_transfer": ["lyon"] },
+    { "match": "team/*",   "role": "secondary", "primary": "lyon",  "refresh": "5m", "retry": "1m", "expire": "7d", "stale_admit": "1d", "update_forwarding": true },
+    { "match": "clients/*", "role": "delegated", "to": "lyon" }
+  ]
+}
+```
+
+Commands: `configmagic-server zone list`, `zone status [project]` (role, serial, last transfer, stale or not), `zone transfer <project>` (pull now), `zone notify <project>`, `zone promote|demote <project>`, and `check` also tries every peer.
+
+### 11.6 Limits worth stating
+
+- This is **replication of a project's content and settings between servers you run**, not a global namespace. Names are local; the delegation entry is what ties a name to another server.
+- Eventual consistency, one writer: a person removed on the primary is removed on a secondary after the next transfer, and the NOTIFY makes that seconds, not the `refresh` interval.
+- Federation of *people* (one sign-in across servers) is the identity provider's job, not this feature's: two servers that trust the same OIDC issuer already accept the same person.
+- Fossil already replicates repositories and nothing here changes that; what is new is the settings, the discovery, the permissions and the roles.
 
 ## 9. Decisions needed (and what I would pick)
 
@@ -166,6 +251,9 @@ Release shape: `configmagic-server-linux-amd64/arm64` (and macOS, Windows if wan
 | 6 | Does the server bundle Fossil like the desktop does? | No: it needs Fossil on the server anyway; accept a `--fossil` path and check the version in `check` |
 | 7 | Multi-host (one server, several hostnames, different IdPs) | Not in the first versions; one configuration per instance, run several instances |
 | 8 | Name | `configmagic-server`, as asked |
+| 9 | Federation: BIND-style primary/secondary per project, signed with shared keys? | Yes, after steps 1–5; one writer per project, promotion by hand, no election |
+| 10 | Which things may a secondary do without the primary (reads only, or also new admissions from a stale list)? | Reads always; no new admissions after the `stale_admit` limit |
+| 11 | Is `/.well-known/configmagic` the right place to publish the request-access address too (so clients stop depending on a `Link` header alone)? | Yes, keep the `Link` header as well |
 
 ## 10. What this does not settle
 
