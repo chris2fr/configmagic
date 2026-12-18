@@ -64,6 +64,7 @@ func TestAdminFlags(t *testing.T) {
 		t.Error("no sign-in backend")
 	}
 	cfg.Auth = nil
+	want.Version = Version // set by Main in an earlier test
 	if !reflect.DeepEqual(cfg, want) || listen != "127.0.0.1:1" {
 		t.Errorf("config %+v listen %q", cfg, listen)
 	}
