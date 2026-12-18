@@ -2,7 +2,7 @@
 
 `configmagic-server` is the server side of ConfigMagic in one program: the administration site, the creation of Fossil accounts from the allowed lists, the "ask for access" page and the host list for a sign-in gate. It also signs people in by itself when no proxy does it for them. It is the program that `configmagic serve-admin` grows into: the old command keeps working unchanged.
 
-> **Where it stands.** Built and tested here (Go tests, a fake OpenID provider, real Fossil 2.28), **not yet run on a production server**, and **not yet in the release downloads**: build it with `make build` (or `just build`), which produces `./configmagic-server` next to `./configmagic`. Still to come: the `front` service (access check per repository and Fossil supervision, replacing Caddy and the sign-in proxy), discovery for the apps, and servers that share settings. The design, with the reasons and the open decisions, is in `design/configmagic-server.md` in the repository.
+> **Where it stands.** Built and tested here (Go tests, a fake OpenID provider, real Fossil 2.28), **not yet run on a production server**, and **not yet in the release downloads**: build it with `make build` (or `just build`), which produces `./configmagic-server` next to `./configmagic`. Still to come: TLS and host names in the front door, the apps reading discovery, and servers that share settings. The design, with the reasons and the open decisions, is in `design/configmagic-server.md` in the repository.
 
 ## What it is for
 
@@ -16,6 +16,7 @@ One server hosts many Fossil projects. Around them there are small jobs that som
 | `accounts` | Creates the Fossil account of each person on a project's allowed list; can remove the rights of people who left the list. | `--accounts-every 5m` or `services.accounts` |
 | `hostlist` | Keeps the one list a sign-in gate can read (`--host-list`) up to date, also when lists are edited by hand. | `--host-list-every 5m` or `services.hostlist` |
 | `requests` | The public "ask for access" page. | `--request-page-listen ADDR` or `services.requests` |
+| `front` | The front door: signs people in, checks each project's list, lets Fossil answer as them. | `--front-listen ADDR --state-dir DIR` or `services.front` |
 
 A service that stops or fails stops the whole program (so the service manager restarts it); `SIGINT` and `SIGTERM` end everything cleanly, finishing the requests in progress.
 
@@ -61,6 +62,7 @@ Every setting can be a flag or a key of the configuration file; **a flag wins ov
 | `--accounts-every D`, `--accounts-revoke` | `services.accounts` | The accounts service |
 | `--host-list-every D` | `services.hostlist` | The host list service |
 | `--request-page-listen ADDR` | `services.requests` | The request page |
+| `--front-listen ADDR`, `--front-https`, `--front-max-procs N`, `--state-dir DIR` | `services.front`, `state_dir` | The front door |
 | | `auth` | The sign-in backends, in order (below) |
 
 Durations such as `5m` must be at least a minute. A configuration the program does not understand is refused rather than half used.
@@ -164,6 +166,27 @@ It is served by the administration site and the request page. Fill it in from th
 
 From a terminal, `configmagic discover https://admin.example.org/` prints what a server says about itself, or says that the site is not a ConfigMagic server (it can still be used by its address). The desktop and phone apps do not read this yet.
 
+## The front door (the `front` service)
+
+`--front-listen 127.0.0.1:8140 --state-dir /var/lib/configmagic` (or `"services": { "front": { "enabled": true, "listen": "127.0.0.1:8140", "https": true } }` with `"state_dir"`) serves every Fossil project of `--repos` itself, **in place of the proxy, the sign-in gate and the list file**. A request goes through four steps:
+
+1. **Who is asking?** The `auth` backends decide, exactly as for the administration site. Nobody signed in gets 401 (a browser is sent to sign in when `oidc` is configured).
+2. **May they come in?** The person must be on the project's allowed list (or the list holds `*@*`), or be a global administrator. Anyone else gets **403**, with a page that offers "Ask for access" (when `discovery.request_url` is set) and, for programs, `{"error":"access_denied","cause":"rights","request_url":…}` and a `Link: <…>; rel="https://configmagic.com/rel/request-access"` header that the apps already understand. A project that does not exist gets the very same answer, so a signed-in person cannot find out which projects exist.
+3. **Fossil answers as that person.** Fossil runs as a CGI program for the request with `REMOTE_USER` set to their e-mail: they are logged in to their own Fossil account **without a password**, with that account's rights and their name in the timeline. If they are on the list but have no account yet, Fossil sees the public (what `nobody` may do) until the [accounts service](#accounts-from-the-lists-the-accounts-service) has made it.
+4. **What the front door does not pass on:** the `Authorization` header and its own session cookies never reach Fossil, and a header such as `Remote-User` that a client sends stays an ordinary header: only the front door can set the `REMOTE_USER` that Fossil reads.
+
+Paths are the project names: `https://fossil.example.org/team/beta/timeline` is the project `team/beta` (the longest name, up to three parts, that is a real repository). `/` lists the projects the person may reach, `/api/projects` and `/.well-known/configmagic` are the same as on the administration site, and `/logout` goes to `/auth/logout` with `oidc`, otherwise to `--skin-sso-logout`.
+
+Things to know:
+
+- **The first request to a project switches Fossil's `remote_user_ok` on** in that repository (a row in its `config` table; it is written to the audit log as `remote-user-enable` by the actor `front`). Fossil does not believe `REMOTE_USER` otherwise. If you stop using the front door, you can switch it off again in the repository's Admin → Access page.
+- Accounts must have a password and some rights for Fossil to accept `REMOTE_USER`; the accounts service creates them that way, and an account with no rights (what `--accounts-revoke` leaves) cannot log in this way.
+- `--front-https` (or `"https": true`) tells Fossil it is served over https, so its links say so; set it when TLS ends at a proxy in front of the front door.
+- `--front-max-procs` (default 16) is the most Fossil processes at once; beyond it a request gets 503 with `Retry-After`. Each request starts one Fossil process, which is stopped when the client has gone away and Fossil next writes; there is no overall time limit yet, which is why the number is bounded.
+- `--state-dir` holds the one-line scripts Fossil is given (`cgi/<project>.cgi`, mode 0600) and Fossil's home. The folder must be writable by the service user.
+- **Fossil's own client** (`fossil clone`, `configmagic clone`) reaches a project through the front door when the request carries a sign-in the backends accept, such as a `bearer` token (ConfigMagic's apps send one). Plain `fossil clone` with a Fossil password does not: the front door is the gate, and the password is not what it checks. It was tested with a real `fossil clone` that identifies itself with HTTP Basic credentials.
+- It does not serve TLS, host names or static sites yet: put it behind your usual web server, or Caddy, for those, and drop only the sign-in gate and the list file.
+
 ## Moving from `serve-admin`
 
 `configmagic serve-admin` and `configmagic-server run` take the same flags and behave the same way, with one **deliberate change**: the user header (`X-Forwarded-Email` or the one named by `--user-header`) was believed from anyone who could reach the port; it is now believed only from the proxies you name with `--trusted-proxy`, and by default only from this machine (`127.0.0.1`, `::1`).
@@ -188,5 +211,5 @@ So that you can compare before you switch, run `configmagic-server check` with t
 
 - Provider-side sign-out, refresh tokens and mapping provider groups to project roles for `oidc`; a sign-out link on the administration page.
 - The apps sending their sign-in token to the administration site (today it works through the gate or with `bearer` tokens you check yourself).
-- The `front` service, discovery (`/.well-known/configmagic`) and the project directory for the apps, the `password`, `mtls` and `oauth2` backends, and servers that copy settings from each other. See the design.
+- TLS, host names and static sites in the front door; the apps reading the discovery document and the project directory (only `configmagic discover` does today); the `password`, `mtls` and `oauth2` backends; and servers that copy settings from each other. See the design.
 - A download in the releases.

@@ -133,6 +133,6 @@ const usage = `configmagic-server: the server side of ConfigMagic, one program (
 
 Flags of run (see "configmagic-server run -h"): --config FILE, --repos DIR (required), --emails-dir,
 --admins, --host-list, --requests-dir, --audit, --skin-sso-logout, --listen, --user-header,
---trusted-proxy, --project-url, --accounts-every, --accounts-revoke, --request-page-listen, --host-list-every. The user header is believed only from this machine unless
+--trusted-proxy, --project-url, --accounts-every, --accounts-revoke, --request-page-listen, --host-list-every, --front-listen, --front-https, --front-max-procs, --state-dir. The user header is believed only from this machine unless
 --trusted-proxy names the proxies; a flag wins over the configuration file.
 `

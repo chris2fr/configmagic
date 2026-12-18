@@ -1,0 +1,311 @@
+package adminsrv
+
+import (
+	"fmt"
+	"html"
+	"net/http"
+	"net/http/cgi"
+	"net/url"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+
+	"github.com/chris2fr/configmagic/internal/auth"
+	"github.com/chris2fr/configmagic/internal/core"
+)
+
+// The front door (design §5 and §12): it knows who is asking (the sign-in backends),
+// checks the project's allowed list, and then lets Fossil answer as CGI with REMOTE_USER
+// set to that person's e-mail, so nobody needs a Fossil password. It replaces the
+// proxy + sign-in gate + list file of a site that wants one program.
+//
+// What it will not do: believe anything the client says about who they are (the CGI
+// variable REMOTE_USER can only be set here; a client's headers arrive as HTTP_* and
+// Authorization and our own cookies are removed), tell a signed-in person whether a
+// project exists (unknown and forbidden answer the same), or run more Fossil processes at
+// once than FrontMaxProcs. (Go's CGI handler stops a Fossil process only when the client has gone
+// away and Fossil next writes; there is no overall time limit yet, which is why the number of
+// processes is bounded.)
+
+const (
+	defaultFrontProcs = 16
+	requestRel        = "https://configmagic.com/rel/request-access"
+)
+
+// frontState is what the front door remembers between requests.
+type frontState struct {
+	mu      sync.Mutex
+	enabled map[string]bool // projects whose remote_user_ok is known to be on
+	sem     chan struct{}
+}
+
+// FrontHandler is the front door.
+func (s *Server) FrontHandler() (http.Handler, error) {
+	bin, err := core.FossilPath()
+	if err != nil {
+		return nil, err
+	}
+	if s.cfg.StateDir == "" {
+		return nil, fmt.Errorf("the front door needs --state-dir (a folder it may write: scripts for Fossil and its home)")
+	}
+	if err := os.MkdirAll(filepath.Join(s.cfg.StateDir, "cgi"), 0o700); err != nil {
+		return nil, err
+	}
+	n := s.cfg.FrontMaxProcs
+	if n <= 0 {
+		n = defaultFrontProcs
+	}
+	s.front = &frontState{enabled: map[string]bool{}, sem: make(chan struct{}, n)}
+
+	mux := http.NewServeMux()
+	if m, ok := s.cfg.Auth.(auth.Router); ok {
+		m.Mount(mux)
+	}
+	s.discoveryRoutes(mux)
+	mux.HandleFunc("/api/projects", func(w http.ResponseWriter, r *http.Request) {
+		email, ok := s.identity(r)
+		if !ok {
+			writeJSON(w, http.StatusUnauthorized, map[string]any{"error": "sign_in", "message": "not signed in"})
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"api": DiscoveryVersion, "projects": s.Directory(email)})
+	})
+	mux.HandleFunc("/logout", func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case isRouter(s.cfg.Auth):
+			http.Redirect(w, r, "/auth/logout", http.StatusFound)
+		case s.cfg.SkinSSOLogout != "":
+			http.Redirect(w, r, s.cfg.SkinSSOLogout, http.StatusFound)
+		default:
+			http.Error(w, "Sign out through your sign-in provider.", http.StatusOK)
+		}
+	})
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		email, ok := s.identity(r)
+		if !ok {
+			if ch, ok := s.cfg.Auth.(auth.Challenger); ok && ch.Challenge(w, r) {
+				return
+			}
+			w.Header().Set("WWW-Authenticate", `Bearer realm="configmagic"`)
+			if wantsJSON(r) {
+				writeJSON(w, http.StatusUnauthorized, map[string]any{"error": "access_denied", "cause": "sign_in"})
+				return
+			}
+			http.Error(w, "Sign in through the team's single sign-on.", http.StatusUnauthorized)
+			return
+		}
+		if r.URL.Path == "/" {
+			s.frontHome(w, r, email)
+			return
+		}
+		project := s.projectOfPath(r.URL.Path)
+		if project == "" || !s.mayReach(email, project) {
+			s.frontDenied(w, r, firstSegment(r.URL.Path))
+			return
+		}
+		s.serveFossil(w, r, bin, project, email)
+	})
+	return mux, nil
+}
+
+func isRouter(a auth.Authenticator) bool { return auth.HasRoutes(a) }
+
+func wantsJSON(r *http.Request) bool {
+	a := r.Header.Get("Accept")
+	return strings.Contains(a, "application/json") && !strings.Contains(a, "text/html")
+}
+
+func firstSegment(p string) string {
+	p = strings.TrimPrefix(p, "/")
+	if i := strings.IndexByte(p, '/'); i >= 0 {
+		p = p[:i]
+	}
+	return p
+}
+
+// projectOfPath finds the project a path belongs to: the longest prefix of up to three
+// parts that is a real repository.
+func (s *Server) projectOfPath(p string) string {
+	parts := strings.Split(strings.Trim(p, "/"), "/")
+	for n := min(len(parts), maxProjectDepth); n >= 1; n-- {
+		cand := strings.Join(parts[:n], "/")
+		if validProject(cand) {
+			if _, err := s.repoFile(cand); err == nil {
+				return cand
+			}
+		}
+	}
+	return ""
+}
+
+// mayReach says whether this person may be let through to the project: a global
+// administrator, or someone its allowed list names (or the wildcard).
+func (s *Server) mayReach(email, project string) bool {
+	if s.isGlobalAdmin(email) {
+		return true
+	}
+	for _, e := range s.allowedEmails(project) {
+		if e == email || e == Everyone {
+			return true
+		}
+	}
+	return false
+}
+
+// frontDenied answers "not allowed" the same way whether the project exists or not.
+func (s *Server) frontDenied(w http.ResponseWriter, r *http.Request, guess string) {
+	var ask string
+	if base := s.cfg.Discovery.RequestURL; base != "" {
+		if u, err := url.Parse(base); err == nil {
+			q := u.Query()
+			if validProject(guess) {
+				q.Set("project", guess)
+			}
+			if h := r.Host; serviceNameRe.MatchString(strings.ToLower(h)) {
+				q.Set("service", strings.ToLower(h))
+			}
+			u.RawQuery = q.Encode()
+			ask = u.String()
+		}
+	}
+	if ask != "" {
+		w.Header().Add("Link", "<"+ask+">; rel=\""+requestRel+"\"")
+	}
+	w.Header().Set("Cache-Control", "no-store")
+	if wantsJSON(r) {
+		body := map[string]any{"error": "access_denied", "cause": "rights"}
+		if ask != "" {
+			body["request_url"] = ask
+		}
+		writeJSON(w, http.StatusForbidden, body)
+		return
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.WriteHeader(http.StatusForbidden)
+	link := ""
+	if ask != "" {
+		link = `<p><a href="` + html.EscapeString(ask) + `">Ask for access / Demander l’accès</a></p>`
+	}
+	fmt.Fprint(w, `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>No access</title>
+<body style="font:16px/1.45 system-ui,sans-serif;max-width:34rem;margin:3rem auto;padding:0 1rem"><h1>No access</h1>
+<p>You are signed in, but you are not allowed to open this page.</p><p lang="fr">Vous êtes connecté·e, mais vous n’avez pas le droit d’ouvrir cette page.</p>`+link+`</body></html>`)
+}
+
+// frontHome lists the projects the person may reach.
+func (s *Server) frontHome(w http.ResponseWriter, r *http.Request, email string) {
+	var b strings.Builder
+	b.WriteString(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>` + html.EscapeString(firstOr(s.cfg.Discovery.Name, "ConfigMagic")) + `</title>
+<body style="font:16px/1.45 system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem"><h1>` + html.EscapeString(firstOr(s.cfg.Discovery.Name, "ConfigMagic")) + `</h1>
+<p style="color:#667085">` + html.EscapeString(email) + ` · <a href="/logout">Sign out / Se déconnecter</a></p><ul>`)
+	list := s.Directory(email)
+	for _, p := range list {
+		b.WriteString(`<li><a href="/` + html.EscapeString(p.Name) + `/">` + html.EscapeString(p.Name) + `</a> <small>` + html.EscapeString(p.Role) + `</small>`)
+		if p.Description != "" {
+			b.WriteString(`<br><small>` + html.EscapeString(p.Description) + `</small>`)
+		}
+		b.WriteString(`</li>`)
+	}
+	if len(list) == 0 {
+		b.WriteString(`<li>No project yet. / Aucun projet pour l’instant.</li>`)
+	}
+	b.WriteString(`</ul></body></html>`)
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	_, _ = w.Write([]byte(b.String()))
+}
+
+// scriptFor writes (when it differs) the one-line CGI script Fossil reads and returns its path.
+func (s *Server) scriptFor(project, repo string) (string, error) {
+	p := filepath.Join(s.cfg.StateDir, "cgi", strings.ReplaceAll(project, "/", "~")+".cgi")
+	want := "repository: " + repo + "\n"
+	if b, err := os.ReadFile(p); err == nil && string(b) == want {
+		return p, nil
+	}
+	return p, os.WriteFile(p, []byte(want), 0o600)
+}
+
+// enableRemoteUser makes sure the repository believes REMOTE_USER (once per project and run).
+func (s *Server) enableRemoteUser(project, repo string) error {
+	f := s.front
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.enabled[project] {
+		return nil
+	}
+	out, err := core.RunFossil(s.cfg.ReposDir, "sql", "--readonly", "-R", repo, "SELECT value FROM config WHERE name='remote_user_ok'")
+	if err != nil {
+		return err
+	}
+	if strings.TrimSpace(out) != "1" {
+		writeMu.Lock()
+		_, err := core.RunFossil(s.cfg.ReposDir, "sql", "-R", repo, "INSERT OR REPLACE INTO config(name,value,mtime) VALUES('remote_user_ok','1',now())")
+		writeMu.Unlock()
+		if err != nil {
+			return err
+		}
+		s.audit("front", project, "remote-user-enable", "")
+	}
+	f.enabled[project] = true
+	return nil
+}
+
+func (s *Server) serveFossil(w http.ResponseWriter, r *http.Request, bin, project, email string) {
+	repo, err := s.repoFile(project)
+	if err != nil {
+		s.frontDenied(w, r, project)
+		return
+	}
+	if err := s.enableRemoteUser(project, repo); err != nil {
+		s.failed(project, "enable REMOTE_USER", err, "")
+		http.Error(w, "The project cannot be opened right now.", http.StatusBadGateway)
+		return
+	}
+	script, err := s.scriptFor(project, repo)
+	if err != nil {
+		s.failed(project, "write the Fossil script", err, "")
+		http.Error(w, "The project cannot be opened right now.", http.StatusBadGateway)
+		return
+	}
+	select {
+	case s.front.sem <- struct{}{}:
+		defer func() { <-s.front.sem }()
+	default:
+		w.Header().Set("Retry-After", "5")
+		http.Error(w, "Busy, try again in a moment.", http.StatusServiceUnavailable)
+		return
+	}
+	// what Fossil gets: not our credentials, nor the cookie of our own session
+	r2 := r.Clone(r.Context())
+	r2.Header.Del("Authorization")
+	r2.Header.Del("Proxy-Authorization")
+	r2.Header.Set("Cookie", withoutCookies(r.Header.Get("Cookie"), "cm_session", "__Host-cm_session", "cm_flow"))
+	if r2.Header.Get("Cookie") == "" {
+		r2.Header.Del("Cookie")
+	}
+	env := []string{"REMOTE_USER=" + email, "HOME=" + s.cfg.StateDir}
+	if s.cfg.FrontHTTPS {
+		env = append(env, "HTTPS=on")
+	}
+	h := &cgi.Handler{Path: bin, Root: "/" + project, Args: []string{"cgi", script}, Dir: s.cfg.StateDir, Env: env}
+	h.ServeHTTP(w, r2)
+}
+
+// withoutCookies removes the named cookies from a Cookie header value.
+func withoutCookies(header string, names ...string) string {
+	var keep []string
+	for _, c := range strings.Split(header, ";") {
+		c = strings.TrimSpace(c)
+		name, _, _ := strings.Cut(c, "=")
+		drop := false
+		for _, n := range names {
+			if name == n {
+				drop = true
+			}
+		}
+		if c != "" && !drop {
+			keep = append(keep, c)
+		}
+	}
+	return strings.Join(keep, "; ")
+}

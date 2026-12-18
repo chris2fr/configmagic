@@ -42,6 +42,10 @@ type Config struct {
 	Auth              auth.Authenticator // who is asking; nil means the header, trusted from this machine only
 	Version           string             // the server's version, said in the discovery document
 	Discovery         Discovery          // what the server says about itself
+	FrontListen       string             // when set, the front door is served on this address
+	FrontHTTPS        bool               // the front door is reached over https (tell Fossil so its links say https)
+	FrontMaxProcs     int                // most Fossil processes at once (default 16)
+	StateDir          string             // a folder the front door may write: Fossil scripts and home
 	RequestPageListen string             // when set, the public request page is served on this address
 	HostListEvery     time.Duration      // > 0: the host list is rewritten at this period (it always is at start and after a change)
 	AccountsEvery     time.Duration      // > 0: the accounts service runs at start and then this often
@@ -59,6 +63,7 @@ type Server struct {
 	descs  map[string]cachedText
 
 	urlRules []projectURLRule
+	front    *frontState
 	sends    sendLog // how often each person used the request page
 }
 
@@ -78,6 +83,14 @@ type User struct {
 func New(cfg Config) *Server {
 	if cfg.UserHeader == "" {
 		cfg.UserHeader = "X-Forwarded-Email"
+	}
+	// Fossil is run from other folders, so every folder it is given must be absolute.
+	for _, p := range []*string{&cfg.ReposDir, &cfg.StateDir} {
+		if *p != "" {
+			if abs, err := filepath.Abs(*p); err == nil {
+				*p = abs
+			}
+		}
 	}
 	if cfg.Auth == nil {
 		cfg.Auth = &auth.Header{Header: cfg.UserHeader, Trusted: auth.Loopback}

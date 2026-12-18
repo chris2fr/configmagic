@@ -53,6 +53,10 @@ func Check(args []string, out, errOut io.Writer) (bool, error) {
 	dirOK("allowed e-mail lists", cfg.EmailsDir)
 	fileOK("administrators", cfg.AdminsFile)
 	dirOK("access requests", cfg.RequestsDir)
+	if cfg.FrontListen != "" {
+		fmt.Fprintf(out, "service front, listening on %s\n", cfg.FrontListen)
+		dirOK("state folder (Fossil scripts and home)", cfg.StateDir)
+	}
 	for _, f := range []struct{ label, p string }{{"host list", cfg.HostList}, {"audit log", cfg.AuditFile}} {
 		if f.p == "" {
 			fmt.Fprintf(out, "skip %s: not set\n", f.label)

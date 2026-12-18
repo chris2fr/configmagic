@@ -104,6 +104,10 @@ func adminFlags(prog string, args []string, errOut io.Writer, extra func(*flag.F
 	accRevoke := fs.Bool("accounts-revoke", false, "the accounts service also removes the rights of e-mail accounts that are on no list (administrators are only reported)")
 	reqListen := fs.String("request-page-listen", "", "serve the public \"ask for access\" page on this address (needs --requests-dir); keep it on 127.0.0.1 behind your front door")
 	hostEvery := fs.Duration("host-list-every", 0, "also rewrite the --host-list file at this period (at least a minute), for lists edited outside the server; 0 = only at start and after a change")
+	frontListen := fs.String("front-listen", "", "serve the front door on this address: it signs people in, checks each project's list and lets Fossil answer as them (needs --state-dir)")
+	frontHTTPS := fs.Bool("front-https", false, "the front door is reached over https (so Fossil writes https links)")
+	frontProcs := fs.Int("front-max-procs", 0, "most Fossil processes at once (default 16)")
+	stateDir := fs.String("state-dir", "", "a folder the front door may write: the scripts it gives Fossil and Fossil's home")
 	if extra != nil {
 		extra(fs)
 	}
@@ -175,6 +179,21 @@ func adminFlags(prog string, args []string, errOut io.Writer, extra func(*flag.F
 				*accRevoke = a.RevokeStrays
 			}
 		}
+		pick("state-dir", stateDir, fc.StateDir)
+		if a := fc.Services.Front; a != nil && a.Enabled {
+			if !set["front-listen"] {
+				if a.Listen == "" {
+					return adminsrv.Config{}, "", fmt.Errorf("%s: services.front.listen is required", prog)
+				}
+				*frontListen = a.Listen
+			}
+			if !set["front-https"] {
+				*frontHTTPS = a.HTTPS
+			}
+			if !set["front-max-procs"] {
+				*frontProcs = a.MaxProcs
+			}
+		}
 		if a := fc.Services.Requests; a != nil && a.Enabled && !set["request-page-listen"] {
 			if a.Listen == "" {
 				return adminsrv.Config{}, "", fmt.Errorf("%s: services.requests.listen is required", prog)
@@ -216,6 +235,17 @@ func adminFlags(prog string, args []string, errOut io.Writer, extra func(*flag.F
 	if *hostEvery > 0 && *hostList == "" {
 		return adminsrv.Config{}, "", fmt.Errorf("%s: --host-list-every needs --host-list (the file to rewrite)", prog)
 	}
+	if *frontListen != "" {
+		if *stateDir == "" {
+			return adminsrv.Config{}, "", fmt.Errorf("%s: the front door needs --state-dir", prog)
+		}
+		if _, _, err := net.SplitHostPort(*frontListen); err != nil {
+			return adminsrv.Config{}, "", fmt.Errorf("%s: --front-listen %q is not host:port", prog, *frontListen)
+		}
+		if *frontProcs < 0 || *frontProcs > 256 {
+			return adminsrv.Config{}, "", fmt.Errorf("%s: --front-max-procs must be between 1 and 256", prog)
+		}
+	}
 	if *reqListen != "" {
 		if *requests == "" {
 			return adminsrv.Config{}, "", fmt.Errorf("%s: the request page needs --requests-dir (where the requests are kept)", prog)
@@ -238,7 +268,7 @@ func adminFlags(prog string, args []string, errOut io.Writer, extra func(*flag.F
 	if !isLoopbackAddr(*listen) && !explicit {
 		return adminsrv.Config{}, "", fmt.Errorf("%s: listening on %s, which is not this machine, needs --trusted-proxy (the addresses allowed to say who is signed in)", prog, *listen)
 	}
-	return adminsrv.Config{ProjectURLs: urlRules, ReposDir: *repos, EmailsDir: *emails, AdminsFile: *admins, HostList: *hostList, RequestsDir: *requests, AuditFile: *audit, SkinSSOLogout: *logout, Auth: chain, Version: Version, Discovery: disc, AccountsEvery: *accEvery, AccountsRevoke: *accRevoke, RequestPageListen: *reqListen, HostListEvery: *hostEvery}, *listen, nil
+	return adminsrv.Config{ProjectURLs: urlRules, ReposDir: *repos, EmailsDir: *emails, AdminsFile: *admins, HostList: *hostList, RequestsDir: *requests, AuditFile: *audit, SkinSSOLogout: *logout, Auth: chain, Version: Version, Discovery: disc, AccountsEvery: *accEvery, AccountsRevoke: *accRevoke, RequestPageListen: *reqListen, FrontListen: *frontListen, FrontHTTPS: *frontHTTPS, FrontMaxProcs: *frontProcs, StateDir: *stateDir, HostListEvery: *hostEvery}, *listen, nil
 }
 
 // BuildAuth turns the configured backends into a chain. explicit says every header backend
@@ -349,6 +379,9 @@ func RunAdmin(ctx context.Context, prog string, args []string, out, errOut io.Wr
 	}
 	if cfg.HostListEvery > 0 {
 		services = append(services, NewHostListService(cfg, out, errOut))
+	}
+	if cfg.FrontListen != "" {
+		services = append(services, NewFrontService(cfg, out, errOut))
 	}
 	if cfg.RequestPageListen != "" {
 		services = append(services, NewRequestService(cfg, out, errOut))

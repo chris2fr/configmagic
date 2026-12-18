@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"github.com/chris2fr/configmagic/internal/auth"
+	"io"
 	"log"
 	"net/http"
 	"net/http/httptest"
@@ -1010,5 +1011,186 @@ func TestDiscoveryAndDirectory(t *testing.T) {
 	os.WriteFile(filepath.Join(s.cfg.EmailsDir, "other.txt"), []byte("*@*\n"), 0o600)
 	if p := dir("stranger@example.org"); len(p) != 1 || p[0].Name != "other" {
 		t.Errorf("everyone: %+v", p)
+	}
+}
+
+// basicAuth accepts HTTP Basic with any password: enough for Fossil's own client in a test.
+type basicAuth struct{}
+
+func (basicAuth) Name() string { return "basic" }
+func (basicAuth) Identity(r *http.Request) (*auth.Identity, error) {
+	if u, _, ok := r.BasicAuth(); ok {
+		return &auth.Identity{Email: strings.ToLower(u), Source: "basic"}, nil
+	}
+	return nil, nil
+}
+
+// Fossil's client sends its Basic credentials only after being asked for them.
+func (basicAuth) Challenge(w http.ResponseWriter, r *http.Request) bool {
+	if wantsJSON(r) {
+		return false
+	}
+	w.Header().Set("WWW-Authenticate", `Basic realm="test"`)
+	http.Error(w, "sign in", http.StatusUnauthorized)
+	return true
+}
+
+func newFront(t *testing.T) (*Server, *httptest.Server) {
+	s := setup(t)
+	s.cfg.StateDir = t.TempDir()
+	s.cfg.AuditFile = filepath.Join(t.TempDir(), "audit")
+	s.cfg.Discovery = Discovery{RequestURL: "https://acces.example.org/"}
+	s.cfg.Auth = auth.Chain{auth.TrustEveryone("X-Forwarded-Email"), basicAuth{}}
+	h, err := s.FrontHandler()
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := httptest.NewServer(h)
+	t.Cleanup(srv.Close)
+	return s, srv
+}
+
+func frontGet(t *testing.T, srv *httptest.Server, path, email string, hdr map[string]string) (int, string, http.Header) {
+	t.Helper()
+	req, _ := http.NewRequest("GET", srv.URL+path, nil)
+	if email != "" {
+		req.Header.Set("X-Forwarded-Email", email)
+	}
+	for k, v := range hdr {
+		req.Header.Set(k, v)
+	}
+	resp, err := (&http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}).Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	b, _ := io.ReadAll(resp.Body)
+	return resp.StatusCode, string(b), resp.Header
+}
+
+func TestFrontDoor(t *testing.T) {
+	s, srv := newFront(t)
+
+	// not signed in: 401, with the cause for programs
+	if code, _, _ := frontGet(t, srv, "/sviatlana/", "", nil); code != 401 {
+		t.Errorf("anonymous: %d", code)
+	}
+	if code, body, _ := frontGet(t, srv, "/sviatlana/", "", map[string]string{"Accept": "application/json"}); code != 401 || !strings.Contains(body, `"cause":"sign_in"`) {
+		t.Errorf("anonymous json: %d %s", code, body)
+	}
+	// signed in but not on the list: 403, and an unknown project answers the very same way
+	c1, b1, h1 := frontGet(t, srv, "/sviatlana/timeline", "stranger@example.org", nil)
+	c2, b2, _ := frontGet(t, srv, "/nosuch/timeline", "stranger@example.org", nil)
+	if c1 != 403 || c2 != 403 || !strings.Contains(b1, "No access") || strings.ReplaceAll(b1, "sviatlana", "nosuch") != b2 {
+		t.Errorf("forbidden: %d %d\n%q\n%q", c1, c2, b1, b2)
+	}
+	if l := h1.Get("Link"); !strings.Contains(l, "rel=\"https://configmagic.com/rel/request-access\"") || !strings.Contains(l, "project=sviatlana") {
+		t.Errorf("request link: %q", l)
+	}
+	if code, body, _ := frontGet(t, srv, "/sviatlana/x", "stranger@example.org", map[string]string{"Accept": "application/json"}); code != 403 || !strings.Contains(body, `"cause":"rights"`) || !strings.Contains(body, "request_url") {
+		t.Errorf("forbidden json: %d %s", code, body)
+	}
+
+	// a listed person with an account is logged in to Fossil as themselves, with no password
+	code, body, _ := frontGet(t, srv, "/sviatlana/login", "Boss@Example.org", nil)
+	if code != 200 || !strings.Contains(body, "logged in as <b>boss@example.org") {
+		t.Fatalf("boss: %d %.300s", code, body)
+	}
+	if !strings.Contains(body, `href="/sviatlana/`) {
+		t.Errorf("links do not carry the project path: %.300s", body)
+	}
+	// remote_user_ok was switched on, once, and audited
+	if b, _ := os.ReadFile(s.cfg.AuditFile); !strings.Contains(string(b), "front\tsviatlana\tremote-user-enable") {
+		t.Errorf("audit: %s", b)
+	}
+	// listed but with no account: anonymous in Fossil, not an error
+	if code, body, _ := frontGet(t, srv, "/sviatlana/login", "new@example.org", nil); code != 200 || strings.Contains(body, "logged in as <b>new@") {
+		t.Errorf("no account: %d", code)
+	}
+	// a client cannot claim to be someone else: not by REMOTE_USER, not by other headers
+	_, body, _ = frontGet(t, srv, "/sviatlana/login", "new@example.org", map[string]string{"Remote-User": "boss@example.org", "X-Remote-User": "boss@example.org", "Remote_User": "boss@example.org"})
+	if strings.Contains(body, "logged in as <b>boss@") {
+		t.Error("a client-supplied header became the Fossil user")
+	}
+	// a global administrator is let through even when on no list
+	if code, _, _ := frontGet(t, srv, "/sviatlana/login", "root@example.org", nil); code != 200 {
+		t.Errorf("global admin: %d", code)
+	}
+	// the home page lists only what the person may reach; the directory agrees
+	if code, body, _ := frontGet(t, srv, "/", "boss@example.org", nil); code != 200 || !strings.Contains(body, `href="/sviatlana/"`) || strings.Contains(body, `href="/other/"`) {
+		t.Errorf("home: %d %s", code, body)
+	}
+	if code, body, _ := frontGet(t, srv, "/api/projects", "boss@example.org", nil); code != 200 || !strings.Contains(body, "sviatlana") {
+		t.Errorf("projects: %d %s", code, body)
+	}
+	// the discovery document is public
+	if code, _, _ := frontGet(t, srv, "/.well-known/configmagic", "", nil); code != 200 {
+		t.Errorf("discovery: %d", code)
+	}
+	// /logout goes to the configured sign-out, or says so
+	if code, _, _ := frontGet(t, srv, "/logout", "boss@example.org", nil); code != 200 {
+		t.Errorf("logout: %d", code)
+	}
+	s.cfg.SkinSSOLogout = "https://sso.example.org/out"
+	if code, _, h := frontGet(t, srv, "/logout", "", nil); code != 302 || h.Get("Location") != "https://sso.example.org/out" {
+		t.Errorf("logout redirect: %d %q", code, h.Get("Location"))
+	}
+}
+
+func TestFrontServesFossilsOwnClient(t *testing.T) {
+	s, srv := newFront(t)
+	dir := t.TempDir()
+	// the repository gives nothing to the public: only REMOTE_USER can get a clone through
+	repo := filepath.Join(s.cfg.ReposDir, "sviatlana.fossil")
+	fossil(t, "user", "capabilities", "nobody", "", "-R", repo)
+	fossil(t, "user", "capabilities", "anonymous", "", "-R", repo)
+	// Fossil's client sends HTTP Basic credentials with --httpauth; the test backend takes
+	// the user as the e-mail. Through the front door the clone works for a person on the
+	// list and is refused for anyone else.
+	clone := func(who, name string) ([]byte, error) {
+		cmd := exec.Command("fossil", "clone", "--httpauth", who+":x", srv.URL+"/sviatlana", filepath.Join(dir, name))
+		cmd.Env = append(os.Environ(), "USER=tester", "HOME="+dir)
+		return cmd.CombinedOutput()
+	}
+	if out, err := clone("boss@example.org", "c.fossil"); err != nil {
+		t.Fatalf("fossil clone through the front door: %v\n%s", err, out)
+	}
+	if out, err := clone("stranger@example.org", "d.fossil"); err == nil {
+		t.Fatalf("a stranger cloned the project: %s", out)
+	}
+	// on the list but with no Fossil account yet: Fossil treats them as the public, who get nothing
+	if out, err := clone("new@example.org", "e.fossil"); err == nil {
+		t.Fatalf("a person with no account cloned a private project: %s", out)
+	}
+}
+
+func TestFrontHelpers(t *testing.T) {
+	if got := withoutCookies("a=1; cm_session=zzz; __Host-cm_session=y; fossil-x=2; cm_flow=q", "cm_session", "__Host-cm_session", "cm_flow"); got != "a=1; fossil-x=2" {
+		t.Errorf("%q", got)
+	}
+	s := setup(t)
+	for path, want := range map[string]string{"/sviatlana": "sviatlana", "/sviatlana/a/b/c": "sviatlana", "/nope/x": "", "/": "", "/../etc": ""} {
+		if got := s.projectOfPath(path); got != want {
+			t.Errorf("projectOfPath(%q) = %q, want %q", path, got, want)
+		}
+	}
+	if _, err := New(Config{ReposDir: s.cfg.ReposDir}).FrontHandler(); err == nil {
+		t.Error("the front door must refuse to start without a state folder")
+	}
+}
+
+func TestRelativeFoldersAreMadeAbsolute(t *testing.T) {
+	s := setup(t)
+	cwd, _ := os.Getwd()
+	rel, err := filepath.Rel(cwd, s.cfg.ReposDir)
+	if err != nil {
+		t.Skip("no relative path to the test folder")
+	}
+	r := New(Config{ReposDir: rel, EmailsDir: s.cfg.EmailsDir, AdminsFile: s.cfg.AdminsFile, Auth: s.cfg.Auth})
+	if !filepath.IsAbs(r.cfg.ReposDir) {
+		t.Fatalf("not absolute: %q", r.cfg.ReposDir)
+	}
+	if us, err := r.users("sviatlana"); err != nil || len(us) == 0 {
+		t.Errorf("users through a relative --repos: %v %v", us, err)
 	}
 }

@@ -30,7 +30,16 @@ func HomeDir() string {
 	return filepath.Join(u, ".configmagic")
 }
 
-// runFossil runs the fossil binary in dir and returns combined output.
+// FossilPath is the Fossil program this one uses (bundled, CONFIGMAGIC_FOSSIL or on the path).
+func FossilPath() (string, error) {
+	bin, _ := fossilBinary()
+	if bin == "" {
+		return "", errors.New(fossilMissing())
+	}
+	return bin, nil
+}
+
+// RunFossil runs the fossil binary in dir and returns combined output.
 func RunFossil(dir string, args ...string) (string, error) {
 	bin, _ := fossilBinary()
 	if bin == "" {

@@ -29,7 +29,14 @@ type FileConfig struct {
 		RequestURL string `json:"request_url"`
 		ClientID   string `json:"client_id"`
 	} `json:"discovery"`
+	StateDir string `json:"state_dir"`
 	Services struct {
+		Front *struct {
+			Enabled  bool   `json:"enabled"`
+			Listen   string `json:"listen"`
+			HTTPS    bool   `json:"https"`
+			MaxProcs int    `json:"max_procs"`
+		} `json:"front"`
 		Requests *struct {
 			Enabled bool   `json:"enabled"`
 			Listen  string `json:"listen"`

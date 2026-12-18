@@ -89,3 +89,35 @@ func HostListWrite(args []string, out, errOut io.Writer) int {
 	fmt.Fprintln(out, "host list is up to date:", cfg.HostList)
 	return 0
 }
+
+// FrontService is the front door: sign-in, the project lists, and Fossil as CGI.
+type FrontService struct {
+	cfg    adminsrv.Config
+	out    io.Writer
+	errOut io.Writer
+	// Started receives the address once it listens (tests use it).
+	Started chan string
+}
+
+// NewFrontService builds the service for cfg.FrontListen.
+func NewFrontService(cfg adminsrv.Config, out, errOut io.Writer) *FrontService {
+	return &FrontService{cfg: cfg, out: out, errOut: errOut, Started: make(chan string, 1)}
+}
+
+// Name implements Service.
+func (f *FrontService) Name() string { return "front" }
+
+// Run implements Service.
+func (f *FrontService) Run(ctx context.Context) error {
+	h, err := adminsrv.New(f.cfg).FrontHandler()
+	if err != nil {
+		return err
+	}
+	ln, err := net.Listen("tcp", f.cfg.FrontListen)
+	if err != nil {
+		return err
+	}
+	fmt.Fprintln(f.out, "configmagic front door on http://"+f.cfg.FrontListen)
+	f.Started <- ln.Addr().String()
+	return serveHTTP(ctx, ln, h)
+}

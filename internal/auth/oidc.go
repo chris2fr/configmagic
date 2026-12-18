@@ -35,6 +35,20 @@ func (c Chain) Mount(mux *http.ServeMux) {
 	}
 }
 
+// HasRoutes says whether any backend of a has sign-in pages of its own.
+func HasRoutes(a Authenticator) bool {
+	if c, ok := a.(Chain); ok {
+		for _, m := range c {
+			if HasRoutes(m) {
+				return true
+			}
+		}
+		return false
+	}
+	_, ok := a.(Router)
+	return ok
+}
+
 // Challenge asks the first backend that can to send the person to sign in.
 func (c Chain) Challenge(w http.ResponseWriter, r *http.Request) bool {
 	for _, a := range c {

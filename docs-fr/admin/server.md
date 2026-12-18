@@ -2,7 +2,7 @@
 
 `configmagic-server` est le côté serveur de ConfigMagic en un seul programme : le site d'administration, la création des comptes Fossil à partir des listes autorisées, la page « demander l'accès » et la liste d'hôte pour une barrière de connexion. Il peut aussi connecter les gens lui-même quand aucun proxy ne le fait. C'est ce que devient `configmagic serve-admin` : l'ancienne commande continue de fonctionner sans changement.
 
-> **Où en est-il.** Construit et testé ici (tests Go, faux fournisseur OpenID, vrai Fossil 2.28), **pas encore utilisé sur un serveur de production**, et **pas encore dans les téléchargements des versions** : construisez-le avec `make build` (ou `just build`), qui produit `./configmagic-server` à côté de `./configmagic`. À venir : le service `front` (contrôle d'accès par dépôt et supervision de Fossil, à la place de Caddy et du proxy de connexion), la découverte pour les applications, et des serveurs qui partagent leurs réglages. La conception, avec les raisons et les décisions ouvertes, est dans `design/configmagic-server.md` du dépôt.
+> **Où en est-il.** Construit et testé ici (tests Go, faux fournisseur OpenID, vrai Fossil 2.28), **pas encore utilisé sur un serveur de production**, et **pas encore dans les téléchargements des versions** : construisez-le avec `make build` (ou `just build`), qui produit `./configmagic-server` à côté de `./configmagic`. À venir : le TLS et les noms d'hôte dans la porte d'entrée, les applications qui lisent la découverte, et des serveurs qui partagent leurs réglages. La conception, avec les raisons et les décisions ouvertes, est dans `design/configmagic-server.md` du dépôt.
 
 ## À quoi ça sert
 
@@ -16,6 +16,7 @@ Un serveur héberge beaucoup de projets Fossil. Autour d'eux, il y a de petites 
 | `accounts` | Crée le compte Fossil de chaque personne de la liste autorisée d'un projet ; peut retirer les droits de celles qui ont quitté la liste. | `--accounts-every 5m` ou `services.accounts` |
 | `hostlist` | Tient à jour la liste unique qu'une barrière de connexion peut lire (`--host-list`), aussi quand les listes sont modifiées à la main. | `--host-list-every 5m` ou `services.hostlist` |
 | `requests` | La page publique « demander l'accès ». | `--request-page-listen ADRESSE` ou `services.requests` |
+| `front` | La porte d'entrée : connecte les gens, vérifie la liste de chaque projet, laisse Fossil répondre en leur nom. | `--front-listen ADRESSE --state-dir DOSSIER` ou `services.front` |
 
 Un service qui s'arrête ou échoue arrête tout le programme (le gestionnaire de services le relance) ; `SIGINT` et `SIGTERM` arrêtent tout proprement, en terminant les requêtes en cours.
 
@@ -61,6 +62,7 @@ Chaque réglage est une option ou une clé du fichier de configuration ; **une o
 | `--accounts-every D`, `--accounts-revoke` | `services.accounts` | Le service des comptes |
 | `--host-list-every D` | `services.hostlist` | Le service de la liste d'hôte |
 | `--request-page-listen ADRESSE` | `services.requests` | La page de demande |
+| `--front-listen ADRESSE`, `--front-https`, `--front-max-procs N`, `--state-dir DOSSIER` | `services.front`, `state_dir` | La porte d'entrée |
 | | `auth` | Les moyens de connexion, dans l'ordre (plus bas) |
 
 Les durées comme `5m` doivent être d'au moins une minute. Une configuration que le programme ne comprend pas est refusée plutôt qu'à moitié utilisée.
@@ -164,6 +166,27 @@ Il est servi par le site d'administration et par la page de demande. Remplissez-
 
 Depuis un terminal, `configmagic discover https://admin.example.org/` affiche ce qu'un serveur dit de lui-même, ou dit que le site n'est pas un serveur ConfigMagic (il reste utilisable par son adresse). Les applications de bureau et de téléphone ne lisent pas encore ceci.
 
+## La porte d'entrée (le service `front`)
+
+`--front-listen 127.0.0.1:8140 --state-dir /var/lib/configmagic` (ou `"services": { "front": { "enabled": true, "listen": "127.0.0.1:8140", "https": true } }` avec `"state_dir"`) sert lui-même tous les projets Fossil de `--repos`, **à la place du proxy, de la barrière de connexion et du fichier de liste**. Une requête passe par quatre étapes :
+
+1. **Qui demande ?** Les moyens de connexion `auth` décident, exactement comme pour le site d'administration. Une personne non connectée reçoit 401 (un navigateur est envoyé se connecter quand `oidc` est configuré).
+2. **A-t-elle le droit d'entrer ?** Elle doit figurer sur la liste autorisée du projet (ou la liste contient `*@*`), ou être administratrice générale. Toute autre personne reçoit **403**, avec une page qui propose « Demander l'accès » (quand `discovery.request_url` est défini) et, pour les programmes, `{"error":"access_denied","cause":"rights","request_url":…}` et un en-tête `Link: <…>; rel="https://configmagic.com/rel/request-access"` que les applications comprennent déjà. Un projet qui n'existe pas reçoit exactement la même réponse : une personne connectée ne peut donc pas découvrir quels projets existent.
+3. **Fossil répond en tant que cette personne.** Fossil tourne comme programme CGI pour la requête, avec `REMOTE_USER` égal à son e-mail : elle est connectée à son propre compte Fossil **sans mot de passe**, avec les droits de ce compte et son nom dans la chronologie. Si elle est sur la liste mais n'a pas encore de compte, Fossil voit le public (ce que `nobody` peut faire) jusqu'à ce que le [service des comptes](#comptes-a-partir-des-listes-le-service-accounts) l'ait créé.
+4. **Ce que la porte ne transmet pas :** l'en-tête `Authorization` et ses propres cookies de session n'atteignent jamais Fossil, et un en-tête comme `Remote-User` envoyé par un client reste un en-tête ordinaire : seule la porte peut définir le `REMOTE_USER` que Fossil lit.
+
+Les chemins sont les noms des projets : `https://fossil.example.org/team/beta/timeline` est le projet `team/beta` (le nom le plus long, jusqu'à trois parties, qui est un vrai dépôt). `/` liste les projets que la personne peut atteindre, `/api/projects` et `/.well-known/configmagic` sont les mêmes que sur le site d'administration, et `/logout` va vers `/auth/logout` avec `oidc`, sinon vers `--skin-sso-logout`.
+
+À savoir :
+
+- **La première requête vers un projet active `remote_user_ok` de Fossil** dans ce dépôt (une ligne de sa table `config` ; elle est inscrite au journal d'audit comme `remote-user-enable` par l'acteur `front`). Sans cela, Fossil ne croit pas `REMOTE_USER`. Si vous cessez d'utiliser la porte, vous pouvez le désactiver dans la page Admin → Access du dépôt.
+- Les comptes doivent avoir un mot de passe et des droits pour que Fossil accepte `REMOTE_USER` ; le service des comptes les crée ainsi, et un compte sans droits (ce que laisse `--accounts-revoke`) ne peut pas se connecter de cette façon.
+- `--front-https` (ou `"https": true`) dit à Fossil qu'il est servi en https, pour que ses liens le disent ; utilisez-le quand le TLS se termine sur un proxy devant la porte.
+- `--front-max-procs` (16 par défaut) est le nombre maximal de processus Fossil simultanés ; au-delà, une requête reçoit 503 avec `Retry-After`. Chaque requête lance un processus Fossil, arrêté quand le client est parti et que Fossil écrit à nouveau ; il n'y a pas encore de limite de durée globale, c'est pourquoi le nombre est borné.
+- `--state-dir` contient les scripts d'une ligne donnés à Fossil (`cgi/<projet>.cgi`, mode 0600) et le dossier personnel de Fossil. Le dossier doit être accessible en écriture à l'utilisateur du service.
+- **Le client de Fossil** (`fossil clone`, `configmagic clone`) atteint un projet par la porte quand la requête porte une connexion que les moyens acceptent, comme un jeton `bearer` (les applications de ConfigMagic en envoient un). Un simple `fossil clone` avec un mot de passe Fossil, non : la porte est la barrière, et le mot de passe n'est pas ce qu'elle vérifie. Il a été testé avec un vrai `fossil clone` qui s'identifie par HTTP Basic.
+- Elle ne fait pas encore le TLS, les noms d'hôte ni les sites statiques : placez-la derrière votre serveur web habituel, ou Caddy, pour cela, et ne supprimez que la barrière de connexion et le fichier de liste.
+
 ## Passer de `serve-admin`
 
 `configmagic serve-admin` et `configmagic-server run` prennent les mêmes options et se comportent de la même façon, avec **un changement voulu** : l'en-tête d'identité (`X-Forwarded-Email` ou celui que nomme `--user-header`) était cru de quiconque atteignait le port ; il n'est plus cru que des proxys que vous nommez avec `--trusted-proxy`, et par défaut seulement de cette machine (`127.0.0.1`, `::1`).
@@ -188,5 +211,5 @@ Pour comparer avant de basculer, lancez `configmagic-server check` avec les opti
 
 - La déconnexion côté fournisseur, les jetons de rafraîchissement et l'association des groupes du fournisseur aux rôles de projet pour `oidc` ; un lien de déconnexion sur la page d'administration.
 - Les applications qui envoient leur jeton de connexion au site d'administration (aujourd'hui, cela passe par la barrière ou par des jetons `bearer` que vous vérifiez vous-même).
-- Le service `front`, la découverte (`/.well-known/configmagic`) et l'annuaire des projets pour les applications, les moyens `password`, `mtls` et `oauth2`, et des serveurs qui se copient leurs réglages. Voir la conception.
+- Le TLS, les noms d'hôte et les sites statiques dans la porte d'entrée ; les applications qui lisent la découverte et l'annuaire des projets (seul `configmagic discover` le fait aujourd'hui) ; les moyens `password`, `mtls` et `oauth2` ; et des serveurs qui se copient leurs réglages. Voir la conception.
 - Un téléchargement dans les versions.
