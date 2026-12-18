@@ -107,6 +107,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 input[type=checkbox], input[type=radio] { width: 1.5rem; height: 1.5rem; vertical-align: middle; }
 input[type=text], input[type=password], input[type=search], select, textarea { max-width: 100%; box-sizing: border-box; }
 
+/* Fossil's option boxes (forum: Dry run, moderator approval...) come yellow from Fossil itself: keep the text readable */
+.debug { background: #fff8d6; color: #1b1f24; border: 1px solid #d9c96a; padding: 0.25rem 0.5rem; }
+
 /* narrow screens: nothing may push the page sideways */
 .skincontent { overflow-wrap: anywhere; }
 .skincontent table { max-width: 100%; }
@@ -136,5 +139,6 @@ input[type=text], input[type=password], input[type=search], select, textarea { m
   .timelineModernCell[id], .timelineColumnarCell[id], .timelineDetailCell[id] { background-color: #1e2127; color: #e8eaed; }
   .timelineModernDetail { color: #b8c0cc; }
   .timelineHash { color: #cfc6ff; }
+  .debug { background: #2a2616; color: #f3e9b8; border-color: #6b5f2a; }
   .skip-link { background: #14161a; color: #e8eaed; border-color: #b9aef7; }
 }
