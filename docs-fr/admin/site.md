@@ -168,3 +168,21 @@ Déclarez `redirect_url` (elle doit finir par `/auth/callback`) chez le fourniss
 **Changement de comportement.** L'en-tête d'identité était cru de quiconque atteignait le port. Il n'est plus cru que des adresses de `trusted_proxies` (`--trusted-proxy`), par défaut cette machine (`127.0.0.1`, `::1`). Un proxy sur la même machine n'a rien à faire ; un proxy ailleurs ou dans un conteneur doit être nommé, sinon toutes les requêtes reçoivent 401.
 
 `configmagic-server check [mêmes drapeaux]` lit la configuration exactement comme `run`, signale ce qu'elle désigne (`ok`, `FAIL`, `skip`) et sort avec 1 en cas de problème. Il ne démarre rien et n'écrit rien.
+
+
+## Comptes à partir des listes (le service `accounts`)
+
+Une personne qui figure sur la liste autorisée d'un projet a besoin d'un compte Fossil pour agir dans le dépôt. Le service des comptes le crée pour vous : plus besoin d'ajouter deux fois la même adresse.
+
+```sh
+configmagic-server run --repos /var/fossil --emails-dir /etc/configmagic/emails --accounts-every 5m
+configmagic-server accounts sync --repos /var/fossil --emails-dir /etc/configmagic/emails --dry-run
+```
+
+Dans le fichier de configuration : `"services": { "accounts": { "enabled": true, "every": "5m", "revoke_strays": false } }`. `accounts sync` fait un passage tout de suite (pour cron ou la CI), affiche ce qu'il a fait et sort avec 1 si quelque chose a échoué ; `--dry-run` ne change rien et dit seulement ce qui se passerait.
+
+- Une personne sur la liste qui n'a pas de compte en reçoit un : identifiant = son e-mail, les droits par défaut (`ghijkmnoprwc` : cloner, déposer, wiki, tickets, son mot de passe ; aucune administration) et un **mot de passe aléatoire que personne ne voit ni ne conserve**. Elle se connecte par votre barrière ou par `oidc`, pas avec ce mot de passe. Un compte qui existe déjà n'est jamais modifié, renommé ni supprimé.
+- `*@*` ne crée rien (il n'y a personne à nommer), et une adresse qui n'est pas un simple e-mail est ignorée.
+- Un projet **sans fichier de liste est laissé tranquille** : une liste absente n'est pas une liste vide.
+- Avec `--accounts-revoke` (`revoke_strays`), un compte dont l'identifiant est une adresse e-mail, qui est sur aucune liste et n'est pas administrateur général **perd tous ses droits** (le compte reste pour que l'historique garde son auteur, et un administrateur peut rendre les droits). Les comptes qui ont le droit d'administration (`a`) ou de configuration (`s`) sont seulement signalés, jamais touchés, de même que les identifiants qui ne sont pas des e-mails (`anonymous`, `developer`…). Laissez cette option éteinte tant que vous n'avez pas lu un `--dry-run`.
+- Chaque création et chaque retrait de droits va au journal d'audit avec l'acteur `accounts`. Le passage peut être répété sans risque ; un compte qui échoue est signalé et le passage continue avec les autres.

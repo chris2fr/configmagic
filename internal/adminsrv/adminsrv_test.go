@@ -738,3 +738,89 @@ func TestBackendPagesAndChallenge(t *testing.T) {
 		t.Errorf("the backend's page is not mounted: %q", w.Body.String())
 	}
 }
+
+func TestReconcileAccounts(t *testing.T) {
+	s := setup(t)
+	dir := s.cfg.EmailsDir
+	// a second project with no list at all, a third whose list is empty
+	fossil(t, "new", "--admin-user", "t", filepath.Join(s.cfg.ReposDir, "empty.fossil"))
+	os.WriteFile(filepath.Join(dir, "empty.txt"), []byte("# nobody\n"), 0o600)
+	os.WriteFile(filepath.Join(dir, "sviatlana.txt"), []byte("Boss@Example.org\nnew@example.org\n*@*\nnot an address\n"), 0o600)
+	s.cfg.AuditFile = filepath.Join(t.TempDir(), "audit")
+	// "stray" has an account, rights, and is on no list; "keeper" is on the list
+	mk := func(login, caps string) {
+		fossil(t, "user", "new", login, login, "pw-"+login, "-R", filepath.Join(s.cfg.ReposDir, "sviatlana.fossil"))
+		fossil(t, "user", "capabilities", login, caps, "-R", filepath.Join(s.cfg.ReposDir, "sviatlana.fossil"))
+	}
+	mk("stray@example.org", "ghij")
+	mk("chief@example.org", "as")
+	mk("lowly", "o") // a login that is not an e-mail address is never touched
+	mk("root@example.org", "g")
+
+	r, err := s.ReconcileAccounts(true, true) // dry run first: nothing changes
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(r.Created) != 1 || r.Created[0] != "sviatlana: new@example.org" || len(r.Revoked) != 2 || r.Revoked[0] != "sviatlana: reader@example.org" || r.Revoked[1] != "sviatlana: stray@example.org" || len(r.Kept) != 1 || r.Projects != 2 {
+		t.Fatalf("dry run: %+v", r)
+	}
+	if us, _ := s.users("sviatlana"); hasLogin(us, "new@example.org") {
+		t.Fatal("a dry run created an account")
+	}
+	// without revoke only creation happens
+	if r, _ = s.ReconcileAccounts(false, false); len(r.Created) != 1 || len(r.Revoked) != 0 || len(r.Failed) != 0 {
+		t.Fatalf("create only: %+v", r)
+	}
+	s.invalidate("sviatlana")
+	us, _ := s.users("sviatlana")
+	for _, u := range us {
+		switch u.Login {
+		case "new@example.org":
+			if u.Caps != defaultCaps {
+				t.Errorf("new account rights %q", u.Caps)
+			}
+		case "stray@example.org":
+			if u.Caps != "ghij" {
+				t.Errorf("stray touched without revoke: %q", u.Caps)
+			}
+		}
+	}
+	// a second run with revoke: idempotent for creation, revokes the stray only
+	r, _ = s.ReconcileAccounts(false, true)
+	if len(r.Created) != 0 || len(r.Revoked) != 2 || len(r.Failed) != 0 {
+		t.Fatalf("revoke: %+v", r)
+	}
+	s.invalidate("sviatlana")
+	us, _ = s.users("sviatlana")
+	caps := map[string]string{}
+	for _, u := range us {
+		caps[u.Login] = u.Caps
+	}
+	if caps["stray@example.org"] != "" || caps["chief@example.org"] != "as" || caps["lowly"] != "o" || caps["root@example.org"] != "g" || caps["boss@example.org"] != "a" || caps["reader@example.org"] != "" {
+		t.Errorf("rights after revoke: %v", caps)
+	}
+	if r, _ = s.ReconcileAccounts(false, true); len(r.Created)+len(r.Revoked) != 0 {
+		t.Errorf("not idempotent: %+v", r)
+	}
+	// a project without a list was left alone, even with revoke
+	if us, _ := s.users("other"); len(us) > 0 && hasLogin(us, "stray@example.org") {
+		t.Error("project without a list touched")
+	}
+	b, _ := os.ReadFile(s.cfg.AuditFile)
+	if !strings.Contains(string(b), "\taccounts\tsviatlana\tuser-create\tnew@example.org") || !strings.Contains(string(b), "user-revoke\tstray@example.org") {
+		t.Errorf("audit: %s", b)
+	}
+	// no lists configured: refused
+	if _, err := New(Config{ReposDir: s.cfg.ReposDir}).ReconcileAccounts(true, false); err == nil {
+		t.Error("no --emails-dir must be refused")
+	}
+}
+
+func hasLogin(us []User, l string) bool {
+	for _, u := range us {
+		if strings.EqualFold(u.Login, l) {
+			return true
+		}
+	}
+	return false
+}

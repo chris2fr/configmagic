@@ -23,6 +23,11 @@ type FileConfig struct {
 	ProjectURLs   []string     `json:"project_urls"`
 	Auth          []AuthConfig `json:"auth"`
 	Services      struct {
+		Accounts *struct {
+			Enabled      bool   `json:"enabled"`
+			Every        string `json:"every"`
+			RevokeStrays bool   `json:"revoke_strays"`
+		} `json:"accounts"`
 		Admin *struct {
 			Enabled bool `json:"enabled"`
 		} `json:"admin"`

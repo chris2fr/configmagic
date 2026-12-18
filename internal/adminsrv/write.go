@@ -40,6 +40,34 @@ var (
 	retryPause = 300 * time.Millisecond
 )
 
+// createAccount makes a Fossil account with the given rights. Fossil gives a new account
+// only its default rights, so setting ours is part of creating it: try twice, and if that
+// fails take the account away again, so no half-made account is left behind. On failure it
+// returns the audit event to record and an error fit to show.
+func (s *Server) createAccount(project, email, caps, pw string) (event, detail string, err error) {
+	f, _ := s.repoFile(project)
+	d := filepath.Dir(f)
+	if _, err := runFossil(d, "user", "new", email, email, pw, "-R", f); err != nil {
+		return "user-create-failed", " create", s.failed(project, "create account", err, "could not create the account", pw)
+	}
+	var rerr error
+	for try := 0; try < 2; try++ {
+		if try > 0 {
+			time.Sleep(retryPause)
+		}
+		if _, rerr = runFossil(d, "user", "capabilities", email, caps, "-R", f); rerr == nil {
+			return "", "", nil
+		}
+	}
+	s.failed(project, "set rights", rerr, "")
+	q := strings.ReplaceAll(email, "'", "''")
+	if _, derr := runFossil(d, "sql", "-R", f, "DELETE FROM user WHERE login='"+q+"'"); derr != nil {
+		s.failed(project, "remove half-made account", derr, "")
+		return "user-create-incomplete", "", errors.New("could not set the rights, and the new account could not be removed: it exists with minimal rights. Delete it or set its rights from the list (details in the server log)")
+	}
+	return "user-create-failed", " rights", errors.New("could not set the rights, so the account was not created. Try again (details in the server log)")
+}
+
 func randomPassword() string {
 	b := make([]byte, 18)
 	_, _ = rand.Read(b)
@@ -327,33 +355,9 @@ func (s *Server) writeRoutes(mux *http.ServeMux) {
 			return nil, 409, errors.New("this account already exists")
 		}
 		pw := randomPassword()
-		d := filepath.Dir(file(c.Project))
-		if _, err := runFossil(d, "user", "new", c.Email, c.Email, pw, "-R", file(c.Project)); err != nil {
-			s.audit(actor, c.Project, "user-create-failed", c.Email+" create")
-			return nil, 500, s.failed(c.Project, "create account", err, "could not create the account", pw)
-		}
-		// Fossil gives a new account only its default rights, so setting ours is part of
-		// creating it: try twice, and if that fails take the account away again, so no
-		// half-made account (with the wrong rights) is left behind.
-		var rerr error
-		for try := 0; try < 2; try++ {
-			if try > 0 {
-				time.Sleep(retryPause)
-			}
-			if _, rerr = runFossil(d, "user", "capabilities", c.Email, c.Caps, "-R", file(c.Project)); rerr == nil {
-				break
-			}
-		}
-		if rerr != nil {
-			s.failed(c.Project, "set rights", rerr, "")
-			q := strings.ReplaceAll(c.Email, "'", "''")
-			if _, derr := runFossil(d, "sql", "-R", file(c.Project), "DELETE FROM user WHERE login='"+q+"'"); derr != nil {
-				s.failed(c.Project, "remove half-made account", derr, "")
-				s.audit(actor, c.Project, "user-create-incomplete", c.Email)
-				return nil, 500, errors.New("could not set the rights, and the new account could not be removed: it exists with minimal rights. Delete it or set its rights from the list (details in the server log)")
-			}
-			s.audit(actor, c.Project, "user-create-failed", c.Email+" rights")
-			return nil, 500, errors.New("could not set the rights, so the account was not created. Try again (details in the server log)")
+		if ev, detail, err := s.createAccount(c.Project, c.Email, c.Caps, pw); err != nil {
+			s.audit(actor, c.Project, ev, c.Email+detail)
+			return nil, 500, err
 		}
 		s.audit(actor, c.Project, "user-create", c.Email+" "+c.Caps)
 		return map[string]any{"ok": true, "login": c.Email, "password": pw}, 200, nil

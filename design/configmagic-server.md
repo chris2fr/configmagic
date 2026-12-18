@@ -104,6 +104,14 @@ So `front` can: authenticate (section 3), check the list for that repository (se
 
 `front` is optional on purpose. A site that likes its nginx + oauth2-proxy keeps them and runs only `admin`, `accounts`, `hostlist` and `requests`.
 
+### 5.1 Spike result: `REMOTE_USER` with Fossil 2.28 (checked here, not on production)
+
+- The switch is **not** in `fossil settings`: it is the repository's `config` row `remote_user_ok` (set with `fossil sql "INSERT OR REPLACE INTO config(name,value,mtime) VALUES('remote_user_ok','1',now())"`; the web page Admin → Access shows it as "Allow REMOTE_USER authentication").
+- It works only when Fossil runs as **CGI** (`fossil cgi script`, with `REMOTE_USER` in the environment). With the setting off, the variable is ignored (the visitor stays `anonymous`). With it on, `REMOTE_USER=a@b.c` logs in as the account `a@b.c` with **no password**, and shows "logged in as a@b.c" and Logout.
+- A name with **no account** gets nothing: the visitor stays `anonymous` (so `front` must not create accounts on the fly; the `accounts` service does). An account with **empty rights** is also refused (Fossil requires some right and a non-empty password hash, which is why accounts are always created with a random password and why revoking rights locks a person out of the bridge).
+- An account holding `s` logs in with full setup rights, so only `front` may ever set `REMOTE_USER`: it must clear the variable from anything a client sends.
+- `fossil http` from a command line behaved as a local, already-logged-in session, so it is not a fair test; `front` should use `fossil cgi` per request (or a long-running `fossil server` is **not** enough: the variable is read from the CGI environment).
+
 ## 6. Configuration
 
 One JSON file (comments are not JSON: keep the explanation in the docs and in `check` output), every path a **pointer**:
@@ -148,7 +156,7 @@ One JSON file (comments are not JSON: keep the explanation in the docs and in `c
 1. **Extract.** `cmd`/package layout for `configmagic-server`; `admin` becomes the first service; `serve-admin` is an alias; flags unchanged; tests unchanged. No behaviour change.
 2. **Backends interface + `header`** *(done: `internal/auth`, `--trusted-proxy`, `--config`, `check`; `--user-header` is now believed only from trusted proxies, by default this machine).* Introduce `Authenticator`; move today's header logic in; add `trusted_proxies`. The configuration file and `check`.
 3. **`bearer` and `oidc`** *(both done: `bearer` checks JWTs against discovery/JWKS; `oidc` is the browser sign-in with code + PKCE, nonce and a signed session cookie; a fake provider in the tests. Not yet: provider-side logout (`end_session_endpoint`), refresh tokens, groups → roles, a sign-out link on the admin page)*. A fake OIDC provider in the tests (`httptest`), discovery, JWKS, PKCE, sessions. Reuses what `internal/sso` already knows about the device flow on the client side.
-4. **`accounts`.** The lists → Fossil accounts reconcile in Go (idempotent, dry-run, audit), replacing flakeops' script. **Spike here**: `remote-user-ok` and `REMOTE_USER` with real Fossil 2.28.
+4. **`accounts`** *(done: `internal/adminsrv/accounts.go`, the `accounts` service and `accounts sync`; the spike is in section 5.1)*. The lists → Fossil accounts reconcile in Go (idempotent, dry-run, audit), replacing flakeops' script. **Spike here**: `remote-user-ok` and `REMOTE_USER` with real Fossil 2.28.
 5. **`requests` and `hostlist` as services.** The request page moves in; the file contract stays exactly as shipped (`courriel`, `projet`, `statut`…), so nothing already deployed breaks.
 6. **`front`**, now in scope (section 12): per-repository access check, identity hand-off, supervision of the Fossil process, the 403/404 pages and `/logout`. Preceded by a small step **5b: discovery and the project directory** (`/.well-known/configmagic`, `/api/projects`, the apps reading them), which needs no new authentication. TLS and host routing follow once `front` works behind a proxy.
 7. **`password`, `mtls`, `oauth2`, `fossil`** as asked for; each is small once the interface exists.

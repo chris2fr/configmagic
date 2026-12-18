@@ -172,3 +172,21 @@ Register `redirect_url` (it must end in `/auth/callback`) with the provider. The
 **Behaviour change.** The user header used to be believed from anyone who could reach the port. It is now believed only from the addresses in `trusted_proxies` (`--trusted-proxy`), by default this machine (`127.0.0.1`, `::1`). A proxy on the same host needs nothing; a proxy elsewhere or in a container must be named, or every request gets 401.
 
 `configmagic-server check [same flags]` reads the configuration exactly as `run` would, reports what it points to (`ok`, `FAIL`, `skip`) and exits 1 on a problem. It starts nothing and writes nothing.
+
+
+## Accounts from the lists (the `accounts` service)
+
+A person on a project's allowed list needs a Fossil account before they can do anything in the repository. The accounts service creates it for you, so nobody has to add the same address twice.
+
+```sh
+configmagic-server run --repos /var/fossil --emails-dir /etc/configmagic/emails --accounts-every 5m
+configmagic-server accounts sync --repos /var/fossil --emails-dir /etc/configmagic/emails --dry-run
+```
+
+In the configuration file: `"services": { "accounts": { "enabled": true, "every": "5m", "revoke_strays": false } }`. `accounts sync` makes one pass now (for cron or CI), prints what it did and exits 1 if something failed; `--dry-run` changes nothing and only says what would happen.
+
+- A person on the list who has no account gets one: login = their e-mail, the default rights (`ghijkmnoprwc`: clone, check in, wiki, tickets, own password; no administration) and a **random password that nobody ever sees or stores**. They sign in through your gate or `oidc`, not with that password. An account that already exists is never changed, renamed or deleted.
+- `*@*` creates nothing (there is nobody to name), and an address that is not a plain e-mail address is skipped.
+- A project **with no list file is left alone**: a missing list is not an empty list.
+- With `--accounts-revoke` (`revoke_strays`), an account whose login is an e-mail address, that is on no list and is not a global administrator **loses all its rights** (the account stays so that the history keeps its author, and an administrator can restore the rights). Accounts that hold the administrator (`a`) or setup (`s`) right are only reported, never touched, and so are logins that are not e-mail addresses (`anonymous`, `developer`…). Leave this off until you have read a `--dry-run`.
+- Every creation and revocation goes to the audit log with the actor `accounts`. The pass is safe to repeat; a failed account is reported and the pass goes on with the others.

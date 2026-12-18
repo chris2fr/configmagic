@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
 	"strings"
@@ -302,5 +303,51 @@ func TestOIDCConfig(t *testing.T) {
 	_, _, err := AdminFlags("run", []string{"--config", writeFile(t, `{`+base+`"session_key_file":"`+sec+`"}]}`)}, &errb)
 	if err != nil && strings.Contains(err.Error(), "shh") {
 		t.Errorf("the refusal shows the secret: %v", err)
+	}
+}
+
+func TestAccountsFlagsAndSync(t *testing.T) {
+	var errb bytes.Buffer
+	d := t.TempDir()
+	if _, _, err := AdminFlags("run", []string{"--repos", d, "--accounts-every", "5m"}, &errb); err == nil || !strings.Contains(err.Error(), "--emails-dir") {
+		t.Errorf("accounts without lists: %v", err)
+	}
+	if _, _, err := AdminFlags("run", []string{"--repos", d, "--emails-dir", d, "--accounts-every", "10s"}, &errb); err == nil || !strings.Contains(err.Error(), "a minute") {
+		t.Errorf("too often: %v", err)
+	}
+	cfg, _, err := AdminFlags("run", []string{"--repos", d, "--emails-dir", d, "--accounts-every", "5m", "--accounts-revoke"}, &errb)
+	if err != nil || cfg.AccountsEvery != 5*time.Minute || !cfg.AccountsRevoke {
+		t.Errorf("%+v %v", cfg, err)
+	}
+	// from the file
+	c := writeFile(t, `{"repos":"`+d+`","emails_dir":"`+d+`","auth":[{"type":"header"}],"services":{"accounts":{"enabled":true,"every":"2m","revoke_strays":true}}}`)
+	if cfg, _, err := AdminFlags("run", []string{"--config", c}, &errb); err != nil || cfg.AccountsEvery != 2*time.Minute || !cfg.AccountsRevoke {
+		t.Errorf("file: %+v %v", cfg, err)
+	}
+	c = writeFile(t, `{"repos":"`+d+`","emails_dir":"`+d+`","auth":[{"type":"header"}],"services":{"accounts":{"enabled":true,"every":"soon"}}}`)
+	if _, _, err := AdminFlags("run", []string{"--config", c}, &errb); err == nil {
+		t.Error("bad period accepted")
+	}
+
+	// one pass from the command line, on a real repository
+	repo := filepath.Join(d, "p.fossil")
+	if out, err := exec.Command("fossil", "new", "--admin-user", "t", repo).CombinedOutput(); err != nil {
+		t.Fatalf("%v %s", err, out)
+	}
+	os.WriteFile(filepath.Join(d, "p.txt"), []byte("a@example.org\n"), 0o600)
+	var out bytes.Buffer
+	if c := Main("x", []string{"accounts", "sync", "--repos", d, "--emails-dir", d, "--dry-run"}, &out, &errb); c != 0 || !strings.Contains(out.String(), "would create p: a@example.org") {
+		t.Fatalf("dry run: %d %q %q", c, out.String(), errb.String())
+	}
+	out.Reset()
+	if c := Main("x", []string{"accounts", "sync", "--repos", d, "--emails-dir", d}, &out, &errb); c != 0 || !strings.Contains(out.String(), "create p: a@example.org") || strings.Contains(out.String(), "would") {
+		t.Fatalf("sync: %d %q %q", c, out.String(), errb.String())
+	}
+	out.Reset()
+	if c := Main("x", []string{"accounts", "sync", "--repos", d, "--emails-dir", d}, &out, &errb); c != 0 || !strings.Contains(out.String(), "0 to create") {
+		t.Errorf("second pass: %d %q", c, out.String())
+	}
+	if c := Main("x", []string{"accounts"}, &out, &errb); c != 2 {
+		t.Errorf("usage: %d", c)
 	}
 }

@@ -70,6 +70,11 @@ func (a *AdminService) Run(ctx context.Context) error {
 // A flag given on the command line wins over the configuration file, which wins over the
 // default. prog names the command in messages.
 func AdminFlags(prog string, args []string, errOut io.Writer) (adminsrv.Config, string, error) {
+	return adminFlags(prog, args, errOut, nil)
+}
+
+// adminFlags is AdminFlags with room for the extra flags of a subcommand.
+func adminFlags(prog string, args []string, errOut io.Writer, extra func(*flag.FlagSet)) (adminsrv.Config, string, error) {
 	fs := flag.NewFlagSet(prog, flag.ContinueOnError)
 	fs.SetOutput(errOut)
 	cfgPath := fs.String("config", "", "JSON configuration file (every flag below may also be set there; a flag wins over the file)")
@@ -86,6 +91,11 @@ func AdminFlags(prog string, args []string, errOut io.Writer) (adminsrv.Config, 
 	fs.Var(&proxies, "trusted-proxy", "address or range (10.0.0.0/8) allowed to set the user header, repeatable; default: this machine only. Required when listening on a non-loopback address")
 	var urlRules multiFlag
 	fs.Var(&urlRules, "project-url", "PATTERN=URL, repeatable: a project's public address, shown as links on the administration page (e.g. 'fossil/*=https://fossil.example.org/*'); the first matching rule wins")
+	accEvery := fs.Duration("accounts-every", 0, "create the Fossil accounts of the people on the lists, at start and then this often (for example 5m); 0 = never")
+	accRevoke := fs.Bool("accounts-revoke", false, "the accounts service also removes the rights of e-mail accounts that are on no list (administrators are only reported)")
+	if extra != nil {
+		extra(fs)
+	}
 	if err := fs.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return adminsrv.Config{}, "", ErrHelp // the usage is already printed
@@ -122,6 +132,21 @@ func AdminFlags(prog string, args []string, errOut io.Writer) (adminsrv.Config, 
 		if len(authList) > 0 && (set["user-header"] || set["trusted-proxy"]) {
 			return adminsrv.Config{}, "", fmt.Errorf("%s: the sign-in backends come from the configuration file: do not also give --user-header or --trusted-proxy", prog)
 		}
+		if a := fc.Services.Accounts; a != nil && a.Enabled {
+			if !set["accounts-every"] {
+				d := 5 * time.Minute
+				if a.Every != "" {
+					var err error
+					if d, err = time.ParseDuration(a.Every); err != nil || d < time.Minute {
+						return adminsrv.Config{}, "", fmt.Errorf("%s: services.accounts.every must be a duration of at least a minute, like 5m", prog)
+					}
+				}
+				*accEvery = d
+			}
+			if !set["accounts-revoke"] {
+				*accRevoke = a.RevokeStrays
+			}
+		}
 		if a := fc.Services.Admin; a != nil && !a.Enabled {
 			return adminsrv.Config{}, "", fmt.Errorf("%s: the admin service is disabled in %s and there is no other service to run", prog, *cfgPath)
 		}
@@ -134,6 +159,12 @@ func AdminFlags(prog string, args []string, errOut io.Writer) (adminsrv.Config, 
 	}
 	if _, err := adminsrv.ParseProjectURLRules(urlRules); err != nil {
 		return adminsrv.Config{}, "", fmt.Errorf("%s: %w", prog, err)
+	}
+	if *accEvery < 0 || (*accEvery > 0 && *accEvery < time.Minute) {
+		return adminsrv.Config{}, "", fmt.Errorf("%s: --accounts-every must be at least a minute", prog)
+	}
+	if (*accEvery > 0 || *accRevoke) && *emails == "" {
+		return adminsrv.Config{}, "", fmt.Errorf("%s: the accounts service needs --emails-dir (the lists it follows)", prog)
 	}
 	if len(authList) == 0 {
 		if *cfgPath != "" {
@@ -149,7 +180,7 @@ func AdminFlags(prog string, args []string, errOut io.Writer) (adminsrv.Config, 
 	if !isLoopbackAddr(*listen) && !explicit {
 		return adminsrv.Config{}, "", fmt.Errorf("%s: listening on %s, which is not this machine, needs --trusted-proxy (the addresses allowed to say who is signed in)", prog, *listen)
 	}
-	return adminsrv.Config{ProjectURLs: urlRules, ReposDir: *repos, EmailsDir: *emails, AdminsFile: *admins, HostList: *hostList, RequestsDir: *requests, AuditFile: *audit, SkinSSOLogout: *logout, Auth: chain}, *listen, nil
+	return adminsrv.Config{ProjectURLs: urlRules, ReposDir: *repos, EmailsDir: *emails, AdminsFile: *admins, HostList: *hostList, RequestsDir: *requests, AuditFile: *audit, SkinSSOLogout: *logout, Auth: chain, AccountsEvery: *accEvery, AccountsRevoke: *accRevoke}, *listen, nil
 }
 
 // BuildAuth turns the configured backends into a chain. explicit says every header backend
@@ -254,7 +285,11 @@ func RunAdmin(ctx context.Context, prog string, args []string, out, errOut io.Wr
 	if err != nil {
 		return err
 	}
-	return RunServices(ctx, NewAdminService(cfg, listen, out, errOut))
+	services := []Service{NewAdminService(cfg, listen, out, errOut)}
+	if cfg.AccountsEvery > 0 {
+		services = append(services, NewAccountsService(cfg, out, errOut))
+	}
+	return RunServices(ctx, services...)
 }
 
 // multiFlag is a flag that may be given several times.
