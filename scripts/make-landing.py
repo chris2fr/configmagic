@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write site/index.html (the language landing page) and small redirect pages at the
+"""Write site/index.html (the language landing page), site/404.html (a bilingual not-found page for the server root) and small redirect pages at the
 old English addresses (www.configmagic.com/cli/ -> /en/cli/). Run after both MkDocs
 builds; see scripts/build-site.sh."""
 import pathlib
@@ -57,7 +57,20 @@ STUB = """<!DOCTYPE html>
 <body><p><a href="/en/{u}">Moved to /en/{u}</a></p></body></html>
 """
 
+NOT_FOUND = """<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>404 · ConfigMagic.com</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:1.1rem/1.5 system-ui,sans-serif;color:#1c1f22;background:#f4f6f6;text-align:center}main{padding:2rem;max-width:34rem}a{color:#2f6f3e;font-weight:600}</style></head>
+<body><main>
+<h1>404</h1>
+<p lang="en">This page does not exist. <a href="/en/">Go to the English site</a>.</p>
+<p lang="fr">Cette page n'existe pas. <a href="/fr/">Aller au site français</a>.</p>
+</main></body></html>
+"""
+
 (site / "index.html").write_text(LANDING, encoding="utf-8")
+(site / "404.html").write_text(NOT_FOUND, encoding="utf-8")
 n = 0
 for f in sorted((site / "en").rglob("index.html")):
     u = f.parent.relative_to(site / "en").as_posix()
