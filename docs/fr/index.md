@@ -51,6 +51,8 @@ Seuls quelques cas demandent d'installer Fossil à part (Linux arm64, compilatio
 
 ## Configurations hébergées
 
+Les sites qui composent ConfigMagic (ce site, le site d'administration, le serveur Fossil d'un dossier de dépôts et les autres) sont décrits dans [Les sites de ConfigMagic](sites.md).
+
 Ce sont des configurations gérées d'une manière ou d'une autre.
 
 ### TerrAfrik

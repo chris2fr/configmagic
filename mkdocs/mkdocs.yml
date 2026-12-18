@@ -40,6 +40,7 @@ nav:
         - Fossil without ConfigMagic: without-configmagic.md
         - CLI guide: cli.md
         - Single sign-on: sso.md
+        - The ConfigMagic sites: sites.md
         - Building and releasing: build.md
     - Technical administration:
         - Overview: admin/index.md
@@ -63,6 +64,7 @@ nav:
             - Fossil sans ConfigMagic: fr/without-configmagic.md
             - Ligne de commande: fr/cli.md
             - Authentification unique: fr/sso.md
+            - Les sites de ConfigMagic: fr/sites.md
             - Compiler et publier: fr/build.md
         - Administration technique:
             - Vue d'ensemble: fr/admin/index.md
