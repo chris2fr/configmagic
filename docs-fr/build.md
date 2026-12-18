@@ -7,7 +7,7 @@ Il faut Go (la version indiquée dans `go.mod`). `just` liste les tâches ; le `
 ```bash
 just build         # le programme configmagic
 just test          # Fossil doit être installé
-just dist          # ligne de commande pour Linux, macOS et Windows, amd64 et arm64, dans dist/
+just dist          # ligne de commande et programme serveur pour Linux, macOS et Windows, amd64 et arm64, dans dist/
 just desktop       # application de bureau pour cette machine (installe Wails à la version fixée)
 just mkdocs        # construit ce site dans site/
 ```

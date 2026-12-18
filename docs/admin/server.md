@@ -2,7 +2,7 @@
 
 `configmagic-server` is the server side of ConfigMagic in one program: the administration site, the creation of Fossil accounts from the allowed lists, the "ask for access" page and the host list for a sign-in gate. It also signs people in by itself when no proxy does it for them. It is the program that `configmagic serve-admin` grows into: the old command keeps working unchanged.
 
-> **Where it stands.** Built and tested here (Go tests, a fake OpenID provider, real Fossil 2.28), **not yet run on a production server**, and **not yet in the release downloads**: build it with `make build` (or `just build`), which produces `./configmagic-server` next to `./configmagic`. Still to come: TLS and host names in the front door, the apps reading discovery, and servers that share settings. The design, with the reasons and the open decisions, is in `design/configmagic-server.md` in the repository.
+> **Where it stands.** Built and tested here (Go tests, a fake OpenID provider, real Fossil 2.28), **not yet run on a production server**. It is in the release downloads from v0.1.13 as `configmagic-server-<system>-<architecture>` (Linux, macOS and Windows, with Fossil bundled where the command line program has it); or build it with `make build` (or `just build`), which produces `./configmagic-server` next to `./configmagic`. Still to come: TLS and host names in the front door, the apps reading discovery, and servers that share settings. The design, with the reasons and the open decisions, is in `design/configmagic-server.md` in the repository.
 
 ## What it is for
 
@@ -24,6 +24,7 @@ A service that stops or fails stops the whole program (so the service manager re
 
 ```sh
 make build                                  # builds ./configmagic and ./configmagic-server
+                                            # (or download configmagic-server-linux-amd64 and so on)
 ./configmagic-server check --repos /var/fossil --emails-dir /etc/configmagic/emails \
     --admins /etc/configmagic/admins.txt
 ./configmagic-server run   --repos /var/fossil --emails-dir /etc/configmagic/emails \
@@ -212,4 +213,3 @@ So that you can compare before you switch, run `configmagic-server check` with t
 - Provider-side sign-out, refresh tokens and mapping provider groups to project roles for `oidc`; a sign-out link on the administration page.
 - The apps sending their sign-in token to the administration site (today it works through the gate or with `bearer` tokens you check yourself).
 - TLS, host names and static sites in the front door; the apps reading the discovery document and the project directory (only `configmagic discover` does today); the `password`, `mtls` and `oauth2` backends; and servers that copy settings from each other. See the design.
-- A download in the releases.

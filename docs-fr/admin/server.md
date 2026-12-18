@@ -2,7 +2,7 @@
 
 `configmagic-server` est le côté serveur de ConfigMagic en un seul programme : le site d'administration, la création des comptes Fossil à partir des listes autorisées, la page « demander l'accès » et la liste d'hôte pour une barrière de connexion. Il peut aussi connecter les gens lui-même quand aucun proxy ne le fait. C'est ce que devient `configmagic serve-admin` : l'ancienne commande continue de fonctionner sans changement.
 
-> **Où en est-il.** Construit et testé ici (tests Go, faux fournisseur OpenID, vrai Fossil 2.28), **pas encore utilisé sur un serveur de production**, et **pas encore dans les téléchargements des versions** : construisez-le avec `make build` (ou `just build`), qui produit `./configmagic-server` à côté de `./configmagic`. À venir : le TLS et les noms d'hôte dans la porte d'entrée, les applications qui lisent la découverte, et des serveurs qui partagent leurs réglages. La conception, avec les raisons et les décisions ouvertes, est dans `design/configmagic-server.md` du dépôt.
+> **Où en est-il.** Construit et testé ici (tests Go, faux fournisseur OpenID, vrai Fossil 2.28), **pas encore utilisé sur un serveur de production**. Il est dans les téléchargements des versions à partir de v0.1.13 sous le nom `configmagic-server-<système>-<architecture>` (Linux, macOS et Windows, avec Fossil inclus là où le programme en ligne de commande l'a) ; ou construisez-le avec `make build` (ou `just build`), qui produit `./configmagic-server` à côté de `./configmagic`. À venir : le TLS et les noms d'hôte dans la porte d'entrée, les applications qui lisent la découverte, et des serveurs qui partagent leurs réglages. La conception, avec les raisons et les décisions ouvertes, est dans `design/configmagic-server.md` du dépôt.
 
 ## À quoi ça sert
 
@@ -24,6 +24,7 @@ Un service qui s'arrête ou échoue arrête tout le programme (le gestionnaire d
 
 ```sh
 make build                                  # construit ./configmagic et ./configmagic-server
+                                            # (ou téléchargez configmagic-server-linux-amd64, etc.)
 ./configmagic-server check --repos /var/fossil --emails-dir /etc/configmagic/emails \
     --admins /etc/configmagic/admins.txt
 ./configmagic-server run   --repos /var/fossil --emails-dir /etc/configmagic/emails \
@@ -212,4 +213,3 @@ Pour comparer avant de basculer, lancez `configmagic-server check` avec les opti
 - La déconnexion côté fournisseur, les jetons de rafraîchissement et l'association des groupes du fournisseur aux rôles de projet pour `oidc` ; un lien de déconnexion sur la page d'administration.
 - Les applications qui envoient leur jeton de connexion au site d'administration (aujourd'hui, cela passe par la barrière ou par des jetons `bearer` que vous vérifiez vous-même).
 - Le TLS, les noms d'hôte et les sites statiques dans la porte d'entrée ; les applications qui lisent la découverte et l'annuaire des projets (seul `configmagic discover` le fait aujourd'hui) ; les moyens `password`, `mtls` et `oauth2` ; et des serveurs qui se copient leurs réglages. Voir la conception.
-- Un téléchargement dans les versions.

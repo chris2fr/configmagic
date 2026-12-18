@@ -7,7 +7,7 @@ You need Go (the version in `go.mod`). `just` lists the tasks; the `Makefile` do
 ```bash
 just build         # the configmagic program
 just test          # needs fossil installed
-just dist          # command line for Linux, macOS and Windows, amd64 and arm64, into dist/
+just dist          # command line and server program for Linux, macOS and Windows, amd64 and arm64, into dist/
 just desktop       # desktop app for this machine (installs the pinned Wails)
 just mkdocs        # build this website into site/ (en/, fr/, a landing page) and copy it to the web root
 just site          # the same build into site/ only
