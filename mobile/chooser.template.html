@@ -18,6 +18,8 @@ p{color:var(--mut);margin:6px 0 16px}
 .item b{display:block}
 .item span{color:var(--mut);font-size:.85rem;word-break:break-all}
 button.drop{background:none;border:0;color:var(--mut);min-width:44px;min-height:44px;font-size:1.2rem}
+button.sug{background:var(--card,#fff);border:1px solid var(--line,#8886);border-radius:8px;color:inherit;min-height:44px;padding:0 12px;margin:2px 0}
+.sg{color:var(--mut)}
 form{display:grid;gap:8px;margin-top:20px}
 input{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:inherit}
 button.add{min-height:44px;border:0;border-radius:10px;background:var(--accent);color:#fff;font:inherit;font-weight:600}
@@ -30,6 +32,7 @@ h2{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mut
 <div id="msg" role="alert"></div>
 <h2 id="hs"></h2>
 <div id="list"></div><div id="none"></div>
+<p id="sg" class="sg"></p>
 <form id="f" autocomplete="off">
  <input id="n" autocapitalize="words" spellcheck="false">
  <input id="u" type="url" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="https://">
@@ -38,8 +41,8 @@ h2{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mut
 </main>
 <script>
 "use strict";
-const L={en:{intro:"Open your ConfigMagic projects hosted on a server. Add the address your administrator gave you, then sign in as usual.",servers:"Servers",none:"No server yet.",name:"Name (optional)",url:"Address (https://admin.example.org)",add:"Add",drop:"Remove",bad:"The address must start with https:// and be a plain web address (no user name or password).",fail:"Could not open ",dup:"This server is already in the list."},
-fr:{intro:"Ouvrez vos projets ConfigMagic hébergés sur un serveur. Ajoutez l’adresse que votre administrateur vous a donnée, puis connectez-vous comme d’habitude.",servers:"Serveurs",none:"Aucun serveur pour l’instant.",name:"Nom (facultatif)",url:"Adresse (https://admin.exemple.org)",add:"Ajouter",drop:"Retirer",bad:"L’adresse doit commencer par https:// et être une simple adresse web (sans nom d’utilisateur ni mot de passe).",fail:"Impossible d’ouvrir ",dup:"Ce serveur est déjà dans la liste."}};
+const L={en:{intro:"Open your ConfigMagic projects hosted on a server. Add the address your administrator gave you, then sign in as usual.",servers:"Servers",none:"No server yet.",name:"Name (optional)",url:"Address (https://admin.example.org)",add:"Add",drop:"Remove",bad:"The address must start with https:// and be a plain web address (no user name or password).",fail:"Could not open ",dup:"This server is already in the list.",sug:"Suggestions (tap to fill in):",s1:"ConfigMagic’s own project",s2:"Fossil folder"},
+fr:{intro:"Ouvrez vos projets ConfigMagic hébergés sur un serveur. Ajoutez l’adresse que votre administrateur vous a donnée, puis connectez-vous comme d’habitude.",servers:"Serveurs",none:"Aucun serveur pour l’instant.",name:"Nom (facultatif)",url:"Adresse (https://admin.exemple.org)",add:"Ajouter",drop:"Retirer",bad:"L’adresse doit commencer par https:// et être une simple adresse web (sans nom d’utilisateur ni mot de passe).",fail:"Impossible d’ouvrir ",dup:"Ce serveur est déjà dans la liste.",sug:"Suggestions (touchez pour remplir) :",s1:"Projet de ConfigMagic",s2:"Dossier Fossil"}};
 const lang=(navigator.language||"en").toLowerCase().startsWith("fr")?"fr":"en", T=L[lang];
 document.documentElement.lang=lang;
 intro.textContent=T.intro;hs.textContent=T.servers;n.placeholder=T.name;u.placeholder=T.url;a.textContent=T.add;
@@ -64,6 +67,8 @@ function draw(){const v=load();list.textContent="";none.textContent=v.length?"":
 f.onsubmit=e=>{e.preventDefault();msg.textContent="";const url=clean(u.value);if(!url){msg.textContent=T.bad;return}
  const v=load();if(v.some(s=>s.url===url)){msg.textContent=T.dup;return}
  v.push({name:(n.value.trim()||new URL(url).hostname).slice(0,60),url});save(v);n.value=u.value="";draw()};
+// suggestions: ConfigMagic's own hosts; they only fill the form, nothing is added or opened
+sg.append(T.sug+" ");[[T.s1,"https://configmagic.configmagic.com/"],[T.s2,"https://fossil.configmagic.com/"]].forEach(([k,v])=>{const b=document.createElement("button");b.type="button";b.className="sug";b.textContent=k;b.onclick=()=>{n.value=k;u.value=v};sg.append(b," ")});
 draw();
 // options come as ?auto=0&error=... (Android) or #auto=0&error=... (iOS)
 const q=new URLSearchParams(location.search||location.hash.replace(/^#/,""));
