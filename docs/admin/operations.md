@@ -18,7 +18,7 @@ Back up the `.fossil` files, the `emails` folder, `admins.txt` and the audit log
 
 | Symptom | Likely cause |
 |---|---|
-| 401 on every page | The proxy sets no e-mail header, or `--user-header` names another one |
+| 401 on every page | The proxy sets no e-mail header, or `--user-header` names another one, or the proxy's address is not in `--trusted-proxy` (the default is this machine only) |
 | 403 for a project administrator | Their Fossil login is not exactly their lowercase e-mail, or they lack `a`/`s` |
 | Project missing from the list | No `<project>.fossil` in `--repos` (subfolders count, up to three levels), name has odd characters, a folder that is a link, or the person does not administer it |
 | "fossil: ..." errors | Fossil is not found or the service user cannot write the file or its folder |

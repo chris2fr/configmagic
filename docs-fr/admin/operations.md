@@ -18,7 +18,7 @@ Sauvegardez les fichiers `.fossil`, le dossier `emails`, `admins.txt` et le jour
 
 | Symptôme | Cause probable |
 |---|---|
-| 401 partout | Le proxy ne met aucun en-tête d'e-mail, ou `--user-header` en nomme un autre |
+| 401 partout | Le proxy ne met aucun en-tête d'e-mail, ou `--user-header` en nomme un autre, ou l'adresse du proxy n'est pas dans `--trusted-proxy` (par défaut : cette machine seulement) |
 | 403 pour un administrateur de projet | Son identifiant Fossil n'est pas exactement son e-mail en minuscules, ou il n'a pas `a`/`s` |
 | Projet absent de la liste | Pas de `<projet>.fossil` dans `--repos` (les sous-dossiers comptent, jusqu'à trois niveaux), nom à caractères inhabituels, dossier qui est un lien, ou la personne ne l'administre pas |
 | Erreurs « fossil: ... » | Fossil introuvable, ou l'utilisateur du service ne peut pas écrire le fichier ou son dossier |

@@ -3,6 +3,7 @@ package adminsrv
 import (
 	"encoding/json"
 	"errors"
+	"github.com/chris2fr/configmagic/internal/auth"
 	"log"
 	"net/http"
 	"net/http/httptest"
@@ -37,7 +38,7 @@ func setup(t *testing.T) *Server {
 	os.Mkdir(em, 0o755)
 	os.WriteFile(filepath.Join(em, "sviatlana.txt"), []byte("# c\nBoss@Example.org\nnew@example.org\n"), 0o600)
 	os.WriteFile(filepath.Join(d, "admins.txt"), []byte("root@example.org\n"), 0o600)
-	return New(Config{ReposDir: d, EmailsDir: em, AdminsFile: filepath.Join(d, "admins.txt")})
+	return New(Config{ReposDir: d, EmailsDir: em, AdminsFile: filepath.Join(d, "admins.txt"), Auth: auth.TrustEveryone("X-Forwarded-Email")})
 }
 
 func get(s *Server, path, email string) *httptest.ResponseRecorder {
@@ -649,5 +650,21 @@ func TestWhoamiGivesProjectURLs(t *testing.T) {
 	s.Handler().ServeHTTP(rec, req)
 	if rec.Code != 200 || !strings.Contains(rec.Body.String(), `"sviatlana":"https://sviatlana.example.org/"`) {
 		t.Errorf("%d %s", rec.Code, rec.Body.String())
+	}
+}
+
+func TestDefaultTrustsOnlyThisMachine(t *testing.T) {
+	s := setup(t)
+	s.cfg.Auth = nil
+	s = New(s.cfg)
+	for remote, want := range map[string]int{"127.0.0.1:9": 200, "192.0.2.1:9": 401} {
+		r := httptest.NewRequest("GET", "/api/whoami", nil)
+		r.RemoteAddr = remote
+		r.Header.Set("X-Forwarded-Email", "root@example.org")
+		w := httptest.NewRecorder()
+		s.Handler().ServeHTTP(w, r)
+		if w.Code != want {
+			t.Errorf("%s: %d, want %d", remote, w.Code, want)
+		}
 	}
 }

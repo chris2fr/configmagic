@@ -135,7 +135,7 @@ One JSON file (comments are not JSON: keep the explanation in the docs and in `c
 ## 7. Safety properties to keep (and to test)
 
 - Listens on loopback by default; a non-loopback address needs an explicit flag and a configured backend that does not trust a header.
-- The `header` backend ignores the header unless the peer address is in `trusted_proxies` (or the socket is a unix socket). Today `--user-header` has no such check; that gap is closed first.
+- The `header` backend ignores the header unless the peer address is in `trusted_proxies` (or the socket is a unix socket). Until step 2 `--user-header` had no such check; step 2 closed that gap (unix sockets are not recognised yet: use loopback).
 - Every POST keeps the `X-Requested-With` guard, the body size limit and the single writer lock. Sessions (for `oidc`, `password`) are signed, `HttpOnly`, `SameSite=Lax`, short-lived, and bound to the backend that issued them.
 - Free text from a person (request messages, names) is shown as text, never as markup (already true for requests).
 - The audit log is append-only from the server's point of view and records the backend and subject.
@@ -146,7 +146,7 @@ One JSON file (comments are not JSON: keep the explanation in the docs and in `c
 ## 8. Plan, in steps that each ship alone
 
 1. **Extract.** `cmd`/package layout for `configmagic-server`; `admin` becomes the first service; `serve-admin` is an alias; flags unchanged; tests unchanged. No behaviour change.
-2. **Backends interface + `header`.** Introduce `Authenticator`; move today's header logic in; add `trusted_proxies`. The configuration file and `check`.
+2. **Backends interface + `header`** *(done: `internal/auth`, `--trusted-proxy`, `--config`, `check`; `--user-header` is now believed only from trusted proxies, by default this machine).* Introduce `Authenticator`; move today's header logic in; add `trusted_proxies`. The configuration file and `check`.
 3. **`bearer` and `oidc`.** A fake OIDC provider in the tests (`httptest`), discovery, JWKS, PKCE, sessions. Reuses what `internal/sso` already knows about the device flow on the client side.
 4. **`accounts`.** The lists → Fossil accounts reconcile in Go (idempotent, dry-run, audit), replacing flakeops' script. **Spike here**: `remote-user-ok` and `REMOTE_USER` with real Fossil 2.28.
 5. **`requests` and `hostlist` as services.** The request page moves in; the file contract stays exactly as shipped (`courriel`, `projet`, `statut`…), so nothing already deployed breaks.

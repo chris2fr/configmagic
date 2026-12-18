@@ -22,6 +22,8 @@ configmagic serve-admin --repos /var/fossil \
 | `--audit` | File where every change is appended | none |
 | `--listen` | Address. **Keep it on 127.0.0.1.** | `127.0.0.1:8099` |
 | `--user-header` | Header carrying the signed-in e-mail | `X-Forwarded-Email` |
+| `--trusted-proxy` | Address or range (`10.0.0.0/8`) allowed to set that header; repeatable. **From any other address the header is ignored** and the request is refused with 401. Required when `--listen` is not a loopback address; a range covering every address is refused | this machine only |
+| `--config` | A JSON configuration file, see below; a flag given on the command line wins over the file | none |
 
 **Projects in subfolders.** A repository at `<repos>/team/beta.fossil` is the project `team/beta` (up to three levels, like a Fossil server run on a folder: it is served at `/team/beta`). Every part of the name must be a plain name: no leading dot, no `..`, no folders reached through a link. Its allowed-e-mail list is `team~beta.txt`, with `/` written `~`. A sign-in gate can read only one file, so for a host that serves a whole folder point the gate at `--host-list`: that file is kept up to date for you as the sorted union of the administrators and the lists of every project in a subfolder (flat projects keep their own gates and lists and are not in it). The per-project lists stay the source of truth: create each person's Fossil account in a repository only if they are on that repository's list, so being let through the gate does not give access to every repository.
 
@@ -124,3 +126,29 @@ configmagic-server admin --repos /var/fossil \
 
 - **Open Fossil UI** opens the project's address in a new tab.
 - **Open in the ConfigMagic app** follows `configmagic://clone?url=<address>&name=<name>`. The desktop app opens (or comes to the front) with the Clone form filled in; it never clones by itself, the person checks the address and presses **Clone**. The Linux package registers the `configmagic://` scheme. On Windows and macOS the scheme is not registered yet by the installers, and a second launch opens a second window. `configmagic gui configmagic://…` does the same in the browser GUI.
+
+
+## Configuration file and `check` (configmagic-server)
+
+`configmagic-server run --config /etc/configmagic/server.json` reads the same settings from one JSON file; every path in it is a pointer to a file or folder:
+
+```json
+{
+  "listen": "127.0.0.1:8099",
+  "repos": "/var/fossil",
+  "emails_dir": "/etc/configmagic/emails",
+  "admins": "/etc/configmagic/admins.txt",
+  "audit": "/var/log/configmagic/audit.log",
+  "project_urls": ["fossil/*=https://fossil.configmagic.com/*"],
+  "auth": [
+    { "type": "header", "header": "X-Forwarded-Email", "trusted_proxies": ["127.0.0.1"] }
+  ],
+  "services": { "admin": { "enabled": true } }
+}
+```
+
+Keys are `listen`, `repos`, `emails_dir`, `admins`, `host_list`, `requests_dir`, `audit`, `skin_sso_logout`, `project_urls`, `auth`, `services`. An unknown key is refused (a typo must not turn a protection off), and so is any key whose name holds `secret`, `password` or `token` and that is not a pointer (`…_file` or `…_env`): secrets never go in the file. With a file, a missing `auth` list is an error: the server will not start without a sign-in backend. `header` is the only backend so far; the others in the design (`oidc`, `bearer`, `password`, `mtls`…) are refused with "not available yet".
+
+**Behaviour change.** The user header used to be believed from anyone who could reach the port. It is now believed only from the addresses in `trusted_proxies` (`--trusted-proxy`), by default this machine (`127.0.0.1`, `::1`). A proxy on the same host needs nothing; a proxy elsewhere or in a container must be named, or every request gets 401.
+
+`configmagic-server check [same flags]` reads the configuration exactly as `run` would, reports what it points to (`ok`, `FAIL`, `skip`) and exits 1 on a problem. It starts nothing and writes nothing.

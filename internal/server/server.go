@@ -88,6 +88,15 @@ func Main(version string, args []string, stdout, stderr io.Writer) int {
 		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 		defer stop()
 		return ExitCode(RunAdmin(ctx, args[0], args[1:], stdout, stderr), stderr)
+	case "check":
+		ok, err := Check(args[1:], stdout, stderr)
+		if err != nil {
+			return ExitCode(err, stderr)
+		}
+		if !ok {
+			return 1
+		}
+		return 0
 	case "version", "--version", "-v":
 		fmt.Fprintln(stdout, "configmagic-server", version)
 		return 0
@@ -104,8 +113,11 @@ const usage = `configmagic-server: the server side of ConfigMagic, one program (
   run [flags]      start the server (today: the administration site)
   admin [flags]    the same, named after the service
   serve-admin      the same, for people used to "configmagic serve-admin"
+  check [flags]    read the configuration as run would, look at what it points to, start nothing
   version          print the version
 
-Flags of run (see "configmagic-server run -h"): --repos DIR (required), --emails-dir, --admins,
---host-list, --requests-dir, --audit, --skin-sso-logout, --listen, --user-header.
+Flags of run (see "configmagic-server run -h"): --config FILE, --repos DIR (required), --emails-dir,
+--admins, --host-list, --requests-dir, --audit, --skin-sso-logout, --listen, --user-header,
+--trusted-proxy, --project-url. The user header is believed only from this machine unless
+--trusted-proxy names the proxies; a flag wins over the configuration file.
 `

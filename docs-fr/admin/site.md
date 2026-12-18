@@ -22,6 +22,8 @@ configmagic serve-admin --repos /var/fossil \
 | `--audit` | Fichier où chaque modification est ajoutée | aucun |
 | `--listen` | Adresse. **Gardez 127.0.0.1.** | `127.0.0.1:8099` |
 | `--user-header` | En-tête portant l'e-mail connecté | `X-Forwarded-Email` |
+| `--trusted-proxy` | Adresse ou plage (`10.0.0.0/8`) autorisée à poser cet en-tête ; répétable. **Depuis toute autre adresse l'en-tête est ignoré** et la requête refusée (401). Obligatoire quand `--listen` n'est pas une adresse de boucle locale ; une plage couvrant toutes les adresses est refusée | cette machine seulement |
+| `--config` | Un fichier de configuration JSON, voir plus bas ; un drapeau de la ligne de commande l'emporte sur le fichier | aucun |
 
 **Projets dans des sous-dossiers.** Un dépôt `<repos>/team/beta.fossil` est le projet `team/beta` (jusqu'à trois niveaux, comme un serveur Fossil lancé sur un dossier : il est servi sur `/team/beta`). Chaque partie du nom doit être un nom simple : pas de point au début, pas de `..`, pas de dossier atteint par un lien. Sa liste d'e-mails autorisés est `team~beta.txt`, avec `/` écrit `~`. Une passerelle ne sait lire qu'un fichier : pour un hôte qui sert tout un dossier, pointez-la sur `--host-list` : ce fichier est tenu à jour pour vous, union triée des administrateurs et des listes de chaque projet en sous-dossier (les projets plats gardent leurs passerelles et listes, et n'y sont pas). Les listes par projet restent la source de vérité : ne créez le compte Fossil d'une personne dans un dépôt que si elle figure sur la liste de ce dépôt, pour qu'être admis par la passerelle ne donne pas accès à tous les dépôts.
 
@@ -120,3 +122,29 @@ configmagic-server admin --repos /var/fossil \
 
 - **Ouvrir l'interface Fossil** ouvre l'adresse du projet dans un nouvel onglet.
 - **Ouvrir dans l'application ConfigMagic** suit `configmagic://clone?url=<adresse>&name=<nom>`. L'application de bureau s'ouvre (ou passe au premier plan) avec le formulaire de clonage rempli ; elle ne clone jamais toute seule, la personne vérifie l'adresse et appuie sur **Cloner**. Le paquet Linux enregistre le schéma `configmagic://`. Sous Windows et macOS, les installateurs ne l'enregistrent pas encore, et un deuxième lancement ouvre une deuxième fenêtre. `configmagic gui configmagic://…` fait de même dans l'interface web.
+
+
+## Fichier de configuration et `check` (configmagic-server)
+
+`configmagic-server run --config /etc/configmagic/server.json` lit les mêmes réglages dans un fichier JSON ; chaque chemin y est un pointeur vers un fichier ou un dossier :
+
+```json
+{
+  "listen": "127.0.0.1:8099",
+  "repos": "/var/fossil",
+  "emails_dir": "/etc/configmagic/emails",
+  "admins": "/etc/configmagic/admins.txt",
+  "audit": "/var/log/configmagic/audit.log",
+  "project_urls": ["fossil/*=https://fossil.configmagic.com/*"],
+  "auth": [
+    { "type": "header", "header": "X-Forwarded-Email", "trusted_proxies": ["127.0.0.1"] }
+  ],
+  "services": { "admin": { "enabled": true } }
+}
+```
+
+Les clés sont `listen`, `repos`, `emails_dir`, `admins`, `host_list`, `requests_dir`, `audit`, `skin_sso_logout`, `project_urls`, `auth`, `services`. Une clé inconnue est refusée (une faute de frappe ne doit pas désactiver une protection), de même que toute clé dont le nom contient `secret`, `password` ou `token` et qui n'est pas un pointeur (`…_file` ou `…_env`) : les secrets ne vont jamais dans le fichier. Avec un fichier, une liste `auth` absente est une erreur : le serveur ne démarre pas sans moyen de connexion. `header` est le seul pour l'instant ; les autres du plan (`oidc`, `bearer`, `password`, `mtls`…) sont refusés avec « not available yet ».
+
+**Changement de comportement.** L'en-tête d'identité était cru de quiconque atteignait le port. Il n'est plus cru que des adresses de `trusted_proxies` (`--trusted-proxy`), par défaut cette machine (`127.0.0.1`, `::1`). Un proxy sur la même machine n'a rien à faire ; un proxy ailleurs ou dans un conteneur doit être nommé, sinon toutes les requêtes reçoivent 401.
+
+`configmagic-server check [mêmes drapeaux]` lit la configuration exactement comme `run`, signale ce qu'elle désigne (`ok`, `FAIL`, `skip`) et sort avec 1 en cas de problème. Il ne démarre rien et n'écrit rien.

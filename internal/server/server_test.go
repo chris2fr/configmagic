@@ -4,8 +4,10 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"github.com/chris2fr/configmagic/internal/auth"
 	"io"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -56,13 +58,17 @@ func TestAdminFlags(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := adminsrv.Config{ReposDir: d, EmailsDir: "e", AdminsFile: "a", HostList: "h", RequestsDir: "r", AuditFile: "au", SkinSSOLogout: "/logout", UserHeader: "X-U", ProjectURLs: []string{"a/*=https://a.example.org/*", "*=https://*.example.org/"}}
+	want := adminsrv.Config{ReposDir: d, EmailsDir: "e", AdminsFile: "a", HostList: "h", RequestsDir: "r", AuditFile: "au", SkinSSOLogout: "/logout", ProjectURLs: []string{"a/*=https://a.example.org/*", "*=https://*.example.org/"}}
+	if cfg.Auth == nil {
+		t.Error("no sign-in backend")
+	}
+	cfg.Auth = nil
 	if !reflect.DeepEqual(cfg, want) || listen != "127.0.0.1:1" {
 		t.Errorf("config %+v listen %q", cfg, listen)
 	}
 	// defaults are the ones serve-admin always had
 	cfg, listen, _ = AdminFlags("run", []string{"--repos", d}, &errb)
-	if listen != "127.0.0.1:8099" || cfg.UserHeader != "X-Forwarded-Email" {
+	if listen != "127.0.0.1:8099" || cfg.Auth == nil {
 		t.Errorf("defaults: %+v %q", cfg, listen)
 	}
 }
@@ -138,5 +144,106 @@ func TestRunServicesStopsAllWhenOneFails(t *testing.T) {
 	}
 	if err := RunServices(context.Background()); err == nil {
 		t.Error("no service must be an error")
+	}
+}
+
+func idOf(t *testing.T, a auth.Authenticator, remote string) bool {
+	t.Helper()
+	r := httptest.NewRequest("GET", "/", nil)
+	r.RemoteAddr = remote
+	r.Header.Set("X-U", "a@b.c")
+	id, err := a.Identity(r)
+	return err == nil && id != nil
+}
+
+func TestAdminFlagsTrustedProxies(t *testing.T) {
+	var errb bytes.Buffer
+	d := t.TempDir()
+	// default: this machine only
+	cfg, _, err := AdminFlags("run", []string{"--repos", d, "--user-header", "X-U"}, &errb)
+	if err != nil || !idOf(t, cfg.Auth, "127.0.0.1:1") || idOf(t, cfg.Auth, "10.1.1.1:1") {
+		t.Errorf("default trust: %v", err)
+	}
+	cfg, _, err = AdminFlags("run", []string{"--repos", d, "--user-header", "X-U", "--trusted-proxy", "10.0.0.0/8"}, &errb)
+	if err != nil || idOf(t, cfg.Auth, "127.0.0.1:1") || !idOf(t, cfg.Auth, "10.1.1.1:1") {
+		t.Errorf("listed proxy: %v", err)
+	}
+	// a public address needs named proxies, and never "everyone"
+	if _, _, err := AdminFlags("run", []string{"--repos", d, "--listen", "0.0.0.0:8099"}, &errb); err == nil || !strings.Contains(err.Error(), "--trusted-proxy") {
+		t.Errorf("non-loopback without proxies: %v", err)
+	}
+	if _, _, err := AdminFlags("run", []string{"--repos", d, "--listen", "0.0.0.0:8099", "--trusted-proxy", "10.0.0.2"}, &errb); err != nil {
+		t.Errorf("non-loopback with a proxy: %v", err)
+	}
+	if _, _, err := AdminFlags("run", []string{"--repos", d, "--trusted-proxy", "0.0.0.0/0"}, &errb); err == nil || !strings.Contains(err.Error(), "every address") {
+		t.Errorf("trusting the world: %v", err)
+	}
+}
+
+func writeFile(t *testing.T, body string) string {
+	p := filepath.Join(t.TempDir(), "c.json")
+	if err := os.WriteFile(p, []byte(body), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return p
+}
+
+func TestConfigFile(t *testing.T) {
+	var errb bytes.Buffer
+	d := t.TempDir()
+	good := writeFile(t, `{"repos":"`+d+`","listen":"127.0.0.1:9000","emails_dir":"e","project_urls":["*=https://*.example.org/"],
+	  "auth":[{"type":"header","header":"X-U","trusted_proxies":["10.0.0.0/8"]}],"services":{"admin":{"enabled":true}}}`)
+	cfg, listen, err := AdminFlags("run", []string{"--config", good}, &errb)
+	if err != nil || listen != "127.0.0.1:9000" || cfg.ReposDir != d || cfg.EmailsDir != "e" || len(cfg.ProjectURLs) != 1 || !idOf(t, cfg.Auth, "10.2.3.4:1") {
+		t.Fatalf("%+v %q %v", cfg, listen, err)
+	}
+	// a flag wins over the file
+	cfg, listen, err = AdminFlags("run", []string{"--config", good, "--listen", "127.0.0.1:9001", "--emails-dir", "x"}, &errb)
+	if err != nil || listen != "127.0.0.1:9001" || cfg.EmailsDir != "x" {
+		t.Errorf("flags over file: %+v %q %v", cfg, listen, err)
+	}
+	// but the sign-in backends are one place or the other
+	if _, _, err := AdminFlags("run", []string{"--config", good, "--user-header", "X-V"}, &errb); err == nil {
+		t.Error("two places for the backends")
+	}
+	bad := map[string]string{
+		"typo":        `{"repos":"` + d + `","auht":[]}`,
+		"no backend":  `{"repos":"` + d + `"}`,
+		"secret":      `{"repos":"` + d + `","auth":[{"type":"oidc","client_secret":"hunter2"}]}`,
+		"secret file": `{"repos":"` + d + `","auth":[{"type":"header","token":"x"}]}`,
+		"not yet":     `{"repos":"` + d + `","auth":[{"type":"oidc","issuer":"https://x"}]}`,
+		"not json":    `{"repos":`,
+		"disabled":    `{"repos":"` + d + `","auth":[{"type":"header"}],"services":{"admin":{"enabled":false}}}`,
+		"two docs":    `{"repos":"` + d + `","auth":[{"type":"header"}]} {}`,
+	}
+	for name, body := range bad {
+		if _, _, err := AdminFlags("run", []string{"--config", writeFile(t, body)}, &errb); err == nil {
+			t.Errorf("%s must be refused", name)
+		} else if name == "secret" && !strings.Contains(err.Error(), "client_secret_file") {
+			t.Errorf("the refusal should show the pointer form: %v", err)
+		}
+	}
+	// a secret given as a pointer is fine to read (the backend itself comes in a later step)
+	if _, err := LoadConfig(writeFile(t, `{"auth":[{"type":"header","token_file":"/run/x"}]}`)); err == nil || strings.Contains(err.Error(), "holds a secret") {
+		// unknown field is the expected refusal here, not the secret one
+		t.Logf("pointer form: %v", err)
+	}
+}
+
+func TestCheck(t *testing.T) {
+	d := t.TempDir()
+	os.WriteFile(filepath.Join(d, "a.fossil"), nil, 0o600)
+	var out, errb bytes.Buffer
+	ok, err := Check([]string{"--repos", d, "--emails-dir", d, "--admins", filepath.Join(d, "none.txt")}, &out, &errb)
+	if err != nil || ok || !strings.Contains(out.String(), "FAIL administrators") || !strings.Contains(out.String(), "ok   repositories") {
+		t.Errorf("%v %v\n%s", ok, err, out.String())
+	}
+	if c := Main("x", []string{"check", "--repos", d, "--emails-dir", d, "--admins", filepath.Join(d, "none.txt")}, &out, &errb); c != 1 {
+		t.Errorf("exit code %d", c)
+	}
+	os.WriteFile(filepath.Join(d, "admins.txt"), []byte("r@e.f\n"), 0o600)
+	out.Reset()
+	if ok, err := Check([]string{"--repos", d, "--emails-dir", d, "--admins", filepath.Join(d, "admins.txt")}, &out, &errb); err != nil || !ok {
+		t.Errorf("%v %v\n%s", ok, err, out.String())
 	}
 }

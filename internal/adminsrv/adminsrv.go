@@ -15,6 +15,7 @@ import (
 	"bufio"
 	"encoding/json"
 	"errors"
+	"github.com/chris2fr/configmagic/internal/auth"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -30,15 +31,16 @@ import (
 
 // Config says where things are on the server.
 type Config struct {
-	ReposDir      string   // folder holding <project>.fossil
-	EmailsDir     string   // folder holding <project>.txt, the allowed e-mails (one per line)
-	AdminsFile    string   // global administrators, one e-mail per line
-	RequestsDir   string   // optional: folder of access requests (one JSON file each) left by a request page
-	HostList      string   // optional: one file for a sign-in gate that can read only one list: the union of the lists of projects in subfolders and the administrators
-	SkinSSOLogout string   // sign-out address written into applied skins (optional)
-	AuditFile     string   // optional: every change is appended here
-	UserHeader    string   // header the proxy fills with the signed-in e-mail
-	ProjectURLs   []string // optional rules PATTERN=URL giving each project's public address (see projecturl.go)
+	ReposDir      string             // folder holding <project>.fossil
+	EmailsDir     string             // folder holding <project>.txt, the allowed e-mails (one per line)
+	AdminsFile    string             // global administrators, one e-mail per line
+	RequestsDir   string             // optional: folder of access requests (one JSON file each) left by a request page
+	HostList      string             // optional: one file for a sign-in gate that can read only one list: the union of the lists of projects in subfolders and the administrators
+	SkinSSOLogout string             // sign-out address written into applied skins (optional)
+	AuditFile     string             // optional: every change is appended here
+	UserHeader    string             // used only when Auth is nil: header the proxy fills with the signed-in e-mail
+	Auth          auth.Authenticator // who is asking; nil means the header, trusted from this machine only
+	ProjectURLs   []string           // optional rules PATTERN=URL giving each project's public address (see projecturl.go)
 }
 
 // Server serves the administration site.
@@ -68,6 +70,9 @@ type User struct {
 func New(cfg Config) *Server {
 	if cfg.UserHeader == "" {
 		cfg.UserHeader = "X-Forwarded-Email"
+	}
+	if cfg.Auth == nil {
+		cfg.Auth = &auth.Header{Header: cfg.UserHeader, Trusted: auth.Loopback}
 	}
 	rules, _ := ParseProjectURLRules(cfg.ProjectURLs) // the command line has already refused bad ones
 	return &Server{cfg: cfg, cache: map[string]cachedUsers{}, urlRules: rules}
@@ -107,13 +112,13 @@ func (s *Server) emailsFile(project string) string {
 
 // ---- who is asking ----
 
-// Identity is the e-mail the proxy says is signed in, lower-cased.
+// identity is the e-mail of the person asking, lower-cased, from the configured backend.
 func (s *Server) identity(r *http.Request) (string, bool) {
-	e := strings.ToLower(strings.TrimSpace(r.Header.Get(s.cfg.UserHeader)))
-	if e == "" || len(e) > 254 || !strings.Contains(e, "@") || strings.ContainsAny(e, " \t\r\n,;<>\"'") {
+	id, err := s.cfg.Auth.Identity(r)
+	if err != nil || id == nil || id.Email == "" {
 		return "", false
 	}
-	return e, true
+	return id.Email, true
 }
 
 func readList(path string) []string {

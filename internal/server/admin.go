@@ -8,11 +8,13 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/netip"
 	"os"
 	"strings"
 	"time"
 
 	"github.com/chris2fr/configmagic/internal/adminsrv"
+	"github.com/chris2fr/configmagic/internal/auth"
 )
 
 // AdminService is the administration site as a Service.
@@ -64,10 +66,13 @@ func (a *AdminService) Run(ctx context.Context) error {
 }
 
 // AdminFlags reads the flags of the administration site: the same ones, with the same
-// meaning, `configmagic serve-admin` has always had. prog names the command in messages.
+// meaning, `configmagic serve-admin` has always had, plus --config and --trusted-proxy.
+// A flag given on the command line wins over the configuration file, which wins over the
+// default. prog names the command in messages.
 func AdminFlags(prog string, args []string, errOut io.Writer) (adminsrv.Config, string, error) {
 	fs := flag.NewFlagSet(prog, flag.ContinueOnError)
 	fs.SetOutput(errOut)
+	cfgPath := fs.String("config", "", "JSON configuration file (every flag below may also be set there; a flag wins over the file)")
 	repos := fs.String("repos", "", "folder holding the .fossil files, subfolders included up to three levels (required)")
 	emails := fs.String("emails-dir", "", "folder holding <project>.txt, the allowed e-mails")
 	admins := fs.String("admins", "", "file with global administrators' e-mails, one per line")
@@ -77,6 +82,8 @@ func AdminFlags(prog string, args []string, errOut io.Writer) (adminsrv.Config, 
 	logout := fs.String("skin-sso-logout", "", "sign-out address of the projects' sign-in proxy, used by applied skins")
 	listen := fs.String("listen", "127.0.0.1:8099", "address; keep it on 127.0.0.1")
 	header := fs.String("user-header", "X-Forwarded-Email", "header the proxy sets with the signed-in e-mail")
+	var proxies multiFlag
+	fs.Var(&proxies, "trusted-proxy", "address or range (10.0.0.0/8) allowed to set the user header, repeatable; default: this machine only. Required when listening on a non-loopback address")
 	var urlRules multiFlag
 	fs.Var(&urlRules, "project-url", "PATTERN=URL, repeatable: a project's public address, shown as links on the administration page (e.g. 'fossil/*=https://fossil.example.org/*'); the first matching rule wins")
 	if err := fs.Parse(args); err != nil {
@@ -84,6 +91,40 @@ func AdminFlags(prog string, args []string, errOut io.Writer) (adminsrv.Config, 
 			return adminsrv.Config{}, "", ErrHelp // the usage is already printed
 		}
 		return adminsrv.Config{}, "", ErrUsage // so is the complaint
+	}
+	set := map[string]bool{}
+	fs.Visit(func(f *flag.Flag) { set[f.Name] = true })
+
+	// The file fills what the command line left alone.
+	var authList []AuthConfig
+	if *cfgPath != "" {
+		fc, err := LoadConfig(*cfgPath)
+		if err != nil {
+			return adminsrv.Config{}, "", fmt.Errorf("%s: %w", prog, err)
+		}
+		pick := func(name string, dst *string, v string) {
+			if !set[name] && v != "" {
+				*dst = v
+			}
+		}
+		pick("repos", repos, fc.Repos)
+		pick("emails-dir", emails, fc.EmailsDir)
+		pick("admins", admins, fc.Admins)
+		pick("host-list", hostList, fc.HostList)
+		pick("requests-dir", requests, fc.RequestsDir)
+		pick("audit", audit, fc.Audit)
+		pick("skin-sso-logout", logout, fc.SkinSSOLogout)
+		pick("listen", listen, fc.Listen)
+		if !set["project-url"] {
+			urlRules = append(multiFlag(nil), fc.ProjectURLs...)
+		}
+		authList = fc.Auth
+		if len(authList) > 0 && (set["user-header"] || set["trusted-proxy"]) {
+			return adminsrv.Config{}, "", fmt.Errorf("%s: the sign-in backends come from the configuration file: do not also give --user-header or --trusted-proxy", prog)
+		}
+		if a := fc.Services.Admin; a != nil && !a.Enabled {
+			return adminsrv.Config{}, "", fmt.Errorf("%s: the admin service is disabled in %s and there is no other service to run", prog, *cfgPath)
+		}
 	}
 	if *repos == "" {
 		return adminsrv.Config{}, "", fmt.Errorf("%s: --repos is required", prog)
@@ -94,7 +135,83 @@ func AdminFlags(prog string, args []string, errOut io.Writer) (adminsrv.Config, 
 	if _, err := adminsrv.ParseProjectURLRules(urlRules); err != nil {
 		return adminsrv.Config{}, "", fmt.Errorf("%s: %w", prog, err)
 	}
-	return adminsrv.Config{ProjectURLs: urlRules, ReposDir: *repos, EmailsDir: *emails, AdminsFile: *admins, HostList: *hostList, RequestsDir: *requests, AuditFile: *audit, SkinSSOLogout: *logout, UserHeader: *header}, *listen, nil
+	if len(authList) == 0 {
+		if *cfgPath != "" {
+			return adminsrv.Config{}, "", fmt.Errorf("%s: %w", prog, errNoBackend)
+		}
+		// The command line has always meant "the header, from the proxy in front".
+		authList = []AuthConfig{{Type: "header", Header: *header, TrustedProxies: proxies}}
+	}
+	chain, explicit, err := BuildAuth(authList)
+	if err != nil {
+		return adminsrv.Config{}, "", fmt.Errorf("%s: %w", prog, err)
+	}
+	if !isLoopbackAddr(*listen) && !explicit {
+		return adminsrv.Config{}, "", fmt.Errorf("%s: listening on %s, which is not this machine, needs --trusted-proxy (the addresses allowed to say who is signed in)", prog, *listen)
+	}
+	return adminsrv.Config{ProjectURLs: urlRules, ReposDir: *repos, EmailsDir: *emails, AdminsFile: *admins, HostList: *hostList, RequestsDir: *requests, AuditFile: *audit, SkinSSOLogout: *logout, Auth: chain}, *listen, nil
+}
+
+// BuildAuth turns the configured backends into a chain. explicit says every header backend
+// named its trusted proxies (rather than relying on the "this machine" default).
+func BuildAuth(list []AuthConfig) (auth.Chain, bool, error) {
+	var chain auth.Chain
+	explicit := true
+	for i, a := range list {
+		switch a.Type {
+		case "header":
+			name := a.Header
+			if name == "" {
+				name = "X-Forwarded-Email"
+			}
+			if !validHeaderName(name) {
+				return nil, false, fmt.Errorf("auth %d: %q is not a header name", i+1, name)
+			}
+			trusted := auth.Loopback
+			if len(a.TrustedProxies) == 0 {
+				explicit = false
+			} else {
+				var err error
+				if trusted, err = auth.ParsePrefixes(a.TrustedProxies); err != nil {
+					return nil, false, fmt.Errorf("auth %d: trusted proxies: %w", i+1, err)
+				}
+			}
+			chain = append(chain, &auth.Header{Header: name, Trusted: trusted})
+		case "":
+			return nil, false, fmt.Errorf("auth %d: no type", i+1)
+		default:
+			return nil, false, fmt.Errorf("auth %d: backend %q is not available yet (only \"header\" is)", i+1, a.Type)
+		}
+	}
+	if len(chain) == 0 {
+		return nil, false, errNoBackend
+	}
+	return chain, explicit, nil
+}
+
+func validHeaderName(s string) bool {
+	if s == "" || len(s) > 100 {
+		return false
+	}
+	for _, c := range s {
+		if !(c == '-' || c >= '0' && c <= '9' || c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z') {
+			return false
+		}
+	}
+	return true
+}
+
+// isLoopbackAddr says whether a listen address is only reachable from this machine.
+func isLoopbackAddr(listen string) bool {
+	host, _, err := net.SplitHostPort(listen)
+	if err != nil {
+		return false
+	}
+	if host == "localhost" {
+		return true
+	}
+	ip, err := netip.ParseAddr(host)
+	return err == nil && ip.IsLoopback()
 }
 
 // RunAdmin parses the flags and runs the administration site until ctx is cancelled.

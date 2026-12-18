@@ -1,0 +1,72 @@
+package server
+
+import (
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+
+	"github.com/chris2fr/configmagic/internal/adminsrv"
+)
+
+// Check reads the configuration exactly as `run` would, then looks at what it points to,
+// and prints what the server would do. It starts nothing and changes nothing. The first
+// result is false when something would stop the server or leave it unable to work.
+func Check(args []string, out, errOut io.Writer) (bool, error) {
+	cfg, listen, err := AdminFlags("check", args, errOut)
+	if err != nil {
+		return false, err
+	}
+	ok := true
+	say := func(good bool, format string, a ...any) {
+		mark := "ok   "
+		if !good {
+			mark, ok = "FAIL ", false
+		}
+		fmt.Fprintf(out, "%s%s\n", mark, fmt.Sprintf(format, a...))
+	}
+	fmt.Fprintf(out, "service admin, listening on %s\n", listen)
+	n := 0
+	_ = filepath.WalkDir(cfg.ReposDir, func(p string, d os.DirEntry, err error) error {
+		if err == nil && !d.IsDir() && filepath.Ext(p) == ".fossil" {
+			n++
+		}
+		return nil
+	})
+	say(n > 0, "repositories: %s (%d .fossil files)", cfg.ReposDir, n)
+	dirOK := func(label, p string) {
+		if p == "" {
+			fmt.Fprintf(out, "skip %s: not set\n", label)
+			return
+		}
+		st, err := os.Stat(p)
+		say(err == nil && st.IsDir(), "%s: %s", label, p)
+	}
+	fileOK := func(label, p string) {
+		if p == "" {
+			fmt.Fprintf(out, "skip %s: not set\n", label)
+			return
+		}
+		st, err := os.Stat(p)
+		say(err == nil && !st.IsDir(), "%s: %s", label, p)
+	}
+	dirOK("allowed e-mail lists", cfg.EmailsDir)
+	fileOK("administrators", cfg.AdminsFile)
+	dirOK("access requests", cfg.RequestsDir)
+	for _, f := range []struct{ label, p string }{{"host list", cfg.HostList}, {"audit log", cfg.AuditFile}} {
+		if f.p == "" {
+			fmt.Fprintf(out, "skip %s: not set\n", f.label)
+			continue
+		}
+		st, err := os.Stat(filepath.Dir(f.p))
+		say(err == nil && st.IsDir(), "%s: %s (its folder must exist)", f.label, f.p)
+	}
+	if cfg.AdminsFile == "" {
+		say(false, "no administrators file: nobody can administer a project they have no Fossil admin account in")
+	}
+	say(cfg.Auth != nil, "sign-in backends: %s", cfg.Auth.Name())
+	if rules, err := adminsrv.ParseProjectURLRules(cfg.ProjectURLs); err == nil && len(rules) > 0 {
+		fmt.Fprintf(out, "ok   %d project address rule(s)\n", len(rules))
+	}
+	return ok, nil
+}
