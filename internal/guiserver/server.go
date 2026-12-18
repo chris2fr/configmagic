@@ -169,8 +169,10 @@ func (s *server) routes() http.Handler {
 		}
 		writeJSON(w, v, err)
 	}))
+	mux.HandleFunc("/api/startlink", s.guard(func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, map[string]any{"link": core.TakeStartLink()}, nil)
+	}))
 	// signing in (the device authorization grant), the same as `configmagic login`
-	mux.HandleFunc("/api/startlink", s.guard(func(w http.ResponseWriter, r *http.Request) { writeJSON(w, map[string]any{"link": core.TakeStartLink()}, nil) }))
 	mux.HandleFunc("/api/ssohosts", s.guard(func(w http.ResponseWriter, r *http.Request) { writeJSON(w, core.SSOHosts(), nil) }))
 	mux.HandleFunc("/api/ssologin", s.guard(mustPost(func(w http.ResponseWriter, r *http.Request) {
 		var b struct {
