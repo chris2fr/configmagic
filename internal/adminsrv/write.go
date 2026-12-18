@@ -23,6 +23,11 @@ import (
 // and change their own password; no administration.
 const defaultCaps = "ghijkmnoprwc"
 
+// Everyone is the one wildcard a list may hold: whoever the sign-in lets through.
+// Only a global administrator may add it, and it is only the list's wish: a gate that
+// reads a list of exact addresses must be told what to do with it (see the docs).
+const Everyone = "*@*"
+
 var (
 	emailRe = regexp.MustCompile(`^[a-z0-9._%+'-]+@[a-z0-9.-]+\.[a-z]{2,}$`)
 	capsRe  = regexp.MustCompile(`^[a-zA-Z0-9]{0,40}$`)
@@ -116,7 +121,7 @@ func (s *Server) hostListBody() string {
 	seen := map[string]bool{}
 	add := func(list []string) {
 		for _, e := range list {
-			if emailRe.MatchString(e) {
+			if emailRe.MatchString(e) || e == Everyone {
 				seen[e] = true
 			}
 		}
@@ -218,6 +223,9 @@ func (s *Server) post(h func(c change, actor string, global bool, us []User) (an
 
 func (s *Server) writeRoutes(mux *http.ServeMux) {
 	valid := func(c change) error {
+		if c.Email == Everyone {
+			return nil
+		}
 		if !emailRe.MatchString(c.Email) || len(c.Email) > 254 {
 			return errors.New("invalid e-mail")
 		}
@@ -275,6 +283,9 @@ func (s *Server) writeRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("/api/emails/add", s.post(func(c change, actor string, g bool, us []User) (any, int, error) {
 		if err := valid(c); err != nil {
 			return nil, 400, err
+		}
+		if c.Email == Everyone && !g {
+			return nil, 403, errors.New("only a global administrator may open a list to everyone")
 		}
 		list := s.allowedEmails(c.Project)
 		for _, e := range list {

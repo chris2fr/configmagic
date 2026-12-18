@@ -93,6 +93,12 @@ When the sign-in gate refuses someone, ConfigMagic can offer an **Ask for access
 
 Put only the service host and the project name in the address, never a token or the person's e-mail address. A refusal that says nothing keeps today's behaviour: the person gets a request text to send to whoever runs the server. The address is not used for sign-in problems, only for "not allowed".
 
+## A repository open to everyone
+
+A list may hold one wildcard, `*@*`, meaning "whoever the sign-in lets through". It is for a common repository that anyone with an account at your identity provider may use. Only a **global administrator** can add it, with **Allow everyone who signs in** on the administration page (a project administrator gets a refusal); other patterns such as `*@example.org` are not accepted. It is written to the project's list like any address and, for a project in a subfolder, to the `--host-list` file.
+
+Two things to know. First, the wildcard is only the list's wish: a gate that reads exact addresses (such as oauth2-proxy's authenticated-e-mails file) does not understand it. Where the host list holds `*@*`, set the gate to let every signed-in person through (for oauth2-proxy, `--email-domain='*'`) and drop the file for that host. Second, the host list is one list for the whole host: opening the gate lets everyone reach **every** repository's front door, so keep the repositories that must stay private protected by their own Fossil accounts (an account is created only for people on that repository's own list).
+
 ## Access requests
 
 Someone refused by the gate can ask for access on a request page. That page writes one JSON file per request into the folder given to `--requests-dir` (the folder must be writable by the group that runs `serve-admin`, mode 0660 on the files):

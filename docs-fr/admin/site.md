@@ -89,6 +89,12 @@ Quand la passerelle de connexion refuse quelqu'un, ConfigMagic peut proposer un 
 
 Ne mettez dans l'adresse que l'hôte du service et le nom du projet, jamais un jeton ni l'adresse e-mail de la personne. Un refus qui n'indique rien garde le comportement actuel : la personne reçoit un texte de demande à envoyer à qui gère le serveur. L'adresse n'est pas utilisée pour les problèmes de connexion, seulement pour « non autorisé ».
 
+## Un dépôt ouvert à tout le monde
+
+Une liste peut contenir un seul joker, `*@*`, qui veut dire « toute personne que la connexion laisse passer ». C'est pour un dépôt commun que peut utiliser toute personne ayant un compte chez votre fournisseur d'identité. Seul un **administrateur général** peut l'ajouter, avec **Autoriser toute personne connectée** sur la page d'administration (un administrateur de projet reçoit un refus) ; les autres motifs, comme `*@example.org`, ne sont pas acceptés. Il s'écrit dans la liste du projet comme une adresse ordinaire et, pour un projet en sous-dossier, dans le fichier `--host-list`.
+
+Deux choses à savoir. D'abord, le joker n'est que le souhait de la liste : une barrière qui lit des adresses exactes (comme le fichier d'e-mails authentifiés d'oauth2-proxy) ne le comprend pas. Quand la liste de l'hôte contient `*@*`, réglez la barrière pour laisser passer toute personne connectée (pour oauth2-proxy, `--email-domain='*'`) et retirez le fichier pour cet hôte. Ensuite, la liste de l'hôte est une seule liste pour tout l'hôte : ouvrir la barrière laisse tout le monde atteindre la porte de **tous** les dépôts ; les dépôts qui doivent rester privés restent donc protégés par leurs propres comptes Fossil (un compte n'est créé que pour les personnes de la liste de ce dépôt).
+
 ## Demandes d'accès
 
 Une personne refusée par la barrière peut demander l'accès sur une page de demande. Cette page écrit un fichier JSON par demande dans le dossier donné à `--requests-dir` (modifiable par le groupe qui exécute `serve-admin`, mode 0660 sur les fichiers) :

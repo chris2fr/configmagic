@@ -568,3 +568,43 @@ func TestAccessRequests(t *testing.T) {
 		t.Errorf("unconfigured accept: %d", c)
 	}
 }
+
+func TestEveryoneList(t *testing.T) {
+	s := setup(t)
+	d := s.cfg.ReposDir
+	host := filepath.Join(t.TempDir(), "host.txt")
+	s.cfg.HostList = host
+	// a nested project, so that its list reaches the host list
+	nested := filepath.Join(d, "fossil", "common.fossil")
+	os.MkdirAll(filepath.Dir(nested), 0o755)
+	fossil(t, "new", "--admin-user", "t", nested)
+	body := `{"project":"fossil/common","email":"*@*"}`
+	// a project administrator (not global) may not open a list to everyone
+	if c := post(s, "/api/emails/add", "boss@example.org", `{"project":"sviatlana","email":"*@*"}`, true).Code; c != 403 {
+		t.Fatalf("project admin: %d, want 403", c)
+	}
+	// a global administrator may
+	if c := post(s, "/api/emails/add", "root@example.org", body, true).Code; c != 200 {
+		t.Fatalf("global admin: %d", c)
+	}
+	got, _ := os.ReadFile(filepath.Join(s.cfg.EmailsDir, "fossil~common.txt"))
+	if !strings.Contains(string(got), "*@*\n") {
+		t.Errorf("list: %q", got)
+	}
+	if h, _ := os.ReadFile(host); !strings.Contains(string(h), "*@*\n") {
+		t.Errorf("host list: %q", h)
+	}
+	// other wildcards stay invalid
+	for _, e := range []string{"*@example.org", "a*@*", "*"} {
+		if c := post(s, "/api/emails/add", "root@example.org", `{"project":"fossil/common","email":"`+e+`"}`, true).Code; c != 400 {
+			t.Errorf("%q: %d, want 400", e, c)
+		}
+	}
+	// it can be removed again
+	if c := post(s, "/api/emails/remove", "root@example.org", body, true).Code; c != 200 {
+		t.Fatalf("remove: %d", c)
+	}
+	if h, _ := os.ReadFile(host); strings.Contains(string(h), "*@*") {
+		t.Errorf("still in host list: %q", h)
+	}
+}
