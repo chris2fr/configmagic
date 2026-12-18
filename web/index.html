@@ -275,6 +275,7 @@ const FR = {
  "At latest version": "À la dernière version",
  "Created": "Créé",
  "Cloning…": "Clonage…",
+ "Check the address, then press Clone": "Vérifiez l’adresse, puis appuyez sur Cloner",
  "Cloned": "Cloné",
  "Opened": "Ouvert",
  "Choose a checkout folder or a .fossil file first": "Choisissez d'abord un dossier de travail ou un fichier .fossil",
@@ -415,6 +416,7 @@ const desktopCalls = {
   ssocancel: (A, p) => A.SSOCancel(),
   ssologout: (A, p) => A.SSOLogout(p.host),
   admin: (A, p) => A.AdminOp(p.op, p.project || '', p.email || '', p.caps || ''),
+  startlink: (A) => A.StartLink().then(l => ({ link: l })),
   openurl: (A, p) => A.OpenURL(p.url),
   requestopen: (A) => A.OpenRequestPage(),
   remote: (A, p, post) => post ? A.SetRemote(p.group, p.url) : A.Remote(p.group),
@@ -811,6 +813,12 @@ if (!bound) {
 }
 applyI18n(document.body); // skip link, menu names
 loadGroups();
+// Opened from a configmagic://clone link (for instance the admin page): prefill, never clone by itself.
+(async () => { try {
+  const r = await api('startlink'); const l = r && r.link; if (!l) return;
+  $('cloneurl').value = l.url || ''; $('clonename').value = l.name || '';
+  focusField('cloneurl'); toast(t('Check the address, then press Clone'));
+} catch (e) {} })();
 </script>
 </body>
 </html>

@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -47,13 +48,16 @@ func TestAdminFlags(t *testing.T) {
 	if _, _, err := AdminFlags("serve-admin", []string{"-h"}, &errb); !errors.Is(err, ErrHelp) {
 		t.Errorf("-h: %v", err)
 	}
+	if _, _, err := AdminFlags("run", []string{"--repos", t.TempDir(), "--project-url", "nonsense"}, &errb); err == nil || !strings.Contains(err.Error(), "PATTERN=URL") {
+		t.Errorf("bad project-url: %v", err)
+	}
 	d := t.TempDir()
-	cfg, listen, err := AdminFlags("run", []string{"--repos", d, "--emails-dir", "e", "--admins", "a", "--host-list", "h", "--requests-dir", "r", "--audit", "au", "--skin-sso-logout", "/logout", "--listen", "127.0.0.1:1", "--user-header", "X-U"}, &errb)
+	cfg, listen, err := AdminFlags("run", []string{"--repos", d, "--emails-dir", "e", "--admins", "a", "--host-list", "h", "--requests-dir", "r", "--audit", "au", "--skin-sso-logout", "/logout", "--listen", "127.0.0.1:1", "--user-header", "X-U", "--project-url", "a/*=https://a.example.org/*", "--project-url", "*=https://*.example.org/"}, &errb)
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := adminsrv.Config{ReposDir: d, EmailsDir: "e", AdminsFile: "a", HostList: "h", RequestsDir: "r", AuditFile: "au", SkinSSOLogout: "/logout", UserHeader: "X-U"}
-	if cfg != want || listen != "127.0.0.1:1" {
+	want := adminsrv.Config{ReposDir: d, EmailsDir: "e", AdminsFile: "a", HostList: "h", RequestsDir: "r", AuditFile: "au", SkinSSOLogout: "/logout", UserHeader: "X-U", ProjectURLs: []string{"a/*=https://a.example.org/*", "*=https://*.example.org/"}}
+	if !reflect.DeepEqual(cfg, want) || listen != "127.0.0.1:1" {
 		t.Errorf("config %+v listen %q", cfg, listen)
 	}
 	// defaults are the ones serve-admin always had

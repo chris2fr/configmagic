@@ -108,3 +108,19 @@ Someone refused by the gate can ask for access on a request page. That page writ
 ```
 
 The administrators of the project see the requests with `statut` `attente` under **Access requests**, in the app (Accounts) and in the browser administration page. **Accept** adds the e-mail to the project's allowed list (and to the `--host-list` file) and sets `acceptee`; **Refuse** sets `refusee`. Both are audited, rewrite the file in one step, and refuse a request already answered. The message is shown as plain text, never as markup. Nothing is e-mailed: tell the person yourself, or let your request page do it. Accepting does not create a Fossil account; do that under Users.
+
+
+## Opening a project from the administration page
+
+Tell the site where each project is served and the page shows two links next to the project list:
+
+```sh
+configmagic-server admin --repos /var/fossil \
+  --project-url 'fossil/*=https://fossil.configmagic.com/*' \
+  --project-url 'terrafrik=https://terrafrik.configmagic.com/'
+```
+
+`--project-url PATTERN=URL` may be repeated; the first rule that matches wins. A `*` in the pattern stands for the rest of the name; in the address it stands for what it matched (in a host name it takes one label, in a path it may take slashes). Only `https` addresses are accepted (`http` on `localhost`), without a user name or password. `/api/whoami` gives the resulting `urls` for the projects the person administers.
+
+- **Open Fossil UI** opens the project's address in a new tab.
+- **Open in the ConfigMagic app** follows `configmagic://clone?url=<address>&name=<name>`. The desktop app opens (or comes to the front) with the Clone form filled in; it never clones by itself, the person checks the address and presses **Clone**. The Linux package registers the `configmagic://` scheme. On Windows and macOS the scheme is not registered yet by the installers, and a second launch opens a second window. `configmagic gui configmagic://…` does the same in the browser GUI.

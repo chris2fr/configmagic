@@ -24,6 +24,9 @@ type App struct {
 	web *guiserver.Running
 }
 
+// StartLink gives the configmagic:// link the app was opened with, once (nil when none).
+func (a *App) StartLink() *core.AppLink { return core.TakeStartLink() }
+
 func (a *App) startup(ctx context.Context) { a.ctx = ctx }
 
 type text = map[string]any

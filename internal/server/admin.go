@@ -9,6 +9,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/chris2fr/configmagic/internal/adminsrv"
@@ -76,6 +77,8 @@ func AdminFlags(prog string, args []string, errOut io.Writer) (adminsrv.Config, 
 	logout := fs.String("skin-sso-logout", "", "sign-out address of the projects' sign-in proxy, used by applied skins")
 	listen := fs.String("listen", "127.0.0.1:8099", "address; keep it on 127.0.0.1")
 	header := fs.String("user-header", "X-Forwarded-Email", "header the proxy sets with the signed-in e-mail")
+	var urlRules multiFlag
+	fs.Var(&urlRules, "project-url", "PATTERN=URL, repeatable: a project's public address, shown as links on the administration page (e.g. 'fossil/*=https://fossil.example.org/*'); the first matching rule wins")
 	if err := fs.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return adminsrv.Config{}, "", ErrHelp // the usage is already printed
@@ -88,7 +91,10 @@ func AdminFlags(prog string, args []string, errOut io.Writer) (adminsrv.Config, 
 	if st, err := os.Stat(*repos); err != nil || !st.IsDir() {
 		return adminsrv.Config{}, "", fmt.Errorf("%s: %s is not a folder", prog, *repos)
 	}
-	return adminsrv.Config{ReposDir: *repos, EmailsDir: *emails, AdminsFile: *admins, HostList: *hostList, RequestsDir: *requests, AuditFile: *audit, SkinSSOLogout: *logout, UserHeader: *header}, *listen, nil
+	if _, err := adminsrv.ParseProjectURLRules(urlRules); err != nil {
+		return adminsrv.Config{}, "", fmt.Errorf("%s: %w", prog, err)
+	}
+	return adminsrv.Config{ProjectURLs: urlRules, ReposDir: *repos, EmailsDir: *emails, AdminsFile: *admins, HostList: *hostList, RequestsDir: *requests, AuditFile: *audit, SkinSSOLogout: *logout, UserHeader: *header}, *listen, nil
 }
 
 // RunAdmin parses the flags and runs the administration site until ctx is cancelled.
@@ -100,3 +106,9 @@ func RunAdmin(ctx context.Context, prog string, args []string, out, errOut io.Wr
 	}
 	return RunServices(ctx, NewAdminService(cfg, listen, out, errOut))
 }
+
+// multiFlag is a flag that may be given several times.
+type multiFlag []string
+
+func (m *multiFlag) String() string     { return strings.Join(*m, " ") }
+func (m *multiFlag) Set(v string) error { *m = append(*m, v); return nil }

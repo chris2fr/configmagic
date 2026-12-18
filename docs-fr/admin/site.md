@@ -104,3 +104,19 @@ Une personne refusée par la barrière peut demander l'accès sur une page de de
 ```
 
 Les administrateurs du projet voient les demandes dont le `statut` est `attente` sous **Demandes d'accès**, dans l'application (Comptes) et dans la page d'administration du navigateur. **Accepter** ajoute le courriel à la liste autorisée du projet (et au fichier `--host-list`) et passe le statut à `acceptee` ; **Refuser** le passe à `refusee`. Les deux sont journalisés, réécrivent le fichier d'un seul coup et refusent une demande déjà traitée. Le message s'affiche en texte brut, jamais en balisage. Rien n'est envoyé par courriel : prévenez la personne vous-même, ou laissez votre page de demande le faire. Accepter ne crée pas de compte Fossil ; faites-le sous Utilisateurs.
+
+
+## Ouvrir un projet depuis la page d'administration
+
+Indiquez au site où chaque projet est servi : la page affiche alors deux liens à côté de la liste des projets.
+
+```sh
+configmagic-server admin --repos /var/fossil \
+  --project-url 'fossil/*=https://fossil.configmagic.com/*' \
+  --project-url 'terrafrik=https://terrafrik.configmagic.com/'
+```
+
+`--project-url MOTIF=URL` peut être répété ; la première règle qui correspond l'emporte. Un `*` dans le motif représente la fin du nom ; dans l'adresse, il représente ce qu'il a reconnu (dans un nom d'hôte il prend un seul libellé, dans un chemin il peut contenir des barres obliques). Seules les adresses `https` sont acceptées (`http` sur `localhost`), sans nom d'utilisateur ni mot de passe. `/api/whoami` donne les `urls` des projets que la personne administre.
+
+- **Ouvrir l'interface Fossil** ouvre l'adresse du projet dans un nouvel onglet.
+- **Ouvrir dans l'application ConfigMagic** suit `configmagic://clone?url=<adresse>&name=<nom>`. L'application de bureau s'ouvre (ou passe au premier plan) avec le formulaire de clonage rempli ; elle ne clone jamais toute seule, la personne vérifie l'adresse et appuie sur **Cloner**. Le paquet Linux enregistre le schéma `configmagic://`. Sous Windows et macOS, les installateurs ne l'enregistrent pas encore, et un deuxième lancement ouvre une deuxième fenêtre. `configmagic gui configmagic://…` fait de même dans l'interface web.

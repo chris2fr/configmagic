@@ -18,6 +18,12 @@ func runGUI(args []string) {
 	noOpen := fs.Bool("no-open", false, "do not open a browser")
 	port := fs.Int("port", 0, "port to listen on (default: random)")
 	_ = fs.Parse(args)
+	if l, found, err := core.LinkFromArgs(fs.Args()); found {
+		if err != nil {
+			die(err)
+		}
+		core.SetStartLink(l)
+	}
 
 	guiserver.Version = version
 	r, err := guiserver.Start(*port)

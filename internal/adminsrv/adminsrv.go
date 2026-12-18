@@ -30,14 +30,15 @@ import (
 
 // Config says where things are on the server.
 type Config struct {
-	ReposDir      string // folder holding <project>.fossil
-	EmailsDir     string // folder holding <project>.txt, the allowed e-mails (one per line)
-	AdminsFile    string // global administrators, one e-mail per line
-	RequestsDir   string // optional: folder of access requests (one JSON file each) left by a request page
-	HostList      string // optional: one file for a sign-in gate that can read only one list: the union of the lists of projects in subfolders and the administrators
-	SkinSSOLogout string // sign-out address written into applied skins (optional)
-	AuditFile     string // optional: every change is appended here
-	UserHeader    string // header the proxy fills with the signed-in e-mail
+	ReposDir      string   // folder holding <project>.fossil
+	EmailsDir     string   // folder holding <project>.txt, the allowed e-mails (one per line)
+	AdminsFile    string   // global administrators, one e-mail per line
+	RequestsDir   string   // optional: folder of access requests (one JSON file each) left by a request page
+	HostList      string   // optional: one file for a sign-in gate that can read only one list: the union of the lists of projects in subfolders and the administrators
+	SkinSSOLogout string   // sign-out address written into applied skins (optional)
+	AuditFile     string   // optional: every change is appended here
+	UserHeader    string   // header the proxy fills with the signed-in e-mail
+	ProjectURLs   []string // optional rules PATTERN=URL giving each project's public address (see projecturl.go)
 }
 
 // Server serves the administration site.
@@ -47,6 +48,8 @@ type Server struct {
 	mu     sync.Mutex
 	hostMu sync.Mutex // one rewrite of the host list at a time
 	cache  map[string]cachedUsers
+
+	urlRules []projectURLRule
 }
 
 type cachedUsers struct {
@@ -66,7 +69,8 @@ func New(cfg Config) *Server {
 	if cfg.UserHeader == "" {
 		cfg.UserHeader = "X-Forwarded-Email"
 	}
-	return &Server{cfg: cfg, cache: map[string]cachedUsers{}}
+	rules, _ := ParseProjectURLRules(cfg.ProjectURLs) // the command line has already refused bad ones
+	return &Server{cfg: cfg, cache: map[string]cachedUsers{}, urlRules: rules}
 }
 
 // A project is a Fossil file under the repositories folder, named by its path without
@@ -326,7 +330,13 @@ func (s *Server) Handler() http.Handler {
 		if list == nil {
 			list = []string{}
 		}
-		writeJSON(w, http.StatusOK, map[string]any{"email": email, "global": global, "projects": list})
+		urls := map[string]string{}
+		for _, p := range list {
+			if u := s.projectURL(p); u != "" {
+				urls[p] = u
+			}
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"email": email, "global": global, "projects": list, "urls": urls})
 	}))
 	mux.HandleFunc("/api/users", proj(func(w http.ResponseWriter, project string, us []User) {
 		writeJSON(w, http.StatusOK, map[string]any{"project": project, "users": us})

@@ -608,3 +608,46 @@ func TestEveryoneList(t *testing.T) {
 		t.Errorf("still in host list: %q", h)
 	}
 }
+
+func TestProjectURLs(t *testing.T) {
+	rules := []string{"fossil/*=https://fossil.example.org/*", "terrafrik=https://terrafrik.example.org/", "*=https://*.example.org/"}
+	r, err := ParseProjectURLRules(rules)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := &Server{urlRules: r}
+	for name, want := range map[string]string{
+		"fossil/essai": "https://fossil.example.org/essai",
+		"fossil/a b":   "https://fossil.example.org/a%20b",
+		"terrafrik":    "https://terrafrik.example.org/",
+		"sviatlana":    "https://sviatlana.example.org/",
+		"team/beta":    "", // a name with a slash cannot become a host name
+		"fossil":       "https://fossil.example.org/",
+		"":             "",
+	} {
+		if got := s.projectURL(name); got != want {
+			t.Errorf("%q: got %q, want %q", name, got, want)
+		}
+	}
+	for _, bad := range []string{"nope", "a=b", "*=http://evil.example.org/*", "x=https://u:p@host/", "a*b=https://x/", "a=https://x/*", "*=https://*/*/*", "x=javascript:alert(1)"} {
+		if _, err := ParseProjectURLRules([]string{bad}); err == nil {
+			t.Errorf("rule %q must be refused", bad)
+		}
+	}
+	if _, err := ParseProjectURLRules([]string{"*=http://127.0.0.1:8000/*"}); err != nil {
+		t.Errorf("loopback http is allowed: %v", err)
+	}
+}
+
+func TestWhoamiGivesProjectURLs(t *testing.T) {
+	s := setup(t)
+	s.cfg.ProjectURLs = []string{"*=https://*.example.org/"}
+	s.urlRules, _ = ParseProjectURLRules(s.cfg.ProjectURLs)
+	rec := httptest.NewRecorder()
+	req := httptest.NewRequest("GET", "/api/whoami", nil)
+	req.Header.Set("X-Forwarded-Email", "root@example.org")
+	s.Handler().ServeHTTP(rec, req)
+	if rec.Code != 200 || !strings.Contains(rec.Body.String(), `"sviatlana":"https://sviatlana.example.org/"`) {
+		t.Errorf("%d %s", rec.Code, rec.Body.String())
+	}
+}

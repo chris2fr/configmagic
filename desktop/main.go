@@ -2,6 +2,9 @@
 package main
 
 import (
+	"os"
+
+	"github.com/chris2fr/configmagic/internal/core"
 	"github.com/chris2fr/configmagic/web"
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
@@ -9,6 +12,14 @@ import (
 )
 
 func main() {
+	// A configmagic:// link on the command line only prefills the Clone form.
+	if l, found, err := core.LinkFromArgs(os.Args[1:]); found {
+		if err != nil {
+			println("configmagic:", err.Error())
+		} else {
+			core.SetStartLink(l)
+		}
+	}
 	app := &App{}
 	err := wails.Run(&options.App{
 		Title:  "ConfigMagic",
