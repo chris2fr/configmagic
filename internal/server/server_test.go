@@ -267,3 +267,40 @@ func TestBearerConfigAndHeaderFallthrough(t *testing.T) {
 		t.Errorf("bearer only, public address: %v", err)
 	}
 }
+
+func TestOIDCConfig(t *testing.T) {
+	var errb bytes.Buffer
+	d := t.TempDir()
+	key := filepath.Join(d, "key")
+	os.WriteFile(key, []byte("0123456789abcdef0123456789abcdef0123456789\n"), 0o600)
+	sec := filepath.Join(d, "sec")
+	os.WriteFile(sec, []byte("shh\n"), 0o600)
+	t.Setenv("CM_TEST_KEY", "0123456789abcdef0123456789abcdef0123456789")
+	base := `"repos":"` + d + `","listen":"0.0.0.0:8099","auth":[{"type":"oidc","issuer":"https://sso.example.org/realms/t","client_id":"configmagic","redirect_url":"https://admin.example.org/auth/callback",`
+	for name, body := range map[string]string{
+		"file":   `{` + base + `"client_secret_file":"` + sec + `","session_key_file":"` + key + `"}]}`,
+		"env":    `{` + base + `"session_key_env":"CM_TEST_KEY"}]}`,
+		"public": `{` + base + `"session_key_file":"` + key + `","session_hours":2,"require_email_verified":true}]}`,
+	} {
+		if cfg, _, err := AdminFlags("run", []string{"--config", writeFile(t, body)}, &errb); err != nil || cfg.Auth == nil {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+	for name, body := range map[string]string{
+		"no key":        `{` + base + `"client_secret_file":"` + sec + `"}]}`,
+		"both":          `{` + base + `"session_key_file":"` + key + `","session_key_env":"CM_TEST_KEY"}]}`,
+		"missing file":  `{` + base + `"session_key_file":"/no/such/file"}]}`,
+		"empty env":     `{` + base + `"session_key_env":"CM_TEST_NOPE"}]}`,
+		"short key":     `{` + base + `"session_key_file":"` + sec + `"}]}`,
+		"http redirect": strings.Replace(`{`+base+`"session_key_file":"`+key+`"}]}`, "https://admin", "http://admin", 1),
+	} {
+		if _, _, err := AdminFlags("run", []string{"--config", writeFile(t, body)}, &errb); err == nil {
+			t.Errorf("%s must be refused", name)
+		}
+	}
+	// the secret itself never appears in a refusal
+	_, _, err := AdminFlags("run", []string{"--config", writeFile(t, `{`+base+`"session_key_file":"`+sec+`"}]}`)}, &errb)
+	if err != nil && strings.Contains(err.Error(), "shh") {
+		t.Errorf("the refusal shows the secret: %v", err)
+	}
+}

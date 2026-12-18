@@ -147,7 +147,7 @@ configmagic-server admin --repos /var/fossil \
 }
 ```
 
-Keys are `listen`, `repos`, `emails_dir`, `admins`, `host_list`, `requests_dir`, `audit`, `skin_sso_logout`, `project_urls`, `auth`, `services`. An unknown key is refused (a typo must not turn a protection off), and so is any key whose name holds `secret`, `password` or `token` and that is not a pointer (`…_file` or `…_env`): secrets never go in the file. With a file, a missing `auth` list is an error: the server will not start without a sign-in backend. Two backends exist so far, `header` and `bearer`; the others in the design (`oidc`, `password`, `mtls`…) are refused with "not available yet". Backends are tried in the listed order, the first that recognises the request wins, and a bad credential stops the request (it never falls through to a weaker backend).
+Keys are `listen`, `repos`, `emails_dir`, `admins`, `host_list`, `requests_dir`, `audit`, `skin_sso_logout`, `project_urls`, `auth`, `services`. An unknown key is refused (a typo must not turn a protection off), and so is any key whose name holds `secret`, `password` or `token` and that is not a pointer (`…_file` or `…_env`): secrets never go in the file. With a file, a missing `auth` list is an error: the server will not start without a sign-in backend. Three backends exist so far, `header`, `bearer` and `oidc`; the others in the design (`password`, `mtls`…) are refused with "not available yet". Backends are tried in the listed order, the first that recognises the request wins, and a bad credential stops the request (it never falls through to a weaker backend).
 
 **`bearer`** accepts an OpenID Connect access token in `Authorization: Bearer …`, which is what the apps hold after **Sign in…**. No proxy is needed for those requests.
 
@@ -155,7 +155,19 @@ Keys are `listen`, `repos`, `emails_dir`, `admins`, `host_list`, `requests_dir`,
 { "type": "bearer", "issuer": "https://sso.example.org/realms/team", "audience": "configmagic", "require_email_verified": true }
 ```
 
-The server fetches the provider's discovery document and signing keys (or `jwks_url`, if you give it) and nothing else; the addresses must be `https` (`http` on this machine only). Keys are cached for ten minutes, and an unknown key id causes at most one new fetch every thirty seconds. A token is accepted only if it is signed with RS256 or ES256 (never `none` or a shared secret), comes from exactly that `issuer`, names that `audience`, has not expired, and carries an `e-mail` claim; with `require_email_verified` the provider must also say that address is verified. The `audience` is required: configure your provider so that tokens for ConfigMagic carry it. A server that has only `bearer` trusts no header, so it may listen on a public address without `--trusted-proxy`.
+The server fetches the provider's discovery document and signing keys (or `jwks_url`, if you give it) and nothing else; the addresses must be `https` (`http` on this machine only). Keys are cached for ten minutes, and an unknown key id causes at most one new fetch every thirty seconds. A token is accepted only if it is signed with RS256 or ES256 (never `none` or a shared secret), comes from exactly that `issuer`, names that `audience`, has not expired, and carries an `e-mail` claim; with `require_email_verified` the provider must also say that address is verified. The `audience` is required: configure your provider so that tokens for ConfigMagic carry it. A server that has only `bearer` or `oidc` trusts no header, so it may listen on a public address without `--trusted-proxy`.
+
+**`oidc`** signs people in itself, with no proxy in front (Keycloak, Authentik, Entra, Google…): a browser asking for the page is sent to the provider, comes back with a code, and gets a session.
+
+```json
+{ "type": "oidc", "issuer": "https://sso.example.org/realms/team", "client_id": "configmagic",
+  "redirect_url": "https://admin.example.org/auth/callback",
+  "client_secret_file": "/run/credentials/configmagic.service/oidc",
+  "session_key_file": "/run/credentials/configmagic.service/session-key",
+  "session_hours": 8, "require_email_verified": true }
+```
+
+Register `redirect_url` (it must end in `/auth/callback`) with the provider. The flow is the authorization code with PKCE (S256), a random `state` and a `nonce`; the ID token is checked like a bearer token (signature, issuer, audience = `client_id`, dates) and its nonce must match. `client_secret_file` (or `client_secret_env`) is optional: leave it out for a public client. `session_key_file` (or `session_key_env`) is required, at least 32 bytes that only the server knows, for example `openssl rand -base64 48 > session-key` with mode 0600; changing it signs everyone out. The session is a cookie holding only the e-mail and a few facts, signed with that key, `HttpOnly`, `SameSite=Lax`, `Secure` (and `__Host-` prefixed) on https, valid for `session_hours` (default 8). A person whose session is missing, altered or expired is simply sent to sign in again; API calls get 401 instead of a redirect. `/auth/logout` ends the ConfigMagic session only: the provider's own session stays, so signing in again is silent until it ends. Behind a proxy that terminates TLS, `redirect_url` is still the public https address. Only one `oidc` backend is supported.
 
 **Behaviour change.** The user header used to be believed from anyone who could reach the port. It is now believed only from the addresses in `trusted_proxies` (`--trusted-proxy`), by default this machine (`127.0.0.1`, `::1`). A proxy on the same host needs nothing; a proxy elsewhere or in a container must be named, or every request gets 401.
 

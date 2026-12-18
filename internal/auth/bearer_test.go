@@ -13,6 +13,7 @@ import (
 	"math/big"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -25,15 +26,52 @@ type fakeProvider struct {
 	ecKey   *ecdsa.PrivateKey
 	hits    atomic.Int32 // fetches of the key set
 	hideRSA bool
+
+	// OpenID sign-in
+	email     string
+	badNonce  bool
+	codes     map[string]authReq
+	tokenHits atomic.Int32
 }
 
+type authReq struct{ challenge, nonce, redirect, client string }
+
 func newProvider(t *testing.T) *fakeProvider {
-	p := &fakeProvider{}
+	p := &fakeProvider{codes: map[string]authReq{}, email: "Boss@Example.org"}
 	p.rsaKey, _ = rsa.GenerateKey(rand.Reader, 2048)
 	p.ecKey, _ = ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	mux := http.NewServeMux()
 	mux.HandleFunc("/.well-known/openid-configuration", func(w http.ResponseWriter, r *http.Request) {
-		json.NewEncoder(w).Encode(map[string]string{"issuer": p.srv.URL, "jwks_uri": p.srv.URL + "/keys"})
+		json.NewEncoder(w).Encode(map[string]string{"issuer": p.srv.URL, "jwks_uri": p.srv.URL + "/keys",
+			"authorization_endpoint": p.srv.URL + "/authorize", "token_endpoint": p.srv.URL + "/token"})
+	})
+	// the person is always "already signed in" and approves at once
+	mux.HandleFunc("/authorize", func(w http.ResponseWriter, r *http.Request) {
+		q := r.URL.Query()
+		if q.Get("response_type") != "code" || q.Get("code_challenge_method") != "S256" || q.Get("code_challenge") == "" || q.Get("nonce") == "" || q.Get("state") == "" {
+			http.Error(w, "bad request", 400)
+			return
+		}
+		code := fmt.Sprint("code", len(p.codes))
+		p.codes[code] = authReq{q.Get("code_challenge"), q.Get("nonce"), q.Get("redirect_uri"), q.Get("client_id")}
+		http.Redirect(w, r, q.Get("redirect_uri")+"?code="+code+"&state="+url.QueryEscape(q.Get("state")), 302)
+	})
+	mux.HandleFunc("/token", func(w http.ResponseWriter, r *http.Request) {
+		p.tokenHits.Add(1)
+		r.ParseForm()
+		req, ok := p.codes[r.Form.Get("code")]
+		delete(p.codes, r.Form.Get("code")) // a code works once
+		v := sha256.Sum256([]byte(r.Form.Get("code_verifier")))
+		if !ok || b64(v[:]) != req.challenge || r.Form.Get("redirect_uri") != req.redirect || r.Form.Get("client_id") != "app" || r.Form.Get("client_secret") != "shh" {
+			http.Error(w, `{"error":"invalid_grant"}`, 400)
+			return
+		}
+		nonce := req.nonce
+		if p.badNonce {
+			nonce = "other"
+		}
+		id := p.token(t, "RS256", "rsa1", p.claims(map[string]any{"aud": "app", "nonce": nonce, "email": p.email}))
+		json.NewEncoder(w).Encode(map[string]string{"id_token": id, "access_token": "x"})
 	})
 	mux.HandleFunc("/keys", func(w http.ResponseWriter, r *http.Request) {
 		p.hits.Add(1)

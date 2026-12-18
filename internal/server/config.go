@@ -29,7 +29,7 @@ type FileConfig struct {
 	} `json:"services"`
 }
 
-// AuthConfig is one sign-in backend: "header" or "bearer" so far.
+// AuthConfig is one sign-in backend: "header", "bearer" or "oidc".
 type AuthConfig struct {
 	Type           string   `json:"type"`
 	Header         string   `json:"header"`
@@ -39,6 +39,14 @@ type AuthConfig struct {
 	Audience             string `json:"audience"`
 	JWKSURL              string `json:"jwks_url"`
 	RequireEmailVerified bool   `json:"require_email_verified"`
+	// oidc (also issuer, require_email_verified); the secrets are pointers to files or variables
+	ClientID         string `json:"client_id"`
+	ClientSecretFile string `json:"client_secret_file"`
+	ClientSecretEnv  string `json:"client_secret_env"`
+	RedirectURL      string `json:"redirect_url"`
+	SessionKeyFile   string `json:"session_key_file"`
+	SessionKeyEnv    string `json:"session_key_env"`
+	SessionHours     int    `json:"session_hours"`
 }
 
 // LoadConfig reads and checks a configuration file: unknown keys are refused (a typo must
@@ -73,7 +81,7 @@ func inlineSecret(v any) string {
 	case map[string]any:
 		for k, val := range x {
 			l := strings.ToLower(k)
-			sec := strings.Contains(l, "secret") || strings.Contains(l, "password") || strings.Contains(l, "token")
+			sec := strings.Contains(l, "secret") || strings.Contains(l, "password") || strings.Contains(l, "token") || strings.Contains(l, "key")
 			ptr := strings.HasSuffix(l, "_file") || strings.HasSuffix(l, "_env")
 			if sec && !ptr {
 				return k
@@ -90,6 +98,31 @@ func inlineSecret(v any) string {
 		}
 	}
 	return ""
+}
+
+// readSecret reads a secret from a file (first line, trimmed) or an environment variable,
+// whichever the configuration points to; it is an error to give both or neither.
+func readSecret(label, file, env string, required bool) (string, error) {
+	switch {
+	case file != "" && env != "":
+		return "", fmt.Errorf("%s: give a file or an environment variable, not both", label)
+	case file != "":
+		b, err := os.ReadFile(file)
+		if err != nil {
+			return "", fmt.Errorf("%s: %w", label, err)
+		}
+		v, _, _ := strings.Cut(string(b), "\n")
+		return strings.TrimSpace(v), nil
+	case env != "":
+		v := strings.TrimSpace(os.Getenv(env))
+		if v == "" {
+			return "", fmt.Errorf("%s: the environment variable %s is empty", label, env)
+		}
+		return v, nil
+	case required:
+		return "", fmt.Errorf("%s: required (give %s_file or %s_env)", label, label, label)
+	}
+	return "", nil
 }
 
 var errNoBackend = errors.New("no sign-in backend is configured: the server refuses to start without one")

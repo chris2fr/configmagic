@@ -276,7 +276,7 @@ func writeJSON(w http.ResponseWriter, code int, v any) {
 // Handler is the whole site.
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
-	auth := func(h func(w http.ResponseWriter, r *http.Request, email string)) http.HandlerFunc {
+	signedIn := func(h func(w http.ResponseWriter, r *http.Request, email string)) http.HandlerFunc {
 		return func(w http.ResponseWriter, r *http.Request) {
 			email, ok := s.identity(r)
 			if !ok {
@@ -288,7 +288,7 @@ func (s *Server) Handler() http.Handler {
 	}
 	// project endpoints: the person must administer that project
 	proj := func(h func(w http.ResponseWriter, project string, us []User)) http.HandlerFunc {
-		return auth(func(w http.ResponseWriter, r *http.Request, email string) {
+		return signedIn(func(w http.ResponseWriter, r *http.Request, email string) {
 			project := r.URL.Query().Get("project")
 			if _, err := s.repoFile(project); err != nil {
 				writeJSON(w, http.StatusNotFound, map[string]any{"error": "unknown project"})
@@ -307,12 +307,18 @@ func (s *Server) Handler() http.Handler {
 		})
 	}
 	s.requestRoutes(mux, proj)
+	if m, ok := s.cfg.Auth.(auth.Router); ok {
+		m.Mount(mux) // a backend with sign-in pages of its own
+	}
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" {
 			http.NotFound(w, r)
 			return
 		}
 		if _, ok := s.identity(r); !ok {
+			if ch, ok := s.cfg.Auth.(auth.Challenger); ok && ch.Challenge(w, r) {
+				return
+			}
 			http.Error(w, "sign in through the team's single sign-on", http.StatusUnauthorized)
 			return
 		}
@@ -330,7 +336,7 @@ func (s *Server) Handler() http.Handler {
 		w.Header().Set("Cache-Control", "public, max-age=86400")
 		_, _ = w.Write(web.AdminIcon)
 	})
-	mux.HandleFunc("/api/whoami", auth(func(w http.ResponseWriter, r *http.Request, email string) {
+	mux.HandleFunc("/api/whoami", signedIn(func(w http.ResponseWriter, r *http.Request, email string) {
 		list, global := s.visible(email)
 		if list == nil {
 			list = []string{}

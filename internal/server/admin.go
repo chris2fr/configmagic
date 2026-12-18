@@ -157,6 +157,7 @@ func AdminFlags(prog string, args []string, errOut io.Writer) (adminsrv.Config, 
 func BuildAuth(list []AuthConfig) (auth.Chain, bool, error) {
 	var chain auth.Chain
 	explicit := true
+	oidcSeen := false
 	for i, a := range list {
 		switch a.Type {
 		case "header":
@@ -190,10 +191,29 @@ func BuildAuth(list []AuthConfig) (auth.Chain, bool, error) {
 				}
 			}
 			chain = append(chain, &auth.Bearer{Issuer: a.Issuer, Audience: a.Audience, JWKSURL: a.JWKSURL, RequireVerified: a.RequireEmailVerified, Leeway: 30 * time.Second})
+		case "oidc":
+			if oidcSeen {
+				return nil, false, fmt.Errorf("auth %d: only one oidc backend is supported", i+1)
+			}
+			oidcSeen = true
+			secret, err := readSecret("client_secret", a.ClientSecretFile, a.ClientSecretEnv, false)
+			if err != nil {
+				return nil, false, fmt.Errorf("auth %d: %w", i+1, err)
+			}
+			key, err := readSecret("session_key", a.SessionKeyFile, a.SessionKeyEnv, true)
+			if err != nil {
+				return nil, false, fmt.Errorf("auth %d: %w", i+1, err)
+			}
+			o, err := auth.NewOIDC(&auth.OIDC{Issuer: a.Issuer, ClientID: a.ClientID, ClientSecret: secret, RedirectURL: a.RedirectURL,
+				SessionKey: []byte(key), SessionTTL: time.Duration(a.SessionHours) * time.Hour, RequireVerified: a.RequireEmailVerified})
+			if err != nil {
+				return nil, false, fmt.Errorf("auth %d: %w", i+1, err)
+			}
+			chain = append(chain, o)
 		case "":
 			return nil, false, fmt.Errorf("auth %d: no type", i+1)
 		default:
-			return nil, false, fmt.Errorf("auth %d: backend %q is not available yet (only \"header\" and \"bearer\" are)", i+1, a.Type)
+			return nil, false, fmt.Errorf("auth %d: backend %q is not available yet (only \"header\", \"bearer\" and \"oidc\" are)", i+1, a.Type)
 		}
 	}
 	if len(chain) == 0 {

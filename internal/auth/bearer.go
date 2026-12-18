@@ -75,56 +75,81 @@ func (b *Bearer) Identity(r *http.Request) (*Identity, error) {
 
 // Verify checks one token and returns who it is for.
 func (b *Bearer) Verify(token string) (*Identity, error) {
+	id, _, err := b.verifyClaims(token)
+	return id, err
+}
+
+// verifyClaims is Verify that also hands back the claims (the sign-in flow needs the nonce).
+func (b *Bearer) verifyClaims(token string) (*Identity, *tokenClaims, error) {
 	if len(token) > maxTokenBytes {
-		return nil, errors.New("token too long")
+		return nil, nil, errors.New("token too long")
 	}
 	parts := strings.Split(token, ".")
 	if len(parts) != 3 {
-		return nil, errors.New("not a signed token")
+		return nil, nil, errors.New("not a signed token")
 	}
 	var hdr struct {
 		Alg string `json:"alg"`
 		Kid string `json:"kid"`
 	}
 	if err := decodePart(parts[0], &hdr); err != nil {
-		return nil, errors.New("unreadable token header")
+		return nil, nil, errors.New("unreadable token header")
 	}
 	if hdr.Alg != "RS256" && hdr.Alg != "ES256" {
-		return nil, fmt.Errorf("signature algorithm %q is not accepted", hdr.Alg)
+		return nil, nil, fmt.Errorf("signature algorithm %q is not accepted", hdr.Alg)
 	}
 	sig, err := base64.RawURLEncoding.DecodeString(parts[2])
 	if err != nil {
-		return nil, errors.New("unreadable signature")
+		return nil, nil, errors.New("unreadable signature")
 	}
 	key, err := b.key(hdr.Kid)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	digest := sha256.Sum256([]byte(parts[0] + "." + parts[1]))
 	switch k := key.(type) {
 	case *rsa.PublicKey:
 		if hdr.Alg != "RS256" || rsa.VerifyPKCS1v15(k, crypto.SHA256, digest[:], sig) != nil {
-			return nil, errors.New("bad signature")
+			return nil, nil, errors.New("bad signature")
 		}
 	case *ecdsa.PublicKey:
 		if hdr.Alg != "ES256" || len(sig) != 64 ||
 			!ecdsa.Verify(k, digest[:], new(big.Int).SetBytes(sig[:32]), new(big.Int).SetBytes(sig[32:])) {
-			return nil, errors.New("bad signature")
+			return nil, nil, errors.New("bad signature")
 		}
 	default:
-		return nil, errors.New("bad signature")
+		return nil, nil, errors.New("bad signature")
 	}
-	var c struct {
-		Iss           string          `json:"iss"`
-		Sub           string          `json:"sub"`
-		Aud           json.RawMessage `json:"aud"`
-		Exp           *float64        `json:"exp"`
-		Nbf           *float64        `json:"nbf"`
-		Email         string          `json:"email"`
-		EmailVerified any             `json:"email_verified"`
-		Groups        []string        `json:"groups"`
+	c, err := b.checkClaims(parts[1])
+	if err != nil {
+		return nil, nil, err
 	}
-	if err := decodePart(parts[1], &c); err != nil {
+	e := strings.ToLower(strings.TrimSpace(c.Email))
+	if e == "" || len(e) > 254 || !strings.Contains(e, "@") || strings.ContainsAny(e, " \t\r\n,;<>\"'") {
+		return nil, nil, errors.New("token has no usable e-mail claim")
+	}
+	verified := c.EmailVerified == true || c.EmailVerified == "true"
+	if b.RequireVerified && !verified {
+		return nil, nil, errors.New("the e-mail address is not verified")
+	}
+	return &Identity{Email: e, Subject: c.Sub, EmailVerified: verified, Groups: c.Groups, Source: "bearer"}, c, nil
+}
+
+type tokenClaims struct {
+	Iss           string          `json:"iss"`
+	Sub           string          `json:"sub"`
+	Aud           json.RawMessage `json:"aud"`
+	Exp           *float64        `json:"exp"`
+	Nbf           *float64        `json:"nbf"`
+	Nonce         string          `json:"nonce"`
+	Email         string          `json:"email"`
+	EmailVerified any             `json:"email_verified"`
+	Groups        []string        `json:"groups"`
+}
+
+func (b *Bearer) checkClaims(payload string) (*tokenClaims, error) {
+	var c tokenClaims
+	if err := decodePart(payload, &c); err != nil {
 		return nil, errors.New("unreadable token claims")
 	}
 	if c.Iss != b.Issuer {
@@ -141,15 +166,7 @@ func (b *Bearer) Verify(token string) (*Identity, error) {
 	if c.Nbf != nil && now < *c.Nbf-leeway {
 		return nil, errors.New("token not valid yet")
 	}
-	e := strings.ToLower(strings.TrimSpace(c.Email))
-	if e == "" || len(e) > 254 || !strings.Contains(e, "@") || strings.ContainsAny(e, " \t\r\n,;<>\"'") {
-		return nil, errors.New("token has no usable e-mail claim")
-	}
-	verified := c.EmailVerified == true || c.EmailVerified == "true"
-	if b.RequireVerified && !verified {
-		return nil, errors.New("the e-mail address is not verified")
-	}
-	return &Identity{Email: e, Subject: c.Sub, EmailVerified: verified, Groups: c.Groups, Source: "bearer"}, nil
+	return &c, nil
 }
 
 func decodePart(s string, v any) error {

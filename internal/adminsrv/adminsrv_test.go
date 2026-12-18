@@ -698,3 +698,43 @@ func TestAnyBackendDrivesTheSite(t *testing.T) {
 		}
 	}
 }
+
+type pageAuth struct{ stubAuth }
+
+func (pageAuth) Mount(mux *http.ServeMux) {
+	mux.HandleFunc("/auth/login", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("login page")) })
+}
+func (pageAuth) Challenge(w http.ResponseWriter, r *http.Request) bool {
+	if !strings.Contains(r.Header.Get("Accept"), "text/html") {
+		return false
+	}
+	http.Redirect(w, r, "/auth/login", http.StatusFound)
+	return true
+}
+
+func TestBackendPagesAndChallenge(t *testing.T) {
+	s := setup(t)
+	s.cfg.Auth = pageAuth{}
+	h := s.Handler()
+	do := func(path, accept string) *httptest.ResponseRecorder {
+		r := httptest.NewRequest("GET", path, nil)
+		if accept != "" {
+			r.Header.Set("Accept", accept)
+		}
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		return w
+	}
+	if w := do("/", "text/html"); w.Code != http.StatusFound || w.Header().Get("Location") != "/auth/login" {
+		t.Errorf("page without a session: %d %q", w.Code, w.Header().Get("Location"))
+	}
+	if w := do("/", ""); w.Code != 401 {
+		t.Errorf("non-HTML client: %d", w.Code)
+	}
+	if w := do("/api/whoami", "text/html"); w.Code != 401 {
+		t.Errorf("the API is never redirected: %d", w.Code)
+	}
+	if w := do("/auth/login", ""); w.Body.String() != "login page" {
+		t.Errorf("the backend's page is not mounted: %q", w.Body.String())
+	}
+}
