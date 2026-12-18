@@ -8,7 +8,7 @@ ConfigMagic has four ways to reach a project. They share the same projects and t
 |---|---|---|
 | **Native Fossil** | Fossil's own web pages (and the `fossil` program) on the server, or on your computer through `configmagic ui` | In a browser |
 | **Desktop** | The ConfigMagic desktop app, and `configmagic gui`, which is the same window in your browser | On your computer |
-| **Admin** | The administration site (`configmagic serve-admin`) | In a browser, built for phones too |
+| **Admin** | The administration site (`configmagic serve-admin`, or `configmagic-server`: see [the server program](admin/server.md)) | In a browser, built for phones too |
 | **Mobile app** | The Android and iOS app: a shell around the pages your server serves | On your phone |
 
 In the table, **Yes** means it does it, **Partly** is explained in the note, and **No** means use another part. The [command line](cli.md) can do everything the Desktop column does, and more.

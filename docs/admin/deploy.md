@@ -1,6 +1,6 @@
 # Deploying
 
-The administration site must sit behind the same sign-in as the projects. It trusts one header, so nothing but the proxy may reach it.
+The administration site must sit behind the same sign-in as the projects. With the header sign-in it trusts one header, and only from the proxies you name (by default this machine), so nothing but the proxy may reach it. The same command line works with `configmagic-server run` (see [configmagic-server](server.md)), which can also sign people in itself with `oidc` and run the accounts, request-page and host-list services; if your proxy is on another machine, add `--trusted-proxy`.
 
 ## Shape
 

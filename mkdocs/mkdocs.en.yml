@@ -45,6 +45,7 @@ nav:
     - Technical administration:
         - Overview: admin/index.md
         - Administration site: admin/site.md
+        - The server program: admin/server.md
         - Skins: admin/skins.md
         - Deploying: admin/deploy.md
         - Operations: admin/operations.md

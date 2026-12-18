@@ -8,7 +8,7 @@ ConfigMagic a quatre façons d'atteindre un projet. Elles partagent les mêmes p
 |---|---|---|
 | **Fossil natif** | Les pages web de Fossil (et le programme `fossil`) sur le serveur, ou sur votre ordinateur avec `configmagic ui` | Dans un navigateur |
 | **Bureau** | L'application de bureau ConfigMagic, et `configmagic gui`, qui est la même fenêtre dans votre navigateur | Sur votre ordinateur |
-| **Admin** | Le site d'administration (`configmagic serve-admin`) | Dans un navigateur, pensé aussi pour les téléphones |
+| **Admin** | Le site d'administration (`configmagic serve-admin`, ou `configmagic-server` : voir [le programme serveur](admin/server.md)) | Dans un navigateur, pensé aussi pour les téléphones |
 | **Application mobile** | L'application Android et iOS : une coque autour des pages que votre serveur propose | Sur votre téléphone |
 
 Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqué dans la case, et **Non** veut dire qu'il faut une autre partie. La [ligne de commande](cli.md) sait tout faire ce que fait la colonne Bureau, et plus.

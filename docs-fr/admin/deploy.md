@@ -1,6 +1,6 @@
 # Déployer
 
-Le site d'administration doit se trouver derrière la même connexion que les projets. Il fait confiance à un en-tête : seul le proxy doit pouvoir l'atteindre.
+Le site d'administration doit se trouver derrière la même connexion que les projets. Avec la connexion par en-tête, il fait confiance à un en-tête, et seulement des proxys que vous nommez (par défaut cette machine) : seul le proxy doit pouvoir l'atteindre. La même ligne de commande fonctionne avec `configmagic-server run` (voir [configmagic-server](server.md)), qui peut aussi connecter les gens lui-même avec `oidc` et faire tourner les services des comptes, de la page de demande et de la liste d'hôte ; si votre proxy est sur une autre machine, ajoutez `--trusted-proxy`.
 
 ## Schéma
 

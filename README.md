@@ -26,4 +26,6 @@ ConfigMagic needs [Fossil](https://fossil-scm.org) installed separately; it is b
 
 `configmagic` is a Go binary wrapping [Fossil SCM](https://fossil-scm.org), with a command line and a local web GUI (`configmagic gui`). See [docs/cli.md](docs/cli.md). Build: `make build`; test: `make test`; all platforms: `make dist`.
 
+`configmagic-server` is the server side in one program (administration site, accounts from the allowed lists, request page, host list, sign-in with `header`, `bearer` or `oidc`): `make build` builds it next to `configmagic`. See [docs/admin/server.md](docs/admin/server.md) and the design in [design/configmagic-server.md](design/configmagic-server.md).
+
 Tasks: `just` lists them (build, test, check, dist, desktop, venv, mkdocs). The `Makefile` does the same for build, test, dist and desktop and is what CI uses.

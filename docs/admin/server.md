@@ -1,0 +1,170 @@
+# configmagic-server
+
+`configmagic-server` is the server side of ConfigMagic in one program: the administration site, the creation of Fossil accounts from the allowed lists, the "ask for access" page and the host list for a sign-in gate. It also signs people in by itself when no proxy does it for them. It is the program that `configmagic serve-admin` grows into: the old command keeps working unchanged.
+
+> **Where it stands.** Built and tested here (Go tests, a fake OpenID provider, real Fossil 2.28), **not yet run on a production server**, and **not yet in the release downloads**: build it with `make build` (or `just build`), which produces `./configmagic-server` next to `./configmagic`. Still to come: the `front` service (access check per repository and Fossil supervision, replacing Caddy and the sign-in proxy), discovery for the apps, and servers that share settings. The design, with the reasons and the open decisions, is in `design/configmagic-server.md` in the repository.
+
+## What it is for
+
+One server hosts many Fossil projects. Around them there are small jobs that someone has to do and that must never leak a secret: know who is asking, keep the list of who may come in, make the matching Fossil accounts, take requests for access, let the front door read the list. `configmagic-server` does them in one place, with one configuration file, one audit log and one set of safety rules, so a small team does not need a collection of scripts.
+
+## Services
+
+| Service | What it does | Turn it on |
+|---|---|---|
+| `admin` | The administration site and its JSON API: accounts, rights, allowed lists, skins, access requests, audit. See [Administration site](site.md). | Always (it is the program's main service) |
+| `accounts` | Creates the Fossil account of each person on a project's allowed list; can remove the rights of people who left the list. | `--accounts-every 5m` or `services.accounts` |
+| `hostlist` | Keeps the one list a sign-in gate can read (`--host-list`) up to date, also when lists are edited by hand. | `--host-list-every 5m` or `services.hostlist` |
+| `requests` | The public "ask for access" page. | `--request-page-listen ADDR` or `services.requests` |
+
+A service that stops or fails stops the whole program (so the service manager restarts it); `SIGINT` and `SIGTERM` end everything cleanly, finishing the requests in progress.
+
+## Quick start
+
+```sh
+make build                                  # builds ./configmagic and ./configmagic-server
+./configmagic-server check --repos /var/fossil --emails-dir /etc/configmagic/emails \
+    --admins /etc/configmagic/admins.txt
+./configmagic-server run   --repos /var/fossil --emails-dir /etc/configmagic/emails \
+    --admins /etc/configmagic/admins.txt --audit /var/log/configmagic-admin.log
+```
+
+With no sign-in configured it behaves as `serve-admin` always did: it listens on `127.0.0.1:8099` and believes the `X-Forwarded-Email` header, **but only from this machine** (see [the change that matters when you upgrade](#moving-from-serve-admin)). Behind a proxy on another machine, name it with `--trusted-proxy`.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `run [flags]` | Starts the services that are turned on (`admin` is always one). `admin` and `serve-admin` are other names for it. |
+| `check [flags]` | Reads the configuration exactly as `run` would, looks at every path, prints `ok`, `FAIL` or `skip` per item and exits 1 on a problem. Starts and writes nothing. |
+| `accounts sync [--dry-run] [--revoke] [flags]` | One pass of the `accounts` service, for cron or CI. |
+| `hostlist write [flags]` | Writes the `--host-list` file once, only if it differs. |
+| `version`, `help` | |
+
+## Settings, on the command line or in the file
+
+Every setting can be a flag or a key of the configuration file; **a flag wins over the file**, and the file wins over the default. The file is JSON and every path in it is a pointer to a file or folder, never a secret.
+
+| Flag | Key in the file | Meaning |
+|---|---|---|
+| `--config FILE` | | The configuration file |
+| `--repos DIR` | `repos` | Folder of `<project>.fossil` files, subfolders included (required) |
+| `--emails-dir DIR` | `emails_dir` | The allowed lists, `<project>.txt` |
+| `--admins FILE` | `admins` | Global administrators, one e-mail per line |
+| `--audit FILE` | `audit` | Where every change is logged |
+| `--host-list FILE` | `host_list` | The single list for a sign-in gate |
+| `--requests-dir DIR` | `requests_dir` | Where access requests are kept |
+| `--skin-sso-logout URL` | `skin_sso_logout` | Sign-out address written into applied skins |
+| `--project-url PATTERN=URL` (repeatable) | `project_urls` | Public address of each project, for the admin page links |
+| `--listen ADDR` | `listen` | Address of the administration site (default `127.0.0.1:8099`) |
+| `--user-header NAME`, `--trusted-proxy ADDR` (repeatable) | `auth` | The `header` sign-in backend |
+| `--accounts-every D`, `--accounts-revoke` | `services.accounts` | The accounts service |
+| `--host-list-every D` | `services.hostlist` | The host list service |
+| `--request-page-listen ADDR` | `services.requests` | The request page |
+| | `auth` | The sign-in backends, in order (below) |
+
+Durations such as `5m` must be at least a minute. A configuration the program does not understand is refused rather than half used.
+
+## Sign-in backends and the configuration file
+
+`configmagic-server run --config /etc/configmagic/server.json` reads the same settings from one JSON file; every path in it is a pointer to a file or folder:
+
+```json
+{
+  "listen": "127.0.0.1:8099",
+  "repos": "/var/fossil",
+  "emails_dir": "/etc/configmagic/emails",
+  "admins": "/etc/configmagic/admins.txt",
+  "audit": "/var/log/configmagic/audit.log",
+  "project_urls": ["fossil/*=https://fossil.configmagic.com/*"],
+  "auth": [
+    { "type": "header", "header": "X-Forwarded-Email", "trusted_proxies": ["127.0.0.1"] }
+  ],
+  "services": { "admin": { "enabled": true } }
+}
+```
+
+Keys are `listen`, `repos`, `emails_dir`, `admins`, `host_list`, `requests_dir`, `audit`, `skin_sso_logout`, `project_urls`, `auth`, `services`. An unknown key is refused (a typo must not turn a protection off), and so is any key whose name holds `secret`, `password` or `token` and that is not a pointer (`…_file` or `…_env`): secrets never go in the file. With a file, a missing `auth` list is an error: the server will not start without a sign-in backend. Three backends exist so far, `header`, `bearer` and `oidc`; the others in the design (`password`, `mtls`…) are refused with "not available yet". Backends are tried in the listed order, the first that recognises the request wins, and a bad credential stops the request (it never falls through to a weaker backend).
+
+**`bearer`** accepts an OpenID Connect access token in `Authorization: Bearer …`, which is what the apps hold after **Sign in…**. No proxy is needed for those requests.
+
+```json
+{ "type": "bearer", "issuer": "https://sso.example.org/realms/team", "audience": "configmagic", "require_email_verified": true }
+```
+
+The server fetches the provider's discovery document and signing keys (or `jwks_url`, if you give it) and nothing else; the addresses must be `https` (`http` on this machine only). Keys are cached for ten minutes, and an unknown key id causes at most one new fetch every thirty seconds. A token is accepted only if it is signed with RS256 or ES256 (never `none` or a shared secret), comes from exactly that `issuer`, names that `audience`, has not expired, and carries an `e-mail` claim; with `require_email_verified` the provider must also say that address is verified. The `audience` is required: configure your provider so that tokens for ConfigMagic carry it. A server that has only `bearer` or `oidc` trusts no header, so it may listen on a public address without `--trusted-proxy`.
+
+**`oidc`** signs people in itself, with no proxy in front (Keycloak, Authentik, Entra, Google…): a browser asking for the page is sent to the provider, comes back with a code, and gets a session.
+
+```json
+{ "type": "oidc", "issuer": "https://sso.example.org/realms/team", "client_id": "configmagic",
+  "redirect_url": "https://admin.example.org/auth/callback",
+  "client_secret_file": "/run/credentials/configmagic.service/oidc",
+  "session_key_file": "/run/credentials/configmagic.service/session-key",
+  "session_hours": 8, "require_email_verified": true }
+```
+
+Register `redirect_url` (it must end in `/auth/callback`) with the provider. The flow is the authorization code with PKCE (S256), a random `state` and a `nonce`; the ID token is checked like a bearer token (signature, issuer, audience = `client_id`, dates) and its nonce must match. `client_secret_file` (or `client_secret_env`) is optional: leave it out for a public client. `session_key_file` (or `session_key_env`) is required, at least 32 bytes that only the server knows, for example `openssl rand -base64 48 > session-key` with mode 0600; changing it signs everyone out. The session is a cookie holding only the e-mail and a few facts, signed with that key, `HttpOnly`, `SameSite=Lax`, `Secure` (and `__Host-` prefixed) on https, valid for `session_hours` (default 8). A person whose session is missing, altered or expired is simply sent to sign in again; API calls get 401 instead of a redirect. `/auth/logout` ends the ConfigMagic session only: the provider's own session stays, so signing in again is silent until it ends. Behind a proxy that terminates TLS, `redirect_url` is still the public https address. Only one `oidc` backend is supported.
+
+**Behaviour change.** The user header used to be believed from anyone who could reach the port. It is now believed only from the addresses in `trusted_proxies` (`--trusted-proxy`), by default this machine (`127.0.0.1`, `::1`). A proxy on the same host needs nothing; a proxy elsewhere or in a container must be named, or every request gets 401.
+
+`configmagic-server check [same flags]` reads the configuration exactly as `run` would, reports what it points to (`ok`, `FAIL`, `skip`) and exits 1 on a problem. It starts nothing and writes nothing.
+
+
+## Accounts from the lists (the `accounts` service)
+
+A person on a project's allowed list needs a Fossil account before they can do anything in the repository. The accounts service creates it for you, so nobody has to add the same address twice.
+
+```sh
+configmagic-server run --repos /var/fossil --emails-dir /etc/configmagic/emails --accounts-every 5m
+configmagic-server accounts sync --repos /var/fossil --emails-dir /etc/configmagic/emails --dry-run
+```
+
+In the configuration file: `"services": { "accounts": { "enabled": true, "every": "5m", "revoke_strays": false } }`. `accounts sync` makes one pass now (for cron or CI), prints what it did and exits 1 if something failed; `--dry-run` changes nothing and only says what would happen.
+
+- A person on the list who has no account gets one: login = their e-mail, the default rights (`ghijkmnoprwc`: clone, check in, wiki, tickets, own password; no administration) and a **random password that nobody ever sees or stores**. They sign in through your gate or `oidc`, not with that password. An account that already exists is never changed, renamed or deleted.
+- `*@*` creates nothing (there is nobody to name), and an address that is not a plain e-mail address is skipped.
+- A project **with no list file is left alone**: a missing list is not an empty list.
+- With `--accounts-revoke` (`revoke_strays`), an account whose login is an e-mail address, that is on no list and is not a global administrator **loses all its rights** (the account stays so that the history keeps its author, and an administrator can restore the rights). Accounts that hold the administrator (`a`) or setup (`s`) right are only reported, never touched, and so are logins that are not e-mail addresses (`anonymous`, `developer`…). Leave this off until you have read a `--dry-run`.
+- Every creation and revocation goes to the audit log with the actor `accounts`. The pass is safe to repeat; a failed account is reported and the pass goes on with the others.
+
+
+## The request page and the host list as services
+
+**The request page.** `--request-page-listen 127.0.0.1:8100` (or `"services": { "requests": { "enabled": true, "listen": "127.0.0.1:8100" } }`, with `--requests-dir`) serves the public "ask for access" page that writes the request files described under [Access requests](site.md#access-requests), so no separate program is needed. Put it behind your front door on its own host name (for example `acces.example.org`) and give that address in the `request-access` link your refusal page sends. The link may carry `?project=name&service=host`, which prefill the form.
+
+- The person must be signed in with the same backends as the administration site: the e-mail is the one the backend proved, **never one typed in the form**.
+- The file is the one the administration site already reads (`courriel`, `projet`, `service`, `message`, `statut`), written in one step with mode 0660, so a request page you already run keeps working alongside it.
+- It never says whether a project exists or whether the person is already on its list: those cases answer "sent" and write nothing. The same goes for a second request for the same project while the first waits.
+- Limits: five sends an hour and ten waiting requests per person, a message of at most 500 characters in plain text (control characters are dropped), and the folder stops taking requests a hundred files before the administration site's own limit.
+- Nothing is e-mailed. The person is told to wait for the project's administrators to answer.
+
+**The host list.** The file is already rewritten at start and after every change made through the site. `--host-list-every 5m` (or `"services": { "hostlist": { "enabled": true, "every": "5m" } }`) also rewrites it periodically, for lists edited by hand or by another tool; the file is only touched when its content differs. `configmagic-server hostlist write --repos … --emails-dir … --admins … --host-list FILE` does it once and exits, for cron or CI.
+
+
+## Moving from `serve-admin`
+
+`configmagic serve-admin` and `configmagic-server run` take the same flags and behave the same way, with one **deliberate change**: the user header (`X-Forwarded-Email` or the one named by `--user-header`) was believed from anyone who could reach the port; it is now believed only from the proxies you name with `--trusted-proxy`, and by default only from this machine (`127.0.0.1`, `::1`).
+
+- A proxy on the same host (Caddy or nginx on loopback): nothing to change.
+- A proxy on another host, or in a container: add `--trusted-proxy ADDRESS_OR_RANGE`, otherwise every request gets 401.
+- Listening on a non-loopback address requires `--trusted-proxy` when the header is the only sign-in, and a range that covers every address (`0.0.0.0/0`) is always refused.
+
+So that you can compare before you switch, run `configmagic-server check` with the flags of your current service, and `accounts sync --dry-run` before you let the accounts service replace any script of your own.
+
+## Safety rules it keeps
+
+- Listens on loopback unless you say otherwise; every sign-in backend is named explicitly, and none is on by default when a configuration file is used.
+- A header is believed only from named proxies; a bad token or cookie never falls through to a weaker backend.
+- Secrets are only ever pointers (`_file`, `_env`); an inline secret in the file is refused, and no error message shows one.
+- Every POST needs the `X-Requested-With` header, bodies have a size limit and changes are written one at a time.
+- Free text from people (request messages) is stored and shown as plain text.
+- It contacts nothing but your identity provider's discovery and key addresses (and none at all with the `header` backend alone).
+- Every change is in the audit log with who, what and which project; the actors `accounts` and the signed-in e-mail are distinct.
+
+## What is not there yet
+
+- Provider-side sign-out, refresh tokens and mapping provider groups to project roles for `oidc`; a sign-out link on the administration page.
+- The apps sending their sign-in token to the administration site (today it works through the gate or with `bearer` tokens you check yourself).
+- The `front` service, discovery (`/.well-known/configmagic`) and the project directory for the apps, the `password`, `mtls` and `oauth2` backends, and servers that copy settings from each other. See the design.
+- A download in the releases.

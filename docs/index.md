@@ -28,6 +28,8 @@ The dog, with ConfigMagic, keeps a change, and it is kept for everyone, with its
 
 ConfigMagic manages configuration with [Fossil SCM](https://fossil-scm.org). Each *project* gets its own self-contained Fossil repository, and the `configmagic` program wraps the everyday workflow, from the command line, a browser interface or a desktop app. See [Why Fossil](fossil.md), the [CLI guide](cli.md) and [Building and releasing](build.md).
 
+On the server, the companion program `configmagic-server` runs the administration site, makes the Fossil accounts from the allowed lists, takes access requests and can sign people in itself: see [configmagic-server](admin/server.md).
+
 The ConfigMagic repository (site, docs and tool) is here:  
 [https://github.com/chris2fr/configmagic/](https://github.com/chris2fr/configmagic/)
 

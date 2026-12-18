@@ -21,7 +21,7 @@ ConfigMagic fait tourner quelques sites sous `configmagic.com`. Cette page dit �
 
 Chaque hôte est derrière la même barrière d'authentification unique ([Authentification unique](sso.md)). La barrière laisse passer les personnes de la liste de l'hôte ; pour `fossil.configmagic.com`, c'est le fichier tenu par `serve-admin --host-list` : les administrateurs plus les listes des projets `fossil/<nom>`. Être laissé passer par la barrière ne donne **pas** accès à tous les dépôts : il faut aussi un compte Fossil dans ce dépôt, qu'un administrateur crée sous **Utilisateurs**.
 
-Quand la barrière refuse quelqu'un, la page 403 peut montrer **Demander l'accès**. Il mène à `acces.configmagic.com`, qui écrit un fichier de demande ; les administrateurs du projet la voient alors sous **Demandes d'accès** sur le site d'administration et l'acceptent ou la refusent ([Demandes d'accès](admin/site.md)). Accepter ajoute l'e-mail à la liste mais ne crée aucun compte et n'envoie aucun e-mail : prévenez la personne et créez le compte sous **Utilisateurs**.
+Quand la barrière refuse quelqu'un, la page 403 peut montrer **Demander l'accès**. Il mène à `acces.configmagic.com`, qui écrit un fichier de demande ; les administrateurs du projet la voient alors sous **Demandes d'accès** sur le site d'administration et l'acceptent ou la refusent ([Demandes d'accès](admin/site.md)). Accepter ajoute l'e-mail à la liste et n'envoie aucun e-mail : prévenez la personne. Le compte Fossil est créé sous **Utilisateurs**, ou tout seul par le service des comptes de [`configmagic-server`](admin/server.md) s'il tourne.
 
 ## Où sont installées les pièces
 

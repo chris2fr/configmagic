@@ -109,7 +109,7 @@ Someone refused by the gate can ask for access on a request page. That page writ
 {"id":"2026-12-01-ab12","date":"2026-12-01T09:30:00Z","courriel":"alex@example.org","projet":"team/beta","service":"fossil.example.org","message":"free text, 500 characters at most","statut":"attente"}
 ```
 
-The administrators of the project see the requests with `statut` `attente` under **Access requests**, in the app (Accounts) and in the browser administration page. **Accept** adds the e-mail to the project's allowed list (and to the `--host-list` file) and sets `acceptee`; **Refuse** sets `refusee`. Both are audited, rewrite the file in one step, and refuse a request already answered. The message is shown as plain text, never as markup. Nothing is e-mailed: tell the person yourself, or let your request page do it. Accepting does not create a Fossil account; do that under Users.
+The administrators of the project see the requests with `statut` `attente` under **Access requests**, in the app (Accounts) and in the browser administration page. **Accept** adds the e-mail to the project's allowed list (and to the `--host-list` file) and sets `acceptee`; **Refuse** sets `refusee`. Both are audited, rewrite the file in one step, and refuse a request already answered. The message is shown as plain text, never as markup. Nothing is e-mailed: tell the person yourself, or let your request page do it. Accepting does not create a Fossil account by itself; do that under Users, or let the [accounts service](server.md) do it.
 
 
 ## Opening a project from the administration page
@@ -127,79 +127,6 @@ configmagic-server admin --repos /var/fossil \
 - **Open Fossil UI** opens the project's address in a new tab.
 - **Open in the ConfigMagic app** follows `configmagic://clone?url=<address>&name=<name>`. The desktop app opens (or comes to the front) with the Clone form filled in; it never clones by itself, the person checks the address and presses **Clone**. The Linux package registers the `configmagic://` scheme. On Windows and macOS the scheme is not registered yet by the installers, and a second launch opens a second window. `configmagic gui configmagic://…` does the same in the browser GUI.
 
+## More: the server program
 
-## Configuration file and `check` (configmagic-server)
-
-`configmagic-server run --config /etc/configmagic/server.json` reads the same settings from one JSON file; every path in it is a pointer to a file or folder:
-
-```json
-{
-  "listen": "127.0.0.1:8099",
-  "repos": "/var/fossil",
-  "emails_dir": "/etc/configmagic/emails",
-  "admins": "/etc/configmagic/admins.txt",
-  "audit": "/var/log/configmagic/audit.log",
-  "project_urls": ["fossil/*=https://fossil.configmagic.com/*"],
-  "auth": [
-    { "type": "header", "header": "X-Forwarded-Email", "trusted_proxies": ["127.0.0.1"] }
-  ],
-  "services": { "admin": { "enabled": true } }
-}
-```
-
-Keys are `listen`, `repos`, `emails_dir`, `admins`, `host_list`, `requests_dir`, `audit`, `skin_sso_logout`, `project_urls`, `auth`, `services`. An unknown key is refused (a typo must not turn a protection off), and so is any key whose name holds `secret`, `password` or `token` and that is not a pointer (`…_file` or `…_env`): secrets never go in the file. With a file, a missing `auth` list is an error: the server will not start without a sign-in backend. Three backends exist so far, `header`, `bearer` and `oidc`; the others in the design (`password`, `mtls`…) are refused with "not available yet". Backends are tried in the listed order, the first that recognises the request wins, and a bad credential stops the request (it never falls through to a weaker backend).
-
-**`bearer`** accepts an OpenID Connect access token in `Authorization: Bearer …`, which is what the apps hold after **Sign in…**. No proxy is needed for those requests.
-
-```json
-{ "type": "bearer", "issuer": "https://sso.example.org/realms/team", "audience": "configmagic", "require_email_verified": true }
-```
-
-The server fetches the provider's discovery document and signing keys (or `jwks_url`, if you give it) and nothing else; the addresses must be `https` (`http` on this machine only). Keys are cached for ten minutes, and an unknown key id causes at most one new fetch every thirty seconds. A token is accepted only if it is signed with RS256 or ES256 (never `none` or a shared secret), comes from exactly that `issuer`, names that `audience`, has not expired, and carries an `e-mail` claim; with `require_email_verified` the provider must also say that address is verified. The `audience` is required: configure your provider so that tokens for ConfigMagic carry it. A server that has only `bearer` or `oidc` trusts no header, so it may listen on a public address without `--trusted-proxy`.
-
-**`oidc`** signs people in itself, with no proxy in front (Keycloak, Authentik, Entra, Google…): a browser asking for the page is sent to the provider, comes back with a code, and gets a session.
-
-```json
-{ "type": "oidc", "issuer": "https://sso.example.org/realms/team", "client_id": "configmagic",
-  "redirect_url": "https://admin.example.org/auth/callback",
-  "client_secret_file": "/run/credentials/configmagic.service/oidc",
-  "session_key_file": "/run/credentials/configmagic.service/session-key",
-  "session_hours": 8, "require_email_verified": true }
-```
-
-Register `redirect_url` (it must end in `/auth/callback`) with the provider. The flow is the authorization code with PKCE (S256), a random `state` and a `nonce`; the ID token is checked like a bearer token (signature, issuer, audience = `client_id`, dates) and its nonce must match. `client_secret_file` (or `client_secret_env`) is optional: leave it out for a public client. `session_key_file` (or `session_key_env`) is required, at least 32 bytes that only the server knows, for example `openssl rand -base64 48 > session-key` with mode 0600; changing it signs everyone out. The session is a cookie holding only the e-mail and a few facts, signed with that key, `HttpOnly`, `SameSite=Lax`, `Secure` (and `__Host-` prefixed) on https, valid for `session_hours` (default 8). A person whose session is missing, altered or expired is simply sent to sign in again; API calls get 401 instead of a redirect. `/auth/logout` ends the ConfigMagic session only: the provider's own session stays, so signing in again is silent until it ends. Behind a proxy that terminates TLS, `redirect_url` is still the public https address. Only one `oidc` backend is supported.
-
-**Behaviour change.** The user header used to be believed from anyone who could reach the port. It is now believed only from the addresses in `trusted_proxies` (`--trusted-proxy`), by default this machine (`127.0.0.1`, `::1`). A proxy on the same host needs nothing; a proxy elsewhere or in a container must be named, or every request gets 401.
-
-`configmagic-server check [same flags]` reads the configuration exactly as `run` would, reports what it points to (`ok`, `FAIL`, `skip`) and exits 1 on a problem. It starts nothing and writes nothing.
-
-
-## Accounts from the lists (the `accounts` service)
-
-A person on a project's allowed list needs a Fossil account before they can do anything in the repository. The accounts service creates it for you, so nobody has to add the same address twice.
-
-```sh
-configmagic-server run --repos /var/fossil --emails-dir /etc/configmagic/emails --accounts-every 5m
-configmagic-server accounts sync --repos /var/fossil --emails-dir /etc/configmagic/emails --dry-run
-```
-
-In the configuration file: `"services": { "accounts": { "enabled": true, "every": "5m", "revoke_strays": false } }`. `accounts sync` makes one pass now (for cron or CI), prints what it did and exits 1 if something failed; `--dry-run` changes nothing and only says what would happen.
-
-- A person on the list who has no account gets one: login = their e-mail, the default rights (`ghijkmnoprwc`: clone, check in, wiki, tickets, own password; no administration) and a **random password that nobody ever sees or stores**. They sign in through your gate or `oidc`, not with that password. An account that already exists is never changed, renamed or deleted.
-- `*@*` creates nothing (there is nobody to name), and an address that is not a plain e-mail address is skipped.
-- A project **with no list file is left alone**: a missing list is not an empty list.
-- With `--accounts-revoke` (`revoke_strays`), an account whose login is an e-mail address, that is on no list and is not a global administrator **loses all its rights** (the account stays so that the history keeps its author, and an administrator can restore the rights). Accounts that hold the administrator (`a`) or setup (`s`) right are only reported, never touched, and so are logins that are not e-mail addresses (`anonymous`, `developer`…). Leave this off until you have read a `--dry-run`.
-- Every creation and revocation goes to the audit log with the actor `accounts`. The pass is safe to repeat; a failed account is reported and the pass goes on with the others.
-
-
-## The request page and the host list as services
-
-**The request page.** `--request-page-listen 127.0.0.1:8100` (or `"services": { "requests": { "enabled": true, "listen": "127.0.0.1:8100" } }`, with `--requests-dir`) serves the public "ask for access" page that writes the request files described above, so no separate program is needed. Put it behind your front door on its own host name (for example `acces.example.org`) and give that address in the `request-access` link your refusal page sends. The link may carry `?project=name&service=host`, which prefill the form.
-
-- The person must be signed in with the same backends as the administration site: the e-mail is the one the backend proved, **never one typed in the form**.
-- The file is the one the administration site already reads (`courriel`, `projet`, `service`, `message`, `statut`), written in one step with mode 0660, so a request page you already run keeps working alongside it.
-- It never says whether a project exists or whether the person is already on its list: those cases answer "sent" and write nothing. The same goes for a second request for the same project while the first waits.
-- Limits: five sends an hour and ten waiting requests per person, a message of at most 500 characters in plain text (control characters are dropped), and the folder stops taking requests a hundred files before the administration site's own limit.
-- Nothing is e-mailed. The person is told to wait for the project's administrators to answer.
-
-**The host list.** The file is already rewritten at start and after every change made through the site. `--host-list-every 5m` (or `"services": { "hostlist": { "enabled": true, "every": "5m" } }`) also rewrites it periodically, for lists edited by hand or by another tool; the file is only touched when its content differs. `configmagic-server hostlist write --repos … --emails-dir … --admins … --host-list FILE` does it once and exits, for cron or CI.
+The configuration file, the sign-in backends (`header`, `bearer`, `oidc`), the accounts service, the request page and the host list service belong to `configmagic-server`: see [configmagic-server](server.md).
