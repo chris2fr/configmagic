@@ -9,7 +9,9 @@ just build         # the configmagic program
 just test          # needs fossil installed
 just dist          # command line for Linux, macOS and Windows, amd64 and arm64, into dist/
 just desktop       # desktop app for this machine (installs the pinned Wails)
-just mkdocs        # build this website into site/ (en/, fr/ and a landing page)
+just mkdocs        # build this website into site/ (en/, fr/, a landing page) and copy it to the web root
+just site          # the same build into site/ only
+just docs-serve fr # preview one language while editing (en or fr)
 ```
 
 On Ubuntu 22.04 the desktop app needs `just webkit_tags= desktop`, because it only has WebKitGTK 4.0.

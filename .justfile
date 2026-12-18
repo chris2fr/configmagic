@@ -60,7 +60,7 @@ venv:
     test -x .venv/bin/python || python3 -m venv .venv
     .venv/bin/pip install --quiet --upgrade mkdocs babel pymdown-extensions
 
-# Build the website into ./site with MkDocs (the same build the server runs).
+# Build the website into ./site: /en/ (docs/), /fr/ (docs-fr/), a landing page and redirects; then copy it to the web root.
 mkdocs: venv
     PATH="$PWD/.venv/bin:$PATH" scripts/build-site.sh
     rsync -a ./site/ /var/www/configmagic
@@ -68,6 +68,10 @@ mkdocs: venv
 # Same as `mkdocs`.
 docs: mkdocs
 
-# Preview the website at http://127.0.0.1:8000 while you edit docs/.
-docs-serve: venv
-    cd mkdocs && ../.venv/bin/mkdocs serve
+# Build the website into ./site only (no copy to the web root).
+site: venv
+    PATH="$PWD/.venv/bin:$PATH" scripts/build-site.sh
+
+# Preview one language while you edit: `just docs-serve` (English, port 8000) or `just docs-serve fr` (French, port 8001).
+docs-serve lang="en": venv
+    cd mkdocs && ../.venv/bin/mkdocs serve -f mkdocs.{{lang}}.yml -a 127.0.0.1:{{ if lang == "fr" { "8001" } else { "8000" } }}
