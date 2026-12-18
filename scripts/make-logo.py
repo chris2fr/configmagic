@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Regenerate the cat logo files from docs/img/cat.svg:
-branding/logo.svg, docs/img/logo.svg, branding/favicon.svg, branding/favicon-small.svg
-and the cat in branding/logo-title.svg. Then rebuild docs/img/favicon.ico and the
+branding/logo.svg, docs/img/logo.svg, branding/favicon.svg, branding/favicon-small.svg,
+the app icon (branding/icon.svg and its copies) and the cat in branding/logo-title.svg. Then rebuild docs/img/favicon.ico and the
 logo inlined in web/index.html by hand (see branding/README.md)."""
 import pathlib
 import re
@@ -64,6 +64,10 @@ fav = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" a
        '  <defs><radialGradient id="sv" cx="0.35" cy="0.3" r="0.9"><stop offset="0" stop-color="#eef0f0"/><stop offset="0.6" stop-color="#bcc0c0"/><stop offset="1" stop-color="#8f9393"/></radialGradient></defs>\n'
        '  %s%s\n</svg>\n' % (bg, g))
 (ROOT / "branding/favicon.svg").write_text(fav)
+# the app icon is the same cat head on the card; copies are used by the website, the
+# administration site and the Linux launcher
+for rel in ("branding/icon.svg", "docs/img/icon.svg", "web/admin-icon.svg", "desktop/packaging/linux/configmagic.svg"):
+    (ROOT / rel).write_text(fav)
 g2, _ = face(False)
 small = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 2 60 56" role="img" aria-labelledby="t">\n  <title id="t">ConfigMagic</title>\n  %s\n</svg>\n' % g2)
 (ROOT / "branding/favicon-small.svg").write_text(small)
