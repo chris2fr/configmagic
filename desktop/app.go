@@ -223,6 +223,21 @@ func appVersion() string {
 	return "dev"
 }
 
+// OpenRemoteUI opens, in the default browser, the Fossil of the project's server. The address
+// is the checkout's own remote (without credentials), not something the page sends.
+func (a *App) OpenRemoteUI(group string) (text, error) {
+	d, err := core.GroupDir(group)
+	if err != nil {
+		return nil, err
+	}
+	u, err := core.RemoteUIURL(d)
+	if err != nil {
+		return nil, err
+	}
+	runtime.BrowserOpenURL(a.ctx, u)
+	return text{"url": u}, nil
+}
+
 // OpenFossilUI starts Fossil's own web interface for the group (127.0.0.1 only)
 // and opens it in the default browser.
 func (a *App) OpenFossilUI(group string) (text, error) {
