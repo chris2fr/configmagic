@@ -35,7 +35,12 @@ func setup(t *testing.T) *Server {
 	fossil(t, "user", "capabilities", "reader@example.org", "o", "-R", repo)
 	fossil(t, "new", "--admin-user", "t", filepath.Join(d, "other.fossil")+"x")
 	os.Rename(filepath.Join(d, "other.fossil")+"x", filepath.Join(d, "other.fossil"))
+	fossil(t, "user", "capabilities", "nobody", "", "-R", filepath.Join(d, "other.fossil"))
+	fossil(t, "user", "capabilities", "anonymous", "", "-R", filepath.Join(d, "other.fossil"))
 	fossil(t, "sql", "-R", repo, "DELETE FROM user WHERE login='t'")
+	// a deployed project is closed: Fossil's own default lets anyone read a new repository
+	fossil(t, "user", "capabilities", "nobody", "", "-R", repo)
+	fossil(t, "user", "capabilities", "anonymous", "", "-R", repo)
 	em := filepath.Join(d, "emails")
 	os.Mkdir(em, 0o755)
 	os.WriteFile(filepath.Join(em, "sviatlana.txt"), []byte("# c\nBoss@Example.org\nnew@example.org\n"), 0o600)
@@ -1253,5 +1258,74 @@ func TestFrontPasswordBackendAndFossilClient(t *testing.T) {
 	resp.Body.Close()
 	if resp.StatusCode != 401 || !strings.Contains(strings.Join(resp.Header.Values("WWW-Authenticate"), ";"), "Basic") {
 		t.Errorf("program: %d %v", resp.StatusCode, resp.Header)
+	}
+}
+
+func TestVisibility(t *testing.T) {
+	s, srv := newFront(t)
+	set := func(who, v string) int {
+		return post(s, "/api/visibility/set", who, `{"project":"sviatlana","visibility":"`+v+`"}`, true).Code
+	}
+	// private (what a new project is): not listed, not readable
+	if s.visibility("sviatlana") != Private {
+		t.Fatalf("a new project is %s", s.visibility("sviatlana"))
+	}
+	if code, _, _ := frontGet(t, srv, "/", "", nil); code != 401 {
+		t.Errorf("nothing to list, so the visitor is asked to sign in: %d", code)
+	}
+	// a project administrator may protect it, not publish it
+	if c := set("boss@example.org", "protected"); c != 200 {
+		t.Fatalf("protect: %d", c)
+	}
+	if c := set("boss@example.org", "public"); c != 403 {
+		t.Errorf("a project administrator made it public: %d", c)
+	}
+	if c := set("reader@example.org", "private"); c != 403 {
+		t.Errorf("a reader changed the visibility: %d", c)
+	}
+	if v := s.visibility("sviatlana"); v != Protected {
+		t.Fatalf("after protect: %s", v)
+	}
+	// protected: everyone sees it in the list, only its people open it
+	if code, body, _ := frontGet(t, srv, "/", "", nil); code != 200 || !strings.Contains(body, "sviatlana") || strings.Contains(body, "other") {
+		t.Errorf("visitor listing: %d %s", code, body)
+	}
+	if code, _, _ := frontGet(t, srv, "/sviatlana/", "", nil); code != 401 {
+		t.Errorf("protected, not signed in: %d", code)
+	}
+	if code, _, _ := frontGet(t, srv, "/sviatlana/timeline", "stranger@example.org", nil); code != 403 {
+		t.Errorf("protected, stranger: %d", code)
+	}
+	if _, body, _ := frontGet(t, srv, "/api/projects", "stranger@example.org", nil); !strings.Contains(body, `"role":"visitor"`) || !strings.Contains(body, `"visibility":"protected"`) || strings.Contains(body, "other") {
+		t.Errorf("directory for a stranger: %s", body)
+	}
+	// public: anyone reads, signed in or not
+	if c := set("root@example.org", "public"); c != 200 {
+		t.Fatalf("publish: %d", c)
+	}
+	if code, _, _ := frontGet(t, srv, "/sviatlana/timeline", "", nil); code != 200 {
+		t.Errorf("public, visitor: %d", code)
+	}
+	if code, _, _ := frontGet(t, srv, "/sviatlana/timeline", "stranger@example.org", nil); code != 200 {
+		t.Errorf("public, stranger: %d", code)
+	}
+	if code, _, _ := frontGet(t, srv, "/other/timeline", "", nil); code != 401 {
+		t.Errorf("another project stays closed: %d", code)
+	}
+	if c := set("boss@example.org", "private"); c != 403 {
+		t.Errorf("a project administrator took a public project back: %d", c)
+	}
+	// and back to private
+	if c := set("root@example.org", "private"); c != 200 {
+		t.Fatalf("private: %d", c)
+	}
+	if code, _, _ := frontGet(t, srv, "/sviatlana/timeline", "", nil); code != 401 {
+		t.Errorf("private again, visitor: %d", code)
+	}
+	if code, _, _ := frontGet(t, srv, "/", "", nil); code != 401 {
+		t.Errorf("private again, listing: %d", code)
+	}
+	if w := get(s, "/api/visibility?project=sviatlana", "boss@example.org"); w.Code != 200 || !strings.Contains(w.Body.String(), `"visibility":"private"`) {
+		t.Errorf("read: %d %s", w.Code, w.Body)
 	}
 }

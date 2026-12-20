@@ -193,14 +193,15 @@ func (s *Server) SyncHostList() error {
 }
 
 type change struct {
-	Project   string `json:"project"`
-	Email     string `json:"email"`
-	Caps      string `json:"caps"`
-	Lang      string `json:"lang"`
-	Wiki      bool   `json:"wiki"`
-	DryRun    bool   `json:"dry_run"`
-	IndexPage string `json:"index_page"`
-	ID        string `json:"id"`
+	Project    string `json:"project"`
+	Email      string `json:"email"`
+	Caps       string `json:"caps"`
+	Lang       string `json:"lang"`
+	Wiki       bool   `json:"wiki"`
+	DryRun     bool   `json:"dry_run"`
+	IndexPage  string `json:"index_page"`
+	Visibility string `json:"visibility"`
+	ID         string `json:"id"`
 }
 
 // post wraps a state-changing endpoint: POST only, custom header (CSRF), a
@@ -307,6 +308,22 @@ func (s *Server) writeRoutes(mux *http.ServeMux) {
 		}
 		s.audit(actor, c.Project, "skin-restore", "")
 		return map[string]any{"ok": true, "message": msg}, 200, nil
+	}))
+	mux.HandleFunc("/api/visibility/set", s.post(func(c change, actor string, g bool, us []User) (any, int, error) {
+		if c.Visibility != Private && c.Visibility != Protected && c.Visibility != Public {
+			return nil, 400, errors.New("visibility must be private, protected or public")
+		}
+		if c.Visibility == Public && !g {
+			return nil, 403, errors.New("only a global administrator may make a project public")
+		}
+		if s.visibility(c.Project) == Public && c.Visibility != Public && !g {
+			return nil, 403, errors.New("only a global administrator may take a public project back")
+		}
+		if err := s.setVisibility(c.Project, c.Visibility); err != nil {
+			return nil, 500, s.failed(c.Project, "set visibility", err, "could not change who may see the project")
+		}
+		s.audit(actor, c.Project, "visibility", c.Visibility)
+		return map[string]any{"ok": true, "visibility": c.Visibility}, 200, nil
 	}))
 	mux.HandleFunc("/api/emails/add", s.post(func(c change, actor string, g bool, us []User) (any, int, error) {
 		if err := valid(c); err != nil {

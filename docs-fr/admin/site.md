@@ -91,6 +91,20 @@ Quand la passerelle de connexion refuse quelqu'un, ConfigMagic peut proposer un 
 
 Ne mettez dans l'adresse que l'hôte du service et le nom du projet, jamais un jeton ni l'adresse e-mail de la personne. Un refus qui n'indique rien garde le comportement actuel : la personne reçoit un texte de demande à envoyer à qui gère le serveur. L'adresse n'est pas utilisée pour les problèmes de connexion, seulement pour « non autorisé ».
 
+## Privé, protégé ou public
+
+Chaque projet a l’un de trois réglages, « Qui peut voir ce projet » sur la page d’administration (et `POST /api/visibility/set`, `GET /api/visibility`) :
+
+| Réglage | Listé sur la porte d’entrée | Qui l’ouvre |
+|---|---|---|
+| **Privé** (par défaut) | Seulement aux personnes de sa liste | Les personnes de sa liste |
+| **Protégé** | À tout le monde : nom et description, même avant de se connecter | Les personnes de sa liste ; les autres savent où demander l’accès |
+| **Public** | À tout le monde | Tout le monde, connecté ou non : cloner, parcourir, wiki, tickets. Seules les personnes de la liste peuvent modifier |
+
+Le dépôt lui-même porte le réglage, qui suit donc le fichier : *public* est l’utilisateur Fossil `nobody` avec les droits de lecture (`gjhorz`), *protégé* est le paramètre de dépôt `configmagic-listed`, et *privé* n’est ni l’un ni l’autre (`nobody` et `anonymous` sans aucun droit). Une personne qui administre un projet peut passer de privé à protégé et inversement ; **rendre un projet public, ou le reprendre au public, demande une personne administratrice générale**. Le changement est écrit dans le journal d’audit.
+
+Sur la porte d’entrée, `/` liste ce que la personne peut voir : pour qui n’est pas connecté, les projets protégés et publics, avec un lien « Se connecter » (s’il n’y en a aucun, la personne est envoyée se connecter comme avant). `/api/projects` ajoute les projets protégés et publics où la personne n’a pas de place, avec `"role": "visitor"` et un champ `"visibility"`.
+
 ## Un dépôt ouvert à tout le monde
 
 Une liste peut contenir un seul joker, `*@*`, qui veut dire « toute personne que la connexion laisse passer ». C'est pour un dépôt commun que peut utiliser toute personne ayant un compte chez votre fournisseur d'identité. Seul un **administrateur général** peut l'ajouter, avec **Autoriser toute personne connectée** sur la page d'administration (un administrateur de projet reçoit un refus) ; les autres motifs, comme `*@example.org`, ne sont pas acceptés. Il s'écrit dans la liste du projet comme une adresse ordinaire et, pour un projet en sous-dossier, dans le fichier `--host-list`.

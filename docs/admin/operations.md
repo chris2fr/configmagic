@@ -12,7 +12,7 @@ Back up the `.fossil` files, the `emails` folder, `admins.txt` and the audit log
 | Someone leaves | Remove the e-mail, then delete or demote the account |
 | Lost password | "New password"; give it to the person by a different channel than the chat that asked |
 | Hand a project to a team | Make one of them an `a` administrator, then check the last-administrator rule |
-| Make a project private | `fossil user capabilities nobody "" -R <file>` and the same for `anonymous` |
+| Make a project private, protected or public | The "Who can see this project" setting on the administration page (see [Private, protected or public](site.md#private-protected-or-public)) |
 
 ## Troubleshooting
 

@@ -378,6 +378,9 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/api/users", proj(func(w http.ResponseWriter, project string, us []User) {
 		writeJSON(w, http.StatusOK, map[string]any{"project": project, "users": us})
 	}))
+	mux.HandleFunc("/api/visibility", proj(func(w http.ResponseWriter, project string, us []User) {
+		writeJSON(w, http.StatusOK, map[string]any{"project": project, "visibility": visibilityOf(us, s.isListed(project))})
+	}))
 	mux.HandleFunc("/api/emails", proj(func(w http.ResponseWriter, project string, us []User) {
 		have := map[string]bool{}
 		for _, u := range us {

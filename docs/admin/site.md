@@ -95,6 +95,20 @@ When the sign-in gate refuses someone, ConfigMagic can offer an **Ask for access
 
 Put only the service host and the project name in the address, never a token or the person's e-mail address. A refusal that says nothing keeps today's behaviour: the person gets a request text to send to whoever runs the server. The address is not used for sign-in problems, only for "not allowed".
 
+## Private, protected or public
+
+Each project has one of three settings, "Who can see this project" on the administration page (and `POST /api/visibility/set`, `GET /api/visibility`):
+
+| Setting | Listed on the front door | Who opens it |
+|---|---|---|
+| **Private** (the default) | Only to the people on its list | The people on its list |
+| **Protected** | To everyone: name and description, even before signing in | The people on its list; anyone else is told where to ask for access |
+| **Public** | To everyone | Everyone, signed in or not: clone, browse, wiki, tickets. Only the people on the list can change anything |
+
+The repository itself holds the setting, so it follows the file: *public* is Fossil's own `nobody` user holding the read rights (`gjhorz`), *protected* is the repository setting `configmagic-listed`, and *private* is neither (with `nobody` and `anonymous` holding no rights). A project administrator may switch between private and protected; **making a project public, or taking one back from public, needs a global administrator**. The change is written to the audit log.
+
+On the front door, `/` lists what the visitor may see: for someone who is not signed in, the protected and public projects, with a "Sign in" link (when there are none, the visitor is sent to sign in as before). `/api/projects` adds the protected and public projects a person has no place in, with `"role": "visitor"` and a `"visibility"` field.
+
 ## A repository open to everyone
 
 A list may hold one wildcard, `*@*`, meaning "whoever the sign-in lets through". It is for a common repository that anyone with an account at your identity provider may use. Only a **global administrator** can add it, with **Allow everyone who signs in** on the administration page (a project administrator gets a refusal); other patterns such as `*@example.org` are not accepted. It is written to the project's list like any address and, for a project in a subfolder, to the `--host-list` file.
