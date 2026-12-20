@@ -118,7 +118,9 @@ func (s *Server) authCheckRoute(mux *http.ServeMux) {
 	mux.HandleFunc("/auth/check", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		id, err := s.cfg.Auth.Identity(r)
-		if err != nil || id == nil || id.Email == "" {
+		// a gate calls this for requests that carry a credential of their own: the e-mail header a
+		// proxy fills in (what the person sent, or what an earlier gate said) proves nothing here
+		if err != nil || id == nil || id.Email == "" || id.Source == "header" {
 			if auth.HasBasic(s.cfg.Auth) {
 				w.Header().Set("WWW-Authenticate", `Basic realm="configmagic", charset="UTF-8"`)
 			}

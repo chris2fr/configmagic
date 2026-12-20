@@ -247,7 +247,7 @@ Only a hash of each token is stored, in a file readable by the server alone. The
 | `POST /api/tokens/new` `{"label","days"}` | Makes a token for the signed-in person and returns it once |
 | `GET /api/tokens` | Lists the person's live tokens (label, id, expiry; never the token) |
 | `POST /api/tokens/revoke` `{"id"}` | Revokes one of their tokens |
-| `GET /auth/check` | For a gate in front of Fossil (nginx `auth_request`, Caddy `forward_auth`): `204` and `X-Auth-Request-Email` when the request carries a valid credential this server knows and, if `X-Original-URI` names a project, the person may reach it; `401` with a Basic challenge otherwise; `403` when they may not reach the project |
+| `GET /auth/check` | (ignores the e-mail header a proxy fills in; reads only the credential) For a gate in front of Fossil (nginx `auth_request`, Caddy `forward_auth`): `204` and `X-Auth-Request-Email` when the request carries a valid credential this server knows and, if `X-Original-URI` names a project, the person may reach it; `401` with a Basic challenge otherwise; `403` when they may not reach the project |
 
 In the apps, the **Auto-sync on commit** box (or `configmagic autosync on` in a project folder) asks for a token, gives it to Fossil (`fossil remote scrub`, then `fossil sync --httpauth e-mail:token`, which remembers it for the checkout) and turns auto-sync on. Turning it off does not delete the token: revoke it with `/api/tokens/revoke`. To replace a token, turn auto-sync on again.
 

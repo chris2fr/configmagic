@@ -1315,6 +1315,13 @@ func TestSyncTokenAutosync(t *testing.T) {
 	if c := check("boss@example.org", auth.TokenPrefix+"nope", "/sviatlana/xfer"); c != 401 {
 		t.Errorf("check bad: %d", c)
 	}
+	hdr := httptest.NewRequest("GET", "/auth/check", nil)
+	hdr.Header.Set("X-Forwarded-Email", "boss@example.org")
+	hrec := httptest.NewRecorder()
+	s.Handler().ServeHTTP(hrec, hdr)
+	if hrec.Code != 401 {
+		t.Errorf("the e-mail header was believed by /auth/check: %d", hrec.Code)
+	}
 	if c := check("", "", "/sviatlana/xfer"); c != 401 {
 		t.Errorf("check none: %d", c)
 	}
