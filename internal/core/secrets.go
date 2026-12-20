@@ -18,7 +18,7 @@ var (
 		"your", "my-", "my_", "example", "dummy", "sample", "placeholder", "redacted", "todo", "tbd"}
 	okWord   = map[string]bool{"none": true, "null": true, "nil": true, "true": true, "false": true, "required": true, "optional": true, "unset": true, "empty": true, "string": true, "secret": true, "password": true, "token": true, "yes": true, "no": true, "see": true, "stored": true, "elsewhere": true}
 	envName  = regexp.MustCompile(`^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$`) // VAULT_TOKEN: the name of a variable, not its value
-	maskedRe = regexp.MustCompile(`^[*xX.•#_-]+$`)                    // ******, xxxxxx, ......
+	maskedRe = regexp.MustCompile(`^[*xX.•#_-]+$`)                 // ******, xxxxxx, ......
 )
 
 // scanSecrets flags lines that look like credentials. ConfigMagic documents
