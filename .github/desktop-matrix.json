@@ -26,6 +26,6 @@
     "name": "linux-amd64",
     "blob": "fossil-linux-amd64",
     "build": "wails build -tags webkit2_41 -skipbindings",
-    "package": "cp packaging/linux/install.sh packaging/linux/configmagic.desktop packaging/linux/configmagic.svg build/bin/\ncp build/appicon.png build/bin/configmagic.png\ntar -czf ../dist/ConfigMagic-linux-amd64.tar.gz -C build/bin ConfigMagic install.sh configmagic.desktop configmagic.svg configmagic.png"
+    "package": "cp packaging/linux/install.sh packaging/linux/configmagic.desktop packaging/linux/configmagic.svg build/bin/\ncp build/appicon.png build/bin/configmagic.png\nextra=; if [ -f ../cli-dist/configmagic-linux-amd64 ]; then cp ../cli-dist/configmagic-linux-amd64 build/bin/configmagic; extra=configmagic; fi\ntar -czf ../dist/ConfigMagic-linux-amd64.tar.gz -C build/bin ConfigMagic install.sh configmagic.desktop configmagic.svg configmagic.png $extra"
   }
 ]

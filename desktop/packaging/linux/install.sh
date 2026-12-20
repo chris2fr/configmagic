@@ -13,6 +13,12 @@ bin="$here/ConfigMagic"
 [ -f "$bin" ] || bin="$here/../../build/bin/ConfigMagic"
 [ -f "$bin" ] || { echo "ConfigMagic program not found. Unpack the release .tar.gz and run install.sh from there, or build it with 'just desktop' first." >&2; exit 1; }
 install -Dm755 "$bin" "$PREFIX/bin/ConfigMagic"
+# The command line program, in lower case: `configmagic` does more than open the window (clone, sync, serve, login,
+# `configmagic gui`...). The release archive has it next to this script; a source checkout has it after `just build`.
+cli="$here/configmagic"
+[ -f "$cli" ] || cli="$here/../../../configmagic"
+if [ -f "$cli" ]; then install -Dm755 "$cli" "$PREFIX/bin/configmagic"
+else echo "Note: the command line program 'configmagic' was not found next to install.sh; get it from the release page (configmagic-linux-amd64) or run 'just build'." >&2; fi
 install -Dm644 "$here/configmagic.svg" "$PREFIX/share/icons/hicolor/scalable/apps/configmagic.svg"
 # A bitmap too, for launchers and panels that do not read SVG (the release folder has it; a source checkout has it in desktop/build).
 png="$here/configmagic.png"; [ -f "$png" ] || png="$here/../../build/appicon.png"
@@ -35,4 +41,4 @@ for k in kbuildsycoca6 kbuildsycoca5; do command -v "$k" >/dev/null && { "$k" >/
 echo "Installed to $PREFIX. Look for ConfigMagic in your application menu."
 command -v xdg-icon-resource >/dev/null && xdg-icon-resource forceupdate 2>/dev/null || true
 echo "If the old icon still shows, sign out and in again, or run: gtk-update-icon-cache -f -t $PREFIX/share/icons/hicolor"
-echo "Remove with: rm $PREFIX/bin/ConfigMagic $PREFIX/share/applications/ConfigMagic.desktop $PREFIX/share/icons/hicolor/scalable/apps/configmagic.svg $PREFIX/share/icons/hicolor/512x512/apps/configmagic.png"
+echo "Remove with: rm $PREFIX/bin/ConfigMagic $PREFIX/bin/configmagic $PREFIX/share/applications/ConfigMagic.desktop $PREFIX/share/icons/hicolor/scalable/apps/configmagic.svg $PREFIX/share/icons/hicolor/512x512/apps/configmagic.png"

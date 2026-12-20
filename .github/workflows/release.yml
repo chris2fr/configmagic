@@ -77,6 +77,10 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: fossil-bin, path: fossil-bin }
         continue-on-error: true
+      # The command line program, so the Linux archive can install `configmagic` next to the app.
+      - uses: actions/download-artifact@v4
+        with: { name: cli, path: cli-dist }
+        continue-on-error: true
       - name: Bundle Fossil when this platform has one
         shell: bash
         run: |
