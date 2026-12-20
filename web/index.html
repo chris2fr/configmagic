@@ -791,25 +791,29 @@ async function openSignin() {
   siSeen = false;
   $('signin-dlg').showModal();
   await siHosts();
-  // What the fields start with: the administration site from Settings, else this build's default
-  // server; the login service and client name that go with the build's default server.
-  try {
-    const v = await api('prefs');
-    siDefaults = v.defaults || null;
-    if (!$('si-address').value) $('si-address').value = (v.prefs && v.prefs.admin_url) || (siDefaults && siDefaults.server) || '';
-    siFillFor($('si-address').value);
-  } catch (e) {}
+  // The fields start with this build's defaults (server, login service, client name), so a first
+  // sign-in needs no typing. A server signed in to before brings its own values instead.
+  let v = {};
+  try { v = await api('prefs'); } catch (e) { console.warn('prefs:', e); }
+  siDefaults = v.defaults || null;
+  const d = siDefaults || {};
+  if (d.server) $('si-address').placeholder = d.server;
+  if (d.issuer) $('si-issuer').placeholder = d.issuer;
+  if (d.client_id) $('si-client').placeholder = d.client_id;
+  if (!$('si-address').value) $('si-address').value = d.server || (v.prefs && v.prefs.admin_url) || '';
+  siFillFor($('si-address').value);
   await siPoll();
 }
-// A server signed in to before keeps its own login service and client name; the build's default
-// server gets the build's defaults; any other address keeps what is typed (the fields stay editable).
+// A field is filled when it is empty or still holds what was filled in automatically: whatever
+// the person typed or chose is never overwritten. A server signed in to before has its own login
+// service and client name; any other address gets the build's defaults.
 function siFillFor(address) {
-  let host = ''; try { host = new URL(address).host; } catch (e) { return; }
-  const known = siKnown.find(x => x.host === host);
-  const d = siDefaults;
-  let defHost = ''; try { defHost = d && d.server ? new URL(d.server).host : ''; } catch (e) {}
-  if (known) { $('si-issuer').value = known.issuer || ''; $('si-client').value = known.client_id || ''; }
-  else if (d && host === defHost) { if (!$('si-issuer').value) $('si-issuer').value = d.issuer || ''; if (!$('si-client').value) $('si-client').value = d.client_id || ''; }
+  let host = ''; try { host = new URL(address).host; } catch (e) {}
+  const known = siKnown.find(x => x.host === host) || {};
+  const d = siDefaults || {};
+  const fill = (id, value) => { const e = $(id); if (!e.value || e.value === e.dataset.auto) { e.value = value || ''; e.dataset.auto = value || ''; } };
+  fill('si-issuer', known.issuer || d.issuer);
+  fill('si-client', known.client_id || d.client_id);
 }
 $('si-address').addEventListener('change', () => siFillFor($('si-address').value));
 $('signin').onclick = guard(openSignin);
