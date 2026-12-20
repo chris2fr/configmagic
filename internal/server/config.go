@@ -76,7 +76,9 @@ type AuthConfig struct {
 	SessionHours     int    `json:"session_hours"`
 	// password (also session_key_*, session_hours): a local users file of hashes
 	UsersFile string `json:"users_file"`
-	HTTPS     bool   `json:"https"` // the site is served over https: the session cookie is __Host- and Secure
+	// token: a file of sync tokens (HTTP Basic, for plain Fossil)
+	TokensFile string `json:"tokens_file"`
+	HTTPS      bool   `json:"https"` // the site is served over https: the session cookie is __Host- and Secure
 }
 
 // LoadConfig reads and checks a configuration file: unknown keys are refused (a typo must

@@ -1255,3 +1255,131 @@ func TestFrontPasswordBackendAndFossilClient(t *testing.T) {
 		t.Errorf("program: %d %v", resp.StatusCode, resp.Header)
 	}
 }
+
+// Sync tokens: mint one signed in, give it to plain Fossil as the Basic password, and
+// a commit in a plain checkout reaches the server by autosync, with no wrapper.
+func TestSyncTokenAutosync(t *testing.T) {
+	s := setup(t)
+	s.cfg.StateDir = t.TempDir()
+	s.cfg.AuditFile = filepath.Join(t.TempDir(), "audit")
+	store := &auth.TokenStore{Path: filepath.Join(t.TempDir(), "tokens.json")}
+	s.cfg.Auth = auth.Chain{auth.TrustEveryone("X-Forwarded-Email"), &auth.Tokens{Store: store}}
+	front, err := s.FrontHandler()
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := httptest.NewServer(front)
+	defer srv.Close()
+
+	// mint (signed in as boss, who is on the list and has an account)
+	w := post(s, "/api/tokens/new", "boss@example.org", `{"label":"laptop","days":30}`, true)
+	var m struct{ Token, ID, User string }
+	if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &m) != nil || !strings.HasPrefix(m.Token, auth.TokenPrefix) {
+		t.Fatalf("mint: %d %s", w.Code, w.Body)
+	}
+	if w := post(s, "/api/tokens/new", "boss@example.org", `{"label":"x"}`, false); w.Code != 400 {
+		t.Errorf("mint without the guard header: %d", w.Code)
+	}
+	if w := get(s, "/api/tokens", "boss@example.org"); w.Code != 200 || strings.Contains(w.Body.String(), m.Token) || !strings.Contains(w.Body.String(), "laptop") {
+		t.Errorf("list: %d %s", w.Code, w.Body)
+	}
+	if w := get(s, "/api/tokens", ""); w.Code != 401 {
+		t.Errorf("list not signed in: %d", w.Code)
+	}
+	// a token cannot mint nor list tokens
+	r := httptest.NewRequest("POST", "/api/tokens/new", strings.NewReader(`{"label":"child"}`))
+	r.SetBasicAuth("boss@example.org", m.Token)
+	r.Header.Set("X-Requested-With", "configmagic")
+	rec := httptest.NewRecorder()
+	s.Handler().ServeHTTP(rec, r)
+	if rec.Code != 403 {
+		t.Errorf("a token minted a token: %d", rec.Code)
+	}
+
+	// the gate check
+	check := func(user, pw, uri string) int {
+		r := httptest.NewRequest("GET", "/auth/check", nil)
+		if user != "" {
+			r.SetBasicAuth(user, pw)
+		}
+		if uri != "" {
+			r.Header.Set("X-Original-URI", uri)
+		}
+		rec := httptest.NewRecorder()
+		s.Handler().ServeHTTP(rec, r)
+		return rec.Code
+	}
+	if c := check("boss@example.org", m.Token, "/sviatlana/xfer"); c != 204 {
+		t.Errorf("check good: %d", c)
+	}
+	if c := check("boss@example.org", auth.TokenPrefix+"nope", "/sviatlana/xfer"); c != 401 {
+		t.Errorf("check bad: %d", c)
+	}
+	if c := check("", "", "/sviatlana/xfer"); c != 401 {
+		t.Errorf("check none: %d", c)
+	}
+
+	// plain Fossil: clone with the token in the URL, autosync on, commit, and it is on the server
+	dir := t.TempDir()
+	env := append(os.Environ(), "USER=tester", "HOME="+dir)
+	run := func(wd string, args ...string) string {
+		t.Helper()
+		cmd := exec.Command("fossil", args...)
+		cmd.Dir, cmd.Env = wd, env
+		out, err := cmd.CombinedOutput()
+		if err != nil {
+			t.Fatalf("fossil %v: %v\n%s", args, err, out)
+		}
+		return string(out)
+	}
+	u := srv.URL + "/sviatlana"
+	local := filepath.Join(dir, "c.fossil")
+	run(dir, "clone", "--httpauth", "boss@example.org:"+m.Token, u, local)
+	co := filepath.Join(dir, "co")
+	os.Mkdir(co, 0o755)
+	run(co, "open", local)
+	run(co, "settings", "autosync", "on")
+	os.WriteFile(filepath.Join(co, "a.txt"), []byte("hello\n"), 0o644)
+	run(co, "add", "a.txt")
+	out := run(co, "commit", "-m", "from plain fossil", "--no-warnings")
+	if !strings.Contains(out, "New_Version") && !strings.Contains(out, "New version") {
+		t.Logf("commit: %s", out)
+	}
+	srvRepo := filepath.Join(s.cfg.ReposDir, "sviatlana.fossil")
+	if got := run(dir, "sql", "-R", srvRepo, "SELECT count(*) FROM event WHERE comment LIKE '%from plain fossil%'"); !strings.Contains(got, "1") {
+		t.Errorf("the commit did not reach the server: %q", got)
+	}
+
+	// replacing the token: a second one handed to `fossil sync --httpauth`, the first revoked
+	w = post(s, "/api/tokens/new", "boss@example.org", `{"label":"laptop 2","days":30}`, true)
+	var m2 struct{ Token, ID string }
+	if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &m2) != nil {
+		t.Fatalf("mint 2: %d %s", w.Code, w.Body)
+	}
+	if w := post(s, "/api/tokens/revoke", "boss@example.org", `{"id":"`+m.ID+`"}`, true); w.Code != 200 {
+		t.Fatalf("revoke: %d %s", w.Code, w.Body)
+	}
+	run(co, "sync", "--httpauth", "boss@example.org:"+m2.Token, u, "--once")
+	os.WriteFile(filepath.Join(co, "c.txt"), []byte("second\n"), 0o644)
+	run(co, "add", "c.txt")
+	run(co, "commit", "-m", "with second token", "--no-warnings")
+	if got := run(dir, "sql", "-R", srvRepo, "SELECT count(*) FROM event WHERE comment LIKE '%with second token%'"); !strings.Contains(got, "1") {
+		t.Errorf("the second token's commit did not reach the server: %q", got)
+	}
+	// revoked: the next sync is refused
+	if w := post(s, "/api/tokens/revoke", "boss@example.org", `{"id":"`+m2.ID+`"}`, true); w.Code != 200 {
+		t.Fatalf("revoke 2: %d %s", w.Code, w.Body)
+	}
+	if c := check("boss@example.org", m2.Token, ""); c != 401 {
+		t.Errorf("revoked token: %d", c)
+	}
+	os.WriteFile(filepath.Join(co, "b.txt"), []byte("again\n"), 0o644)
+	run(co, "add", "b.txt")
+	cmd := exec.Command("fossil", "commit", "-m", "after revoke", "--no-warnings")
+	cmd.Dir, cmd.Env = co, env
+	cmd.Stdin = strings.NewReader("")
+	cmd.Run()
+	if got := run(dir, "sql", "-R", srvRepo, "SELECT count(*) FROM event WHERE comment LIKE '%after revoke%'"); strings.Contains(got, "1") {
+		t.Errorf("a commit got through with a revoked token: %q", got)
+	}
+}
