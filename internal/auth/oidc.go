@@ -59,6 +59,10 @@ func HasBasic(a Authenticator) bool {
 		}
 		return false
 	}
+	switch a.(type) {
+	case *Tokens:
+		return true
+	}
 	_, ok := a.(*Password)
 	return ok
 }

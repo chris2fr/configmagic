@@ -2,6 +2,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"github.com/chris2fr/configmagic/internal/core"
 	"os"
@@ -142,6 +143,15 @@ func main() {
 		}
 	case "sync":
 		out, err := core.SyncGroup(".")
+		fmt.Println(out)
+		if err != nil {
+			die(err)
+		}
+	case "autosync":
+		if len(rest) != 1 || (rest[0] != "on" && rest[0] != "off") {
+			die(errors.New("usage: configmagic autosync on|off"))
+		}
+		out, err := core.SetAutosync(".", rest[0] == "on")
 		fmt.Println(out)
 		if err != nil {
 			die(err)

@@ -353,10 +353,15 @@ func BuildAuth(list []AuthConfig) (auth.Chain, bool, error) {
 				return nil, false, fmt.Errorf("auth %d: %w", i+1, err)
 			}
 			chain = append(chain, pw)
+		case "token":
+			if a.TokensFile == "" {
+				return nil, false, fmt.Errorf("auth %d: token needs tokens_file", i+1)
+			}
+			chain = append(chain, &auth.Tokens{Store: &auth.TokenStore{Path: a.TokensFile}})
 		case "":
 			return nil, false, fmt.Errorf("auth %d: no type", i+1)
 		default:
-			return nil, false, fmt.Errorf("auth %d: backend %q is not available yet (only \"header\", \"bearer\", \"oidc\" and \"password\" are)", i+1, a.Type)
+			return nil, false, fmt.Errorf("auth %d: backend %q is not available yet (only \"header\", \"bearer\", \"oidc\", \"password\" and \"token\" are)", i+1, a.Type)
 		}
 	}
 	if len(chain) == 0 {
