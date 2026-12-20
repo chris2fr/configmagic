@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"github.com/chris2fr/configmagic/internal/auth"
+	"github.com/chris2fr/configmagic/internal/core"
 	"io"
 	"log"
 	"net/http"
@@ -645,12 +646,17 @@ func TestWhoamiGivesProjectURLs(t *testing.T) {
 	s := setup(t)
 	s.cfg.ProjectURLs = []string{"*=https://*.example.org/"}
 	s.urlRules, _ = ParseProjectURLRules(s.cfg.ProjectURLs)
+	s.cfg.Version = "v9.9.9"
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequest("GET", "/api/whoami", nil)
 	req.Header.Set("X-Forwarded-Email", "root@example.org")
 	s.Handler().ServeHTTP(rec, req)
 	if rec.Code != 200 || !strings.Contains(rec.Body.String(), `"sviatlana":"https://sviatlana.example.org/"`) {
 		t.Errorf("%d %s", rec.Code, rec.Body.String())
+	}
+	// the page says which server and which bundled skin it is talking to
+	if !strings.Contains(rec.Body.String(), `"version":"v9.9.9"`) || !strings.Contains(rec.Body.String(), `"skin_version":"`+core.BundledSkinVersion()+`"`) || core.BundledSkinVersion() == "" {
+		t.Errorf("version missing: %s", rec.Body.String())
 	}
 }
 

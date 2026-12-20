@@ -372,7 +372,8 @@ func (s *Server) Handler() http.Handler {
 				urls[p] = u
 			}
 		}
-		writeJSON(w, http.StatusOK, map[string]any{"email": email, "global": global, "projects": list, "urls": urls})
+		writeJSON(w, http.StatusOK, map[string]any{"email": email, "global": global, "projects": list, "urls": urls,
+			"version": s.cfg.Version, "skin_version": core.BundledSkinVersion()})
 	}))
 	mux.HandleFunc("/api/users", proj(func(w http.ResponseWriter, project string, us []User) {
 		writeJSON(w, http.StatusOK, map[string]any{"project": project, "users": us})

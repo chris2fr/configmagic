@@ -47,6 +47,15 @@ func ListSkins() []string {
 	return out
 }
 
+// BundledSkinVersion is the version of the skin this program carries and applies by default.
+func BundledSkinVersion() string {
+	sf, err := skinFS(SkinOptions{})
+	if err != nil {
+		return ""
+	}
+	return skinVersion(sf)
+}
+
 func skinFS(o SkinOptions) (fs.FS, error) {
 	if o.Dir != "" {
 		st, err := os.Stat(o.Dir)
