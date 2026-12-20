@@ -45,7 +45,7 @@ Each project (a system, a server, a client) has its own repository, kept in `~/.
 
 ## Secrets policy
 
-ConfigMagic documents **where** passwords and credentials are and **how to get to them**, never the secrets themselves. Write `db_password = see vault: kv/prod/db`, not the password. The `configmagic commit` command scans for credentials and refuses to commit anything that looks like one.
+ConfigMagic documents **where** passwords and credentials are and **how to get to them**, never the secrets themselves. Write `db_password = see vault: kv/prod/db`, not the password. The `configmagic commit` command scans for credentials and refuses to commit anything that looks like one: a private key, or `password`, `secret`, `token` or `api_key` followed by `:` or `=` and a value. A value that **points** to the secret is accepted: a path (`/run/credentials/db`, `~/.config/app/token`), a variable (`$DB_PASSWORD`, `${TOKEN}`, `VAULT_TOKEN`), a reference (`vault:…`, `file:…`, `op://…`), a call (`os.Getenv("X")`), a mask (`********`), a word such as `none` or `required`, or a value starting with `example`, `your` or `<`. If a real line is flagged by mistake, write it as one of these, or tell us the line so the check can learn it.
 
 ## An open format
 

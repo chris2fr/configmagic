@@ -169,6 +169,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <p id="about-version" class="muted"></p>
   <p>Configuration management on top of Fossil: document where things are, never the secrets themselves.</p>
   <p><a href="https://www.configmagic.com/" id="about-site">www.configmagic.com</a> · <a href="https://www.configmagic.com/sites/" id="about-sites">The ConfigMagic sites</a></p>
+  <p class="muted"><a href="https://fossil.configmagic.com/" data-site="site-fossil">Fossil</a> · <a href="https://admin.configmagic.com/" data-site="site-admin">Administration</a> · <a href="https://acces.configmagic.com/" data-site="site-access">Access</a></p>
   <div class="row end"><button class="primary" id="about-close">Close</button></div>
 </dialog>
 <div id="msg" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -310,7 +311,7 @@ const FR = {
  "English": "English",
  "Documentation": "Documentation",
  "The ConfigMagic sites": "Les sites de ConfigMagic",
- "Sites": "Sites", "Fossil server": "Serveur Fossil", "ConfigMagic's own project": "Projet de ConfigMagic",
+ "Sites": "Sites", "Fossil server": "Serveur Fossil", "Request access page": "Page de demande d'accès", "Access": "Accès", "ConfigMagic's own project": "Projet de ConfigMagic",
  "For ConfigMagic's own projects: https://admin.configmagic.com/": "Pour les projets de ConfigMagic : https://admin.configmagic.com/",
  "Source code": "Code source",
  "About ConfigMagic": "À propos de ConfigMagic",
@@ -640,7 +641,7 @@ const ACTIONS = {
   'theme-system': () => setTheme('system'), 'theme-light': () => setTheme('light'), 'theme-dark': () => setTheme('dark'),
   docs: () => openURL(SITE + lang + '/'), sites: () => openURL(SITE + lang + '/sites/'),
   'site-admin': async () => { let u = ''; try { u = ((await api('prefs')).prefs || {}).admin_url || ''; } catch (e) {} openURL(/^https:\/\//.test(u) ? u : 'https://admin.configmagic.com/'); },
-  'site-fossil': () => openURL('https://fossil.configmagic.com/'), 'site-project': () => openURL('https://configmagic.configmagic.com/'), source: () => openURL(SRC),
+  'site-fossil': () => openURL('https://fossil.configmagic.com/'), 'site-access': () => openURL('https://acces.configmagic.com/'), 'site-project': () => openURL('https://configmagic.configmagic.com/'), source: () => openURL(SRC),
 };
 const doAction = a => guard(async () => { if (ACTIONS[a]) await ACTIONS[a](); })();
 function setTheme(v) { localStorage.setItem('cm_theme', v); applyTheme(v); }
@@ -649,7 +650,7 @@ function setTheme(v) { localStorage.setItem('cm_theme', v); applyTheme(v); }
 const MENU = [
   ['File', [['New project…', 'new'], ['Clone…', 'clone'], ['Open existing…', 'open'], '-', ['Open Fossil UI', 'fossilui'], ['Settings…', 'settings']]],
   ['View', [['English', 'lang-en'], ['Français', 'lang-fr'], '-', ['System', 'theme-system'], ['Light', 'theme-light'], ['Dark', 'theme-dark']]],
-  ['Sites', [['Administration site', 'site-admin'], ['Fossil server', 'site-fossil'], ["ConfigMagic's own project", 'site-project']]],
+  ['Sites', [['Administration site', 'site-admin'], ['Fossil server', 'site-fossil'], ['Request access page', 'site-access'], ["ConfigMagic's own project", 'site-project']]],
   ['Help', [['Documentation', 'docs'], ['The ConfigMagic sites', 'sites'], ['Source code', 'source'], '-', ['About ConfigMagic', 'about']]],
 ];
 function buildMenubar() {
@@ -826,6 +827,7 @@ async function openAbout() { const v = await api('prefs'); $('about-version').te
 $('about-close').onclick = () => $('about').close();
 $('about-site').onclick = e => { e.preventDefault(); doAction('docs'); };
 $('about-sites').onclick = e => { e.preventDefault(); doAction('sites'); };
+document.querySelectorAll('[data-site]').forEach(a => a.onclick = e => { e.preventDefault(); doAction(a.dataset.site); });
 
 // Heartbeat for the "Open in browser" mode: the server stops once this page is closed.
 if (!bound) {

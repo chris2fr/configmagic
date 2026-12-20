@@ -45,7 +45,7 @@ Chaque projet (un système, un serveur, un client) a son propre dépôt, rangé 
 
 ## Politique sur les secrets
 
-ConfigMagic documente **où** sont les mots de passe et identifiants et **comment y accéder**, jamais les secrets eux-mêmes. Écrivez `db_password = voir le coffre : kv/prod/db`, pas le mot de passe. La commande `configmagic commit` recherche les identifiants et refuse de valider tout ce qui y ressemble.
+ConfigMagic documente **où** sont les mots de passe et identifiants et **comment y accéder**, jamais les secrets eux-mêmes. Écrivez `db_password = voir le coffre : kv/prod/db`, pas le mot de passe. La commande `configmagic commit` recherche les identifiants et refuse de valider tout ce qui y ressemble : une clé privée, ou `password`, `secret`, `token` ou `api_key` suivi de `:` ou `=` et d'une valeur. Une valeur qui **désigne** le secret est acceptée : un chemin (`/run/credentials/db`, `~/.config/app/token`), une variable (`$DB_PASSWORD`, `${TOKEN}`, `VAULT_TOKEN`), une référence (`vault:…`, `file:…`, `op://…`), un appel (`os.Getenv("X")`), un masque (`********`), un mot comme `none` ou `required`, ou une valeur qui commence par `example`, `your` ou `<`. Si une vraie ligne est signalée à tort, écrivez-la sous l'une de ces formes, ou donnez-nous la ligne pour que le contrôle l'apprenne.
 
 ## Un format ouvert
 

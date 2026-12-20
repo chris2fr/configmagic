@@ -12,7 +12,13 @@ import (
 var (
 	keyRe    = regexp.MustCompile(`-----BEGIN [A-Z ]*PRIVATE KEY-----`)
 	assignRe = regexp.MustCompile(`(?i)(password|passwd|secret|api[_-]?key|token)\s*[:=]\s*["']?([^\s"']{6,})`)
-	okValue  = []string{"<", "{", "$", "vault:", "vault/", "pass:", "changeme"}
+	// A value that points at a secret (or says there is none) is what ConfigMagic wants to see.
+	okValue = []string{"<", "{", "$", "%", "@", "vault:", "vault/", "pass:", "changeme",
+		"/", "~/", "./", "../", "file:", "env:", "gpg:", "sops:", "keychain:", "op://", "secret/", "secrets/",
+		"your", "my-", "my_", "example", "dummy", "sample", "placeholder", "redacted", "todo", "tbd"}
+	okWord   = map[string]bool{"none": true, "null": true, "nil": true, "true": true, "false": true, "required": true, "optional": true, "unset": true, "empty": true, "string": true, "secret": true, "password": true, "token": true, "yes": true, "no": true, "see": true, "stored": true, "elsewhere": true}
+	envName  = regexp.MustCompile(`^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$`) // VAULT_TOKEN: the name of a variable, not its value
+	maskedRe = regexp.MustCompile(`^[*xX.•#_-]+$`)                    // ******, xxxxxx, ......
 )
 
 // scanSecrets flags lines that look like credentials. ConfigMagic documents
@@ -43,7 +49,13 @@ func scanSecrets(dir string, files []string) []string {
 }
 
 func placeholder(v string) bool {
-	lv := strings.ToLower(v)
+	lv := strings.ToLower(strings.TrimRight(v, ",;"))
+	switch {
+	case okWord[lv], envName.MatchString(strings.TrimRight(v, ",;")), maskedRe.MatchString(v):
+		return true
+	case strings.ContainsAny(v, "()"): // a call such as os.Getenv("X") or readSecret(x), not a value
+		return true
+	}
 	for _, p := range okValue {
 		if strings.HasPrefix(lv, p) {
 			return true

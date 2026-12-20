@@ -75,6 +75,8 @@ pre {
   text-align: center;
 }
 .footer a { color: #475569; }
+.footer .sites { margin-top: 0.5rem; }
+.footer .sites a { margin: 0 0.4rem; }
 
 /* skip link: hidden until focused */
 .skip-link {

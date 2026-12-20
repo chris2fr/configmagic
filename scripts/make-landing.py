@@ -25,6 +25,7 @@ h1{font-size:1.8rem;margin:.5rem 0 1.5rem}
 .go{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
 .go a{display:block;min-width:9rem;padding:.9rem 1.4rem;border-radius:10px;background:#2f6f3e;color:#fff;text-decoration:none;font-weight:600}
 .go a:focus,.go a:hover{background:#245830}
+.sites{margin-top:2rem;font-size:.9rem}.sites a{margin:0 .4rem}
 p{color:#4a5258}
 </style>
 </head>
@@ -34,6 +35,7 @@ p{color:#4a5258}
 <h1>ConfigMagic.com</h1>
 <p>Choose your language · Choisissez votre langue</p>
 <div class="go"><a href="en/" lang="en" hreflang="en">English</a><a href="fr/" lang="fr" hreflang="fr">Français</a></div>
+<p class="sites"><a href="https://fossil.configmagic.com/">Fossil</a> · <a href="https://admin.configmagic.com/">Admin</a> · <a href="https://acces.configmagic.com/">Accès · Access</a></p>
 </main>
 <script>
 // Go to the language the browser prefers (first of its list that we have; English if none).

@@ -18,7 +18,7 @@ button{cursor:pointer;width:auto}button.primary{background:var(--accent);border-
 .seg{display:flex}.seg button{border-radius:0;min-width:48px;margin:0}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}
 .seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .muted{color:var(--muted)}.err{color:var(--bad)}.ok{color:var(--ok)}
-</style></head><body><main>
+.sites{margin:2rem 0 1rem;font-size:.85rem;color:#64748b}.sites a{color:inherit;margin:0 .35rem}@media (prefers-color-scheme:dark){.sites{color:#9aa3b2}}</style></head><body><main>
 <header><h1 data-i="title">Ask for access</h1><span class="seg"><button id="en" type="button">EN</button><button id="fr" type="button">FR</button></span></header>
 <p id="who" class="muted"></p>
 <form id="f">
@@ -41,4 +41,7 @@ $("f").onsubmit=async e=>{e.preventDefault();$("out").textContent="";$("go").dis
   const d=await r.json();if(!r.ok)throw new Error(d.error||r.status);$("out").className="ok";$("out").textContent=t("sent");$("f").hidden=true}
  catch(x){$("out").className="err";$("out").textContent=t("fail")+" "+x.message;$("go").disabled=false}};
 i18n();
-</script></main></body></html>
+</script><nav class="sites" id="sites" aria-label="ConfigMagic"></nav>
+<script>(function(){var fr=(document.documentElement.lang||"").slice(0,2)=="fr",h=location.hostname,L=[["www.configmagic.com","https://www.configmagic.com/"+(fr?"fr":"en")+"/","www"],["fossil.configmagic.com","https://fossil.configmagic.com/","Fossil"],["admin.configmagic.com","https://admin.configmagic.com/","Admin"],["acces.configmagic.com","https://acces.configmagic.com/",fr?"Accès":"Access"],["www.configmagic.com","https://www.configmagic.com/"+(fr?"fr":"en")+"/cli/#desktop-app",fr?"Application":"App"]];
+if(!/(^|\.)configmagic\.com$/.test(h))L=[L[0],L[4]];var n=document.getElementById("sites");L.forEach(function(x,i){if(x[0]==h&&i!=4)return;var a=document.createElement("a");a.href=x[1];a.textContent=x[2];n.appendChild(a)})})();</script>
+</main></body></html>
