@@ -85,9 +85,10 @@ type DirectoryEntry struct {
 	Account     bool   `json:"account"`
 	CloneURL    string `json:"clone_url,omitempty"`
 	Secondary   bool   `json:"secondary"`
+	Visibility  string `json:"visibility"` // "private", "protected" or "public"
 }
 
-// Directory lists the projects this person may reach: every project for a global
+// Directory lists the projects this person may reach, and those that are protected or public (as visitor): every project for a global
 // administrator, otherwise those whose allowed list names them or holds the wildcard. A project they cannot reach
 // is not mentioned at all (an account without a place on a list is not looked for: the
 // accounts service only makes accounts for people on lists).
@@ -97,13 +98,19 @@ func (s *Server) Directory(email string) []DirectoryEntry {
 	for _, p := range s.projects() {
 		listed := false
 		for _, e := range s.allowedEmails(p) {
-			if e == email || e == Everyone {
+			if email != "" && (e == email || e == Everyone) {
 				listed = true
 				break
 			}
 		}
+		vis := Private
 		if !global && !listed {
-			continue // not named anywhere: not mentioned, and no Fossil is asked about them
+			// not named anywhere: only a protected or public project is mentioned, as one they may ask about
+			if vis = s.visibility(p); vis == Private {
+				continue // not mentioned, and no Fossil is asked about them
+			}
+			out = append(out, DirectoryEntry{Name: p, Description: s.projectDescription(p), Role: "visitor", CloneURL: s.projectURL(p), Visibility: vis})
+			continue
 		}
 		role, account := "reader", false
 		if global {
@@ -125,7 +132,7 @@ func (s *Server) Directory(email string) []DirectoryEntry {
 				}
 			}
 		}
-		out = append(out, DirectoryEntry{Name: p, Description: s.projectDescription(p), Role: role, Account: account, CloneURL: s.projectURL(p)})
+		out = append(out, DirectoryEntry{Name: p, Description: s.projectDescription(p), Role: role, Account: account, CloneURL: s.projectURL(p), Visibility: s.visibility(p)})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	return out

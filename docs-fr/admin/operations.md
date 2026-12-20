@@ -12,7 +12,7 @@ Sauvegardez les fichiers `.fossil`, le dossier `emails`, `admins.txt` et le jour
 | Quelqu'un part | Retirer l'e-mail, puis supprimer ou rétrograder le compte |
 | Mot de passe perdu | « Nouveau mot de passe » ; le transmettre par un autre canal que la demande |
 | Confier un projet à une équipe | Nommer l'un d'eux administrateur `a`, puis vérifier la règle du dernier administrateur |
-| Rendre un projet privé | `fossil user capabilities nobody "" -R <fichier>` et de même pour `anonymous` |
+| Rendre un projet privé, protégé ou public | Le réglage « Qui peut voir ce projet » de la page d’administration (voir [Privé, protégé ou public](site.md#prive-protege-ou-public)) |
 
 ## Dépannage
 

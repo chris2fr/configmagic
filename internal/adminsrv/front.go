@@ -83,6 +83,18 @@ func (s *Server) FrontHandler() (http.Handler, error) {
 	})
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		email, ok := s.identity(r)
+		if !ok && r.URL.Query().Get("signin") == "" && !wantsJSON(r) {
+			// a visitor who is not signed in may read a public project, and see what is listed
+			if r.URL.Path == "/" {
+				if list := s.Directory(""); len(list) > 0 {
+					s.frontHomePage(w, "", list)
+					return
+				}
+			} else if project := s.projectOfPath(r.URL.Path); project != "" && s.visibility(project) == Public {
+				s.serveFossil(w, r, bin, project, "")
+				return
+			}
+		}
 		if !ok {
 			if ch, ok := s.cfg.Auth.(auth.Challenger); ok && ch.Challenge(w, r) {
 				return
@@ -103,6 +115,10 @@ func (s *Server) FrontHandler() (http.Handler, error) {
 			return
 		}
 		project := s.projectOfPath(r.URL.Path)
+		if project != "" && !s.mayReach(email, project) && s.visibility(project) == Public {
+			s.serveFossil(w, r, bin, project, "") // open to all, but not as that person: they have no place on its list
+			return
+		}
 		if project == "" || !s.mayReach(email, project) {
 			s.frontDenied(w, r, firstSegment(r.URL.Path))
 			return
@@ -195,15 +211,31 @@ func (s *Server) frontDenied(w http.ResponseWriter, r *http.Request, guess strin
 <p>You are signed in, but you are not allowed to open this page.</p><p lang="fr">Vous êtes connecté·e, mais vous n’avez pas le droit d’ouvrir cette page.</p>`+link+`</body></html>`)
 }
 
-// frontHome lists the projects the person may reach.
+// frontHome lists the projects the person may reach, and those that are protected or public.
 func (s *Server) frontHome(w http.ResponseWriter, r *http.Request, email string) {
+	s.frontHomePage(w, email, s.Directory(email))
+}
+
+// frontHomePage writes the listing; email is empty for a visitor who is not signed in.
+func (s *Server) frontHomePage(w http.ResponseWriter, email string, list []DirectoryEntry) {
 	var b strings.Builder
-	b.WriteString(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>` + html.EscapeString(firstOr(s.cfg.Discovery.Name, "ConfigMagic")) + `</title>
-<body style="font:16px/1.45 system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem"><h1>` + html.EscapeString(firstOr(s.cfg.Discovery.Name, "ConfigMagic")) + `</h1>
-<p style="color:#667085">` + html.EscapeString(email) + ` · <a href="/logout">Sign out / Se déconnecter</a></p><ul>`)
-	list := s.Directory(email)
+	name := html.EscapeString(firstOr(s.cfg.Discovery.Name, "ConfigMagic"))
+	who := `<a href="/?signin=1">Sign in / Se connecter</a>`
+	if email != "" {
+		who = html.EscapeString(email) + ` · <a href="/logout">Sign out / Se déconnecter</a>`
+	}
+	b.WriteString(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>` + name + `</title>
+<body style="font:16px/1.45 system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem"><h1>` + name + `</h1>
+<p style="color:#667085">` + who + `</p><ul>`)
 	for _, p := range list {
-		b.WriteString(`<li><a href="/` + html.EscapeString(p.Name) + `/">` + html.EscapeString(p.Name) + `</a> <small>` + html.EscapeString(p.Role) + `</small>`)
+		label := p.Role
+		switch {
+		case p.Role == "visitor" && p.Visibility == Public:
+			label = "public"
+		case p.Role == "visitor":
+			label = "protected / protégé"
+		}
+		b.WriteString(`<li><a href="/` + html.EscapeString(p.Name) + `/">` + html.EscapeString(p.Name) + `</a> <small>` + html.EscapeString(label) + `</small>`)
 		if p.Description != "" {
 			b.WriteString(`<br><small>` + html.EscapeString(p.Description) + `</small>`)
 		}
@@ -286,7 +318,10 @@ func (s *Server) serveFossil(w http.ResponseWriter, r *http.Request, bin, projec
 	if r2.Header.Get("Cookie") == "" {
 		r2.Header.Del("Cookie")
 	}
-	env := []string{"REMOTE_USER=" + email, "HOME=" + s.cfg.StateDir}
+	env := []string{"HOME=" + s.cfg.StateDir}
+	if email != "" {
+		env = append(env, "REMOTE_USER="+email)
+	}
 	if s.cfg.FrontHTTPS {
 		env = append(env, "HTTPS=on")
 	}
