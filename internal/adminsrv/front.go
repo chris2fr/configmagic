@@ -88,6 +88,9 @@ func (s *Server) FrontHandler() (http.Handler, error) {
 				return
 			}
 			w.Header().Set("WWW-Authenticate", `Bearer realm="configmagic"`)
+			if auth.HasBasic(s.cfg.Auth) {
+				w.Header().Add("WWW-Authenticate", `Basic realm="configmagic", charset="UTF-8"`)
+			}
 			if wantsJSON(r) {
 				writeJSON(w, http.StatusUnauthorized, map[string]any{"error": "access_denied", "cause": "sign_in"})
 				return

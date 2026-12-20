@@ -41,6 +41,7 @@ Sans connexion configurée, il se comporte comme `serve-admin` l'a toujours fait
 | `check [options]` | Lit la configuration exactement comme `run`, regarde chaque chemin, affiche `ok`, `FAIL` ou `skip` par élément et sort avec 1 en cas de problème. Ne démarre ni n'écrit rien. |
 | `accounts sync [--dry-run] [--revoke] [options]` | Un passage du service `accounts`, pour cron ou la CI. |
 | `hostlist write [options]` | Écrit une fois le fichier `--host-list`, seulement s'il diffère. |
+| `users add\|passwd FICHIER COURRIEL`, `users remove FICHIER COURRIEL`, `users list FICHIER` | Gère le fichier des utilisateurs de la connexion `password`. Le mot de passe est lu au terminal (deux fois) ou sur l'entrée standard, jamais sur la ligne de commande. |
 | `version`, `help` | |
 
 ## Réglages, en ligne de commande ou dans le fichier
@@ -87,7 +88,7 @@ Les durées comme `5m` doivent être d'au moins une minute. Une configuration qu
 }
 ```
 
-Les clés sont `listen`, `repos`, `emails_dir`, `admins`, `host_list`, `requests_dir`, `audit`, `skin_sso_logout`, `project_urls`, `auth`, `services`. Une clé inconnue est refusée (une faute de frappe ne doit pas désactiver une protection), de même que toute clé dont le nom contient `secret`, `password` ou `token` et qui n'est pas un pointeur (`…_file` ou `…_env`) : les secrets ne vont jamais dans le fichier. Avec un fichier, une liste `auth` absente est une erreur : le serveur ne démarre pas sans moyen de connexion. Trois moyens existent pour l'instant, `header`, `bearer` et `oidc` ; les autres du plan (`password`, `mtls`…) sont refusés avec « not available yet ». Ils sont essayés dans l'ordre de la liste, le premier qui reconnaît la requête l'emporte, et un identifiant invalide arrête la requête (jamais de repli vers un moyen plus faible).
+Les clés sont `listen`, `repos`, `emails_dir`, `admins`, `host_list`, `requests_dir`, `audit`, `skin_sso_logout`, `project_urls`, `auth`, `services`. Une clé inconnue est refusée (une faute de frappe ne doit pas désactiver une protection), de même que toute clé dont le nom contient `secret`, `password` ou `token` et qui n'est pas un pointeur (`…_file` ou `…_env`) : les secrets ne vont jamais dans le fichier. Avec un fichier, une liste `auth` absente est une erreur : le serveur ne démarre pas sans moyen de connexion. Quatre moyens existent pour l'instant, `header`, `bearer`, `oidc` et `password` ; les autres du plan (`mtls`, `oauth2`, `fossil`) sont refusés avec « not available yet ». Ils sont essayés dans l'ordre de la liste, le premier qui reconnaît la requête l'emporte, et un identifiant invalide arrête la requête (jamais de repli vers un moyen plus faible).
 
 **`bearer`** accepte un jeton d'accès OpenID Connect dans `Authorization: Bearer …`, ce que détiennent les applications après **Se connecter…**. Aucun proxy n'est nécessaire pour ces requêtes.
 
@@ -113,6 +114,21 @@ Déclarez `redirect_url` (elle doit finir par `/auth/callback`) chez le fourniss
 
 `configmagic-server check [mêmes drapeaux]` lit la configuration exactement comme `run`, signale ce qu'elle désigne (`ok`, `FAIL`, `skip`) et sort avec 1 en cas de problème. Il ne démarre rien et n'écrit rien.
 
+
+**`password`** convient à un petit serveur sans fournisseur d'identité : les gens se connectent avec une adresse e-mail et un mot de passe gardé dans un fichier local, sur un formulaire (puis un cookie de session) ou en HTTP Basic (ce qu'envoient `fossil clone --httpauth` et les scripts). Un administrateur crée les comptes ; il n'y a pas de page d'inscription.
+
+```json
+{ "type": "password", "users_file": "/var/lib/configmagic/users", "session_key_file": "/run/credentials/configmagic.service/session-key", "https": true }
+```
+
+```bash
+configmagic-server users add /var/lib/configmagic/users ann@example.org   # demande le mot de passe deux fois
+configmagic-server users passwd /var/lib/configmagic/users ann@example.org
+configmagic-server users remove /var/lib/configmagic/users ann@example.org
+configmagic-server users list /var/lib/configmagic/users
+```
+
+Le fichier contient des lignes `courriel:empreinte`, en mode 0600, avec uniquement des empreintes **argon2id** (jamais le mot de passe) ; il est relu quand il change, donc aucun redémarrage après `users add`. Les mots de passe ont au moins 12 caractères. Après 5 échecs en 15 minutes, l'adresse e-mail est bloquée 15 minutes, ainsi que l'adresse du client ; une adresse inconnue coûte autant de temps qu'un mauvais mot de passe et reçoit la même réponse. Le formulaire est sur `/auth/login` (`/auth/logout` déconnecte), refuse les envois venant d'autres sites et s'affiche en français pour les navigateurs qui le demandent. Mettez `"https": true` quand le site est servi en https (le cookie reçoit alors `Secure` et le préfixe `__Host-`) ; `session_key_file` et `session_hours` fonctionnent comme pour `oidc`. `oidc` et `password` possèdent tous deux `/auth/login` : un serveur n'en utilise qu'un. **Servez-le en https**, directement ou derrière un proxy qui termine le TLS : sinon les identifiants Basic et le formulaire circulent en clair. `configmagic-server check` compte les utilisateurs trouvés.
 
 ## Comptes à partir des listes (le service `accounts`)
 
@@ -161,7 +177,7 @@ Il est servi par le site d'administration et par la page de demande. Remplissez-
                "request_url": "https://acces.example.org/", "client_id": "configmagic-cli" }
 ```
 
-`signin.type` et `issuer` viennent de votre liste `auth` (`oidc` d'abord, sinon `bearer`, sinon `none`) ; `client_id` est le client public que les applications utilisent pour la connexion par appareil. Les adresses doivent être en `https`. `api` liste les versions de l'interface que le serveur parle ; un programme qui n'en parle aucune le dit au lieu de deviner.
+`signin.type` et `issuer` viennent de votre liste `auth` (`oidc` d'abord, sinon `bearer`, sinon `password`, sinon `none`) ; `client_id` est le client public que les applications utilisent pour la connexion par appareil. Les adresses doivent être en `https`. `api` liste les versions de l'interface que le serveur parle ; un programme qui n'en parle aucune le dit au lieu de deviner.
 
 `GET /api/projects` (connecté) liste **les projets que cette personne peut atteindre** : tous pour un administrateur général, pour les autres ceux dont la liste autorisée les nomme ou contient `*@*`. Chaque entrée a `name`, `description` (la description de projet de Fossil), `role` (`administrator`, `contributor` ou `reader`, d'après les droits de leur compte Fossil), `account` (s'ils en ont déjà un), `clone_url` (d'après `--project-url`) et `secondary`. Un projet que la personne ne peut pas atteindre n'est pas mentionné.
 
@@ -185,7 +201,7 @@ Les chemins sont les noms des projets : `https://fossil.example.org/team/beta/ti
 - `--front-https` (ou `"https": true`) dit à Fossil qu'il est servi en https, pour que ses liens le disent ; utilisez-le quand le TLS se termine sur un proxy devant la porte.
 - `--front-max-procs` (16 par défaut) est le nombre maximal de processus Fossil simultanés ; au-delà, une requête reçoit 503 avec `Retry-After`. Chaque requête lance un processus Fossil, arrêté quand le client est parti et que Fossil écrit à nouveau ; il n'y a pas encore de limite de durée globale, c'est pourquoi le nombre est borné.
 - `--state-dir` contient les scripts d'une ligne donnés à Fossil (`cgi/<projet>.cgi`, mode 0600) et le dossier personnel de Fossil. Le dossier doit être accessible en écriture à l'utilisateur du service.
-- **Le client de Fossil** (`fossil clone`, `configmagic clone`) atteint un projet par la porte quand la requête porte une connexion que les moyens acceptent, comme un jeton `bearer` (les applications de ConfigMagic en envoient un). Un simple `fossil clone` avec un mot de passe Fossil, non : la porte est la barrière, et le mot de passe n'est pas ce qu'elle vérifie. Il a été testé avec un vrai `fossil clone` qui s'identifie par HTTP Basic.
+- **Le client de Fossil** (`fossil clone`, `configmagic clone`) atteint un projet par la porte quand la requête porte une connexion que les moyens acceptent, comme un jeton `bearer` (les applications de ConfigMagic en envoient un). Un simple `fossil clone` avec un mot de passe Fossil, non : la porte est la barrière, et le mot de passe n'est pas ce qu'elle vérifie. Avec le moyen `password`, en revanche, `fossil clone --httpauth COURRIEL:MOT_DE_PASSE https://…/projet` fonctionne : la porte vérifie ce mot de passe dans le fichier des utilisateurs, puis donne l'identité à Fossil. Son 401 porte un défi `Basic` quand ce moyen est actif. Il a été testé avec un vrai `fossil clone` qui s'identifie par HTTP Basic.
 - Elle ne fait pas encore le TLS, les noms d'hôte ni les sites statiques : placez-la derrière votre serveur web habituel, ou Caddy, pour cela, et ne supprimez que la barrière de connexion et le fichier de liste.
 
 ## Passer de `serve-admin`
@@ -212,4 +228,4 @@ Pour comparer avant de basculer, lancez `configmagic-server check` avec les opti
 
 - La déconnexion côté fournisseur, les jetons de rafraîchissement et l'association des groupes du fournisseur aux rôles de projet pour `oidc` ; un lien de déconnexion sur la page d'administration.
 - Les applications qui envoient leur jeton de connexion au site d'administration (aujourd'hui, cela passe par la barrière ou par des jetons `bearer` que vous vérifiez vous-même).
-- Le TLS, les noms d'hôte et les sites statiques dans la porte d'entrée ; les applications qui lisent la découverte et l'annuaire des projets (seul `configmagic discover` le fait aujourd'hui) ; les moyens `password`, `mtls` et `oauth2` ; et des serveurs qui se copient leurs réglages. Voir la conception.
+- Le TLS, les noms d'hôte et les sites statiques dans la porte d'entrée ; les applications qui lisent la découverte et l'annuaire des projets (seul `configmagic discover` le fait aujourd'hui) ; les moyens `mtls` et `oauth2` ; et des serveurs qui se copient leurs réglages. Voir la conception.

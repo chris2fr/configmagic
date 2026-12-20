@@ -56,7 +56,7 @@ type FileConfig struct {
 	} `json:"services"`
 }
 
-// AuthConfig is one sign-in backend: "header", "bearer" or "oidc".
+// AuthConfig is one sign-in backend: "header", "bearer", "oidc" or "password".
 type AuthConfig struct {
 	Type           string   `json:"type"`
 	Header         string   `json:"header"`
@@ -74,6 +74,9 @@ type AuthConfig struct {
 	SessionKeyFile   string `json:"session_key_file"`
 	SessionKeyEnv    string `json:"session_key_env"`
 	SessionHours     int    `json:"session_hours"`
+	// password (also session_key_*, session_hours): a local users file of hashes
+	UsersFile string `json:"users_file"`
+	HTTPS     bool   `json:"https"` // the site is served over https: the session cookie is __Host- and Secure
 }
 
 // LoadConfig reads and checks a configuration file: unknown keys are refused (a typo must

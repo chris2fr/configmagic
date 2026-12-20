@@ -49,6 +49,20 @@ func HasRoutes(a Authenticator) bool {
 	return ok
 }
 
+// HasBasic says whether a backend of a reads HTTP Basic credentials.
+func HasBasic(a Authenticator) bool {
+	if c, ok := a.(Chain); ok {
+		for _, m := range c {
+			if HasBasic(m) {
+				return true
+			}
+		}
+		return false
+	}
+	_, ok := a.(*Password)
+	return ok
+}
+
 // Challenge asks the first backend that can to send the person to sign in.
 func (c Chain) Challenge(w http.ResponseWriter, r *http.Request) bool {
 	for _, a := range c {
@@ -143,22 +157,31 @@ func (o *OIDC) cookieName() string {
 
 // ---- signed values ----
 
-func (o *OIDC) sign(label string, v any) string {
-	raw, _ := json.Marshal(v)
-	p := base64.RawURLEncoding.EncodeToString(raw)
-	return p + "." + o.mac(label, p)
+func (o *OIDC) sign(label string, v any) string { return signer{o.SessionKey}.sign(label, v) }
+
+// open verifies a signed value made by sign with the same label.
+func (o *OIDC) open(label, value string, v any) bool {
+	return signer{o.SessionKey}.open(label, value, v)
 }
 
-func (o *OIDC) mac(label, payload string) string {
-	m := hmac.New(sha256.New, o.SessionKey)
+// signer makes and checks values signed with a key (cookies the server hands out).
+type signer struct{ key []byte }
+
+func (s signer) sign(label string, v any) string {
+	raw, _ := json.Marshal(v)
+	p := base64.RawURLEncoding.EncodeToString(raw)
+	return p + "." + s.mac(label, p)
+}
+
+func (s signer) mac(label, payload string) string {
+	m := hmac.New(sha256.New, s.key)
 	m.Write([]byte(label + ":" + payload))
 	return base64.RawURLEncoding.EncodeToString(m.Sum(nil))
 }
 
-// open verifies a signed value made by sign with the same label.
-func (o *OIDC) open(label, value string, v any) bool {
+func (s signer) open(label, value string, v any) bool {
 	p, sig, ok := strings.Cut(value, ".")
-	if !ok || len(value) > 4096 || subtle.ConstantTimeCompare([]byte(sig), []byte(o.mac(label, p))) != 1 {
+	if !ok || len(value) > 4096 || subtle.ConstantTimeCompare([]byte(sig), []byte(s.mac(label, p))) != 1 {
 		return false
 	}
 	raw, err := base64.RawURLEncoding.DecodeString(p)

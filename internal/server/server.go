@@ -101,6 +101,8 @@ func Main(version string, args []string, stdout, stderr io.Writer) int {
 			return 2
 		}
 		return AccountsSync(args[2:], stdout, stderr)
+	case "users":
+		return UsersCommand(args[1:], os.Stdin, stdout, stderr)
 	case "check":
 		ok, err := Check(args[1:], stdout, stderr)
 		if err != nil {
@@ -128,6 +130,7 @@ const usage = `configmagic-server: the server side of ConfigMagic, one program (
   serve-admin      the same, for people used to "configmagic serve-admin"
   accounts sync    one pass of the accounts service now (--dry-run, --revoke), for cron or CI
   hostlist write   write the --host-list file now (only when it differs), for cron or CI
+  users add|passwd|remove|list FILE [EMAIL]   manage the users file of the password sign-in
   check [flags]    read the configuration as run would, look at what it points to, start nothing
   version          print the version
 

@@ -41,6 +41,7 @@ With no sign-in configured it behaves as `serve-admin` always did: it listens on
 | `check [flags]` | Reads the configuration exactly as `run` would, looks at every path, prints `ok`, `FAIL` or `skip` per item and exits 1 on a problem. Starts and writes nothing. |
 | `accounts sync [--dry-run] [--revoke] [flags]` | One pass of the `accounts` service, for cron or CI. |
 | `hostlist write [flags]` | Writes the `--host-list` file once, only if it differs. |
+| `users add\|passwd FILE EMAIL`, `users remove FILE EMAIL`, `users list FILE` | Manages the users file of the `password` sign-in. The password is read from the terminal (twice) or from standard input, never from the command line. |
 | `version`, `help` | |
 
 ## Settings, on the command line or in the file
@@ -87,7 +88,7 @@ Durations such as `5m` must be at least a minute. A configuration the program do
 }
 ```
 
-Keys are `listen`, `repos`, `emails_dir`, `admins`, `host_list`, `requests_dir`, `audit`, `skin_sso_logout`, `project_urls`, `auth`, `services`. An unknown key is refused (a typo must not turn a protection off), and so is any key whose name holds `secret`, `password` or `token` and that is not a pointer (`…_file` or `…_env`): secrets never go in the file. With a file, a missing `auth` list is an error: the server will not start without a sign-in backend. Three backends exist so far, `header`, `bearer` and `oidc`; the others in the design (`password`, `mtls`…) are refused with "not available yet". Backends are tried in the listed order, the first that recognises the request wins, and a bad credential stops the request (it never falls through to a weaker backend).
+Keys are `listen`, `repos`, `emails_dir`, `admins`, `host_list`, `requests_dir`, `audit`, `skin_sso_logout`, `project_urls`, `auth`, `services`. An unknown key is refused (a typo must not turn a protection off), and so is any key whose name holds `secret`, `password` or `token` and that is not a pointer (`…_file` or `…_env`): secrets never go in the file. With a file, a missing `auth` list is an error: the server will not start without a sign-in backend. Four backends exist so far, `header`, `bearer`, `oidc` and `password`; the others in the design (`mtls`, `oauth2`, `fossil`) are refused with "not available yet". Backends are tried in the listed order, the first that recognises the request wins, and a bad credential stops the request (it never falls through to a weaker backend).
 
 **`bearer`** accepts an OpenID Connect access token in `Authorization: Bearer …`, which is what the apps hold after **Sign in…**. No proxy is needed for those requests.
 
@@ -113,6 +114,21 @@ Register `redirect_url` (it must end in `/auth/callback`) with the provider. The
 
 `configmagic-server check [same flags]` reads the configuration exactly as `run` would, reports what it points to (`ok`, `FAIL`, `skip`) and exits 1 on a problem. It starts nothing and writes nothing.
 
+
+**`password`** is for a small server with no identity provider: people sign in with an e-mail address and a password kept in a local file, on a form (then a session cookie) or with HTTP Basic (what `fossil clone --httpauth` and scripts send). An administrator makes the accounts; there is no sign-up page.
+
+```json
+{ "type": "password", "users_file": "/var/lib/configmagic/users", "session_key_file": "/run/credentials/configmagic.service/session-key", "https": true }
+```
+
+```bash
+configmagic-server users add /var/lib/configmagic/users ann@example.org   # asks for the password twice
+configmagic-server users passwd /var/lib/configmagic/users ann@example.org
+configmagic-server users remove /var/lib/configmagic/users ann@example.org
+configmagic-server users list /var/lib/configmagic/users
+```
+
+The file holds `e-mail:hash` lines, mode 0600, with **argon2id** hashes only (never the password); it is re-read when it changes, so no restart is needed after `users add`. Passwords have at least 12 characters. After 5 failures in 15 minutes the e-mail address is locked for 15 minutes, and so is the client address; an unknown address costs as much time as a wrong password and gets the same answer. The form is at `/auth/login` (`/auth/logout` signs out), refuses posts from other sites, and shows in French for browsers that ask for it. Set `"https": true` when the site is served over https (the cookie then gets `Secure` and the `__Host-` prefix); `session_key_file` and `session_hours` work as for `oidc`. `oidc` and `password` both own `/auth/login`, so one server uses one of them. **Serve this over https**, directly or behind a proxy that terminates TLS: Basic credentials and the form travel in clear otherwise. `configmagic-server check` counts the users it finds.
 
 ## Accounts from the lists (the `accounts` service)
 
@@ -161,7 +177,7 @@ It is served by the administration site and the request page. Fill it in from th
                "request_url": "https://acces.example.org/", "client_id": "configmagic-cli" }
 ```
 
-`signin.type` and `issuer` come from your `auth` list (`oidc` first, otherwise `bearer`, otherwise `none`); `client_id` is the public client the apps use for the device sign-in. Addresses must be `https`. `api` lists the interface versions the server speaks; a program that speaks none of them says so instead of guessing.
+`signin.type` and `issuer` come from your `auth` list (`oidc` first, otherwise `bearer`, otherwise `password`, otherwise `none`); `client_id` is the public client the apps use for the device sign-in. Addresses must be `https`. `api` lists the interface versions the server speaks; a program that speaks none of them says so instead of guessing.
 
 `GET /api/projects` (signed in) lists **the projects that person may reach**: for a global administrator all of them, for anyone else those whose allowed list names them or holds `*@*`. Each entry has `name`, `description` (Fossil's own project description), `role` (`administrator`, `contributor` or `reader`, from the rights of their Fossil account), `account` (whether they have one yet), `clone_url` (from `--project-url`) and `secondary`. A project the person cannot reach is not mentioned.
 
@@ -185,7 +201,7 @@ Things to know:
 - `--front-https` (or `"https": true`) tells Fossil it is served over https, so its links say so; set it when TLS ends at a proxy in front of the front door.
 - `--front-max-procs` (default 16) is the most Fossil processes at once; beyond it a request gets 503 with `Retry-After`. Each request starts one Fossil process, which is stopped when the client has gone away and Fossil next writes; there is no overall time limit yet, which is why the number is bounded.
 - `--state-dir` holds the one-line scripts Fossil is given (`cgi/<project>.cgi`, mode 0600) and Fossil's home. The folder must be writable by the service user.
-- **Fossil's own client** (`fossil clone`, `configmagic clone`) reaches a project through the front door when the request carries a sign-in the backends accept, such as a `bearer` token (ConfigMagic's apps send one). Plain `fossil clone` with a Fossil password does not: the front door is the gate, and the password is not what it checks. It was tested with a real `fossil clone` that identifies itself with HTTP Basic credentials.
+- **Fossil's own client** (`fossil clone`, `configmagic clone`) reaches a project through the front door when the request carries a sign-in the backends accept, such as a `bearer` token (ConfigMagic's apps send one). Plain `fossil clone` with a Fossil password does not: the front door is the gate, and the password is not what it checks. With the `password` backend, though, `fossil clone --httpauth EMAIL:PASSWORD https://…/project` works: the front door checks that password against the users file, then hands Fossil the identity. The 401 it sends carries a `Basic` challenge when that backend is on. It was tested with a real `fossil clone` that identifies itself with HTTP Basic credentials.
 - It does not serve TLS, host names or static sites yet: put it behind your usual web server, or Caddy, for those, and drop only the sign-in gate and the list file.
 
 ## Moving from `serve-admin`
@@ -212,4 +228,4 @@ So that you can compare before you switch, run `configmagic-server check` with t
 
 - Provider-side sign-out, refresh tokens and mapping provider groups to project roles for `oidc`; a sign-out link on the administration page.
 - The apps sending their sign-in token to the administration site (today it works through the gate or with `bearer` tokens you check yourself).
-- TLS, host names and static sites in the front door; the apps reading the discovery document and the project directory (only `configmagic discover` does today); the `password`, `mtls` and `oauth2` backends; and servers that copy settings from each other. See the design.
+- TLS, host names and static sites in the front door; the apps reading the discovery document and the project directory (only `configmagic discover` does today); the `mtls` and `oauth2` backends; and servers that copy settings from each other. See the design.

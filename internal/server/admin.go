@@ -160,6 +160,9 @@ func adminFlags(prog string, args []string, errOut io.Writer, extra func(*flag.F
 			if a.Type == "oidc" || (a.Type == "bearer" && disc.SignInType != "oidc") {
 				disc.SignInType, disc.Issuer = a.Type, a.Issuer
 			}
+			if a.Type == "password" && disc.SignInType == "" {
+				disc.SignInType = "password"
+			}
 		}
 		if len(authList) > 0 && (set["user-header"] || set["trusted-proxy"]) {
 			return adminsrv.Config{}, "", fmt.Errorf("%s: the sign-in backends come from the configuration file: do not also give --user-header or --trusted-proxy", prog)
@@ -276,7 +279,7 @@ func adminFlags(prog string, args []string, errOut io.Writer, extra func(*flag.F
 func BuildAuth(list []AuthConfig) (auth.Chain, bool, error) {
 	var chain auth.Chain
 	explicit := true
-	oidcSeen := false
+	oidcSeen, pageSeen := false, false // oidc and password both own /auth/login
 	for i, a := range list {
 		switch a.Type {
 		case "header":
@@ -314,7 +317,10 @@ func BuildAuth(list []AuthConfig) (auth.Chain, bool, error) {
 			if oidcSeen {
 				return nil, false, fmt.Errorf("auth %d: only one oidc backend is supported", i+1)
 			}
-			oidcSeen = true
+			if pageSeen {
+				return nil, false, fmt.Errorf("auth %d: oidc and password both own the sign-in page: use one of them", i+1)
+			}
+			oidcSeen, pageSeen = true, true
 			secret, err := readSecret("client_secret", a.ClientSecretFile, a.ClientSecretEnv, false)
 			if err != nil {
 				return nil, false, fmt.Errorf("auth %d: %w", i+1, err)
@@ -329,10 +335,28 @@ func BuildAuth(list []AuthConfig) (auth.Chain, bool, error) {
 				return nil, false, fmt.Errorf("auth %d: %w", i+1, err)
 			}
 			chain = append(chain, o)
+		case "password":
+			if pageSeen {
+				return nil, false, fmt.Errorf("auth %d: only one of oidc and password can own the sign-in page", i+1)
+			}
+			pageSeen = true
+			if a.UsersFile == "" {
+				return nil, false, fmt.Errorf("auth %d: password needs users_file", i+1)
+			}
+			key, err := readSecret("session_key", a.SessionKeyFile, a.SessionKeyEnv, true)
+			if err != nil {
+				return nil, false, fmt.Errorf("auth %d: %w", i+1, err)
+			}
+			pw, err := auth.NewPassword(&auth.Password{Users: &auth.Users{Path: a.UsersFile}, SessionKey: []byte(key),
+				SessionTTL: time.Duration(a.SessionHours) * time.Hour, Secure: a.HTTPS})
+			if err != nil {
+				return nil, false, fmt.Errorf("auth %d: %w", i+1, err)
+			}
+			chain = append(chain, pw)
 		case "":
 			return nil, false, fmt.Errorf("auth %d: no type", i+1)
 		default:
-			return nil, false, fmt.Errorf("auth %d: backend %q is not available yet (only \"header\", \"bearer\" and \"oidc\" are)", i+1, a.Type)
+			return nil, false, fmt.Errorf("auth %d: backend %q is not available yet (only \"header\", \"bearer\", \"oidc\" and \"password\" are)", i+1, a.Type)
 		}
 	}
 	if len(chain) == 0 {

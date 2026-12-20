@@ -446,3 +446,65 @@ func TestDiscoveryConfig(t *testing.T) {
 		t.Error("a bad discovery address was accepted")
 	}
 }
+
+func TestPasswordConfigAndUsersCommand(t *testing.T) {
+	var errb bytes.Buffer
+	d := t.TempDir()
+	users := filepath.Join(d, "users")
+	key := filepath.Join(d, "key")
+	os.WriteFile(key, []byte("0123456789abcdef0123456789abcdef0123456789\n"), 0o600)
+	feed := func(pw string) *os.File { // standard input that is not a terminal
+		f, _ := os.CreateTemp(d, "in")
+		f.WriteString(pw + "\n")
+		f.Seek(0, 0)
+		return f
+	}
+	var out bytes.Buffer
+	if c := UsersCommand([]string{"add", users, "Ann@Example.org"}, feed("too short"), &out, &errb); c == 0 {
+		t.Error("a short password was accepted")
+	}
+	if c := UsersCommand([]string{"add", users, "Ann@Example.org"}, feed("correct horse battery"), &out, &errb); c != 0 {
+		t.Fatalf("add: %d %s", c, errb.String())
+	}
+	if c := UsersCommand([]string{"add", users, "ann@example.org"}, feed("correct horse battery"), &out, &errb); c == 0 {
+		t.Error("a second add of the same person was accepted")
+	}
+	if c := UsersCommand([]string{"passwd", users, "nobody@example.org"}, feed("correct horse battery"), &out, &errb); c == 0 {
+		t.Error("passwd of a stranger was accepted")
+	}
+	out.Reset()
+	UsersCommand([]string{"list", users}, nil, &out, &errb)
+	if strings.TrimSpace(out.String()) != "ann@example.org" {
+		t.Errorf("list: %q", out.String())
+	}
+
+	base := `"repos":"` + d + `","auth":[{"type":"password","users_file":"` + users + `","session_key_file":"` + key + `"`
+	cfg, _, err := AdminFlags("run", []string{"--config", writeFile(t, `{`+base+`,"https":true}]}`)}, &errb)
+	if err != nil || cfg.Auth == nil || cfg.Discovery.SignInType != "password" {
+		t.Fatalf("config: %v %+v", err, cfg.Discovery)
+	}
+	id, err := cfg.Auth.Identity(func() *http.Request {
+		r := httptest.NewRequest("GET", "/", nil)
+		r.SetBasicAuth("ann@example.org", "correct horse battery")
+		return r
+	}())
+	if err != nil || id == nil || id.Email != "ann@example.org" {
+		t.Errorf("basic through the configured chain: %v %v", id, err)
+	}
+	for name, body := range map[string]string{
+		"no users file": `{"repos":"` + d + `","auth":[{"type":"password","session_key_file":"` + key + `"}]}`,
+		"no key":        `{"repos":"` + d + `","auth":[{"type":"password","users_file":"` + users + `"}]}`,
+		"with oidc":     `{` + base + `},{"type":"oidc","issuer":"https://sso.example.org/r","client_id":"c","redirect_url":"https://a.example.org/auth/callback","session_key_file":"` + key + `"}]}`,
+		"oidc first":    `{"repos":"` + d + `","auth":[{"type":"oidc","issuer":"https://sso.example.org/r","client_id":"c","redirect_url":"https://a.example.org/auth/callback","session_key_file":"` + key + `"},{"type":"password","users_file":"` + users + `","session_key_file":"` + key + `"}]}`,
+	} {
+		if _, _, err := AdminFlags("run", []string{"--config", writeFile(t, body)}, &errb); err == nil {
+			t.Errorf("%s must be refused", name)
+		}
+	}
+	// check reports the users
+	var co bytes.Buffer
+	ok, err := Check([]string{"--config", writeFile(t, `{`+base+`}]}`)}, &co, &errb)
+	if err != nil || !strings.Contains(co.String(), "password users:") {
+		t.Errorf("check: %v ok=%v\n%s", err, ok, co.String())
+	}
+}

@@ -1194,3 +1194,58 @@ func TestRelativeFoldersAreMadeAbsolute(t *testing.T) {
 		t.Errorf("users through a relative --repos: %v %v", us, err)
 	}
 }
+
+// The password backend is what lets a plain Fossil client in: --httpauth e-mail:password.
+func TestFrontPasswordBackendAndFossilClient(t *testing.T) {
+	s := setup(t)
+	s.cfg.StateDir = t.TempDir()
+	s.cfg.AuditFile = filepath.Join(t.TempDir(), "audit")
+	users := &auth.Users{Path: filepath.Join(t.TempDir(), "users")}
+	if err := users.Set("boss@example.org", "correct horse battery"); err != nil {
+		t.Fatal(err)
+	}
+	pw, err := auth.NewPassword(&auth.Password{Users: users, SessionKey: []byte(strings.Repeat("k", 32))})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.cfg.Auth = auth.Chain{pw}
+	h, err := s.FrontHandler()
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := httptest.NewServer(h)
+	defer srv.Close()
+	dir := t.TempDir()
+	repo := filepath.Join(s.cfg.ReposDir, "sviatlana.fossil")
+	fossil(t, "user", "capabilities", "nobody", "", "-R", repo)
+	fossil(t, "user", "capabilities", "anonymous", "", "-R", repo)
+	clone := func(cred, name string) ([]byte, error) {
+		cmd := exec.Command("fossil", "clone", "--httpauth", cred, srv.URL+"/sviatlana", filepath.Join(dir, name))
+		cmd.Env = append(os.Environ(), "USER=tester", "HOME="+dir)
+		return cmd.CombinedOutput()
+	}
+	if out, err := clone("boss@example.org:correct horse battery", "ok.fossil"); err != nil {
+		t.Fatalf("clone with the right password: %v\n%s", err, out)
+	}
+	if out, err := clone("boss@example.org:wrong wrong wrong", "bad.fossil"); err == nil {
+		t.Fatalf("clone with a wrong password: %s", out)
+	}
+	// a browser with no credential is sent to the form; a program gets 401 with a Basic challenge
+	req, _ := http.NewRequest("GET", srv.URL+"/sviatlana/", nil)
+	req.Header.Set("Accept", "text/html")
+	resp, err := (&http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}).Do(req)
+	if err != nil || resp.StatusCode != 302 || !strings.HasPrefix(resp.Header.Get("Location"), "/auth/login?next=") {
+		t.Fatalf("browser: %v %v", err, resp)
+	}
+	resp.Body.Close()
+	if r2, err := http.Get(srv.URL + "/auth/login"); err != nil || r2.StatusCode != 200 {
+		t.Errorf("the front door does not serve the sign-in form: %v %v", err, r2)
+	} else {
+		r2.Body.Close()
+	}
+	resp, _ = http.Get(srv.URL + "/sviatlana/")
+	resp.Body.Close()
+	if resp.StatusCode != 401 || !strings.Contains(strings.Join(resp.Header.Values("WWW-Authenticate"), ";"), "Basic") {
+		t.Errorf("program: %d %v", resp.StatusCode, resp.Header)
+	}
+}

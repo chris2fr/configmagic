@@ -2,6 +2,7 @@ package server
 
 import (
 	"fmt"
+	"github.com/chris2fr/configmagic/internal/auth"
 	"io"
 	"os"
 	"path/filepath"
@@ -69,6 +70,17 @@ func Check(args []string, out, errOut io.Writer) (bool, error) {
 		say(false, "no administrators file: nobody can administer a project they have no Fossil admin account in")
 	}
 	say(cfg.Auth != nil, "sign-in backends: %s", cfg.Auth.Name())
+	if c, ok := cfg.Auth.(auth.Chain); ok {
+		for _, b := range c {
+			if pw, ok := b.(*auth.Password); ok {
+				l, err := pw.Users.List()
+				say(err == nil && len(l) > 0, "password users: %s (%d user(s); add with \"configmagic-server users add\")", pw.Users.Path, len(l))
+				if err != nil {
+					fmt.Fprintf(out, "     %v\n", err)
+				}
+			}
+		}
+	}
 	if rules, err := adminsrv.ParseProjectURLRules(cfg.ProjectURLs); err == nil && len(rules) > 0 {
 		fmt.Fprintf(out, "ok   %d project address rule(s)\n", len(rules))
 	}
