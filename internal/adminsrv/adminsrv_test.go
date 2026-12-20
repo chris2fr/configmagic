@@ -1359,7 +1359,9 @@ func TestSyncTokenAutosync(t *testing.T) {
 	if w := post(s, "/api/tokens/revoke", "boss@example.org", `{"id":"`+m.ID+`"}`, true); w.Code != 200 {
 		t.Fatalf("revoke: %d %s", w.Code, w.Body)
 	}
-	run(co, "sync", "--httpauth", "boss@example.org:"+m2.Token, u, "--once")
+	// Fossil keeps the first credentials it was given for a URL and ignores --httpauth afterwards: forget them first
+	run(co, "remote", "scrub")
+	run(co, "sync", "--httpauth", "boss@example.org:"+m2.Token, u)
 	os.WriteFile(filepath.Join(co, "c.txt"), []byte("second\n"), 0o644)
 	run(co, "add", "c.txt")
 	run(co, "commit", "-m", "with second token", "--no-warnings")

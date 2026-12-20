@@ -223,6 +223,17 @@ func appVersion() string {
 	return "dev"
 }
 
+// SetAutosync turns auto-sync on or off for the project. Behind a sign-in gate, turning it on
+// asks the server for a sync token and gives it to Fossil.
+func (a *App) SetAutosync(group string, on bool) (text, error) {
+	d, err := core.GroupDir(group)
+	if err != nil {
+		return nil, err
+	}
+	out, err := core.SetAutosync(d, on)
+	return text{"text": out}, err
+}
+
 // OpenRemoteUI opens, in the default browser, the Fossil of the project's server. The address
 // is the checkout's own remote (without credentials), not something the page sends.
 func (a *App) OpenRemoteUI(group string) (text, error) {

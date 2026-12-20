@@ -229,3 +229,26 @@ Pour comparer avant de basculer, lancez `configmagic-server check` avec les opti
 - La déconnexion côté fournisseur, les jetons de rafraîchissement et l'association des groupes du fournisseur aux rôles de projet pour `oidc` ; un lien de déconnexion sur la page d'administration.
 - Les applications qui envoient leur jeton de connexion au site d'administration (aujourd'hui, cela passe par la barrière ou par des jetons `bearer` que vous vérifiez vous-même).
 - Le TLS, les noms d'hôte et les sites statiques dans la porte d'entrée ; les applications qui lisent la découverte et l'annuaire des projets (seul `configmagic discover` le fait aujourd'hui) ; les moyens `mtls` et `oauth2` ; et des serveurs qui se copient leurs réglages. Voir la conception.
+
+## Jetons de synchronisation (auto-sync pour Fossil seul)
+
+L'auto-sync de Fossil (une validation qui envoie et reçoit toute seule) demande que Fossil se connecte de lui-même. Une porte de connexion qui attend un navigateur, ou un jeton porteur qui expire en quelques minutes, ne le permettent pas. Un **jeton de synchronisation** le permet : un long secret (`cmt_…`) qui appartient à une personne, vit de 1 à 365 jours (90 par défaut), peut être révoqué, et que Fossil envoie comme mot de passe d'une connexion HTTP Basic (le nom d'utilisateur est l'adresse e-mail de la personne).
+
+Activez le moteur en l'ajoutant à `auth`, **avant** `password` si vous avez les deux (un mot de passe Basic qui ne commence pas par `cmt_` est laissé au moteur suivant) :
+
+```json
+{ "type": "token", "tokens_file": "/var/lib/configmagic/tokens.json" }
+```
+
+Seule une empreinte de chaque jeton est conservée, dans un fichier lisible par le serveur seul. Le jeton n'est montré qu'une fois. Un jeton ne peut ni en créer ni en lister d'autres ; la personne se connecte avec son compte pour cela :
+
+| Point d'accès | Ce qu'il fait |
+|---|---|
+| `POST /api/tokens/new` `{"label","days"}` | Crée un jeton pour la personne connectée et le renvoie une seule fois |
+| `GET /api/tokens` | Liste les jetons valides de la personne (nom, identifiant, échéance ; jamais le jeton) |
+| `POST /api/tokens/revoke` `{"id"}` | Révoque l'un de ses jetons |
+| `GET /auth/check` | Pour une porte devant Fossil (nginx `auth_request`, Caddy `forward_auth`) : `204` et `X-Auth-Request-Email` quand la requête porte un identifiant valide connu de ce serveur et, si `X-Original-URI` désigne un projet, que la personne peut l'atteindre ; `401` avec un défi Basic sinon ; `403` quand elle ne peut pas atteindre le projet |
+
+Dans les applications, la case **Synchronisation automatique à la validation** (ou `configmagic autosync on` dans un dossier de projet) demande un jeton, le donne à Fossil (`fossil remote scrub`, puis `fossil sync --httpauth e-mail:jeton`, qui le retient pour ce dossier) et active l'auto-sync. La désactiver ne supprime pas le jeton : révoquez-le avec `/api/tokens/revoke`. Pour remplacer un jeton, réactivez l'auto-sync.
+
+**La porte doit laisser passer Basic.** Une porte comme oauth2-proxy accepte un jeton porteur ou une session de navigateur, pas Basic. Quand Fossil est derrière l'une d'elles, ajoutez un second chemin à côté : les requêtes qui portent `Authorization: Basic` sont vérifiées avec `GET /auth/check` sur ce serveur, tout le reste passe par la porte existante. C'est un changement de la configuration du proxy, pas de ConfigMagic, et il n'a été essayé ici qu'avec un Fossil servi par la porte d'entrée du serveur lui-même.

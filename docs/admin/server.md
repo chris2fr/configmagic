@@ -229,3 +229,26 @@ So that you can compare before you switch, run `configmagic-server check` with t
 - Provider-side sign-out, refresh tokens and mapping provider groups to project roles for `oidc`; a sign-out link on the administration page.
 - The apps sending their sign-in token to the administration site (today it works through the gate or with `bearer` tokens you check yourself).
 - TLS, host names and static sites in the front door; the apps reading the discovery document and the project directory (only `configmagic discover` does today); the `mtls` and `oauth2` backends; and servers that copy settings from each other. See the design.
+
+## Sync tokens (auto-sync for plain Fossil)
+
+Fossil's auto-sync (a commit that pushes and pulls by itself) needs Fossil to log in on its own. A sign-in gate that wants a browser, or a bearer token that expires in minutes, cannot give it that. A **sync token** can: a long secret (`cmt_…`) that belongs to one person, lives from 1 to 365 days (90 by default), can be revoked, and that Fossil sends as the password of an HTTP Basic login (the user name is the person's e-mail address).
+
+Turn the backend on by adding it to `auth`, **before** `password` if you have both (a Basic password that does not start with `cmt_` is left to the next backend):
+
+```json
+{ "type": "token", "tokens_file": "/var/lib/configmagic/tokens.json" }
+```
+
+Only a hash of each token is stored, in a file readable by the server alone. The token is shown once. A token cannot mint or list tokens; the person signs in with their account for that:
+
+| Endpoint | What it does |
+|---|---|
+| `POST /api/tokens/new` `{"label","days"}` | Makes a token for the signed-in person and returns it once |
+| `GET /api/tokens` | Lists the person's live tokens (label, id, expiry; never the token) |
+| `POST /api/tokens/revoke` `{"id"}` | Revokes one of their tokens |
+| `GET /auth/check` | For a gate in front of Fossil (nginx `auth_request`, Caddy `forward_auth`): `204` and `X-Auth-Request-Email` when the request carries a valid credential this server knows and, if `X-Original-URI` names a project, the person may reach it; `401` with a Basic challenge otherwise; `403` when they may not reach the project |
+
+In the apps, the **Auto-sync on commit** box (or `configmagic autosync on` in a project folder) asks for a token, gives it to Fossil (`fossil remote scrub`, then `fossil sync --httpauth e-mail:token`, which remembers it for the checkout) and turns auto-sync on. Turning it off does not delete the token: revoke it with `/api/tokens/revoke`. To replace a token, turn auto-sync on again.
+
+**The gate has to let Basic through.** A gate such as oauth2-proxy accepts a bearer token or a browser session, not Basic. Where Fossil sits behind one, add a second path next to it: requests that carry `Authorization: Basic` are checked with `GET /auth/check` on this server, everything else goes through the existing gate. This is a change to the proxy's configuration, not to ConfigMagic, and it has been tried here only against a Fossil served by the server's own front door.

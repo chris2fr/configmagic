@@ -1,0 +1,90 @@
+package core
+
+import (
+	"encoding/json"
+	"errors"
+	"net/url"
+	"os"
+	"strings"
+)
+
+// Autosync means Fossil pushes and pulls by itself at every commit. Plain Fossil cannot do that
+// through a single sign-on gate with the bearer token ConfigMagic uses (it expires in minutes and
+// only our own commands can add it). So, for a project behind such a gate, ConfigMagic asks the
+// server for a sync token (a long-lived secret that belongs to the person, can be revoked and
+// expires), and hands it to Fossil as the password of an HTTP Basic login. The gate must accept
+// that login: see "Sync tokens" in the server guide.
+
+// SetAutosync turns autosync on or off for the project in dir and, when it is turned on behind
+// a gate, makes the token. It never prints the token.
+func SetAutosync(dir string, on bool) (string, error) {
+	if !on {
+		if _, err := SetSetting(dir, "autosync", "off"); err != nil {
+			return "", err
+		}
+		return "Auto-sync is off.", nil
+	}
+	remote, err := RunFossil(dir, "remote")
+	remote = strings.TrimSpace(remote)
+	if err != nil || remote == "" || remote == "off" {
+		return "", errors.New("this project has no server to sync with yet: set its remote address first")
+	}
+	if _, viaSSO := routeFor(remote); viaSSO {
+		if err := giveFossilAToken(dir, remote); err != nil {
+			return "", err
+		}
+	}
+	if _, err := SetSetting(dir, "autosync", "on"); err != nil {
+		return "", err
+	}
+	return "Auto-sync is on.", nil
+}
+
+// giveFossilAToken makes a sync token on the server and hands it to Fossil for this checkout.
+func giveFossilAToken(dir, remote string) error {
+	route, _ := routeFor(remote)
+	base, err := AdminURL(LoadPrefs().AdminURL)
+	if err != nil {
+		return err
+	}
+	if base == "" {
+		// the server may say where its administration site is
+		o := route.target.Scheme + "://" + route.target.Host
+		if info, derr := Discover(o); derr == nil && info.Admin != "" {
+			base, _ = AdminURL(info.Admin)
+		}
+	}
+	if base == "" {
+		return errors.New("auto-sync through a sign-in gate needs the administration site: set its address in Settings")
+	}
+	label := "ConfigMagic"
+	if h, err := os.Hostname(); err == nil && h != "" {
+		label += " on " + h
+	}
+	raw, err := AdminOpAt(base, "token-new", map[string]string{"label": label, "days": "90"})
+	if err != nil {
+		return err
+	}
+	var t struct {
+		Token string `json:"token"`
+		User  string `json:"user"`
+	}
+	if json.Unmarshal(raw, &t) != nil || t.Token == "" || t.User == "" {
+		return errors.New("the administration site did not give a sync token (is the sync-token sign-in turned on there?)")
+	}
+	hide := func(s string) string { return strings.ReplaceAll(maskURL(s), t.Token, "****") }
+	real := route.realURL()
+	if _, err := url.Parse(real); err != nil {
+		return err
+	}
+	// Fossil keeps the first password it learned for a URL and ignores a new one: forget the old ones first
+	if _, err := RunFossil(dir, "remote", "scrub"); err != nil {
+		return errors.New(hide(err.Error()))
+	}
+	// no --once: that is what makes Fossil remember the credentials for autosync
+	if out, err := RunFossil(dir, "sync", "--httpauth", t.User+":"+t.Token, real); err != nil {
+		msg := hide(firstNonEmpty(out, err.Error()))
+		return errors.New("the server did not accept the sync token over HTTP Basic: its sign-in gate has to let Basic through (" + strings.TrimSpace(msg) + ")")
+	}
+	return nil
+}

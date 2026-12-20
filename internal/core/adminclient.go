@@ -10,6 +10,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 
@@ -70,6 +71,7 @@ var adminOps = map[string]struct {
 	"requests":       {"/api/requests", false, []string{"project"}},
 	"request-accept": {"/api/requests/accept", true, []string{"project", "id"}},
 	"request-refuse": {"/api/requests/refuse", true, []string{"project", "id"}},
+	"token-new":      {"/api/tokens/new", true, []string{"label", "days"}},
 }
 
 // AdminWrites says whether an operation changes anything (so callers can require POST).
@@ -80,16 +82,21 @@ func AdminWrites(op string) (known, write bool) {
 
 // AdminOp calls one operation on the administration site and returns its JSON answer.
 func AdminOp(op string, args map[string]string) (json.RawMessage, error) {
-	o, ok := adminOps[op]
-	if !ok {
-		return nil, errors.New("unknown administration operation")
-	}
 	base, err := AdminURL(LoadPrefs().AdminURL)
 	if err != nil {
 		return nil, err
 	}
 	if base == "" {
 		return nil, errors.New("set the administration site address in Settings first")
+	}
+	return AdminOpAt(base, op, args)
+}
+
+// AdminOpAt is AdminOp for an administration site whose address is already known and checked.
+func AdminOpAt(base, op string, args map[string]string) (json.RawMessage, error) {
+	o, ok := adminOps[op]
+	if !ok {
+		return nil, errors.New("unknown administration operation")
 	}
 	u, _ := url.Parse(base)
 	tok, err := sso.Token(context.Background(), SSOStore(), u.Host)
@@ -98,9 +105,13 @@ func AdminOp(op string, args map[string]string) (json.RawMessage, error) {
 	}
 	var req *http.Request
 	if o.write {
-		body := map[string]string{}
+		body := map[string]any{}
 		for _, k := range o.keys {
 			body[k] = args[k]
+			if k == "days" {
+				n, _ := strconv.Atoi(args[k])
+				body[k] = n
+			}
 		}
 		b, _ := json.Marshal(body)
 		req, _ = http.NewRequest("POST", base+o.path, bytes.NewReader(b))
