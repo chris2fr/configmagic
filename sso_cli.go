@@ -55,15 +55,19 @@ func runLogin(args []string) {
 	fuser := fs.String("fossil-user", "", "your Fossil account name on that host")
 	noOpen := fs.Bool("no-browser", false, "do not open a browser")
 	fs.Usage = func() {
-		fmt.Fprintln(os.Stderr, "usage: configmagic login [flags] <https://host/>")
+		fmt.Fprintln(os.Stderr, "usage: configmagic login [flags] [https://host/]   (no address: "+core.DefaultServer+")")
 		fs.PrintDefaults()
 	}
 	_ = fs.Parse(args)
-	if fs.NArg() != 1 {
+	// With no address, the build's default server (if it has one) is used.
+	target := core.DefaultServer
+	if fs.NArg() == 1 {
+		target = fs.Arg(0)
+	} else if fs.NArg() != 0 || target == "" {
 		fs.Usage()
 		os.Exit(2)
 	}
-	host, err := hostOf(fs.Arg(0))
+	host, err := hostOf(target)
 	if err != nil {
 		die(err)
 	}
@@ -73,6 +77,12 @@ func runLogin(args []string) {
 		if v != "" {
 			*dst = v
 		}
+	}
+	if e.Issuer == "" && *issuer == "" && host == hostOrEmpty(core.DefaultServer) {
+		e.Issuer = core.DefaultIssuer // the build's default server comes with its login service
+	}
+	if e.ClientID == "" && *client == "" && host == hostOrEmpty(core.DefaultServer) {
+		e.ClientID = core.DefaultClientID
 	}
 	set(&e.Issuer, *issuer)
 	set(&e.ClientID, *client)
@@ -175,4 +185,12 @@ func firstNonEmpty(a, b string) string {
 		return a
 	}
 	return b
+}
+
+func hostOrEmpty(u string) string {
+	h, err := hostOf(u)
+	if err != nil {
+		return ""
+	}
+	return h
 }

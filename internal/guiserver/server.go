@@ -407,5 +407,6 @@ func PrefsView() map[string]any {
 		"default_root": filepath.Clean(def),
 		"home":         core.HomeDir(),
 		"version":      Version,
+		"defaults":     core.Defaults(),
 	}
 }

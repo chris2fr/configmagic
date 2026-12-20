@@ -137,7 +137,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <input id="si-issuer" placeholder="https://login.example.org/realms/main">
   <label for="si-client">Client name</label>
   <input id="si-client" placeholder="configmagic-cli">
-  <p class="hint">The first time, ask whoever runs the server for the login service and the client name. For a server you signed in to before, leave both empty.</p>
+  <p class="hint">The fields start with this app's defaults. For another server, ask whoever runs it for the login service and the client name. A server you signed in to before fills them in again.</p>
   <details><summary>Fossil account (optional)</summary>
     <label for="si-fuser">Fossil user name</label>
     <input id="si-fuser" autocomplete="off">
@@ -188,7 +188,7 @@ const FR = {
  "Server address": "Adresse du serveur",
  "Login service (issuer)": "Service de connexion (émetteur)",
  "Client name": "Nom du client",
- "The first time, ask whoever runs the server for the login service and the client name. For a server you signed in to before, leave both empty.": "La première fois, demandez le service de connexion et le nom du client à la personne qui gère le serveur. Pour un serveur déjà utilisé, laissez les deux vides.",
+ "The fields start with this app's defaults. For another server, ask whoever runs it for the login service and the client name. A server you signed in to before fills them in again.": "Les champs commencent par les valeurs par défaut de l'application. Pour un autre serveur, demandez le service de connexion et le nom du client à la personne qui le gère. Un serveur déjà utilisé les remplit de nouveau.",
  "Fossil account (optional)": "Compte Fossil (facultatif)",
  "Fossil user name": "Nom d'utilisateur Fossil",
  "Fossil password": "Mot de passe Fossil",
@@ -753,9 +753,11 @@ $('ac-request').onclick = guard(async () => {
 // Signing in: the same device login as `configmagic login`.
 const siState = { 'signed-in': 'Signed in', 'refreshable': 'Signed in (renews by itself)', 'expired': 'Expired: sign in again', 'signed-out': 'Not signed in' };
 const siWhere = { keychain: 'secrets in the keychain', file: 'secrets in the settings file' };
+let siKnown = [], siDefaults = null;
 let siTimer = null, siSeen = false; // siSeen: this dialog has watched a sign-in, so an old result is not shown again
 async function siHosts() {
   const hs = await api('ssohosts');
+  siKnown = hs;
   const box = $('si-hosts');
   if (!hs.length) { box.className = 'muted'; box.textContent = t('None yet.'); return; }
   box.className = '';
@@ -786,9 +788,27 @@ async function openSignin() {
   siSeen = false;
   $('signin-dlg').showModal();
   await siHosts();
-  if (!$('si-address').value) { try { const p = (await api('prefs')).prefs; if (p.admin_url) $('si-address').value = p.admin_url; } catch (e) {} }
+  // What the fields start with: the administration site from Settings, else this build's default
+  // server; the login service and client name that go with the build's default server.
+  try {
+    const v = await api('prefs');
+    siDefaults = v.defaults || null;
+    if (!$('si-address').value) $('si-address').value = (v.prefs && v.prefs.admin_url) || (siDefaults && siDefaults.server) || '';
+    siFillFor($('si-address').value);
+  } catch (e) {}
   await siPoll();
 }
+// A server signed in to before keeps its own login service and client name; the build's default
+// server gets the build's defaults; any other address keeps what is typed (the fields stay editable).
+function siFillFor(address) {
+  let host = ''; try { host = new URL(address).host; } catch (e) { return; }
+  const known = siKnown.find(x => x.host === host);
+  const d = siDefaults;
+  let defHost = ''; try { defHost = d && d.server ? new URL(d.server).host : ''; } catch (e) {}
+  if (known) { $('si-issuer').value = known.issuer || ''; $('si-client').value = known.client_id || ''; }
+  else if (d && host === defHost) { if (!$('si-issuer').value) $('si-issuer').value = d.issuer || ''; if (!$('si-client').value) $('si-client').value = d.client_id || ''; }
+}
+$('si-address').addEventListener('change', () => siFillFor($('si-address').value));
 $('signin').onclick = guard(openSignin);
 $('si-close').onclick = () => { clearTimeout(siTimer); $('signin-dlg').close(); };
 $('signin-dlg').addEventListener('close', () => clearTimeout(siTimer));
