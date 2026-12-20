@@ -10,6 +10,15 @@ just test          # Fossil doit être installé
 just dist          # ligne de commande et programme serveur pour Linux, macOS et Windows, amd64 et arm64, dans dist/
 just desktop       # application de bureau pour cette machine (installe Wails à la version fixée)
 just mkdocs        # construit ce site dans site/
+just check         # contrôle du format, vet et tests : à lancer avant de pousser
+just check-all     # idem, plus le module de bureau et une construction stricte du site
+just fmt           # gofmt des deux modules Go
+just tidy          # go mod tidy des deux modules
+just version       # la version qu'une compilation porterait
+just clean         # supprime les programmes compilés, dist/, site/, desktop/build/bin et les caches Python
+just clean-all     # clean, plus .venv et les programmes Fossil téléchargés
+just release-check v0.1.16   # sur master, propre, à jour, notes écrites, étiquette libre
+just release v0.1.16         # release-check, check, puis crée l'étiquette et la pousse
 ```
 
 Sous Ubuntu 22.04, l'application de bureau demande `just webkit_tags= desktop`, car cette version n'a que WebKitGTK 4.0.

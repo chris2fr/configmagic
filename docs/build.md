@@ -12,6 +12,15 @@ just desktop       # desktop app for this machine (installs the pinned Wails)
 just mkdocs        # build this website into site/ (en/, fr/, a landing page) and copy it to the web root
 just site          # the same build into site/ only
 just docs-serve fr # preview one language while editing (en or fr)
+just check         # format check, vet and tests: run it before pushing
+just check-all     # the same plus the desktop module and a strict build of the website
+just fmt           # gofmt both Go modules
+just tidy          # go mod tidy for both modules
+just version       # the version a build would carry
+just clean         # remove built programs, dist/, site/, desktop/build/bin and Python caches
+just clean-all     # clean, plus .venv and the downloaded Fossil programs
+just release-check v0.1.16   # on master, clean, up to date, notes written, tag unused
+just release v0.1.16         # release-check, check, then tag and push the tag
 ```
 
 On Ubuntu 22.04 the desktop app needs `just webkit_tags= desktop`, because it only has WebKitGTK 4.0.

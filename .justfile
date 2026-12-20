@@ -27,6 +27,50 @@ lint:
 # Everything to run before pushing.
 check: lint test
 
+# Format the Go code (both modules).
+fmt:
+    gofmt -w .
+    cd desktop && gofmt -w .
+
+# Tidy go.mod and go.sum of both modules.
+tidy:
+    go mod tidy
+    cd desktop && go mod tidy
+
+# The version a build would carry (from git).
+version:
+    @echo {{version}}
+
+# Remove what the builds produce: the programs, dist/, the website in site/, the desktop app in desktop/build/bin and Python caches. Keeps .venv and fossil-bin.
+clean:
+    rm -f configmagic configmagic-server configmagic.exe configmagic-server.exe
+    rm -rf dist site desktop/build/bin
+    find . -name __pycache__ -type d -not -path './.venv/*' -prune -exec rm -rf {} +
+
+# Clean, and also remove the website virtualenv (.venv), the downloaded Fossil programs (fossil-bin/) and the ones embedded for a bundled build.
+clean-all: clean
+    rm -rf .venv fossil-bin
+    rm -f internal/fossilbin/blobs/fossil-*
+
+# Everything: format check, vet, tests, the desktop module and a strict build of the website.
+check-all: check vet-desktop site
+
+# Before tagging a release: on master, nothing uncommitted, up to date with origin, notes written, tag not used yet. Usage: `just release-check v0.1.16`.
+release-check tag:
+    test "$(git rev-parse --abbrev-ref HEAD)" = master || { echo "not on master"; exit 1; }
+    test -z "$(git status --porcelain)" || { echo "uncommitted changes"; exit 1; }
+    git fetch -q origin master
+    test "$(git rev-parse HEAD)" = "$(git rev-parse origin/master)" || { echo "master differs from origin/master"; exit 1; }
+    test -f .github/release-notes/{{tag}}.md || { echo "missing .github/release-notes/{{tag}}.md"; exit 1; }
+    ! git rev-parse -q --verify refs/tags/{{tag}} >/dev/null || { echo "{{tag}} already exists"; exit 1; }
+    @echo "ready to tag {{tag}} at $(git rev-parse --short HEAD)"
+
+# Tag a release and push the tag (the release workflow then builds and publishes it). Runs release-check first. Usage: `just release v0.1.16`.
+release tag: (release-check tag) check
+    git tag {{tag}}
+    git push origin {{tag}}
+    @echo "pushed {{tag}}: follow the release workflow on GitHub"
+
 # Cross-compile the command line for Linux, macOS and Windows into dist/.
 dist:
     sh scripts/dist.sh '{{ldflags}}'
