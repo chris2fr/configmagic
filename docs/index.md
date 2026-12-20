@@ -41,13 +41,7 @@ A **project** (Fossil's own word) is a store of configuration with its history, 
 
 ## Download
 
-Get the program for Linux, macOS or Windows from the [releases page](https://github.com/chris2fr/configmagic/releases): the command line tool (which also contains the browser interface) and the desktop apps.
-
-## What you need
-
-**Nothing to install.** The downloads for Linux (amd64), macOS (Intel and Apple silicon) and Windows (amd64 and arm64; the arm64 build is untested on real hardware), command line and desktop apps, include [Fossil](https://fossil-scm.org) 2.28 and unpack it the first time you run them. You do not need to know Fossil: ConfigMagic drives it for you.
-
-Only a few cases need Fossil installed separately (Linux arm64, building from source, or a server that hosts projects): see [Installing Fossil](cli.md#installing-fossil).
+Get the program for Linux, macOS or Windows, and the app for your phone: see [Download and installation](download.md).
 
 ## Hosted Configurations
 

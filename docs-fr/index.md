@@ -41,13 +41,7 @@ Un **projet** (le mot de Fossil lui-même) est un magasin de configuration avec 
 
 ## Télécharger
 
-Récupérez le programme pour Linux, macOS ou Windows sur la [page des versions](https://github.com/chris2fr/configmagic/releases) : l'outil en ligne de commande (qui contient aussi l'interface web) et les applications de bureau.
-
-## Ce qu'il vous faut
-
-**Rien à installer.** Les téléchargements pour Linux (amd64), macOS (Intel et Apple silicon) et Windows (amd64 et arm64 ; la version arm64 n'a pas été essayée sur du vrai matériel), en ligne de commande et applications de bureau, incluent [Fossil](https://fossil-scm.org) 2.28 et le décompressent au premier lancement. Vous n'avez pas besoin de connaître Fossil : ConfigMagic le pilote pour vous.
-
-Seuls quelques cas demandent d'installer Fossil à part (Linux arm64, compilation depuis les sources, ou serveur qui héberge des projets) : voir [Installer Fossil](cli.md#installer-fossil).
+Récupérez le programme pour Linux, macOS ou Windows, et l'application pour votre téléphone : voir [Télécharger et installer](download.md).
 
 ## Configurations hébergées
 

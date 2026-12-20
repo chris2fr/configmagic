@@ -43,6 +43,21 @@ Fossil is less widespread than Git, so fewer people already know it and fewer to
 
 Each project (a system, a server, a client) has its own repository, kept in `~/.configmagic/repos/<project>.fossil`. A project can be shared, backed up or retired without touching the others.
 
+## Installing Fossil
+
+**You usually do not need to.** The downloads for Linux (amd64), macOS and Windows include [Fossil](https://fossil-scm.org) 2.28 and unpack it the first time you run them. **Only if** you use a Linux arm64 build, or build ConfigMagic from source, Fossil must be installed (the program tells you the command for your system if it is missing):
+
+| System | Command |
+|---|---|
+| Debian, Ubuntu | `sudo apt install fossil` |
+| Fedora, RHEL | `sudo dnf install fossil` |
+| Arch | `sudo pacman -S fossil` |
+| macOS | `brew install fossil` |
+| Windows | `scoop install fossil` or `choco install fossil` |
+| Other | [ready-made downloads](https://fossil-scm.org/home/uv/download.html) |
+
+To use your own Fossil instead of the bundled one, set `CONFIGMAGIC_FOSSIL=/path/to/fossil` or choose it in Settings. A server that hosts projects runs Fossil as its web server and needs it installed there; see [Hosting a project](start/hosting.md).
+
 ## Secrets policy
 
 ConfigMagic documents **where** passwords and credentials are and **how to get to them**, never the secrets themselves. Write `db_password = see vault: kv/prod/db`, not the password. The `configmagic commit` command scans for credentials and refuses to commit anything that looks like one: a private key, or `password`, `secret`, `token` or `api_key` followed by `:` or `=` and a value. A value that **points** to the secret is accepted: a path (`/run/credentials/db`, `~/.config/app/token`), a variable (`$DB_PASSWORD`, `${TOKEN}`, `VAULT_TOKEN`), a reference (`vault:…`, `file:…`, `op://…`), a call (`os.Getenv("X")`), a mask (`********`), a word such as `none` or `required`, or a value starting with `example`, `your` or `<`. If a real line is flagged by mistake, write it as one of these, or tell us the line so the check can learn it.

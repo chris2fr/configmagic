@@ -27,6 +27,7 @@ extra_css:
 
 nav:
     - Accueil: index.md
+    - Télécharger et installer: download.md
     - Par où commencer:
         - Choisir son parcours: start/index.md
         - Je viens d'arriver: start/joined.md

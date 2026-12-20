@@ -1,0 +1,71 @@
+# Télécharger et installer
+
+Tout est sur la [page des versions](https://github.com/chris2fr/configmagic/releases) : choisissez la version la plus récente et téléchargez le fichier de votre système. **Il n'y a rien d'autre à installer** : les téléchargements incluent [Fossil](https://fossil-scm.org) (voir [Pourquoi Fossil](fossil.md#installer-fossil) pour les rares cas où vous l'installez vous-même).
+
+| Vous voulez | Téléchargez |
+|---|---|
+| L'application de bureau sous Linux | `ConfigMagic-linux-amd64.tar.gz` (contient l'application, la commande `configmagic` et un installeur) |
+| L'application de bureau sous Windows | `ConfigMagic-windows-amd64.zip` (ou `-arm64`) |
+| L'application sous macOS | Utilisez le programme en ligne de commande ci-dessous, puis lancez `configmagic gui` (même interface) ; un zip de l'application est publié quand la version macOS est construite |
+| La ligne de commande, partout | `configmagic-<système>-<amd64 ou arm64>` (`.exe` sous Windows), enregistré sous le nom `configmagic` dans votre `PATH` |
+| L'application sur votre téléphone | `ConfigMagic-android.apk` (Android, installé à la main ; voir [Sur votre téléphone](start/phone.md)) |
+| Un serveur | `configmagic-server-<système>-<arch>` (voir [configmagic-server](admin/server.md)) |
+| Vérifier un téléchargement | `SHA256SUMS.txt` |
+
+Les applications ne sont pas signées : sous macOS, faites un clic droit puis Ouvrir la première fois ; Windows affiche un avertissement SmartScreen.
+
+## Linux
+
+**L'application de bureau, avec une entrée de menu et une icône.** Le script est `install.sh`, et il se trouve dans l'archive `ConfigMagic-linux-amd64.tar.gz` de la [version](https://github.com/chris2fr/configmagic/releases), pas dans un téléchargement séparé :
+
+```bash
+mkdir -p ~/ConfigMagic-install && tar -xzf ConfigMagic-linux-amd64.tar.gz -C ~/ConfigMagic-install
+cd ~/ConfigMagic-install && ./install.sh
+```
+
+Il installe le programme (`~/.local/bin/ConfigMagic`, avec des majuscules : c'est le nom sous lequel Wayland connaît la fenêtre), la commande `configmagic` (`~/.local/bin/configmagic`, en minuscules), l'icône du chat (SVG et PNG) et l'entrée de menu sous `~/.local`, rafraîchit le cache d'icônes et ouvre les liens `configmagic://` dans l'application. Pour tous les utilisateurs de la machine : `sudo PREFIX=/usr ./install.sh`. Cherchez ConfigMagic dans votre menu d'applications ; si une ancienne icône s'affiche encore après une mise à jour, fermez et rouvrez votre session. Sur Manjaro/Arch, installez d'abord `webkit2gtk-4.1` (`sudo pacman -S webkit2gtk-4.1`). **KDE Plasma ou GNOME sous Wayland avec une icône générique ?** L'icône de la fenêtre vient de l'entrée de menu qui correspond à l'identifiant d'application annoncé par le programme. Le script installe l'entrée sous le nom `ConfigMagic.desktop`, d'après cet identifiant, retire l'ancienne entrée en minuscules et reconstruit le cache de menu de KDE. Si l'icône reste générique, relancez l'installation, démarrez ConfigMagic, ouvrez la *Console de débogage de KWin* (`qdbus6 org.kde.KWin /KWin org.kde.KWin.showDebugConsole`) : sous *Windows*, cliquez la fenêtre ConfigMagic et notez le `Desktop file name` affiché. Pour le retirer, lancez la commande `rm` que le script affiche à la fin.
+
+**La ligne de commande seule.** Téléchargez `configmagic-linux-amd64` (ou `-arm64`) et placez-le dans votre `PATH` sous le nom `configmagic` :
+
+```bash
+install -Dm755 configmagic-linux-amd64 ~/.local/bin/configmagic
+configmagic version
+```
+
+Si `configmagic version` répond que la commande est introuvable, vérifiez que `~/.local/bin` est dans votre `PATH` et que le nom du fichier est exactement `configmagic`. Le programme serveur, `configmagic-server-linux-amd64`, est destiné aux serveurs, pas à votre ordinateur (voir [configmagic-server](admin/server.md)).
+
+L'application Linux a besoin de WebKitGTK 4.1 (Ubuntu 24.04 ou plus récent, Fedora, Arch). Pour la compiler vous-même, voir [Compiler et publier](build.md).
+
+## Windows
+
+Décompressez `ConfigMagic-windows-amd64.zip` et lancez `ConfigMagic.exe`. Pour la ligne de commande, téléchargez `configmagic-windows-amd64.exe`, renommez-le `configmagic.exe` et placez-le dans un dossier de votre `PATH`.
+
+## macOS
+
+Téléchargez `configmagic-darwin-arm64` (Apple silicon) ou `configmagic-darwin-amd64` (Intel), puis :
+
+```bash
+chmod +x configmagic-darwin-arm64
+mkdir -p ~/.local/bin && mv configmagic-darwin-arm64 ~/.local/bin/configmagic
+configmagic gui
+```
+
+La première fois, macOS peut refuser un programme non signé : faites un clic droit dessus dans le Finder puis Ouvrir, ou lancez `xattr -d com.apple.quarantine ~/.local/bin/configmagic`.
+
+## Vérifier votre téléchargement
+
+Téléchargez `SHA256SUMS.txt` à côté du fichier et lancez, dans le même dossier :
+
+```bash
+sha256sum -c --ignore-missing SHA256SUMS.txt
+```
+
+(sous macOS : `shasum -a 256 -c SHA256SUMS.txt`, en ignorant les lignes des fichiers que vous n'avez pas téléchargés).
+
+## Mettre à jour
+
+Téléchargez la version plus récente et installez-la de la même façon ; vos projets restent où ils sont (voir [Où sont rangées les choses](cli.md#ou-sont-rangees-les-choses)). `configmagic version` indique ce que vous utilisez.
+
+## Et ensuite
+
+[Par où commencer](start/index.md) propose un court guide pour chaque type d'utilisateur, et le [guide de la ligne de commande](cli.md) liste toutes les commandes.
