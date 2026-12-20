@@ -39,10 +39,10 @@ func main() {
 		OnStartup:  app.startup,
 		OnShutdown: app.shutdown,
 		Bind:       []interface{}{app},
-		// ProgramName is the GTK application id: it matches configmagic.desktop, so the
+		// ProgramName is the GTK application id: it matches ConfigMagic.desktop (and the program's file name, which GTK announces otherwise), so the
 		// dock and the task switcher show the cat, not a generic icon. Setting Linux at all
 		// drops Wails' default GPU policy, so it is repeated (issue 2977).
-		Linux: &linux.Options{Icon: appIcon, ProgramName: "configmagic", WebviewGpuPolicy: linux.WebviewGpuPolicyNever},
+		Linux: &linux.Options{Icon: appIcon, ProgramName: "ConfigMagic", WebviewGpuPolicy: linux.WebviewGpuPolicyNever},
 	})
 	if err != nil {
 		println("error:", err.Error())

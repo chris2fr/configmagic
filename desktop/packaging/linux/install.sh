@@ -15,17 +15,17 @@ install -Dm644 "$here/configmagic.svg" "$PREFIX/share/icons/hicolor/scalable/app
 # A bitmap too, for launchers and panels that do not read SVG (the release folder has it; a source checkout has it in desktop/build).
 png="$here/configmagic.png"; [ -f "$png" ] || png="$here/../../build/appicon.png"
 [ -f "$png" ] && install -Dm644 "$png" "$PREFIX/share/icons/hicolor/512x512/apps/configmagic.png"
-install -Dm644 "$here/configmagic.desktop" "$PREFIX/share/applications/configmagic.desktop"
+# The entry is named ConfigMagic.desktop: on Wayland KDE and GNOME find a window's icon by the
+# application id the program announces, which is "ConfigMagic". (Earlier installs wrote configmagic.desktop.)
+app="$PREFIX/share/applications/ConfigMagic.desktop"
+rm -f "$PREFIX/share/applications/configmagic.desktop"
+install -Dm644 "$here/configmagic.desktop" "$app"
 # Absolute Exec so the menu entry works even when ~/.local/bin is not on PATH.
-sed -i "s|^Exec=.*|Exec=$PREFIX/bin/ConfigMagic %u|" "$PREFIX/share/applications/configmagic.desktop"
+sed -i "s|^Exec=.*|Exec=$PREFIX/bin/ConfigMagic %u|" "$app"
 # The icon by absolute path too: it shows even before the system rebuilds its icon cache, and an
 # old cache cannot keep showing a previous logo. (Removing the entry removes the files it names.)
-sed -i "s|^Icon=.*|Icon=$PREFIX/share/icons/hicolor/scalable/apps/configmagic.svg|" "$PREFIX/share/applications/configmagic.desktop"
-# On Wayland the window icon is looked up by the application id the program announces, which is
-# its file name ("ConfigMagic") for builds before v0.1.14 and "configmagic" since. A hidden second
-# entry answers to the first name, so KDE, GNOME and others find the icon either way.
-sed -e 's|^StartupWMClass=.*|StartupWMClass=ConfigMagic|' -e '/^NoDisplay=/d' -e '/^MimeType=/d' -e 's|^Terminal=false|Terminal=false\nNoDisplay=true|' \
-  "$PREFIX/share/applications/configmagic.desktop" > "$PREFIX/share/applications/ConfigMagic.desktop"
+sed -i "s|^StartupWMClass=.*|StartupWMClass=ConfigMagic|" "$app"
+sed -i "s|^Icon=.*|Icon=$PREFIX/share/icons/hicolor/scalable/apps/configmagic.svg|" "$app"
 command -v update-desktop-database >/dev/null && update-desktop-database "$PREFIX/share/applications" 2>/dev/null || true
 command -v gtk-update-icon-cache >/dev/null && gtk-update-icon-cache -q -f -t "$PREFIX/share/icons/hicolor" 2>/dev/null || true
 # KDE keeps its own cache of the menu entries: rebuild it so the icon shows without signing out.
@@ -33,4 +33,4 @@ for k in kbuildsycoca6 kbuildsycoca5; do command -v "$k" >/dev/null && { "$k" >/
 echo "Installed to $PREFIX. Look for ConfigMagic in your application menu."
 command -v xdg-icon-resource >/dev/null && xdg-icon-resource forceupdate 2>/dev/null || true
 echo "If the old icon still shows, sign out and in again, or run: gtk-update-icon-cache -f -t $PREFIX/share/icons/hicolor"
-echo "Remove with: rm $PREFIX/bin/ConfigMagic $PREFIX/share/applications/configmagic.desktop $PREFIX/share/applications/ConfigMagic.desktop $PREFIX/share/icons/hicolor/scalable/apps/configmagic.svg $PREFIX/share/icons/hicolor/512x512/apps/configmagic.png"
+echo "Remove with: rm $PREFIX/bin/ConfigMagic $PREFIX/share/applications/ConfigMagic.desktop $PREFIX/share/icons/hicolor/scalable/apps/configmagic.svg $PREFIX/share/icons/hicolor/512x512/apps/configmagic.png"
