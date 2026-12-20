@@ -16,6 +16,7 @@ import (
 func runServeAdmin(args []string) {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	server.Version = version // the administration page and the discovery document say which program this is
 	switch err := server.RunAdmin(ctx, "serve-admin", args, os.Stdout, os.Stderr); {
 	case err == nil, errors.Is(err, server.ErrHelp):
 	case errors.Is(err, server.ErrUsage):
