@@ -32,6 +32,10 @@ def on_files(files, config):
     return files
 
 
+_DARK = ("<script>if (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) "
+         "document.documentElement.setAttribute('data-bs-theme', 'dark');</script>")
+
+
 def _sites_line(output, french):
     """The ConfigMagic sites, in the footer of every page."""
     en = [("fossil.configmagic.com", "https://fossil.configmagic.com/", "Fossil"), ("admin.configmagic.com", "https://admin.configmagic.com/", "Admin"),
@@ -46,6 +50,8 @@ def _sites_line(output, french):
 def on_post_page(output, page, config):
     french = _is_french(config)
     output = _sites_line(output, french)
+    # follow the system colour scheme, like the apps and the Fossil skin (the theme is light only)
+    output = output.replace("</head>", "    " + _DARK + "\n</head>", 1)
     other_dir = _ROOT / ("docs" if french else "docs-fr")
     if not (other_dir / page.file.src_uri).exists():
         return output

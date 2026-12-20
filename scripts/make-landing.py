@@ -18,15 +18,17 @@ LANDING = """<!DOCTYPE html>
 <link rel="alternate" hreflang="x-default" href="en/">
 <noscript><meta http-equiv="refresh" content="8;url=en/"></noscript>
 <style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;font:1.1rem/1.5 system-ui,sans-serif;color:#1c1f22;background:#f4f6f6;text-align:center}
+body{margin:0;min-height:100vh;display:grid;place-items:center;font:1.1rem/1.5 system-ui,sans-serif;color:#1b1f24;background:#f6f7f9;text-align:center}
 main{padding:2rem;max-width:34rem}
 img{width:160px;height:auto}
 h1{font-size:1.8rem;margin:.5rem 0 1.5rem}
 .go{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
-.go a{display:block;min-width:9rem;padding:.9rem 1.4rem;border-radius:10px;background:#2f6f3e;color:#fff;text-decoration:none;font-weight:600}
-.go a:focus,.go a:hover{background:#245830}
-.sites{margin-top:2rem;font-size:.9rem}.sites a{margin:0 .4rem}
-p{color:#4a5258}
+.go a{display:block;min-width:9rem;padding:.9rem 1.4rem;border-radius:8px;background:#5b3fd1;color:#fff;text-decoration:none;font-weight:600}
+.go a:focus,.go a:hover{background:#4a32b0}
+:focus-visible{outline:3px solid #f5b400;outline-offset:2px}
+.sites{margin-top:2rem;font-size:.9rem}.sites a{margin:0 .4rem;color:#5b3fd1}
+p{color:#667085}
+@media (prefers-color-scheme:dark){body{background:#14161a;color:#e8eaed}p{color:#9aa3b2}.go a{background:#7357e4}.go a:focus,.go a:hover{background:#5b3fd1}.sites a{color:#b9aef7}}
 </style>
 </head>
 <body>
@@ -63,7 +65,7 @@ NOT_FOUND = """<!DOCTYPE html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>404 · ConfigMagic.com</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:1.1rem/1.5 system-ui,sans-serif;color:#1c1f22;background:#f4f6f6;text-align:center}main{padding:2rem;max-width:34rem}a{color:#2f6f3e;font-weight:600}</style></head>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:1.1rem/1.5 system-ui,sans-serif;color:#1b1f24;background:#f6f7f9;text-align:center}main{padding:2rem;max-width:34rem}a{color:#5b3fd1;font-weight:600}@media (prefers-color-scheme:dark){body{background:#14161a;color:#e8eaed}a{color:#b9aef7}}</style></head>
 <body><main>
 <h1>404</h1>
 <p lang="en">This page does not exist. <a href="/en/">Go to the English site</a>.</p>
