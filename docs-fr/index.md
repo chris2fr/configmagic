@@ -55,6 +55,10 @@ Les sites qui composent ConfigMagic (ce site, le site d'administration, le serve
 
 Ce sont des configurations gérées d'une manière ou d'une autre.
 
-### TerrAfrik
-
-https://terrafrik.configmagic.com
+- Principaux sous le dossier Fossil : <https://fossil.configmagic.com>
+  - LesGrandsVoisins : <https://fossil.configmagic.com/lesgrandsvoisins>
+  - LesGrandsVoisins : <https://essai.configmagic.com/essai>
+- ConfigMagic : <https://configmagic.configmagic.com>
+- TerrAfrik : <https://terrafrik.configmagic.com>
+- Chris : <https://chris.configmagic.com>
+- Sviatlana : <https://sviatlana.configmagic.com>
