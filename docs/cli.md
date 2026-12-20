@@ -14,7 +14,25 @@ Opens a local web interface in your browser: list and create projects, see pendi
 
 A native window (built with [Wails](https://wails.io)) with the same interface as `configmagic gui`, plus a native folder picker. Download `ConfigMagic-macos-universal.zip`, `ConfigMagic-windows-amd64.zip` or `ConfigMagic-linux-amd64.tar.gz` from the releases page. The builds are not code-signed: on macOS right-click the app and choose Open the first time, and Windows will show a SmartScreen warning.
 
-**Linux menu entry:** unpack the `.tar.gz` and run `./install.sh`. It puts the program, a launcher and an icon under `~/.local`, so ConfigMagic shows up in your application menu (Manjaro/Arch: `sudo pacman -S webkit2gtk-4.1` first).
+### Installing on Linux
+
+**The desktop app, with a menu entry and an icon.** The script is `install.sh`, and it is inside the archive `ConfigMagic-linux-amd64.tar.gz` of the [release](https://github.com/chris2fr/configmagic/releases), not a separate download:
+
+```bash
+mkdir -p ~/ConfigMagic-install && tar -xzf ConfigMagic-linux-amd64.tar.gz -C ~/ConfigMagic-install
+cd ~/ConfigMagic-install && ./install.sh
+```
+
+It puts the program (`~/.local/bin/ConfigMagic`, capital letters), the cat icon (SVG and PNG), and the menu entry under `~/.local`, refreshes the icon cache, and opens `configmagic://` links in the app. For every user of the machine: `sudo PREFIX=/usr ./install.sh`. Look for ConfigMagic in your application menu; if an old icon still shows after an upgrade, sign out and in again. On Manjaro/Arch install `webkit2gtk-4.1` first (`sudo pacman -S webkit2gtk-4.1`). To remove it, run the `rm` command the script prints at the end.
+
+**The command line only.** Download `configmagic-linux-amd64` (or `-arm64`) and put it on your `PATH` under the name `configmagic`:
+
+```bash
+install -Dm755 configmagic-linux-amd64 ~/.local/bin/configmagic
+configmagic version
+```
+
+If `configmagic version` says the command is not found, check that `~/.local/bin` is on your `PATH` and that the file name is spelled exactly `configmagic`. The server program, `configmagic-server-linux-amd64`, is for servers, not for your own computer (see [configmagic-server](admin/server.md)).
 
 **Open existing:** the *Open existing* box in the sidebar adds a folder that is already a Fossil checkout (for example one made with plain `fossil open`) as a project. Nothing is copied or changed.
 
