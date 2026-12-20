@@ -57,7 +57,8 @@ Ce sont des configurations gérées d'une manière ou d'une autre.
 
 - Principaux sous le dossier Fossil : <https://fossil.configmagic.com>
   - LesGrandsVoisins : <https://fossil.configmagic.com/lesgrandsvoisins>
-  - LesGrandsVoisins : <https://essai.configmagic.com/essai>
+  - Essai : <https://fossil.configmagic.com/essai>
+  - **Pour créer le votre** : <https://acces.configmatic.com/nouveau>
 - ConfigMagic : <https://configmagic.configmagic.com>
 - TerrAfrik : <https://terrafrik.configmagic.com>
 - Chris : <https://chris.configmagic.com>
