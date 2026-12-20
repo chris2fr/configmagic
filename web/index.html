@@ -325,6 +325,7 @@ const FR = {
  "not found": "introuvable",
  "Data folder:": "Dossier des données :",
  "Open Fossil UI": "Ouvrir l'interface Fossil",
+ "Open on the server": "Ouvrir sur le serveur",
  "Starting Fossil…": "Démarrage de Fossil…",
  "Fossil UI opened": "Interface Fossil ouverte",
  "Select a project first": "Choisissez d'abord un projet",
@@ -395,6 +396,7 @@ const desktopCalls = {
   init: (A, p) => A.Init(p.group, p.dir || ''),
   browser: (A, p) => A.OpenInBrowser(),
   fossilui: (A, p) => A.OpenFossilUI(p.group),
+  remoteui: (A, p) => A.OpenRemoteUI(p.group),
   project: (A, p, post) => post ? A.SetProject(p.group, p.name || '', p.description || '') : A.Project(p.group),
   adopt: (A, p) => A.Adopt(p.group || '', p.dir || ''),
   clone: (A, p) => A.Clone(p.group, p.url, p.dir || ''),
@@ -467,7 +469,7 @@ const select = guard(async name => {
   const files = [...st.changes.map(f => `<li>${esc(f)} <span class="muted">(changed)</span></li>`), ...st.extras.map(f => `<li>${esc(f)} <span class="muted">(new)</span></li>`)].join('');
   $('main').innerHTML = `
     <h1>${esc(name)}</h1>
-    <div class="row"><button id="openf">Open folder</button><button id="fossilui">Open Fossil UI</button></div>
+    <div class="row"><button id="openf">Open folder</button><button id="fossilui">Open Fossil UI</button><button id="remoteui" title="The Fossil of this project on its server">Open on the server</button></div>
     <h2>Details</h2>
     <div class="row"><input id="pname" placeholder="display name"></div>
     <div class="row"><textarea id="pdesc" rows="3" placeholder="description"></textarea></div>
@@ -575,6 +577,7 @@ const select = guard(async name => {
   };
   acct();
   $('fossilui').onclick = guard(() => openFossilUI(name));
+  $('remoteui').onclick = guard(() => openRemoteUI(name));
   $('openf').onclick = guard(async () => { const r = await api('openfolder', { group: name }, true); toast(r.text); });
   const act = (id, fn) => $(id).onclick = guard(async () => { const r = await fn(); toast(r.text || 'Done'); select(name); });
   act('switch', () => api('switch', { group: name, name: $('swsel').value }, true));
@@ -633,8 +636,17 @@ async function openFossilUI(name) {
     toast('Fossil UI opened');
   } catch (e) { if (w) w.close(); throw e; }
 }
+async function openRemoteUI(name) {
+  if (!name) throw new Error(t('Select a project first'));
+  const w = bound ? null : window.open('', '_blank');
+  try {
+    const r = await api('remoteui', { group: name });
+    if (w) { w.opener = null; w.location = r.url; }
+  } catch (e) { if (w) w.close(); throw e; }
+}
 const ACTIONS = {
   fossilui: () => openFossilUI(cur),
+  remoteui: () => openRemoteUI(cur),
   new: () => focusField('newname'), clone: () => focusField('cloneurl'), open: () => focusField('opendir'),
   browser: () => $('inbrowser').click(), settings: () => openSettings(), about: () => openAbout(),
   'lang-en': () => setLang('en'), 'lang-fr': () => setLang('fr'),
@@ -648,7 +660,7 @@ function setTheme(v) { localStorage.setItem('cm_theme', v); applyTheme(v); }
 
 // Same items as the native menu in the desktop app (desktop/menu.go).
 const MENU = [
-  ['File', [['New project…', 'new'], ['Clone…', 'clone'], ['Open existing…', 'open'], '-', ['Open Fossil UI', 'fossilui'], ['Settings…', 'settings']]],
+  ['File', [['New project…', 'new'], ['Clone…', 'clone'], ['Open existing…', 'open'], '-', ['Open Fossil UI', 'fossilui'], ['Open on the server', 'remoteui'], ['Settings…', 'settings']]],
   ['View', [['English', 'lang-en'], ['Français', 'lang-fr'], '-', ['System', 'theme-system'], ['Light', 'theme-light'], ['Dark', 'theme-dark']]],
   ['Sites', [['Administration site', 'site-admin'], ['Fossil server', 'site-fossil'], ['Request access page', 'site-access'], ["ConfigMagic's own project", 'site-project']]],
   ['Help', [['Documentation', 'docs'], ['The ConfigMagic sites', 'sites'], ['Source code', 'source'], '-', ['About ConfigMagic', 'about']]],

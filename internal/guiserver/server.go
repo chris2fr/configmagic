@@ -126,6 +126,10 @@ func (s *server) routes() http.Handler {
 		u, err := core.StartFossilUI(d)
 		return map[string]any{"url": u}, err
 	}))))
+	mux.HandleFunc("/api/remoteui", s.guard(s.withGroup(func(d string, _ *http.Request) (any, error) {
+		u, err := core.RemoteUIURL(d)
+		return map[string]any{"url": u}, err
+	})))
 	mux.HandleFunc("/api/project", s.guard(s.withGroup(func(d string, r *http.Request) (any, error) {
 		if r.Method == http.MethodPost {
 			q := r.URL.Query()
