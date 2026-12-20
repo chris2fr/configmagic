@@ -2,6 +2,7 @@
 package main
 
 import (
+	_ "embed"
 	"os"
 
 	"github.com/chris2fr/configmagic/internal/core"
@@ -9,7 +10,13 @@ import (
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
 	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
+	"github.com/wailsapp/wails/v2/pkg/options/linux"
 )
+
+// appIcon is the window icon on Linux (the launcher entry has its own, see packaging/linux).
+//
+//go:embed build/appicon.png
+var appIcon []byte
 
 func main() {
 	// A configmagic:// link on the command line only prefills the Clone form.
@@ -32,6 +39,10 @@ func main() {
 		OnStartup:  app.startup,
 		OnShutdown: app.shutdown,
 		Bind:       []interface{}{app},
+		// ProgramName is the GTK application id: it matches configmagic.desktop, so the
+		// dock and the task switcher show the cat, not a generic icon. Setting Linux at all
+		// drops Wails' default GPU policy, so it is repeated (issue 2977).
+		Linux: &linux.Options{Icon: appIcon, ProgramName: "configmagic", WebviewGpuPolicy: linux.WebviewGpuPolicyNever},
 	})
 	if err != nil {
 		println("error:", err.Error())

@@ -12,10 +12,18 @@ bin="$here/ConfigMagic"
 [ -f "$bin" ] || { echo "ConfigMagic program not found. Unpack the release .tar.gz and run install.sh from there, or build it with 'just desktop' first." >&2; exit 1; }
 install -Dm755 "$bin" "$PREFIX/bin/ConfigMagic"
 install -Dm644 "$here/configmagic.svg" "$PREFIX/share/icons/hicolor/scalable/apps/configmagic.svg"
+# A bitmap too, for launchers and panels that do not read SVG (the release folder has it; a source checkout has it in desktop/build).
+png="$here/configmagic.png"; [ -f "$png" ] || png="$here/../../build/appicon.png"
+[ -f "$png" ] && install -Dm644 "$png" "$PREFIX/share/icons/hicolor/512x512/apps/configmagic.png"
 install -Dm644 "$here/configmagic.desktop" "$PREFIX/share/applications/configmagic.desktop"
 # Absolute Exec so the menu entry works even when ~/.local/bin is not on PATH.
-sed -i "s|^Exec=.*|Exec=$PREFIX/bin/ConfigMagic|" "$PREFIX/share/applications/configmagic.desktop"
+sed -i "s|^Exec=.*|Exec=$PREFIX/bin/ConfigMagic %u|" "$PREFIX/share/applications/configmagic.desktop"
+# The icon by absolute path too: it shows even before the system rebuilds its icon cache, and an
+# old cache cannot keep showing a previous logo. (Removing the entry removes the files it names.)
+sed -i "s|^Icon=.*|Icon=$PREFIX/share/icons/hicolor/scalable/apps/configmagic.svg|" "$PREFIX/share/applications/configmagic.desktop"
 command -v update-desktop-database >/dev/null && update-desktop-database "$PREFIX/share/applications" 2>/dev/null || true
-command -v gtk-update-icon-cache >/dev/null && gtk-update-icon-cache -q -t "$PREFIX/share/icons/hicolor" 2>/dev/null || true
+command -v gtk-update-icon-cache >/dev/null && gtk-update-icon-cache -q -f -t "$PREFIX/share/icons/hicolor" 2>/dev/null || true
 echo "Installed to $PREFIX. Look for ConfigMagic in your application menu."
-echo "Remove with: rm $PREFIX/bin/ConfigMagic $PREFIX/share/applications/configmagic.desktop $PREFIX/share/icons/hicolor/scalable/apps/configmagic.svg"
+command -v xdg-icon-resource >/dev/null && xdg-icon-resource forceupdate 2>/dev/null || true
+echo "If the old icon still shows, sign out and in again, or run: gtk-update-icon-cache -f -t $PREFIX/share/icons/hicolor"
+echo "Remove with: rm $PREFIX/bin/ConfigMagic $PREFIX/share/applications/configmagic.desktop $PREFIX/share/icons/hicolor/scalable/apps/configmagic.svg $PREFIX/share/icons/hicolor/512x512/apps/configmagic.png"

@@ -140,5 +140,15 @@ input[type=text], input[type=password], input[type=search], select, textarea { m
   .timelineModernDetail { color: #b8c0cc; }
   .timelineHash { color: #cfc6ff; }
   .debug { background: #2a2616; color: #f3e9b8; border-color: #6b5f2a; }
+  /* Fossil paints these with light colours and no text colour: give them dark ones */
+  .timelineSelected, tr.timelineSelected td, .brlist > table > tbody > tr.selected, body.branch .brlist > table > tbody > tr.selected { background-color: #3a3417; color: #f3e9b8; }
+  tr.timelineCurrent td { color: #e8eaed; }
+  .timelineSecondary { background-color: #16323a; color: #e8eaed; }
+  div.forumSel { background-color: #1d2b3d; color: #e8eaed; }
+  div.forumObs { color: #8a93a0; }
+  div.forumEdit, div.forumTimeline { border-color: #4a515c; }
+  div.sidebox { background-color: #1e2127; color: #e8eaed; }
+  div.filetreeline:hover, .fileage tr:hover { background-color: #232830; }
+  div.forumpost-closure-warning { background: #5a4a00; color: #fff3c4; }
   .skip-link { background: #14161a; color: #e8eaed; border-color: #b9aef7; }
 }

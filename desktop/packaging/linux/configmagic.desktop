@@ -9,3 +9,4 @@ Terminal=false
 Categories=Development;Utility;
 Keywords=configuration;fossil;config;
 MimeType=x-scheme-handler/configmagic;
+StartupWMClass=configmagic
