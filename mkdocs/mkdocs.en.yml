@@ -26,6 +26,7 @@ extra_css:
 
 nav:
     - Home: index.md
+    - Download and installation: download.md
     - Start here:
         - Pick your path: start/index.md
         - I just joined: start/joined.md

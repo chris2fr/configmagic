@@ -40,7 +40,7 @@ def _sites_line(output, french):
     """The ConfigMagic sites, in the footer of every page."""
     en = [("fossil.configmagic.com", "https://fossil.configmagic.com/", "Fossil"), ("admin.configmagic.com", "https://admin.configmagic.com/", "Admin"),
           ("acces.configmagic.com", "https://acces.configmagic.com/", "Accès" if french else "Access")]
-    app = "/fr/cli/#desktop-app" if french else "/en/cli/#desktop-app"
+    app = "/fr/download/" if french else "/en/download/"
     links = " · ".join('<a href="%s">%s</a>' % (u, n) for _, u, n in en)
     links += ' · <a href="https://www.configmagic.com%s">%s</a>' % (app, "Application" if french else "App")
     line = '<p class="cm-sites">%s : %s</p>' % ("Les sites de ConfigMagic" if french else "The ConfigMagic sites", links)

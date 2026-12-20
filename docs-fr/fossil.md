@@ -43,6 +43,21 @@ Fossil est moins répandu que Git : moins de gens le connaissent déjà, moins d
 
 Chaque projet (un système, un serveur, un client) a son propre dépôt, rangé dans `~/.configmagic/repos/<projet>.fossil`. Un projet peut être partagé, sauvegardé ou retiré sans toucher aux autres.
 
+## Installer Fossil
+
+**En général, inutile.** Les téléchargements pour Linux (amd64), macOS et Windows incluent [Fossil](https://fossil-scm.org) 2.28 et le décompressent au premier lancement. **Seulement si** vous utilisez la version arm64 pour Linux, ou compilez ConfigMagic vous-même, Fossil doit être installé (le programme vous indique la commande pour votre système s'il manque) :
+
+| Système | Commande |
+|---|---|
+| Debian, Ubuntu | `sudo apt install fossil` |
+| Fedora, RHEL | `sudo dnf install fossil` |
+| Arch, Manjaro | `sudo pacman -S fossil` |
+| macOS | `brew install fossil` |
+| Windows | `scoop install fossil` ou `choco install fossil` |
+| Autre | [téléchargements prêts à l'emploi](https://fossil-scm.org/home/uv/download.html) |
+
+Pour utiliser votre propre Fossil plutôt que celui inclus, définissez `CONFIGMAGIC_FOSSIL=/chemin/vers/fossil` ou choisissez-le dans les Paramètres. Un serveur qui héberge des projets fait tourner Fossil comme serveur web et doit l'avoir installé ; voir [Héberger un projet](start/hosting.md).
+
 ## Politique sur les secrets
 
 ConfigMagic documente **où** sont les mots de passe et identifiants et **comment y accéder**, jamais les secrets eux-mêmes. Écrivez `db_password = voir le coffre : kv/prod/db`, pas le mot de passe. La commande `configmagic commit` recherche les identifiants et refuse de valider tout ce qui y ressemble : une clé privée, ou `password`, `secret`, `token` ou `api_key` suivi de `:` ou `=` et d'une valeur. Une valeur qui **désigne** le secret est acceptée : un chemin (`/run/credentials/db`, `~/.config/app/token`), une variable (`$DB_PASSWORD`, `${TOKEN}`, `VAULT_TOKEN`), une référence (`vault:…`, `file:…`, `op://…`), un appel (`os.Getenv("X")`), un masque (`********`), un mot comme `none` ou `required`, ou une valeur qui commence par `example`, `your` ou `<`. Si une vraie ligne est signalée à tort, écrivez-la sous l'une de ces formes, ou donnez-nous la ligne pour que le contrôle l'apprenne.
