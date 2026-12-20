@@ -7,3 +7,4 @@ site
 /.venv/
 /internal/fossilbin/blobs/fossil-*
 /fossil-bin/
+__pycache__/
