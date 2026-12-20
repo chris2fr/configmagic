@@ -224,6 +224,8 @@ const FR = {
  "No ConfigMagic skin applied.": "Aucun thème ConfigMagic appliqué.",
  "up to date": "à jour",
  "update available": "mise à jour disponible",
+ "newer than this app": "plus récent que cette application",
+ "update the app": "mettez l'application à jour",
  "edited by hand since": "modifié à la main depuis",
  "Skin applied.": "Thème appliqué.",
  "Previous skin restored.": "Thème précédent rétabli.",
@@ -514,7 +516,7 @@ const select = guard(async name => {
   $('psave').onclick = guard(async () => { await api('project', { group: name, name: $('pname').value, description: $('pdesc').value }, true); toast('Details saved'); });
   const skinInfo = () => api('skin', { group: name }).then(k => {
     $('skinstat').textContent = !k.applied ? t('No ConfigMagic skin applied.')
-      : `${k.skin} v${k.version} · ` + (k.up_to_date ? t('up to date') : `${t('update available')} (v${k.latest})`) + (k.edited ? ' · ' + t('edited by hand since') : '') + (k.index_page ? ' · / → ' + k.index_page : '');
+      : `${k.skin} v${k.version} · ` + (k.up_to_date ? t('up to date') : k.newer ? `${t('newer than this app')} (v${k.latest}): ${t('update the app')}` : `${t('update available')} (v${k.latest})`) + (k.edited ? ' · ' + t('edited by hand since') : '') + (k.index_page ? ' · / → ' + k.index_page : '');
     $('skrestore').disabled = !k.has_backup;
   }).catch(() => { $('skinstat').textContent = ''; $('skrestore').disabled = true; });
   skinInfo();

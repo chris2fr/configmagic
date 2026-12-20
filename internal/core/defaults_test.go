@@ -8,3 +8,14 @@ func TestServerDefaults(t *testing.T) {
 		t.Errorf("%+v", d)
 	}
 }
+
+func TestVersionNewer(t *testing.T) {
+	for _, c := range []struct {
+		a, b string
+		want bool
+	}{{"4", "3", true}, {"3", "4", false}, {"3", "3", false}, {"custom", "3", false}, {"4", "custom", false}, {"10", "9", true}} {
+		if got := versionNewer(c.a, c.b); got != c.want {
+			t.Errorf("versionNewer(%q,%q)=%v", c.a, c.b, got)
+		}
+	}
+}

@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -328,6 +329,7 @@ type SkinState struct {
 	Latest    string `json:"latest"`  // version in this program
 	Lang      string `json:"lang"`
 	At        string `json:"at"`         // when it was applied
+	Newer     bool   `json:"newer"`      // the project has a newer version than this program carries: update the program, not the project
 	UpToDate  bool   `json:"up_to_date"` // the applied skin's files equal this program's
 	Edited    bool   `json:"edited"`     // someone changed the skin since (Fossil's own editor)
 	HasBackup bool   `json:"has_backup"`
@@ -363,6 +365,7 @@ func SkinStatus(dir, repoFile string, o SkinOptions) (SkinState, error) {
 	st.Applied, st.Skin, st.Version, st.Lang, st.At = true, p.Skin, p.Version, p.Lang, p.At
 	st.IndexPage = p.Index
 	st.UpToDate = p.Skin == skinLabel(o) && p.Hash == srcHash
+	st.Newer = !st.UpToDate && p.Skin == skinLabel(o) && versionNewer(p.Version, st.Latest)
 	have := map[string]string{}
 	for _, k := range order {
 		have[k] = cur[k]
@@ -370,4 +373,12 @@ func SkinStatus(dir, repoFile string, o SkinOptions) (SkinState, error) {
 	st.Edited = appliedHash(have, order) != p.Applied
 	_ = texts
 	return st, nil
+}
+
+// versionNewer says whether version a is a larger whole number than b ("4" is newer than "3").
+// Anything else (a "custom" skin, a word) is never newer.
+func versionNewer(a, b string) bool {
+	x, err1 := strconv.Atoi(a)
+	y, err2 := strconv.Atoi(b)
+	return err1 == nil && err2 == nil && x > y
 }

@@ -62,6 +62,8 @@ func runSkin(args []string) {
 			fmt.Println("No skin applied with ConfigMagic (Fossil's own skin, or one set by hand).")
 		case st.UpToDate:
 			fmt.Printf("%s v%s (%s), applied %s: up to date.\n", st.Skin, st.Version, st.Lang, st.At)
+		case st.Newer:
+			fmt.Printf("%s v%s (%s), applied %s: newer than this program's v%s. Update ConfigMagic; do not run skin apply with this version, it would go back to v%s.\n", st.Skin, st.Version, st.Lang, st.At, st.Latest, st.Latest)
 		default:
 			fmt.Printf("%s v%s (%s), applied %s: the program has v%s or changed files; run skin apply to update.\n", st.Skin, st.Version, st.Lang, st.At, st.Latest)
 		}
