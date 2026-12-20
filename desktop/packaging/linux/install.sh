@@ -6,6 +6,8 @@
 set -e
 here="$(cd "$(dirname "$0")" && pwd)"
 PREFIX="${PREFIX:-$HOME/.local}"
+# Menu entries and the launcher need absolute paths: make a relative PREFIX absolute.
+case "$PREFIX" in /*) ;; *) mkdir -p "$PREFIX" && PREFIX="$(cd "$PREFIX" && pwd)" ;; esac
 # The release tarball has ConfigMagic next to this script; a source checkout has it in desktop/build/bin.
 bin="$here/ConfigMagic"
 [ -f "$bin" ] || bin="$here/../../build/bin/ConfigMagic"
