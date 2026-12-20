@@ -19,3 +19,36 @@ code, pre, kbd, samp { font-family: "IBM Plex Mono", ui-monospace, Menlo, Consol
 
 /* the links between the ConfigMagic sites, in the footer */
 .cm-sites { margin: 0.5rem 0 0; font-size: 0.9rem; }
+
+/* One look for the website, the apps, the administration pages and the Fossil skin: the same violet,
+   the same greys, light and dark. Keep these values in step with web/index.html, web/admin.html,
+   web/request.html, skins/configmagic-multilingual/css.txt and scripts/make-landing.py. */
+:root, [data-bs-theme] {
+  --bs-primary: #5b3fd1; --bs-primary-rgb: 91, 63, 209;
+  --bs-link-color: #5b3fd1; --bs-link-color-rgb: 91, 63, 209;
+  --bs-link-hover-color: #4a32b0; --bs-link-hover-color-rgb: 74, 50, 176;
+  --bs-body-bg: #f6f7f9; --bs-body-color: #1b1f24;
+  --bs-border-color: #dde1e7; --bs-secondary-color: #667085;
+  --bs-body-bg-rgb: 246, 247, 249;
+}
+[data-bs-theme="dark"] {
+  --bs-primary: #7357e4; --bs-primary-rgb: 115, 87, 228;
+  --bs-link-color: #b9aef7; --bs-link-color-rgb: 185, 174, 247;
+  --bs-link-hover-color: #d3ccfa; --bs-link-hover-color-rgb: 211, 204, 250;
+  --bs-body-bg: #14161a; --bs-body-color: #e8eaed;
+  --bs-border-color: #2f343c; --bs-secondary-color: #9aa3b2; --bs-tertiary-bg: #1e2127;
+  --bs-body-bg-rgb: 20, 22, 26;
+}
+.navbar.bg-primary { background: #4a32b0 !important; background-image: none !important; }
+[data-bs-theme="dark"] .navbar.bg-primary { background: #2e1f7a !important; background-image: none !important; }
+.bs-sidebar .nav > li > a.active, .bs-sidebar .nav > li > a:hover { color: var(--bs-link-color); }
+.bs-sidebar .nav-link.active { font-weight: 600; }
+:focus-visible { outline: 3px solid #f5b400; outline-offset: 2px; }
+pre, code { background-color: var(--bs-tertiary-bg, #fff); border: 1px solid var(--bs-border-color); border-radius: 6px; }
+code { padding: 0 .25em; border-radius: 4px; }
+pre code { border: 0; padding: 0; background: none; }
+.card, .navbar-collapse.card { background-color: var(--bs-tertiary-bg, #fff); border-color: var(--bs-border-color); }
+table { border-color: var(--bs-border-color); }
+[data-bs-theme="dark"] .table { --bs-table-color: var(--bs-body-color); --bs-table-bg: transparent; }
+[data-bs-theme="dark"] img:not([src$=".svg"]) { filter: brightness(.9); }
+[data-bs-theme="dark"] img[src*="diagram-"] { background: #fff; border-radius: 8px; padding: 6px; }

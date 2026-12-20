@@ -5,8 +5,11 @@
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <style>
 :root{--bg:#f6f7f9;--fg:#1b1f24;--muted:#667085;--card:#fff;--line:#dde1e7;--accent:#5b3fd1;--bad:#b42318;--ok:#067647;color-scheme:light dark;font:16px/1.45 system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root{--bg:#14161a;--fg:#e8eaed;--muted:#9aa3b2;--card:#1e2127;--line:#2f343c;--accent:#9b87f5;--bad:#f97066;--ok:#47cd89}}
+@media (prefers-color-scheme:dark){:root{--bg:#14161a;--fg:#e8eaed;--muted:#9aa3b2;--card:#1e2127;--line:#2f343c;--accent:#7357e4;--bad:#f97066;--on-bad:#14161a;--ok:#47cd89}}
 *{box-sizing:border-box}
+a{color:var(--accent)}@media (prefers-color-scheme:dark){a{color:#b9aef7}}
+:focus-visible{outline:3px solid #f5b400;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 body{margin:0;background:var(--bg);color:var(--fg);padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 main{max-width:34rem;margin:0 auto}
 header{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -18,8 +21,8 @@ button{cursor:pointer;width:auto}button.primary{background:var(--accent);border-
 .seg{display:flex}.seg button{border-radius:0;min-width:48px;margin:0}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}
 .seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .muted{color:var(--muted)}.err{color:var(--bad)}.ok{color:var(--ok)}
-.sites{margin:2rem 0 1rem;font-size:.85rem;color:#64748b}.sites a{color:inherit;margin:0 .35rem}@media (prefers-color-scheme:dark){.sites{color:#9aa3b2}}</style></head><body><main>
-<header><h1 data-i="title">Ask for access</h1><span class="seg"><button id="en" type="button">EN</button><button id="fr" type="button">FR</button></span></header>
+.sites{margin:2rem 0 1rem;font-size:.85rem;color:var(--muted)}.sites a{color:inherit;margin:0 .35rem}</style></head><body><main>
+<header><h1 style="display:flex;align-items:center;gap:.5rem"><img src="/icon.svg" alt="" width="32" height="32"><span data-i="title">Ask for access</span></h1><span class="seg"><button id="en" type="button">EN</button><button id="fr" type="button">FR</button></span></header>
 <p id="who" class="muted"></p>
 <form id="f">
 <label for="proj" data-i="project">Project</label><input id="proj" required maxlength="200" autocapitalize="none" autocomplete="off" spellcheck="false">
