@@ -32,8 +32,20 @@ def on_files(files, config):
     return files
 
 
+def _sites_line(output, french):
+    """The ConfigMagic sites, in the footer of every page."""
+    en = [("fossil.configmagic.com", "https://fossil.configmagic.com/", "Fossil"), ("admin.configmagic.com", "https://admin.configmagic.com/", "Admin"),
+          ("acces.configmagic.com", "https://acces.configmagic.com/", "Accès" if french else "Access")]
+    app = "/fr/cli/#desktop-app" if french else "/en/cli/#desktop-app"
+    links = " · ".join('<a href="%s">%s</a>' % (u, n) for _, u, n in en)
+    links += ' · <a href="https://www.configmagic.com%s">%s</a>' % (app, "Application" if french else "App")
+    line = '<p class="cm-sites">%s : %s</p>' % ("Les sites de ConfigMagic" if french else "The ConfigMagic sites", links)
+    return output.replace("</footer>", "    " + line + "\n</footer>", 1)
+
+
 def on_post_page(output, page, config):
     french = _is_french(config)
+    output = _sites_line(output, french)
     other_dir = _ROOT / ("docs" if french else "docs-fr")
     if not (other_dir / page.file.src_uri).exists():
         return output

@@ -33,7 +33,7 @@ dialog::backdrop{background:#0008}
 .dlgact{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
 #toast{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));max-width:40rem;margin:0 auto;padding:10px 14px;border-radius:10px;background:var(--card);border:1px solid var(--bad);color:var(--bad);display:none;z-index:10}
 @media (max-width:520px){.item .acts{width:100%}.item .acts button{flex:1 1 auto}}
-</style></head><body><main>
+.sites{margin:2rem 0 1rem;font-size:.85rem;color:#64748b}.sites a{color:inherit;margin:0 .35rem}@media (prefers-color-scheme:dark){.sites{color:#9aa3b2}}</style></head><body><main>
 <header><h1 data-i="title">Administration</h1>
 <span class="seg"><button id="en">EN</button><button id="fr">FR</button></span></header>
 <p id="who" class="muted"></p><p id="ver" class="muted" style="font-size:.85rem"></p><p id="err" class="err" role="alert"></p>
@@ -53,6 +53,9 @@ dialog::backdrop{background:#0008}
 <p id="ss" class="muted"></p>
 <div class="form"><button id="sp" data-i="previewskin">Preview the changes</button> <button id="sr" data-i="restoreskin">Restore the previous skin</button></div>
 <p id="pw" class="muted"></p>
+<nav class="sites" id="sites" aria-label="ConfigMagic"></nav>
+<script>(function(){var fr=(document.documentElement.lang||"").slice(0,2)=="fr",h=location.hostname,L=[["www.configmagic.com","https://www.configmagic.com/"+(fr?"fr":"en")+"/","www"],["fossil.configmagic.com","https://fossil.configmagic.com/","Fossil"],["admin.configmagic.com","https://admin.configmagic.com/","Admin"],["acces.configmagic.com","https://acces.configmagic.com/",fr?"Accès":"Access"],["www.configmagic.com","https://www.configmagic.com/"+(fr?"fr":"en")+"/cli/#desktop-app",fr?"Application":"App"]];
+if(!/(^|\.)configmagic\.com$/.test(h))L=[L[0],L[4]];var n=document.getElementById("sites");L.forEach(function(x,i){if(x[0]==h&&i!=4)return;var a=document.createElement("a");a.href=x[1];a.textContent=x[2];n.appendChild(a)})})();</script>
 </main>
 <dialog id="dlg"><form method="dialog" id="dform"><h2 id="dtitle" style="margin-top:0"></h2><div id="dbody"></div><div class="dlgact"><button value="cancel" id="dno" data-i="cancel">Cancel</button><button value="ok" id="dyes" class="primary" data-i="ok">OK</button></div></form></dialog>
 <div id="toast" role="alert"></div>
