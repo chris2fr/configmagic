@@ -25,6 +25,8 @@ In the sidebar, under **Clone**, type the project's name first: the address belo
 
 To start a project that does not exist on the server yet, press **Create on the server…** (also *Sites → Create a project on the server*). It opens the server's creation page in your browser; once it is created, come back and clone it by name.
 
+**The other way round.** For a project you started on your machine, open it, then in *Remote & sync* press **Create it on the server…**, and once it exists press **Publish to the server**: the address is suggested from the project's name, and everything is sent. The project must be new on the server: Fossil refuses to send a project to a server project that has a different identity. To work on a project that already exists there, clone it instead.
+
 If you already have a project on your computer (a folder or a `.fossil` file), use **Open existing** instead.
 
 ## 3. Change files

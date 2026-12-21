@@ -341,6 +341,13 @@ const FR = {
  "Accounts": "Comptes",
  "Administration site": "Site d'administration",
  "Server for Clone": "Serveur pour Cloner",
+ "Publish to the server": "Publier sur le serveur",
+ "Create it on the server…": "Le créer sur le serveur…",
+ "Project not on the server yet? Create it there first, then Publish.": "Projet pas encore sur le serveur ? Créez-le d'abord là-bas, puis publiez.",
+ "Sets the remote to the address above and sends everything to it. The project must already exist on the server.": "Fixe la source distante sur l'adresse ci-dessus et y envoie tout. Le projet doit déjà exister sur le serveur.",
+ "Type the server address first": "Saisissez d'abord l'adresse du serveur",
+ "Published": "Publié",
+ "If the project does not exist on the server yet, use \"Create it on the server…\" first.": "Si le projet n'existe pas encore sur le serveur, utilisez d'abord « Le créer sur le serveur… ».",
  "Create on the server…": "Créer sur le serveur…",
  "Create a project on the server": "Créer un projet sur le serveur",
  "Opens the request page of the server in your browser": "Ouvre la page de demande du serveur dans votre navigateur",
@@ -499,6 +506,8 @@ const select = guard(async name => {
     <p class="muted">Merging leaves the result uncommitted so you can review it. Commit to finish, or undo.</p>
     <h2>Remote &amp; sync</h2>
     <div class="row"><input id="remote" placeholder="https://host/repo"><button id="setremote">Set remote</button><button class="primary" id="sync">Sync</button></div>
+    <div class="row"><button id="publish" title="Sets the remote to the address above and sends everything to it. The project must already exist on the server.">Publish to the server</button><button id="publishnew">Create it on the server…</button></div>
+    <p class="muted">Project not on the server yet? Create it there first, then Publish.</p>
     <div class="row"><label><input type="checkbox" id="autosync"> Auto-sync on commit</label></div>
     <h2>Skin</h2>
     <p class="muted" id="skinstat"></p>
@@ -520,10 +529,17 @@ const select = guard(async name => {
     </div>
     <h2>Go to version</h2>
     <div class="row"><input id="ver" placeholder="version hash, tag or date"><button id="rb">Check out</button><button id="up">Back to latest</button></div>`;
-  api('remote', { group: name }).then(r => { const m = r.text.match(/(https?|ssh|file):\/\/\S+/); $('remote').value = m ? m[0] : ''; }).catch(() => {});
+  api('remote', { group: name }).then(r => { const m = r.text.match(/(https?|ssh|file):\/\/\S+/); $('remote').value = m ? m[0] : cloneBase + slug(name); }).catch(() => {});
   api('setting', { group: name, name: 'autosync' }).then(r => $('autosync').checked = /\b(1|on|true)\s*$/i.test(r.text.trim())).catch(() => {});
   $('setremote').onclick = guard(async () => { await api('remote', { group: name, url: $('remote').value.trim() }, true); toast('Remote saved'); });
   $('sync').onclick = guard(async () => { toast('Syncing…'); const r = await api('sync', { group: name }, true); toast(r.text || 'Synced'); select(name); });
+  $('publish').onclick = guard(async () => {
+    const u = $('remote').value.trim(); if (!/^https?:\/\//.test(u)) throw new Error(t('Type the server address first'));
+    await api('remote', { group: name, url: u }, true); toast('Publishing…');
+    try { const r = await api('sync', { group: name }, true); toast(r.text || t('Published')); select(name); }
+    catch (e) { throw new Error(e.message + ' — ' + t('If the project does not exist on the server yet, use "Create it on the server…" first.')); }
+  });
+  $('publishnew').onclick = () => openURL('https://acces.configmagic.com/nouveau');
   $('autosync').onchange = guard(async () => { const box = $('autosync'); try { await api('autosync', { group: name, value: box.checked ? 'on' : 'off' }, true); toast('Saved'); } catch (e) { box.checked = !box.checked; throw e; } });
   applyI18n($('main'));
   api('project', { group: name }).then(r => { $('pname').value = r.name; $('pdesc').value = r.description; }).catch(() => {});
