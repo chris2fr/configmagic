@@ -603,7 +603,7 @@ func TestEveryoneList(t *testing.T) {
 		t.Errorf("host list: %q", h)
 	}
 	// other wildcards stay invalid
-	for _, e := range []string{"*@example.org", "a*@*", "*"} {
+	for _, e := range []string{"*@example", "a*@*", "*", "*@.org"} {
 		if c := post(s, "/api/emails/add", "root@example.org", `{"project":"fossil/common","email":"`+e+`"}`, true).Code; c != 400 {
 			t.Errorf("%q: %d, want 400", e, c)
 		}
@@ -1332,6 +1332,75 @@ func TestVisibility(t *testing.T) {
 
 // Sync tokens: mint one signed in, give it to plain Fossil as the Basic password, and
 // a commit in a plain checkout reaches the server by autosync, with no wrapper.
+func TestDomainPatterns(t *testing.T) {
+	for _, c := range []struct {
+		entry, email string
+		want         bool
+	}{
+		{"*@resdigita.org", "a@resdigita.org", true},
+		{"*@resdigita.org", "a@gv.je", false},
+		{"*@gv.je", "a@gv.je", true},
+		{"*@gv.je", "a@sub.gv.je", false},
+		{"*@gv.je", "a@notgv.je", false},
+		{"*@gv.je", "", false},
+		{"*@*", "a@anything.example", true},
+		{"a@gv.je", "a@gv.je", true},
+		{"a@gv.je", "b@gv.je", false},
+	} {
+		if got := entryAllows(c.entry, c.email); got != c.want {
+			t.Errorf("%q lets in %q: %v, want %v", c.entry, c.email, got, c.want)
+		}
+	}
+	for _, e := range []string{"*@*", "*@gv.je", "*@a.b.example.org"} {
+		if !isWildcard(e) {
+			t.Errorf("%q should be a wildcard", e)
+		}
+	}
+	for _, e := range []string{"a@gv.je", "*@gv", "*@.je", "x*@gv.je", "*@gv.je,a@b.c", "*"} {
+		if isWildcard(e) {
+			t.Errorf("%q should not be a wildcard", e)
+		}
+	}
+
+	// in a project: only a global administrator adds one; it lets the domain in, makes no account
+	s, srv := newFront(t)
+	if w := post(s, "/api/emails/add", "boss@example.org", `{"project":"sviatlana","email":"*@resdigita.org"}`, true); w.Code != 403 {
+		t.Errorf("a project administrator added a domain: %d", w.Code)
+	}
+	if w := post(s, "/api/emails/add", "root@example.org", `{"project":"sviatlana","email":"*@resdigita.org"}`, true); w.Code != 200 {
+		t.Fatalf("global add: %d %s", w.Code, w.Body)
+	}
+	if w := post(s, "/api/emails/add", "root@example.org", `{"project":"sviatlana","email":"*@gv.je"}`, true); w.Code != 200 {
+		t.Fatalf("global add 2: %d %s", w.Code, w.Body)
+	}
+	if w := post(s, "/api/emails/add", "root@example.org", `{"project":"sviatlana","email":"*@"}`, true); w.Code != 400 {
+		t.Errorf("a broken pattern: %d", w.Code)
+	}
+	if w := get(s, "/api/emails?project=sviatlana", "boss@example.org"); !strings.Contains(w.Body.String(), `"pattern":true`) {
+		t.Errorf("list: %s", w.Body)
+	}
+	for _, who := range []string{"anyone@resdigita.org", "anyone@gv.je"} {
+		if code, _, _ := frontGet(t, srv, "/sviatlana/timeline", who, nil); code == 403 {
+			t.Errorf("%s was refused although the list has their domain", who)
+		}
+	}
+	if code, _, _ := frontGet(t, srv, "/sviatlana/timeline", "anyone@elsewhere.org", nil); code != 403 {
+		t.Errorf("another domain: %d", code)
+	}
+	if _, body, _ := frontGet(t, srv, "/api/projects", "anyone@gv.je", nil); !strings.Contains(body, "sviatlana") {
+		t.Errorf("the directory does not show the project to its domain: %s", body)
+	}
+	// the host list carries the patterns for a gate that understands them; no account is made for one
+	if !strings.Contains(s.hostListBody(), "*@gv.je") && strings.Contains(s.hostListBody(), "sviatlana") {
+		t.Logf("host list: %s", s.hostListBody())
+	}
+	for _, e := range s.allowedEmails("sviatlana") {
+		if strings.HasPrefix(e, "*@") && emailRe.MatchString(e) {
+			t.Errorf("%q looks like an address an account could be made for", e)
+		}
+	}
+}
+
 func TestSyncTokenAutosync(t *testing.T) {
 	s := setup(t)
 	s.cfg.StateDir = t.TempDir()

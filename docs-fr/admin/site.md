@@ -107,9 +107,13 @@ Sur la porte d’entrée, `/` liste ce que la personne peut voir : pour qui n’
 
 ## Un dépôt ouvert à tout le monde
 
-Une liste peut contenir un seul joker, `*@*`, qui veut dire « toute personne que la connexion laisse passer ». C'est pour un dépôt commun que peut utiliser toute personne ayant un compte chez votre fournisseur d'identité. Seul un **administrateur général** peut l'ajouter, avec **Autoriser toute personne connectée** sur la page d'administration (un administrateur de projet reçoit un refus) ; les autres motifs, comme `*@example.org`, ne sont pas acceptés. Il s'écrit dans la liste du projet comme une adresse ordinaire et, pour un projet en sous-dossier, dans le fichier `--host-list`.
+Une liste peut contenir un seul joker, `*@*`, qui veut dire « toute personne que la connexion laisse passer ». C'est pour un dépôt commun que peut utiliser toute personne ayant un compte chez votre fournisseur d'identité. Seul un **administrateur général** peut l'ajouter, avec **Autoriser toute personne connectée** sur la page d'administration (un administrateur de projet reçoit un refus) ; c'est le seul joker, avec les motifs de domaine ci-dessous. Il s'écrit dans la liste du projet comme une adresse ordinaire et, pour un projet en sous-dossier, dans le fichier `--host-list`.
 
 Deux choses à savoir. D'abord, le joker n'est que le souhait de la liste : une barrière qui lit des adresses exactes (comme le fichier d'e-mails authentifiés d'oauth2-proxy) ne le comprend pas. Quand la liste de l'hôte contient `*@*`, réglez la barrière pour laisser passer toute personne connectée (pour oauth2-proxy, `--email-domain='*'`) et retirez le fichier pour cet hôte. Ensuite, la liste de l'hôte est une seule liste pour tout l'hôte : ouvrir la barrière laisse tout le monde atteindre la porte de **tous** les dépôts ; les dépôts qui doivent rester privés restent donc protégés par leurs propres comptes Fossil (un compte n'est créé que pour les personnes de la liste de ce dépôt).
+
+### Tout un domaine, ou plusieurs
+
+Une liste peut aussi contenir des **motifs de domaine** : `*@resdigita.org` laisse entrer toute personne que la connexion admet avec une adresse exactement à ce domaine (pas ses sous-domaines). Mettez un motif par ligne, pour autant de domaines que les mêmes personnes en utilisent : si tout le monde chez resdigita.org a aussi une adresse gv.je, listez `*@resdigita.org` et `*@gv.je`. Comme `*@*`, seul un **administrateur général** peut en ajouter un (à saisir dans la zone « E-mails autorisés », sous la forme `*@domaine`). Un motif ne crée aucun compte Fossil (la personne doit encore en avoir un, créé à sa demande ou par un administrateur), et la porte d'entrée, le répertoire des projets et la page de demande d'accès le respectent. Il est aussi écrit dans le fichier `--host-list`, avec la même réserve que pour `*@*` : une barrière qui lit des adresses exactes ne comprend pas les motifs.
 
 ## Demandes d'accès
 

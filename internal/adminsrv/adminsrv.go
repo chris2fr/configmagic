@@ -390,10 +390,11 @@ func (s *Server) Handler() http.Handler {
 			Email      string `json:"email"`
 			HasAccount bool   `json:"has_account"`
 			Everyone   bool   `json:"everyone,omitempty"`
+			Pattern    bool   `json:"pattern,omitempty"`
 		}
 		rows := []row{}
 		for _, e := range s.allowedEmails(project) {
-			rows = append(rows, row{e, have[e], e == Everyone})
+			rows = append(rows, row{e, have[e], e == Everyone, domainRe.MatchString(e)})
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"project": project, "emails": rows})
 	}))

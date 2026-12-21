@@ -61,7 +61,7 @@ func (s *Server) reconcileProject(project string, dry, revoke bool, r *AccountsR
 		have[strings.ToLower(u.Login)] = true
 	}
 	for _, e := range list {
-		if e == Everyone || !emailRe.MatchString(e) || len(e) > 254 || have[e] {
+		if isWildcard(e) || !emailRe.MatchString(e) || len(e) > 254 || have[e] {
 			continue
 		}
 		if !dry {

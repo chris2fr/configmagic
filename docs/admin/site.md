@@ -111,9 +111,13 @@ On the front door, `/` lists what the visitor may see: for someone who is not si
 
 ## A repository open to everyone
 
-A list may hold one wildcard, `*@*`, meaning "whoever the sign-in lets through". It is for a common repository that anyone with an account at your identity provider may use. Only a **global administrator** can add it, with **Allow everyone who signs in** on the administration page (a project administrator gets a refusal); other patterns such as `*@example.org` are not accepted. It is written to the project's list like any address and, for a project in a subfolder, to the `--host-list` file.
+A list may hold one wildcard, `*@*`, meaning "whoever the sign-in lets through". It is for a common repository that anyone with an account at your identity provider may use. Only a **global administrator** can add it, with **Allow everyone who signs in** on the administration page (a project administrator gets a refusal); it is the only wildcard besides the domain patterns below. It is written to the project's list like any address and, for a project in a subfolder, to the `--host-list` file.
 
 Two things to know. First, the wildcard is only the list's wish: a gate that reads exact addresses (such as oauth2-proxy's authenticated-e-mails file) does not understand it. Where the host list holds `*@*`, set the gate to let every signed-in person through (for oauth2-proxy, `--email-domain='*'`) and drop the file for that host. Second, the host list is one list for the whole host: opening the gate lets everyone reach **every** repository's front door, so keep the repositories that must stay private protected by their own Fossil accounts (an account is created only for people on that repository's own list).
+
+### A whole domain, or several
+
+A list may also hold **domain patterns**: `*@resdigita.org` lets in whoever the sign-in admits with an address at exactly that domain (not its subdomains). Put one pattern per line, for as many domains as the same people use: if everyone at resdigita.org also has a gv.je address, list both `*@resdigita.org` and `*@gv.je`. Like `*@*`, only a **global administrator** can add one (type it in the "Allowed e-mails" box, in the form `*@domain`). A pattern makes no Fossil account (the person still needs one, made when they ask or by an administrator), and the front door, the project directory and the access-request page all honour it. It is also written to the `--host-list` file, with the same caveat as `*@*`: a gate that reads exact addresses does not understand patterns.
 
 ## Access requests
 
