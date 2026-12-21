@@ -23,6 +23,8 @@ Si le projet est derrière la connexion de l'équipe, **connectez-vous d'abord u
 
 Dans le menu latéral, sous **Cloner**, saisissez d'abord le nom du projet : l'adresse en dessous se remplit seule (`https://fossil.configmagic.com/` suivi du nom, par exemple `https://fossil.configmagic.com/sviatlana`). Les noms deviennent de simples noms de fichier en minuscules (lettres, chiffres, `.` `_` `-`). Pour cloner depuis un autre serveur, modifiez l'adresse, ou changez le serveur de départ dans **Réglages → Serveur pour Cloner**. Puis **Cloner** ; le projet apparaît dans la liste.
 
+Pour démarrer un projet qui n'existe pas encore sur le serveur, appuyez sur **Créer sur le serveur…** (aussi *Sites → Créer un projet sur le serveur*). La page de création du serveur s'ouvre dans votre navigateur ; une fois le projet créé, revenez le cloner par son nom.
+
 Si vous avez déjà un projet sur votre ordinateur (un dossier ou un fichier `.fossil`), utilisez plutôt **Ouvrir un existant**.
 
 ## 3. Modifier des fichiers

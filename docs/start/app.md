@@ -23,6 +23,8 @@ If the project is behind the team's sign-in, **sign in once first** (see [Comman
 
 In the sidebar, under **Clone**, type the project's name first: the address below is filled in for you (`https://fossil.configmagic.com/` followed by the name, for instance `https://fossil.configmagic.com/sviatlana`). Names become plain lower-case file names (letters, digits, `.` `_` `-`). To clone from another server, edit the address, or change the starting server in **Settings → Server for Clone**. Then **Clone**; the project appears in the list.
 
+To start a project that does not exist on the server yet, press **Create on the server…** (also *Sites → Create a project on the server*). It opens the server's creation page in your browser; once it is created, come back and clone it by name.
+
 If you already have a project on your computer (a folder or a `.fossil` file), use **Open existing** instead.
 
 ## 3. Change files

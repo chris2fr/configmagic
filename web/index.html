@@ -94,7 +94,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <h2>Clone</h2>
   <div class="row"><input id="clonename" placeholder="project name (e.g. acme)" autocapitalize="none" spellcheck="false"></div>
   <div class="row"><input id="cloneurl" placeholder="https://host/repo"></div>
-  <div class="row"><button id="clone">Clone</button></div>
+  <div class="row"><button id="clone">Clone</button><button id="newserver" title="Opens the request page of the server in your browser">Create on the server…</button></div>
   <h2>Open existing</h2>
   <div class="row"><input id="opendir" placeholder="existing checkout folder or .fossil file"><button id="browse2" hidden>Folder…</button><button id="browse3" hidden>File…</button></div>
   <div class="row"><input id="openname" placeholder="project name (default: folder name)"></div>
@@ -341,6 +341,9 @@ const FR = {
  "Accounts": "Comptes",
  "Administration site": "Site d'administration",
  "Server for Clone": "Serveur pour Cloner",
+ "Create on the server…": "Créer sur le serveur…",
+ "Create a project on the server": "Créer un projet sur le serveur",
+ "Opens the request page of the server in your browser": "Ouvre la page de demande du serveur dans votre navigateur",
  "Address the Clone window starts from; the project name is added after it. Empty uses ConfigMagic's.": "Adresse de départ de la fenêtre Cloner ; le nom du projet s'y ajoute. Vide : celle de ConfigMagic.",
  "Type a project name first": "Saisissez d'abord un nom de projet",
  "project name (e.g. acme)": "nom du projet (ex. acme)",
@@ -618,6 +621,7 @@ $('clone').onclick = guard(async () => {
   toast('Cloning…'); await api('clone', { group: name, url }, true);
   resetClone(); toast(t('Cloned') + ' ' + name); await loadGroups(); select(name);
 });
+$('newserver').onclick = () => openURL('https://acces.configmagic.com/nouveau');
 $('adopt').onclick = guard(async () => {
   const dir = $('opendir').value.trim(); if (!dir) throw new Error(t('Choose a checkout folder or a .fossil file first'));
   const r = await api('adopt', { group: $('openname').value.trim(), dir }, true);
@@ -670,7 +674,7 @@ const ACTIONS = {
   'theme-system': () => setTheme('system'), 'theme-light': () => setTheme('light'), 'theme-dark': () => setTheme('dark'),
   docs: () => openURL(SITE + lang + '/'), sites: () => openURL(SITE + lang + '/sites/'),
   'site-admin': async () => { let u = ''; try { u = ((await api('prefs')).prefs || {}).admin_url || ''; } catch (e) {} openURL(/^https:\/\//.test(u) ? u : 'https://admin.configmagic.com/'); },
-  'site-fossil': () => openURL('https://fossil.configmagic.com/'), 'site-access': () => openURL('https://acces.configmagic.com/'), 'site-project': () => openURL('https://configmagic.configmagic.com/'), source: () => openURL(SRC),
+  'site-fossil': () => openURL('https://fossil.configmagic.com/'), 'site-access': () => openURL('https://acces.configmagic.com/'), 'site-new': () => openURL('https://acces.configmagic.com/nouveau'), 'site-project': () => openURL('https://configmagic.configmagic.com/'), source: () => openURL(SRC),
 };
 const doAction = a => guard(async () => { if (ACTIONS[a]) await ACTIONS[a](); })();
 function setTheme(v) { localStorage.setItem('cm_theme', v); applyTheme(v); }
@@ -679,7 +683,7 @@ function setTheme(v) { localStorage.setItem('cm_theme', v); applyTheme(v); }
 const MENU = [
   ['File', [['New project…', 'new'], ['Clone…', 'clone'], ['Open existing…', 'open'], '-', ['Open Fossil UI', 'fossilui'], ['Open on the server', 'remoteui'], ['Settings…', 'settings']]],
   ['View', [['English', 'lang-en'], ['Français', 'lang-fr'], '-', ['System', 'theme-system'], ['Light', 'theme-light'], ['Dark', 'theme-dark']]],
-  ['Sites', [['Administration site', 'site-admin'], ['Fossil server', 'site-fossil'], ['Request access page', 'site-access'], ["ConfigMagic's own project", 'site-project']]],
+  ['Sites', [['Administration site', 'site-admin'], ['Fossil server', 'site-fossil'], ['Request access page', 'site-access'], ['Create a project on the server', 'site-new'], ["ConfigMagic's own project", 'site-project']]],
   ['Help', [['Documentation', 'docs'], ['The ConfigMagic sites', 'sites'], ['Source code', 'source'], '-', ['About ConfigMagic', 'about']]],
 ];
 function buildMenubar() {
