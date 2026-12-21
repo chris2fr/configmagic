@@ -58,3 +58,18 @@ func TestPrefs(t *testing.T) {
 		t.Errorf("tilde: %v %+v", err, LoadPrefs())
 	}
 }
+
+func TestSlug(t *testing.T) {
+	for in, want := range map[string]string{
+		"Acme":          "acme",
+		"  Mon Projet!": "mon-projet",
+		"Café été%20x":  "cafe-ete-20x",
+		"a//b..c":       "a-b..c",
+		"v1.2_x":        "v1.2_x",
+		"%%%":           "",
+	} {
+		if got := Slug(in); got != want {
+			t.Errorf("Slug(%q)=%q want %q", in, got, want)
+		}
+	}
+}

@@ -21,7 +21,7 @@ The apps are not code-signed yet, which is why the warnings appear. The download
 
 If the project is behind the team's sign-in, **sign in once first** (see [Command line and sign-in](admin.md#sign-in-for-hosts-behind-single-sign-on)). The app can use that sign-in, but the sign-in step itself is still done from the command line for now.
 
-In the sidebar, under **Clone**, type the project's address (for example `https://sviatlana.configmagic.com/`) and a name, then **Clone**. The project appears in the list.
+In the sidebar, under **Clone**, type the project's name first: the address below is filled in for you (`https://fossil.configmagic.com/` followed by the name, for instance `https://fossil.configmagic.com/sviatlana`). Names become plain lower-case file names (letters, digits, `.` `_` `-`). To clone from another server, edit the address, or change the starting server in **Settings → Server for Clone**. Then **Clone**; the project appears in the list.
 
 If you already have a project on your computer (a folder or a `.fossil` file), use **Open existing** instead.
 

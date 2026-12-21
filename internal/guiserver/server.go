@@ -238,7 +238,7 @@ func (s *server) routes() http.Handler {
 		var err error
 		if r.Method == http.MethodPost {
 			q := r.URL.Query()
-			err = core.SetPrefs(core.Prefs{Opener: q.Get("opener"), WorkRoot: q.Get("work_root"), FossilPath: q.Get("fossil_path"), AdminURL: q.Get("admin_url")})
+			err = core.SetPrefs(core.Prefs{Opener: q.Get("opener"), WorkRoot: q.Get("work_root"), FossilPath: q.Get("fossil_path"), AdminURL: q.Get("admin_url"), CloneServer: q.Get("clone_server")})
 		}
 		writeJSON(w, PrefsView(), err)
 	}))
@@ -416,5 +416,7 @@ func PrefsView() map[string]any {
 		"home":         core.HomeDir(),
 		"version":      Version,
 		"defaults":     core.Defaults(),
+		"clone_base":   core.CloneBase(),
+		"slug_hint":    "a-z 0-9 . _ -",
 	}
 }

@@ -21,7 +21,7 @@ Les applications ne sont pas encore signées, d'où ces avertissements. Le tél�
 
 Si le projet est derrière la connexion de l'équipe, **connectez-vous d'abord une fois** (voir [Ligne de commande et connexion](admin.md#se-connecter-aux-serveurs-derriere-lauthentification-unique)). L'application peut utiliser cette connexion, mais l'étape de connexion elle-même se fait pour l'instant en ligne de commande.
 
-Dans le menu latéral, sous **Cloner**, saisissez l'adresse du projet (par exemple `https://sviatlana.configmagic.com/`) et un nom, puis **Cloner**. Le projet apparaît dans la liste.
+Dans le menu latéral, sous **Cloner**, saisissez d'abord le nom du projet : l'adresse en dessous se remplit seule (`https://fossil.configmagic.com/` suivi du nom, par exemple `https://fossil.configmagic.com/sviatlana`). Les noms deviennent de simples noms de fichier en minuscules (lettres, chiffres, `.` `_` `-`). Pour cloner depuis un autre serveur, modifiez l'adresse, ou changez le serveur de départ dans **Réglages → Serveur pour Cloner**. Puis **Cloner** ; le projet apparaît dans la liste.
 
 Si vous avez déjà un projet sur votre ordinateur (un dossier ou un fichier `.fossil`), utilisez plutôt **Ouvrir un existant**.
 

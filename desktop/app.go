@@ -162,8 +162,8 @@ func (a *App) Prefs() (map[string]any, error) {
 
 // SetPrefs stores the settings: file manager, working-folder root, Fossil program and
 // the address of the administration site.
-func (a *App) SetPrefs(opener, workRoot, fossilPath, adminURL string) (map[string]any, error) {
-	err := core.SetPrefs(core.Prefs{Opener: opener, WorkRoot: workRoot, FossilPath: fossilPath, AdminURL: adminURL})
+func (a *App) SetPrefs(opener, workRoot, fossilPath, adminURL, cloneServer string) (map[string]any, error) {
+	err := core.SetPrefs(core.Prefs{Opener: opener, WorkRoot: workRoot, FossilPath: fossilPath, AdminURL: adminURL, CloneServer: cloneServer})
 	return guiserver.PrefsView(), err
 }
 

@@ -92,8 +92,8 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <div class="row"><input id="newdir" placeholder="folder (default ~/ConfigMagic/name)"><button id="browse" hidden>Browse…</button></div>
   <div class="row"><button class="primary" id="create">Create</button></div>
   <h2>Clone</h2>
+  <div class="row"><input id="clonename" placeholder="project name (e.g. acme)" autocapitalize="none" spellcheck="false"></div>
   <div class="row"><input id="cloneurl" placeholder="https://host/repo"></div>
-  <div class="row"><input id="clonename" placeholder="project name"></div>
   <div class="row"><button id="clone">Clone</button></div>
   <h2>Open existing</h2>
   <div class="row"><input id="opendir" placeholder="existing checkout folder or .fossil file"><button id="browse2" hidden>Folder…</button><button id="browse3" hidden>File…</button></div>
@@ -120,6 +120,9 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <label for="s-admin">Administration site</label>
   <input id="s-admin" placeholder="https://admin.example.org/">
   <p class="hint">Where accounts are managed. You must be logged in to it (configmagic login). Leave empty to hide the Accounts section. For ConfigMagic's own projects: https://admin.configmagic.com/</p>
+  <label for="s-clone">Server for Clone</label>
+  <input id="s-clone" placeholder="https://fossil.configmagic.com/">
+  <p class="hint">Address the Clone window starts from; the project name is added after it. Empty uses ConfigMagic's.</p>
   <label for="s-fossil">Fossil program</label>
   <input id="s-fossil" placeholder="(bundled or on your PATH)">
   <p class="hint" id="s-fossil-now"></p>
@@ -337,6 +340,10 @@ const FR = {
  "Skip to content": "Aller au contenu",
  "Accounts": "Comptes",
  "Administration site": "Site d'administration",
+ "Server for Clone": "Serveur pour Cloner",
+ "Address the Clone window starts from; the project name is added after it. Empty uses ConfigMagic's.": "Adresse de départ de la fenêtre Cloner ; le nom du projet s'y ajoute. Vide : celle de ConfigMagic.",
+ "Type a project name first": "Saisissez d'abord un nom de projet",
+ "project name (e.g. acme)": "nom du projet (ex. acme)",
  "Where accounts are managed. You must be logged in to it (configmagic login). Leave empty to hide the Accounts section.": "Là où les comptes sont gérés. Vous devez y être connecté (configmagic login). Laissez vide pour masquer la section Comptes.",
  "Project on the administration site": "Projet sur le site d'administration",
  "Accounts of this project": "Comptes de ce projet",
@@ -414,7 +421,7 @@ const desktopCalls = {
   merge: (A, p) => A.Merge(p.group, p.name, p.integrate === '1'),
   undo: (A, p) => A.Undo(p.group),
   openfolder: (A, p) => A.OpenFolder(p.group),
-  prefs: (A, p, post) => post ? A.SetPrefs(p.opener || '', p.work_root || '', p.fossil_path || '', p.admin_url || '') : A.Prefs(),
+  prefs: (A, p, post) => post ? A.SetPrefs(p.opener || '', p.work_root || '', p.fossil_path || '', p.admin_url || '', p.clone_server || '') : A.Prefs(),
   ssohosts: (A, p) => A.SSOHosts(),
   ssologin: (A, p) => A.SSOLogin(p.body.address, p.body.issuer, p.body.client_id, p.body.fossil_user, p.body.fossil_password),
   ssoprogress: (A, p) => A.SSOProgress(),
@@ -597,10 +604,19 @@ $('create').onclick = guard(async () => {
   await api('init', { group: name, dir: $('newdir').value.trim() }, true);
   $('newname').value = $('newdir').value = ''; toast(t('Created') + ' ' + name); await loadGroups(); select(name);
 });
+// Clone: the name comes first; the address starts as server + slug(name) until typed over.
+let cloneBase = 'https://fossil.configmagic.com/', urlTouched = false;
+const slug = (n) => n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9._]+/g, '-').replace(/^[-.]+|[-.]+$/g, '');
+function resetClone() { $('clonename').value = ''; $('cloneurl').value = cloneBase; urlTouched = false; }
+async function loadCloneBase() { try { const v = await api('prefs'); cloneBase = v.clone_base || cloneBase; if (!urlTouched && !$('clonename').value) $('cloneurl').value = cloneBase; } catch (e) {} }
+$('clonename').addEventListener('input', () => { if (!urlTouched) $('cloneurl').value = cloneBase + slug($('clonename').value); });
+$('cloneurl').addEventListener('input', () => { urlTouched = true; });
 $('clone').onclick = guard(async () => {
-  const url = $('cloneurl').value.trim(), name = $('clonename').value.trim() || url.replace(/\/+$/, '').split('/').pop().replace(/\.fossil$/, '');
+  const url = $('cloneurl').value.trim(), typed = $('clonename').value.trim();
+  const name = slug(typed || url.replace(/\/+$/, '').split('/').pop().replace(/\.fossil$/, ''));
+  if (!name) throw new Error(t('Type a project name first'));
   toast('Cloning…'); await api('clone', { group: name, url }, true);
-  $('cloneurl').value = $('clonename').value = ''; toast(t('Cloned') + ' ' + name); await loadGroups(); select(name);
+  resetClone(); toast(t('Cloned') + ' ' + name); await loadGroups(); select(name);
 });
 $('adopt').onclick = guard(async () => {
   const dir = $('opendir').value.trim(); if (!dir) throw new Error(t('Choose a checkout folder or a .fossil file first'));
@@ -648,7 +664,7 @@ async function openRemoteUI(name) {
 const ACTIONS = {
   fossilui: () => openFossilUI(cur),
   remoteui: () => openRemoteUI(cur),
-  new: () => focusField('newname'), clone: () => focusField('cloneurl'), open: () => focusField('opendir'),
+  new: () => focusField('newname'), clone: () => focusField('clonename'), open: () => focusField('opendir'),
   browser: () => $('inbrowser').click(), settings: () => openSettings(), about: () => openAbout(),
   'lang-en': () => setLang('en'), 'lang-fr': () => setLang('fr'),
   'theme-system': () => setTheme('system'), 'theme-light': () => setTheme('light'), 'theme-dark': () => setTheme('dark'),
@@ -696,7 +712,7 @@ async function openSettings() {
   const v = await api('prefs'), p = v.prefs;
   $('s-lang').value = lang; $('s-theme').value = theme();
   $('s-root').value = p.work_root || ''; $('s-root').placeholder = v.default_root;
-  $('s-opener').value = p.opener || ''; $('s-fossil').value = p.fossil_path || ''; $('s-admin').value = p.admin_url || '';
+  $('s-opener').value = p.opener || ''; $('s-fossil').value = p.fossil_path || ''; $('s-admin').value = p.admin_url || ''; $('s-clone').value = p.clone_server || '';
   const f = v.fossil;
   $('s-fossil-now').textContent = t('Fossil in use:') + ' ' + (f.source === 'missing' ? t('not found') : `${f.version.split('\n')[0].replace(/^This is /, '').replace(/ \[.*$/, '')} (${t(fossilWhere[f.source])})`);
   $('s-home').textContent = t('Data folder:') + ' ' + v.home;
@@ -704,9 +720,9 @@ async function openSettings() {
 }
 $('s-cancel').onclick = () => $('settings').close();
 $('s-save').onclick = guard(async () => {
-  await api('prefs', { opener: $('s-opener').value, work_root: $('s-root').value, fossil_path: $('s-fossil').value, admin_url: $('s-admin').value }, true);
+  await api('prefs', { opener: $('s-opener').value, work_root: $('s-root').value, fossil_path: $('s-fossil').value, admin_url: $('s-admin').value, clone_server: $('s-clone').value }, true);
   setTheme($('s-theme').value);
-  $('settings').close(); toast('Saved');
+  $('settings').close(); toast('Saved'); loadCloneBase();
   if ($('s-lang').value !== lang) setLang($('s-lang').value);
 });
 // A refusal, explained: who the server saw, what was refused, and what to send to
@@ -853,11 +869,11 @@ if (!bound) {
   addEventListener('pagehide', () => fetch('/api/bye', { method: 'POST', keepalive: true, headers: { 'X-Requested-With': 'configmagic' } }).catch(() => {}));
 }
 applyI18n(document.body); // skip link, menu names
-loadGroups();
+loadGroups(); loadCloneBase();
 // Opened from a configmagic://clone link (for instance the admin page): prefill, never clone by itself.
 (async () => { try {
   const r = await api('startlink'); const l = r && r.link; if (!l) return;
-  $('cloneurl').value = l.url || ''; $('clonename').value = l.name || '';
+  urlTouched = true; $('cloneurl').value = l.url || ''; $('clonename').value = slug(l.name || '');
   focusField('cloneurl'); toast(t('Check the address, then press Clone'));
 } catch (e) {} })();
 </script>

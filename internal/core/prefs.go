@@ -15,10 +15,11 @@ import (
 // Prefs are the user's application settings, kept in ~/.configmagic/prefs.json.
 // (Language and theme are display choices and live in the interface itself.)
 type Prefs struct {
-	Opener     string `json:"opener,omitempty"`      // file-manager command; empty = system default
-	WorkRoot   string `json:"work_root,omitempty"`   // parent of new working folders; empty = ~/ConfigMagic
-	FossilPath string `json:"fossil_path,omitempty"` // Fossil program to use; empty = bundled or PATH
-	AdminURL   string `json:"admin_url,omitempty"`   // address of the administration site (accounts panel); empty = off
+	Opener      string `json:"opener,omitempty"`       // file-manager command; empty = system default
+	WorkRoot    string `json:"work_root,omitempty"`    // parent of new working folders; empty = ~/ConfigMagic
+	FossilPath  string `json:"fossil_path,omitempty"`  // Fossil program to use; empty = bundled or PATH
+	AdminURL    string `json:"admin_url,omitempty"`    // address of the administration site (accounts panel); empty = off
+	CloneServer string `json:"clone_server,omitempty"` // server pre-filled in the Clone dialog; empty = DefaultServer
 }
 
 var prefsMu sync.Mutex
@@ -58,6 +59,18 @@ func SetPrefs(p Prefs) error {
 	for _, v := range []string{p.Opener, p.WorkRoot, p.FossilPath, p.AdminURL} {
 		if strings.ContainsAny(v, "\r\n") {
 			return errors.New("settings must be a single line")
+		}
+	}
+	p.CloneServer = strings.TrimSpace(p.CloneServer)
+	if strings.ContainsAny(p.CloneServer, "\r\n") {
+		return errors.New("settings must be a single line")
+	}
+	if p.CloneServer != "" {
+		if !strings.HasPrefix(p.CloneServer, "https://") && !strings.HasPrefix(p.CloneServer, "http://") {
+			return errors.New("clone server must start with https:// (or http://)")
+		}
+		if !strings.HasSuffix(p.CloneServer, "/") {
+			p.CloneServer += "/"
 		}
 	}
 	au, err := AdminURL(p.AdminURL)
@@ -131,3 +144,45 @@ func fossilBinary() (path, source string) {
 	}
 	return "", "missing"
 }
+
+// CloneBase is the server address the Clone dialog starts from: the setting, or the default.
+func CloneBase() string {
+	if u := LoadPrefs().CloneServer; u != "" {
+		return u
+	}
+	return DefaultServer
+}
+
+// Slug turns a project name into a plain file-name-friendly one: lower case, accents
+// removed, letters, digits and single - . _ only (nothing that needs %-encoding).
+func Slug(name string) string {
+	var b strings.Builder
+	dash := false
+	for _, r := range strings.ToLower(strings.TrimSpace(name)) {
+		if f, ok := slugFold[r]; ok {
+			r = f
+		}
+		switch {
+		case r >= 'a' && r <= 'z', r >= '0' && r <= '9', r == '_', r == '.':
+			b.WriteRune(r)
+			dash = false
+		default:
+			if !dash && b.Len() > 0 {
+				b.WriteByte('-')
+				dash = true
+			}
+		}
+	}
+	return strings.Trim(b.String(), "-.")
+}
+
+var slugFold = func() map[rune]rune {
+	m := map[rune]rune{}
+	for _, g := range []string{"aàáâãäå", "cç", "eèéêë", "iìíîï", "nñ", "oòóôõö", "uùúûü", "yýÿ"} {
+		rs := []rune(g)
+		for _, r := range rs[1:] {
+			m[r] = rs[0]
+		}
+	}
+	return m
+}()
