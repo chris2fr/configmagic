@@ -166,7 +166,7 @@ func (s *Server) mayReach(email, project string) bool {
 		return true
 	}
 	for _, e := range s.allowedEmails(project) {
-		if e == email || e == Everyone {
+		if entryAllows(e, email) {
 			return true
 		}
 	}

@@ -28,6 +28,30 @@ const defaultCaps = "ghijkmnoprwc"
 // reads a list of exact addresses must be told what to do with it (see the docs).
 const Everyone = "*@*"
 
+// A list may also hold domain patterns, "*@example.org": whoever the sign-in lets through with an
+// address at that domain (exactly that domain, not its subdomains). Like Everyone, only a global
+// administrator may add one, and they make no account: the accounts service skips them.
+var domainRe = regexp.MustCompile(`^\*@[a-z0-9.-]+\.[a-z]{2,}$`)
+
+// isWildcard says whether a list entry is Everyone or a domain pattern (not one address).
+func isWildcard(e string) bool { return e == Everyone || domainRe.MatchString(e) }
+
+// entryAllows says whether one list entry lets this address in.
+func entryAllows(entry, email string) bool {
+	if email == "" {
+		return false
+	}
+	if entry == email || entry == Everyone {
+		return true
+	}
+	if domainRe.MatchString(entry) {
+		if i := strings.LastIndexByte(email, '@'); i >= 0 {
+			return email[i+1:] == entry[2:]
+		}
+	}
+	return false
+}
+
 var (
 	emailRe = regexp.MustCompile(`^[a-z0-9._%+'-]+@[a-z0-9.-]+\.[a-z]{2,}$`)
 	capsRe  = regexp.MustCompile(`^[a-zA-Z0-9]{0,40}$`)
@@ -149,7 +173,7 @@ func (s *Server) hostListBody() string {
 	seen := map[string]bool{}
 	add := func(list []string) {
 		for _, e := range list {
-			if emailRe.MatchString(e) || e == Everyone {
+			if emailRe.MatchString(e) || isWildcard(e) {
 				seen[e] = true
 			}
 		}
@@ -252,7 +276,7 @@ func (s *Server) post(h func(c change, actor string, global bool, us []User) (an
 
 func (s *Server) writeRoutes(mux *http.ServeMux) {
 	valid := func(c change) error {
-		if c.Email == Everyone {
+		if isWildcard(c.Email) {
 			return nil
 		}
 		if !emailRe.MatchString(c.Email) || len(c.Email) > 254 {
@@ -329,8 +353,8 @@ func (s *Server) writeRoutes(mux *http.ServeMux) {
 		if err := valid(c); err != nil {
 			return nil, 400, err
 		}
-		if c.Email == Everyone && !g {
-			return nil, 403, errors.New("only a global administrator may open a list to everyone")
+		if isWildcard(c.Email) && !g {
+			return nil, 403, errors.New("only a global administrator may open a list to everyone or to a whole domain")
 		}
 		list := s.allowedEmails(c.Project)
 		for _, e := range list {

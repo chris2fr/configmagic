@@ -98,7 +98,7 @@ func (s *Server) Directory(email string) []DirectoryEntry {
 	for _, p := range s.projects() {
 		listed := false
 		for _, e := range s.allowedEmails(p) {
-			if email != "" && (e == email || e == Everyone) {
+			if entryAllows(e, email) {
 				listed = true
 				break
 			}

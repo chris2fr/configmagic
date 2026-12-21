@@ -159,7 +159,7 @@ func (s *Server) fileRequest(email, project, service, message string) error {
 		return nil // no such project: say nothing
 	}
 	for _, e := range s.allowedEmails(project) {
-		if e == email || e == Everyone {
+		if entryAllows(e, email) {
 			return nil // already allowed: the refusal is not about the list
 		}
 	}
