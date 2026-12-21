@@ -21,10 +21,10 @@
   // Links between the ConfigMagic sites (the other sites only on configmagic.com hosts).
   var fr = lang == "fr", h = location.hostname, base = "https://www.configmagic.com/" + (fr ? "fr" : "en") + "/";
   var L = [["www.configmagic.com", base, "www"], ["fossil.configmagic.com", "https://fossil.configmagic.com/", "Fossil"], ["admin.configmagic.com", "https://admin.configmagic.com/", "Admin"], ["acces.configmagic.com", "https://acces.configmagic.com/", fr ? "Accès" : "Access"], ["app", base + "cli/#desktop-app", fr ? "Application" : "App"]];
-  if (!/(^|\.)configmagic\.com$/.test(h)) L = [L[0], L[4]];
+  if (!/(^|\.)configmagic\.com$/.test(h)) L = [L[0], L[1], L[4]];
   var nav = document.getElementById("cm-sites");
   if (nav) L.forEach(function(x) {
-    if (x[0] == h) return;
+    if (x[0] == h && x[2] != "Fossil") return; // the Fossil link stays everywhere
     var a = document.createElement("a"); a.href = x[1]; a.textContent = x[2]; nav.appendChild(a);
   });
 
