@@ -61,7 +61,7 @@ dialog::backdrop{background:#0008}
 <p id="pw" class="muted"></p>
 <nav class="sites" id="sites" aria-label="ConfigMagic"></nav>
 <script>(function(){var dl=(document.documentElement.lang||"").slice(0,2),fr=dl=="fr",ru=dl=="ru",h=location.hostname,L=[["www.configmagic.com","https://www.configmagic.com/"+(fr?"fr":"en")+"/","www"],["fossil.configmagic.com","https://fossil.configmagic.com/","Fossil"],["admin.configmagic.com","https://admin.configmagic.com/","Admin"],["acces.configmagic.com","https://acces.configmagic.com/",fr?"Accès":ru?"Доступ":"Access"],["www.configmagic.com","https://www.configmagic.com/"+(fr?"fr":"en")+"/cli/#desktop-app",fr?"Application":ru?"Приложение":"App"]];
-if(!/(^|\.)configmagic\.com$/.test(h))L=[L[0],L[4]];var n=document.getElementById("sites");L.forEach(function(x,i){if(x[0]==h&&i!=4)return;var a=document.createElement("a");a.href=x[1];a.textContent=x[2];n.appendChild(a)})})();</script>
+if(!/(^|\.)configmagic\.com$/.test(h))L=[L[0],L[4]];var n=document.getElementById("sites");L.forEach(function(x,i){if(x[0]==h&&i!=4)return;var a=document.createElement("a");a.href=x[1];a.textContent=x[2];n.appendChild(a)});var e=document.createElement("a");e.href="https://resdigita.org/";e.textContent=(fr?"Édité par ":ru?"Издатель : ":"Edited by ")+"resdigita.org";n.appendChild(e)})();</script>
 </main>
 <dialog id="dlg"><form method="dialog" id="dform"><h2 id="dtitle" style="margin-top:0"></h2><div id="dbody"></div><div class="dlgact"><button value="cancel" id="dno" data-i="cancel">Cancel</button><button value="ok" id="dyes" class="primary" data-i="ok">OK</button></div></form></dialog>
 <div id="toast" role="alert"></div>

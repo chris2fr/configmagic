@@ -44,6 +44,7 @@ def _sites_line(output, french):
     links = " · ".join('<a href="%s">%s</a>' % (u, n) for _, u, n in en)
     links += ' · <a href="https://www.configmagic.com%s">%s</a>' % (app, "Application" if french else "App")
     line = '<p class="cm-sites">%s : %s</p>' % ("Les sites de ConfigMagic" if french else "The ConfigMagic sites", links)
+    line += '\n    <p class="cm-sites">%s <a href="https://resdigita.org/">resdigita.org</a></p>' % ("Édité par" if french else "Edited by")
     return output.replace("</footer>", "    " + line + "\n</footer>", 1)
 
 

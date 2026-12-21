@@ -28,6 +28,13 @@
     var a = document.createElement("a"); a.href = x[1]; a.textContent = x[2]; nav.appendChild(a);
   });
 
+  // The editor of ConfigMagic.
+  if (nav) {
+    var ed = document.createElement("span"); ed.className = "cm-editor";
+    ed.appendChild(document.createTextNode((fr ? "Édité par " : lang == "ar" ? "إصدار " : "Edited by ")));
+    var ea = document.createElement("a"); ea.href = "https://resdigita.org/"; ea.textContent = "resdigita.org"; ed.appendChild(ea); nav.appendChild(ed);
+  }
+
   var T = {fr:["Rechercher","Sélectionner","Option","Contenu défilant"], en:["Search","Select","Option","Scrollable content"], ar:["بحث","تحديد","خيار","محتوى قابل للتمرير"]}[lang] || ["Search","Select","Option","Scrollable content"];
   // Scrolling areas must be reachable by keyboard.
   var nscroll = 0;

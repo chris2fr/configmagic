@@ -60,6 +60,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   dialog::backdrop { background:rgba(0,0,0,.45); }
   dialog h1 { margin:0 0 6px; } dialog label { display:block; margin:14px 0 4px; font-weight:600; }
   dialog .hint { color:var(--muted); font-size:13px; margin:3px 0 0; } dialog input, dialog select { width:100%; }
+  h1 .brand { vertical-align:-6px; margin-inline-end:4px; }
   .about { text-align:center; } .about .about-logo { display:block; margin:0 auto 6px; } .about .row.end { justify-content:center; }
   #ac-req { white-space:pre-wrap; background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:10px; margin:0; font:inherit; }
   dialog .row.end { justify-content:flex-end; margin-top:18px; }
@@ -84,7 +85,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
 <nav id="menubar" aria-label="Menu" hidden></nav>
 <div id="app">
 <aside>
-  <h1>✨ ConfigMagic</h1>
+  <h1><img class="brand" alt="" width="28" height="28" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsbGVkYnk9InQiPgogIDx0aXRsZSBpZD0idCI+Q29uZmlnTWFnaWM8L3RpdGxlPgogIDxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0ic3YiIGN4PSIwLjM1IiBjeT0iMC4zIiByPSIwLjkiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2VlZjBmMCIvPjxzdG9wIG9mZnNldD0iMC42IiBzdG9wLWNvbG9yPSIjYmNjMGMwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjOGY5MzkzIi8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9InVybCgjc3YpIi8+PHJlY3QgeD0iMiIgeT0iMiIgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiByeD0iMTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2I1ZTNiMCIgc3Ryb2tlLXdpZHRoPSIzIi8+PGcgc3Ryb2tlPSIjMmYzMzUwIiBzdHJva2Utd2lkdGg9IjMuNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48cGF0aCBkPSJNMTEgMzggTDEzIDI0IEwyMyAzMnogTTUzIDM4IEw1MSAyNCBMNDEgMzJ6IiBmaWxsPSIjYWViNWM2Ii8+PGVsbGlwc2UgY3g9IjMyIiBjeT0iNDMiIHJ4PSIyMSIgcnk9IjE1IiBmaWxsPSIjYWViNWM2Ii8+PHBhdGggZD0iTTIyIDMyIEwyNCA2IEg0MCBMNDIgMzJ6IiBmaWxsPSIjZmZmZGY2Ii8+PC9nPjxwYXRoIGQ9Ik0yMy40IDE0IEg0MC42IEw0MS4yIDIxIEgyMi44eiBNMjIuNiAyNiBINDEuNCBMNDEuOCAzMiBIMjIuMnoiIGZpbGw9IiNkNjNiM2IiLz48cGF0aCBkPSJNMjIgMzIgTDI0IDYgSDQwIEw0MiAzMnoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJmMzM1MCIgc3Ryb2tlLXdpZHRoPSIzLjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48ZWxsaXBzZSBjeD0iMzIiIGN5PSIzMiIgcng9IjI1IiByeT0iNC41IiBmaWxsPSIjZDYzYjNiIiBzdHJva2U9IiMyZjMzNTAiIHN0cm9rZS13aWR0aD0iMy40Ii8+PGNpcmNsZSBjeD0iMjQiIGN5PSI0MyIgcj0iNC42IiBmaWxsPSIjZThmZjdhIiBzdHJva2U9IiMyZjMzNTAiIHN0cm9rZS13aWR0aD0iMi40Ii8+PGNpcmNsZSBjeD0iNDAiIGN5PSI0MyIgcj0iNC42IiBmaWxsPSIjZThmZjdhIiBzdHJva2U9IiMyZjMzNTAiIHN0cm9rZS13aWR0aD0iMi40Ii8+PGVsbGlwc2UgY3g9IjI0IiBjeT0iNDMiIHJ4PSIxLjUiIHJ5PSIzLjYiIGZpbGw9IiMxYjEwMzAiLz48ZWxsaXBzZSBjeD0iNDAiIGN5PSI0MyIgcng9IjEuNSIgcnk9IjMuNiIgZmlsbD0iIzFiMTAzMCIvPjxwYXRoIGQ9Ik0yOS41IDQ5IGg1IGwtMi41IDN6IiBmaWxsPSIjZmY3YWEyIi8+Cjwvc3ZnPgo="> ConfigMagic</h1>
   <div class="lang" role="group" aria-label="Language"><button id="lang-en" onclick="setLang('en')">EN</button><button id="lang-fr" onclick="setLang('fr')">FR</button><button id="lang-ru" onclick="setLang('ru')">RU</button></div>
   <div id="groups" role="group" aria-label="Projects"></div>
   <h2>Clone</h2>
@@ -179,6 +180,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <p>Configuration management on top of Fossil: document where things are, never the secrets themselves.</p>
   <p><a href="https://www.configmagic.com/" id="about-site">www.configmagic.com</a> · <a href="https://www.configmagic.com/sites/" id="about-sites">The ConfigMagic sites</a></p>
   <p class="muted"><a href="https://fossil.configmagic.com/" data-site="site-fossil">Fossil</a> · <a href="https://admin.configmagic.com/" data-site="site-admin">Administration</a> · <a href="https://acces.configmagic.com/" data-site="site-access">Access</a></p>
+  <p class="muted"><span>Edited by</span> <a href="https://resdigita.org/" data-site="site-editor">resdigita.org</a></p>
   <div class="row end"><button class="primary" id="about-close">Close</button></div>
 </dialog>
 <div id="msg" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -503,7 +505,7 @@ const ACTIONS = {
   'theme-system': () => setTheme('system'), 'theme-light': () => setTheme('light'), 'theme-dark': () => setTheme('dark'),
   docs: () => openURL(SITE + lang + '/'), sites: () => openURL(SITE + lang + '/sites/'),
   'site-admin': async () => { let u = ''; try { u = ((await api('prefs')).prefs || {}).admin_url || ''; } catch (e) {} openURL(/^https:\/\//.test(u) ? u : 'https://admin.configmagic.com/'); },
-  'site-fossil': () => openURL('https://fossil.configmagic.com/'), 'site-access': () => openURL('https://acces.configmagic.com/'), 'site-new': () => openURL('https://acces.configmagic.com/nouveau'), 'site-project': () => openURL('https://configmagic.configmagic.com/'), source: () => openURL(SRC),
+  'site-fossil': () => openURL('https://fossil.configmagic.com/'), 'site-access': () => openURL('https://acces.configmagic.com/'), 'site-editor': () => openURL('https://resdigita.org/'), 'site-new': () => openURL('https://acces.configmagic.com/nouveau'), 'site-project': () => openURL('https://configmagic.configmagic.com/'), source: () => openURL(SRC),
 };
 const doAction = a => guard(async () => { if (ACTIONS[a]) await ACTIONS[a](); })();
 function setTheme(v) { localStorage.setItem('cm_theme', v); applyTheme(v); }

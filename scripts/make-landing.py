@@ -38,6 +38,7 @@ p{color:#667085}
 <p>Choose your language · Choisissez votre langue</p>
 <div class="go"><a href="en/" lang="en" hreflang="en">English</a><a href="fr/" lang="fr" hreflang="fr">Français</a></div>
 <p class="sites"><a href="https://fossil.configmagic.com/">Fossil</a> · <a href="https://admin.configmagic.com/">Admin</a> · <a href="https://acces.configmagic.com/">Accès · Access</a></p>
+<p class="sites">Edited by · Édité par · Издатель: <a href="https://resdigita.org/">resdigita.org</a></p>
 </main>
 <script>
 // Go to the language the browser prefers (first of its list that we have; English if none).
@@ -67,9 +68,11 @@ NOT_FOUND = """<!DOCTYPE html>
 <title>404 · ConfigMagic.com</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:1.1rem/1.5 system-ui,sans-serif;color:#1b1f24;background:#f6f7f9;text-align:center}main{padding:2rem;max-width:34rem}a{color:#5b3fd1;font-weight:600}@media (prefers-color-scheme:dark){body{background:#14161a;color:#e8eaed}a{color:#b9aef7}}</style></head>
 <body><main>
+<img src="/en/img/logo.svg" alt="" width="96" height="96">
 <h1>404</h1>
 <p lang="en">This page does not exist. <a href="/en/">Go to the English site</a>.</p>
 <p lang="fr">Cette page n'existe pas. <a href="/fr/">Aller au site français</a>.</p>
+<p><small>Edited by · Édité par <a href="https://resdigita.org/">resdigita.org</a></small></p>
 </main></body></html>
 """
 

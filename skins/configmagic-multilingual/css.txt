@@ -154,3 +154,8 @@ input[type=text], input[type=password], input[type=search], select, textarea { m
   div.forumpost-closure-warning { background: #5a4a00; color: #fff3c4; }
   .skip-link { background: #14161a; color: #e8eaed; border-color: #b9aef7; }
 }
+
+/* the ConfigMagic logo in front of the project name */
+.cm-logo { display: inline-block; vertical-align: middle; margin-inline-end: .6rem; }
+.cm-logo img { display: block; width: 32px; height: 32px; }
+.sites .cm-editor { margin-inline-start: .35rem; }

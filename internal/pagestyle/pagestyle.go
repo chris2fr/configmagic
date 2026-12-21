@@ -28,6 +28,9 @@ button{cursor:pointer;margin-top:1.5rem}button.primary,button[type=submit]{backg
 .sites{margin:2rem 0 1rem;font-size:.85rem;color:var(--muted)}.sites a{color:inherit;margin:0 .35rem}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}`
 
+// icon is the ConfigMagic logo (branding/icon.svg), inlined so every page is self-contained.
+const icon = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsbGVkYnk9InQiPgogIDx0aXRsZSBpZD0idCI+Q29uZmlnTWFnaWM8L3RpdGxlPgogIDxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0ic3YiIGN4PSIwLjM1IiBjeT0iMC4zIiByPSIwLjkiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2VlZjBmMCIvPjxzdG9wIG9mZnNldD0iMC42IiBzdG9wLWNvbG9yPSIjYmNjMGMwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjOGY5MzkzIi8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9InVybCgjc3YpIi8+PHJlY3QgeD0iMiIgeT0iMiIgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiByeD0iMTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2I1ZTNiMCIgc3Ryb2tlLXdpZHRoPSIzIi8+PGcgc3Ryb2tlPSIjMmYzMzUwIiBzdHJva2Utd2lkdGg9IjMuNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48cGF0aCBkPSJNMTEgMzggTDEzIDI0IEwyMyAzMnogTTUzIDM4IEw1MSAyNCBMNDEgMzJ6IiBmaWxsPSIjYWViNWM2Ii8+PGVsbGlwc2UgY3g9IjMyIiBjeT0iNDMiIHJ4PSIyMSIgcnk9IjE1IiBmaWxsPSIjYWViNWM2Ii8+PHBhdGggZD0iTTIyIDMyIEwyNCA2IEg0MCBMNDIgMzJ6IiBmaWxsPSIjZmZmZGY2Ii8+PC9nPjxwYXRoIGQ9Ik0yMy40IDE0IEg0MC42IEw0MS4yIDIxIEgyMi44eiBNMjIuNiAyNiBINDEuNCBMNDEuOCAzMiBIMjIuMnoiIGZpbGw9IiNkNjNiM2IiLz48cGF0aCBkPSJNMjIgMzIgTDI0IDYgSDQwIEw0MiAzMnoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJmMzM1MCIgc3Ryb2tlLXdpZHRoPSIzLjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48ZWxsaXBzZSBjeD0iMzIiIGN5PSIzMiIgcng9IjI1IiByeT0iNC41IiBmaWxsPSIjZDYzYjNiIiBzdHJva2U9IiMyZjMzNTAiIHN0cm9rZS13aWR0aD0iMy40Ii8+PGNpcmNsZSBjeD0iMjQiIGN5PSI0MyIgcj0iNC42IiBmaWxsPSIjZThmZjdhIiBzdHJva2U9IiMyZjMzNTAiIHN0cm9rZS13aWR0aD0iMi40Ii8+PGNpcmNsZSBjeD0iNDAiIGN5PSI0MyIgcj0iNC42IiBmaWxsPSIjZThmZjdhIiBzdHJva2U9IiMyZjMzNTAiIHN0cm9rZS13aWR0aD0iMi40Ii8+PGVsbGlwc2UgY3g9IjI0IiBjeT0iNDMiIHJ4PSIxLjUiIHJ5PSIzLjYiIGZpbGw9IiMxYjEwMzAiLz48ZWxsaXBzZSBjeD0iNDAiIGN5PSI0MyIgcng9IjEuNSIgcnk9IjMuNiIgZmlsbD0iIzFiMTAzMCIvPjxwYXRoIGQ9Ik0yOS41IDQ5IGg1IGwtMi41IDN6IiBmaWxsPSIjZmY3YWEyIi8+Cjwvc3ZnPgo="
+
 // sites are the ConfigMagic sites, linked at the bottom of every page.
 var sites = [][2]string{{"www", "https://www.configmagic.com/"}, {"Fossil", "https://fossil.configmagic.com/"}, {"Admin", "https://admin.configmagic.com/"}}
 
@@ -48,6 +51,7 @@ func Page(lang, title, body string) string {
 		acces = "Доступ"
 	}
 	nav.WriteString(`<a href="https://acces.configmagic.com/">` + acces + `</a>`)
-	return `<!doctype html><html lang="` + lang + `"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>` + html.EscapeString(title) + `</title><style>` + CSS + `</style></head>
-<body><main>` + body + `<nav class="sites" aria-label="ConfigMagic">` + nav.String() + `</nav></main></body></html>`
+	edited := map[string]string{"en": "Edited by", "fr": "Édité par", "ru": "Издатель:"}[lang]
+	return `<!doctype html><html lang="` + lang + `"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>` + html.EscapeString(title) + `</title><link rel="icon" href="` + icon + `"><style>` + CSS + `.brand{display:inline-block;margin:0 0 1rem}.brand img{width:40px;height:40px;display:block}.sites .editor{display:block;margin-top:.4rem}</style></head>
+<body><main><a class="brand" href="https://www.configmagic.com/"><img src="` + icon + `" alt="ConfigMagic" width="40" height="40"></a>` + body + `<nav class="sites" aria-label="ConfigMagic">` + nav.String() + `<span class="editor">` + edited + ` <a href="https://resdigita.org/">resdigita.org</a></span></nav></main></body></html>`
 }

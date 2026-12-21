@@ -17,6 +17,9 @@ body { font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Robot
 h1, h2, h3, h4, .navbar-brand { font-family: "IBM Plex Sans", system-ui, sans-serif; font-weight: 700; }
 code, pre, kbd, samp { font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; }
 
+/* the logo in front of the site name */
+.navbar-brand::before { content: ""; display: inline-block; width: 1.5em; height: 1.5em; margin-right: .45em; vertical-align: -.35em; background: url(../img/icon.svg) center / contain no-repeat; }
+
 /* the links between the ConfigMagic sites, in the footer */
 .cm-sites { margin: 0.5rem 0 0; font-size: 0.9rem; }
 
