@@ -58,3 +58,7 @@ The desktop apps are not code-signed, and the macOS app is signed ad hoc only.
 ## The macOS desktop app is optional
 
 Tag builds make the command line programs and the Windows and Linux desktop apps. GitHub's macOS runners are often short, so the macOS app is built only on request and never blocks a release: *Actions → release → Run workflow*, give the existing tag and tick **macos**. The list of desktop apps is in `.github/desktop-matrix.json`. Without the macOS app, the release notes say that macOS users run `configmagic gui`.
+
+## Translating the app
+
+All the French of the app lives in one file, `web/i18n/fr.json`: English text on the left (the text is the key), French on the right. The page and the desktop's native menu both read it, and English is the fallback. `go test ./web` fails, naming the text, when a label, a placeholder, a `t('…')` or `toast('…')` message, or a menu entry has no French. A text that reads the same in French (a name) goes in `notTranslated` in `web/i18n_test.go`. Messages assembled from pieces (`${…}`) are not checked: translate their fixed parts.

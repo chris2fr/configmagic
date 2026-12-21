@@ -6,20 +6,12 @@ import (
 	"strings"
 
 	"github.com/chris2fr/configmagic/internal/core"
+	"github.com/chris2fr/configmagic/web"
 
 	"github.com/wailsapp/wails/v2/pkg/menu"
 	"github.com/wailsapp/wails/v2/pkg/menu/keys"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
-
-// Labels in French; English is the fallback (the key itself).
-var frMenu = map[string]string{
-	"File": "Fichier", "New project…": "Nouveau projet…", "Clone…": "Cloner…", "Open existing…": "Ouvrir un existant…",
-	"Open in browser": "Ouvrir dans le navigateur", "Open Fossil UI": "Ouvrir l'interface Fossil", "Open on the server": "Ouvrir sur le serveur", "Manage projects…": "Gérer les projets…", "Settings…": "Paramètres…", "Quit": "Quitter",
-	"View": "Affichage", "Language": "Langue", "English": "English", "Français": "Français",
-	"Theme": "Thème", "System": "Système", "Light": "Clair", "Dark": "Sombre",
-	"Help": "Aide", "Documentation": "Documentation", "The ConfigMagic sites": "Les sites de ConfigMagic", "Sites": "Sites", "Administration site": "Site d'administration", "Fossil server": "Serveur Fossil", "Request access page": "Page de demande d'accès", "ConfigMagic's own project": "Projet de ConfigMagic", "Source code": "Code source", "About ConfigMagic": "À propos de ConfigMagic",
-}
 
 // langFile remembers the language the page last chose, so the menu starts in it.
 func langFile() string { return filepath.Join(core.HomeDir(), "lang") }
@@ -44,7 +36,7 @@ func startLang() string {
 func (a *App) menu(lang string) *menu.Menu {
 	tr := func(s string) string {
 		if lang == "fr" {
-			if v, ok := frMenu[s]; ok {
+			if v, ok := web.FR[s]; ok {
 				return v
 			}
 		}
