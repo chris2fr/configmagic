@@ -9,24 +9,32 @@ import (
 	"testing/fstest"
 )
 
-//go:embed index.html admin.html admin-icon.svg request.html i18n/fr.json
+//go:embed index.html admin.html admin-icon.svg request.html i18n/fr.json i18n/ru.json
 var assets embed.FS
 
-// FR is the French translation of the interface: English text -> French text. It is
-// the one place translations live (the page and the desktop's native menu both use it);
-// English is the fallback, so a missing key simply shows the English text.
-var FR = func() map[string]string {
-	m := map[string]string{}
-	b, _ := assets.ReadFile("i18n/fr.json")
-	_ = json.Unmarshal(b, &m)
-	return m
+// Languages are the interface languages besides English, in the order they are offered.
+var Languages = []string{"fr", "ru"}
+
+// Translations maps a language code to its translation: English text -> that language's
+// text. Each lives in i18n/<code>.json, the one place translations are kept (the page
+// and the desktop's native menu both use them). English is the fallback, so a missing
+// key shows the English text.
+var Translations = func() map[string]map[string]string {
+	all := map[string]map[string]string{}
+	for _, l := range Languages {
+		m := map[string]string{}
+		b, _ := assets.ReadFile("i18n/" + l + ".json")
+		_ = json.Unmarshal(b, &m)
+		all[l] = m
+	}
+	return all
 }()
 
 // Index is the UI page, with the translations filled in.
 var Index = func() []byte {
 	page, _ := assets.ReadFile("index.html")
-	fr, _ := assets.ReadFile("i18n/fr.json")
-	return bytes.Replace(page, []byte("/*i18n:fr*/{}"), fr, 1)
+	b, _ := json.Marshal(Translations)
+	return bytes.Replace(page, []byte("/*i18n*/{}"), b, 1)
 }()
 
 // Admin is the server-side administration page.

@@ -19,13 +19,16 @@ func langFile() string { return filepath.Join(core.HomeDir(), "lang") }
 // startLang is the menu language before the page has told us its own.
 func startLang() string {
 	if b, err := os.ReadFile(langFile()); err == nil {
-		if l := strings.TrimSpace(string(b)); l == "fr" || l == "en" {
+		if l := strings.TrimSpace(string(b)); supportedLang(l) {
 			return l
 		}
 	}
 	for _, v := range []string{"LC_ALL", "LC_MESSAGES", "LANG"} {
 		if l := os.Getenv(v); l != "" {
-			return map[bool]string{true: "fr", false: "en"}[strings.HasPrefix(strings.ToLower(l), "fr")]
+			if p := strings.ToLower(l); len(p) >= 2 && supportedLang(p[:2]) {
+				return p[:2]
+			}
+			return "en"
 		}
 	}
 	return "en"
@@ -35,10 +38,8 @@ func startLang() string {
 // chosen (event "menu"); the page does the work, the same code as its own menu bar in a browser.
 func (a *App) menu(lang string) *menu.Menu {
 	tr := func(s string) string {
-		if lang == "fr" {
-			if v, ok := web.FR[s]; ok {
-				return v
-			}
+		if v, ok := web.Translations[lang][s]; ok {
+			return v
 		}
 		return s
 	}
@@ -63,6 +64,7 @@ func (a *App) menu(lang string) *menu.Menu {
 	l := v.AddSubmenu(tr("Language"))
 	l.AddText("English", nil, send("lang-en"))
 	l.AddText("Français", nil, send("lang-fr"))
+	l.AddText("Русский", nil, send("lang-ru"))
 	th := v.AddSubmenu(tr("Theme"))
 	th.AddText(tr("System"), nil, send("theme-system"))
 	th.AddText(tr("Light"), nil, send("theme-light"))
@@ -81,4 +83,13 @@ func (a *App) menu(lang string) *menu.Menu {
 	h.AddSeparator()
 	h.AddText(tr("About ConfigMagic"), nil, send("about"))
 	return m
+}
+
+// supportedLang says whether the interface exists in that language ("en" and the translations).
+func supportedLang(l string) bool {
+	if l == "en" {
+		return true
+	}
+	_, ok := web.Translations[l]
+	return ok
 }

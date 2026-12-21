@@ -85,7 +85,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
 <div id="app">
 <aside>
   <h1>✨ ConfigMagic</h1>
-  <div class="lang" role="group" aria-label="Language"><button id="lang-en" onclick="setLang('en')">EN</button><button id="lang-fr" onclick="setLang('fr')">FR</button></div>
+  <div class="lang" role="group" aria-label="Language"><button id="lang-en" onclick="setLang('en')">EN</button><button id="lang-fr" onclick="setLang('fr')">FR</button><button id="lang-ru" onclick="setLang('ru')">RU</button></div>
   <div id="groups" role="group" aria-label="Projects"></div>
   <h2>Clone</h2>
   <div class="row"><input id="clonename" placeholder="project name (e.g. acme)" autocapitalize="none" spellcheck="false"></div>
@@ -108,7 +108,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
 <dialog id="settings">
   <h1>Settings</h1>
   <label for="s-lang">Language</label>
-  <select id="s-lang"><option value="en">English</option><option value="fr">Français</option></select>
+  <select id="s-lang"><option value="en">English</option><option value="fr">Français</option><option value="ru">Русский</option></select>
   <label for="s-theme">Theme</label>
   <select id="s-theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
   <label for="s-root">Folder for new working folders</label>
@@ -185,24 +185,26 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
 <script>
 // Interface language: English or French. Follows the browser/system language,
 // or the choice made with the EN | FR links (kept in localStorage).
-const FR = /*i18n:fr*/{};
-let lang = localStorage.getItem('cm_lang') || ((navigator.language || '').toLowerCase().startsWith('fr') ? 'fr' : 'en');
+const TR = /*i18n*/{};
+const LANGS = ['en', 'fr', 'ru'];
+let lang = (l => LANGS.includes(l) ? l : ((p) => LANGS.includes(p) ? p : 'en')((navigator.language || '').toLowerCase().slice(0, 2)))(localStorage.getItem('cm_lang'));
 document.documentElement.lang = lang;
-(() => { for (const l of ["en", "fr"]) { const b = document.getElementById("lang-" + l); if (b) { b.setAttribute("aria-pressed", String(l === lang)); b.lang = l; b.classList.toggle("on", l === lang); } } })();
-const t = s => (lang === 'fr' && FR[s]) || s;
+(() => { for (const l of LANGS) { const b = document.getElementById("lang-" + l); if (b) { b.setAttribute("aria-pressed", String(l === lang)); b.lang = l; b.classList.toggle("on", l === lang); } } })();
+const T = TR[lang] || {};
+const t = s => T[s] || s;
 function applyI18n(root) {
   // names for fields that only have a placeholder, and for the project pickers
   root.querySelectorAll('input:not([type=checkbox]):not([type=hidden]):not([aria-label]),textarea:not([aria-label])').forEach(e => {
     if (!e.labels || !e.labels.length) e.setAttribute('aria-label', e.getAttribute('placeholder') || e.getAttribute('title') || '');
   });
-  if (lang !== 'fr') return;
+  if (lang === 'en') return;
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   for (let n; (n = w.nextNode());) {
     const k = n.nodeValue.trim();
-    if (k && FR[k]) n.nodeValue = n.nodeValue.replace(k, FR[k]);
+    if (k && T[k]) n.nodeValue = n.nodeValue.replace(k, T[k]);
   }
   root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(e => {
-    for (const a of ['placeholder', 'title', 'aria-label']) { const v = e.getAttribute(a); if (v && FR[v]) e.setAttribute(a, FR[v]); }
+    for (const a of ['placeholder', 'title', 'aria-label']) { const v = e.getAttribute(a); if (v && T[v]) e.setAttribute(a, T[v]); }
   });
 }
 document.getElementById('lang-' + lang).classList.add('on');
@@ -497,7 +499,7 @@ const ACTIONS = {
   remoteui: () => openRemoteUI(cur),
   new: () => focusField('newname'), clone: () => focusField('clonename'), open: () => focusField('opendir'),
   browser: () => $('inbrowser').click(), settings: () => openSettings(), manage: () => openManage(), about: () => openAbout(),
-  'lang-en': () => setLang('en'), 'lang-fr': () => setLang('fr'),
+  'lang-en': () => setLang('en'), 'lang-fr': () => setLang('fr'), 'lang-ru': () => setLang('ru'),
   'theme-system': () => setTheme('system'), 'theme-light': () => setTheme('light'), 'theme-dark': () => setTheme('dark'),
   docs: () => openURL(SITE + lang + '/'), sites: () => openURL(SITE + lang + '/sites/'),
   'site-admin': async () => { let u = ''; try { u = ((await api('prefs')).prefs || {}).admin_url || ''; } catch (e) {} openURL(/^https:\/\//.test(u) ? u : 'https://admin.configmagic.com/'); },
@@ -509,7 +511,7 @@ function setTheme(v) { localStorage.setItem('cm_theme', v); applyTheme(v); }
 // Same items as the native menu in the desktop app (desktop/menu.go).
 const MENU = [
   ['File', [['New project…', 'new'], ['Clone…', 'clone'], ['Open existing…', 'open'], '-', ['Open Fossil UI', 'fossilui'], ['Open on the server', 'remoteui'], ['Manage projects…', 'manage'], ['Settings…', 'settings']]],
-  ['View', [['English', 'lang-en'], ['Français', 'lang-fr'], '-', ['System', 'theme-system'], ['Light', 'theme-light'], ['Dark', 'theme-dark']]],
+  ['View', [['English', 'lang-en'], ['Français', 'lang-fr'], ['Русский', 'lang-ru'], '-', ['System', 'theme-system'], ['Light', 'theme-light'], ['Dark', 'theme-dark']]],
   ['Sites', [['Administration site', 'site-admin'], ['Fossil server', 'site-fossil'], ['Request access page', 'site-access'], ['Create a project on the server', 'site-new'], ["ConfigMagic's own project", 'site-project']]],
   ['Help', [['Documentation', 'docs'], ['The ConfigMagic sites', 'sites'], ['Source code', 'source'], '-', ['About ConfigMagic', 'about']]],
 ];

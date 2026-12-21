@@ -11,7 +11,7 @@ import (
 // notTranslated are texts that read the same in French (names, addresses, symbols).
 var notTranslated = map[string]bool{
 	"ConfigMagic": true, "✨ ConfigMagic": true, "Fossil": true, "Administration": true, "Français": true,
-	"English": true, "EN": true, "FR": true, "configmagic-cli": true, "~/ConfigMagic": true, "Documentation": true, "Sites": true, "www.configmagic.com": true,
+	"English": true, "EN": true, "FR": true, "RU": true, "configmagic-cli": true, "~/ConfigMagic": true, "Documentation": true, "Sites": true, "www.configmagic.com": true,
 }
 
 func texts(t *testing.T) map[string]string {
@@ -59,31 +59,46 @@ func texts(t *testing.T) map[string]string {
 	return found
 }
 
-// Every English text of the interface must have a French one in i18n/fr.json.
-func TestFrenchComplete(t *testing.T) {
+// Every English text of the interface must have a translation in each language file.
+func TestEveryTextTranslated(t *testing.T) {
 	var missing []string
 	for s, where := range texts(t) {
-		if _, ok := FR[s]; !ok && !notTranslated[s] {
-			missing = append(missing, where+": "+s)
+		for _, l := range Languages {
+			if _, ok := Translations[l][s]; !ok && !notTranslated[s] {
+				missing = append(missing, l+" "+where+": "+s)
+			}
 		}
 	}
 	sort.Strings(missing)
 	for _, m := range missing {
-		t.Error("no French translation for " + m + "  (add it to web/i18n/fr.json)")
+		t.Error("no French translation for " + m + "  (add it to web/i18n/<lang>.json)")
 	}
 }
 
-// The translation file must be sound: no empty or identical entries, and the page gets it.
-func TestFrenchFile(t *testing.T) {
-	if len(FR) < 100 {
-		t.Fatalf("only %d translations loaded", len(FR))
-	}
-	for k, v := range FR {
-		if strings.TrimSpace(v) == "" {
-			t.Errorf("empty translation for %q", k)
+// The translation files must be sound: no empty entries, no stray keys, and the page gets them.
+func TestTranslationFiles(t *testing.T) {
+	known := texts(t)
+	for _, l := range Languages {
+		tr := Translations[l]
+		if len(tr) < 100 {
+			t.Fatalf("%s: only %d translations loaded", l, len(tr))
+		}
+		for k, v := range tr {
+			if strings.TrimSpace(v) == "" {
+				t.Errorf("%s: empty translation for %q", l, k)
+			}
+			if _, ok := Translations["fr"][k]; !ok {
+				t.Errorf("%s: %q is not in fr.json (the files must list the same texts)", l, k)
+			}
+		}
+		for k := range Translations["fr"] {
+			if _, ok := tr[k]; !ok {
+				t.Errorf("%s: missing %q (present in fr.json)", l, k)
+			}
 		}
 	}
-	if strings.Contains(string(Index), "/*i18n:fr*/") {
+	_ = known
+	if strings.Contains(string(Index), "/*i18n*/") {
 		t.Error("the translations were not put into the page")
 	}
 }

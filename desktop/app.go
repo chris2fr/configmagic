@@ -196,9 +196,9 @@ func (a *App) OpenRequestPage() error {
 	return nil
 }
 
-// SetLanguage re-labels the native menu ("en" or "fr").
+// SetLanguage re-labels the native menu ("en", "fr" or "ru").
 func (a *App) SetLanguage(lang string) {
-	if lang != "fr" {
+	if !supportedLang(lang) {
 		lang = "en"
 	}
 	_ = os.MkdirAll(core.HomeDir(), 0o700)
