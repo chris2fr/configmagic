@@ -2,6 +2,7 @@ package adminsrv
 
 import (
 	"fmt"
+	"github.com/chris2fr/configmagic/internal/pagestyle"
 	"html"
 	"net/http"
 	"net/http/cgi"
@@ -206,9 +207,8 @@ func (s *Server) frontDenied(w http.ResponseWriter, r *http.Request, guess strin
 	if ask != "" {
 		link = `<p><a href="` + html.EscapeString(ask) + `">Ask for access / Demander l’accès</a></p>`
 	}
-	fmt.Fprint(w, `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>No access</title>
-<body style="font:16px/1.45 system-ui,sans-serif;max-width:34rem;margin:3rem auto;padding:0 1rem"><h1>No access</h1>
-<p>You are signed in, but you are not allowed to open this page.</p><p lang="fr">Vous êtes connecté·e, mais vous n’avez pas le droit d’ouvrir cette page.</p>`+link+`</body></html>`)
+	fmt.Fprint(w, pagestyle.Page("en", "No access", `<h1>No access</h1>
+<p>You are signed in, but you are not allowed to open this page.</p><p lang="fr">Vous êtes connecté·e, mais vous n’avez pas le droit d’ouvrir cette page.</p>`+link))
 }
 
 // frontHome lists the projects the person may reach, and those that are protected or public.
@@ -224,9 +224,7 @@ func (s *Server) frontHomePage(w http.ResponseWriter, email string, list []Direc
 	if email != "" {
 		who = html.EscapeString(email) + ` · <a href="/logout">Sign out / Se déconnecter</a>`
 	}
-	b.WriteString(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>` + name + `</title>
-<body style="font:16px/1.45 system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem"><h1>` + name + `</h1>
-<p style="color:#667085">` + who + `</p><ul>`)
+	b.WriteString(`<h1>` + name + `</h1><p class="muted">` + who + `</p><ul class="list">`)
 	for _, p := range list {
 		label := p.Role
 		switch {
@@ -244,10 +242,10 @@ func (s *Server) frontHomePage(w http.ResponseWriter, email string, list []Direc
 	if len(list) == 0 {
 		b.WriteString(`<li>No project yet. / Aucun projet pour l’instant.</li>`)
 	}
-	b.WriteString(`</ul></body></html>`)
+	b.WriteString(`</ul>`)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
-	_, _ = w.Write([]byte(b.String()))
+	_, _ = w.Write([]byte(pagestyle.Page("en", firstOr(s.cfg.Discovery.Name, "ConfigMagic"), b.String())))
 }
 
 // scriptFor writes (when it differs) the one-line CGI script Fossil reads and returns its path.

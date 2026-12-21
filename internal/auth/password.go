@@ -7,6 +7,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"github.com/chris2fr/configmagic/internal/pagestyle"
 	"html"
 	"net"
 	"net/http"
@@ -455,14 +456,15 @@ func (p *Password) form(w http.ResponseWriter, r *http.Request, next, msg string
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	e := html.EscapeString
-	fmt.Fprintf(w, `<!doctype html><html lang="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>%s</title>
-<style>body{font:16px system-ui,sans-serif;max-width:22rem;margin:4rem auto;padding:0 1rem}label{display:block;margin:1rem 0 .25rem}input{width:100%%;padding:.5rem;box-sizing:border-box}button{margin-top:1.5rem;padding:.6rem 1.2rem}.err{color:#b00020}</style></head>
-<body><h1>%s</h1>`, map[bool]string{true: "fr", false: "en"}[fr], e(t["title"]), e(t["title"]))
+	lang := map[bool]string{true: "fr", false: "en"}[fr]
+	var body strings.Builder
+	fmt.Fprintf(&body, `<h1>%s</h1>`, e(t["title"]))
 	if msg != "" {
-		fmt.Fprintf(w, `<p class="err" role="alert">%s</p>`, e(msg))
+		fmt.Fprintf(&body, `<p class="err" role="alert">%s</p>`, e(msg))
 	}
-	fmt.Fprintf(w, `<form method="post" action="%s"><input type="hidden" name="next" value="%s">
+	fmt.Fprintf(&body, `<form method="post" action="%s"><input type="hidden" name="next" value="%s">
 <label for="email">%s</label><input id="email" name="email" type="email" autocomplete="username" required autofocus>
 <label for="password">%s</label><input id="password" name="password" type="password" autocomplete="current-password" required>
-<button type="submit">%s</button></form></body></html>`, loginPath, e(next), e(t["email"]), e(t["pw"]), e(t["go"]))
+<button type="submit">%s</button></form>`, loginPath, e(next), e(t["email"]), e(t["pw"]), e(t["go"]))
+	_, _ = w.Write([]byte(pagestyle.Page(lang, t["title"], body.String())))
 }
