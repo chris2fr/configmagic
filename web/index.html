@@ -87,10 +87,6 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <h1>✨ ConfigMagic</h1>
   <div class="lang" role="group" aria-label="Language"><button id="lang-en" onclick="setLang('en')">EN</button><button id="lang-fr" onclick="setLang('fr')">FR</button></div>
   <div id="groups" role="group" aria-label="Projects"></div>
-  <h2>New project</h2>
-  <div class="row"><input id="newname" placeholder="name (e.g. acme)"></div>
-  <div class="row"><input id="newdir" placeholder="folder (default ~/ConfigMagic/name)"><button id="browse" hidden>Browse…</button></div>
-  <div class="row"><button class="primary" id="create">Create</button></div>
   <h2>Clone</h2>
   <div class="row"><input id="clonename" placeholder="project name (e.g. acme)" autocapitalize="none" spellcheck="false"></div>
   <div class="row"><input id="cloneurl" placeholder="https://host/repo"></div>
@@ -100,6 +96,10 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <div class="row"><input id="openname" placeholder="project name (default: folder name)"></div>
   <div class="row"><button id="adopt">Open</button></div>
   <div class="row"><button id="inbrowser" hidden>Open in browser</button></div>
+  <h2>New project</h2>
+  <div class="row"><input id="newname" placeholder="name (e.g. acme)"></div>
+  <div class="row"><input id="newdir" placeholder="folder (default ~/ConfigMagic/name)"><button id="browse" hidden>Browse…</button></div>
+  <div class="row"><button class="primary" id="create">Create</button></div>
   <h2>Servers</h2>
   <div class="row"><button id="signin">Sign in…</button></div>
 </aside>
