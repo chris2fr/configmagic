@@ -205,13 +205,13 @@ func (s *Server) frontDenied(w http.ResponseWriter, r *http.Request, guess strin
 	w.WriteHeader(http.StatusForbidden)
 	link := ""
 	if ask != "" {
-		link = `<p><a href="` + html.EscapeString(ask) + `">Ask for access / Demander l’accès</a></p>`
+		link = `<p><a href="` + html.EscapeString(ask) + `">Ask for access / Demander l’accès / Запросить доступ</a></p>`
 		if u := s.newProjectURL(); u != "" {
-			link += `<p><a href="` + html.EscapeString(u) + `">Create a project / Créer un projet</a></p>`
+			link += `<p><a href="` + html.EscapeString(u) + `">Create a project / Créer un projet / Создать проект</a></p>`
 		}
 	}
 	fmt.Fprint(w, pagestyle.Page("en", "No access", `<h1>No access</h1>
-<p>You are signed in, but you are not allowed to open this page.</p><p lang="fr">Vous êtes connecté·e, mais vous n’avez pas le droit d’ouvrir cette page.</p>`+link))
+<p>You are signed in, but you are not allowed to open this page.</p><p lang="fr">Vous êtes connecté·e, mais vous n’avez pas le droit d’ouvrir cette page.</p><p lang="ru">Вы вошли, но у вас нет права открыть эту страницу.</p>`+link))
 }
 
 // frontHome lists the projects the person may reach, and those that are protected or public.
@@ -223,9 +223,9 @@ func (s *Server) frontHome(w http.ResponseWriter, r *http.Request, email string)
 func (s *Server) frontHomePage(w http.ResponseWriter, email string, list []DirectoryEntry) {
 	var b strings.Builder
 	name := html.EscapeString(firstOr(s.cfg.Discovery.Name, "ConfigMagic"))
-	who := `<a href="/?signin=1">Sign in / Se connecter</a>`
+	who := `<a href="/?signin=1">Sign in / Se connecter / Войти</a>`
 	if email != "" {
-		who = html.EscapeString(email) + ` · <a href="/logout">Sign out / Se déconnecter</a>`
+		who = html.EscapeString(email) + ` · <a href="/logout">Sign out / Se déconnecter / Выйти</a>`
 	}
 	b.WriteString(`<h1>` + name + `</h1><p class="muted">` + who + `</p><ul class="list">`)
 	for _, p := range list {
@@ -234,7 +234,7 @@ func (s *Server) frontHomePage(w http.ResponseWriter, email string, list []Direc
 		case p.Role == "visitor" && p.Visibility == Public:
 			label = "public"
 		case p.Role == "visitor":
-			label = "protected / protégé"
+			label = "protected / protégé / защищённый"
 		}
 		b.WriteString(`<li><a href="/` + html.EscapeString(p.Name) + `/">` + html.EscapeString(p.Name) + `</a> <small>` + html.EscapeString(label) + `</small>`)
 		if p.Description != "" {
@@ -243,11 +243,11 @@ func (s *Server) frontHomePage(w http.ResponseWriter, email string, list []Direc
 		b.WriteString(`</li>`)
 	}
 	if len(list) == 0 {
-		b.WriteString(`<li>No project yet. / Aucun projet pour l’instant.</li>`)
+		b.WriteString(`<li>No project yet. / Aucun projet pour l’instant. / Проектов пока нет.</li>`)
 	}
 	b.WriteString(`</ul>`)
 	if u := s.newProjectURL(); u != "" {
-		b.WriteString(`<p><a href="` + html.EscapeString(u) + `">Create a project / Créer un projet</a></p>`)
+		b.WriteString(`<p><a href="` + html.EscapeString(u) + `">Create a project / Créer un projet / Создать проект</a></p>`)
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")

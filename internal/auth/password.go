@@ -441,9 +441,27 @@ func (p *Password) logout(w http.ResponseWriter, r *http.Request) {
 }
 
 func (p *Password) form(w http.ResponseWriter, r *http.Request, next, msg string) {
-	fr := strings.HasPrefix(strings.ToLower(r.Header.Get("Accept-Language")), "fr")
+	al := strings.ToLower(r.Header.Get("Accept-Language"))
+	lang := "en"
+	switch {
+	case strings.HasPrefix(al, "fr"):
+		lang = "fr"
+	case strings.HasPrefix(al, "ru"):
+		lang = "ru"
+	}
 	t := map[string]string{"title": "Sign in", "email": "E-mail address", "pw": "Password", "go": "Sign in"}
-	if fr {
+	if lang == "ru" {
+		t = map[string]string{"title": "Вход", "email": "Адрес e-mail", "pw": "Пароль", "go": "Войти"}
+		switch msg {
+		case "Wrong e-mail address or password.":
+			msg = "Неверный адрес e-mail или пароль."
+		case "Too many failed attempts. Try again in a few minutes.":
+			msg = "Слишком много неудачных попыток. Повторите через несколько минут."
+		case "The sign-in is not available.":
+			msg = "Вход недоступен."
+		}
+	}
+	if lang == "fr" {
 		t = map[string]string{"title": "Connexion", "email": "Adresse e-mail", "pw": "Mot de passe", "go": "Se connecter"}
 		switch msg {
 		case "Wrong e-mail address or password.":
@@ -456,7 +474,6 @@ func (p *Password) form(w http.ResponseWriter, r *http.Request, next, msg string
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	e := html.EscapeString
-	lang := map[bool]string{true: "fr", false: "en"}[fr]
 	var body strings.Builder
 	fmt.Fprintf(&body, `<h1>%s</h1>`, e(t["title"]))
 	if msg != "" {

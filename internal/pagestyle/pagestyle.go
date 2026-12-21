@@ -31,9 +31,9 @@ button{cursor:pointer;margin-top:1.5rem}button.primary,button[type=submit]{backg
 // sites are the ConfigMagic sites, linked at the bottom of every page.
 var sites = [][2]string{{"www", "https://www.configmagic.com/"}, {"Fossil", "https://fossil.configmagic.com/"}, {"Admin", "https://admin.configmagic.com/"}}
 
-// Page wraps body (already safe HTML) in a complete page. lang is "en" or "fr"; the title is escaped.
+// Page wraps body (already safe HTML) in a complete page. lang is "en", "fr" or "ru"; the title is escaped.
 func Page(lang, title, body string) string {
-	if lang != "fr" {
+	if lang != "fr" && lang != "ru" {
 		lang = "en"
 	}
 	var nav strings.Builder
@@ -41,8 +41,11 @@ func Page(lang, title, body string) string {
 		nav.WriteString(`<a href="` + s[1] + `">` + s[0] + `</a>`)
 	}
 	acces := "Access"
-	if lang == "fr" {
+	switch lang {
+	case "fr":
 		acces = "Accès"
+	case "ru":
+		acces = "Доступ"
 	}
 	nav.WriteString(`<a href="https://acces.configmagic.com/">` + acces + `</a>`)
 	return `<!doctype html><html lang="` + lang + `"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>` + html.EscapeString(title) + `</title><style>` + CSS + `</style></head>

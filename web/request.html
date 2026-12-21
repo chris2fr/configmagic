@@ -22,7 +22,7 @@ button{cursor:pointer;width:auto}button.primary{background:var(--accent);border-
 .seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .muted{color:var(--muted)}.err{color:var(--bad)}.ok{color:var(--ok)}
 .sites{margin:2rem 0 1rem;font-size:.85rem;color:var(--muted)}.sites a{color:inherit;margin:0 .35rem}</style></head><body><main>
-<header><h1 style="display:flex;align-items:center;gap:.5rem"><img src="/icon.svg" alt="" width="32" height="32"><span data-i="title">Ask for access</span></h1><span class="seg"><button id="en" type="button">EN</button><button id="fr" type="button">FR</button></span></header>
+<header><h1 style="display:flex;align-items:center;gap:.5rem"><img src="/icon.svg" alt="" width="32" height="32"><span data-i="title">Ask for access</span></h1><span class="seg"><button id="en" type="button">EN</button><button id="fr" type="button">FR</button><button id="ru" type="button">RU</button></span></header>
 <p id="who" class="muted"></p>
 <form id="f">
 <label for="proj" data-i="project">Project</label><input id="proj" required maxlength="200" autocapitalize="none" autocomplete="off" spellcheck="false">
@@ -32,11 +32,12 @@ button{cursor:pointer;width:auto}button.primary{background:var(--accent);border-
 <p id="out" role="status"></p>
 <script>
 const FR={title:"Demander l’accès",project:"Projet",message:"Message pour les administrateurs (facultatif)",send:"Envoyer la demande",signed:"Connecté :",sent:"Demande envoyée. Une personne qui administre le projet l’examinera ; elle vous répondra elle-même, rien n’est envoyé par e-mail d’ici.",fail:"La demande n’a pas pu être envoyée :"};
+const RU={title:"Запросить доступ",project:"Проект",message:"Сообщение администраторам (необязательно)",send:"Отправить запрос",signed:"Вы вошли:",sent:"Запрос отправлен. Кто-то из администраторов проекта рассмотрит его и ответит вам сам; отсюда ничего не отправляется по e-mail.",fail:"Не удалось отправить запрос:"};
 const EN={title:"Ask for access",project:"Project",message:"Message for the administrators (optional)",send:"Send the request",signed:"Signed in:",sent:"Request sent. A person who administers the project will look at it and answer you themselves; nothing is e-mailed from here.",fail:"The request could not be sent:"};
-let lang=localStorage.cmlang||((navigator.language||"").startsWith("fr")?"fr":"en"),email="";
-const $=id=>document.getElementById(id),t=k=>(lang=="fr"?FR:EN)[k];
-function i18n(){document.documentElement.lang=lang;document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));document.title=t("title");$("en").className=lang=="en"?"on":"";$("fr").className=lang=="fr"?"on":"";if(email)$("who").textContent=t("signed")+" "+email}
-$("en").onclick=()=>{lang="en";localStorage.cmlang=lang;i18n()};$("fr").onclick=()=>{lang="fr";localStorage.cmlang=lang;i18n()};
+const LG=["en","fr","ru"];let lang=LG.includes(localStorage.cmlang)?localStorage.cmlang:(l=>LG.includes(l)?l:"en")((navigator.language||"").slice(0,2).toLowerCase()),email="";
+const $=id=>document.getElementById(id),t=k=>({fr:FR,ru:RU,en:EN}[lang]||EN)[k];
+function i18n(){document.documentElement.lang=lang;document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));document.title=t("title");$("en").className=lang=="en"?"on":"";$("fr").className=lang=="fr"?"on":"";$("ru").className=lang=="ru"?"on":"";if(email)$("who").textContent=t("signed")+" "+email}
+$("en").onclick=()=>{lang="en";localStorage.cmlang=lang;i18n()};$("fr").onclick=()=>{lang="fr";localStorage.cmlang=lang;i18n()};$("ru").onclick=()=>{lang="ru";localStorage.cmlang=lang;i18n()};
 const q=new URLSearchParams(location.search);$("proj").value=q.get("project")||"";
 fetch("/api/request/who").then(r=>r.json()).then(d=>{email=d.email||"";i18n()}).catch(()=>{});
 $("f").onsubmit=async e=>{e.preventDefault();$("out").textContent="";$("go").disabled=true;
@@ -45,6 +46,6 @@ $("f").onsubmit=async e=>{e.preventDefault();$("out").textContent="";$("go").dis
  catch(x){$("out").className="err";$("out").textContent=t("fail")+" "+x.message;$("go").disabled=false}};
 i18n();
 </script><nav class="sites" id="sites" aria-label="ConfigMagic"></nav>
-<script>(function(){var fr=(document.documentElement.lang||"").slice(0,2)=="fr",h=location.hostname,L=[["www.configmagic.com","https://www.configmagic.com/"+(fr?"fr":"en")+"/","www"],["fossil.configmagic.com","https://fossil.configmagic.com/","Fossil"],["admin.configmagic.com","https://admin.configmagic.com/","Admin"],["acces.configmagic.com","https://acces.configmagic.com/",fr?"Accès":"Access"],["www.configmagic.com","https://www.configmagic.com/"+(fr?"fr":"en")+"/cli/#desktop-app",fr?"Application":"App"]];
+<script>(function(){var dl=(document.documentElement.lang||"").slice(0,2),fr=dl=="fr",ru=dl=="ru",h=location.hostname,L=[["www.configmagic.com","https://www.configmagic.com/"+(fr?"fr":"en")+"/","www"],["fossil.configmagic.com","https://fossil.configmagic.com/","Fossil"],["admin.configmagic.com","https://admin.configmagic.com/","Admin"],["acces.configmagic.com","https://acces.configmagic.com/",fr?"Accès":ru?"Доступ":"Access"],["www.configmagic.com","https://www.configmagic.com/"+(fr?"fr":"en")+"/cli/#desktop-app",fr?"Application":ru?"Приложение":"App"]];
 if(!/(^|\.)configmagic\.com$/.test(h))L=[L[0],L[4]];var n=document.getElementById("sites");L.forEach(function(x,i){if(x[0]==h&&i!=4)return;var a=document.createElement("a");a.href=x[1];a.textContent=x[2];n.appendChild(a)})})();</script>
 </main></body></html>
