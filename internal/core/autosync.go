@@ -3,6 +3,7 @@ package core
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/url"
 	"os"
 	"strings"
@@ -63,7 +64,7 @@ func giveFossilAToken(dir, remote string) error {
 	}
 	raw, err := AdminOpAt(base, "token-new", map[string]string{"label": label, "days": "90"})
 	if err != nil {
-		return err
+		return fmt.Errorf("auto-sync was not turned on (the sync token could not be made): %w", err)
 	}
 	var t struct {
 		Token string `json:"token"`

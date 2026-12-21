@@ -104,7 +104,7 @@ func (s *Server) RequestHandler() http.Handler {
 		_, _ = w.Write(web.AdminIcon)
 	})
 	mux.HandleFunc("/api/request/who", signedIn(func(w http.ResponseWriter, r *http.Request, email string) {
-		writeJSON(w, http.StatusOK, map[string]any{"email": email})
+		writeJSON(w, http.StatusOK, map[string]any{"email": email, "new_url": s.newProjectURL()})
 	}))
 	mux.HandleFunc("/api/request", signedIn(func(w http.ResponseWriter, r *http.Request, email string) {
 		if r.Method != http.MethodPost || r.Header.Get("X-Requested-With") != "configmagic" {

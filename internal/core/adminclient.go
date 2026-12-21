@@ -138,7 +138,7 @@ func AdminOpAt(base, op string, args map[string]string) (json.RawMessage, error)
 	body, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 	switch {
 	case resp.StatusCode >= 300 && resp.StatusCode < 400, resp.StatusCode == http.StatusUnauthorized && !json.Valid(body):
-		return nil, fmt.Errorf("the administration site did not accept the sign-in token (status %d): its sign-in gate may not allow command-line logins yet", resp.StatusCode)
+		return nil, fmt.Errorf("the administration site did not accept the sign-in token (status %d from %s). Run configmagic login again for %s; if it still fails, its sign-in gate does not accept command-line logins yet: ask whoever runs the server to let Bearer tokens through for /api/ (see \"Sync tokens\" in the server guide)", resp.StatusCode, u.Host, u.Host)
 	case resp.StatusCode >= 400:
 		var e struct {
 			Error string `json:"error"`

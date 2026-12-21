@@ -30,16 +30,17 @@ button{cursor:pointer;width:auto}button.primary{background:var(--accent);border-
 <button class="primary" id="go" data-i="send">Send the request</button>
 </form>
 <p id="out" role="status"></p>
+<p id="newp" hidden><span data-i="newq">The project does not exist yet?</span> <a id="newa" href="#" data-i="newlink">Create a project</a></p>
 <script>
-const FR={title:"Demander l’accès",project:"Projet",message:"Message pour les administrateurs (facultatif)",send:"Envoyer la demande",signed:"Connecté :",sent:"Demande envoyée. Une personne qui administre le projet l’examinera ; elle vous répondra elle-même, rien n’est envoyé par e-mail d’ici.",fail:"La demande n’a pas pu être envoyée :"};
-const RU={title:"Запросить доступ",project:"Проект",message:"Сообщение администраторам (необязательно)",send:"Отправить запрос",signed:"Вы вошли:",sent:"Запрос отправлен. Кто-то из администраторов проекта рассмотрит его и ответит вам сам; отсюда ничего не отправляется по e-mail.",fail:"Не удалось отправить запрос:"};
-const EN={title:"Ask for access",project:"Project",message:"Message for the administrators (optional)",send:"Send the request",signed:"Signed in:",sent:"Request sent. A person who administers the project will look at it and answer you themselves; nothing is e-mailed from here.",fail:"The request could not be sent:"};
+const FR={newq:"Le projet n’existe pas encore ?",newlink:"Créer un projet",title:"Demander l’accès",project:"Projet",message:"Message pour les administrateurs (facultatif)",send:"Envoyer la demande",signed:"Connecté :",sent:"Demande envoyée. Une personne qui administre le projet l’examinera ; elle vous répondra elle-même, rien n’est envoyé par e-mail d’ici.",fail:"La demande n’a pas pu être envoyée :"};
+const RU={newq:"Проекта ещё нет?",newlink:"Создать проект",title:"Запросить доступ",project:"Проект",message:"Сообщение администраторам (необязательно)",send:"Отправить запрос",signed:"Вы вошли:",sent:"Запрос отправлен. Кто-то из администраторов проекта рассмотрит его и ответит вам сам; отсюда ничего не отправляется по e-mail.",fail:"Не удалось отправить запрос:"};
+const EN={newq:"The project does not exist yet?",newlink:"Create a project",title:"Ask for access",project:"Project",message:"Message for the administrators (optional)",send:"Send the request",signed:"Signed in:",sent:"Request sent. A person who administers the project will look at it and answer you themselves; nothing is e-mailed from here.",fail:"The request could not be sent:"};
 const LG=["en","fr","ru"];let lang=LG.includes(localStorage.cmlang)?localStorage.cmlang:(l=>LG.includes(l)?l:"en")((navigator.language||"").slice(0,2).toLowerCase()),email="";
 const $=id=>document.getElementById(id),t=k=>({fr:FR,ru:RU,en:EN}[lang]||EN)[k];
 function i18n(){document.documentElement.lang=lang;document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));document.title=t("title");$("en").className=lang=="en"?"on":"";$("fr").className=lang=="fr"?"on":"";$("ru").className=lang=="ru"?"on":"";if(email)$("who").textContent=t("signed")+" "+email}
 $("en").onclick=()=>{lang="en";localStorage.cmlang=lang;i18n()};$("fr").onclick=()=>{lang="fr";localStorage.cmlang=lang;i18n()};$("ru").onclick=()=>{lang="ru";localStorage.cmlang=lang;i18n()};
 const q=new URLSearchParams(location.search);$("proj").value=q.get("project")||"";
-fetch("/api/request/who").then(r=>r.json()).then(d=>{email=d.email||"";i18n()}).catch(()=>{});
+fetch("/api/request/who").then(r=>r.json()).then(d=>{email=d.email||"";if(d.new_url){$("newa").href=d.new_url;$("newp").hidden=false}i18n()}).catch(()=>{});
 $("f").onsubmit=async e=>{e.preventDefault();$("out").textContent="";$("go").disabled=true;
  try{const r=await fetch("/api/request",{method:"POST",headers:{"Content-Type":"application/json","X-Requested-With":"configmagic"},body:JSON.stringify({project:$("proj").value.trim(),message:$("msg").value,service:q.get("service")||""})});
   const d=await r.json();if(!r.ok)throw new Error(d.error||r.status);$("out").className="ok";$("out").textContent=t("sent");$("f").hidden=true}
