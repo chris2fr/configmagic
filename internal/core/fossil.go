@@ -422,6 +422,7 @@ type Group struct {
 	Name    string `json:"name"`
 	Dir     string `json:"dir"`
 	Changed int    `json:"changed"`
+	Missing bool   `json:"missing,omitempty"` // the folder is gone or no longer a checkout
 }
 
 // Groups lists registered groups with their number of pending changes.
@@ -431,8 +432,12 @@ func Groups() []Group {
 	regMu.Unlock()
 	out := []Group{}
 	for n, d := range reg {
+		if GroupMissing(d) {
+			out = append(out, Group{n, d, 0, true})
+			continue
+		}
 		ch, _ := ChangedFiles(d)
-		out = append(out, Group{n, d, len(ch) + len(ExtraFiles(d))})
+		out = append(out, Group{n, d, len(ch) + len(ExtraFiles(d)), false})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	return out

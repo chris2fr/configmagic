@@ -208,6 +208,18 @@ func (s *server) routes() http.Handler {
 		writeJSON(w, map[string]any{"ok": err == nil}, err)
 	})))
 	mux.HandleFunc("/api/clone", s.guard(mustPost(s.cloneH)))
+	// the list of projects (groups.json): rename, point at another folder, forget
+	mux.HandleFunc("/api/group/rename", s.guard(mustPost(func(w http.ResponseWriter, r *http.Request) {
+		q := r.URL.Query()
+		writeJSON(w, map[string]any{"ok": true}, core.RenameGroup(q.Get("group"), q.Get("name")))
+	})))
+	mux.HandleFunc("/api/group/move", s.guard(mustPost(func(w http.ResponseWriter, r *http.Request) {
+		q := r.URL.Query()
+		writeJSON(w, map[string]any{"ok": true}, core.MoveGroup(q.Get("group"), q.Get("dir")))
+	})))
+	mux.HandleFunc("/api/group/forget", s.guard(mustPost(func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, map[string]any{"ok": true}, core.ForgetGroup(r.URL.Query().Get("group")))
+	})))
 	mux.HandleFunc("/api/sync", s.guard(mustPost(s.withGroup(func(d string, _ *http.Request) (any, error) {
 		out, err := core.SyncGroup(d)
 		return map[string]any{"text": out}, err

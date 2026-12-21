@@ -345,6 +345,18 @@ func (a *App) Adopt(group, path string) (text, error) {
 	return text{"dir": d, "kind": kind, "group": core.GroupNameFor(group, path)}, err
 }
 
+// RenameGroup, MoveGroup and ForgetGroup manage the list of projects (groups.json);
+// none of them touches a project's files.
+func (a *App) RenameGroup(group, name string) (text, error) {
+	return text{"ok": true}, core.RenameGroup(group, name)
+}
+func (a *App) MoveGroup(group, dir string) (text, error) {
+	return text{"ok": true}, core.MoveGroup(group, dir)
+}
+func (a *App) ForgetGroup(group string) (text, error) {
+	return text{"ok": true}, core.ForgetGroup(group)
+}
+
 // PickFile opens the operating system's file chooser for a Fossil repository file.
 func (a *App) PickFile() (string, error) {
 	return runtime.OpenFileDialog(a.ctx, runtime.OpenDialogOptions{

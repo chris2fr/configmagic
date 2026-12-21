@@ -15,7 +15,7 @@ import (
 // Labels in French; English is the fallback (the key itself).
 var frMenu = map[string]string{
 	"File": "Fichier", "New project…": "Nouveau projet…", "Clone…": "Cloner…", "Open existing…": "Ouvrir un existant…",
-	"Open in browser": "Ouvrir dans le navigateur", "Open Fossil UI": "Ouvrir l'interface Fossil", "Open on the server": "Ouvrir sur le serveur", "Settings…": "Paramètres…", "Quit": "Quitter",
+	"Open in browser": "Ouvrir dans le navigateur", "Open Fossil UI": "Ouvrir l'interface Fossil", "Open on the server": "Ouvrir sur le serveur", "Manage projects…": "Gérer les projets…", "Settings…": "Paramètres…", "Quit": "Quitter",
 	"View": "Affichage", "Language": "Langue", "English": "English", "Français": "Français",
 	"Theme": "Thème", "System": "Système", "Light": "Clair", "Dark": "Sombre",
 	"Help": "Aide", "Documentation": "Documentation", "The ConfigMagic sites": "Les sites de ConfigMagic", "Sites": "Sites", "Administration site": "Site d'administration", "Fossil server": "Serveur Fossil", "Request access page": "Page de demande d'accès", "ConfigMagic's own project": "Projet de ConfigMagic", "Source code": "Code source", "About ConfigMagic": "À propos de ConfigMagic",
@@ -62,6 +62,7 @@ func (a *App) menu(lang string) *menu.Menu {
 	f.AddText(tr("Open Fossil UI"), keys.CmdOrCtrl("u"), send("fossilui"))
 	f.AddText(tr("Open on the server"), keys.Combo("u", keys.CmdOrCtrlKey, keys.ShiftKey), send("remoteui"))
 	f.AddText(tr("Open in browser"), nil, send("browser"))
+	f.AddText(tr("Manage projects…"), nil, send("manage"))
 	f.AddText(tr("Settings…"), keys.CmdOrCtrl(","), send("settings"))
 	f.AddSeparator()
 	f.AddText(tr("Quit"), keys.CmdOrCtrl("q"), func(*menu.CallbackData) { runtime.Quit(a.ctx) })

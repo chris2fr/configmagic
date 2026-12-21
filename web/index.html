@@ -129,6 +129,12 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <p class="hint" id="s-home"></p>
   <div class="row end"><button id="s-cancel">Cancel</button><button class="primary" id="s-save">Save</button></div>
 </dialog>
+<dialog id="manage" aria-labelledby="mg-title">
+  <h1 id="mg-title">Manage projects</h1>
+  <p class="muted">The list of projects this app knows (groups.json). Changing it never moves or deletes files.</p>
+  <div id="mg-list"></div>
+  <div class="row end"><button class="primary" id="mg-close">Close</button></div>
+</dialog>
 <dialog id="signin-dlg" aria-labelledby="si-title">
   <h1 id="si-title">Sign in</h1>
   <p class="hint">Sign in to a server behind single sign-on, the same as configmagic login. You approve in your browser; this window never sees your password for the login service.</p>
@@ -341,6 +347,15 @@ const FR = {
  "Accounts": "Comptes",
  "Administration site": "Site d'administration",
  "Server for Clone": "Serveur pour Cloner",
+ "Manage projects": "Gérer les projets",
+ "Manage projects…": "Gérer les projets…",
+ "The list of projects this app knows (groups.json). Changing it never moves or deletes files.": "La liste des projets que l'application connaît (groups.json). La modifier ne déplace ni ne supprime jamais de fichiers.",
+ "Rename": "Renommer", "Change folder": "Changer de dossier", "Forget": "Oublier",
+ "Name": "Nom", "Folder": "Dossier",
+ "This folder is missing or is no longer a Fossil checkout. Point the project at its new folder, or forget it.": "Ce dossier est introuvable ou n'est plus une copie de travail Fossil. Indiquez son nouveau dossier, ou oubliez le projet.",
+ "No projects yet.": "Aucun projet pour l'instant.",
+ "Renamed": "Renommé", "Folder changed": "Dossier changé", "Forgotten": "Oublié",
+ "Forget this project? Its files stay where they are.": "Oublier ce projet ? Ses fichiers restent où ils sont.",
  "Publish to the server": "Publier sur le serveur",
  "Create it on the server…": "Le créer sur le serveur…",
  "Project not on the server yet? Create it there first, then Publish.": "Projet pas encore sur le serveur ? Créez-le d'abord là-bas, puis publiez.",
@@ -416,6 +431,9 @@ const desktopCalls = {
   remoteui: (A, p) => A.OpenRemoteUI(p.group),
   autosync: (A, p) => A.SetAutosync(p.group, p.value === 'on'),
   project: (A, p, post) => post ? A.SetProject(p.group, p.name || '', p.description || '') : A.Project(p.group),
+  'group/rename': (A, p) => A.RenameGroup(p.group, p.name),
+  'group/move': (A, p) => A.MoveGroup(p.group, p.dir),
+  'group/forget': (A, p) => A.ForgetGroup(p.group),
   adopt: (A, p) => A.Adopt(p.group || '', p.dir || ''),
   clone: (A, p) => A.Clone(p.group, p.url, p.dir || ''),
   status: (A, p) => A.Status(p.group),
@@ -685,7 +703,7 @@ const ACTIONS = {
   fossilui: () => openFossilUI(cur),
   remoteui: () => openRemoteUI(cur),
   new: () => focusField('newname'), clone: () => focusField('clonename'), open: () => focusField('opendir'),
-  browser: () => $('inbrowser').click(), settings: () => openSettings(), about: () => openAbout(),
+  browser: () => $('inbrowser').click(), settings: () => openSettings(), manage: () => openManage(), about: () => openAbout(),
   'lang-en': () => setLang('en'), 'lang-fr': () => setLang('fr'),
   'theme-system': () => setTheme('system'), 'theme-light': () => setTheme('light'), 'theme-dark': () => setTheme('dark'),
   docs: () => openURL(SITE + lang + '/'), sites: () => openURL(SITE + lang + '/sites/'),
@@ -697,7 +715,7 @@ function setTheme(v) { localStorage.setItem('cm_theme', v); applyTheme(v); }
 
 // Same items as the native menu in the desktop app (desktop/menu.go).
 const MENU = [
-  ['File', [['New project…', 'new'], ['Clone…', 'clone'], ['Open existing…', 'open'], '-', ['Open Fossil UI', 'fossilui'], ['Open on the server', 'remoteui'], ['Settings…', 'settings']]],
+  ['File', [['New project…', 'new'], ['Clone…', 'clone'], ['Open existing…', 'open'], '-', ['Open Fossil UI', 'fossilui'], ['Open on the server', 'remoteui'], ['Manage projects…', 'manage'], ['Settings…', 'settings']]],
   ['View', [['English', 'lang-en'], ['Français', 'lang-fr'], '-', ['System', 'theme-system'], ['Light', 'theme-light'], ['Dark', 'theme-dark']]],
   ['Sites', [['Administration site', 'site-admin'], ['Fossil server', 'site-fossil'], ['Request access page', 'site-access'], ['Create a project on the server', 'site-new'], ["ConfigMagic's own project", 'site-project']]],
   ['Help', [['Documentation', 'docs'], ['The ConfigMagic sites', 'sites'], ['Source code', 'source'], '-', ['About ConfigMagic', 'about']]],
@@ -738,6 +756,24 @@ async function openSettings() {
   $('s-home').textContent = t('Data folder:') + ' ' + v.home;
   $('settings').showModal();
 }
+async function openManage() {
+  const gs = await api('groups');
+  $('mg-list').innerHTML = gs.length ? gs.map((g, i) => `<div class="mg" data-g="${esc(g.name)}">
+    <div class="row"><input class="mg-name" aria-label="${t('Name')}" value="${esc(g.name)}"><button class="mg-rename">Rename</button></div>
+    <div class="row"><input class="mg-dir" aria-label="${t('Folder')}" value="${esc(g.dir)}"><button class="mg-move">Change folder</button><button class="mg-forget">Forget</button></div>
+    ${g.missing ? `<p class="muted" role="alert">${t('This folder is missing or is no longer a Fossil checkout. Point the project at its new folder, or forget it.')}</p>` : ''}
+  </div>`).join('') : `<p class="muted">${t('No projects yet.')}</p>`;
+  applyI18n($('mg-list'));
+  const run = (path, p, msg) => guard(async () => { await api(path, p, true); toast(msg); await loadGroups(); await openManage(); })();
+  for (const el of $('mg-list').querySelectorAll('.mg')) {
+    const g = el.dataset.g;
+    el.querySelector('.mg-rename').onclick = () => run('group/rename', { group: g, name: el.querySelector('.mg-name').value.trim() }, t('Renamed'));
+    el.querySelector('.mg-move').onclick = () => run('group/move', { group: g, dir: el.querySelector('.mg-dir').value.trim() }, t('Folder changed'));
+    el.querySelector('.mg-forget').onclick = () => { if (confirm(t('Forget this project? Its files stay where they are.') + '\n' + g)) run('group/forget', { group: g }, t('Forgotten')); };
+  }
+  if (!$('manage').open) $('manage').showModal();
+}
+$('mg-close').onclick = () => $('manage').close();
 $('s-cancel').onclick = () => $('settings').close();
 $('s-save').onclick = guard(async () => {
   await api('prefs', { opener: $('s-opener').value, work_root: $('s-root').value, fossil_path: $('s-fossil').value, admin_url: $('s-admin').value, clone_server: $('s-clone').value }, true);
