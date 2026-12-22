@@ -71,6 +71,15 @@ func ListServerProjects() ServerProjects {
 	}
 	out.Problem = errors.New("this server gives no list of projects").Error()
 	have := LoadRegistry()
+	// a project already here may go by another name: its server address tells
+	cloned := map[string]bool{}
+	for _, dir := range have {
+		if r, err := GetRemote(dir); err == nil {
+			if k := remoteKey(r); k != "" {
+				cloned[k] = true
+			}
+		}
+	}
 	for _, place := range places {
 		a, err := url.Parse(place)
 		if err != nil || a.Host == "" || (a.Scheme != "https" && !(a.Scheme == "http" && isLoopbackHost(a.Hostname()))) {
@@ -114,7 +123,7 @@ func ListServerProjects() ServerProjects {
 			if address == "" {
 				address = strings.TrimRight(hub, "/") + "/" + p.Name
 			}
-			if checkURL(address) != nil {
+			if checkURL(address) != nil || cloned[remoteKey(address)] {
 				continue
 			}
 			out.Projects = append(out.Projects, ServerProject{Name: name, Path: p.Name, Description: p.Description, URL: address})
@@ -122,6 +131,16 @@ func ListServerProjects() ServerProjects {
 		return out
 	}
 	return out
+}
+
+// remoteKey is what two addresses of the same project share: the host and the project's path,
+// whatever the scheme, the user name or a trailing slash. "" for what is no server address.
+func remoteKey(address string) string {
+	u, err := url.Parse(strings.TrimSpace(address))
+	if err != nil || u.Host == "" {
+		return ""
+	}
+	return strings.ToLower(u.Host) + "/" + strings.TrimSuffix(strings.Trim(u.Path, "/"), ".fossil")
 }
 
 // SetCloneServer makes address the hub server, keeping the other settings.

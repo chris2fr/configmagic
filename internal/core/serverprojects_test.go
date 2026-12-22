@@ -42,6 +42,17 @@ func TestListServerProjects(t *testing.T) {
 	if err := saveRegistry(map[string]string{"mine": t.TempDir()}); err != nil {
 		t.Fatal(err)
 	}
+	if co, ok := checkoutOf(t, srv.URL+"/open"); ok {
+		if err := saveRegistry(map[string]string{"mine": t.TempDir(), "renamed": co}); err != nil {
+			t.Fatal(err)
+		}
+		if got := ListServerProjects(); len(got.Projects) != 1 || got.Projects[0].Name != "team-beta" {
+			t.Errorf("cloned under another name: %+v", got.Projects)
+		}
+		if err := saveRegistry(map[string]string{"mine": t.TempDir()}); err != nil {
+			t.Fatal(err)
+		}
+	}
 	got := ListServerProjects()
 	if got.SignIn || len(got.Projects) != 2 || got.Projects[0].Name != "team-beta" || got.Projects[0].URL != srv.URL+"/team/beta" || got.Projects[1].Name != "open" {
 		t.Errorf("signed in: %+v", got)
@@ -89,4 +100,32 @@ func TestListServerProjectsSaysWhy(t *testing.T) {
 	if got := ListServerProjects(); got.SignIn || !strings.Contains(got.Problem, "302") {
 		t.Errorf("a gate that refuses: %+v", got)
 	}
+}
+
+func TestRemoteKey(t *testing.T) {
+	want := remoteKey("https://fossil.example.org/team/beta")
+	for _, a := range []string{"https://me%40x.org@Fossil.example.org/team/beta/", "http://fossil.example.org/team/beta.fossil\n"} {
+		if got := remoteKey(a); got != want {
+			t.Errorf("%q: %q, want %q", a, got, want)
+		}
+	}
+	if remoteKey("off") != "" || remoteKey("https://fossil.example.org/beta") == want {
+		t.Error("different projects must differ")
+	}
+}
+
+// checkoutOf makes a checkout whose server address is remote; false without fossil.
+func checkoutOf(t *testing.T, remote string) (string, bool) {
+	t.Setenv("USER", "tester")
+	co, repo := t.TempDir(), filepath.Join(t.TempDir(), "r.fossil")
+	if _, err := RunFossil(co, "init", repo, "--admin-user", "tester"); err != nil {
+		return "", false
+	}
+	if _, err := RunFossil(co, "open", repo, "--user", "tester"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := SetRemote(co, remote); err != nil {
+		t.Fatal(err)
+	}
+	return co, true
 }
