@@ -126,6 +126,9 @@ func (s *server) routes() http.Handler {
 		u, err := core.StartFossilUI(d)
 		return map[string]any{"url": u}, err
 	}))))
+	mux.HandleFunc("/api/autosynccheck", s.guard(mustPost(s.withGroup(func(d string, _ *http.Request) (any, error) {
+		return map[string]any{"steps": core.AutosyncCheck(d)}, nil
+	}))))
 	mux.HandleFunc("/api/autosync", s.guard(mustPost(s.withGroup(func(d string, r *http.Request) (any, error) {
 		out, err := core.SetAutosync(d, r.URL.Query().Get("value") == "on")
 		return map[string]any{"text": out}, err

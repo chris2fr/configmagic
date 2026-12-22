@@ -1,0 +1,135 @@
+package core
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/http"
+	"net/url"
+	"strings"
+	"time"
+
+	"github.com/chris2fr/configmagic/internal/sso"
+)
+
+// CheckStep is one line of the auto-sync check. Name and Detail are fixed English sentences (the
+// interface translates them); Info is what varies (a host, a status, an error).
+type CheckStep struct {
+	Name   string `json:"name"`
+	Status string `json:"status"` // ok, fail or skip
+	Detail string `json:"detail,omitempty"`
+	Info   string `json:"info,omitempty"`
+}
+
+var probeHTTP = &http.Client{Timeout: 20 * time.Second,
+	CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+
+// probe asks the server for the project's sync address and says what status came back.
+func probe(remote, user, password string) (int, error) {
+	req, err := http.NewRequest("GET", strings.TrimRight(remote, "/")+"/xfer", nil)
+	if err != nil {
+		return 0, err
+	}
+	if password != "" {
+		req.SetBasicAuth(user, password)
+	}
+	resp, err := probeHTTP.Do(req)
+	if err != nil {
+		return 0, err
+	}
+	resp.Body.Close()
+	return resp.StatusCode, nil
+}
+
+// AutosyncCheck tries, one after the other, the things auto-sync needs for the project in dir and
+// says which one fails. It changes nothing in the project; the test token it makes is revoked.
+func AutosyncCheck(dir string) []CheckStep {
+	var steps []CheckStep
+	add := func(name, status, detail, info string) {
+		steps = append(steps, CheckStep{name, status, detail, info})
+	}
+	remote, err := RunFossil(dir, "remote")
+	remote = strings.TrimSpace(remote)
+	u, uerr := url.Parse(remote)
+	if err != nil || uerr != nil || u.Host == "" || (u.Scheme != "https" && u.Scheme != "http") {
+		add("The project has a server address", "fail", "Set the remote address of the project first.", "")
+		return steps
+	}
+	u.User = nil
+	remote = u.String()
+	add("The project has a server address", "ok", "", remote)
+
+	route, signedIn := routeFor(remote)
+	if !signedIn {
+		code, err := probe(remote, "", "")
+		switch {
+		case err != nil:
+			add("The server answers", "fail", "The server could not be reached.", err.Error())
+		case code == http.StatusUnauthorized || (code >= 300 && code < 400):
+			add("The server answers", "fail", "This server asks for a sign-in: run configmagic login for it, or use Sign in in the app.", fmt.Sprintf("%s: %d", u.Host, code))
+		default:
+			add("The server answers", "ok", "No sign-in gate: plain Fossil auto-sync is enough.", fmt.Sprintf("%d", code))
+		}
+		return steps
+	}
+	real := route.realURL()
+
+	base, err := AdminURL(LoadPrefs().AdminURL)
+	if err == nil && base == "" {
+		if info, derr := Discover(route.target.Scheme + "://" + route.target.Host); derr == nil && info.Admin != "" {
+			base, err = AdminURL(info.Admin)
+		}
+	}
+	if err != nil || base == "" {
+		add("The administration site is known", "fail", "Set the address of the administration site in Settings.", "")
+		return steps
+	}
+	add("The administration site is known", "ok", "", base)
+
+	a, _ := url.Parse(base)
+	if _, err := sso.Token(context.Background(), SSOStore(), a.Host); err != nil {
+		add("You are signed in to the administration site", "fail", "Sign in to the administration site (configmagic login, or Sign in in the app).", err.Error())
+		return steps
+	}
+	add("You are signed in to the administration site", "ok", "", "")
+
+	raw, err := AdminOpAt(base, "token-new", map[string]string{"label": "ConfigMagic check", "days": "1"})
+	var t struct {
+		Token string `json:"token"`
+		User  string `json:"user"`
+		ID    string `json:"id"`
+	}
+	if err == nil && (json.Unmarshal(raw, &t) != nil || t.Token == "" || t.User == "") {
+		err = errors.New("the answer held no token: is the sync-token sign-in turned on there?")
+	}
+	if err != nil {
+		add("The administration site makes a sync token", "fail", "The administration site refused to make a sync token.", err.Error())
+		return steps
+	}
+	add("The administration site makes a sync token", "ok", "", "")
+	defer func() {
+		if t.ID != "" {
+			_, _ = AdminOpAt(base, "token-revoke", map[string]string{"id": t.ID})
+		}
+	}()
+
+	code, err := probe(real, t.User, t.Token)
+	name := "The server accepts the sync token"
+	info := fmt.Sprintf("%s: %d", route.target.Host, code)
+	switch {
+	case err != nil:
+		add(name, "fail", "The server could not be reached.", strings.ReplaceAll(err.Error(), t.Token, "****"))
+	case code >= 300 && code < 400:
+		add(name, "fail", "The sign-in gate sends the token to the login page: it has to let HTTP Basic through.", info)
+	case code == http.StatusUnauthorized:
+		add(name, "fail", "The sign-in gate refuses the token: it has to check HTTP Basic logins with the administration server.", info)
+	case code == http.StatusForbidden:
+		add(name, "fail", "The token is accepted but your address is not on the project's list.", info)
+	case code >= 400:
+		add(name, "fail", "The server answered with an error.", info)
+	default:
+		add(name, "ok", "Auto-sync can be turned on.", info)
+	}
+	return steps
+}

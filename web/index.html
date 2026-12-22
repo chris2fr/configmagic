@@ -60,6 +60,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   dialog::backdrop { background:rgba(0,0,0,.45); }
   dialog h1 { margin:0 0 6px; } dialog label { display:block; margin:14px 0 4px; font-weight:600; }
   dialog .hint { color:var(--muted); font-size:13px; margin:3px 0 0; } dialog input, dialog select { width:100%; }
+  #syncsteps { list-style:none; padding:0; } #syncsteps li { margin:.35rem 0; overflow-wrap:anywhere; }
   h1 .brand { vertical-align:-6px; margin-inline-end:4px; }
   .about { text-align:center; } .about .about-logo { display:block; margin:0 auto 6px; } .about .row.end { justify-content:center; }
   #ac-req { white-space:pre-wrap; background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:10px; margin:0; font:inherit; }
@@ -226,6 +227,7 @@ const desktopCalls = {
   browser: (A, p) => A.OpenInBrowser(),
   fossilui: (A, p) => A.OpenFossilUI(p.group),
   remoteui: (A, p) => A.OpenRemoteUI(p.group),
+  autosynccheck: (A, p) => A.AutosyncCheck(p.group),
   autosync: (A, p) => A.SetAutosync(p.group, p.value === 'on'),
   project: (A, p, post) => post ? A.SetProject(p.group, p.name || '', p.description || '') : A.Project(p.group),
   'group/rename': (A, p) => A.RenameGroup(p.group, p.name),
@@ -323,7 +325,8 @@ const select = guard(async name => {
     <div class="row"><input id="remote" placeholder="https://host/repo"><button id="setremote">Set remote</button><button class="primary" id="sync">Sync</button></div>
     <div class="row"><button id="publish" title="Sets the remote to the address above and sends everything to it. The project must already exist on the server.">Publish to the server</button><button id="publishnew">Create it on the server…</button></div>
     <p class="muted">Project not on the server yet? Create it there first, then Publish.</p>
-    <div class="row"><label><input type="checkbox" id="autosync"> Auto-sync on commit</label></div>
+    <div class="row"><label><input type="checkbox" id="autosync"> Auto-sync on commit</label><button id="checksync">Check auto-sync</button></div>
+    <ul id="syncsteps" aria-live="polite"></ul>
     <h2>Skin</h2>
     <p class="muted" id="skinstat"></p>
     <div class="row"><select id="skl" aria-label="Default language"><option value="fr">Français</option><option value="en">English</option><option value="ar">العربية</option></select>
@@ -355,6 +358,12 @@ const select = guard(async name => {
     catch (e) { throw new Error(e.message + ' — ' + t('If the project does not exist on the server yet, use "Create it on the server…" first.')); }
   });
   $('publishnew').onclick = () => openURL('https://acces.configmagic.com/nouveau');
+  $('checksync').onclick = guard(async () => {
+    $('syncsteps').textContent = t('Checking…');
+    const r = await api('autosynccheck', { group: name }, true);
+    const mark = { ok: '✓', fail: '✗', skip: '–' };
+    $('syncsteps').innerHTML = r.steps.map(s => `<li class="step-${esc(s.status)}">${mark[s.status] || ''} ${esc(t(s.name))}${s.detail ? `<br><span class="muted">${esc(t(s.detail))}</span>` : ''}${s.info ? `<br><code>${esc(s.info)}</code>` : ''}</li>`).join('');
+  });
   $('autosync').onchange = guard(async () => { const box = $('autosync'); try { await api('autosync', { group: name, value: box.checked ? 'on' : 'off' }, true); toast('Saved'); } catch (e) { box.checked = !box.checked; throw e; } });
   applyI18n($('main'));
   api('project', { group: name }).then(r => { $('pname').value = r.name; $('pdesc').value = r.description; }).catch(() => {});

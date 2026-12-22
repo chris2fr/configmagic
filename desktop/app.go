@@ -234,6 +234,15 @@ func (a *App) SetAutosync(group string, on bool) (text, error) {
 	return text{"text": out}, err
 }
 
+// AutosyncCheck says which of the things auto-sync needs works, step by step.
+func (a *App) AutosyncCheck(group string) (map[string]any, error) {
+	d, err := core.GroupDir(group)
+	if err != nil {
+		return nil, err
+	}
+	return map[string]any{"steps": core.AutosyncCheck(d)}, nil
+}
+
 // OpenRemoteUI opens, in the default browser, the Fossil of the project's server. The address
 // is the checkout's own remote (without credentials), not something the page sends.
 func (a *App) OpenRemoteUI(group string) (text, error) {
