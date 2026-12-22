@@ -4,6 +4,7 @@
 <a class="cm-dl" href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-windows-amd64-setup.exe"><strong>⬇ Windows installer</strong><span>ConfigMagic-windows-amd64-setup.exe (from v0.2.0)</span></a>
 <a class="cm-dl" href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-linux-amd64.tar.gz"><strong>⬇ Linux installer</strong><span>ConfigMagic-linux-amd64.tar.gz: unpack, then run ./install.sh</span></a>
 </div>
+<p class="cm-get-note">Linux, in one line: <code>wget -qO- https://www.configmagic.com/install.sh | sh</code> (<a href="#linux">details</a>).</p>
 <p class="cm-get-note">Windows on ARM: <a href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-windows-arm64-setup.exe">arm64 installer</a>.</p>
 
 Everything is on the [releases page](https://github.com/chris2fr/configmagic/releases): pick the newest release and download the file for your system. **There is nothing else to install**: the downloads include [Fossil](https://fossil-scm.org) (see [Why Fossil](fossil.md#installing-fossil) for the few cases where you install it yourself).
@@ -21,6 +22,24 @@ Everything is on the [releases page](https://github.com/chris2fr/configmagic/rel
 The builds are not code-signed: on macOS right-click the app and choose Open the first time, and Windows shows a SmartScreen warning.
 
 ## Linux
+
+**In one line.** With `wget` (there on Ubuntu and Debian), or with `curl`:
+
+```bash
+wget -qO- https://www.configmagic.com/install.sh | sh
+```
+
+```bash
+curl -fsSL https://www.configmagic.com/install.sh | sh
+```
+
+It downloads the latest release, checks it against `SHA256SUMS.txt` and installs under `~/.local`, without administrator rights (on arm64, the command line program only). To read it before running it:
+
+```bash
+wget https://www.configmagic.com/install.sh
+less install.sh
+sh install.sh
+```
 
 **The desktop app, with a menu entry and an icon.** The script is `install.sh`, and it is inside the archive `ConfigMagic-linux-amd64.tar.gz` of the [release](https://github.com/chris2fr/configmagic/releases), not a separate download:
 

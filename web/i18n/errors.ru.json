@@ -84,6 +84,7 @@
  "this folder is not an open project: give a project name (skin apply NAME), run the command from the project's folder, or use --repo FILE for a repository file": "эта папка не является открытым проектом: укажите имя проекта (skin apply ИМЯ), запустите команду из папки проекта или используйте --repo ФАЙЛ",
  "this project has no server to sync with yet: set its remote address first": "у проекта пока нет сервера для синхронизации: сначала укажите адрес удалённого репозитория",
  "this project has no server yet: clone it from one, or set its remote address first": "у проекта пока нет сервера: клонируйте его с сервера или сначала укажите удалённый адрес",
+ "this project is not on a ConfigMagic server": "этот проект не на сервере ConfigMagic",
  "this provider/client does not offer the device authorization grant; enable it on the Keycloak client": "провайдер или клиент не поддерживает авторизацию устройства; включите её в клиенте Keycloak",
  "this server gives no list of projects": "этот сервер не выдаёт список проектов",
  "this server has no page to ask for a new project": "на этом сервере нет страницы для запроса нового проекта",

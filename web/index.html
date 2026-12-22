@@ -315,6 +315,7 @@ const desktopCalls = {
   browser: (A, p) => A.OpenInBrowser(),
   fossilui: (A, p) => A.OpenFossilUI(p.group),
   remoteui: (A, p) => A.OpenRemoteUI(p.group),
+  adminui: (A, p) => A.OpenAdminUI(p.group),
   autosynccheck: (A, p) => A.AutosyncCheck(p.group),
   activity: (A, p) => A.Activity(p.group, p.where),
   entry: (A, p) => A.OpenEntry(p.group, p.id, p.where),
@@ -526,6 +527,7 @@ async function showAccount(name) {
   try { a = await api('account', { group: name }); } catch { return; }
   const box = $('account');
   if (!box || cur !== name) return;
+  $('adminui').hidden = !a.admin;
   $('ownpw').hidden = !(a.address && a.signed_in);
   $('fuser').value = a.fossil_user || '';
   $('fsave').onclick = guard(async () => {
@@ -576,7 +578,7 @@ const select = guard(async name => {
     <div class="panel" role="tabpanel" id="panel-server" aria-labelledby="tab-server" tabindex="0" hidden>
     <section class="pane">
     <h2>Address</h2>
-    <div class="row"><input id="remote" aria-label="Address" placeholder="https://host/repo"><button id="setremote">Set remote</button><button id="remoteui" title="The Fossil of this project on its server">Open Remote</button></div>
+    <div class="row"><input id="remote" aria-label="Address" placeholder="https://host/repo"><button id="setremote">Set remote</button><button id="remoteui" title="The Fossil of this project on its server">Open Remote</button><button id="adminui" title="This project on the administration site: people and access" hidden>Administrate Remote</button></div>
     <p id="account"></p>
     <details id="ownpw" hidden><summary>This project needs its own password</summary>
       <p class="hint">Only if the server asks for one. It is used with your sign-in for every project on this server, and kept in the keychain when there is one.</p>
@@ -727,6 +729,11 @@ const select = guard(async name => {
   acct();
   $('fossilui').onclick = guard(() => openFossilUI(name));
   $('remoteui').onclick = guard(() => openRemoteUI(name));
+  $('adminui').onclick = guard(async () => {
+    const w = bound ? null : window.open('', '_blank');
+    try { const r = await api('adminui', { group: name }); if (w) { w.opener = null; w.location = r.url; } }
+    catch (e) { if (w) w.close(); throw e; }
+  });
   $('openf').onclick = guard(async () => { const r = await api('openfolder', { group: name }, true); toast(r.text); });
   const act = (id, fn) => $(id).onclick = guard(async () => { const r = await fn(); toast(r.text || 'Done'); select(name); });
   act('switch', () => api('switch', { group: name, name: $('swsel').value }, true));

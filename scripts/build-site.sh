@@ -15,3 +15,5 @@ fi
 rm -rf site
 (cd mkdocs && "$mkdocs" build --strict -q -f mkdocs.en.yml && "$mkdocs" build --strict -q -f mkdocs.fr.yml)
 "$python" scripts/make-landing.py
+# the one-line Linux install: https://www.configmagic.com/install.sh
+cp scripts/install-linux.sh site/install.sh

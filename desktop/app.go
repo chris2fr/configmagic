@@ -366,6 +366,20 @@ func (a *App) Activity(group, where string) (map[string]any, error) {
 	return map[string]any{"entries": entries}, nil
 }
 
+// OpenAdminUI opens the project's page on the administration site.
+func (a *App) OpenAdminUI(group string) (text, error) {
+	d, err := core.GroupDir(group)
+	if err != nil {
+		return nil, err
+	}
+	u, err := core.AdminUIURL(d)
+	if err != nil {
+		return nil, err
+	}
+	runtime.BrowserOpenURL(a.ctx, u)
+	return text{"url": u}, nil
+}
+
 // OpenEntry opens the page of one entry in the default browser.
 func (a *App) OpenEntry(group, id, where string) (text, error) {
 	d, err := core.GroupDir(group)

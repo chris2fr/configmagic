@@ -109,4 +109,5 @@ type ServerAccount struct {
 	Who        string `json:"who,omitempty"`
 	Host       string `json:"host,omitempty"`
 	FossilUser string `json:"fossil_user,omitempty"`
+	Admin      string `json:"admin,omitempty"` // the project's page on the administration site
 }
