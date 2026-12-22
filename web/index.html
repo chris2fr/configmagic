@@ -1003,6 +1003,13 @@ async function showSyncState(name) {
   const at = d => new Date(d).toLocaleString(lang);
   el.textContent = (s.ok ? t('Last successful sync:') + ' ' + at(s.ok) : t('Not synced yet.')) + (s.error ? ' — ' + t('Last attempt failed:') + ' ' + at(s.tried) + ': ' + trErr(s.error) : '');
   el.classList.toggle('bad', !!s.error);
+  // a sign-in the server no longer accepts: the way out is offered right where it is said
+  if (s.error && s.error.includes('did not accept the sign-in')) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.id = 'resign'; b.textContent = t('Sign in again…');
+    b.onclick = guard(() => signInAgain(s.error.split(' ')[0], s.error.includes('Fossil account')));
+    el.append(' ', b);
+  }
   markTab('server', s.error ? '!' : '', t('Last attempt failed:'));
   showSyncState.t = setTimeout(() => showSyncState(name), 30000);
 }
@@ -1052,7 +1059,7 @@ const A18 = {
     how: h => `To ask for access, send this to the person who runs ${h}:`,
     req: (w, i) => { const what = i.project ? `the project “${i.project}”` : 'the project';
       return i.need === 'write' ? `Please give ${w} the right to read and write ${what} on ${i.host}.` : i.need === 'admin' ? `Please make ${w} an administrator of ${what} on ${i.host}.` : `Please give ${w} access to ${what} on ${i.host} (read, and write if they should change it).`; },
-    copy: 'Copy the request', copied: 'Request copied', signin: 'Sign in…', close: 'Close', ask: 'Ask for access…', how2: h => `Or send this to the person who runs ${h}:`,
+    copy: 'Copy the request', copied: 'Request copied', signin: 'Sign in again…', close: 'Close', ask: 'Ask for access…', how2: h => `Or send this to the person who runs ${h}:`,
   },
   fr: {
     titleLogin: 'Connexion non acceptée', titleDenied: 'Accès refusé',
@@ -1064,7 +1071,7 @@ const A18 = {
     how: h => `Pour demander l’accès, envoyez ceci à la personne qui gère ${h} :`,
     req: (w, i) => { const p = i.project ? ` « ${i.project} »` : '';
       return i.need === 'write' ? `Merci de donner à ${w} le droit de lire et d’écrire le projet${p} sur ${i.host}.` : i.need === 'admin' ? `Merci de faire de ${w} un administrateur du projet${p} sur ${i.host}.` : `Merci de donner à ${w} l’accès au projet${p} sur ${i.host} (lecture, et écriture s’il ou elle doit le modifier).`; },
-    copy: 'Copier la demande', copied: 'Demande copiée', signin: 'Se connecter…', close: 'Fermer', ask: 'Demander l’accès…', how2: h => `Ou envoyez ceci à la personne qui gère ${h} :`,
+    copy: 'Copier la demande', copied: 'Demande copiée', signin: 'Se reconnecter…', close: 'Fermer', ask: 'Demander l’accès…', how2: h => `Ou envoyez ceci à la personne qui gère ${h} :`,
   },
 };
 let accessNow = null;
@@ -1091,7 +1098,7 @@ $('ac-copy').onclick = async () => {
     const r = document.createRange(); r.selectNodeContents(el); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); el.focus();
   }
 };
-$('ac-signin').onclick = () => { $('access-dlg').close(); openSignin(); };
+$('ac-signin').onclick = guard(async () => { $('access-dlg').close(); await signInAgain(accessNow.host, !!accessNow.fossil_user); });
 $('ac-request').onclick = guard(async () => {
   if (bound) await api('requestopen'); else if (accessNow && accessNow.request_url) window.open(accessNow.request_url, '_blank', 'noopener');
 });
@@ -1138,6 +1145,13 @@ async function siPoll() {
     $('sd-host').textContent = v.host || ''; $('signed-dlg').showModal();
     loadServerProjects(); if (cur) showSyncState(cur);
   }
+}
+// Signing out first drops the sign-in that was refused. With a Fossil password kept for the
+// server we only sign in, so that the password is not forgotten.
+async function signInAgain(host, keep) {
+  // nothing stored for this very host (a sibling site's sign-in served it) is no reason to stop
+  if (!keep && host) { try { await api('ssologout', { host }, true); } catch (e) { console.warn('sign out:', e); } }
+  await openSignin('https://' + host + '/');
 }
 async function openSignin(address) {
   siSeen = false; returnTo = cur;

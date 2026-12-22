@@ -256,6 +256,7 @@
  "Show diff": "Voir les différences",
  "Show or hide the side bar": "Afficher ou masquer la barre latérale",
  "Sign in": "Se connecter",
+ "Sign in again…": "Se reconnecter…",
  "Sign in to a server behind single sign-on, the same as configmagic login. You approve in your browser; this window never sees your password for the login service.": "Connectez-vous à un serveur protégé par l'authentification unique, comme avec configmagic login. Vous approuvez dans votre navigateur ; cette fenêtre ne voit jamais votre mot de passe du service de connexion.",
  "Sign in to see your projects on the server.": "Connectez-vous pour voir vos projets sur le serveur.",
  "Sign in to this server": "Se connecter à ce serveur",

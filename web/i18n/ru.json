@@ -256,6 +256,7 @@
  "Show diff": "Показать различия",
  "Show or hide the side bar": "Показать или скрыть боковую панель",
  "Sign in": "Войти",
+ "Sign in again…": "Войти снова…",
  "Sign in to a server behind single sign-on, the same as configmagic login. You approve in your browser; this window never sees your password for the login service.": "Вход на сервер с единым входом (SSO), как командой configmagic login. Вы подтверждаете вход в браузере; это окно не видит ваш пароль от службы входа.",
  "Sign in to see your projects on the server.": "Войдите, чтобы увидеть свои проекты на сервере.",
  "Sign in to this server": "Войти на этот сервер",

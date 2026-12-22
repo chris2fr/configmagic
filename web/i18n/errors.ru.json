@@ -1,4 +1,5 @@
 {
+ "%s did not accept the sign-in (%s). Sign in again; if you keep a Fossil password for this server, check that it is still right.": "%s не принял вход (%s). Войдите снова; если вы храните для этого сервера пароль Fossil, проверьте, что он всё ещё верен.",
  "%s did not send its list of projects (it answered %v)": "%s не прислал список проектов (ответ %s)",
  "%s does not look like Fossil": "%s не похоже на Fossil",
  "%s does not say it is a ConfigMagic server (it answered %d); it can still be used by its address": "%s не сообщает, что это сервер ConfigMagic (ответ %s); им всё равно можно пользоваться по адресу",
