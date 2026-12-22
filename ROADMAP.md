@@ -37,6 +37,18 @@ People who only have a browser or a phone will need to change files, and to rena
 
 **To decide first:** our own editor, or Fossil's behind a check; and what happens when two people change the same file.
 
+## console.configmagic.com: working copies on the server
+
+ConfigMagic's own interface, in a browser, on copies kept on the server: sign in, open a project, edit, add, rename and delete files, commit and sync, with nothing installed. It would cover the web editing above, and commits would go through ConfigMagic's secret check.
+
+- **One copy per person per project**, so that nobody sees or commits another's unfinished work.
+- **What exists is for one person on one computer.** `configmagic gui` listens on the local machine only and trusts whoever holds its address. The console needs the team's sign-in, each person's rights on each project, and commits under their own name.
+- **Turn off what would act on the server:** opening folders or programs, any folder path typed by a person, importing from the server's disk, and project hooks or settings that run commands.
+- **Upkeep:** limit the disk used, remove copies left idle (never one with uncommitted changes without warning), and say what happens when two copies conflict.
+- Deployment (the name, the sign-in client, the disk) is for the operations side.
+
+**To decide first:** part of `configmagic-server`, or a separate program beside it.
+
 ## Templates, and Fossil as a configuration register (CMDB)
 
 - One home for each kind of information: files for the inventory (one per item), the wiki for how and why, tickets for changes and incidents, the forum for discussion.
