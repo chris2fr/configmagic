@@ -55,9 +55,9 @@ func (r *ssoRoute) realURL() string {
 // withProxy runs f with a URL that goes through a local proxy adding the bearer
 // token. The Fossil credentials are put in that URL for the duration of f only.
 func (r *ssoRoute) withProxy(f func(effective string) (string, error)) (string, error) {
-	st := SSOStore()
 	p, err := sso.StartProxy(r.target, func() (string, error) {
-		return sso.Token(context.Background(), st, r.host)
+		t, _, err := TokenFor(context.Background(), r.host)
+		return t, err
 	})
 	if err != nil {
 		return "", err

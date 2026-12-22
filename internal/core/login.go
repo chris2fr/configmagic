@@ -58,6 +58,8 @@ type SSOHost struct {
 	State      string `json:"state"` // signed-in, refreshable, expired, signed-out
 	Where      string `json:"where,omitempty"`
 	Expiry     string `json:"expiry,omitempty"`
+	Who        string `json:"who,omitempty"` // the e-mail or user name of that sign-in
+	Team       bool   `json:"team"`          // the server this program is for, or one of ConfigMagic's sites
 }
 
 // SSOHosts lists the hosts with a stored login.
@@ -76,6 +78,9 @@ func SSOHosts() []SSOHost {
 		default:
 			s.State = "expired"
 		}
+		email, user := sso.Identity(e)
+		s.Who = firstNonEmpty(email, user)
+		s.Team = teamHost(h)
 		if !e.Expiry.IsZero() {
 			s.Expiry = e.Expiry.Local().Format("2006-01-02 15:04")
 		}
@@ -83,6 +88,38 @@ func SSOHosts() []SSOHost {
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Host < out[j].Host })
 	return out
+}
+
+// teamHost says whether host is the server this program is built for, or one of ConfigMagic's.
+func teamHost(host string) bool {
+	if u, err := url.Parse(DefaultServer); err == nil && u.Host == host {
+		return true
+	}
+	for _, h := range ownSites {
+		if h == host {
+			return true
+		}
+	}
+	return false
+}
+
+// SetFossilAccount keeps the Fossil user and password used with the sign-in when syncing on
+// host. An empty password leaves the stored one.
+func SetFossilAccount(host, user, password string) error {
+	user = strings.TrimSpace(user)
+	if host == "" {
+		return errors.New("this project has no server yet: clone it from one, or set its remote address first")
+	}
+	if strings.ContainsAny(user+password, "\r\n") {
+		return errors.New("settings must be a single line")
+	}
+	st := SSOStore()
+	e, _ := st.Get(host)
+	e.FossilUser = user
+	if password != "" {
+		e.FossilPassword = password
+	}
+	return st.Put(host, e)
 }
 
 // SSOLogout forgets the login for a host (its tokens and stored Fossil password).

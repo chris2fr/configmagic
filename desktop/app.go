@@ -389,6 +389,18 @@ func (a *App) Account(group string) (core.ServerAccount, error) {
 	return core.AccountFor(d), nil
 }
 
+// SetFossilAccount keeps the project's own Fossil user and password.
+func (a *App) SetFossilAccount(group, user, password string) (core.ServerAccount, error) {
+	d, err := core.GroupDir(group)
+	if err != nil {
+		return core.ServerAccount{}, err
+	}
+	if err := core.SetFossilAccount(core.AccountFor(d).Host, user, password); err != nil {
+		return core.ServerAccount{}, err
+	}
+	return core.AccountFor(d), nil
+}
+
 // OpenFossilUI starts Fossil's own web interface for the group (127.0.0.1 only)
 // and opens it in the default browser.
 func (a *App) OpenFossilUI(group string) (text, error) {

@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net"
 	"net/http"
 	"path/filepath"
@@ -209,6 +210,19 @@ func (s *server) routes() http.Handler {
 	}))
 	// signing in (the device authorization grant), the same as `configmagic login`
 	mux.HandleFunc("/api/ssohosts", s.guard(func(w http.ResponseWriter, r *http.Request) { writeJSON(w, core.SSOHosts(), nil) }))
+	mux.HandleFunc("/api/fossilaccount", s.guard(mustPost(s.withGroup(func(d string, r *http.Request) (any, error) {
+		var b struct {
+			User     string `json:"user"`
+			Password string `json:"password"`
+		}
+		if err := json.NewDecoder(io.LimitReader(r.Body, 8<<10)).Decode(&b); err != nil {
+			return nil, errors.New("could not read the sign-in form")
+		}
+		if err := core.SetFossilAccount(core.AccountFor(d).Host, b.User, b.Password); err != nil {
+			return nil, err
+		}
+		return core.AccountFor(d), nil
+	}))))
 	mux.HandleFunc("/api/ssologin", s.guard(mustPost(func(w http.ResponseWriter, r *http.Request) {
 		var b struct {
 			Address        string `json:"address"`

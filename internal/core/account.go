@@ -17,7 +17,10 @@ func AccountFor(dir string) ServerAccount {
 	if err != nil {
 		return ServerAccount{}
 	}
-	a := ServerAccount{Address: u.Scheme + "://" + u.Host + "/"}
+	a := ServerAccount{Address: u.Scheme + "://" + u.Host + "/", Host: u.Host}
+	if e, ok := SSOStore().Get(u.Host); ok {
+		a.FossilUser = e.FossilUser
+	}
 	_, from, err := TokenFor(context.Background(), u.Host)
 	if err != nil {
 		return a

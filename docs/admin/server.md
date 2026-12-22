@@ -90,7 +90,7 @@ Durations such as `5m` must be at least a minute. A configuration the program do
 
 Keys are `listen`, `repos`, `emails_dir`, `admins`, `host_list`, `requests_dir`, `audit`, `skin_sso_logout`, `project_urls`, `auth`, `services`. An unknown key is refused (a typo must not turn a protection off), and so is any key whose name holds `secret`, `password` or `token` and that is not a pointer (`…_file` or `…_env`): secrets never go in the file. With a file, a missing `auth` list is an error: the server will not start without a sign-in backend. Four backends exist so far, `header`, `bearer`, `oidc` and `password`; the others in the design (`mtls`, `oauth2`, `fossil`) are refused with "not available yet". Backends are tried in the listed order, the first that recognises the request wins, and a bad credential stops the request (it never falls through to a weaker backend).
 
-**`bearer`** accepts an OpenID Connect access token in `Authorization: Bearer …`, which is what the apps hold after **Server Sign-In**. No proxy is needed for those requests.
+**`bearer`** accepts an OpenID Connect access token in `Authorization: Bearer …`, which is what the apps hold after **My account**. No proxy is needed for those requests.
 
 ```json
 { "type": "bearer", "issuer": "https://sso.example.org/realms/team", "audience": "configmagic", "require_email_verified": true }

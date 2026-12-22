@@ -36,3 +36,29 @@ func TestOneSignIn(t *testing.T) {
 		t.Error("another login service's token is not shared")
 	}
 }
+
+// A project's own password, kept with no sign-in of its host, leaves the sibling's sign-in in use.
+func TestSetFossilAccount(t *testing.T) {
+	t.Setenv("CONFIGMAGIC_HOME", t.TempDir())
+	if err := SSOStore().Put("admin.configmagic.com", sso.Entry{Issuer: DefaultIssuer, ClientID: "cli", AccessToken: "tok", Expiry: time.Now().Add(time.Hour)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := SetFossilAccount("fossil.configmagic.com", "alice", "s3cret"); err != nil {
+		t.Fatal(err)
+	}
+	if err := SetFossilAccount("fossil.configmagic.com", "alice", ""); err != nil {
+		t.Fatal(err)
+	}
+	r, ok := sharedRoute("https://fossil.configmagic.com/demo")
+	if !ok || r.user != "alice" || r.passwd != "s3cret" {
+		t.Fatalf("route: %v %+v", ok, r)
+	}
+	if tok, _, err := TokenFor(context.Background(), r.host); err != nil || tok != "tok" {
+		t.Errorf("token: %q %v", tok, err)
+	}
+	for _, h := range SSOHosts() {
+		if !h.Team {
+			t.Errorf("%s is one of ConfigMagic's sites", h.Host)
+		}
+	}
+}

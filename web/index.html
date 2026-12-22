@@ -120,11 +120,11 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <button id="newver" hidden></button>
   <div id="groups" role="group" aria-label="Projects"></div>
   <nav class="actions" aria-label="Actions">
+    <button type="button" data-page="signin" id="signin">My account</button>
     <button type="button" data-page="open">Open Existing</button>
     <button type="button" data-page="clone">Clone from Server</button>
     <button type="button" data-page="import">Import File</button>
     <button type="button" data-page="new" id="newbtn">New Project</button>
-    <button type="button" data-page="signin" id="signin">Server Sign-In</button>
     <button type="button" id="prefs">ConfigMagic Settings</button>
   </nav>
   <div class="actions browser"><button id="inbrowser" hidden>Open in browser</button></div>
@@ -175,31 +175,28 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
     <div class="row"><button class="primary" id="import">Import</button></div>
   </section>
   <section class="page" id="page-signin" aria-labelledby="si-title" hidden>
-    <h1 id="si-title">Server Sign-In</h1>
-    <p class="hint">Sign in to a server behind single sign-on, the same as configmagic login. You approve in your browser; this window never sees your password for the login service.</p>
-    <h2>Servers</h2>
-    <div id="si-hosts" class="muted">None yet.</div>
-    <label for="si-address">Server address</label>
-    <input id="si-address" placeholder="https://admin.example.org/">
-    <label for="si-issuer">Login service (issuer)</label>
-    <input id="si-issuer" placeholder="https://login.example.org/realms/main">
-    <label for="si-client">Client name</label>
-    <input id="si-client" placeholder="configmagic-cli">
-    <p class="hint">The fields start with this app's defaults. For another server, ask whoever runs it for the login service and the client name. A server you signed in to before fills them in again.</p>
-    <details><summary>Fossil account (optional)</summary>
-      <label for="si-fuser">Fossil user name</label>
-      <input id="si-fuser" autocomplete="off">
-      <label for="si-fpass">Fossil password</label>
-      <input id="si-fpass" type="password" autocomplete="off">
-      <p class="hint">Needed to sync projects on that server. Kept in the keychain when there is one.</p>
-    </details>
+    <h1 id="si-title">My account</h1>
+    <p class="hint">This is you, for the whole server. Each project lets you in according to its list, with no separate password.</p>
+    <p id="me-who" role="status" hidden></p>
+    <div class="row"><button type="button" class="primary" id="me-signin" hidden>Sign in</button><button type="button" id="me-signout" hidden>Sign out</button></div>
     <div id="si-wait" hidden role="status" aria-live="polite">
       <p>Your browser was asked to open the approval page. If it did not, open <b id="si-url"></b> and enter the code <b id="si-code"></b>.</p>
       <p class="muted"><span id="si-left"></span> <span id="si-hint"></span></p>
       <div class="row"><button id="si-open">Open the page again</button><button id="si-cancel">Cancel sign-in</button></div>
     </div>
     <p id="si-error" class="muted" role="alert" hidden></p>
-    <div class="row"><button id="si-close">Close</button><button class="primary" id="si-go">Sign in</button></div>
+    <details id="si-other"><summary>Another server</summary>
+      <div id="si-hosts"></div>
+      <label for="si-address">Server address</label>
+      <input id="si-address" placeholder="https://admin.example.org/">
+      <label for="si-issuer">Login service (issuer)</label>
+      <input id="si-issuer" placeholder="https://login.example.org/realms/main">
+      <label for="si-client">Client name</label>
+      <input id="si-client" placeholder="configmagic-cli">
+      <p class="hint">Ask whoever runs that server for its login service and client name.</p>
+      <div class="row"><button type="button" id="si-go">Sign in to this server</button></div>
+    </details>
+    <div class="row"><button id="si-close">Close</button></div>
   </section>
 </main>
 </div>
@@ -322,6 +319,7 @@ const desktopCalls = {
   activity: (A, p) => A.Activity(p.group, p.where),
   entry: (A, p) => A.OpenEntry(p.group, p.id, p.where),
   account: (A, p) => A.Account(p.group),
+  fossilaccount: (A, p) => A.SetFossilAccount(p.group, p.body.user, p.body.password),
   syncmode: (A, p, post) => post ? A.SetSyncMode(p.group, p.mode) : A.SyncMode(p.group),
   autosync: (A, p) => A.SetAutosync(p.group, p.value === 'on'),
   project: (A, p, post) => post ? A.SetProject(p.group, p.name || '', p.description || '') : A.Project(p.group),
@@ -528,10 +526,16 @@ async function showAccount(name) {
   try { a = await api('account', { group: name }); } catch { return; }
   const box = $('account');
   if (!box || cur !== name) return;
+  $('ownpw').hidden = !(a.address && a.signed_in);
+  $('fuser').value = a.fossil_user || '';
+  $('fsave').onclick = guard(async () => {
+    await api('fossilaccount', { group: name, body: { user: $('fuser').value, password: $('fpass').value } }, true);
+    $('fpass').value = ''; toast('Saved');
+  });
   if (!a.address) box.innerHTML = '';
-  else if (a.signed_in) box.textContent = t('Logged in as') + ' ' + (a.who || t('(unnamed account)'));
+  else if (a.signed_in) box.textContent = t('Signed in as') + ' ' + (a.who || t('(unnamed account)'));
   else {
-    box.innerHTML = `<button type="button" id="rlogin">${esc(t('Login…'))}</button>`;
+    box.innerHTML = `<button type="button" id="rlogin">${esc(t('Sign in…'))}</button>`;
     $('rlogin').onclick = guard(() => openSignin(a.address));
   }
 }
@@ -574,6 +578,10 @@ const select = guard(async name => {
     <h2>Address</h2>
     <div class="row"><input id="remote" aria-label="Address" placeholder="https://host/repo"><button id="setremote">Set remote</button><button id="remoteui" title="The Fossil of this project on its server">Open Remote</button></div>
     <p id="account"></p>
+    <details id="ownpw" hidden><summary>This project needs its own password</summary>
+      <p class="hint">Only if the server asks for one. It is used with your sign-in for every project on this server, and kept in the keychain when there is one.</p>
+      <div class="row"><input id="fuser" aria-label="Fossil user name" placeholder="Fossil user name" autocomplete="off"><input id="fpass" type="password" aria-label="Fossil password" placeholder="Fossil password" autocomplete="off"><button type="button" id="fsave">Save</button></div>
+    </details>
     </section>
     <section class="pane">
     <h2>Remote &amp; sync</h2>
@@ -1023,15 +1031,19 @@ $('ac-request').onclick = guard(async () => {
 const siState = { 'signed-in': 'Signed in', 'refreshable': 'Signed in (renews by itself)', 'expired': 'Expired: sign in again', 'signed-out': 'Not signed in' };
 const siWhere = { keychain: 'secrets in the keychain', file: 'secrets in the settings file' };
 let siKnown = [], siDefaults = null;
+let myHost = '', returnTo = null; // the signed-in server; the project to go back to
 let siTimer = null, siSeen = false; // siSeen: this dialog has watched a sign-in, so an old result is not shown again
 async function siHosts() {
   const hs = await api('ssohosts');
   siKnown = hs;
-  const box = $('si-hosts');
-  if (!hs.length) { box.className = 'muted'; box.textContent = t('None yet.'); return; }
-  box.className = '';
-  box.innerHTML = '<ul>' + hs.map(h => `<li><b>${esc(h.host)}</b> <span class="muted">${t(siState[h.state] || h.state)}${h.where ? ', ' + t(siWhere[h.where] || h.where) : ''}</span> <button type="button" data-fill="${esc(h.host)}">${t('Use')}</button> <button type="button" data-out="${esc(h.host)}">${t('Sign out')}</button></li>`).join('') + '</ul>';
-  box.querySelectorAll('[data-fill]').forEach(b => b.onclick = () => { const h = hs.find(x => x.host === b.dataset.fill); $('si-address').value = 'https://' + h.host + '/'; $('si-issuer').value = h.issuer || ''; $('si-client').value = h.client_id || ''; $('si-fuser').value = h.fossil_user || ''; $('si-fpass').value = ''; });
+  const mine = hs.filter(h => h.team && (h.state === 'signed-in' || h.state === 'refreshable'));
+  const me = mine.find(h => h.who) || mine[0];
+  myHost = me ? me.host : '';
+  $('me-who').hidden = !me; $('me-who').textContent = me ? t('Signed in as') + ' ' + (me.who || t('(unnamed account)')) : '';
+  $('me-signin').hidden = !!me; $('me-signout').hidden = !me;
+  const box = $('si-hosts'), others = hs.filter(h => !h.team);
+  box.innerHTML = others.length ? '<ul>' + others.map(h => `<li><b>${esc(h.host)}</b> <span class="muted">${t(siState[h.state] || h.state)}${h.where ? ', ' + t(siWhere[h.where] || h.where) : ''}</span> <button type="button" data-fill="${esc(h.host)}">${t('Use')}</button> <button type="button" data-out="${esc(h.host)}">${t('Sign out')}</button></li>`).join('') + '</ul>' : '';
+  box.querySelectorAll('[data-fill]').forEach(b => b.onclick = () => { const h = hs.find(x => x.host === b.dataset.fill); $('si-address').value = 'https://' + h.host + '/'; $('si-issuer').value = h.issuer || ''; $('si-client').value = h.client_id || ''; });
   box.querySelectorAll('[data-out]').forEach(b => b.onclick = guard(async () => { await api('ssologout', { host: b.dataset.out }, true); toast('Signed out'); await siHosts(); }));
 }
 function siShow(v) {
@@ -1053,26 +1065,28 @@ async function siPoll() {
   if (v.active) { siSeen = true; siTimer = setTimeout(guard(siPoll), 1500); }
   else if (v.done && siSeen) {
     // approved in the browser: close the dialog and say so; the message stays, the person is still over there
-    siSeen = false; $('si-fpass').value = ''; if (!$('page-signin').hidden) showHome();
+    siSeen = false; if (!$('page-signin').hidden) { if (returnTo) { tab = 'server'; cur = returnTo; select(returnTo); } else showHome(); }
     $('sd-host').textContent = v.host || ''; $('signed-dlg').showModal();
     loadServerProjects(); if (cur) showSyncState(cur);
   }
 }
 async function openSignin(address) {
-  siSeen = false;
+  siSeen = false; returnTo = cur;
   goPage('signin');
+  $('si-other').open = false;
   await siHosts();
-  // The fields start with this build's defaults (server, login service, client name), so a first
-  // sign-in needs no typing. A server signed in to before brings its own values instead.
+  // The fields start with this build's defaults (server, login service, client name), so signing
+  // in takes one press. Another server is entered under "Another server".
   let v = {};
   try { v = await api('prefs'); } catch (e) { console.warn('prefs:', e); }
   siDefaults = v.defaults || null;
   const d = siDefaults || {};
-  if (d.server) $('si-address').placeholder = d.server;
-  if (d.issuer) $('si-issuer').placeholder = d.issuer;
-  if (d.client_id) $('si-client').placeholder = d.client_id;
-  if (address) $('si-address').value = address;
-  else if (!$('si-address').value) $('si-address').value = d.server || (v.prefs && v.prefs.admin_url) || '';
+  siDefaults = v.defaults || {};
+  // asked to sign in somewhere else than one of the team's sites: show those fields
+  let host = ''; try { host = new URL(address || cloneBase).host; } catch (e) {}
+  const team = [siDefaults.server, 'https://admin.configmagic.com/', 'https://acces.configmagic.com/'].some(u => { try { return new URL(u).host === host; } catch (e) { return false; } });
+  if (host && !team) { $('si-address').value = address || cloneBase; $('si-other').open = true; }
+  else if (!$('si-address').value) $('si-address').value = siDefaults.server || '';
   siFillFor($('si-address').value);
   await siPoll();
 }
@@ -1090,11 +1104,14 @@ function siFillFor(address) {
 $('si-address').addEventListener('change', () => siFillFor($('si-address').value));
 $('sd-ok').onclick = () => $('signed-dlg').close();
 $('si-close').onclick = () => showHome();
-$('si-go').onclick = guard(async () => {
+async function signInTo(address, issuer, client_id) {
   $('si-error').hidden = true;
-  const v = await api('ssologin', { body: { address: $('si-address').value, issuer: $('si-issuer').value, client_id: $('si-client').value, fossil_user: $('si-fuser').value, fossil_password: $('si-fpass').value } }, true);
+  const v = await api('ssologin', { body: { address, issuer, client_id, fossil_user: '', fossil_password: '' } }, true);
   siSeen = true; siShow(v); await siPoll();
-});
+}
+$('si-go').onclick = guard(() => signInTo($('si-address').value, $('si-issuer').value, $('si-client').value));
+$('me-signin').onclick = guard(() => signInTo(siDefaults.server, siDefaults.issuer, siDefaults.client_id));
+$('me-signout').onclick = guard(async () => { await api('ssologout', { host: myHost }, true); toast('Signed out'); await siHosts(); });
 $('si-open').onclick = guard(async () => { await api('ssoopen', {}, true); });
 $('si-cancel').onclick = guard(async () => { siShow(await api('ssocancel', {}, true)); });
 

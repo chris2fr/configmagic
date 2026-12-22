@@ -104,7 +104,9 @@ func EntryURL(dir, id string, onServer bool) (string, error) {
 
 // ServerAccount says who is signed in to the project's server.
 type ServerAccount struct {
-	Address  string `json:"address"` // where to sign in; "" when the project has no web server
-	SignedIn bool   `json:"signed_in"`
-	Who      string `json:"who,omitempty"`
+	Address    string `json:"address"` // where to sign in; "" when the project has no web server
+	SignedIn   bool   `json:"signed_in"`
+	Who        string `json:"who,omitempty"`
+	Host       string `json:"host,omitempty"`
+	FossilUser string `json:"fossil_user,omitempty"`
 }
