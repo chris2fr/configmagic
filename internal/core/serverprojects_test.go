@@ -4,6 +4,8 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -43,5 +45,25 @@ func TestListServerProjects(t *testing.T) {
 	got := ListServerProjects()
 	if got.SignIn || len(got.Projects) != 2 || got.Projects[0].Name != "team-beta" || got.Projects[0].URL != srv.URL+"/team/beta" || got.Projects[1].Name != "open" {
 		t.Errorf("signed in: %+v", got)
+	}
+}
+
+// A new project asked for on the hub gets its future address; nothing is sent.
+func TestAskOnServer(t *testing.T) {
+	t.Setenv("CONFIGMAGIC_HOME", t.TempDir())
+	t.Setenv("USER", "tester")
+	co, repo := t.TempDir(), filepath.Join(t.TempDir(), "r.fossil")
+	if _, err := RunFossil(co, "init", repo, "--admin-user", "tester"); err != nil {
+		t.Skip("fossil unavailable:", err)
+	}
+	if _, err := RunFossil(co, "open", repo, "--user", "tester"); err != nil {
+		t.Fatal(err)
+	}
+	page, err := AskOnServer(co, "My Project")
+	if err != nil || page != defaultNewProjectPage {
+		t.Fatalf("%q %v", page, err)
+	}
+	if r, _ := GetRemote(co); r != strings.TrimRight(DefaultServer, "/")+"/my-project" {
+		t.Errorf("remote: %q", r)
 	}
 }

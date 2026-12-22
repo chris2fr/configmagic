@@ -260,6 +260,10 @@ func (s *server) routes() http.Handler {
 		err := core.SetCloneServer(r.URL.Query().Get("url"))
 		writeJSON(w, map[string]any{"server": core.CloneBase()}, err)
 	})))
+	mux.HandleFunc("/api/askcreate", s.guard(mustPost(s.withGroup(func(d string, r *http.Request) (any, error) {
+		page, err := core.AskOnServer(d, r.URL.Query().Get("group"))
+		return map[string]any{"url": page}, err
+	}))))
 	mux.HandleFunc("/api/opener", s.guard(s.withGroup(func(d string, r *http.Request) (any, error) {
 		if r.Method == http.MethodPost {
 			if err := core.SetFolderOpener(d, r.URL.Query().Get("command")); err != nil {

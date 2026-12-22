@@ -63,6 +63,9 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   #syncsteps { list-style:none; padding:0; } #syncsteps li { margin:.35rem 0; overflow-wrap:anywhere; }
   .art { display:flex; align-items:flex-end; justify-content:center; gap:2%; margin:8vh auto 0; max-width:560px; }
   .art-dog { width:40%; min-width:0; } .art-cat { width:36%; min-width:0; } .art-mouse { width:13%; min-width:0; } .art-bug { width:7%; min-width:0; }
+  .newform { display:flex; flex-direction:column; gap:.4rem; max-width:34rem; }
+  .newform > label { font-weight:600; margin-top:.5rem; } .newform .check { display:flex; gap:.5rem; align-items:center; font-weight:400; }
+  .newform input:not([type=checkbox]) { width:100%; }
   .start { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; justify-content:center; margin:.6rem 0; }
   .start[hidden] { display:none; } .start select, .start input { width:auto; min-width:10rem; max-width:100%; flex:0 1 15rem; }
   .pitch { max-width:680px; margin:1.25rem auto 0; text-align:center; text-wrap:balance; }
@@ -113,9 +116,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <div class="row"><button id="adopt">Open</button></div>
   <div class="row"><button id="inbrowser" hidden>Open in browser</button></div>
   <h2>New project</h2>
-  <div class="row"><input id="newname" placeholder="name (e.g. acme)"></div>
-  <div class="row"><input id="newdir" placeholder="folder (default ~/ConfigMagic/name)"><button id="browse" hidden>Browse…</button></div>
-  <div class="row"><button class="primary" id="create">Create</button></div>
+  <div class="row"><button class="primary" id="newbtn">New project…</button></div>
   <h2>Servers</h2>
   <div class="row"><button id="signin">Sign in…</button></div>
 </aside>
@@ -292,6 +293,7 @@ const desktopCalls = {
   undo: (A, p) => A.Undo(p.group),
   openfolder: (A, p) => A.OpenFolder(p.group),
   serverprojects: A => A.ServerProjects(),
+  askcreate: (A, p) => A.AskCreate(p.group),
   cloneserver: (A, p) => A.SetCloneServer(p.url),
   opener: (A, p, post) => post ? A.SetOpener(p.group, p.command || '') : A.Opener(p.group),
   prefs: (A, p, post) => post ? A.SetPrefs(p.opener || '', p.work_root || '', p.fossil_path || '', p.admin_url || '', p.clone_server || '', +p.sync_minutes || 0, p.no_update_check === '1') : A.Prefs(),
@@ -363,6 +365,8 @@ async function loadServerProjects() {
   $('start-remote').innerHTML = serverList.map((p, i) => `<option value="${i}" title="${esc(p.description || '')}">${esc(p.path)}</option>`).join('');
 }
 function wireStart() {
+  $('pitch-go').onclick = showNewProject;
+  $('newbtn').onclick = showNewProject;
   $('start-open').onclick = () => select($('start-project').value);
   $('start-clone').onclick = guard(async () => {
     const p = serverList[+$('start-remote').value]; if (!p) return;
@@ -587,11 +591,53 @@ const select = guard(async name => {
   $('up').onclick = guard(async () => { await api('update', { group: name }, true); toast('At latest version'); select(name); });
 });
 
-$('create').onclick = guard(async () => {
-  const name = $('newname').value.trim();
-  await api('init', { group: name, dir: $('newdir').value.trim() }, true);
-  $('newname').value = $('newdir').value = ''; toast(t('Created') + ' ' + name); await loadGroups(); select(name);
-});
+// The new-project form is shown in the content window.
+function showNewProject() {
+  cur = null; loadGroups();
+  const hub = cloneBase.replace(/^https?:\/\//, '').replace(/\/+$/, '');
+  $('main').innerHTML = `
+    <h1>New project</h1>
+    <form id="newform" class="newform">
+      <label for="newname">Name</label><input id="newname" placeholder="name (e.g. acme)" autocapitalize="none" spellcheck="false" required>
+      <label for="newdir">Folder</label><div class="row"><input id="newdir" placeholder="folder (default ~/ConfigMagic/name)"><button type="button" id="browse" hidden>Browse…</button></div>
+      <label class="check"><input type="checkbox" id="newserverask"> <span>${esc(t('Ask to create it on') + ' ' + hub)}</span></label>
+      <p class="hint">The page of the server opens in your browser. Once the project exists there, press Publish to the server.</p>
+      <div class="row"><button class="primary" id="create">Create</button><button type="button" id="newcancel">Cancel</button></div>
+    </form>`;
+  applyI18n($('main'));
+  if (bound) {
+    $('browse').hidden = false;
+    $('browse').onclick = guard(async () => { const d = await window.go.main.App.PickFolder(); if (d) $('newdir').value = d; });
+  }
+  $('newcancel').onclick = showHome;
+  $('newform').onsubmit = e => {
+    e.preventDefault();
+    // in a browser the tab for the server's page is opened inside the click, or it is blocked
+    const ask = $('newserverask').checked, w = ask && !bound ? window.open('', '_blank') : null;
+    guard(async () => {
+      const name = $('newname').value.trim();
+      try { await api('init', { group: name, dir: $('newdir').value.trim() }, true); }
+      catch (err) { if (w) w.close(); throw err; }
+      toast(t('Created') + ' ' + name); await loadGroups();
+      if (ask) {
+        try {
+          const r = await api('askcreate', { group: name }, true);
+          if (w) { w.opener = null; w.location = r.url; }
+          tab = 'server'; cur = name; // shows the address and the Publish button
+        } catch (err) { if (w) w.close(); await select(name); throw err; }
+      }
+      select(name);
+    })();
+  };
+  $('newname').focus();
+}
+// the open screen, as it was when the program started
+let homeHTML = '';
+function showHome() {
+  cur = null;
+  $('main').innerHTML = homeHTML;
+  wireStart(); loadGroups(); loadServerProjects();
+}
 // Clone: the name comes first; the address starts as server + slug(name) until typed over.
 let cloneBase = 'https://fossil.configmagic.com/', urlTouched = false;
 const slug = (n) => n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9._]+/g, '-').replace(/^[-.]+|[-.]+$/g, '');
@@ -616,8 +662,6 @@ if (bound) {
   $('browse2').hidden = false; $('browse3').hidden = false;
   $('browse3').onclick = guard(async () => { const d = await window.go.main.App.PickFile(); if (d) $('opendir').value = d; });
   $('browse2').onclick = guard(async () => { const d = await window.go.main.App.PickFolder(); if (d) $('opendir').value = d; });
-  $('browse').hidden = false;
-  $('browse').onclick = guard(async () => { const d = await window.go.main.App.PickFolder(); if (d) $('newdir').value = d; });
 }
 applyI18n(document.querySelector('aside'));
 applyI18n($('settings'));
@@ -630,7 +674,6 @@ applyTheme(theme());
 const SITE = 'https://www.configmagic.com/', SRC = 'https://github.com/chris2fr/configmagic';
 async function openURL(u) { if (bound) await api('openurl', { url: u }); else window.open(u, '_blank', 'noopener'); }
 const focusField = id => { $(id).scrollIntoView({ block: 'center' }); $(id).focus(); };
-$('pitch-go').onclick = () => focusField('newname');
 
 async function openFossilUI(name) {
   if (!name) throw new Error(t('Select a project first'));
@@ -654,7 +697,7 @@ async function openRemoteUI(name) {
 const ACTIONS = {
   fossilui: () => openFossilUI(cur),
   remoteui: () => openRemoteUI(cur),
-  new: () => focusField('newname'), clone: () => focusField('clonename'), open: () => focusField('opendir'),
+  new: () => showNewProject(), clone: () => focusField('clonename'), open: () => focusField('opendir'),
   browser: () => $('inbrowser').click(), settings: () => openSettings(), manage: () => openManage(), about: () => openAbout(),
   'lang-en': () => setLang('en'), 'lang-fr': () => setLang('fr'), 'lang-ru': () => setLang('ru'),
   'theme-system': () => setTheme('system'), 'theme-light': () => setTheme('light'), 'theme-dark': () => setTheme('dark'),
@@ -905,6 +948,7 @@ if (!bound) {
   addEventListener('pagehide', () => fetch('/api/bye', { method: 'POST', keepalive: true, headers: { 'X-Requested-With': 'configmagic' } }).catch(() => {}));
 }
 applyI18n(document.body); // skip link, menu names
+homeHTML = $('main').innerHTML;
 wireStart(); loadGroups(); loadCloneBase(); loadServerProjects();
 // Opened from a configmagic://clone link (for instance the admin page): prefill, never clone by itself.
 (async () => { try {

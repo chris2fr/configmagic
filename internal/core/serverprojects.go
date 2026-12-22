@@ -3,6 +3,7 @@ package core
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"net/url"
@@ -134,4 +135,38 @@ func SetCloneServer(address string) error {
 	p := LoadPrefs()
 	p.CloneServer = address
 	return SetPrefs(p)
+}
+
+// defaultNewProjectPage is where ConfigMagic's hub takes requests for new projects.
+const defaultNewProjectPage = "https://acces.configmagic.com/nouveau"
+
+// NewProjectPage is the page of the hub server where a new project is asked for.
+func NewProjectPage() (string, error) {
+	hub := CloneBase()
+	if strings.TrimRight(hub, "/") == strings.TrimRight(DefaultServer, "/") {
+		return defaultNewProjectPage, nil
+	}
+	none := errors.New("this server has no page to ask for a new project")
+	u, err := url.Parse(hub)
+	if err != nil || u.Host == "" {
+		return "", none
+	}
+	info, err := Discover(u.Scheme + "://" + u.Host)
+	if err != nil || info.RequestAccess == "" {
+		return "", none
+	}
+	return strings.TrimRight(info.RequestAccess, "/") + "/nouveau", nil
+}
+
+// AskOnServer points a new project at its future address on the hub server and gives the page
+// where it is asked for. Nothing is sent: the person fills in that page, then publishes.
+func AskOnServer(dir, name string) (string, error) {
+	page, err := NewProjectPage()
+	if err != nil {
+		return "", err
+	}
+	if _, err := SetRemote(dir, strings.TrimRight(CloneBase(), "/")+"/"+Slug(name)); err != nil {
+		return "", err
+	}
+	return page, nil
 }

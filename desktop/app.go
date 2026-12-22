@@ -177,6 +177,21 @@ func (a *App) SetCloneServer(address string) (map[string]any, error) {
 	return map[string]any{"server": core.CloneBase()}, nil
 }
 
+// AskCreate points a new project at its address on the hub server and opens, in the default
+// browser, the page where it is asked for. The address comes from the program, not the page.
+func (a *App) AskCreate(group string) (map[string]any, error) {
+	d, err := core.GroupDir(group)
+	if err != nil {
+		return nil, err
+	}
+	page, err := core.AskOnServer(d, group)
+	if err != nil {
+		return nil, err
+	}
+	runtime.BrowserOpenURL(a.ctx, page)
+	return map[string]any{"url": page}, nil
+}
+
 // Opener gives the program that opens this project's folder, and the default one.
 func (a *App) Opener(group string) (map[string]any, error) {
 	d, err := core.GroupDir(group)

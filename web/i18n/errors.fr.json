@@ -83,6 +83,7 @@
  "this project has no server to sync with yet: set its remote address first": "ce projet n’a pas encore de serveur avec qui synchroniser : indiquez d’abord son adresse distante",
  "this project has no server yet: clone it from one, or set its remote address first": "ce projet n’a pas encore de serveur : clonez-le depuis un serveur, ou indiquez d’abord son adresse distante",
  "this provider/client does not offer the device authorization grant; enable it on the Keycloak client": "ce fournisseur ou client n’offre pas l’autorisation par appareil ; activez-la sur le client Keycloak",
+ "this server has no page to ask for a new project": "ce serveur n’a pas de page pour demander un nouveau projet",
  "this server speaks version(s) %s of the ConfigMagic interface and this program speaks 1: update one of them": "ce serveur parle la ou les versions %s de l’interface ConfigMagic et ce programme la version 1 : mettez l’un des deux à jour",
  "uncommitted changes present; commit or revert before %s": "des modifications ne sont pas validées ; validez-les ou annulez-les avant %s",
  "unexpected answer from Fossil: %s": "réponse inattendue de Fossil : %s",
