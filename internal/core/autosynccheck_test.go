@@ -52,13 +52,13 @@ func TestAutosyncCheck(t *testing.T) {
 	}
 	last := func() CheckStep { s := AutosyncCheck(co); return s[len(s)-1] }
 
-	if s := last(); s.Status != "fail" || s.Name != "The project has a server address" {
+	if s := last(); s.Status != "fail" || s.Name != "Check if the project has a server address" {
 		t.Errorf("no remote: %+v", s)
 	}
 	if _, err := RunFossil(co, "remote", srv.URL+"/p"); err != nil {
 		t.Fatal(err)
 	}
-	if s := last(); s.Status != "fail" || s.Name != "The server answers" {
+	if s := last(); s.Status != "fail" || s.Name != "Check if the server answers" {
 		t.Errorf("gate, not signed in: %+v", s)
 	}
 	if err := SSOStore().Put(u.Host, sso.Entry{Issuer: "http://unused.invalid", ClientID: "cli", AccessToken: "tok", Expiry: time.Now().Add(time.Hour)}); err != nil {
@@ -71,7 +71,7 @@ func TestAutosyncCheck(t *testing.T) {
 		t.Errorf("redirecting gate: %+v", s)
 	}
 	mode = "ok"
-	if s := last(); s.Status != "ok" || s.Name != "The server accepts the sync token" {
+	if s := last(); s.Status != "ok" || s.Name != "Check if the server accepts the sync token" {
 		t.Errorf("good gate: %+v", s)
 	}
 	if revoked != "i1" {

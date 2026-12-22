@@ -53,23 +53,23 @@ func AutosyncCheck(dir string) []CheckStep {
 	remote = strings.TrimSpace(remote)
 	u, uerr := url.Parse(remote)
 	if err != nil || uerr != nil || u.Host == "" || (u.Scheme != "https" && u.Scheme != "http") {
-		add("The project has a server address", "fail", "Set the remote address of the project first.", "")
+		add("Check if the project has a server address", "fail", "Set the remote address of the project first.", "")
 		return steps
 	}
 	u.User = nil
 	remote = u.String()
-	add("The project has a server address", "ok", "", remote)
+	add("Check if the project has a server address", "ok", "", remote)
 
 	route, signedIn := routeFor(remote)
 	if !signedIn {
 		code, err := probe(remote, "", "")
 		switch {
 		case err != nil:
-			add("The server answers", "fail", "The server could not be reached.", err.Error())
+			add("Check if the server answers", "fail", "The server could not be reached.", err.Error())
 		case code == http.StatusUnauthorized || (code >= 300 && code < 400):
-			add("The server answers", "fail", "This server asks for a sign-in: run configmagic login for it, or use Sign in in the app.", fmt.Sprintf("%s: %d", u.Host, code))
+			add("Check if the server answers", "fail", "This server asks for a sign-in. Use the “Sign in…” button of the app, or run configmagic login for it.", fmt.Sprintf("%s: %d", u.Host, code))
 		default:
-			add("The server answers", "ok", "No sign-in gate: plain Fossil auto-sync is enough.", fmt.Sprintf("%d", code))
+			add("Check if the server answers", "ok", "No sign-in gate: plain Fossil auto-sync is enough.", fmt.Sprintf("%d", code))
 		}
 		return steps
 	}
@@ -82,17 +82,17 @@ func AutosyncCheck(dir string) []CheckStep {
 		}
 	}
 	if err != nil || base == "" {
-		add("The administration site is known", "fail", "Set the address of the administration site in Settings.", "")
+		add("Check if the administration site is known", "fail", "Set the address of the administration site in Settings.", "")
 		return steps
 	}
-	add("The administration site is known", "ok", "", base)
+	add("Check if the administration site is known", "ok", "", base)
 
 	a, _ := url.Parse(base)
 	if _, err := sso.Token(context.Background(), SSOStore(), a.Host); err != nil {
-		add("You are signed in to the administration site", "fail", "Sign in to the administration site (configmagic login, or Sign in in the app).", err.Error())
+		add("Check if signed in to the administration site", "fail", "Not signed in, or the sign-in has expired. Sign in again with the “Sign in…” button of the app, or run configmagic login.", err.Error())
 		return steps
 	}
-	add("You are signed in to the administration site", "ok", "", "")
+	add("Check if signed in to the administration site", "ok", "", "")
 
 	raw, err := AdminOpAt(base, "token-new", map[string]string{"label": "ConfigMagic check", "days": "1"})
 	var t struct {
@@ -104,10 +104,10 @@ func AutosyncCheck(dir string) []CheckStep {
 		err = errors.New("the answer held no token: is the sync-token sign-in turned on there?")
 	}
 	if err != nil {
-		add("The administration site makes a sync token", "fail", "The administration site refused to make a sync token.", err.Error())
+		add("Check if the administration site makes a sync token", "fail", "The administration site refused to make a sync token.", err.Error())
 		return steps
 	}
-	add("The administration site makes a sync token", "ok", "", "")
+	add("Check if the administration site makes a sync token", "ok", "", "")
 	defer func() {
 		if t.ID != "" {
 			_, _ = AdminOpAt(base, "token-revoke", map[string]string{"id": t.ID})
@@ -115,7 +115,7 @@ func AutosyncCheck(dir string) []CheckStep {
 	}()
 
 	code, err := probe(real, t.User, t.Token)
-	name := "The server accepts the sync token"
+	name := "Check if the server accepts the sync token"
 	info := fmt.Sprintf("%s: %d", route.target.Host, code)
 	switch {
 	case err != nil:

@@ -67,9 +67,10 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   .pitch-big { margin:0 0 .4rem; font-size:clamp(1.5rem, 4vw, 2.1rem); font-weight:800; line-height:1.15; color:var(--accent); }
   .pitch-go { margin:.4rem 0 0; padding:.45rem 1.1rem; border:0; border-radius:2rem; background:var(--accent); color:#fff; font-weight:600; cursor:pointer; }
   #newver { width:100%; margin:0 0 .5rem; } #syncstate.bad { color:var(--bad, #b42318); overflow-wrap:anywhere; }
-  .tabs { display:flex; flex-wrap:wrap; gap:2px; border-bottom:1px solid var(--line); margin:14px 0 0; }
-  .tabs [role=tab] { border:0; border-bottom:3px solid transparent; border-radius:0; background:none; }
-  .tabs [role=tab][aria-selected=true] { border-bottom-color:var(--accent); font-weight:600; }
+  .tabs { display:flex; flex-wrap:wrap; gap:4px; border-bottom:1px solid var(--line); margin:16px 0 4px; padding:0 8px; }
+  .tabs [role=tab] { margin:0 0 -1px; border:1px solid var(--line); border-top:3px solid var(--line); border-radius:10px 10px 0 0; background:color-mix(in srgb, var(--line) 55%, var(--bg)); color:var(--muted); }
+  .tabs [role=tab]:hover { color:var(--fg); }
+  .tabs [role=tab][aria-selected=true] { border-top-color:var(--accent); border-bottom-color:var(--bg); background:var(--bg); color:var(--fg); font-weight:600; }
   .tabs .mark { display:inline-block; min-width:1.4em; margin-inline-start:.4em; border-radius:1em; background:var(--bad, #b42318); color:#fff; font-size:.8em; text-align:center; } .tabs .mark:empty { display:none; }
   h1 .brand { vertical-align:-12px; margin-inline-end:4px; }
   .about { text-align:center; } .about .about-logo { display:block; margin:0 auto 6px; } .about .row.end { justify-content:center; }
