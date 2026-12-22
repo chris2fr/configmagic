@@ -9,6 +9,10 @@ Things noticed and not done yet. Newest first. Delete a line when it is done.
 - **Fossil itself** (2.28, checked): anyone who may post can rewrite another person’s post with a hand-made request to its web pages; the earlier version stays in history. The app refuses it. Consider blocking it at the door.
 - **Rights**: accounts made automatically get Fossil's developer category (fixed on the working branch).
 
+## Later
+
+- **Second factor to appoint an administrator** of ConfigMagic (asked 2026-12-22): adding one on the administration site should require a fresh two-factor check, for example by asking the sign-in service (Keycloak) to re-authenticate with its second factor.
+
 ## Orders (added 2026-12-22)
 
 - Orders are to move **outside** the project tool: an order kept there, with its prices and the client's approval, pointing to Fossil items (change records, tickets, check-ins, wiki pages). Which tool is not chosen. The order records inside a project are a first look, not the target: do not build invoicing or online approval on them.
