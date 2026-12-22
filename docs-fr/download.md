@@ -6,7 +6,7 @@
 <a class="cm-dl" href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-android.apk"><strong>⬇ Application Android</strong><span>ConfigMagic-android.apk : wiki, tickets et administration, pas les fichiers</span></a>
 </div>
 <p class="cm-get-note">Android : à installer à la main, hors du Play Store (<a href="../start/phone/">comment l’installer</a>).</p>
-<p class="cm-get-note">Linux, en une ligne : <code>wget -qO- https://www.configmagic.com/install.sh | sh</code> (<a href="#linux">détails</a>).</p>
+<p class="cm-get-note">Linux, en une ligne : <code>wget -qO- https://www.configmagic.com/install.sh | sh</code> <button type="button" class="cm-copy" aria-live="polite" onclick="var b=this,c=b.previousElementSibling;navigator.clipboard.writeText(c.textContent).then(function(){b.textContent='copié ✓';setTimeout(function(){b.textContent='copier'},2000)},function(){getSelection().selectAllChildren(c)})">copier</button> (<a href="#linux">détails</a>).</p>
 <p class="cm-get-note">Windows sur ARM : <a href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-windows-arm64-setup.exe">installateur arm64</a>.</p>
 
 Tout est sur la [page des versions](https://github.com/chris2fr/configmagic/releases) : choisissez la version la plus récente et téléchargez le fichier de votre système. **Il n'y a rien d'autre à installer** : les téléchargements incluent [Fossil](https://fossil-scm.org) (voir [Pourquoi Fossil](fossil.md#installer-fossil) pour les rares cas où vous l'installez vous-même).

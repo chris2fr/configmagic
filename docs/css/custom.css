@@ -64,3 +64,12 @@ table { border-color: var(--bs-border-color); }
 .cm-dl strong { display: block; font-size: 1.3rem; }
 .cm-dl span { display: block; font-size: .85rem; }
 .cm-get-note { font-size: .9rem; }
+.cm-copy { border: 0; background: none; padding: 0; color: var(--bs-link-color); text-decoration: underline; cursor: pointer; font: inherit; }
+.cm-copy:focus-visible { outline: 3px solid #f5b400; outline-offset: 2px; }
+
+/* the Copy button of code listings (js/copy.js) */
+.cm-code { position: relative; }
+.cm-code > pre > code { padding: .7rem 6rem .7rem 1rem !important; min-height: 2.6rem; }
+.cm-code-copy { position: absolute; top: .4rem; right: .4rem; padding: .15rem .6rem; font-size: .8rem; border: 1px solid var(--bs-border-color); border-radius: 6px; background: var(--bs-body-bg); color: var(--bs-body-color); cursor: pointer; }
+.cm-code-copy:hover { border-color: var(--bs-link-color); }
+.cm-code-copy:focus-visible { outline: 3px solid #f5b400; outline-offset: 2px; }

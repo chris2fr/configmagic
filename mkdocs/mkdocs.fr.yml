@@ -25,6 +25,9 @@ theme:
 extra_css:
     - css/custom.css
 
+extra_javascript:
+    - js/copy.js
+
 nav:
     - Accueil: index.md
     - Télécharger et installer: download.md
