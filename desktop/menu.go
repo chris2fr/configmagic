@@ -59,6 +59,8 @@ func (a *App) menu(lang string) *menu.Menu {
 	f.AddText(tr("Manage projects…"), nil, send("manage"))
 	f.AddText(tr("Settings…"), keys.CmdOrCtrl(","), send("settings"))
 	f.AddSeparator()
+	// one window, so closing it ends the program
+	f.AddText(tr("Close window"), keys.CmdOrCtrl("w"), func(*menu.CallbackData) { runtime.Quit(a.ctx) })
 	f.AddText(tr("Quit"), keys.CmdOrCtrl("q"), func(*menu.CallbackData) { runtime.Quit(a.ctx) })
 
 	v := m.AddSubmenu(tr("View"))

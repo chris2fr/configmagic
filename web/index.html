@@ -840,6 +840,8 @@ if (bound) {
   window.go.main.App.SetLanguage(lang);
 } else buildMenubar();
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === ',') { e.preventDefault(); openSettings(); } });
+// Ctrl+W in the desktop window (a browser closes its tab by itself); also when the web view has the keys
+if (bound) document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'w') { e.preventDefault(); window.runtime.Quit(); } });
 
 const fossilWhere = { environment: 'from CONFIGMAGIC_FOSSIL', settings: 'from your settings', bundled: 'bundled', system: 'on your PATH', missing: 'not found' };
 async function openSettings() {
