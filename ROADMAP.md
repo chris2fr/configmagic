@@ -31,7 +31,7 @@ People who only have a browser or a phone will need to change files, and to rena
 
 **What configmagic-server would add**
 
-- Built, not yet released: the secret check on `/fileedit` saves (`configmagic-server guard`, and the front door), and the setting on new projects (`ACCES_FILEEDIT_GLOB`).
+- Done in v0.2.3: the secret check on `/fileedit` saves (`configmagic-server guard`, and the front door), and the setting on new projects (`ACCES_FILEEDIT_GLOB`).
 - Turn `/fileedit` on per project, from the administration page: which files, and for whom.
 - Check for secrets before anything is committed. ConfigMagic's check runs in its own programs, so a commit made with `/fileedit` passes it by: the front door would have to check the request, or the server would offer its own editor.
 - Add, rename, move and delete: as far as `/fileedit` does not cover them (to confirm), the server would do them in a temporary checkout, under the person's own name.
@@ -40,7 +40,7 @@ People who only have a browser or a phone will need to change files, and to rena
 
 ## Writing from the Android app
 
-Tickets first (built, not yet released); then wiki pages, forum replies and file editing.
+Tickets first (done in v0.2.3); then wiki pages, forum replies and file editing.
 
 ## Fossil's chat
 
