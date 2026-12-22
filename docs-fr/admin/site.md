@@ -30,7 +30,7 @@ configmagic serve-admin --repos /var/fossil \
 ## Ce qu'il fait
 
 - Liste les utilisateurs Fossil d'un projet (identifiant, droits, contact). Les empreintes de mots de passe ne sont jamais lues.
-- Crée un compte : identifiant = e-mail, droits par défaut `fghijkmnoprwc234` (lecture, dépôt de fichiers, wiki, tickets, changer son mot de passe ; pas d'administration), mot de passe aléatoire affiché **une seule fois**.
+- Crée un compte : identifiant = e-mail, droit par défaut `v`, la catégorie développeur de Fossil (voir les rôles plus bas ; pas d'administration), mot de passe aléatoire affiché **une seule fois**.
 - Change les droits, réinitialise un mot de passe (affiché une fois), supprime un compte.
 - Ajoute ou retire un e-mail autorisé. Le fichier est réécrit d'un coup. À côté de chaque e-mail, on voit s'il a déjà un compte.
 
@@ -155,15 +155,20 @@ Le fichier de configuration, les moyens de connexion (`header`, `bearer`, `oidc`
 
 ## Lecteur, contributeur, administrateur
 
-À partir de v0.2.7, le site nomme les droits en clair ; les lettres de Fossil sont sous **Détails**.
+Le site nomme en clair les catégories de Fossil ; les lettres de Fossil sont sous **Détails**.
 
-| Rôle | Lettres | Peut |
+| Rôle | Lettre | Nom dans Fossil |
 |---|---|---|
-| Lecteur | `ghjopr` | lire et copier le projet, changer son mot de passe |
-| Contributeur (par défaut) | `fghijkmnoprwc234` | aussi déposer des fichiers, créer et modifier des pages du wiki, écrire des tickets, publier sur le forum |
-| Administrateur | `afghijkmnoprwc` | aussi gérer les comptes du projet |
+| Lecteur | `u` | reader : peut ce que dit le compte `reader` du projet |
+| Contributeur (par défaut) | `v` | developer : peut ce que dit le compte `developer` du projet |
+| Administrateur | `a` | administrator |
 
-Les comptes créés avant la v0.2.7 gardent leurs lettres : ils ne peuvent pas créer de page de wiki tant qu'on ne leur a pas choisi à nouveau **Contributeur**.
+Ce que peut une catégorie se règle **dans chaque projet**, sur ces deux comptes (sous **Comptes de Fossil lui-même** ici, ou dans *Admin → Users* de Fossil), et change d’un coup pour toute la catégorie. Quand l’un a encore sa valeur de départ de Fossil, ConfigMagic le remplit à sa première utilisation, car sinon un projet privé ne donne rien à lire :
+
+- `reader` : `ghjorzp`, lire et copier le projet, changer son mot de passe ;
+- `developer` : `fghijkmnoprwc234`, aussi déposer des fichiers, écrire des pages de wiki et des tickets, publier sur le forum sans modération. Retirez `4` pour que les messages soient d’abord vérifiés.
+
+Une valeur que vous avez réglée n’est jamais modifiée. Les comptes qui ont leurs propres lettres les gardent : choisissez à nouveau le rôle pour les passer dans la catégorie.
 
 Quand l'envoi d'e-mails est réglé (`notify`), la personne qui a demandé l'accès est informée de la réponse, favorable ou non.
 

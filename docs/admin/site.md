@@ -30,7 +30,7 @@ configmagic serve-admin --repos /var/fossil \
 ## What it does
 
 - Lists the Fossil users of a project (login, rights, contact). Password hashes are never read out.
-- Creates an account: the login is the e-mail, the default rights are `fghijkmnoprwc234` (read, check in files, wiki, tickets, change own password; no administration), the password is random and shown **once**.
+- Creates an account: the login is the e-mail, the default right is `v`, Fossil’s developer category (see the roles below; no administration), the password is random and shown **once**.
 - Changes rights, resets a password (shown once), deletes an account.
 - Adds or removes an allowed e-mail. The file is rewritten in one step, so a reader never sees half a list. Whether each e-mail already has an account is shown next to it.
 
@@ -64,7 +64,7 @@ The same rules apply as on the site: you only see projects you administer, and e
 One line per change: UTC time, who, project, action, target (tab separated). Rights are logged, passwords never.
 
 ```
-2026-12-16T13:20:27Z	boss@example.org	sviatlana	user-create	a@example.org fghijkmnoprwc234
+2026-12-16T13:20:27Z	boss@example.org	sviatlana	user-create	a@example.org v
 ```
 
 Creating an account is all or nothing. Fossil gives a new account only its default rights, so the site then sets the rights, trying twice. If that still fails, it removes the account again and logs `user-create-failed` (the real reason is in the service log), so you can simply try again. In the rare case where the account cannot be removed either, it logs `user-create-incomplete`: the account exists with minimal rights, and you delete it or set its rights from the list.
@@ -159,15 +159,20 @@ The configuration file, the sign-in backends (`header`, `bearer`, `oidc`), the a
 
 ## Reader, contributor, administrator
 
-From v0.2.7 the site names rights in plain words; Fossil's letters are under **Details**.
+The site names Fossil's own categories in plain words; Fossil's letters are under **Details**.
 
-| Role | Letters | May |
+| Role | Letter | Fossil's name |
 |---|---|---|
-| Reader | `ghjopr` | read and copy the project, change their own password |
-| Contributor (the default) | `fghijkmnoprwc234` | also check in files, create and edit wiki pages, write tickets, post to the forum |
-| Administrator | `afghijkmnoprwc` | also manage the project's accounts |
+| Reader | `u` | reader: may do what the project's `reader` account says |
+| Contributor (the default) | `v` | developer: may do what the project's `developer` account says |
+| Administrator | `a` | administrator |
 
-Accounts made before v0.2.7 keep their letters: they cannot create wiki pages until someone chooses **Contributor** again for them.
+What a category may do is set **in each project**, on those two accounts (under **Fossil's own accounts** here, or in Fossil's *Admin → Users*), and changes for everyone in the category at once. Where one still has Fossil's starting value, ConfigMagic fills it the first time it is used, because a private project lets nobody read otherwise:
+
+- `reader`: `ghjorzp`, read and copy the project, change their own password;
+- `developer`: `fghijkmnoprwc234`, also check in files, write wiki pages and tickets, post to the forum without moderation. Take away `4` to have forum posts checked first.
+
+A value you have set yourself is never changed. Accounts that already have their own letters keep them: choose the role again to move them to the category.
 
 When e-mail is set up (`notify`), the person who asked for access is told the answer, accepted or refused.
 

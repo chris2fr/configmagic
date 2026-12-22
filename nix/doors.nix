@@ -154,6 +154,10 @@ self: {
       $F sql -R ${d} "REPLACE INTO config(name,value,mtime) VALUES('remote_user_ok','1',strftime('%s','now'))" >/dev/null
       existants=$($F user list -R ${d} | ${pkgs.gawk}/bin/awk '{print $1}')
       crees=0; ignorees=0
+      # catégories de Fossil (« u » lecteur, « v » développeur): leurs droits sont sur les comptes « reader » et « developer » du dépôt. Encore à la valeur de départ
+      # de Fossil (ou vides), elles sont remplies: sinon un projet privé n'y donnerait rien à lire. Une valeur choisie par quelqu'un n'est jamais touchée.
+      $F sql -R ${d} "UPDATE user SET cap='ghjorzp', mtime=strftime('%s','now') WHERE login='reader' AND (ifnull(length(cap),0)=0 OR cap='kptw')" >/dev/null
+      $F sql -R ${d} "UPDATE user SET cap='fghijkmnoprwc234', mtime=strftime('%s','now') WHERE login='developer' AND (ifnull(length(cap),0)=0 OR cap='ei')" >/dev/null
       while IFS= read -r l || [ -n "$l" ]; do
         l=$(printf '%s' "$l" | tr 'A-Z' 'a-z' | tr -d '[:space:]')
         case "$l" in ""|"#"*) continue;; esac

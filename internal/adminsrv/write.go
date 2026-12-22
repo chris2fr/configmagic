@@ -19,9 +19,9 @@ import (
 	"github.com/chris2fr/configmagic/internal/core"
 )
 
-// defaultCaps lets a contributor clone, check in files, use wiki and tickets
-// and change their own password; no administration.
-const defaultCaps = "fghijkmnoprwc234"
+// defaultCaps is Fossil's developer category: what it may do is written on the project's
+// "developer" account (core.FillCategories).
+const defaultCaps = "v"
 
 // Everyone is the one wildcard a list may hold: whoever the sign-in lets through.
 // Only a global administrator may add it, and it is only the list's wish: a gate that
@@ -71,6 +71,9 @@ var (
 func (s *Server) createAccount(project, email, caps, pw string) (event, detail string, err error) {
 	f, _ := s.repoFile(project)
 	d := filepath.Dir(f)
+	if err := categoriesFor(f, caps); err != nil {
+		return "user-create-failed", " categories", s.failed(project, "prepare the categories", err, "could not create the account")
+	}
 	if _, err := runFossil(d, "user", "new", email, email, pw, "-R", f); err != nil {
 		return "user-create-failed", " create", s.failed(project, "create account", err, "could not create the account", pw)
 	}
@@ -421,6 +424,9 @@ func (s *Server) writeRoutes(mux *http.ServeMux) {
 		if !g && strings.Contains(u.Caps, "s") {
 			return nil, 403, errors.New("only global administrators may change a setup account")
 		}
+		if err := categoriesFor(file(c.Project), c.Caps); err != nil {
+			return nil, 500, s.failed(c.Project, "prepare the categories", err, "could not set the rights")
+		}
 		if _, err := core.RunFossil(filepath.Dir(file(c.Project)), "user", "capabilities", u.Login, c.Caps, "-R", file(c.Project)); err != nil {
 			return nil, 500, s.failed(c.Project, "set rights", err, "could not set the rights")
 		}
@@ -464,4 +470,12 @@ func (s *Server) writeRoutes(mux *http.ServeMux) {
 		s.audit(actor, c.Project, "user-delete", u.Login)
 		return map[string]any{"ok": true}, 200, nil
 	}))
+}
+
+// categoriesFor fills the project's category accounts before rights that rest on them are given.
+func categoriesFor(repo, caps string) error {
+	if !strings.ContainsAny(caps, "uv") {
+		return nil
+	}
+	return core.FillCategories(repo)
 }

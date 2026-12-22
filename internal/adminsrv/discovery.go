@@ -117,15 +117,26 @@ func (s *Server) Directory(email string) []DirectoryEntry {
 			role = "administrator"
 		}
 		if us, err := s.users(p); err == nil {
+			all := map[string]string{}
+			for _, u := range us {
+				all[u.Login] = u.Caps
+			}
 			for _, u := range us {
 				if strings.ToLower(u.Login) != email || u.Caps == "" {
 					continue
 				}
 				account = true
+				caps := u.Caps
+				if strings.Contains(caps, "u") {
+					caps += all["reader"]
+				}
+				if strings.Contains(u.Caps, "v") {
+					caps += all["developer"]
+				}
 				switch {
-				case strings.ContainsAny(u.Caps, "as"):
+				case strings.ContainsAny(caps, "as"):
 					role = "administrator"
-				case strings.ContainsAny(u.Caps, "ciknwfmpt"):
+				case strings.ContainsAny(caps, "cikwnfm"):
 					if role != "administrator" {
 						role = "contributor"
 					}

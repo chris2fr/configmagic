@@ -128,12 +128,12 @@ class AdminScreen(
     }
 
     // rights in plain words; the letters are Fossil's
-    private val roles = listOf(R.string.adm_reader to "ghjopr", R.string.adm_contributor to "fghijkmnoprwc234", R.string.adm_administrator to "afghijkmnoprwc")
+    private val roles = listOf(R.string.adm_reader to "u", R.string.adm_contributor to "v", R.string.adm_administrator to "a")
 
     private fun roleName(caps: String): String = s(
         when {
             'a' in caps || 's' in caps -> R.string.adm_administrator
-            'i' in caps -> R.string.adm_contributor
+            'v' in caps || 'i' in caps -> R.string.adm_contributor
             caps.isNotEmpty() && caps.all { it in "ghjoprz2" } -> R.string.adm_reader
             else -> R.string.adm_custom
         },

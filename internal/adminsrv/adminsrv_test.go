@@ -156,8 +156,11 @@ func TestEditing(t *testing.T) {
 	if !strings.Contains(get(s, "/api/users?project=sviatlana", "boss@example.org").Body.String(), "a@example.org") {
 		t.Error("not listed")
 	}
-	if !strings.Contains(get(s, "/api/users?project=sviatlana", "boss@example.org").Body.String(), "fghijkmnoprwc") {
-		t.Error("default rights missing check-in")
+	if !strings.Contains(get(s, "/api/users?project=sviatlana", "boss@example.org").Body.String(), core.DeveloperCategory) {
+		t.Error("the developer category was not filled")
+	}
+	if us, err := s.users("sviatlana"); err != nil || !rightsOf(us, "a@example.org", false).WikiEdit || !rightsOf(us, "a@example.org", false).ForumPost {
+		t.Error("a new contributor does not inherit the developer category", err)
 	}
 	// last administrator is protected
 	if c := post(s, "/api/users/caps", "boss@example.org", b("boss@example.org", "o"), true).Code; c != 409 {
