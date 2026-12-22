@@ -42,4 +42,4 @@ The phone apps work with hosted sites only (view and edit wiki and tickets, admi
 
 In the Android app, open a project, then **Forum**: read the threads, start one with **New thread**, or answer under a thread. The post is made under your name through your server, and Fossil's own rights and moderation apply.
 
-You see the buttons only with the forum rights: on the administration site, **Rights**, **Details**, the letters `2` (read), `3` (post) and `4` (post without moderation). The Contributor role does not include them. Without `4`, your post waits for a moderator.
+You see the buttons only with the forum rights: on the administration site, **Rights**, **Details**, the letters `2` (read), `3` (post) and `4` (post without moderation). The Contributor role includes all three; for an account made before v0.2.8, choose **Contributor** again. Without `4`, a post waits for a moderator.

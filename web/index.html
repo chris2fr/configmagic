@@ -558,7 +558,7 @@ async function showAccount(name) {
   }
 }
 // rights in plain words; the letters are Fossil's
-const ROLES = { reader: 'ghjopr', contributor: 'fghijkmnoprwc', admin: 'afghijkmnoprwc' };
+const ROLES = { reader: 'ghjopr', contributor: 'fghijkmnoprwc234', admin: 'afghijkmnoprwc' };
 const roleOf = c => /[as]/.test(c) ? 'admin' : c.includes('i') ? 'contributor' : /^[ghjoprz2]+$/.test(c) ? 'reader' : '';
 // "Add…": the questions come from the templates, in the language of the page
 async function addDialog(group) {
@@ -714,7 +714,7 @@ const select = guard(async name => {
       <div class="row"><label for="acproj">Project on the administration site</label><select id="acproj"></select></div>
       <p id="acpw" role="status" hidden></p>
       <table id="actable"><caption class="muted">Accounts of this project</caption><thead><tr><th scope="col">Account</th><th scope="col">Rights</th><th scope="col">Actions</th></tr></thead><tbody></tbody></table>
-      <div class="row"><input id="acemail" placeholder="e-mail of the new account"><select id="accaps" aria-label="Rights"><option value="ghjopr">Reader</option><option value="fghijkmnoprwc" selected>Contributor</option><option value="afghijkmnoprwc">Administrator</option></select><button class="primary" id="accreate">Create account</button></div>
+      <div class="row"><input id="acemail" placeholder="e-mail of the new account"><select id="accaps" aria-label="Rights"><option value="ghjopr">Reader</option><option value="fghijkmnoprwc234" selected>Contributor</option><option value="afghijkmnoprwc">Administrator</option></select><button class="primary" id="accreate">Create account</button></div>
       <h3>Access requests</h3>
       <p class="muted" id="rqmsg" role="status"></p>
       <ul id="rqlist" class="plain"></ul>

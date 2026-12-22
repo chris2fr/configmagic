@@ -498,7 +498,7 @@ in {
         };
         droitsParDefaut = lib.mkOption {
           type = lib.types.str;
-          default = "fghijkmnoprwc";
+          default = "fghijkmnoprwc234";
           description = "Droits Fossil d'un compte créé automatiquement (même chaîne que le site d'administration ConfigMagic). Lettres (de mémoire, à contrôler avec `fossil help capabilities`): f créer des pages du wiki, g cloner, h liens, i envoyer des commits, j lire le wiki, k écrire le wiki, m ajouter au wiki, n nouveau ticket, o lire le code, p changer son propre mot de passe, r lire les tickets, w écrire les tickets, c commenter les tickets. Ni s (Setup) ni a (Admin).";
         };
         audiencesJetons = lib.mkOption {

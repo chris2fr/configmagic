@@ -128,7 +128,7 @@ class AdminScreen(
     }
 
     // rights in plain words; the letters are Fossil's
-    private val roles = listOf(R.string.adm_reader to "ghjopr", R.string.adm_contributor to "fghijkmnoprwc", R.string.adm_administrator to "afghijkmnoprwc")
+    private val roles = listOf(R.string.adm_reader to "ghjopr", R.string.adm_contributor to "fghijkmnoprwc234", R.string.adm_administrator to "afghijkmnoprwc")
 
     private fun roleName(caps: String): String = s(
         when {

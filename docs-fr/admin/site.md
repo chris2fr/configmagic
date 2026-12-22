@@ -30,7 +30,7 @@ configmagic serve-admin --repos /var/fossil \
 ## Ce qu'il fait
 
 - Liste les utilisateurs Fossil d'un projet (identifiant, droits, contact). Les empreintes de mots de passe ne sont jamais lues.
-- Crée un compte : identifiant = e-mail, droits par défaut `fghijkmnoprwc` (lecture, dépôt de fichiers, wiki, tickets, changer son mot de passe ; pas d'administration), mot de passe aléatoire affiché **une seule fois**.
+- Crée un compte : identifiant = e-mail, droits par défaut `fghijkmnoprwc234` (lecture, dépôt de fichiers, wiki, tickets, changer son mot de passe ; pas d'administration), mot de passe aléatoire affiché **une seule fois**.
 - Change les droits, réinitialise un mot de passe (affiché une fois), supprime un compte.
 - Ajoute ou retire un e-mail autorisé. Le fichier est réécrit d'un coup. À côté de chaque e-mail, on voit s'il a déjà un compte.
 
@@ -160,7 +160,7 @@ Le fichier de configuration, les moyens de connexion (`header`, `bearer`, `oidc`
 | Rôle | Lettres | Peut |
 |---|---|---|
 | Lecteur | `ghjopr` | lire et copier le projet, changer son mot de passe |
-| Contributeur (par défaut) | `fghijkmnoprwc` | aussi déposer des fichiers, créer et modifier des pages du wiki, écrire des tickets |
+| Contributeur (par défaut) | `fghijkmnoprwc234` | aussi déposer des fichiers, créer et modifier des pages du wiki, écrire des tickets, publier sur le forum |
 | Administrateur | `afghijkmnoprwc` | aussi gérer les comptes du projet |
 
 Les comptes créés avant la v0.2.7 gardent leurs lettres : ils ne peuvent pas créer de page de wiki tant qu'on ne leur a pas choisi à nouveau **Contributeur**.
