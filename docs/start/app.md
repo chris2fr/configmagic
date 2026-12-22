@@ -21,7 +21,7 @@ The apps are not code-signed yet, which is why the warnings appear. The download
 
 If the project is behind the team's sign-in, **sign in once first** (see [Command line and sign-in](admin.md#sign-in-for-hosts-behind-single-sign-on)). The app can use that sign-in, but the sign-in step itself is still done from the command line for now.
 
-In the sidebar, under **Clone**, type the project's name first: the address below is filled in for you (`https://fossil.configmagic.com/` followed by the name, for instance `https://fossil.configmagic.com/sviatlana`). Names become plain lower-case file names (letters, digits, `.` `_` `-`). To clone from another server, edit the address, or change the starting server in **Settings → Server for Clone**. Then **Clone**; the project appears in the list.
+Press **Clone from Server** on the left. Your projects on the server are listed there once you have signed in. To clone by address instead, type the project's name first: the address below is filled in for you (`https://fossil.configmagic.com/` followed by the name, for instance `https://fossil.configmagic.com/sviatlana`). Names become plain lower-case file names (letters, digits, `.` `_` `-`). To clone from another server, edit the address, or change the starting server in **Settings → Server for Clone**. Then **Clone**; the project appears in the list.
 
 To start a project that does not exist on the server yet, press **Create on the server…** (also *Sites → Create a project on the server*). It opens the server's creation page in your browser; once it is created, come back and clone it by name.
 
@@ -29,7 +29,7 @@ To start a project that does not exist on the server yet, press **Create on the 
 
 **The other way round.** For a project you started on your machine, open it, then on its **Server** tab press **Create it on the server…**, and once it exists press **Publish to the server**: the address is suggested from the project's name, and everything is sent. The project must be new on the server: Fossil refuses to send a project to a server project that has a different identity. To work on a project that already exists there, clone it instead.
 
-If you already have a project on your computer (a folder or a `.fossil` file), use **Open existing** instead.
+If you already have a project on your computer use **Open Existing** for a folder, or **Import File** for a `.fossil` file.
 
 ## 3. Change files
 
@@ -81,4 +81,4 @@ The interface is in English and French (EN | FR at the top of the sidebar).
 
 **Managing people.** If your administrator has set it up, the project's **Accounts** section lists who has an account, creates one, changes rights, gives a new password or deletes it, from the app itself. Set the administration site's address in **Settings** first ([Administration site](../admin/site.md#from-the-desktop-app-and-the-browser-gui)).
 
-**"Access denied" when I clone or sync.** The server answered, but not for you. The app shows who it saw (your e-mail and Fossil account, from your sign-in), what was refused (read, copy, send changes) and a ready-made request. **Copy the request** and send it to the person who runs that server; they add you in the [administration site](../admin/site.md). If instead it says the sign-in was not accepted, use **Sign in…** again, and check your Fossil password if you keep one.
+**"Access denied" when I clone or sync.** The server answered, but not for you. The app shows who it saw (your e-mail and Fossil account, from your sign-in), what was refused (read, copy, send changes) and a ready-made request. **Copy the request** and send it to the person who runs that server; they add you in the [administration site](../admin/site.md). If instead it says the sign-in was not accepted, use **Server Sign-In** again, and check your Fossil password if you keep one.

@@ -21,7 +21,7 @@ Les applications ne sont pas encore signées, d'où ces avertissements. Le tél�
 
 Si le projet est derrière la connexion de l'équipe, **connectez-vous d'abord une fois** (voir [Ligne de commande et connexion](admin.md#se-connecter-aux-serveurs-derriere-lauthentification-unique)). L'application peut utiliser cette connexion, mais l'étape de connexion elle-même se fait pour l'instant en ligne de commande.
 
-Dans le menu latéral, sous **Cloner**, saisissez d'abord le nom du projet : l'adresse en dessous se remplit seule (`https://fossil.configmagic.com/` suivi du nom, par exemple `https://fossil.configmagic.com/sviatlana`). Les noms deviennent de simples noms de fichier en minuscules (lettres, chiffres, `.` `_` `-`). Pour cloner depuis un autre serveur, modifiez l'adresse, ou changez le serveur de départ dans **Réglages → Serveur pour Cloner**. Puis **Cloner** ; le projet apparaît dans la liste.
+Appuyez sur **Cloner depuis le serveur**, à gauche. Vos projets sur le serveur y sont listés une fois connecté. Pour cloner par son adresse, saisissez d'abord le nom du projet : l'adresse en dessous se remplit seule (`https://fossil.configmagic.com/` suivi du nom, par exemple `https://fossil.configmagic.com/sviatlana`). Les noms deviennent de simples noms de fichier en minuscules (lettres, chiffres, `.` `_` `-`). Pour cloner depuis un autre serveur, modifiez l'adresse, ou changez le serveur de départ dans **Réglages → Serveur pour Cloner**. Puis **Cloner** ; le projet apparaît dans la liste.
 
 Pour démarrer un projet qui n'existe pas encore sur le serveur, appuyez sur **Créer sur le serveur…** (aussi *Sites → Créer un projet sur le serveur*). La page de création du serveur s'ouvre dans votre navigateur ; une fois le projet créé, revenez le cloner par son nom.
 
@@ -29,7 +29,7 @@ Pour démarrer un projet qui n'existe pas encore sur le serveur, appuyez sur **C
 
 **Dans l'autre sens.** Pour un projet commencé sur votre poste, ouvrez-le, puis dans son onglet **Serveur** appuyez sur **Le créer sur le serveur…**, et une fois créé sur **Publier sur le serveur** : l'adresse est proposée d'après le nom du projet, et tout est envoyé. Le projet doit être nouveau sur le serveur : Fossil refuse d'envoyer un projet vers un projet du serveur d'identité différente. Pour travailler sur un projet qui y existe déjà, clonez-le.
 
-Si vous avez déjà un projet sur votre ordinateur (un dossier ou un fichier `.fossil`), utilisez plutôt **Ouvrir un existant**.
+Si vous avez déjà un projet sur votre ordinateur utilisez **Ouvrir un existant** pour un dossier, ou **Importer un fichier** pour un fichier `.fossil`.
 
 ## 3. Modifier des fichiers
 
@@ -81,4 +81,4 @@ L'interface existe en anglais et en français (EN | FR en haut du menu latéral)
 
 **Gérer les personnes.** Si votre administrateur l'a mis en place, la section **Comptes** du projet liste qui a un compte, en crée un, change les droits, donne un nouveau mot de passe ou supprime, depuis l'application elle-même. Réglez d'abord l'adresse du site d'administration dans **Réglages** ([Site d'administration](../admin/site.md#depuis-lapplication-de-bureau-et-linterface-web)).
 
-**« Accès refusé » au clonage ou à la synchronisation.** Le serveur a répondu, mais pas en votre faveur. L'application montre qui il a vu (votre e-mail et votre compte Fossil, d'après votre connexion), ce qui a été refusé (lire, copier, envoyer des changements) et une demande toute prête. **Copiez la demande** et envoyez-la à la personne qui gère ce serveur ; elle vous ajoute dans le [site d'administration](../admin/site.md). Si c'est la connexion qui n'a pas été acceptée, utilisez à nouveau **Se connecter…**, et vérifiez votre mot de passe Fossil si vous en gardez un.
+**« Accès refusé » au clonage ou à la synchronisation.** Le serveur a répondu, mais pas en votre faveur. L'application montre qui il a vu (votre e-mail et votre compte Fossil, d'après votre connexion), ce qui a été refusé (lire, copier, envoyer des changements) et une demande toute prête. **Copiez la demande** et envoyez-la à la personne qui gère ce serveur ; elle vous ajoute dans le [site d'administration](../admin/site.md). Si c'est la connexion qui n'a pas été acceptée, utilisez à nouveau **Connexion au serveur**, et vérifiez votre mot de passe Fossil si vous en gardez un.

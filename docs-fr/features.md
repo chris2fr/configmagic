@@ -60,7 +60,7 @@ Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqu�
 | Règles de sécurité (le dernier administrateur ne peut pas être retiré ; seuls les administrateurs globaux touchent aux comptes de configuration) | Non | Appliquées par le site d'administration | Oui | Appliquées par le site d'administration |
 | Journal d'audit de chaque changement | Non | Le site d'administration l'écrit | Oui | Le site d'administration l'écrit |
 
-**Bureau et comptes :** la section **Comptes** passe par le site d'administration, car les comptes sont sur le serveur. Dans les **Réglages**, indiquez l'adresse du site et connectez-vous-y une fois avec le bouton **Se connecter…** (ou `configmagic login`). Cela ne marche que si la passerelle de connexion du site accepte le jeton de cette connexion ; sinon l'application le dit.
+**Bureau et comptes :** la section **Comptes** passe par le site d'administration, car les comptes sont sur le serveur. Dans les **Réglages**, indiquez l'adresse du site et connectez-vous-y une fois avec le bouton **Connexion au serveur** (ou `configmagic login`). Cela ne marche que si la passerelle de connexion du site accepte le jeton de cette connexion ; sinon l'application le dit.
 
 ## À l'usage
 
@@ -71,13 +71,13 @@ Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqu�
 | Anglais et français | En partie : le thème ConfigMagic ajoute le français et l'arabe | Oui | Oui | Les pages affichées décident |
 | Clair et sombre | Oui, avec le thème ConfigMagic | Oui, suit le système ou votre choix | Oui | Les pages affichées décident |
 | Clavier et lecteurs d'écran | Oui, avec le thème ConfigMagic (vérifié avec des outils automatiques) | Oui (vérifié avec des outils automatiques et l'arbre d'accessibilité de la fenêtre) | Pas encore vérifié | Pas encore vérifié |
-| Connexion avec l'authentification unique de l'équipe | Oui, dans le navigateur | Oui, avec le bouton **Se connecter…** (ou la ligne de commande) | Oui, dans le navigateur | Oui, dans la page |
+| Connexion avec l'authentification unique de l'équipe | Oui, dans le navigateur | Oui, avec le bouton **Connexion au serveur** (ou la ligne de commande) | Oui, dans le navigateur | Oui, dans la page |
 
 ## Ce qui n'est pas prouvé
 
 - Les applications mobiles n'ont jamais tourné sur un vrai téléphone, et le code iOS n'a jamais été compilé.
 - La section **Comptes** de l'application de bureau marche contre une passerelle simulée dans les tests ; il faut que la vraie passerelle accepte les connexions de l'application ou de la ligne de commande.
-- Le bouton **Se connecter…** a été testé dans l'interface web contre un faux service de connexion, pas dans la fenêtre de bureau ni contre un vrai Keycloak.
+- Le bouton **Connexion au serveur** a été testé dans l'interface web contre un faux service de connexion, pas dans la fenêtre de bureau ni contre un vrai Keycloak.
 - La version Windows sur Arm n'a pas tourné sur un vrai matériel Arm, et les versions macOS et Windows n'ont pas été testées par l'auteur sur ces systèmes.
 - Personne n'a utilisé de lecteur d'écran sur aucune d'elles.
 

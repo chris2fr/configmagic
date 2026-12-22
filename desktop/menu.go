@@ -51,6 +51,7 @@ func (a *App) menu(lang string) *menu.Menu {
 	f.AddText(tr("New project…"), keys.CmdOrCtrl("n"), send("new"))
 	f.AddText(tr("Clone…"), nil, send("clone"))
 	f.AddText(tr("Open existing…"), keys.CmdOrCtrl("o"), send("open"))
+	f.AddText(tr("Import file…"), nil, send("import"))
 	f.AddSeparator()
 	f.AddText(tr("Open Fossil UI"), keys.CmdOrCtrl("u"), send("fossilui"))
 	f.AddText(tr("Open on the server"), keys.Combo("u", keys.CmdOrCtrlKey, keys.ShiftKey), send("remoteui"))

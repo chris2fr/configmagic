@@ -84,7 +84,7 @@ Creating an account is all or nothing. Fossil gives a new account only its defau
 
 **Creating an account failed half way.** The site retries the rights step once and, if that still fails, removes the account again and says so, so you can simply retry; in the rare case where removal fails too, the audit log says `user-create-incomplete` and the account needs deleting or fixing from the list.
 
-**I want to do this from the app, not the website.** Set the address of the administration site once in **Settings**, sign in with the **Sign in…** button (or `configmagic login`), open the project and use its **Accounts** section: list, create, rights, new password, delete, the same as the site and recorded in the same audit log ([details](#from-the-desktop-app-and-the-browser-gui)). If it says the site "did not accept the sign-in token", the gate in front of the site is not set to take tokens yet: use the website and tell whoever runs the server.
+**I want to do this from the app, not the website.** Set the address of the administration site once in **Settings**, sign in with the **Server Sign-In** button (or `configmagic login`), open the project and use its **Accounts** section: list, create, rights, new password, delete, the same as the site and recorded in the same audit log ([details](#from-the-desktop-app-and-the-browser-gui)). If it says the site "did not accept the sign-in token", the gate in front of the site is not set to take tokens yet: use the website and tell whoever runs the server.
 
 ## Telling refused people where to ask
 
