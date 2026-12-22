@@ -22,9 +22,11 @@ import (
 // they sign in (so the e-mail is proven, never typed), name the project and leave a
 // message. It writes the request file the administration site already reads.
 //
-// What it will not do: tell anyone whether a project exists or whether they are already
-// on its list (the answer is the same), accept an e-mail from the form, or write without
-// limit.
+// It lists every project's name to whoever is signed in, so that they can ask for one;
+// a private project's description is not given.
+//
+// What it will not do: say anything about other people's access, accept an e-mail from the
+// form, or write without limit.
 const (
 	maxWaitingPerPerson = 10
 	maxSendsPerHour     = 5
@@ -105,6 +107,9 @@ func (s *Server) RequestHandler() http.Handler {
 	})
 	mux.HandleFunc("/api/request/who", signedIn(func(w http.ResponseWriter, r *http.Request, email string) {
 		writeJSON(w, http.StatusOK, map[string]any{"email": email, "new_url": s.newProjectURL()})
+	}))
+	mux.HandleFunc("/api/request/projects", signedIn(func(w http.ResponseWriter, r *http.Request, email string) {
+		writeJSON(w, http.StatusOK, map[string]any{"projects": s.requestable(email)})
 	}))
 	mux.HandleFunc("/api/request", signedIn(func(w http.ResponseWriter, r *http.Request, email string) {
 		if r.Method != http.MethodPost || r.Header.Get("X-Requested-With") != "configmagic" {
@@ -209,4 +214,31 @@ func (s *Server) fileRequest(email, project, service, message string) error {
 	}
 	s.audit(email, project, "request-create", id)
 	return nil
+}
+
+// requestableProject is one line of the request page's list.
+type requestableProject struct {
+	Name        string `json:"name"`
+	Description string `json:"description,omitempty"`
+	Allowed     bool   `json:"allowed"` // already on its list
+	Asked       bool   `json:"asked"`   // a request of theirs is waiting
+}
+
+// requestable lists every project, with where this person stands.
+func (s *Server) requestable(email string) []requestableProject {
+	asked := map[string]bool{}
+	for _, q := range s.requests() {
+		if q.Status == statWaiting && q.Email == email {
+			asked[q.Project] = true
+		}
+	}
+	out := []requestableProject{}
+	for _, p := range s.projects() {
+		e := requestableProject{Name: p, Allowed: s.mayReach(email, p), Asked: asked[p]}
+		if e.Allowed || s.visibility(p) != Private {
+			e.Description = s.projectDescription(p)
+		}
+		out = append(out, e)
+	}
+	return out
 }

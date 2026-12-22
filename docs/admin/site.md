@@ -95,6 +95,8 @@ When the sign-in gate refuses someone, ConfigMagic can offer an **Ask for access
 
 Put only the service host and the project name in the address, never a token or the person's e-mail address. A refusal that says nothing keeps today's behaviour: the person gets a request text to send to whoever runs the server. The address is not used for sign-in problems, only for "not allowed".
 
+The request page also lists **every project's name** to anyone signed in, with an **Ask** button beside those they are not on. A private project's name therefore shows there; its description and content do not.
+
 ## Private, protected or public
 
 Each project has one of three settings, "Who can see this project" on the administration page (and `POST /api/visibility/set`, `GET /api/visibility`):

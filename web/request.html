@@ -20,10 +20,12 @@ label{display:block;margin:12px 0 4px;color:var(--muted);font-size:.9rem}
 button{cursor:pointer;width:auto}button.primary{background:var(--accent);border-color:var(--accent);color:#fff;margin-top:14px}
 .seg{display:flex}.seg button{border-radius:0;min-width:48px;margin:0}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}
 .seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+h2{font-size:1rem}#list{list-style:none;padding:0;max-height:20rem;overflow:auto;border:1px solid var(--line);border-radius:8px}#list:empty{display:none}#list li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 10px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}#list li:last-child{border:0}#list small{display:block;color:var(--muted)}#list button{flex:none}
 .muted{color:var(--muted)}.err{color:var(--bad)}.ok{color:var(--ok)}
 .sites{margin:2rem 0 1rem;font-size:.85rem;color:var(--muted)}.sites a{color:inherit;margin:0 .35rem}</style></head><body><main>
 <header><h1 style="display:flex;align-items:center;gap:.5rem"><img src="/icon.svg" alt="" width="32" height="32"><span data-i="title">Ask for access</span></h1><span class="seg"><button id="en" type="button">EN</button><button id="fr" type="button">FR</button><button id="ru" type="button">RU</button></span></header>
 <p id="who" class="muted"></p>
+<section id="all" hidden><h2 data-i="all">All projects</h2><ul id="list"></ul></section>
 <form id="f">
 <label for="proj" data-i="project">Project</label><input id="proj" required maxlength="200" autocapitalize="none" autocomplete="off" spellcheck="false">
 <label for="msg" data-i="message">Message for the administrators (optional)</label><textarea id="msg" maxlength="500"></textarea>
@@ -32,20 +34,27 @@ button{cursor:pointer;width:auto}button.primary{background:var(--accent);border-
 <p id="out" role="status"></p>
 <p id="newp" hidden><span data-i="newq">The project does not exist yet?</span> <a id="newa" href="#" data-i="newlink">Create a project</a></p>
 <script>
-const FR={newq:"Le projet n’existe pas encore ?",newlink:"Créer un projet",title:"Demander l’accès",project:"Projet",message:"Message pour les administrateurs (facultatif)",send:"Envoyer la demande",signed:"Connecté :",sent:"Demande envoyée. Une personne qui administre le projet l’examinera ; elle vous répondra elle-même, rien n’est envoyé par e-mail d’ici.",fail:"La demande n’a pas pu être envoyée :"};
-const RU={newq:"Проекта ещё нет?",newlink:"Создать проект",title:"Запросить доступ",project:"Проект",message:"Сообщение администраторам (необязательно)",send:"Отправить запрос",signed:"Вы вошли:",sent:"Запрос отправлен. Кто-то из администраторов проекта рассмотрит его и ответит вам сам; отсюда ничего не отправляется по e-mail.",fail:"Не удалось отправить запрос:"};
-const EN={newq:"The project does not exist yet?",newlink:"Create a project",title:"Ask for access",project:"Project",message:"Message for the administrators (optional)",send:"Send the request",signed:"Signed in:",sent:"Request sent. A person who administers the project will look at it and answer you themselves; nothing is e-mailed from here.",fail:"The request could not be sent:"};
+const FR={all:"Tous les projets",ask:"Demander",have:"Vous avez accès",asked:"Demandé",newq:"Le projet n’existe pas encore ?",newlink:"Créer un projet",title:"Demander l’accès",project:"Projet",message:"Message pour les administrateurs (facultatif)",send:"Envoyer la demande",signed:"Connecté :",sent:"Demande envoyée. Une personne qui administre le projet l’examinera ; elle vous répondra elle-même, rien n’est envoyé par e-mail d’ici.",fail:"La demande n’a pas pu être envoyée :"};
+const RU={all:"Все проекты",ask:"Запросить",have:"Доступ есть",asked:"Запрошено",newq:"Проекта ещё нет?",newlink:"Создать проект",title:"Запросить доступ",project:"Проект",message:"Сообщение администраторам (необязательно)",send:"Отправить запрос",signed:"Вы вошли:",sent:"Запрос отправлен. Кто-то из администраторов проекта рассмотрит его и ответит вам сам; отсюда ничего не отправляется по e-mail.",fail:"Не удалось отправить запрос:"};
+const EN={all:"All projects",ask:"Ask",have:"You have access",asked:"Requested",newq:"The project does not exist yet?",newlink:"Create a project",title:"Ask for access",project:"Project",message:"Message for the administrators (optional)",send:"Send the request",signed:"Signed in:",sent:"Request sent. A person who administers the project will look at it and answer you themselves; nothing is e-mailed from here.",fail:"The request could not be sent:"};
 const LG=["en","fr","ru"];let lang=LG.includes(localStorage.cmlang)?localStorage.cmlang:(l=>LG.includes(l)?l:"en")((navigator.language||"").slice(0,2).toLowerCase()),email="";
 const $=id=>document.getElementById(id),t=k=>({fr:FR,ru:RU,en:EN}[lang]||EN)[k];
-function i18n(){document.documentElement.lang=lang;document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));document.title=t("title");$("en").className=lang=="en"?"on":"";$("fr").className=lang=="fr"?"on":"";$("ru").className=lang=="ru"?"on":"";if(email)$("who").textContent=t("signed")+" "+email}
+function i18n(){document.documentElement.lang=lang;document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));document.title=t("title");$("en").className=lang=="en"?"on":"";$("fr").className=lang=="fr"?"on":"";$("ru").className=lang=="ru"?"on":"";if(email)$("who").textContent=t("signed")+" "+email;draw()}
 $("en").onclick=()=>{lang="en";localStorage.cmlang=lang;i18n()};$("fr").onclick=()=>{lang="fr";localStorage.cmlang=lang;i18n()};$("ru").onclick=()=>{lang="ru";localStorage.cmlang=lang;i18n()};
+let projects=[];
+function draw(){$("all").hidden=!projects.length;$("list").replaceChildren(...projects.map(p=>{const li=document.createElement("li"),d=document.createElement("div");d.textContent=p.name;
+ if(p.description){const s=document.createElement("small");s.textContent=p.description;d.appendChild(s)}li.appendChild(d);
+ if(p.allowed||p.asked){const s=document.createElement("span");s.className="muted";s.textContent=t(p.allowed?"have":"asked");li.appendChild(s)}
+ else{const b=document.createElement("button");b.type="button";b.textContent=t("ask");b.setAttribute("aria-label",t("ask")+" "+p.name);b.onclick=()=>{$("f").hidden=false;$("go").disabled=false;$("out").textContent="";$("proj").value=p.name;$("msg").focus()};li.appendChild(b)}
+ return li}))}
+function load(){fetch("/api/request/projects").then(r=>r.json()).then(d=>{projects=d.projects||[];draw()}).catch(()=>{})}
 const q=new URLSearchParams(location.search);$("proj").value=q.get("project")||"";
 fetch("/api/request/who").then(r=>r.json()).then(d=>{email=d.email||"";if(d.new_url){$("newa").href=d.new_url;$("newp").hidden=false}i18n()}).catch(()=>{});
 $("f").onsubmit=async e=>{e.preventDefault();$("out").textContent="";$("go").disabled=true;
  try{const r=await fetch("/api/request",{method:"POST",headers:{"Content-Type":"application/json","X-Requested-With":"configmagic"},body:JSON.stringify({project:$("proj").value.trim(),message:$("msg").value,service:q.get("service")||""})});
-  const d=await r.json();if(!r.ok)throw new Error(d.error||r.status);$("out").className="ok";$("out").textContent=t("sent");$("f").hidden=true}
+  const d=await r.json();if(!r.ok)throw new Error(d.error||r.status);$("out").className="ok";$("out").textContent=t("sent");$("f").hidden=true;load()}
  catch(x){$("out").className="err";$("out").textContent=t("fail")+" "+x.message;$("go").disabled=false}};
-i18n();
+i18n();load();
 </script><nav class="sites" id="sites" aria-label="ConfigMagic"></nav>
 <script>(function(){var dl=(document.documentElement.lang||"").slice(0,2),fr=dl=="fr",ru=dl=="ru",h=location.hostname,L=[["www.configmagic.com","https://www.configmagic.com/"+(fr?"fr":"en")+"/","www"],["fossil.configmagic.com","https://fossil.configmagic.com/","Fossil"],["admin.configmagic.com","https://admin.configmagic.com/","Admin"],["acces.configmagic.com","https://acces.configmagic.com/",fr?"Accès":ru?"Доступ":"Access"],["www.configmagic.com","https://www.configmagic.com/"+(fr?"fr":"en")+"/cli/#desktop-app",fr?"Application":ru?"Приложение":"App"]];
 if(!/(^|\.)configmagic\.com$/.test(h))L=[L[0],L[4]];var n=document.getElementById("sites");L.forEach(function(x,i){if(x[0]==h&&i!=4)return;var a=document.createElement("a");a.href=x[1];a.textContent=x[2];n.appendChild(a)});var e=document.createElement("a");e.href="https://resdigita.org/";e.textContent=(fr?"Édité par ":ru?"Издатель : ":"Edited by ")+"resdigita.org";n.appendChild(e)})();</script>

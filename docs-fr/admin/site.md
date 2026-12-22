@@ -91,6 +91,8 @@ Quand la passerelle de connexion refuse quelqu'un, ConfigMagic peut proposer un 
 
 Ne mettez dans l'adresse que l'hôte du service et le nom du projet, jamais un jeton ni l'adresse e-mail de la personne. Un refus qui n'indique rien garde le comportement actuel : la personne reçoit un texte de demande à envoyer à qui gère le serveur. L'adresse n'est pas utilisée pour les problèmes de connexion, seulement pour « non autorisé ».
 
+La page de demande d’accès liste aussi **le nom de tous les projets** à toute personne connectée, avec un bouton **Demander** pour ceux dont elle n’est pas sur la liste. Le nom d’un projet privé y apparaît donc ; ni sa description ni son contenu.
+
 ## Privé, protégé ou public
 
 Chaque projet a l’un de trois réglages, « Qui peut voir ce projet » sur la page d’administration (et `POST /api/visibility/set`, `GET /api/visibility`) :

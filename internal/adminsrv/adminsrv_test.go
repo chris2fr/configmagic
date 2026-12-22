@@ -1535,3 +1535,28 @@ func TestSyncTokenAutosync(t *testing.T) {
 		t.Errorf("a commit got through with a revoked token: %q", got)
 	}
 }
+
+// The request page lists every project to whoever is signed in, without a private one's description.
+func TestRequestableProjects(t *testing.T) {
+	s, _ := newFront(t)
+	h := s.RequestHandler()
+	ask := func(who string) (int, string) {
+		r := httptest.NewRequest("GET", "/api/request/projects", nil)
+		if who != "" {
+			r.Header.Set("X-Forwarded-Email", who)
+		}
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		return w.Code, w.Body.String()
+	}
+	if c, _ := ask(""); c != 401 {
+		t.Errorf("not signed in: %d", c)
+	}
+	c, body := ask("stranger@example.org")
+	if c != 200 || !strings.Contains(body, `"sviatlana"`) || !strings.Contains(body, `"other"`) || strings.Contains(body, `"allowed":true`) || strings.Contains(body, "description") {
+		t.Errorf("stranger: %d %s", c, body)
+	}
+	if _, body := ask("boss@example.org"); !strings.Contains(body, `"name":"sviatlana","allowed":true`) && !strings.Contains(body, `"allowed":true`) {
+		t.Errorf("member: %s", body)
+	}
+}
