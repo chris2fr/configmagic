@@ -85,5 +85,5 @@ In the table, **Yes** means it does it, **Partly** is explained in the note, and
 
 - Read or edit the wiki or tickets: **Native Fossil** in a browser, or the **Mobile app**.
 - Work on files: **Desktop** (or the command line).
-- Give someone access, reset a password, change the look of a project: **Admin** (or the Skin section of **Desktop**).
+- Give someone access, reset a password, change the look of a project: **Admin** (or the project’s Settings tab in **Desktop**).
 - On your phone: **Mobile app** or the browser; use a computer for files.

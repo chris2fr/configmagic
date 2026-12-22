@@ -85,5 +85,5 @@ Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqu�
 
 - Lire ou modifier le wiki ou les tickets : **Fossil natif** dans un navigateur, ou l'**application mobile**.
 - Travailler sur des fichiers : **Bureau** (ou la ligne de commande).
-- Donner un accès, réinitialiser un mot de passe, changer l'aspect d'un projet : **Admin** (ou la section Thème du **Bureau**).
+- Donner un accès, réinitialiser un mot de passe, changer l'aspect d'un projet : **Admin** (ou l’onglet Paramètres du projet dans **Bureau**).
 - Sur votre téléphone : l'**application mobile** ou le navigateur ; utilisez un ordinateur pour les fichiers.

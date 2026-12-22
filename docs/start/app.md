@@ -27,7 +27,7 @@ To start a project that does not exist on the server yet, press **Create on the 
 
 **Managing the list.** *File → Manage projects…* shows every project the app knows (the list is kept in `~/.configmagic/groups.json`). You can rename a project, point it at another folder (after moving the folder by hand, for example) or forget it. Forgetting only removes it from the list; the folder and the repository stay on disk. A project whose folder has gone is flagged.
 
-**The other way round.** For a project you started on your machine, open it, then in *Remote & sync* press **Create it on the server…**, and once it exists press **Publish to the server**: the address is suggested from the project's name, and everything is sent. The project must be new on the server: Fossil refuses to send a project to a server project that has a different identity. To work on a project that already exists there, clone it instead.
+**The other way round.** For a project you started on your machine, open it, then on its **Server** tab press **Create it on the server…**, and once it exists press **Publish to the server**: the address is suggested from the project's name, and everything is sent. The project must be new on the server: Fossil refuses to send a project to a server project that has a different identity. To work on a project that already exists there, clone it instead.
 
 If you already have a project on your computer (a folder or a `.fossil` file), use **Open existing** instead.
 
@@ -77,7 +77,7 @@ The interface is in English and French (EN | FR at the top of the sidebar).
 
 **I need an older version.** **History** lists every version; **Go to version** returns to one; **Back to latest** returns.
 
-**The project's look.** The **Skin** section applies the ConfigMagic skin to a project (preview first, restore any time): see [Skins](../admin/skins.md).
+**The project's look.** The **Skin** section of the **Settings** tab applies the ConfigMagic skin to a project (preview first, restore any time): see [Skins](../admin/skins.md).
 
 **Managing people.** If your administrator has set it up, the project's **Accounts** section lists who has an account, creates one, changes rights, gives a new password or deletes it, from the app itself. Set the administration site's address in **Settings** first ([Administration site](../admin/site.md#from-the-desktop-app-and-the-browser-gui)).
 

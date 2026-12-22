@@ -27,7 +27,7 @@ Pour démarrer un projet qui n'existe pas encore sur le serveur, appuyez sur **C
 
 **Gérer la liste.** *Fichier → Gérer les projets…* montre tous les projets connus de l'application (la liste est dans `~/.configmagic/groups.json`). Vous pouvez renommer un projet, l'orienter vers un autre dossier (après avoir déplacé le dossier à la main, par exemple) ou l'oublier. Oublier ne fait que l'enlever de la liste ; le dossier et le dépôt restent sur le disque. Un projet dont le dossier a disparu est signalé.
 
-**Dans l'autre sens.** Pour un projet commencé sur votre poste, ouvrez-le, puis dans *Serveur distant et synchronisation* appuyez sur **Le créer sur le serveur…**, et une fois créé sur **Publier sur le serveur** : l'adresse est proposée d'après le nom du projet, et tout est envoyé. Le projet doit être nouveau sur le serveur : Fossil refuse d'envoyer un projet vers un projet du serveur d'identité différente. Pour travailler sur un projet qui y existe déjà, clonez-le.
+**Dans l'autre sens.** Pour un projet commencé sur votre poste, ouvrez-le, puis dans son onglet **Serveur** appuyez sur **Le créer sur le serveur…**, et une fois créé sur **Publier sur le serveur** : l'adresse est proposée d'après le nom du projet, et tout est envoyé. Le projet doit être nouveau sur le serveur : Fossil refuse d'envoyer un projet vers un projet du serveur d'identité différente. Pour travailler sur un projet qui y existe déjà, clonez-le.
 
 Si vous avez déjà un projet sur votre ordinateur (un dossier ou un fichier `.fossil`), utilisez plutôt **Ouvrir un existant**.
 
@@ -77,7 +77,7 @@ L'interface existe en anglais et en français (EN | FR en haut du menu latéral)
 
 **J'ai besoin d'une version plus ancienne.** **Historique** liste toutes les versions ; **Aller à une version** y retourne ; **Revenir à la dernière** revient.
 
-**L'aspect du projet.** La section **Thème** applique le thème ConfigMagic à un projet (aperçu d'abord, rétablissement à tout moment) : voir [Thèmes](../admin/skins.md).
+**L'aspect du projet.** La section **Thème** de l’onglet **Paramètres** applique le thème ConfigMagic à un projet (aperçu d'abord, rétablissement à tout moment) : voir [Thèmes](../admin/skins.md).
 
 **Gérer les personnes.** Si votre administrateur l'a mis en place, la section **Comptes** du projet liste qui a un compte, en crée un, change les droits, donne un nouveau mot de passe ou supprime, depuis l'application elle-même. Réglez d'abord l'adresse du site d'administration dans **Réglages** ([Site d'administration](../admin/site.md#depuis-lapplication-de-bureau-et-linterface-web)).
 

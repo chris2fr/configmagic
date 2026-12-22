@@ -64,6 +64,10 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   .art { display:flex; align-items:flex-end; justify-content:center; gap:2%; margin:8vh auto 0; max-width:560px; }
   .art-cat { width:56%; min-width:0; } .art-dog { width:28%; min-width:0; } .art-bug { width:10%; min-width:0; }
   #newver { width:100%; margin:0 0 .5rem; } #syncstate.bad { color:var(--bad, #b42318); overflow-wrap:anywhere; }
+  .tabs { display:flex; flex-wrap:wrap; gap:2px; border-bottom:1px solid var(--line); margin:14px 0 0; }
+  .tabs [role=tab] { border:0; border-bottom:3px solid transparent; border-radius:0; background:none; }
+  .tabs [role=tab][aria-selected=true] { border-bottom-color:var(--accent); font-weight:600; }
+  .tabs .mark { display:inline-block; min-width:1.4em; margin-inline-start:.4em; border-radius:1em; background:var(--bad, #b42318); color:#fff; font-size:.8em; text-align:center; } .tabs .mark:empty { display:none; }
   h1 .brand { vertical-align:-12px; margin-inline-end:4px; }
   .about { text-align:center; } .about .about-logo { display:block; margin:0 auto 6px; } .about .row.end { justify-content:center; }
   #ac-req { white-space:pre-wrap; background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:10px; margin:0; font:inherit; }
@@ -321,7 +325,38 @@ const loadGroups = guard(async () => {
   document.querySelectorAll('.group').forEach(e => e.onclick = () => select(e.dataset.g));
 });
 
+// the project view's tabs; the chosen one is kept while the same project is shown
+const TABS = ['changes', 'history', 'server', 'settings'];
+let tab = 'changes';
+function showTab(id, focus) {
+  tab = id;
+  for (const k of TABS) {
+    const b = $('tab-' + k), on = k === id;
+    b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1;
+    $('panel-' + k).hidden = !on;
+    if (on && focus) b.focus();
+  }
+}
+// a mark on a tab for something in it that needs a look: empty text removes it
+function markTab(id, text, label) {
+  const m = $('mark-' + id);
+  if (!m) return;
+  m.textContent = text; m.title = label || '';
+  if (text) $('tab-' + id).setAttribute('aria-description', label); else $('tab-' + id).removeAttribute('aria-description');
+}
+function wireTabs() {
+  TABS.forEach((k, i) => {
+    $('tab-' + k).onclick = () => showTab(k);
+    $('tab-' + k).onkeydown = e => {
+      const n = { ArrowRight: i + 1, ArrowLeft: i + TABS.length - 1, Home: 0, End: TABS.length - 1 }[e.key];
+      if (n === undefined) return;
+      e.preventDefault(); showTab(TABS[n % TABS.length], true);
+    };
+  });
+  showTab(tab);
+}
 const select = guard(async name => {
+  if (name !== cur) tab = 'changes';
   cur = name; loadGroups();
   const [st, lg, br] = await Promise.all([api('status', { group: name }), api('log', { group: name }), api('branches', { group: name })]);
   const curBranch = (br.find(b => b.current) || {}).name || '';
@@ -331,14 +366,19 @@ const select = guard(async name => {
   $('main').innerHTML = `
     <h1>${esc(name)}</h1>
     <div class="row"><button id="openf">Open folder</button><button id="fossilui">Open Fossil UI</button><button id="remoteui" title="The Fossil of this project on its server">Open on the server</button></div>
-    <h2>Details</h2>
-    <div class="row"><input id="pname" placeholder="display name"></div>
-    <div class="row"><textarea id="pdesc" rows="3" placeholder="description"></textarea></div>
-    <div class="row"><button id="psave">Save details</button></div>
+    <div class="tabs" role="tablist" aria-label="${t('Project')}">
+      <button role="tab" id="tab-changes" aria-controls="panel-changes"><span>Changes</span></button>
+      <button role="tab" id="tab-history" aria-controls="panel-history"><span>History</span></button>
+      <button role="tab" id="tab-server" aria-controls="panel-server"><span>Server</span><b class="mark" id="mark-server"></b></button>
+      <button role="tab" id="tab-settings" aria-controls="panel-settings"><span>Settings</span><b class="mark" id="mark-settings"></b></button>
+    </div>
+    <div class="panel" role="tabpanel" id="panel-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
     <h2>Pending changes</h2>
     ${files ? `<ul>${files}</ul>` : '<p class="muted">Working tree is clean.</p>'}
     <div class="row"><input id="cmsg" placeholder="Commit message"><button class="primary" id="commit">Commit</button><button id="showdiff">Show diff</button></div>
     <pre id="diff" hidden></pre>
+    </div>
+    <div class="panel" role="tabpanel" id="panel-history" aria-labelledby="tab-history" tabindex="0" hidden>
     <h2>History</h2><pre>${esc(lg.text)}</pre>
     <h2>Branches</h2>
     <div class="row"><span class="muted">Current: <b>${esc(curBranch)}</b></span></div>
@@ -347,6 +387,10 @@ const select = guard(async name => {
     <div class="row"><select id="mgsel" aria-label="Branch to merge" ${others.length ? '' : 'disabled'}>${opts(others)}</select>
       <label><input type="checkbox" id="integrate"> close after merge</label><button id="merge" ${others.length ? '' : 'disabled'}>${t('Merge into')} ${esc(curBranch)}</button><button id="undo">Undo last merge</button></div>
     <p class="muted">Merging leaves the result uncommitted so you can review it. Commit to finish, or undo.</p>
+    <h2>Go to version</h2>
+    <div class="row"><input id="ver" placeholder="version hash, tag or date"><button id="rb">Check out</button><button id="up">Back to latest</button></div>
+    </div>
+    <div class="panel" role="tabpanel" id="panel-server" aria-labelledby="tab-server" tabindex="0" hidden>
     <h2>Remote &amp; sync</h2>
     <div class="row"><input id="remote" placeholder="https://host/repo"><button id="setremote">Set remote</button><button class="primary" id="sync">Sync</button></div>
     <div class="row"><button id="publish" title="Sets the remote to the address above and sends everything to it. The project must already exist on the server.">Publish to the server</button><button id="publishnew">Create it on the server…</button></div>
@@ -354,6 +398,12 @@ const select = guard(async name => {
     <div class="row"><label><input type="checkbox" id="autosync"> Auto-sync on commit</label><button id="checksync">Check auto-sync</button></div>
     <p class="muted" id="syncstate" role="status"></p>
     <ul id="syncsteps" aria-live="polite"></ul>
+    </div>
+    <div class="panel" role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" tabindex="0" hidden>
+    <h2>Details</h2>
+    <div class="row"><input id="pname" placeholder="display name"></div>
+    <div class="row"><textarea id="pdesc" rows="3" placeholder="description"></textarea></div>
+    <div class="row"><button id="psave">Save details</button></div>
     <h2>Skin</h2>
     <p class="muted" id="skinstat"></p>
     <div class="row"><select id="skl" aria-label="Default language"><option value="fr">Français</option><option value="en">English</option><option value="ar">العربية</option></select>
@@ -372,8 +422,7 @@ const select = guard(async name => {
       <p class="muted" id="rqmsg" role="status"></p>
       <ul id="rqlist" class="plain"></ul>
     </div>
-    <h2>Go to version</h2>
-    <div class="row"><input id="ver" placeholder="version hash, tag or date"><button id="rb">Check out</button><button id="up">Back to latest</button></div>`;
+    </div>`;
   api('remote', { group: name }).then(r => { const m = r.text.match(/(https?|ssh|file):\/\/\S+/); $('remote').value = m ? m[0] : cloneBase + slug(name); }).catch(() => {});
   api('setting', { group: name, name: 'autosync' }).then(r => $('autosync').checked = /\b(1|on|true)\s*$/i.test(r.text.trim())).catch(() => {});
   showSyncState(name);
@@ -394,6 +443,7 @@ const select = guard(async name => {
   });
   $('autosync').onchange = guard(async () => { const box = $('autosync'); try { await api('autosync', { group: name, value: box.checked ? 'on' : 'off' }, true); toast('Saved'); } catch (e) { box.checked = !box.checked; throw e; } });
   applyI18n($('main'));
+  wireTabs();
   api('project', { group: name }).then(r => { $('pname').value = r.name; $('pdesc').value = r.description; }).catch(() => {});
   $('psave').onclick = guard(async () => { await api('project', { group: name, name: $('pname').value, description: $('pdesc').value }, true); toast('Details saved'); });
   const skinInfo = () => api('skin', { group: name }).then(k => {
@@ -435,6 +485,7 @@ const select = guard(async name => {
     const loadReq = guard(async () => {
       const r = await api('admin', { op: 'requests', project: sel.value });
       $('rqmsg').textContent = !r.configured ? t('Requests are not set up on the administration site.') : r.requests.length ? '' : t('No requests are waiting.');
+      markTab('settings', r.requests.length ? String(r.requests.length) : '', t('Access requests'));
       // the message is free text written by the person asking: it goes in as text, never as markup
       $('rqlist').innerHTML = r.requests.map((q, i) => `<li><strong>${esc(q.email)}</strong>${q.service ? ' · ' + esc(q.service) : ''}${q.date ? ' · ' + esc(q.date.slice(0, 10)) : ''}
         <div class="rqmsg" data-i="${i}"></div>
@@ -605,6 +656,7 @@ async function showSyncState(name) {
   const at = d => new Date(d).toLocaleString(lang);
   el.textContent = (s.ok ? t('Last successful sync:') + ' ' + at(s.ok) : t('Not synced yet.')) + (s.error ? ' — ' + t('Last attempt failed:') + ' ' + at(s.tried) + ': ' + trErr(s.error) : '');
   el.classList.toggle('bad', !!s.error);
+  markTab('server', s.error ? '!' : '', t('Last attempt failed:'));
   showSyncState.t = setTimeout(() => showSyncState(name), 30000);
 }
 async function checkNewVersion() {
