@@ -2,9 +2,14 @@ name: release
 # Tag v* -> test, build the command line (6 platforms) and the desktop apps (Windows, Linux; macOS on demand),
 # optionally with Fossil bundled, the Android app (iOS on demand), and publish everything in one GitHub release.
 # By hand: Actions > release > Run workflow, tag = an existing tag to (re)build.
+# A push to master or a claude/* branch that touches the apps or the packaging builds everything
+# the same way but publishes nothing, so a broken installer shows up before a tag does.
 on:
   push:
     tags: ['v*']
+    branches: [master, 'claude/**']
+    # not applied to tag pushes
+    paths: ['desktop/**', 'mobile/**', 'web/**', 'fossil-bin/**', '.github/workflows/release.yml', '.github/desktop-matrix.json', 'scripts/fetch-fossil.sh', 'go.mod']
   workflow_dispatch:
     inputs:
       tag:
@@ -15,7 +20,7 @@ on:
         type: boolean
         default: false
 permissions:
-  contents: write
+  contents: read
 env:
   WAILS_VERSION: v2.17.2
   FOSSIL_VERSION: "2.28"
@@ -32,13 +37,11 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y fossil
       - run: make test
       - name: Fetch Fossil (only platforms with a pinned checksum)
-        if: env.TAG != ''
         run: sh scripts/fetch-fossil.sh "$FOSSIL_VERSION"
       - run: make dist-bundled
       - uses: actions/upload-artifact@v4
         with: { name: cli, path: dist/* }
       - uses: actions/upload-artifact@v4
-        if: env.TAG != ''
         with: { name: fossil-bin, path: fossil-bin/, if-no-files-found: ignore }
 
   # Which desktop apps to build, from .github/desktop-matrix.json. The macOS app is
@@ -112,6 +115,11 @@ jobs:
         run: |
           mkdir -p ../dist
           ${{ matrix.package }}
+      # Install silently, look for what should be there, uninstall: the installer has to work, not just build.
+      - name: Try the Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: desktop/packaging/windows/test-installer.ps1 -Arch ${{ matrix.name == 'windows-arm64' && 'arm64' || 'amd64' }}
       - uses: actions/upload-artifact@v4
         with: { name: "desktop-${{ matrix.name }}", path: dist/* }
 
@@ -163,7 +171,9 @@ jobs:
         with: { name: mobile-ios, path: dist/* }
 
   publish:
-    if: ${{ !cancelled() && needs.cli.result == 'success' && needs.desktop.result == 'success' }}
+    if: ${{ !cancelled() && (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') && needs.cli.result == 'success' && needs.desktop.result == 'success' }}
+    permissions:
+      contents: write
     needs: [cli, desktop, android, ios]
     runs-on: ubuntu-latest
     steps:
