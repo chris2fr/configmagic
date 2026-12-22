@@ -38,8 +38,6 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
     background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
     background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%; background-size:5px 5px,5px 5px; background-repeat:no-repeat; }
   .sites-row { font-size:.8rem; }
-  /* there is no file manager to hand a project folder to on a phone */
-  .android #openf, .android #opchange, .android .opener, .android #browse, .android #browse2, .android #browse3 { display:none !important; }
   .side-sites { line-height:1.8; margin:.5rem 0 0; }
   select:disabled, input:disabled, button:disabled { opacity:.55; cursor:not-allowed; }
   select option { background:var(--card); color:var(--fg); }
@@ -318,12 +316,6 @@ const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','
 // In the desktop app (Wails) Go methods are bound on window.go.main.App; in a
 // browser the same calls go over HTTP to `configmagic gui`.
 const bound = window.go && window.go.main && window.go.main.App;
-// The Android app is this interface in a WebView, which has no new windows: hand them to the phone.
-if (window.cmAndroid) document.documentElement.classList.add('android');
-if (window.cmAndroid) window.open = url => {
-  if (url) window.cmAndroid.open(String(url));
-  return { set opener(v) {}, set location(u) { window.cmAndroid.open(String(u)); }, close() {} };
-};
 const desktopCalls = {
   groups: (A, p) => A.Groups(),
   init: (A, p) => A.Init(p.group, p.dir || ''),
@@ -619,10 +611,10 @@ const select = guard(async name => {
     <div class="row"><input id="pname" placeholder="display name"></div>
     <div class="row"><textarea id="pdesc" rows="3" placeholder="description"></textarea></div>
     <div class="row"><button id="psave">Save details</button></div>
-    <h2 class="opener">Open folder with</h2>
-    <div class="row opener"><select id="opmode" aria-label="Open folder with"><option value="">Default</option><option value="custom">Custom program</option></select>
+    <h2>Open folder with</h2>
+    <div class="row"><select id="opmode" aria-label="Open folder with"><option value="">Default</option><option value="custom">Custom program</option></select>
       <input id="opcmd" aria-label="Program" placeholder="for example thunar or nautilus --new-window" hidden><button id="opsave">Save</button></div>
-    <p class="muted opener" id="opdefault"></p>
+    <p class="muted" id="opdefault"></p>
     <h2>Skin</h2>
     <p class="muted" id="skinstat"></p>
     <div class="row"><select id="skl" aria-label="Default language"><option value="fr">Français</option><option value="en">English</option><option value="ar">العربية</option></select>

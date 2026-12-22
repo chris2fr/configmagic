@@ -6,15 +6,22 @@ import java.io.IOException
 import kotlin.concurrent.thread
 
 /**
- * The one `configmagic gui` process of the app. Android only lets an app run programs it was
- * installed with, so ConfigMagic and Fossil are packaged as native libraries (build-native.sh).
+ * The one `configmagic gui` process of the app: the desktop app's engine. Android only lets an
+ * app run programs it was installed with, so ConfigMagic and Fossil are packaged as native
+ * libraries (build-native.sh). The screens talk to it on 127.0.0.1 (Api.kt).
  */
 object Engine {
     private var process: Process? = null
     private var url: String? = null
+    private var onReady: (String) -> Unit = {}
+    private var onOpen: (String) -> Unit = {}
+    private var onStop: (String) -> Unit = {}
 
     @Synchronized
     fun start(context: Context, link: String?, ready: (String) -> Unit, open: (String) -> Unit, failed: (String) -> Unit) {
+        onReady = ready
+        onOpen = open
+        onStop = failed
         if (process?.isAlive == true) {
             url?.let(ready)
             return
@@ -45,15 +52,15 @@ object Engine {
                     when {
                         line.startsWith("ConfigMagic GUI: ") -> {
                             url = line.removePrefix("ConfigMagic GUI: ")
-                            ready(url!!)
+                            onReady(url!!)
                         }
-                        line.startsWith("CONFIGMAGIC-OPEN ") -> open(line.removePrefix("CONFIGMAGIC-OPEN "))
+                        line.startsWith("CONFIGMAGIC-OPEN ") -> onOpen(line.removePrefix("CONFIGMAGIC-OPEN "))
                         else -> last = line
                     }
                 }
             } catch (e: IOException) {
             }
-            if (process === p) failed(last)
+            if (process === p) onStop(last)
         }
     }
 
