@@ -1,0 +1,17 @@
+{
+  "description": "Управление конфигурациями с ConfigMagic (на Fossil): изменения, фиксации с отказом от паролей, синхронизация.",
+  "path": "Где находится программа configmagic. Пусто: «configmagic» из PATH.",
+  "untrusted": "Расширение запускает программы над файлами папки.",
+  "welcome": "В этой папке нет проекта ConfigMagic.\n[Клонировать проект](command:configmagic.clone)\n[Новый проект](command:configmagic.init)",
+  "cmd.clone": "Клонировать проект…",
+  "cmd.init": "Новый проект…",
+  "cmd.commit": "Зафиксировать всё",
+  "cmd.sync": "Синхронизировать",
+  "cmd.update": "Обновить до последней версии",
+  "cmd.refresh": "Обновить",
+  "cmd.switchBranch": "Сменить ветку…",
+  "cmd.revert": "Отменить изменения",
+  "cmd.setRemote": "Задать адрес сервера…",
+  "cmd.openInterface": "Открыть интерфейс ConfigMagic",
+  "cmd.openFossil": "Открыть интерфейс Fossil (история, вики, тикеты)"
+}

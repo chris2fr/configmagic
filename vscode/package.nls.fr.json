@@ -1,0 +1,17 @@
+{
+  "description": "Gestion de configuration avec ConfigMagic (sur Fossil) : changements, validations qui refusent les mots de passe, synchronisation.",
+  "path": "Emplacement du programme configmagic. Vide : « configmagic » pris dans le PATH.",
+  "untrusted": "Elle lance des programmes sur les fichiers du dossier.",
+  "welcome": "Aucun projet ConfigMagic dans ce dossier.\n[Cloner un projet](command:configmagic.clone)\n[Nouveau projet](command:configmagic.init)",
+  "cmd.clone": "Cloner un projet…",
+  "cmd.init": "Nouveau projet…",
+  "cmd.commit": "Tout valider",
+  "cmd.sync": "Synchroniser",
+  "cmd.update": "Mettre à jour vers la dernière version",
+  "cmd.refresh": "Actualiser",
+  "cmd.switchBranch": "Changer de branche…",
+  "cmd.revert": "Abandonner les modifications",
+  "cmd.setRemote": "Définir l’adresse du serveur…",
+  "cmd.openInterface": "Ouvrir l’interface ConfigMagic",
+  "cmd.openFossil": "Ouvrir l’interface de Fossil (historique, wiki, tickets)"
+}

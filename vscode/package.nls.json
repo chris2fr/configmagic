@@ -1,0 +1,17 @@
+{
+  "description": "Configuration management with ConfigMagic (on Fossil): changes, commits that refuse passwords, sync.",
+  "path": "Location of the configmagic program. Empty: \"configmagic\" from the PATH.",
+  "untrusted": "It runs programs on the files of the folder.",
+  "welcome": "No ConfigMagic project in this folder.\n[Clone a Project](command:configmagic.clone)\n[New Project](command:configmagic.init)",
+  "cmd.clone": "Clone a Project…",
+  "cmd.init": "New Project…",
+  "cmd.commit": "Commit All",
+  "cmd.sync": "Synchronise",
+  "cmd.update": "Update to the Latest Version",
+  "cmd.refresh": "Refresh",
+  "cmd.switchBranch": "Switch Branch…",
+  "cmd.revert": "Discard Changes",
+  "cmd.setRemote": "Set Server Address…",
+  "cmd.openInterface": "Open the ConfigMagic Interface",
+  "cmd.openFossil": "Open Fossil’s Interface (history, wiki, tickets)"
+}

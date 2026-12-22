@@ -1,0 +1,203 @@
+{
+  "name": "configmagic",
+  "displayName": "ConfigMagic",
+  "description": "%description%",
+  "version": "0.1.0",
+  "publisher": "resdigita",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/chris2fr/configmagic.git",
+    "directory": "vscode"
+  },
+  "homepage": "https://www.configmagic.com/",
+  "icon": "icon.png",
+  "categories": [
+    "SCM Providers"
+  ],
+  "keywords": [
+    "fossil",
+    "configuration management",
+    "CMDB"
+  ],
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "main": "./extension.js",
+  "l10n": "./l10n",
+  "extensionKind": [
+    "workspace"
+  ],
+  "activationEvents": [
+    "workspaceContains:.fslckout",
+    "workspaceContains:_FOSSIL_",
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "%untrusted%"
+    },
+    "virtualWorkspaces": false
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "configmagic.clone",
+        "title": "%cmd.clone%",
+        "category": "ConfigMagic",
+        "icon": "$(repo-clone)"
+      },
+      {
+        "command": "configmagic.init",
+        "title": "%cmd.init%",
+        "category": "ConfigMagic",
+        "icon": "$(new-folder)"
+      },
+      {
+        "command": "configmagic.commit",
+        "title": "%cmd.commit%",
+        "category": "ConfigMagic",
+        "icon": "$(check)"
+      },
+      {
+        "command": "configmagic.sync",
+        "title": "%cmd.sync%",
+        "category": "ConfigMagic",
+        "icon": "$(sync)"
+      },
+      {
+        "command": "configmagic.update",
+        "title": "%cmd.update%",
+        "category": "ConfigMagic",
+        "icon": "$(arrow-down)"
+      },
+      {
+        "command": "configmagic.refresh",
+        "title": "%cmd.refresh%",
+        "category": "ConfigMagic",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "configmagic.switchBranch",
+        "title": "%cmd.switchBranch%",
+        "category": "ConfigMagic",
+        "icon": "$(git-branch)"
+      },
+      {
+        "command": "configmagic.revert",
+        "title": "%cmd.revert%",
+        "category": "ConfigMagic",
+        "icon": "$(discard)"
+      },
+      {
+        "command": "configmagic.setRemote",
+        "title": "%cmd.setRemote%",
+        "category": "ConfigMagic"
+      },
+      {
+        "command": "configmagic.openInterface",
+        "title": "%cmd.openInterface%",
+        "category": "ConfigMagic"
+      },
+      {
+        "command": "configmagic.openFossil",
+        "title": "%cmd.openFossil%",
+        "category": "ConfigMagic"
+      }
+    ],
+    "configuration": {
+      "title": "ConfigMagic",
+      "properties": {
+        "configmagic.path": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "%path%"
+        }
+      }
+    },
+    "viewsWelcome": [
+      {
+        "view": "scm",
+        "contents": "%welcome%",
+        "when": "!configmagic.hasCheckout && workbenchState == empty"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "configmagic.revert",
+          "when": "false"
+        }
+      ],
+      "scm/title": [
+        {
+          "command": "configmagic.commit",
+          "group": "navigation@1",
+          "when": "scmProvider == configmagic"
+        },
+        {
+          "command": "configmagic.sync",
+          "group": "navigation@2",
+          "when": "scmProvider == configmagic"
+        },
+        {
+          "command": "configmagic.refresh",
+          "group": "navigation@3",
+          "when": "scmProvider == configmagic"
+        },
+        {
+          "command": "configmagic.update",
+          "group": "1_more@0",
+          "when": "scmProvider == configmagic"
+        },
+        {
+          "command": "configmagic.switchBranch",
+          "group": "1_more@1",
+          "when": "scmProvider == configmagic"
+        },
+        {
+          "command": "configmagic.setRemote",
+          "group": "1_more@2",
+          "when": "scmProvider == configmagic"
+        },
+        {
+          "command": "configmagic.openInterface",
+          "group": "1_more@3",
+          "when": "scmProvider == configmagic"
+        },
+        {
+          "command": "configmagic.openFossil",
+          "group": "1_more@4",
+          "when": "scmProvider == configmagic"
+        },
+        {
+          "command": "configmagic.clone",
+          "group": "1_more@5",
+          "when": "scmProvider == configmagic"
+        },
+        {
+          "command": "configmagic.init",
+          "group": "1_more@6",
+          "when": "scmProvider == configmagic"
+        }
+      ],
+      "scm/resourceState/context": [
+        {
+          "command": "configmagic.revert",
+          "group": "inline",
+          "when": "scmProvider == configmagic && scmResourceState != new"
+        },
+        {
+          "command": "configmagic.revert",
+          "group": "1_modification",
+          "when": "scmProvider == configmagic && scmResourceState != new"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "package": "vsce package --skip-license"
+  }
+}

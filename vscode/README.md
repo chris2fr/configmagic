@@ -1,0 +1,19 @@
+# ConfigMagic for VS Code
+
+[ConfigMagic](https://www.configmagic.com/) projects in VS Code's Source Control view: see what changed, compare, commit and synchronise. A commit that looks like it holds a password or key is refused: write down where the secret is kept, not the secret.
+
+## What you need
+
+The `configmagic` program ([download](https://www.configmagic.com/en/download/)), in your `PATH`, or its location in the setting **configmagic.path**.
+
+## What it does
+
+- **Source Control:** changed, added, deleted and not yet tracked files of each open checkout; click one to compare it with the last committed version.
+- **Commit:** write a message and press Ctrl+Enter. It commits **everything** shown, including new and deleted files: ConfigMagic has no staging area.
+- **Synchronise**, update, switch or create a branch, discard the changes of a file, set the server address.
+- **Clone** a project from a server, or create a **new** one.
+- **Open the ConfigMagic interface**, or Fossil's (history, wiki, tickets), in your browser.
+
+To sign in to a server that asks for it, use the ConfigMagic app or `configmagic login` first.
+
+In English, French and Russian, following VS Code's language.
