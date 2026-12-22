@@ -3,7 +3,9 @@ package core
 import (
 	"errors"
 	"net/url"
+	"path"
 	"regexp"
+	"sort"
 	"strings"
 	"sync"
 )
@@ -11,15 +13,17 @@ import (
 // AppLink is what a configmagic:// link asks the app to prepare: today only "clone
 // this project". It only ever prefills a form; the person still presses Clone.
 type AppLink struct {
-	Action string `json:"action"` // "clone"
-	URL    string `json:"url"`    // the repository address, plain https
-	Name   string `json:"name"`   // the project name to use, optional
+	Action string `json:"action"`          // "clone"
+	URL    string `json:"url"`             // the repository address, plain https
+	Name   string `json:"name"`            // the project name to use, optional
+	Group  string `json:"group,omitempty"` // the project already here with that address
 }
 
 var appLinkNameRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$`)
 
-// ParseAppLink reads `configmagic://clone?url=https://host/repo&name=repo` (also the
-// `configmagic:clone?...` form some systems pass). Anything else is refused.
+// ParseAppLink reads `configmagic://host/repo`, short for the project at https://host/repo,
+// and `configmagic://clone?url=https://host/repo&name=repo` (also the `configmagic:clone?...`
+// form some systems pass). Anything else is refused.
 func ParseAppLink(raw string) (AppLink, error) {
 	if len(raw) > 4000 {
 		return AppLink{}, errors.New("link too long")
@@ -28,7 +32,11 @@ func ParseAppLink(raw string) (AppLink, error) {
 	if !ok {
 		return AppLink{}, errors.New("not a configmagic link")
 	}
-	rest = strings.TrimPrefix(rest, "//")
+	rest, slashes := strings.CutPrefix(rest, "//")
+	// a host has a dot, which tells it from an action
+	if host, _, _ := strings.Cut(rest, "/"); slashes && strings.Contains(host, ".") && !strings.ContainsAny(host, "?#") {
+		return shortAppLink(rest)
+	}
 	action, query, _ := strings.Cut(rest, "?")
 	action = strings.Trim(action, "/")
 	if action != "clone" {
@@ -47,6 +55,41 @@ func ParseAppLink(raw string) (AppLink, error) {
 		return AppLink{}, errors.New("the project name in the link is not a plain name")
 	}
 	return AppLink{Action: "clone", URL: u.String(), Name: name}, nil
+}
+
+// shortAppLink reads the host/path of a short link: a plain address and nothing else.
+func shortAppLink(rest string) (AppLink, error) {
+	u, err := url.Parse("https://" + strings.TrimRight(rest, "/"))
+	if err != nil || u.Host == "" || u.User != nil || strings.ContainsAny(rest, "?#") {
+		return AppLink{}, errors.New("the link must name a plain https address")
+	}
+	name := strings.TrimSuffix(path.Base(u.Path), ".fossil")
+	if u.Path == "" {
+		name, _, _ = strings.Cut(u.Hostname(), ".")
+	}
+	if !appLinkNameRe.MatchString(name) {
+		name = ""
+	}
+	return AppLink{Action: "clone", URL: u.String(), Name: name}, nil
+}
+
+// localProject names the project here whose server address is address, or "".
+func localProject(address string) string {
+	want := remoteKey(address)
+	regMu.Lock()
+	have := LoadRegistry()
+	regMu.Unlock()
+	var names []string
+	for name, dir := range have {
+		if r, err := GetRemote(dir); err == nil && want != "" && remoteKey(r) == want && !GroupMissing(dir) {
+			names = append(names, name)
+		}
+	}
+	if len(names) == 0 {
+		return ""
+	}
+	sort.Strings(names)
+	return names[0]
 }
 
 // LinkFromArgs returns the first configmagic: argument, parsed, or false when there is none.
@@ -74,5 +117,8 @@ func TakeStartLink() *AppLink {
 	defer startMu.Unlock()
 	l := startLink
 	startLink = nil
+	if l != nil {
+		l.Group = localProject(l.URL)
+	}
 	return l
 }

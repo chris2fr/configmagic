@@ -1140,9 +1140,10 @@ applyI18n(document.body); // skip link, menu names
 fillSyncModes($('clone-sync'));
 homeHTML = $('view').innerHTML;
 wireStart(); showPage('open'); loadGroups(); loadCloneBase(); loadServerProjects();
-// Opened from a configmagic://clone link (for instance the admin page): prefill, never clone by itself.
+// Opened from a configmagic:// link: open the project, or prefill the form; never clone by itself.
 (async () => { try {
   const r = await api('startlink'); const l = r && r.link; if (!l) return;
+  if (l.group) return select(l.group); // already here: open it
   goPage('clone'); urlTouched = true; $('cloneurl').value = l.url || ''; $('clonename').value = slug(l.name || '');
   $('cloneurl').focus(); toast(t('Check the address, then press Clone'));
 } catch (e) {} })();

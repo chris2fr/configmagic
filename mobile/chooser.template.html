@@ -26,10 +26,40 @@ button.add{min-height:44px;border:0;border-radius:10px;background:var(--accent);
 h2{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:24px 0 4px}
 #msg{color:var(--err);min-height:1.4em}
 #none{color:var(--mut)}
+[hidden]{display:none!important}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.bar button,.acts button,.tabs button,.update button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:inherit}
+.bar button.main,.acts button.main{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.lang button[aria-pressed=true],.tabs button[aria-selected=true]{border-color:var(--accent);color:var(--accent);font-weight:600}
+.lang{margin-left:auto;display:flex;gap:4px}
+.lang button{min-width:44px;min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:8px 0}
+.card>button{width:100%;text-align:left;background:none;border:0;color:var(--fg);padding:12px 14px;min-height:56px;font:inherit}
+.card b{display:block}
+.card small{color:var(--mut);display:block;word-break:break-word}
+.body{padding:0 12px 12px}
+.acts,.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.body ul{list-style:none;padding:0;margin:4px 0}
+.body li button{width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);color:var(--fg);padding:8px 2px;min-height:44px;font:inherit}
+#filter{width:100%}
+details{margin-top:20px}
+summary{min-height:44px;line-height:44px}
+details input[type=url]{width:100%}
+.update{background:var(--card);border:1px solid var(--accent);border-radius:12px;padding:10px 14px}
 </style></head><body><main>
-<header><img alt="" src="data:image/svg+xml;base64,@@LOGO@@"><h1>ConfigMagic</h1></header>
+<header><img alt="" src="data:image/svg+xml;base64,@@LOGO@@"><h1>ConfigMagic</h1><div class="lang" id="lang" hidden></div></header>
 <p id="intro"></p>
 <div id="msg" role="alert"></div>
+<div id="app" hidden>
+ <div id="update" class="update" role="status" hidden></div>
+ <div id="linked"></div>
+ <h2 id="ha"></h2>
+ <div class="bar"><span id="who" role="status"></span><button type="button" class="main" id="signin" hidden></button></div>
+ <h2 id="hp"></h2>
+ <input id="filter" type="search" hidden>
+ <div id="projects"></div>
+ <div class="bar"><button type="button" id="refresh"></button><button type="button" id="newp"></button><button type="button" id="ask"></button><button type="button" id="admin"></button></div>
+</div>
 <h2 id="hs"></h2>
 <div id="list"></div><div id="none"></div>
 <p id="sg" class="sg"></p>
@@ -38,12 +68,22 @@ h2{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mut
  <input id="u" type="url" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="https://">
  <button class="add" id="a" type="submit"></button>
 </form>
+<details id="settings" hidden><summary id="hset"></summary>
+ <label for="hub" id="hublab"></label><input id="hub" type="url" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="https://fossil.configmagic.com/">
+ <div class="bar"><button type="button" id="savehub"></button></div>
+ <label><input type="checkbox" id="upd"> <span id="updlab"></span></label>
+</details>
 </main>
 <script>
 "use strict";
 const L={en:{intro:"Open your ConfigMagic projects hosted on a server. Add the address your administrator gave you, then sign in as usual.",servers:"Servers",none:"No server yet.",name:"Name (optional)",url:"Address (https://admin.example.org)",add:"Add",drop:"Remove",bad:"The address must start with https:// and be a plain web address (no user name or password).",fail:"Could not open ",dup:"This server is already in the list.",sug:"Suggestions (tap to fill in):",s1:"ConfigMagic’s own project",s2:"Fossil folder"},
-fr:{intro:"Ouvrez vos projets ConfigMagic hébergés sur un serveur. Ajoutez l’adresse que votre administrateur vous a donnée, puis connectez-vous comme d’habitude.",servers:"Serveurs",none:"Aucun serveur pour l’instant.",name:"Nom (facultatif)",url:"Adresse (https://admin.exemple.org)",add:"Ajouter",drop:"Retirer",bad:"L’adresse doit commencer par https:// et être une simple adresse web (sans nom d’utilisateur ni mot de passe).",fail:"Impossible d’ouvrir ",dup:"Ce serveur est déjà dans la liste.",sug:"Suggestions (touchez pour remplir) :",s1:"Projet de ConfigMagic",s2:"Dossier Fossil"}};
-const lang=(navigator.language||"en").toLowerCase().startsWith("fr")?"fr":"en", T=L[lang];
+fr:{intro:"Ouvrez vos projets ConfigMagic hébergés sur un serveur. Ajoutez l’adresse que votre administrateur vous a donnée, puis connectez-vous comme d’habitude.",servers:"Serveurs",none:"Aucun serveur pour l’instant.",name:"Nom (facultatif)",url:"Adresse (https://admin.exemple.org)",add:"Ajouter",drop:"Retirer",bad:"L’adresse doit commencer par https:// et être une simple adresse web (sans nom d’utilisateur ni mot de passe).",fail:"Impossible d’ouvrir ",dup:"Ce serveur est déjà dans la liste.",sug:"Suggestions (touchez pour remplir) :",s1:"Projet de ConfigMagic",s2:"Dossier Fossil"},
+ru:{intro:"Открывайте проекты ConfigMagic, размещённые на сервере. Добавьте адрес, который дал вам администратор, и войдите как обычно.",servers:"Серверы",none:"Пока нет серверов.",name:"Название (необязательно)",url:"Адрес (https://admin.example.org)",add:"Добавить",drop:"Удалить",bad:"Адрес должен начинаться с https:// и быть обычным веб-адресом (без имени пользователя и пароля).",fail:"Не удалось открыть ",dup:"Этот сервер уже в списке.",sug:"Подсказки (коснитесь, чтобы заполнить):",s1:"Проект самого ConfigMagic",s2:"Папка Fossil"}};
+// The Android app answers /api/ questions (the person's projects); elsewhere this is only a chooser.
+const ANDROID=location.hostname==="appassets.androidplatform.net";
+let chosen=null;try{chosen=localStorage.getItem("configmagic.lang")}catch(e){}
+const device=(navigator.language||"en").slice(0,2).toLowerCase();
+const lang=L[chosen]?chosen:L[device]?device:"en", T=L[lang];
 document.documentElement.lang=lang;
 intro.textContent=T.intro;hs.textContent=T.servers;n.placeholder=T.name;u.placeholder=T.url;a.textContent=T.add;
 const KEY="configmagic.servers",LAST="configmagic.last";
@@ -73,5 +113,111 @@ draw();
 // options come as ?auto=0&error=... (Android) or #auto=0&error=... (iOS)
 const q=new URLSearchParams(location.search||location.hash.replace(/^#/,""));
 if(q.get("error"))msg.textContent=T.fail+String(q.get("error")).slice(0,200);
-else if(q.get("auto")!=="0"){const last=localStorage.getItem(LAST);if(last&&load().some(s=>s.url===last))go(last)}
+else if(!ANDROID&&q.get("auto")!=="0"){const last=localStorage.getItem(LAST);if(last&&load().some(s=>s.url===last))go(last)}
+
+// ---- the Android app: the person's projects on the server, and what the server shows of each ----
+if(ANDROID){(()=>{
+const A={en:{account:"My account",signin:"Sign in",as:"Signed in as ",signed:"Signed in.",out:"Sign in to see your projects.",projects:"My projects",loading:"Loading…",empty:"No project is listed for you yet.",problem:"Could not get the list: ",filter:"Find a project",
+ refresh:"Reload the list",newp:"New project",ask:"Request access",admin:"Administration",open:"Open",wiki:"Wiki",tickets:"Tickets",forum:"Forum",timeline:"Timeline",files:"Files",branches:"Branches",search:"Search",history:"History",manage:"People and access",
+ ci:"Check-ins",t:"Tickets",w:"Wiki",f:"Forum",nothing:"Nothing yet.",nofeed:"Open the project once to sign in, then try again.",nohist:"Could not read the history.",settings:"Settings",hub:"Server",save:"Save",saved:"Saved.",updates:"Tell me about new versions",newer:"A newer version is out: ",get:"Download",linked:"From a link",
+ roles:{administrator:"administrator",contributor:"contributor",reader:"reader",visitor:"no access yet"},vis:{private:"private",protected:"protected",public:"public"}},
+fr:{account:"Mon compte",signin:"Se connecter",as:"Connecté en tant que ",signed:"Connecté.",out:"Connectez-vous pour voir vos projets.",projects:"Mes projets",loading:"Chargement…",empty:"Aucun projet n’est encore listé pour vous.",problem:"Impossible d’obtenir la liste : ",filter:"Trouver un projet",
+ refresh:"Recharger la liste",newp:"Nouveau projet",ask:"Demander un accès",admin:"Administration",open:"Ouvrir",wiki:"Wiki",tickets:"Tickets",forum:"Forum",timeline:"Chronologie",files:"Fichiers",branches:"Branches",search:"Rechercher",history:"Historique",manage:"Personnes et accès",
+ ci:"Validations",t:"Tickets",w:"Wiki",f:"Forum",nothing:"Rien pour l’instant.",nofeed:"Ouvrez une fois le projet pour vous connecter, puis réessayez.",nohist:"Impossible de lire l’historique.",settings:"Réglages",hub:"Serveur",save:"Enregistrer",saved:"Enregistré.",updates:"Me signaler les nouvelles versions",newer:"Une nouvelle version est sortie : ",get:"Télécharger",linked:"Depuis un lien",
+ roles:{administrator:"administration",contributor:"contribution",reader:"lecture",visitor:"pas encore d’accès"},vis:{private:"privé",protected:"protégé",public:"public"}},
+ru:{account:"Моя учётная запись",signin:"Войти",as:"Вы вошли как ",signed:"Вы вошли.",out:"Войдите, чтобы увидеть свои проекты.",projects:"Мои проекты",loading:"Загрузка…",empty:"Для вас пока нет проектов.",problem:"Не удалось получить список: ",filter:"Найти проект",
+ refresh:"Обновить список",newp:"Новый проект",ask:"Запросить доступ",admin:"Администрирование",open:"Открыть",wiki:"Вики",tickets:"Тикеты",forum:"Форум",timeline:"Лента",files:"Файлы",branches:"Ветки",search:"Поиск",history:"История",manage:"Люди и доступ",
+ ci:"Коммиты",t:"Тикеты",w:"Вики",f:"Форум",nothing:"Пока ничего.",nofeed:"Откройте проект один раз, чтобы войти, и повторите.",nohist:"Не удалось прочитать историю.",settings:"Настройки",hub:"Сервер",save:"Сохранить",saved:"Сохранено.",updates:"Сообщать о новых версиях",newer:"Вышла новая версия: ",get:"Скачать",linked:"По ссылке",
+ roles:{administrator:"администратор",contributor:"участник",reader:"чтение",visitor:"пока без доступа"},vis:{private:"частный",protected:"защищённый",public:"публичный"}}}[lang];
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+const btn=(text,fn,cls)=>{const b=el("button",text,cls);b.type="button";b.onclick=fn;return b};
+const read=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+// every address comes from a server: only plain https ones are ever opened
+const visit=u=>{const x=clean(u);if(x)location.assign(x)};
+const ask=async(path,params)=>(await fetch("/api/"+path+"?"+new URLSearchParams(params))).json();
+let data={};
+
+$("app").hidden=false;$("settings").hidden=false;$("lang").hidden=false;
+["en","fr","ru"].forEach(c=>{const b=btn(c.toUpperCase(),()=>{localStorage.setItem("configmagic.lang",c);location.replace(location.pathname+"?auto=0")});b.setAttribute("aria-pressed",String(c===lang));b.lang=c;$("lang").append(b)});
+$("ha").textContent=A.account;$("hp").textContent=A.projects;$("signin").textContent=A.signin;$("filter").placeholder=A.filter;$("filter").setAttribute("aria-label",A.filter);
+$("refresh").textContent=A.refresh;$("newp").textContent=A.newp;$("ask").textContent=A.ask;$("admin").textContent=A.admin;
+$("hset").textContent=A.settings;$("hublab").textContent=A.hub;$("savehub").textContent=A.save;$("updlab").textContent=A.updates;
+$("hub").value=read("configmagic.hub")||"";
+$("savehub").onclick=()=>{const v=$("hub").value.trim();if(v&&!clean(v)){msg.textContent=T.bad;return}msg.textContent="";localStorage.setItem("configmagic.hub",v);$("savehub").textContent=A.saved;load()};
+$("upd").checked=read("configmagic.updates")!=="off";
+$("upd").onchange=()=>localStorage.setItem("configmagic.updates",$("upd").checked?"on":"off");
+$("signin").onclick=()=>visit(data.signin);
+$("refresh").onclick=()=>load();
+$("newp").onclick=()=>visit(new URL("nouveau",data.request||data.hub).href);
+$("ask").onclick=()=>visit(data.request);
+$("admin").onclick=()=>visit(data.admin+"/");
+$("filter").oninput=()=>draw();
+
+const baseOf=p=>clean(p.clone_url||"")||new URL(p.name.split("/").map(encodeURIComponent).join("/"),data.hub.replace(/\/?$/,"/")).href;
+const page=(base,path)=>base.replace(/\/+$/,"")+path;
+
+// the pages Fossil has for a project
+const PAGES=[["open",""],["wiki","/wcontent"],["tickets","/reportlist"],["forum","/forum"],["timeline","/timeline"],["files","/dir"],["branches","/brlist"],["search","/search"]];
+
+async function history(base,box,kind){
+ box.textContent="";const tabs=el("div",undefined,"tabs");tabs.setAttribute("role","tablist");
+ ["ci","t","w","f"].forEach(k=>{const b=btn(A[k],()=>history(base,box,k));b.setAttribute("role","tab");b.setAttribute("aria-selected",String(k===kind));tabs.append(b)});
+ const out=el("div",A.loading);out.setAttribute("role","status");box.append(tabs,out);
+ let r={state:"problem"};try{r=await ask("feed",{base,y:kind})}catch(e){}
+ if(r.state!=="ok"){out.textContent=r.state==="signin"?A.nofeed:A.nohist;return}
+ const items=[...new DOMParser().parseFromString(r.xml,"application/xml").querySelectorAll("item")];
+ if(!items.length){out.textContent=A.nothing;return}
+ const ul=el("ul");
+ items.forEach(i=>{const title=(i.querySelector("title")||{}).textContent||"",link=(i.querySelector("link")||{}).textContent||"",date=(i.querySelector("pubDate")||{}).textContent||"";
+  // the feed may name the server by an inner address: keep the page, under the project's own
+  const at=link.indexOf("/info/");const li=el("li"),b=btn(title.replace(/<\/?i>/g,""),()=>{if(at>=0)visit(page(base,link.slice(at)))});
+  const d=new Date(date);if(!isNaN(d))b.append(el("small",d.toLocaleString(lang)));li.append(b);ul.append(li)});
+ out.textContent="";out.append(ul);
+}
+
+function card(p,openNow){
+ const base=baseOf(p),c=el("div",undefined,"card"),body=el("div",undefined,"body");
+ const head=btn("",()=>{body.hidden=!body.hidden;head.setAttribute("aria-expanded",String(!body.hidden))});
+ head.append(el("b",p.name));if(p.description)head.append(el("small",p.description));
+ head.append(el("small",[A.roles[p.role]||p.role,A.vis[p.visibility]||p.visibility].filter(Boolean).join(" · ")));
+ const acts=el("div",undefined,"acts"),hist=el("div");
+ const visitor=p.role==="visitor";
+ if(!visitor||p.visibility==="public")PAGES.forEach(([k,path],i)=>acts.append(btn(A[k],()=>visit(page(base,path)),i?"":"main")));
+ if(!visitor)acts.append(btn(A.history,()=>history(base,hist,"ci")));
+ if(p.role==="administrator")acts.append(btn(A.manage,()=>visit(data.admin+"/"+p.name.split("/").map(encodeURIComponent).join("/"))));
+ if(visitor&&data.request){const u=new URL(data.request);u.searchParams.set("project",p.name);acts.append(btn(A.ask,()=>visit(u.href),"main"))}
+ body.append(acts,hist);body.hidden=!openNow;head.setAttribute("aria-expanded",String(!!openNow));c.append(head,body);return c;
+}
+
+function draw(){
+ const want=$("filter").value.trim().toLowerCase(),all=data.projects||[];
+ const list=all.filter(p=>p&&typeof p.name==="string"&&(p.name+" "+(p.description||"")).toLowerCase().includes(want));
+ $("projects").textContent="";list.forEach(p=>$("projects").append(card(p,all.length===1)));
+ if(data.state==="ok"&&!all.length)$("projects").textContent=A.empty;
+}
+
+async function load(){
+ $("projects").textContent=A.loading;$("who").textContent="";$("signin").hidden=true;
+ try{data=await ask("projects",{hub:read("configmagic.hub")||""})}catch(e){data={state:"problem",problem:""}}
+ $("admin").hidden=!data.hub;$("newp").hidden=$("ask").hidden=!data.request;
+ $("filter").hidden=!(data.state==="ok"&&(data.projects||[]).length>5);
+ if(data.state==="ok"){$("who").textContent=data.who?A.as+data.who:A.signed;draw();return}
+ $("projects").textContent=data.state==="signin"?A.out:A.problem+(data.problem||"");
+ $("signin").hidden=data.state!=="signin";
+}
+
+// a configmagic:// link: show the project it names; the person decides whether to open it
+const linked=clean(q.get("open")||"");
+if(linked){const u=new URL(linked);const name=decodeURIComponent(u.pathname.replace(/\/+$/,"").split("/").pop()||u.hostname.split(".")[0]);
+ const c=el("div",undefined,"card"),body=el("div",undefined,"body"),acts=el("div",undefined,"acts");
+ body.append(el("b",name),el("small",linked));acts.append(btn(A.open,()=>visit(linked),"main"));body.append(acts);c.append(body);
+ $("linked").append(el("h2",A.linked),c)}
+
+load();
+if($("upd").checked)ask("update",{}).then(r=>{const n=v=>String(v||"").replace(/^v/,"").split(/[.-]/).slice(0,3).map(Number);
+ const a=n(r.latest),b=n(r.current);if(a.length<3||b.length<3||a.concat(b).some(isNaN))return;
+ const i=a.findIndex((x,i)=>x!==b[i]);if(i<0||a[i]<b[i])return;
+ $("update").append(el("span",A.newer+r.latest+" "),btn(A.get,()=>visit("https://github.com/chris2fr/configmagic/releases/latest")));$("update").hidden=false}).catch(()=>{});
+})()}
 </script></body></html>

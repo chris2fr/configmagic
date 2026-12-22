@@ -20,6 +20,10 @@ mobile/
 
 After editing `chooser.template.html` or `branding/icon.svg`, run `python3 mobile/build-chooser.py` from the repository root.
 
+## The Android home screen
+
+On Android the chooser page is also a home screen: the person's projects on the server, their Fossil pages and history, access and administration links, settings and `configmagic://` links. The page asks `/api/projects`, `/api/feed` and `/api/update` on the app's own address; `ServerApi.kt` answers them natively, read only, over https, with the cookies of the sign-in. iOS shows the plain chooser.
+
 ## Android
 
 ```bash

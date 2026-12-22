@@ -145,7 +145,7 @@ configmagic-server admin --repos /var/fossil \
 `--project-url PATTERN=URL` may be repeated; the first rule that matches wins. A `*` in the pattern stands for the rest of the name; in the address it stands for what it matched (in a host name it takes one label, in a path it may take slashes). Only `https` addresses are accepted (`http` on `localhost`), without a user name or password. `/api/whoami` gives the resulting `urls` for the projects the person administers.
 
 - **Open Fossil UI** opens the project's address in a new tab.
-- **Open in the ConfigMagic app** follows `configmagic://clone?url=<address>&name=<name>`. The desktop app opens (or comes to the front) with the Clone form filled in; it never clones by itself, the person checks the address and presses **Clone**. The Linux package registers the `configmagic://` scheme. On Windows and macOS the scheme is not registered yet by the installers, and a second launch opens a second window. `configmagic gui configmagic://…` does the same in the browser GUI.
+- **Open in the ConfigMagic app** follows `configmagic://clone?url=<address>&name=<name>`. The desktop app opens (or comes to the front) with the Clone form filled in; it never clones by itself, the person checks the address and presses **Clone**. The short form `configmagic://host/project` means the same, and opens the project directly when you already have it. The Linux install script and the Windows installer register the `configmagic://` scheme; on macOS, and with the Windows zip, it is not registered. A link opens a new window. `configmagic gui configmagic://…` does the same in the browser GUI.
 
 ## More: the server program
 

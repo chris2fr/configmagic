@@ -16,10 +16,11 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import androidx.webkit.WebViewAssetLoader
+import java.io.ByteArrayInputStream
 
 /**
- * A thin shell around a WebView. It shows the bundled server chooser (assets/chooser.html,
- * shared with the iOS app), then the ConfigMagic server the person picked, so sign-in, the
+ * A shell around a WebView. Its home screen (assets/chooser.html, shared with the iOS app) lists
+ * the person's projects and servers; what it opens, so sign-in, the
  * wiki, tickets and the administration site are the phone-friendly pages the server serves.
  * Only https pages are opened in the app; everything else goes to the system.
  */
@@ -56,7 +57,7 @@ class MainActivity : Activity() {
 
         web.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
-                loader.shouldInterceptRequest(request.url)
+                api(request) ?: loader.shouldInterceptRequest(request.url)
 
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val uri = request.url
@@ -78,8 +79,39 @@ class MainActivity : Activity() {
         // Downloads (a tarball, a zip of the project) are handed to the browser.
         web.setDownloadListener { url, _, _, _, _ -> openOutside(Uri.parse(url)) }
 
-        if (savedInstanceState != null) web.restoreState(savedInstanceState) else web.loadUrl(chooser)
+        if (savedInstanceState != null) web.restoreState(savedInstanceState) else web.loadUrl(home(intent))
     }
+
+    // The home screen, showing the project of a configmagic:// link when the app was opened by one.
+    private fun home(from: Intent?): String {
+        val link = from?.dataString?.let { appLinkAddress(it) } ?: return chooser
+        return chooser + "?open=" + Uri.encode(link)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.dataString?.startsWith("configmagic:") == true) web.loadUrl(home(intent))
+    }
+
+    // Questions from the home screen, answered here because a page cannot ask another site.
+    // They only read, and a page of another site cannot read the answer (no CORS header).
+    private fun api(request: WebResourceRequest): WebResourceResponse? {
+        val u = request.url
+        if (u.host != assetHost || u.path?.startsWith("/api/") != true) return null
+        val answer = try {
+            when (u.path) {
+                "/api/projects" -> ServerApi.projects(u.getQueryParameter("hub"))
+                "/api/feed" -> ServerApi.feed(u.getQueryParameter("base"), u.getQueryParameter("y"))
+                "/api/update" -> ServerApi.latest(packageManager.getPackageInfo(packageName, 0).versionName ?: "")
+                else -> return null
+            }
+        } catch (e: RuntimeException) {
+            org.json.JSONObject().put("state", "problem")
+        }
+        return WebResourceResponse("application/json", "UTF-8", ByteArrayInputStream(answer.toString().toByteArray()))
+    }
+
+    private fun current(): String? = web.url?.takeIf { !it.startsWith("https://$assetHost/") }
 
     private fun openOutside(uri: Uri) {
         try {
@@ -95,6 +127,20 @@ class MainActivity : Activity() {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {
         R.id.servers -> { web.loadUrl("$chooser?auto=0"); true }
+        R.id.browser -> { current()?.let { openOutside(Uri.parse(it)) }; true }
+        R.id.share -> {
+            current()?.let {
+                val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, it)
+                startActivity(Intent.createChooser(send, null))
+            }
+            true
+        }
+        R.id.signout -> {
+            // forget the sign-in kept in this app
+            CookieManager.getInstance().removeAllCookies { web.loadUrl("$chooser?auto=0") }
+            CookieManager.getInstance().flush()
+            true
+        }
         R.id.reload -> { web.reload(); true }
         else -> super.onOptionsItemSelected(item)
     }
