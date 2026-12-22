@@ -40,7 +40,7 @@ People who only have a browser or a phone will need to change files, and to rena
 
 ## Writing from the Android app
 
-Tickets first (done in v0.2.3); then wiki pages, forum replies and file editing.
+Tickets (done in v0.2.3) and wiki pages (done in v0.2.4); then forum replies and file editing.
 
 ## Fossil's chat
 
