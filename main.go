@@ -75,6 +75,8 @@ func main() {
 		runSkin(rest)
 	case "serve-admin":
 		runServeAdmin(rest)
+	case "serve-console":
+		runServeConsole(rest)
 	case "init":
 		if len(rest) < 1 {
 			die(fmt.Errorf("usage: configmagic init <project> [dir]"))

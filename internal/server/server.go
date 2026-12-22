@@ -98,6 +98,10 @@ func Main(version string, args []string, stdout, stderr io.Writer) int {
 		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 		defer stop()
 		return ExitCode(RunAdmin(ctx, args[0], args[1:], stdout, stderr), stderr)
+	case "console":
+		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+		defer stop()
+		return ExitCode(RunConsole(ctx, "console", args[1:], stdout, stderr), stderr)
 	case "guard":
 		return Guard(args[1:], stderr)
 	case "hostlist":
@@ -139,6 +143,7 @@ const usage = `configmagic-server: the server side of ConfigMagic, one program (
   run [flags]      start the server (today: the administration site)
   admin [flags]    the same, named after the service
   serve-admin      the same, for people used to "configmagic serve-admin"
+  console [flags]  working copies on the server, in a browser (design/console.md)
   accounts sync    one pass of the accounts service now (--dry-run, --revoke), for cron or CI
   hostlist write   write the --host-list file now (only when it differs), for cron or CI
   users add|passwd|remove|list FILE [EMAIL]   manage the users file of the password sign-in

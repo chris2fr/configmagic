@@ -25,3 +25,17 @@ func runServeAdmin(args []string) {
 		die(err)
 	}
 }
+
+// runServeConsole starts the console: working copies on the server, in a browser. Like the
+// administration site it sits behind the single sign-on proxy.
+func runServeConsole(args []string) {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	switch err := server.RunConsole(ctx, "serve-console", args, os.Stdout, os.Stderr); {
+	case err == nil, errors.Is(err, server.ErrHelp):
+	case errors.Is(err, server.ErrUsage):
+		os.Exit(2)
+	default:
+		die(err)
+	}
+}

@@ -1,17 +1,17 @@
 # console: working copies on the server (design, draft)
 
-`console.configmagic.com`: ConfigMagic in a browser, on copies kept on the server. Sign in, open a project, edit, add, rename and delete files, commit. Nothing to install. No code is written yet; this is what we intend to build and what it must not do.
+`console.configmagic.com`: ConfigMagic in a browser, on copies kept on the server. Sign in, open a project, edit, add, rename and delete files, commit. Nothing to install. This is what it does and what it must not do.
 
 ## First version
 
-In: the list of projects you may write to; your own copy of each; browse, edit text, add, upload, download, rename, delete; see what changed; commit; update to the latest; discard.
+In: the list of projects you may write to; one working copy of each, shared by the people who may write to it; browse, edit text, add, upload, download, rename, delete; see what changed; commit; update to the latest; discard.
 
 Out, for now: branches and merging, rollback, settings, remotes, clone from elsewhere, import from a folder, skins, "open folder" or "open with", Fossil's own web interface on the copy.
 
 ## How it works
 
 - **A program of its own** (`configmagic serve-console`), not `configmagic gui` put online: the interface server trusts whoever holds its address and can act on the whole computer. The console shares `internal/core` (so the same secret check on commit) and `internal/auth` (the same sign-in as the admin site), with its own, short list of actions.
-- **One copy per person and per project**, opened from the project's repository on the same machine. Nobody sees or commits another's unfinished work.
+- **One copy per project, shared** by those who may write to it, opened from the project's repository on the same machine. Everyone sees the others' unfinished changes, and a commit takes them all: the screen says so. Saving a file that changed meanwhile is refused. A copy per person exists in the code but is switched off.
 - **Rights are the project's.** The signed-in address must have a Fossil account in that repository with the right to check in (`i`); reading needs `o`. The console checks them itself on every request, because opening a repository file passes by Fossil's own checks. Commits carry that person's login.
 - **A commit reaches the project at once** (the copy's repository is the project's). "Update" brings in what others committed. When an update leaves a conflict, the console shows it and refuses to commit until the markers are gone.
 

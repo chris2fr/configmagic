@@ -367,3 +367,42 @@ func (s *Server) newProjectURL() string {
 	u.Path = strings.TrimRight(u.Path, "/") + "/nouveau"
 	return u.String()
 }
+
+// CheckinRight says whether this person may change a project's files, for the console: on its
+// list, with a Fossil account there, and that account may check in. It gives the login commits
+// are recorded under and the repository file. A global administrator needs an account too.
+func (s *Server) CheckinRight(email, project string) (login, repo string, ok bool) {
+	email = strings.ToLower(email)
+	if email == "" || email == "nobody" || email == "anonymous" {
+		return "", "", false
+	}
+	repo, err := s.repoFile(project)
+	if err != nil || !s.mayReach(email, project) {
+		return "", "", false
+	}
+	us, err := s.users(project)
+	if err != nil {
+		return "", "", false
+	}
+	caps := map[string]string{}
+	for _, u := range us {
+		caps[strings.ToLower(u.Login)] = u.Caps
+		if strings.ToLower(u.Login) == email {
+			login = u.Login
+		}
+	}
+	if login == "" {
+		return "", "", false
+	}
+	all := caps[email] + caps["nobody"] + caps["anonymous"]
+	if strings.Contains(all, "u") {
+		all += caps["reader"]
+	}
+	if strings.Contains(all, "v") {
+		all += caps["developer"]
+	}
+	return login, repo, strings.ContainsAny(all, "ias")
+}
+
+// Projects names every project of the server.
+func (s *Server) Projects() []string { return s.projects() }

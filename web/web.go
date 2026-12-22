@@ -9,7 +9,7 @@ import (
 	"testing/fstest"
 )
 
-//go:embed index.html admin.html admin-icon.svg request.html i18n/fr.json i18n/ru.json i18n/errors.fr.json i18n/errors.ru.json
+//go:embed index.html admin.html admin-icon.svg console.html request.html i18n/fr.json i18n/ru.json i18n/errors.fr.json i18n/errors.ru.json
 var assets embed.FS
 
 // Languages are the interface languages besides English, in the order they are offered.
@@ -58,6 +58,9 @@ var Admin, _ = assets.ReadFile("admin.html")
 
 // Request is the public "ask for access" page.
 var Request, _ = assets.ReadFile("request.html")
+
+// Console is the page of the console (working copies on the server).
+var Console, _ = assets.ReadFile("console.html")
 
 // AdminIcon is the icon of the administration site.
 var AdminIcon, _ = assets.ReadFile("admin-icon.svg")
