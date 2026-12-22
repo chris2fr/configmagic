@@ -30,6 +30,13 @@ type FileConfig struct {
 		ClientID   string `json:"client_id"`
 	} `json:"discovery"`
 	StateDir string `json:"state_dir"`
+	// e-mail the administrators about access requests (the password stays in its own file)
+	Notify *struct {
+		SMTP         string `json:"smtp"`
+		From         string `json:"from"`
+		User         string `json:"user"`
+		PasswordFile string `json:"password_file"`
+	} `json:"notify"`
 	Services struct {
 		Front *struct {
 			Enabled  bool   `json:"enabled"`

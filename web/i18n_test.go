@@ -2,8 +2,10 @@ package web
 
 import (
 	"os"
+	"path/filepath"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -100,5 +102,76 @@ func TestTranslationFiles(t *testing.T) {
 	_ = known
 	if strings.Contains(string(Index), "/*i18n*/") {
 		t.Error("the translations were not put into the page")
+	}
+}
+
+// Every error and check message of the app must have a translation in each language. A new
+// errors.New or fmt.Errorf in internal/core or internal/sso needs a line in i18n/errors.<lang>.json.
+func TestErrorsTranslated(t *testing.T) {
+	// only the operating system's own words are behind these
+	passThrough := map[string]bool{"CredWrite: %v": true, "CredRead: %v": true, "CredDelete: %v": true,
+		"security: %s": true, "keychain: unsupported account name": true, "keychain: unexpected item": true}
+	lit := regexp.MustCompile(`(?:errors\.New|fmt\.Errorf)\(\s*("(?:[^"\\\n]|\\.)*")(\s*\+)?`)
+	step := regexp.MustCompile(`add\([^\n]*`)
+	str := regexp.MustCompile(`"(?:[^"\\\n]|\\.)*"`)
+	files, _ := filepath.Glob("../internal/core/*.go")
+	more, _ := filepath.Glob("../internal/sso/*.go")
+	files = append(files, more...)
+	if len(files) < 10 {
+		t.Fatal("sources not found")
+	}
+	for _, f := range files {
+		if strings.HasSuffix(f, "_test.go") {
+			continue
+		}
+		b, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, m := range lit.FindAllStringSubmatch(string(b), -1) {
+			s, err := strconv.Unquote(m[1])
+			if err != nil || passThrough[s] || (s == "secret-tool: ") {
+				continue
+			}
+			for _, l := range Languages {
+				ok := false
+				if _, ok = ErrorFormats[l][s]; !ok && m[2] != "" { // "text " + value
+					_, ok = ErrorFormats[l][s+"%s"]
+					for k := range ErrorFormats[l] {
+						ok = ok || strings.HasPrefix(k, s+"%s")
+					}
+				}
+				if !ok {
+					t.Errorf("%s: no translation for the error %q in errors.%s.json", filepath.Base(f), s, l)
+				}
+			}
+		}
+		if filepath.Base(f) != "autosynccheck.go" {
+			continue
+		}
+		for _, line := range step.FindAllString(string(b), -1) {
+			for _, q := range str.FindAllString(line, -1) {
+				s, _ := strconv.Unquote(q)
+				if len(s) < 8 || !strings.Contains(s, " ") {
+					continue
+				}
+				for _, l := range Languages {
+					if _, ok := Translations[l][s]; !ok {
+						t.Errorf("no translation for the check message %q in %s.json", s, l)
+					}
+				}
+			}
+		}
+	}
+	for _, l := range Languages {
+		for k, v := range ErrorFormats[l] {
+			verbs := regexp.MustCompile(`%[sqdvw]`)
+			if len(verbs.FindAllString(k, -1)) != len(verbs.FindAllString(v, -1)) {
+				t.Errorf("%s: %q and its translation do not have the same number of values", l, k)
+			}
+		}
+	}
+	if strings.Contains(string(Index), "/*errors*/") {
+		t.Error("the error translations were not put into the page")
 	}
 }

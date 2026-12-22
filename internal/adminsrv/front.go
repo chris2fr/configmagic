@@ -246,6 +246,9 @@ func (s *Server) frontHomePage(w http.ResponseWriter, email string, list []Direc
 		b.WriteString(`<li>No project yet. / Aucun projet pour l’instant. / Проектов пока нет.</li>`)
 	}
 	b.WriteString(`</ul>`)
+	if u := s.cfg.Discovery.RequestURL; u != "" && email != "" {
+		b.WriteString(`<p><a href="` + html.EscapeString(u) + `">Ask for access / Demander l’accès / Запросить доступ</a></p>`)
+	}
 	if u := s.newProjectURL(); u != "" {
 		b.WriteString(`<p><a href="` + html.EscapeString(u) + `">Create a project / Créer un projet / Создать проект</a></p>`)
 	}

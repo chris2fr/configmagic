@@ -11,6 +11,7 @@ import (
 	"net"
 	"net/http"
 	"path/filepath"
+	"strconv"
 	"sync"
 	"time"
 
@@ -126,6 +127,9 @@ func (s *server) routes() http.Handler {
 		u, err := core.StartFossilUI(d)
 		return map[string]any{"url": u}, err
 	}))))
+	mux.HandleFunc("/api/autosynccheck", s.guard(mustPost(s.withGroup(func(d string, _ *http.Request) (any, error) {
+		return map[string]any{"steps": core.AutosyncCheck(d)}, nil
+	}))))
 	mux.HandleFunc("/api/autosync", s.guard(mustPost(s.withGroup(func(d string, r *http.Request) (any, error) {
 		out, err := core.SetAutosync(d, r.URL.Query().Get("value") == "on")
 		return map[string]any{"text": out}, err
@@ -220,6 +224,12 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("/api/group/forget", s.guard(mustPost(func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, map[string]any{"ok": true}, core.ForgetGroup(r.URL.Query().Get("group")))
 	})))
+	mux.HandleFunc("/api/syncstatus", s.guard(s.withGroup(func(d string, _ *http.Request) (any, error) {
+		return core.SyncStatus(d), nil
+	})))
+	mux.HandleFunc("/api/newversion", s.guard(func(w http.ResponseWriter, _ *http.Request) {
+		writeJSON(w, map[string]any{"version": core.NewerVersion(Version)}, nil)
+	}))
 	mux.HandleFunc("/api/sync", s.guard(mustPost(s.withGroup(func(d string, _ *http.Request) (any, error) {
 		out, err := core.SyncGroup(d)
 		return map[string]any{"text": out}, err
@@ -250,7 +260,8 @@ func (s *server) routes() http.Handler {
 		var err error
 		if r.Method == http.MethodPost {
 			q := r.URL.Query()
-			err = core.SetPrefs(core.Prefs{Opener: q.Get("opener"), WorkRoot: q.Get("work_root"), FossilPath: q.Get("fossil_path"), AdminURL: q.Get("admin_url"), CloneServer: q.Get("clone_server")})
+			minutes, _ := strconv.Atoi(q.Get("sync_minutes"))
+			err = core.SetPrefs(core.Prefs{SyncMinutes: minutes, NoUpdateCheck: q.Get("no_update_check") == "1", Opener: q.Get("opener"), WorkRoot: q.Get("work_root"), FossilPath: q.Get("fossil_path"), AdminURL: q.Get("admin_url"), CloneServer: q.Get("clone_server")})
 		}
 		writeJSON(w, PrefsView(), err)
 	}))
@@ -367,6 +378,7 @@ func StartWith(o Options) (*Running, error) {
 		done: make(chan struct{}),
 	}
 	go func() { r.err = r.srv.Serve(ln); close(r.done) }()
+	go core.SyncLoop(r.done)
 	if o.AutoStop {
 		idle, grace := o.IdleTimeout, o.Grace
 		if idle <= 0 {

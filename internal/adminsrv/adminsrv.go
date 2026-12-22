@@ -51,6 +51,7 @@ type Config struct {
 	AccountsEvery     time.Duration      // > 0: the accounts service runs at start and then this often
 	AccountsRevoke    bool               // the accounts service also removes the rights of people who left a list
 	ProjectURLs       []string           // optional rules PATTERN=URL giving each project's public address (see projecturl.go)
+	Notify            Notify             // optional: e-mail the administrators about access requests
 }
 
 // Server serves the administration site.
@@ -64,7 +65,8 @@ type Server struct {
 
 	urlRules []projectURLRule
 	front    *frontState
-	sends    sendLog // how often each person used the request page
+	sends    sendLog        // how often each person used the request page
+	mail     sync.WaitGroup // e-mails on their way
 }
 
 type cachedUsers struct {

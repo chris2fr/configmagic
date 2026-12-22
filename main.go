@@ -148,8 +148,24 @@ func main() {
 			die(err)
 		}
 	case "autosync":
+		if len(rest) == 1 && rest[0] == "check" {
+			failed := false
+			for _, s := range core.AutosyncCheck(".") {
+				fmt.Printf("%-4s  %s\n", s.Status, s.Name)
+				for _, l := range []string{s.Detail, s.Info} {
+					if l != "" {
+						fmt.Println("      " + l)
+					}
+				}
+				failed = failed || s.Status == "fail"
+			}
+			if failed {
+				os.Exit(1)
+			}
+			return
+		}
 		if len(rest) != 1 || (rest[0] != "on" && rest[0] != "off") {
-			die(errors.New("usage: configmagic autosync on|off"))
+			die(errors.New("usage: configmagic autosync on|off|check"))
 		}
 		out, err := core.SetAutosync(".", rest[0] == "on")
 		fmt.Println(out)

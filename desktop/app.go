@@ -27,7 +27,24 @@ type App struct {
 // StartLink gives the configmagic:// link the app was opened with, once (nil when none).
 func (a *App) StartLink() *core.AppLink { return core.TakeStartLink() }
 
-func (a *App) startup(ctx context.Context) { a.ctx = ctx }
+func (a *App) startup(ctx context.Context) {
+	a.ctx = ctx
+	go core.SyncLoop(ctx.Done())
+}
+
+// SyncStatus says when the project was last synchronised.
+func (a *App) SyncStatus(group string) (core.SyncState, error) {
+	d, err := core.GroupDir(group)
+	if err != nil {
+		return core.SyncState{}, err
+	}
+	return core.SyncStatus(d), nil
+}
+
+// NewVersion names a release newer than this program, or nothing.
+func (a *App) NewVersion() map[string]any {
+	return map[string]any{"version": core.NewerVersion(appVersion())}
+}
 
 type text = map[string]any
 
@@ -162,8 +179,8 @@ func (a *App) Prefs() (map[string]any, error) {
 
 // SetPrefs stores the settings: file manager, working-folder root, Fossil program and
 // the address of the administration site.
-func (a *App) SetPrefs(opener, workRoot, fossilPath, adminURL, cloneServer string) (map[string]any, error) {
-	err := core.SetPrefs(core.Prefs{Opener: opener, WorkRoot: workRoot, FossilPath: fossilPath, AdminURL: adminURL, CloneServer: cloneServer})
+func (a *App) SetPrefs(opener, workRoot, fossilPath, adminURL, cloneServer string, syncMinutes int, noUpdateCheck bool) (map[string]any, error) {
+	err := core.SetPrefs(core.Prefs{SyncMinutes: syncMinutes, NoUpdateCheck: noUpdateCheck, Opener: opener, WorkRoot: workRoot, FossilPath: fossilPath, AdminURL: adminURL, CloneServer: cloneServer})
 	return guiserver.PrefsView(), err
 }
 
@@ -216,7 +233,13 @@ func (a *App) SetLanguage(lang string) {
 	runtime.MenuUpdateApplicationMenu(a.ctx)
 }
 
+// version is set by the release build (-ldflags "-X main.version=v1.2.3").
+var version string
+
 func appVersion() string {
+	if version != "" {
+		return version
+	}
 	if bi, ok := debug.ReadBuildInfo(); ok && bi.Main.Version != "" && bi.Main.Version != "(devel)" {
 		return bi.Main.Version
 	}
@@ -232,6 +255,15 @@ func (a *App) SetAutosync(group string, on bool) (text, error) {
 	}
 	out, err := core.SetAutosync(d, on)
 	return text{"text": out}, err
+}
+
+// AutosyncCheck says which of the things auto-sync needs works, step by step.
+func (a *App) AutosyncCheck(group string) (map[string]any, error) {
+	d, err := core.GroupDir(group)
+	if err != nil {
+		return nil, err
+	}
+	return map[string]any{"steps": core.AutosyncCheck(d)}, nil
 }
 
 // OpenRemoteUI opens, in the default browser, the Fossil of the project's server. The address

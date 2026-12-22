@@ -353,7 +353,18 @@ func SetRemote(dir, url string) (string, error) {
 	return GetRemote(dir)
 }
 
+// SyncGroup synchronises the project with its server and records how it went.
 func SyncGroup(dir string) (string, error) {
+	out, err := syncGroup(dir)
+	if err == nil && strings.Contains(strings.ToLower(out), "error: not authorized") {
+		recordSync(dir, errors.New(out), time.Now())
+	} else {
+		recordSync(dir, err, time.Now())
+	}
+	return out, err
+}
+
+func syncGroup(dir string) (string, error) {
 	remote, _ := RunFossil(dir, "remote")
 	if route, ok := routeFor(remote); ok {
 		out, err := route.withProxy(func(eff string) (string, error) {

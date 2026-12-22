@@ -9,7 +9,7 @@ import (
 	"testing/fstest"
 )
 
-//go:embed index.html admin.html admin-icon.svg request.html i18n/fr.json i18n/ru.json
+//go:embed index.html admin.html admin-icon.svg request.html i18n/fr.json i18n/ru.json i18n/errors.fr.json i18n/errors.ru.json
 var assets embed.FS
 
 // Languages are the interface languages besides English, in the order they are offered.
@@ -30,11 +30,27 @@ var Translations = func() map[string]map[string]string {
 	return all
 }()
 
+// ErrorFormats maps a language code to its translations of error messages: the key is the Go
+// format string of the error (with %s, %q, %d, %v, %w), the value the translated text with %s in
+// the same order. The page matches a message against the keys and fills the parts back in.
+var ErrorFormats = func() map[string]map[string]string {
+	all := map[string]map[string]string{}
+	for _, l := range Languages {
+		m := map[string]string{}
+		b, _ := assets.ReadFile("i18n/errors." + l + ".json")
+		_ = json.Unmarshal(b, &m)
+		all[l] = m
+	}
+	return all
+}()
+
 // Index is the UI page, with the translations filled in.
 var Index = func() []byte {
 	page, _ := assets.ReadFile("index.html")
 	b, _ := json.Marshal(Translations)
-	return bytes.Replace(page, []byte("/*i18n*/{}"), b, 1)
+	page = bytes.Replace(page, []byte("/*i18n*/{}"), b, 1)
+	e, _ := json.Marshal(ErrorFormats)
+	return bytes.Replace(page, []byte("/*errors*/{}"), e, 1)
 }()
 
 // Admin is the server-side administration page.

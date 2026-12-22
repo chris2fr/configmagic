@@ -14,6 +14,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import androidx.webkit.WebViewAssetLoader
 
 /**
@@ -25,6 +26,7 @@ import androidx.webkit.WebViewAssetLoader
 class MainActivity : Activity() {
 
     private lateinit var web: WebView
+    private lateinit var pull: SwipeRefreshLayout
     private val assetHost = "appassets.androidplatform.net"
     private val chooser = "https://$assetHost/assets/chooser.html"
 
@@ -37,7 +39,12 @@ class MainActivity : Activity() {
             .build()
 
         web = WebView(this)
-        setContentView(web)
+        // Pull down at the top of a page to reload it; the menu keeps "Reload" for those
+        // who do not use the gesture (or a screen reader).
+        pull = SwipeRefreshLayout(this)
+        pull.addView(web)
+        pull.setOnRefreshListener { web.reload() }
+        setContentView(pull)
 
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true // the chooser keeps its server list here
@@ -56,6 +63,10 @@ class MainActivity : Activity() {
                 if (uri.scheme == "https") return false // stay in the app (sign-in redirects too)
                 if (uri.scheme == "mailto" || uri.scheme == "tel") openOutside(uri)
                 return true // plain http and any other scheme are never loaded
+            }
+
+            override fun onPageFinished(view: WebView, url: String) {
+                pull.isRefreshing = false
             }
 
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {

@@ -72,6 +72,7 @@ var adminOps = map[string]struct {
 	"request-accept": {"/api/requests/accept", true, []string{"project", "id"}},
 	"request-refuse": {"/api/requests/refuse", true, []string{"project", "id"}},
 	"token-new":      {"/api/tokens/new", true, []string{"label", "days"}},
+	"token-revoke":   {"/api/tokens/revoke", true, []string{"id"}},
 }
 
 // AdminWrites says whether an operation changes anything (so callers can require POST).

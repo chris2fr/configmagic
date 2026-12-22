@@ -45,6 +45,7 @@ configmagic ui                     # historique, wiki et tickets
 | Commande | Rôle |
 |---|---|
 | `gui [--no-open] [--port N]` | Ouvre l'interface graphique |
+| `autosync on\|off\|check` | Active ou désactive l’auto-sync ; `check` essaie une à une les étapes nécessaires et dit laquelle échoue |
 | `clone <url> [projet] [dossier]` | Clone un dépôt Fossil distant dans un nouveau projet |
 | `login`, `logout`, `sso` | Connexion aux serveurs derrière SSO, voir [SSO](sso.md) |
 | `init <projet> [dossier]` | Crée un dépôt et un dossier de travail pour un projet |

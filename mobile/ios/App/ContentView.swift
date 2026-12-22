@@ -37,7 +37,27 @@ final class Browser: NSObject, ObservableObject, WKNavigationDelegate, WKScriptM
         content.add(self, name: "cm")
         web.navigationDelegate = self
         web.allowsBackForwardNavigationGestures = true
+        // Pull down at the top of a page to reload it; the toolbar button stays too.
+        let pull = UIRefreshControl()
+        pull.addTarget(self, action: #selector(pulled), for: .valueChanged)
+        web.scrollView.refreshControl = pull
         showChooser(auto: true)
+    }
+
+    @objc private func pulled() {
+        web.reload()
+    }
+
+    private func endPull() {
+        web.scrollView.refreshControl?.endRefreshing()
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        endPull()
+    }
+
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        endPull()
     }
 
     func showChooser(auto: Bool, error: String? = nil) {
@@ -87,6 +107,7 @@ final class Browser: NSObject, ObservableObject, WKNavigationDelegate, WKScriptM
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        endPull()
         let e = error as NSError
         if e.code == NSURLErrorCancelled { return }
         if let url = e.userInfo[NSURLErrorFailingURLErrorKey] as? URL, url.scheme == "https" {

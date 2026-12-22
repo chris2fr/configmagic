@@ -158,6 +158,15 @@ Dans le fichier de configuration : `"services": { "accounts": { "enabled": true,
 - Limites : cinq envois par heure et dix demandes en attente par personne, un message de 500 caractères au plus en texte brut (les caractères de contrôle sont retirés), et le dossier cesse d'accepter des demandes cent fichiers avant la limite du site d'administration.
 - Rien n'est envoyé par e-mail. La personne est invitée à attendre la réponse des administrateurs du projet.
 
+**Prévenir les administrateurs.** Avec un bloc `notify` dans le fichier de configuration, chaque nouvelle demande est envoyée par e-mail aux personnes qui administrent le projet (comptes avec les droits `a` ou `s` dont le login est une adresse e-mail) et aux administrateurs généraux, un message chacun :
+
+```json
+"notify": { "smtp": "smtp.example.org:587", "from": "configmagic@example.org",
+            "user": "configmagic@example.org", "password_file": "/run/secrets/smtp-password" }
+```
+
+Le port 465 est en TLS dès le départ ; tout autre port doit proposer STARTTLS, sauf si le serveur de messagerie est cette machine. Omettez `user` et `password_file` pour un relais sans authentification. Le mot de passe est lu dans son fichier et n’est jamais dans la configuration. Un message qui ne part pas est noté dans le journal du serveur ; la demande est conservée dans tous les cas.
+
 **La liste d'hôte.** Le fichier est déjà réécrit au démarrage et après chaque changement fait par le site. `--host-list-every 5m` (ou `"services": { "hostlist": { "enabled": true, "every": "5m" } }`) le réécrit aussi périodiquement, pour des listes modifiées à la main ou par un autre outil ; le fichier n'est touché que si son contenu diffère. `configmagic-server hostlist write --repos … --emails-dir … --admins … --host-list FICHIER` le fait une fois et s'arrête, pour cron ou la CI.
 
 ## Dire aux applications qui est le serveur (découverte et annuaire des projets)

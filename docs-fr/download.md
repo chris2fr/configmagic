@@ -1,5 +1,11 @@
 # Télécharger et installer
 
+<div class="cm-get" markdown="0">
+<a class="cm-dl" href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-windows-amd64-setup.exe"><strong>⬇ Installateur Windows</strong><span>ConfigMagic-windows-amd64-setup.exe (à partir de v0.2.0)</span></a>
+<a class="cm-dl" href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-linux-amd64.tar.gz"><strong>⬇ Installeur Linux</strong><span>ConfigMagic-linux-amd64.tar.gz : décompressez, puis lancez ./install.sh</span></a>
+</div>
+<p class="cm-get-note">Windows sur ARM : <a href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-windows-arm64-setup.exe">installateur arm64</a>.</p>
+
 Tout est sur la [page des versions](https://github.com/chris2fr/configmagic/releases) : choisissez la version la plus récente et téléchargez le fichier de votre système. **Il n'y a rien d'autre à installer** : les téléchargements incluent [Fossil](https://fossil-scm.org) (voir [Pourquoi Fossil](fossil.md#installer-fossil) pour les rares cas où vous l'installez vous-même).
 
 | Vous voulez | Téléchargez |
@@ -38,7 +44,7 @@ L'application Linux a besoin de WebKitGTK 4.1 (Ubuntu 24.04 ou plus récent, Fed
 
 ## Windows
 
-**Installateur** (à partir de la v0.1.20) : lancez `ConfigMagic-windows-amd64-setup.exe`. Il installe pour votre seul compte (sans droits d’administrateur), ajoute ConfigMagic au menu Démarrer (et au bureau si la case reste cochée), ouvre les liens `configmagic://` dans l’application et se désinstalle depuis *Paramètres → Applications* ; vos projets et réglages restent. Il place aussi la ligne de commande dans le même dossier, sous le nom `configmagic-cli.exe` (sans l’ajouter au `PATH`).
+**Installateur** (à partir de la v0.2.0) : lancez `ConfigMagic-windows-amd64-setup.exe`. Il installe pour votre seul compte (sans droits d’administrateur), ajoute ConfigMagic au menu Démarrer (et au bureau si la case reste cochée), ouvre les liens `configmagic://` dans l’application et se désinstalle depuis *Paramètres → Applications* ; vos projets et réglages restent. Il installe aussi la ligne de commande et, si la case reste cochée, l’ajoute à votre `PATH` : ouvrez un nouveau terminal et tapez `configmagic`.
 
 **Sans installer :** décompressez `ConfigMagic-windows-amd64.zip` et lancez `ConfigMagic.exe`.
 
@@ -71,6 +77,8 @@ sha256sum -c --ignore-missing SHA256SUMS.txt
 ## Mettre à jour
 
 Téléchargez la version plus récente et installez-la de la même façon ; vos projets restent où ils sont (voir [Où sont rangées les choses](cli.md#ou-sont-rangees-les-choses)). `configmagic version` indique ce que vous utilisez.
+
+**Être prévenu.** L’application signale la sortie d’une nouvelle version (elle interroge GitHub au plus une fois par jour et n’envoie rien sur vous ; désactivable dans les *Réglages*).
 
 ## Et ensuite
 

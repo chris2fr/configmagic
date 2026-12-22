@@ -1,5 +1,11 @@
 # Download and installation
 
+<div class="cm-get" markdown="0">
+<a class="cm-dl" href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-windows-amd64-setup.exe"><strong>⬇ Windows installer</strong><span>ConfigMagic-windows-amd64-setup.exe (from v0.2.0)</span></a>
+<a class="cm-dl" href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-linux-amd64.tar.gz"><strong>⬇ Linux installer</strong><span>ConfigMagic-linux-amd64.tar.gz: unpack, then run ./install.sh</span></a>
+</div>
+<p class="cm-get-note">Windows on ARM: <a href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-windows-arm64-setup.exe">arm64 installer</a>.</p>
+
 Everything is on the [releases page](https://github.com/chris2fr/configmagic/releases): pick the newest release and download the file for your system. **There is nothing else to install**: the downloads include [Fossil](https://fossil-scm.org) (see [Why Fossil](fossil.md#installing-fossil) for the few cases where you install it yourself).
 
 | You want | Download |
@@ -38,7 +44,7 @@ The Linux app needs WebKitGTK 4.1 (Ubuntu 24.04 or later, Fedora, Arch). To buil
 
 ## Windows
 
-**Installer** (from v0.1.20): run `ConfigMagic-windows-amd64-setup.exe`. It installs for your account only (no administrator rights), adds ConfigMagic to the Start menu (and the desktop if you keep that box ticked), opens `configmagic://` links in the app, and can be removed from *Settings → Apps*; your projects and settings stay. It also puts the command line program in the same folder, as `configmagic-cli.exe` (it is not added to your `PATH`).
+**Installer** (from v0.2.0): run `ConfigMagic-windows-amd64-setup.exe`. It installs for your account only (no administrator rights), adds ConfigMagic to the Start menu (and the desktop if you keep that box ticked), opens `configmagic://` links in the app, and can be removed from *Settings → Apps*; your projects and settings stay. It also installs the command line program and, if you keep that box ticked, adds it to your `PATH`: open a new terminal and type `configmagic`.
 
 **Without installing:** unzip `ConfigMagic-windows-amd64.zip` and run `ConfigMagic.exe`.
 
@@ -71,6 +77,8 @@ sha256sum -c --ignore-missing SHA256SUMS.txt
 ## Updating
 
 Download the newer release and install it the same way; your projects stay where they are (see [Where things are stored](cli.md#where-things-are-stored)). `configmagic version` tells you what you run.
+
+**Being told.** The app says when a newer release is out (it asks GitHub at most once a day and sends nothing about you; turn it off in *Settings*).
 
 ## What next
 

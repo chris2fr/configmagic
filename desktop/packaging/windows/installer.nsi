@@ -3,6 +3,8 @@
 Unicode true
 !include "MUI2.nsh"
 !include "FileFunc.nsh"
+!include "LogicLib.nsh"
+!include "WinMessages.nsh"
 
 !ifndef VERSION
   !define VERSION "0.0.0"
@@ -41,6 +43,9 @@ VIAddVersionKey "LegalCopyright" "resdigita.org"
 LangString SecApp ${LANG_ENGLISH} "ConfigMagic"
 LangString SecApp ${LANG_FRENCH} "ConfigMagic"
 LangString SecApp ${LANG_RUSSIAN} "ConfigMagic"
+LangString SecPath ${LANG_ENGLISH} "Command line: configmagic in any terminal (PATH)"
+LangString SecPath ${LANG_FRENCH} "Ligne de commande : configmagic dans tout terminal (PATH)"
+LangString SecPath ${LANG_RUSSIAN} "Командная строка: configmagic в любом терминале (PATH)"
 LangString SecDesktop ${LANG_ENGLISH} "Shortcut on the desktop"
 LangString SecDesktop ${LANG_FRENCH} "Raccourci sur le bureau"
 LangString SecDesktop ${LANG_RUSSIAN} "Ярлык на рабочем столе"
@@ -50,7 +55,10 @@ Section "$(SecApp)" S1
   SetOutPath "$INSTDIR"
   File "/oname=ConfigMagic.exe" "${APP}"
 !ifdef CLI
-  File "/oname=configmagic-cli.exe" "${CLI}"
+  SetOutPath "$INSTDIR\bin"
+  File "/oname=configmagic.exe" "${CLI}"
+  SetOutPath "$INSTDIR"
+  File "/oname=path.ps1" "path.ps1"
 !endif
   WriteUninstaller "$INSTDIR\uninstall.exe"
   CreateShortcut "$SMPROGRAMS\ConfigMagic.lnk" "$INSTDIR\ConfigMagic.exe"
@@ -72,18 +80,45 @@ Section "$(SecApp)" S1
   WriteRegDWORD HKCU "${UNKEY}" "EstimatedSize" $0
 SectionEnd
 
+!ifdef CLI
+Section "$(SecPath)" S3
+  nsExec::ExecToLog 'powershell -NoProfile -ExecutionPolicy Bypass -File "$INSTDIR\path.ps1" add "$INSTDIR\bin"'
+  SendMessage ${HWND_BROADCAST} ${WM_SETTINGCHANGE} 0 "STR:Environment" /TIMEOUT=5000
+SectionEnd
+!endif
+
 Section "$(SecDesktop)" S2
   CreateShortcut "$DESKTOP\ConfigMagic.lnk" "$INSTDIR\ConfigMagic.exe"
 SectionEnd
 
+; The language dialog starts on the one chosen in the app, when the app has been used before.
 Function .onInit
+  ClearErrors
+  FileOpen $0 "$PROFILE\.configmagic\lang" r
+  ${IfNot} ${Errors}
+    FileRead $0 $1
+    FileClose $0
+    StrCpy $1 $1 2
+    ${If} $1 == "fr"
+      StrCpy $LANGUAGE ${LANG_FRENCH}
+    ${ElseIf} $1 == "ru"
+      StrCpy $LANGUAGE ${LANG_RUSSIAN}
+    ${ElseIf} $1 == "en"
+      StrCpy $LANGUAGE ${LANG_ENGLISH}
+    ${EndIf}
+  ${EndIf}
   !insertmacro MUI_LANGDLL_DISPLAY
 FunctionEnd
 
 ; Only what was installed is removed: projects and settings in the user's folders stay.
 Section "Uninstall"
+  IfFileExists "$INSTDIR\path.ps1" 0 +3
+  nsExec::ExecToLog 'powershell -NoProfile -ExecutionPolicy Bypass -File "$INSTDIR\path.ps1" remove "$INSTDIR\bin"'
+  SendMessage ${HWND_BROADCAST} ${WM_SETTINGCHANGE} 0 "STR:Environment" /TIMEOUT=5000
   Delete "$INSTDIR\ConfigMagic.exe"
-  Delete "$INSTDIR\configmagic-cli.exe"
+  Delete "$INSTDIR\bin\configmagic.exe"
+  RMDir "$INSTDIR\bin"
+  Delete "$INSTDIR\path.ps1"
   Delete "$INSTDIR\uninstall.exe"
   RMDir "$INSTDIR"
   Delete "$SMPROGRAMS\ConfigMagic.lnk"

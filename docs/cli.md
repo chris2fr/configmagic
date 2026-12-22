@@ -45,6 +45,7 @@ configmagic ui                     # browse history, wiki and tickets
 | Command | Purpose |
 |---|---|
 | `gui [--no-open] [--port N]` | Open the graphical interface |
+| `autosync on\|off\|check` | Turn auto-sync on or off; `check` tries each step it needs and says which one fails |
 | `clone <url> [project] [dir]` | Clone a remote Fossil repository into a new project |
 | `login`, `logout`, `sso` | Log in to hosts behind single sign-on, see [Single sign-on](sso.md) |
 | `init <project> [dir]` | Create a repository and checkout for a project |

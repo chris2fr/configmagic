@@ -22,9 +22,11 @@ import (
 // they sign in (so the e-mail is proven, never typed), name the project and leave a
 // message. It writes the request file the administration site already reads.
 //
-// What it will not do: tell anyone whether a project exists or whether they are already
-// on its list (the answer is the same), accept an e-mail from the form, or write without
-// limit.
+// It lists every project's name to whoever is signed in, so that they can ask for one;
+// a private project's description is not given.
+//
+// What it will not do: say anything about other people's access, accept an e-mail from the
+// form, or write without limit.
 const (
 	maxWaitingPerPerson = 10
 	maxSendsPerHour     = 5
@@ -105,6 +107,9 @@ func (s *Server) RequestHandler() http.Handler {
 	})
 	mux.HandleFunc("/api/request/who", signedIn(func(w http.ResponseWriter, r *http.Request, email string) {
 		writeJSON(w, http.StatusOK, map[string]any{"email": email, "new_url": s.newProjectURL()})
+	}))
+	mux.HandleFunc("/api/request/projects", signedIn(func(w http.ResponseWriter, r *http.Request, email string) {
+		writeJSON(w, http.StatusOK, map[string]any{"projects": s.requestable(email)})
 	}))
 	mux.HandleFunc("/api/request", signedIn(func(w http.ResponseWriter, r *http.Request, email string) {
 		if r.Method != http.MethodPost || r.Header.Get("X-Requested-With") != "configmagic" {
@@ -187,7 +192,8 @@ func (s *Server) fileRequest(email, project, service, message string) error {
 	rnd := make([]byte, 4)
 	_, _ = rand.Read(rnd)
 	id := now.Format("2006-01-02") + "-" + hex.EncodeToString(rnd)
-	body, _ := json.Marshal(accessRequest{ID: id, Date: now.Format(time.RFC3339), Email: email, Project: project, Service: service, Message: cleanMessage(message), Status: statWaiting})
+	req := accessRequest{ID: id, Date: now.Format(time.RFC3339), Email: email, Project: project, Service: service, Message: cleanMessage(message), Status: statWaiting}
+	body, _ := json.Marshal(req)
 	final := filepath.Join(s.cfg.RequestsDir, id+".json")
 	tmp := final + ".tmp"
 	f, err := os.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o660)
@@ -208,5 +214,33 @@ func (s *Server) fileRequest(email, project, service, message string) error {
 		return errors.New("the request could not be saved: tell an administrator")
 	}
 	s.audit(email, project, "request-create", id)
+	s.notifyRequest(req)
 	return nil
+}
+
+// requestableProject is one line of the request page's list.
+type requestableProject struct {
+	Name        string `json:"name"`
+	Description string `json:"description,omitempty"`
+	Allowed     bool   `json:"allowed"` // already on its list
+	Asked       bool   `json:"asked"`   // a request of theirs is waiting
+}
+
+// requestable lists every project, with where this person stands.
+func (s *Server) requestable(email string) []requestableProject {
+	asked := map[string]bool{}
+	for _, q := range s.requests() {
+		if q.Status == statWaiting && q.Email == email {
+			asked[q.Project] = true
+		}
+	}
+	out := []requestableProject{}
+	for _, p := range s.projects() {
+		e := requestableProject{Name: p, Allowed: s.mayReach(email, p), Asked: asked[p]}
+		if e.Allowed || s.visibility(p) != Private {
+			e.Description = s.projectDescription(p)
+		}
+		out = append(out, e)
+	}
+	return out
 }

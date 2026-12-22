@@ -158,6 +158,15 @@ In the configuration file: `"services": { "accounts": { "enabled": true, "every"
 - Limits: five sends an hour and ten waiting requests per person, a message of at most 500 characters in plain text (control characters are dropped), and the folder stops taking requests a hundred files before the administration site's own limit.
 - Nothing is e-mailed. The person is told to wait for the project's administrators to answer.
 
+**Telling the administrators.** With a `notify` block in the configuration file, each new request is e-mailed to the project's administrators (accounts with rights `a` or `s` whose login is an e-mail address) and to the global administrators, one message each:
+
+```json
+"notify": { "smtp": "smtp.example.org:587", "from": "configmagic@example.org",
+            "user": "configmagic@example.org", "password_file": "/run/secrets/smtp-password" }
+```
+
+Port 465 is TLS from the start; any other port must offer STARTTLS, unless the mail server is this machine. Leave `user` and `password_file` out for a relay that asks for no sign-in. The password is read from its file and is never in the configuration. A message that cannot be sent is noted in the server's log; the request is kept either way.
+
 **The host list.** The file is already rewritten at start and after every change made through the site. `--host-list-every 5m` (or `"services": { "hostlist": { "enabled": true, "every": "5m" } }`) also rewrites it periodically, for lists edited by hand or by another tool; the file is only touched when its content differs. `configmagic-server hostlist write --repos … --emails-dir … --admins … --host-list FILE` does it once and exits, for cron or CI.
 
 ## Telling the apps who the server is (discovery and the project directory)

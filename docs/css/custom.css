@@ -18,7 +18,7 @@ h1, h2, h3, h4, .navbar-brand { font-family: "IBM Plex Sans", system-ui, sans-se
 code, pre, kbd, samp { font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; }
 
 /* the logo in front of the site name */
-.navbar-brand::before { content: ""; display: inline-block; width: 1.5em; height: 1.5em; margin-right: .45em; vertical-align: -.35em; background: url(../img/icon.svg) center / contain no-repeat; }
+.navbar-brand::before { content: ""; display: inline-block; width: 2em; height: 1.6em; margin-right: .45em; vertical-align: -.45em; background: url(../img/cat.svg) center / contain no-repeat; }
 
 /* the links between the ConfigMagic sites, in the footer */
 .cm-sites { margin: 0.5rem 0 0; font-size: 0.9rem; }
@@ -55,3 +55,12 @@ table { border-color: var(--bs-border-color); }
 [data-bs-theme="dark"] .table { --bs-table-color: var(--bs-body-color); --bs-table-bg: transparent; }
 [data-bs-theme="dark"] img:not([src$=".svg"]) { filter: brightness(.9); }
 [data-bs-theme="dark"] img[src*="diagram-"] { background: #fff; border-radius: 8px; padding: 6px; }
+
+/* the two installers, on the download page */
+.cm-get { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1.25rem 0 .5rem; }
+.cm-dl, .cm-dl:hover, .cm-dl:visited { flex: 1 1 17rem; display: block; padding: 1rem 1.25rem; border-radius: 10px; background: #5b3fd1; color: #fff; text-decoration: none; overflow-wrap: anywhere; }
+.cm-dl:hover { background: #4a32b0; }
+.cm-dl:focus-visible { outline: 3px solid #f5b400; outline-offset: 2px; }
+.cm-dl strong { display: block; font-size: 1.3rem; }
+.cm-dl span { display: block; font-size: .85rem; }
+.cm-get-note { font-size: .9rem; }
