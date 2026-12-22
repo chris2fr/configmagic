@@ -50,6 +50,7 @@ configmagic ui                     # historique, wiki et tickets
 | `clone <url> [projet] [dossier]` | Clone un dépôt Fossil distant dans un nouveau projet |
 | `login`, `logout`, `sso` | Connexion aux serveurs derrière SSO, voir [SSO](sso.md) |
 | `init <projet> [dossier]` | Crée un dépôt et un dossier de travail pour un projet. `--template servers`, `estate`, `operations`, `client` ou `office` le commence avec des pages, des fichiers et des types de tickets, dans la langue de `--lang` (`en`, `fr`, `ru`) |
+| `example [projet] [dossier]` | Un projet rempli d’un exemple inventé de gestion de configuration (`--lang en\|fr`) |
 | `inventory [--csv]` | Liste ce qui a été ajouté à ce projet (ordinateurs, matériel, abonnements, gestionnaires de mots de passe, serveurs, services), les échéances d’abord. `--csv` pour un tableur. |
 | `list` | Liste les projets de cette machine |
 | `add`, `status`, `diff` | Suivre des fichiers, voir les changements |

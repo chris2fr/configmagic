@@ -21,3 +21,13 @@ Le projet reçoit des pages de wiki qui disent comment chaque chose se traite, u
 **Ajouter…** fonctionne dans tout projet, quel que soit son départ : le dossier est créé au besoin.
 
 **Un client, un projet.** Les droits valent pour tout un projet : séparez les clients.
+
+## Un exemple rempli
+
+Pour regarder avant d’écrire le vôtre (dans la version après la 0.2.9) :
+
+```bash
+configmagic example exemple --lang fr
+```
+
+Cela crée le projet `exemple` : une organisation inventée avec des ordinateurs, des serveurs, un nom de domaine, un incident, son problème et le changement qui l’a réglé, une mise en production prévue avec sa recette, deux commandes, trois tickets et un peu d’historique. Des dates sont passées, d’autres proches, comptées depuis le jour de la création. Ouvrez-le dans l’application et cliquez **Inventaire**.

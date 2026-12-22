@@ -21,3 +21,13 @@ The project gets wiki pages explaining how each thing is handled, an `example.md
 **Add…** works in any project, whatever it was started with: it makes the folder when needed.
 
 **One client, one project.** Rights cover a whole project, so keep each client apart.
+
+## A worked example
+
+To look around before writing your own (in the version after 0.2.9):
+
+```bash
+configmagic example
+```
+
+It creates the project `example`: an invented organisation with computers, servers, a domain, an incident, its problem and the change that fixed it, a planned release with its tests, two orders, three tickets and some history. Some dates are past and some soon, counted from the day you create it. Open it in the app and press **Inventory**. In French: `configmagic example exemple --lang fr`.

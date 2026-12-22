@@ -50,6 +50,7 @@ configmagic ui                     # browse history, wiki and tickets
 | `clone <url> [project] [dir]` | Clone a remote Fossil repository into a new project |
 | `login`, `logout`, `sso` | Log in to hosts behind single sign-on, see [Single sign-on](sso.md) |
 | `init <project> [dir]` | Create a repository and checkout for a project. `--template servers`, `estate`, `operations`, `client` or `office` starts it with pages, files and ticket types, in the language of `--lang` (`en`, `fr`, `ru`) |
+| `example [project] [dir]` | A project filled with an invented example of configuration management (`--lang en\|fr`) |
 | `inventory [--csv]` | List what was added to this project (computers, equipment, subscriptions, password managers, servers, services), what is due first. `--csv` for a spreadsheet. |
 | `list` | List projects on this machine |
 | `add`, `status`, `diff` | Track files, see changes |
