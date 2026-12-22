@@ -62,6 +62,9 @@ final class Browser: NSObject, ObservableObject, WKNavigationDelegate, WKScriptM
 
     func showChooser(auto: Bool, error: String? = nil) {
         var fragment: [String] = []
+        if let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String {
+            fragment.append("v=" + (v.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""))
+        }
         if !auto { fragment.append("auto=0") }
         if let e = error {
             fragment.append("error=" + (e.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""))

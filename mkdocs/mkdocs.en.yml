@@ -9,6 +9,8 @@ markdown_extensions:
     #- smarty
     #- sane_lists
     
+copyright: !ENV [SITE_VERSION_LINE, '']
+
 theme:
     name: mkdocs
     #name: readthedocs

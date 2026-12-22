@@ -142,8 +142,10 @@ class MainActivity : AppCompatActivity() {
             .setPositiveButton(R.string.adm_ok, null).show()
     }
 
+    private fun version() = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
+
     private fun checkVersion() {
-        val current = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
+        val current = version()
         thread {
             val latest = ServerApi.latest(current).optString("latest")
             if (isNewer(latest, current)) runOnUiThread {
@@ -185,6 +187,7 @@ class MainActivity : AppCompatActivity() {
         buildMenu()
         if (newer.isNotEmpty()) c.button(getString(R.string.newer, newer)) { openOutside(Uri.parse(RELEASES)) }
         c.splash()
+        val footer = { c.text("ConfigMagic " + version(), true).gravity = Gravity.CENTER_HORIZONTAL }
         linked?.let { address ->
             c.title(getString(R.string.linked))
             c.text(address, true)
@@ -218,6 +221,7 @@ class MainActivity : AppCompatActivity() {
                 c.button(R.string.sign_in) { visit(answer.optString("signin")) }
             }
         }
+        footer()
     }
 
     /** Where one asks for access: what the server says, else ConfigMagic's page for its own server. */
@@ -259,7 +263,7 @@ class MainActivity : AppCompatActivity() {
             say(getString(R.string.saved))
             home()
         }
-        c.text(getString(R.string.about, packageManager.getPackageInfo(packageName, 0).versionName ?: ""), true).gravity = Gravity.CENTER_HORIZONTAL
+        c.text(getString(R.string.about, version()), true).gravity = Gravity.CENTER_HORIZONTAL
     }
 
     // ---- the server's pages ----
@@ -388,7 +392,7 @@ class MainActivity : AppCompatActivity() {
         m.add(4, SETTINGS, Menu.NONE, R.string.settings)
         if (data.optString("state") == "ok") m.add(4, SIGNOUT, Menu.NONE, R.string.sign_out)
         else if (data.optString("signin").isNotEmpty()) m.add(4, SIGNIN, Menu.NONE, R.string.sign_in)
-        val sites = m.addSubMenu("ConfigMagic")
+        val sites = m.addSubMenu("ConfigMagic " + version())
         SITES.forEachIndexed { i, site -> sites.add(5, SITE + i, Menu.NONE, if (site.first == "Access") getString(R.string.access) else site.first) }
     }
 
