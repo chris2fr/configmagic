@@ -1,5 +1,5 @@
 {
- "%s did not send its list of projects (it answered %v)": "%s не прислал список проектов (ответ %v)",
+ "%s did not send its list of projects (it answered %v)": "%s не прислал список проектов (ответ %s)",
  "%s does not look like Fossil": "%s не похоже на Fossil",
  "%s does not say it is a ConfigMagic server (it answered %d); it can still be used by its address": "%s не сообщает, что это сервер ConfigMagic (ответ %s); им всё равно можно пользоваться по адресу",
  "%s does not say it is a ConfigMagic server; it can still be used by its address": "%s не сообщает, что это сервер ConfigMagic; им всё равно можно пользоваться по адресу",
