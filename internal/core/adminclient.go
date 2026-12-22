@@ -13,8 +13,6 @@ import (
 	"strconv"
 	"strings"
 	"time"
-
-	"github.com/chris2fr/configmagic/internal/sso"
 )
 
 // The administration site (configmagic serve-admin) keeps the accounts of each
@@ -100,7 +98,7 @@ func AdminOpAt(base, op string, args map[string]string) (json.RawMessage, error)
 		return nil, errors.New("unknown administration operation")
 	}
 	u, _ := url.Parse(base)
-	tok, err := sso.Token(context.Background(), SSOStore(), u.Host)
+	tok, _, err := TokenFor(context.Background(), u.Host)
 	if err != nil {
 		return nil, fmt.Errorf("%v (log in to the administration site: configmagic login --issuer … --client-id … %s/)", err, base)
 	}

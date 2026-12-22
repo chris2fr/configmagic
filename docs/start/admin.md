@@ -58,7 +58,7 @@ User and e-mail administration, deployment and backups are in [Technical adminis
 
 ## Scenarios
 
-**A new machine.** Install the program, `configmagic login …` once per host (it prints an address and a code, and repeats them every minute while it waits), then `configmagic clone`. If the page says you are already signed in as someone else, sign out of the login service or use a private window ([details](../sso.md)).
+**A new machine.** Install the program, `configmagic login …` once per server (it prints an address and a code, and repeats them every minute while it waits; one sign-in covers all of configmagic.com's sites), then `configmagic clone`. If the page says you are already signed in as someone else, sign out of the login service or use a private window ([details](../sso.md)).
 
 **The token ran out.** Tokens last minutes but are refreshed for you. If the login itself has expired, the command says so and tells you to run `configmagic login` again.
 

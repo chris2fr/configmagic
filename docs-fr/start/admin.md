@@ -58,7 +58,7 @@ Administration des utilisateurs et des e-mails, déploiement et sauvegardes : [A
 
 ## Scénarios
 
-**Une nouvelle machine.** Installez le programme, `configmagic login …` une fois par hôte (il affiche une adresse et un code, et les répète chaque minute pendant qu'il attend), puis `configmagic clone`. Si la page dit que vous êtes déjà connecté sous un autre nom, déconnectez-vous du service de connexion ou utilisez une fenêtre privée ([détails](../sso.md)).
+**Une nouvelle machine.** Installez le programme, `configmagic login …` une fois par serveur (il affiche une adresse et un code, et les répète chaque minute pendant qu'il attend ; une seule connexion couvre tous les sites de configmagic.com), puis `configmagic clone`. Si la page dit que vous êtes déjà connecté sous un autre nom, déconnectez-vous du service de connexion ou utilisez une fenêtre privée ([détails](../sso.md)).
 
 **Le jeton a expiré.** Les jetons durent quelques minutes mais sont renouvelés pour vous. Si la connexion elle-même a expiré, la commande le dit et vous demande de relancer `configmagic login`.
 

@@ -132,10 +132,7 @@ func runLogout(args []string) {
 	if err != nil {
 		die(err)
 	}
-	if _, ok := core.SSOStore().Get(host); !ok {
-		die(fmt.Errorf("no SSO login stored for %s", host))
-	}
-	if err := core.SSOStore().Delete(host); err != nil {
+	if err := core.SSOLogout(host); err != nil {
 		die(err)
 	}
 	fmt.Printf("Removed the SSO login and stored credentials for %s.\n", host)

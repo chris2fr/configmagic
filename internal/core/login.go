@@ -91,10 +91,19 @@ func SSOLogout(host string) error {
 		return errors.New("which host?")
 	}
 	st := SSOStore()
-	if _, ok := st.Get(host); !ok {
+	if !SignedInFor(host) {
 		return errors.New("no login stored for " + host)
 	}
-	return st.Delete(host)
+	// one sign-in serves ConfigMagic's sites, so signing out leaves none of them
+	for _, h := range siblings(host) {
+		if err := st.Delete(h); err != nil {
+			return err
+		}
+	}
+	if _, ok := st.Get(host); ok {
+		return st.Delete(host)
+	}
+	return nil
 }
 
 // LoginHost reads the host from an address or a bare host.

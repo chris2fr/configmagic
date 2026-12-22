@@ -255,7 +255,7 @@ func probeHost(rawURL string) string {
 		return ""
 	}
 	req.Header.Set("Accept", "application/json")
-	if tok, err := sso.Token(ctx, SSOStore(), u.Host); err == nil {
+	if tok, _, err := TokenFor(ctx, u.Host); err == nil {
 		req.Header.Set("Authorization", "Bearer "+tok)
 	}
 	c := &http.Client{Timeout: 4 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}

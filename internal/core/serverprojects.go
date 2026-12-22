@@ -9,8 +9,6 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
-
-	"github.com/chris2fr/configmagic/internal/sso"
 )
 
 // DefaultAdminSite answers for DefaultServer, which may not say so itself (it can be plain Fossil).
@@ -50,11 +48,7 @@ func ListServerProjects() ServerProjects {
 	}
 	stored := func(address string) bool {
 		a, err := url.Parse(address)
-		if err != nil || a.Host == "" {
-			return false
-		}
-		_, ok := SSOStore().Get(a.Host)
-		return ok
+		return err == nil && a.Host != "" && SignedInFor(a.Host)
 	}
 	if !stored(hub) && !stored(admin) {
 		out.SignIn, out.Address = true, hub
@@ -82,12 +76,7 @@ func ListServerProjects() ServerProjects {
 		if err != nil || a.Host == "" || (a.Scheme != "https" && !(a.Scheme == "http" && isLoopbackHost(a.Hostname()))) {
 			continue
 		}
-		who := a.Host
-		// ConfigMagic's own two sites share one login: a sign-in to the hub serves its administration site
-		if !stored(place) && isDefault && a.Scheme+"://"+a.Host+"/" == DefaultAdminSite {
-			who = u.Host
-		}
-		tok, err := sso.Token(context.Background(), SSOStore(), who)
+		tok, _, err := TokenFor(context.Background(), a.Host)
 		if err != nil {
 			out.SignIn, out.Address, out.Problem = true, a.Scheme+"://"+a.Host+"/", ""
 			continue

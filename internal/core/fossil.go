@@ -303,7 +303,7 @@ func CloneGroup(name, url, dir string) (string, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", err
 	}
-	route, viaSSO := routeFor(url)
+	route, viaSSO := sharedRoute(url)
 	if viaSSO {
 		// Clone through the SSO proxy, then remember the real address (no password)
 		// and keep autosync off: plain fossil cannot pass the SSO gate by itself.
@@ -382,6 +382,15 @@ func syncGroup(dir string) (string, error) {
 		return out, err
 	}
 	out, err := RunFossil(dir, "sync")
+	// Refused as things are, but signed in to a sibling site: try with that sign-in.
+	if err != nil || strings.Contains(strings.ToLower(out), "error: not authorized") {
+		if route, ok := sharedRoute(remote); ok {
+			o, e := route.withProxy(func(eff string) (string, error) { return RunFossil(dir, "sync", eff, "--once") })
+			if e == nil && !strings.Contains(strings.ToLower(o), "error: not authorized") {
+				return maskURL(o), nil
+			}
+		}
+	}
 	if err != nil {
 		if a := explainDenied(remote, err.Error()+"\n"+out); a != nil {
 			return "", a

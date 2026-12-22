@@ -30,7 +30,7 @@ func SetAutosync(dir string, on bool) (string, error) {
 	if err != nil || remote == "" || remote == "off" {
 		return "", errors.New("this project has no server to sync with yet: set its remote address first")
 	}
-	if _, viaSSO := routeFor(remote); viaSSO {
+	if _, viaSSO := sharedRoute(remote); viaSSO {
 		if err := giveFossilAToken(dir, remote); err != nil {
 			return "", err
 		}
@@ -43,7 +43,7 @@ func SetAutosync(dir string, on bool) (string, error) {
 
 // giveFossilAToken makes a sync token on the server and hands it to Fossil for this checkout.
 func giveFossilAToken(dir, remote string) error {
-	route, _ := routeFor(remote)
+	route, _ := sharedRoute(remote)
 	base, err := AdminURL(LoadPrefs().AdminURL)
 	if err != nil {
 		return err

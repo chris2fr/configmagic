@@ -9,8 +9,6 @@ import (
 	"net/url"
 	"strings"
 	"time"
-
-	"github.com/chris2fr/configmagic/internal/sso"
 )
 
 // CheckStep is one line of the auto-sync check. Name and Detail are fixed English sentences (the
@@ -60,7 +58,7 @@ func AutosyncCheck(dir string) []CheckStep {
 	remote = u.String()
 	add("Check if the project has a server address", "ok", "", remote)
 
-	route, signedIn := routeFor(remote)
+	route, signedIn := sharedRoute(remote)
 	if !signedIn {
 		code, err := probe(remote, "", "")
 		switch {
@@ -88,7 +86,7 @@ func AutosyncCheck(dir string) []CheckStep {
 	add("Check if the administration site is known", "ok", "", base)
 
 	a, _ := url.Parse(base)
-	if _, err := sso.Token(context.Background(), SSOStore(), a.Host); err != nil {
+	if _, _, err := TokenFor(context.Background(), a.Host); err != nil {
 		add("Check if signed in to the administration site", "fail", "Not signed in, or the sign-in has expired. Sign in again with the “Sign in…” button of the app, or run configmagic login.", err.Error())
 		return steps
 	}
