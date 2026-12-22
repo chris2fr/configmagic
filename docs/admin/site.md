@@ -171,3 +171,17 @@ Accounts made before v0.2.7 keep their letters: they cannot create wiki pages un
 
 When e-mail is set up (`notify`), the person who asked for access is told the answer, accepted or refused.
 
+## Access keys
+
+To let a script or an assistant into **one project** for a short time, without giving it your password or a sync token: choose the project, then under **Access keys** pick **Read only** or **Read and write**, how long (1 hour, 1 day, 7 days), say what it is for, and **Create a key**. It is shown once. The user name that goes with it is `key`:
+
+```sh
+fossil clone --httpauth key:cmk_… https://your.server/project project.fossil
+```
+
+- A read key can copy and read; Fossil refuses its changes. A write key can change pages, files and tickets, never administer.
+- It opens nothing else: not the administration site, not another project.
+- **Revoke** stops it at once. It also stops when the person who made it no longer administers the project.
+- Changes made with a write key are recorded under the name written in the copy, and reach the server as `cm-key-write`.
+
+Keys appear where the server takes sync tokens, and the door in front of Fossil must ask `/auth/check` (the NixOS module does). The accounts `cm-key-read` and `cm-key-write` are made in the project the first time.

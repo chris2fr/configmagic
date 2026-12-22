@@ -117,6 +117,10 @@ func (s *Server) tokenRoutes(mux *http.ServeMux) {
 func (s *Server) authCheckRoute(mux *http.ServeMux) {
 	mux.HandleFunc("/auth/check", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
+		if _, pw, ok := r.BasicAuth(); ok && strings.HasPrefix(pw, auth.KeyPrefix) {
+			s.checkKey(w, r, pw)
+			return
+		}
 		id, err := s.cfg.Auth.Identity(r)
 		// a gate calls this for requests that carry a credential of their own: the e-mail header a
 		// proxy fills in (what the person sent, or what an earlier gate said) proves nothing here

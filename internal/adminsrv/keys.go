@@ -1,0 +1,172 @@
+package adminsrv
+
+import (
+	"crypto/rand"
+	"encoding/hex"
+	"errors"
+	"net/http"
+	"path/filepath"
+	"strings"
+	"time"
+
+	"github.com/chris2fr/configmagic/internal/auth"
+	"github.com/chris2fr/configmagic/internal/core"
+)
+
+// Access keys on the administration site (see auth/keys.go). At the door a key becomes one of
+// two Fossil accounts of the project, so that Fossil itself refuses what a reader may not do.
+const (
+	keyReader = "cm-key-read"
+	keyWriter = "cm-key-write"
+)
+
+var keyCaps = map[string]string{keyReader: "ghjor", keyWriter: "fghijkmnorwc"} // never admin or setup
+
+func (s *Server) keyStore() *auth.KeyStore {
+	if t := auth.FindTokens(s.cfg.Auth); t != nil {
+		return t.Keys()
+	}
+	return nil
+}
+
+// keyAccount makes sure the project has the account a key acts as, with its rights and no more.
+func (s *Server) keyAccount(project string, write bool, us []User) error {
+	login := keyReader
+	if write {
+		login = keyWriter
+	}
+	f, err := s.repoFile(project)
+	if err != nil {
+		return err
+	}
+	d := filepath.Dir(f)
+	have := false
+	for _, u := range us {
+		have = have || u.Login == login
+	}
+	if !have {
+		pw := make([]byte, 24) // nobody ever signs in with it
+		if _, err := rand.Read(pw); err != nil {
+			return err
+		}
+		if _, err := core.RunFossil(d, "user", "new", login, "access keys", hex.EncodeToString(pw), "-R", f); err != nil {
+			return errors.New("could not create the account for the key")
+		}
+	}
+	if _, err := core.RunFossil(d, "user", "capabilities", login, keyCaps[login], "-R", f); err != nil {
+		return errors.New("could not set the rights of the key")
+	}
+	return nil
+}
+
+// checkKey answers the gate for a request that carries an access key.
+func (s *Server) checkKey(w http.ResponseWriter, r *http.Request, key string) {
+	refuse := func(code int) {
+		if code == http.StatusUnauthorized {
+			w.Header().Set("WWW-Authenticate", `Basic realm="configmagic", charset="UTF-8"`)
+		}
+		w.WriteHeader(code)
+	}
+	store := s.keyStore()
+	if store == nil {
+		refuse(http.StatusUnauthorized)
+		return
+	}
+	k, ok := store.Find(key)
+	if !ok {
+		refuse(http.StatusUnauthorized)
+		return
+	}
+	// a path that says one project and could be read as another is refused outright
+	p := r.Header.Get("X-Original-URI")
+	if i := strings.IndexAny(p, "?#"); i >= 0 {
+		p = p[:i]
+	}
+	if p == "" || strings.ContainsAny(p, `%\`) || strings.Contains(p, "//") || strings.Contains(p+"/", "/../") || strings.Contains(p+"/", "/./") || s.projectOfPath(p) != k.Project {
+		refuse(http.StatusForbidden)
+		return
+	}
+	// the key stops when the person who made it no longer administers the project
+	if !s.isGlobalAdmin(k.By) {
+		us, err := s.users(k.Project)
+		if err != nil || !isProjectAdmin(us, k.By) {
+			refuse(http.StatusForbidden)
+			return
+		}
+	}
+	login := keyReader
+	if k.Write {
+		login = keyWriter
+	}
+	w.Header().Set("X-Auth-Request-Email", login)
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (s *Server) keyRoutes(mux *http.ServeMux) {
+	store := s.keyStore()
+	// administrators of the project, signed in as themselves: a sync token makes no key
+	human := func(h http.HandlerFunc) http.HandlerFunc {
+		return func(w http.ResponseWriter, r *http.Request) {
+			if store == nil {
+				writeJSON(w, http.StatusOK, map[string]any{"enabled": false, "keys": []any{}})
+				return
+			}
+			if id, err := s.cfg.Auth.Identity(r); err == nil && id != nil && id.Source == "token" {
+				writeJSON(w, http.StatusForbidden, map[string]any{"error": "a sync token cannot create or list access keys; sign in with your account"})
+				return
+			}
+			h(w, r)
+		}
+	}
+	mux.HandleFunc("/api/keys", human(func(w http.ResponseWriter, r *http.Request) {
+		email, ok := s.identity(r)
+		if !ok {
+			writeJSON(w, http.StatusUnauthorized, map[string]any{"error": "not signed in"})
+			return
+		}
+		project := r.URL.Query().Get("project")
+		if _, err := s.repoFile(project); err != nil {
+			writeJSON(w, http.StatusNotFound, map[string]any{"error": "unknown project"})
+			return
+		}
+		us, err := s.users(project)
+		if err != nil || (!s.isGlobalAdmin(email) && !isProjectAdmin(us, email)) {
+			writeJSON(w, http.StatusForbidden, map[string]any{"error": "not an administrator of this project"})
+			return
+		}
+		l, err := store.List(project)
+		if err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "could not read the access keys (details in the server log)"})
+			s.failed(project, "list keys", err, "")
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"enabled": true, "keys": l, "url": s.projectURL(project)})
+	}))
+	mux.HandleFunc("/api/keys/new", human(s.post(func(c change, actor string, _ bool, us []User) (any, int, error) {
+		if err := s.keyAccount(c.Project, c.Write, us); err != nil {
+			return nil, 500, err
+		}
+		key, rec, err := store.Mint(c.Project, c.Write, c.Hours, c.Label, actor)
+		if err != nil {
+			return nil, 400, err
+		}
+		what := "read"
+		if rec.Write {
+			what = "write"
+		}
+		s.audit(actor, c.Project, "key-new", rec.ID+" "+what+" until "+time.Unix(rec.Expires, 0).UTC().Format(time.RFC3339))
+		// the only time the key is shown
+		return map[string]any{"key": key, "id": rec.ID, "expires": rec.Expires, "url": s.projectURL(c.Project)}, 200, nil
+	})))
+	mux.HandleFunc("/api/keys/revoke", human(s.post(func(c change, actor string, _ bool, _ []User) (any, int, error) {
+		found, err := store.Revoke(c.Project, c.ID)
+		if err != nil {
+			return nil, 500, s.failed(c.Project, "revoke key", err, "could not revoke the access key")
+		}
+		if !found {
+			return nil, 404, errors.New("unknown access key")
+		}
+		s.audit(actor, c.Project, "key-revoke", c.ID)
+		return map[string]any{"ok": true}, 200, nil
+	})))
+}

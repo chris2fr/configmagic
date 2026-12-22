@@ -226,6 +226,9 @@ type change struct {
 	IndexPage  string `json:"index_page"`
 	Visibility string `json:"visibility"`
 	ID         string `json:"id"`
+	Write      bool   `json:"write"` // access keys
+	Hours      int    `json:"hours"`
+	Label      string `json:"label"`
 }
 
 // post wraps a state-changing endpoint: POST only, custom header (CSRF), a

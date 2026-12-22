@@ -1,0 +1,151 @@
+package adminsrv
+
+import (
+	"encoding/json"
+	"net/http"
+	"net/http/cgi"
+	"net/http/httptest"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"testing"
+
+	"github.com/chris2fr/configmagic/internal/auth"
+	"github.com/chris2fr/configmagic/internal/core"
+)
+
+// A real Fossil behind a gate that does what the nginx door does: ask /auth/check, and hand
+// Fossil the account it answers.
+func TestAccessKeys(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("needs a CGI script")
+	}
+	s := setup(t)
+	store := &auth.TokenStore{Path: filepath.Join(t.TempDir(), "tokens.json")}
+	s.cfg.Auth = auth.Chain{auth.TrustEveryone("X-Forwarded-Email"), &auth.Tokens{Store: store}}
+	repo, _ := s.repoFile("sviatlana")
+	bin, err := core.FossilPath()
+	if err != nil {
+		t.Skip(err)
+	}
+	fossil(t, "sql", "-R", repo, "REPLACE INTO config(name,value,mtime) VALUES('remote_user_ok','1',0)")
+	script := filepath.Join(t.TempDir(), "repo.cgi")
+	if err := os.WriteFile(script, []byte("#!"+bin+"\nrepository: "+repo+"\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	admin := s.Handler()
+	gate := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ask := httptest.NewRequest("GET", "/auth/check", nil)
+		ask.Header.Set("Authorization", r.Header.Get("Authorization"))
+		ask.Header.Set("X-Original-URI", "/sviatlana"+r.URL.Path)
+		res := httptest.NewRecorder()
+		admin.ServeHTTP(res, ask)
+		if res.Code != http.StatusNoContent {
+			w.WriteHeader(res.Code)
+			return
+		}
+		r.Header.Del("Authorization")
+		(&cgi.Handler{Path: script, Env: []string{"REMOTE_USER=" + res.Header().Get("X-Auth-Request-Email"), "HOME=" + t.TempDir()}}).ServeHTTP(w, r)
+	}))
+	defer gate.Close()
+
+	call := func(path, body string) (int, map[string]any) {
+		r := httptest.NewRequest("GET", path, nil)
+		if body != "" {
+			r = httptest.NewRequest("POST", path, strings.NewReader(body))
+			r.Header.Set("X-Requested-With", "configmagic")
+		}
+		r.Header.Set("X-Forwarded-Email", "boss@example.org")
+		w := httptest.NewRecorder()
+		admin.ServeHTTP(w, r)
+		out := map[string]any{}
+		_ = json.Unmarshal(w.Body.Bytes(), &out)
+		return w.Code, out
+	}
+	mint := func(write string) string {
+		code, out := call("/api/keys/new", `{"project":"sviatlana","write":`+write+`,"hours":1,"label":"essai"}`)
+		if code != 200 {
+			t.Fatal(code, out)
+		}
+		return out["key"].(string)
+	}
+	if code, _ := call("/api/keys/new", `{"project":"sviatlana","hours":1000}`); code != 400 {
+		t.Error("a key for more than a week", code)
+	}
+	read, write := mint("false"), mint("true")
+
+	// run Fossil as a person holding the key would; report whether the commit reached the server
+	try := func(key, name string) (cloned, pushed bool) {
+		d := t.TempDir()
+		run := func(args ...string) (string, error) {
+			c := exec.Command(bin, args...)
+			c.Dir = d
+			c.Env = append(os.Environ(), "HOME="+d, "USER=essai")
+			b, err := c.CombinedOutput()
+			return string(b), err
+		}
+		if out, err := run("clone", "--httpauth", "key:"+key, gate.URL+"/", "c.fossil"); err != nil {
+			t.Log(out)
+			return false, false
+		}
+		must := func(args ...string) {
+			if out, err := run(args...); err != nil {
+				t.Fatal(args, out)
+			}
+		}
+		must("open", "c.fossil")
+		if err := os.WriteFile(filepath.Join(d, name), []byte("x\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		must("add", name)
+		must("settings", "autosync", "off")
+		must("commit", "-m", name, "--user", "essai", "--no-warnings")
+		_, _ = run("push", "--httpauth", "key:"+key, gate.URL+"/", "--once")
+		got, _ := exec.Command(bin, "timeline", "-n", "20", "-R", repo).CombinedOutput()
+		return true, strings.Contains(string(got), name)
+	}
+	if c, p := try(read, "lu.txt"); !c || p {
+		t.Error("read key: cloned", c, "pushed", p)
+	}
+	if c, p := try(write, "ecrit.txt"); !c || !p {
+		t.Error("write key: cloned", c, "pushed", p)
+	}
+
+	check := func(key, path string) int {
+		r := httptest.NewRequest("GET", "/auth/check", nil)
+		r.SetBasicAuth("key", key)
+		r.Header.Set("X-Original-URI", path)
+		w := httptest.NewRecorder()
+		admin.ServeHTTP(w, r)
+		return w.Code
+	}
+	for _, path := range []string{"", "/other/xfer", "/sviatlana/../other/xfer", "/sviatlana/%2e%2e/other"} {
+		if code := check(read, path); code != 403 {
+			t.Error(path, code)
+		}
+	}
+	// a key is no sign-in: not for the administration site
+	r := httptest.NewRequest("GET", "/api/whoami", nil)
+	r.SetBasicAuth("boss@example.org", read)
+	w := httptest.NewRecorder()
+	admin.ServeHTTP(w, r)
+	if w.Code == 200 {
+		t.Error("the administration site took a key", w.Body.String())
+	}
+	_, out := call("/api/keys?project=sviatlana", "")
+	list := out["keys"].([]any)
+	if len(list) != 2 || strings.Contains(w.Body.String(), "cmk_") {
+		t.Fatal(out)
+	}
+	for _, k := range list {
+		id := k.(map[string]any)["id"].(string)
+		if code, o := call("/api/keys/revoke", `{"project":"sviatlana","id":"`+id+`"}`); code != 200 {
+			t.Fatal(code, o)
+		}
+	}
+	if code := check(write, "/sviatlana/xfer"); code != 401 {
+		t.Error("a revoked key still opens", code)
+	}
+}

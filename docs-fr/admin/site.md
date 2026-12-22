@@ -167,3 +167,17 @@ Les comptes créés avant la v0.2.7 gardent leurs lettres : ils ne peuvent pas c
 
 Quand l'envoi d'e-mails est réglé (`notify`), la personne qui a demandé l'accès est informée de la réponse, favorable ou non.
 
+## Clés d’accès
+
+Pour laisser un script ou un assistant entrer dans **un seul projet**, pour peu de temps, sans lui donner votre mot de passe ni un jeton de synchronisation : choisissez le projet, puis sous **Clés d’accès** prenez **Lecture seule** ou **Lecture et écriture**, la durée (1 heure, 1 jour, 7 jours), dites à quoi elle sert, et **Créer une clé**. Elle n’est affichée qu’une fois. Le nom d’utilisateur qui va avec est `key` :
+
+```sh
+fossil clone --httpauth key:cmk_… https://votre.serveur/projet projet.fossil
+```
+
+- Une clé de lecture permet de copier et de lire ; Fossil refuse ses modifications. Une clé d’écriture modifie pages, fichiers et tickets, jamais l’administration.
+- Elle n’ouvre rien d’autre : ni le site d’administration, ni un autre projet.
+- **Révoquer** l’arrête aussitôt. Elle s’arrête aussi quand la personne qui l’a créée n’administre plus le projet.
+- Les changements faits avec une clé d’écriture portent le nom inscrit dans la copie, et arrivent au serveur sous `cm-key-write`.
+
+Les clés apparaissent là où le serveur accepte les jetons de synchronisation, et la porte devant Fossil doit interroger `/auth/check` (le module NixOS le fait). Les comptes `cm-key-read` et `cm-key-write` sont créés dans le projet la première fois.
