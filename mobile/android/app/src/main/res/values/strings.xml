@@ -193,7 +193,10 @@
     <string name="req_sent">Request sent. A person who administers the project will look at it and answer you themselves; you will get no e-mail from here.</string>
     <string name="req_fail">The request could not be sent:</string>
     <string name="adm_reader">Reader</string>
-    <string name="adm_contributor">Contributor</string>
+    <string name="adm_developer">Developer</string>
+    <string name="adm_moderator">Moderator</string>
+    <string name="adm_subscriber">Subscriber</string>
+    <string name="adm_anonymous">Anonymous</string>
     <string name="adm_administrator">Administrator</string>
     <string name="adm_custom">Custom rights</string>
     <string name="adm_details">Details (Fossil’s letters)…</string>
@@ -202,4 +205,13 @@
     <string name="message">Message</string>
     <string name="reply">Reply</string>
     <string name="post_pending">Posted: it will show once a moderator approves it.</string>
+    <string name="edit_post">Edit post</string>
+    <string name="delete_post">Delete post</string>
+    <string name="delete_post_sure">The post is emptied; Fossil keeps its earlier versions in the history.</string>
+    <string name="approve_post">Approve</string>
+    <string name="reject_post">Reject</string>
+    <string name="reject_post_sure">The waiting post is removed for good.</string>
+    <string name="post_waiting">Awaiting approval</string>
+    <string name="post_deleted">Deleted post</string>
+    <string name="posts_waiting">%1$d awaiting approval</string>
 </resources>

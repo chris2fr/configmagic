@@ -39,6 +39,9 @@ var errTooBig = errors.New("too big")
 type repoReader struct {
 	dir, file string
 	hidden    string // SQL: the artifacts nobody may be shown
+	modreq    bool   // the repository holds changes waiting for a moderator
+	// who is reading, for the forum: what waits is shown to its author and to moderators
+	viewer forumViewer
 }
 
 // sqlText writes s as an SQL text value that cannot break out, whatever it holds.
@@ -73,6 +76,7 @@ func (s *Server) reader(project string) (*repoReader, error) {
 		return nil, err
 	}
 	if len(t) > 0 {
+		r.modreq = true
 		r.hidden += " UNION SELECT objid FROM modreq"
 	}
 	return r, nil
@@ -96,10 +100,13 @@ type rights struct {
 	// who may publish where the project checks changes first
 	moderatesTickets bool // q
 	moderatesWiki    bool // l
+	// the forum: 5 approves what waits; an administrator may change anyone's post
+	moderatesForum bool
+	admin          bool
 }
 
 func rightsOf(us []User, email string, global bool) rights {
-	every := rights{true, true, true, true, true, true, true, true, true, true, true, true}
+	every := rights{true, true, true, true, true, true, true, true, true, true, true, true, true, true}
 	if global {
 		return every
 	}
@@ -127,7 +134,7 @@ func rightsOf(us []User, email string, global bool) rights {
 		Code: has("o"), Wiki: j, Tickets: r, Forum: has("2"), ForumPost: has("2") && (has("3") || has("4")),
 		NewTicket: r && has("n"), CommentTicket: r && has("c"), EditTicket: r && has("w"),
 		WikiNew: j && has("f"), WikiEdit: j && has("k"),
-		moderatesTickets: has("q"), moderatesWiki: has("l"),
+		moderatesTickets: has("q"), moderatesWiki: has("l"), moderatesForum: has("5"),
 	}
 }
 
@@ -454,31 +461,81 @@ func (r *repoReader) setting(name string) (bool, error) {
 }
 
 type forumPost struct {
-	RID  int    `json:"rid"`
-	Prev int    `json:"prev"`
-	Root int    `json:"root"`
-	ID   string `json:"id"`
-	Date string `json:"date"`
+	RID     int    `json:"rid"`
+	Prev    int    `json:"prev"`
+	Parent  int    `json:"parent"` // the post answered; 0: it opens the thread
+	Root    int    `json:"root"`
+	ID      string `json:"id"`
+	Date    string `json:"date"`
+	Waiting int    `json:"waiting"` // 1: a moderator has not approved it
+	Private int    `json:"private"`
+
+	art    artifact
+	closed bool
 }
 
-// posts are the newest visible version of each post, oldest first.
+// posts are the newest version of each post the viewer may see, oldest first.
 func (r *repoReader) posts() ([]forumPost, error) {
+	waiting := "0"
+	if r.modreq {
+		waiting = "p.fpid IN (SELECT objid FROM modreq)"
+	}
 	var all []forumPost
-	err := r.rows("SELECT json_object('rid',p.fpid,'prev',coalesce(p.fprev,0),'root',p.froot,'id',b.uuid,'date',datetime(p.fmtime)) AS j "+
-		"FROM forumpost p JOIN blob b ON b.rid=p.fpid WHERE p.fpid NOT IN ("+r.hidden+") AND p.froot NOT IN ("+r.hidden+") ORDER BY p.fmtime LIMIT "+strconv.Itoa(fileLimit), &all)
+	err := r.rows("SELECT json_object('rid',p.fpid,'prev',coalesce(p.fprev,0),'parent',coalesce(p.firt,0),'root',p.froot,'id',b.uuid,'date',datetime(p.fmtime),"+
+		"'waiting',"+waiting+",'private',p.fpid IN (SELECT rid FROM private)) AS j "+
+		"FROM forumpost p JOIN blob b ON b.rid=p.fpid ORDER BY p.fmtime LIMIT "+strconv.Itoa(fileLimit), &all)
 	if err != nil {
 		if strings.Contains(err.Error(), "no such table") {
 			return nil, nil // a repository nobody has posted in
 		}
 		return nil, err
 	}
-	replaced := map[int]bool{}
+	var closedList []int
+	if err := r.rows("SELECT x.rid AS j FROM tagxref x JOIN tag t ON t.tagid=x.tagid WHERE t.tagname='closed' AND x.tagtype>0 AND x.rid IN (SELECT fpid FROM forumpost)", &closedList); err != nil {
+		return nil, err
+	}
+	closed := map[int]bool{}
+	for _, rid := range closedList {
+		closed[rid] = true
+	}
+	byRID := map[int]forumPost{}
 	for _, p := range all {
+		byRID[p.RID] = p
+	}
+	// a thread or an answer that was closed takes its later versions and answers with it
+	var isClosed func(rid, depth int) bool
+	isClosed = func(rid, depth int) bool {
+		p, ok := byRID[rid]
+		if !ok || depth > 200 {
+			return false
+		}
+		return closed[rid] || isClosed(p.Prev, depth+1) || isClosed(p.Parent, depth+1)
+	}
+	replaced, shown := map[int]bool{}, []forumPost{}
+	for _, p := range all {
+		if p.Private != 0 && p.Waiting == 0 {
+			continue // private for another reason: nobody's
+		}
+		if p.art, err = r.artifactOf(p.RID); err != nil {
+			return nil, err
+		}
+		if p.Waiting != 0 && !r.viewer.moderator && !r.viewer.wrote(p) {
+			continue
+		}
+		p.closed = isClosed(p.RID, 0)
 		replaced[p.Prev] = true
+		shown = append(shown, p)
+	}
+	opened := map[int]bool{}
+	for _, p := range shown {
+		if p.Parent == 0 && !replaced[p.RID] {
+			opened[p.Root] = true
+		}
 	}
 	var out []forumPost
-	for _, p := range all {
-		if !replaced[p.RID] {
+	for _, p := range shown {
+		// no thread whose opening post the viewer may not see
+		if !replaced[p.RID] && (opened[p.Root] || len(opened) == 0) {
 			out = append(out, p)
 		}
 	}
@@ -491,8 +548,8 @@ func (r *repoReader) forum() ([]map[string]any, error) {
 		return nil, err
 	}
 	type thread struct {
-		root, count int
-		last        forumPost
+		root, count, waiting int
+		last                 forumPost
 	}
 	byRoot := map[int]*thread{}
 	var order []*thread
@@ -504,6 +561,7 @@ func (r *repoReader) forum() ([]map[string]any, error) {
 			order = append(order, t)
 		}
 		t.count++
+		t.waiting += p.Waiting
 		t.last = p
 	}
 	sort.Slice(order, func(i, j int) bool { return order[i].last.Date > order[j].last.Date })
@@ -515,19 +573,12 @@ func (r *repoReader) forum() ([]map[string]any, error) {
 		// the title is the one of the newest version of the opening post
 		title := ""
 		for _, p := range list {
-			if p.Root != t.root {
-				continue
-			}
-			a, err := r.artifactOf(p.RID)
-			if err != nil {
-				return nil, err
-			}
-			if a.Title != "" {
-				title = a.Title
+			if p.Root == t.root && p.Parent == 0 {
+				title = p.art.Title
 				break
 			}
 		}
-		out = append(out, map[string]any{"id": strconv.Itoa(t.root), "title": title, "date": t.last.Date, "posts": t.count})
+		out = append(out, map[string]any{"id": strconv.Itoa(t.root), "title": title, "date": t.last.Date, "posts": t.count, "waiting": t.waiting})
 	}
 	return out, nil
 }
@@ -547,14 +598,11 @@ func (r *repoReader) thread(id string) (map[string]any, error) {
 		if p.Root != root || len(posts) >= forumThread {
 			continue
 		}
-		a, err := r.artifactOf(p.RID)
-		if err != nil {
-			return nil, err
+		if p.Parent == 0 {
+			title = p.art.Title
 		}
-		if title == "" {
-			title = a.Title
-		}
-		posts = append(posts, map[string]any{"id": p.ID, "user": a.User, "date": p.Date, "text": a.Text, "mimetype": a.Mimetype})
+		posts = append(posts, map[string]any{"id": p.ID, "user": p.art.User, "date": p.Date, "text": p.art.Text, "mimetype": p.art.Mimetype,
+			"opening": p.Parent == 0, "waiting": p.Waiting != 0, "deleted": p.art.Text == "", "can": r.viewer.may(p)})
 	}
 	if len(posts) == 0 {
 		return nil, errNotFound
@@ -608,6 +656,9 @@ func (s *Server) readRoutes(mux *http.ServeMux) {
 			return
 		}
 		r, err := s.reader(project)
+		if err == nil {
+			r.viewer = viewerOf(us, email)
+		}
 		if err == nil && what == "download" {
 			ref := q.Get("ref")
 			if ref == "" {

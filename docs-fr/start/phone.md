@@ -42,4 +42,4 @@ Les applications pour téléphones ne travaillent qu'avec les sites hébergés (
 
 Dans l’application Android, ouvrez un projet, puis **Forum** : lisez les fils, commencez-en un avec **Nouveau fil**, ou répondez sous un fil. Le message est publié sous votre nom par votre serveur, et les droits et la modération de Fossil s’appliquent.
 
-Les boutons n’apparaissent qu’avec les droits du forum : `2` (lire), `3` (écrire), `4` (écrire sans modération). Les contributeurs les reçoivent du compte `developer` du projet (voir [le site d’administration](../admin/site.md)). Sans `4`, un message attend une personne modératrice.
+Les boutons n’apparaissent qu’avec les droits du forum : `2` (lire), `3` (écrire), `4` (écrire sans modération). Les développeurs les reçoivent du compte `developer` du projet (voir [le site d’administration](../admin/site.md)). Sans `4`, un message attend une personne modératrice. Sous un message, vous pouvez alors **modifier** ou **supprimer** les vôtres (l’administration, tous), et un **modérateur** peut **approuver** ou **refuser** ce qui attend.

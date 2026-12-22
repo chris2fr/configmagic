@@ -558,8 +558,8 @@ async function showAccount(name) {
   }
 }
 // rights in plain words; the letters are Fossil's
-const ROLES = { reader: 'u', contributor: 'v', admin: 'a' }; // Fossil's categories
-const roleOf = c => /[as]/.test(c) ? 'admin' : /[vi]/.test(c) ? 'contributor' : /^[ghjoprz2u]+$/.test(c) ? 'reader' : '';
+const ROLES = { anonymous: 'p', subscriber: '7p', developer: 'v', reader: 'u', moderator: 'v5lq', admin: 'a' }; // Fossil's own names
+const roleOf = c => /[as]/.test(c) ? 'admin' : /[5lq]/.test(c) ? 'moderator' : /[vi]/.test(c) ? 'developer' : c.includes('u') ? 'reader' : c === 'p' ? 'anonymous' : /^(?=.*7)[7p]+$/.test(c) ? 'subscriber' : /[ghjor2]/.test(c) && /^[ghjoprz27]+$/.test(c) ? 'reader' : '';
 // "Add…": the questions come from the templates, in the language of the page
 async function addDialog(group) {
   const d = document.createElement('dialog');
@@ -714,7 +714,8 @@ const select = guard(async name => {
       <div class="row"><label for="acproj">Project on the administration site</label><select id="acproj"></select></div>
       <p id="acpw" role="status" hidden></p>
       <table id="actable"><caption class="muted">Accounts of this project</caption><thead><tr><th scope="col">Account</th><th scope="col">Rights</th><th scope="col">Actions</th></tr></thead><tbody></tbody></table>
-      <div class="row"><input id="acemail" placeholder="e-mail of the new account"><select id="accaps" aria-label="Rights"><option value="u">Reader</option><option value="v" selected>Contributor</option><option value="a">Administrator</option></select><button class="primary" id="accreate">Create account</button></div>
+      <div class="row"><input id="acemail" placeholder="e-mail of the new account"><select id="accaps" aria-label="Rights"><option value="p">Anonymous</option><option value="7p">Subscriber</option><option value="v" selected>Developer</option><option value="u">Reader</option><option value="v5lq">Moderator</option><option value="a">Administrator</option></select><button class="primary" id="accreate">Create account</button></div>
+      <p class="muted">${t('Developer: keeps the records and makes changes. Reader: consults them. Moderator: a developer who also approves what waits. Subscriber: only signs up for e-mail notices. Anonymous: only what the project gives anyone signed in. Administrator: manages the accounts.')}</p>
       <h3>Access requests</h3>
       <p class="muted" id="rqmsg" role="status"></p>
       <ul id="rqlist" class="plain"></ul>
@@ -783,7 +784,7 @@ const select = guard(async name => {
     const load = guard(async () => {
       const r = await api('admin', { op: 'users', project: sel.value });
       $('actable').querySelector('tbody').innerHTML = r.users.map((u, i) => `<tr><th scope="row">${esc(u.login)}</th>
-        <td><select class="acrole" data-i="${i}" aria-label="${t('Rights of')} ${esc(u.login)}">${[['reader', 'Reader'], ['contributor', 'Contributor'], ['admin', 'Administrator'], ['', 'Other']].map(([k, w]) => `<option value="${k ? ROLES[k] : ''}"${roleOf(u.caps) === k ? ' selected' : ''}>${t(w)}</option>`).join('')}</select>
+        <td><select class="acrole" data-i="${i}" aria-label="${t('Rights of')} ${esc(u.login)}">${[['anonymous', 'Anonymous'], ['subscriber', 'Subscriber'], ['developer', 'Developer'], ['reader', 'Reader'], ['moderator', 'Moderator'], ['admin', 'Administrator'], ['', 'Other']].map(([k, w]) => `<option value="${k ? ROLES[k] : ''}"${roleOf(u.caps) === k ? ' selected' : ''}>${t(w)}</option>`).join('')}</select>
         <details><summary>${t('Details')}</summary><input class="accaps" data-i="${i}" value="${esc(u.caps)}" aria-label="${t('Fossil letters of')} ${esc(u.login)}" size="14"></details></td>
         <td><button data-a="save" data-i="${i}" aria-label="${t('Save rights of')} ${esc(u.login)}">${t('Save rights')}</button>
         <button data-a="pw" data-i="${i}" aria-label="${t('New password for')} ${esc(u.login)}">${t('New password')}</button>

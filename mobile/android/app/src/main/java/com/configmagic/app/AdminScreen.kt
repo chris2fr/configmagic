@@ -127,14 +127,21 @@ class AdminScreen(
             .setPositiveButton(R.string.adm_ok, null).show()
     }
 
-    // rights in plain words; the letters are Fossil's
-    private val roles = listOf(R.string.adm_reader to "u", R.string.adm_contributor to "v", R.string.adm_administrator to "a")
+    // Fossil's own names for who is who; its letters are under Details
+    private val roles = listOf(
+        R.string.adm_anonymous to "p", R.string.adm_subscriber to "7p", R.string.adm_developer to "v",
+        R.string.adm_reader to "u", R.string.adm_moderator to "v5lq", R.string.adm_administrator to "a",
+    )
 
     private fun roleName(caps: String): String = s(
         when {
             'a' in caps || 's' in caps -> R.string.adm_administrator
-            'v' in caps || 'i' in caps -> R.string.adm_contributor
-            caps.isNotEmpty() && caps.all { it in "ghjoprz2" } -> R.string.adm_reader
+            caps.any { it in "5lq" } -> R.string.adm_moderator
+            'v' in caps || 'i' in caps -> R.string.adm_developer
+            'u' in caps -> R.string.adm_reader
+            caps == "p" -> R.string.adm_anonymous
+            '7' in caps && caps.all { it in "7p" } -> R.string.adm_subscriber
+            caps.any { it in "ghjor2" } && caps.all { it in "ghjoprz27" } -> R.string.adm_reader
             else -> R.string.adm_custom
         },
     )

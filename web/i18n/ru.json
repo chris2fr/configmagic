@@ -1,4 +1,9 @@
 {
+  "Anonymous": "Аноним",
+  "Subscriber": "Подписчик",
+  "Developer": "Разработчик",
+  "Moderator": "Модератор",
+  "Developer: keeps the records and makes changes. Reader: consults them. Moderator: a developer who also approves what waits. Subscriber: only signs up for e-mail notices. Anonymous: only what the project gives anyone signed in. Administrator: manages the accounts.": "Разработчик: ведёт записи и вносит изменения. Читатель: их читает. Модератор: разработчик, который ещё и одобряет ожидающее. Подписчик: может только подписаться на уведомления по почте. Аноним: только то, что проект даёт любому вошедшему. Администратор: управляет учётными записями.",
  "\"On commit\" sends each commit. The other choices also sync both ways at that interval while ConfigMagic is open.": "«При коммите» отправляет каждый коммит. Остальные варианты ещё и синхронизируют в обе стороны с этим интервалом, пока ConfigMagic открыт.",
  "(bundled or on your PATH)": "(встроенная или из PATH)",
  "(changed)": "(изменён)",

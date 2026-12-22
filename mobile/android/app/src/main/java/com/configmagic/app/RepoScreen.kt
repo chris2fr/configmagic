@@ -35,6 +35,7 @@ sealed class Page {
     object Forum : Page()
     data class Thread(val id: String) : Page()
     object NewThread : Page()
+    data class EditPost(val thread: String, val post: String) : Page()
 }
 
 /** Kinds of file that are not to be read as text, even when they hold nothing but text. */
@@ -108,6 +109,7 @@ class RepoScreen(
         is Page.EditPage -> "page" to arrayOf("name" to page.name)
         Page.Forum, Page.NewThread -> "forum" to arrayOf()
         is Page.Thread -> "thread" to arrayOf("id" to page.id)
+        is Page.EditPost -> "thread" to arrayOf("id" to page.thread)
     }
 
     private fun title(page: Page): String = when (page) {
@@ -124,7 +126,7 @@ class RepoScreen(
         is Page.WikiPage -> page.name
         is Page.EditPage -> page.name
         Page.NewPage -> s(R.string.new_page)
-        Page.Forum, is Page.Thread, Page.NewThread -> s(R.string.forum)
+        Page.Forum, is Page.Thread, Page.NewThread, is Page.EditPost -> s(R.string.forum)
     }
 
     /** Draws the top of the stack, asking the server again. */
@@ -258,6 +260,48 @@ class RepoScreen(
         val first = a.list("posts").firstOrNull()?.optString("id") ?: return
         val text = c.draft("thread-$id/text", R.string.reply, type = MULTILINE)
         c.post("thread-$id/", {}) { body -> body.put("reply", first).put("text", text.text.toString()) }
+    }
+
+    /** Under a post, what the server says this person may do to it. */
+    private fun moderate(c: Column, thread: String, p: JSONObject) {
+        val can = p.optJSONObject("can") ?: return
+        val id = p.optString("id")
+        var said: TextView? = null
+        fun act(what: String) = say(said, "/api/repo/forum/act", JSONObject().put("project", project).put("post", id).put("action", what)) {
+            // refusing the post that opens a thread takes the thread away
+            if (what == "reject" && p.optBoolean("opening") && p.optBoolean("waiting")) back() else show()
+        }
+        fun ask(what: String, button: Int, question: Int) = c.button(button) {
+            MaterialAlertDialogBuilder(activity).setTitle(button).setMessage(question)
+                .setNegativeButton(R.string.adm_cancel, null)
+                .setPositiveButton(button) { _, _ -> act(what) }
+                .show()
+        }
+        var any = false
+        if (can.optBoolean("approve")) { c.button(R.string.approve_post, true) { act("approve") }; any = true }
+        if (can.optBoolean("reject")) { ask("reject", R.string.reject_post, R.string.reject_post_sure); any = true }
+        if (can.optBoolean("edit")) { c.button(R.string.edit_post) { into(Page.EditPost(thread, id)) }; any = true }
+        if (can.optBoolean("delete")) { ask("delete", R.string.delete_post, R.string.delete_post_sure); any = true }
+        if (any) said = c.text("")
+    }
+
+    /** A post being rewritten; the one opening a thread has the thread's title too. */
+    private fun editPost(c: Column, page: Page.EditPost, a: JSONObject) {
+        val p = a.list("posts").firstOrNull { it.optString("id") == page.post }
+        if (p == null || p.optJSONObject("can")?.optBoolean("edit") != true) {
+            c.text(s(R.string.nothing))
+            return
+        }
+        val title = if (p.optBoolean("opening")) c.draft("edit-${page.post}/title", R.string.thread_title, a.optString("title")) else null
+        val text = c.draft("edit-${page.post}/text", R.string.message, p.optString("text"), MULTILINE)
+        c.save("/api/repo/forum/act", { at, answer ->
+            drafts.keys.removeAll { it.startsWith("edit-${page.post}/") }
+            if (answer.optBoolean("pending")) Toast.makeText(activity, s(R.string.post_pending), Toast.LENGTH_LONG).show()
+            if (stack.last() == at) back()
+        }) { body ->
+            body.put("post", page.post).put("action", "edit").put("text", text.text.toString())
+            title?.let { body.put("title", it.text.toString()) }
+        }
     }
 
     private fun Column.post(drafted: String, gone: () -> Unit, fill: (JSONObject) -> Unit) = save("/api/repo/forum/save", { page, answer ->
@@ -571,17 +615,24 @@ class RepoScreen(
                 if (a.optJSONObject("can")?.optBoolean("forum_post") == true) c.button(R.string.new_thread, true) { into(Page.NewThread) }
                 c.nothing(list)
                 list.forEach { t ->
-                    c.row(t.optString("title"), "${t.optString("date").take(16)} · ${t.optInt("posts")}") { into(Page.Thread(t.optString("id"))) }
+                    val waiting = t.optInt("waiting")
+                    val about = "${t.optString("date").take(16)} · ${t.optInt("posts")}" +
+                        if (waiting > 0) " · " + s(R.string.posts_waiting, waiting) else ""
+                    c.row(t.optString("title").ifEmpty { s(R.string.post_deleted) }, about) { into(Page.Thread(t.optString("id"))) }
                 }
             }
             is Page.Thread -> {
                 c.title(a.optString("title"))
                 a.list("posts").forEach { p ->
                     c.title("${p.optString("user")} · ${p.optString("date").take(16)}")
-                    c.text(markup(p.optString("text"), p.optString("mimetype")))
+                    if (p.optBoolean("waiting")) c.text(s(R.string.post_waiting), true)
+                    if (p.optBoolean("deleted")) c.text(s(R.string.post_deleted), true)
+                    else c.text(markup(p.optString("text"), p.optString("mimetype")))
+                    moderate(c, page.id, p)
                 }
                 reply(c, page.id, a)
             }
+            is Page.EditPost -> editPost(c, page, a)
         }
     }
 }

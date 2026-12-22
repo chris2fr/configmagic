@@ -193,7 +193,10 @@
     <string name="req_sent">Demande envoyée. Une personne qui administre le projet l’examinera ; elle vous répondra elle-même ; vous ne recevrez pas d’e-mail d’ici.</string>
     <string name="req_fail">La demande n’a pas pu être envoyée :</string>
     <string name="adm_reader">Lecteur</string>
-    <string name="adm_contributor">Contributeur</string>
+    <string name="adm_developer">Développeur</string>
+    <string name="adm_moderator">Modérateur</string>
+    <string name="adm_subscriber">Abonné</string>
+    <string name="adm_anonymous">Anonyme</string>
     <string name="adm_administrator">Administrateur</string>
     <string name="adm_custom">Droits sur mesure</string>
     <string name="adm_details">Détails (lettres de Fossil)…</string>
@@ -202,4 +205,13 @@
     <string name="message">Message</string>
     <string name="reply">Répondre</string>
     <string name="post_pending">Envoyé : il paraîtra après l’accord d’une personne modératrice.</string>
+    <string name="edit_post">Modifier le message</string>
+    <string name="delete_post">Supprimer le message</string>
+    <string name="delete_post_sure">Le message est vidé ; Fossil garde ses versions précédentes dans l’historique.</string>
+    <string name="approve_post">Approuver</string>
+    <string name="reject_post">Refuser</string>
+    <string name="reject_post_sure">Le message en attente est retiré définitivement.</string>
+    <string name="post_waiting">En attente d’approbation</string>
+    <string name="post_deleted">Message supprimé</string>
+    <string name="posts_waiting">%1$d en attente</string>
 </resources>

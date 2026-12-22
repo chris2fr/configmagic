@@ -1,4 +1,9 @@
 {
+  "Anonymous": "Anonyme",
+  "Subscriber": "Abonné",
+  "Developer": "Développeur",
+  "Moderator": "Modérateur",
+  "Developer: keeps the records and makes changes. Reader: consults them. Moderator: a developer who also approves what waits. Subscriber: only signs up for e-mail notices. Anonymous: only what the project gives anyone signed in. Administrator: manages the accounts.": "Développeur : tient les fiches et fait les changements. Lecteur : les consulte. Modérateur : un développeur qui approuve aussi ce qui attend. Abonné : peut seulement s’inscrire aux avis par e-mail. Anonyme : seulement ce que le projet donne à toute personne connectée. Administrateur : gère les comptes.",
  "\"On commit\" sends each commit. The other choices also sync both ways at that interval while ConfigMagic is open.": "« À la validation » envoie chaque validation. Les autres choix synchronisent aussi dans les deux sens à cet intervalle, tant que ConfigMagic est ouvert.",
  "(bundled or on your PATH)": "(intégré ou dans votre PATH)",
  "(changed)": "(modifié)",

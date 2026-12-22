@@ -153,22 +153,25 @@ configmagic-server admin --repos /var/fossil \
 
 Le fichier de configuration, les moyens de connexion (`header`, `bearer`, `oidc`), le service des comptes, la page de demande et le service de la liste d'hôte relèvent de `configmagic-server` : voir [configmagic-server](server.md).
 
-## Lecteur, contributeur, administrateur
+## Les rôles
 
-Le site nomme en clair les catégories de Fossil ; les lettres de Fossil sont sous **Détails**.
+Le site donne à chaque compte l’un des noms de Fossil ; les lettres de Fossil sont sous **Détails**.
 
-| Rôle | Lettre | Nom dans Fossil |
+| Rôle | Lettres | En gestion de configuration |
 |---|---|---|
-| Lecteur | `u` | reader : peut ce que dit le compte `reader` du projet |
-| Contributeur (par défaut) | `v` | developer : peut ce que dit le compte `developer` du projet |
-| Administrateur | `a` | administrator |
+| Développeur (par défaut) | `v` | tient les fiches et fait les changements |
+| Lecteur | `u` | les consulte : client, direction, audit |
+| Modérateur | `v5lq` | un développeur qui approuve aussi les messages du forum, les changements du wiki et des tickets en attente |
+| Abonné | `7p` | peut seulement s’inscrire aux avis par e-mail, là où le projet en envoie |
+| Anonyme | `p` | aucun droit propre : seulement ce que le projet donne à toute personne connectée |
+| Administrateur | `a` | gère aussi les comptes du projet |
 
-Ce que peut une catégorie se règle **dans chaque projet**, sur ces deux comptes (sous **Comptes de Fossil lui-même** ici, ou dans *Admin → Users* de Fossil), et change d’un coup pour toute la catégorie. Quand l’un a encore sa valeur de départ de Fossil, ConfigMagic le remplit à sa première utilisation, car sinon un projet privé ne donne rien à lire :
+Ce que peuvent les développeurs et les lecteurs se règle **dans chaque projet**, sur ses comptes `developer` et `reader`, et change d’un coup pour tout le monde. Quand l’un a encore sa valeur de départ de Fossil, ConfigMagic le remplit à sa première utilisation, car sinon un projet privé ne donne rien à lire :
 
 - `reader` : `ghjorzp`, lire et copier le projet, changer son mot de passe ;
 - `developer` : `fghijkmnoprwc234`, aussi déposer des fichiers, écrire des pages de wiki et des tickets, publier sur le forum sans modération. Retirez `4` pour que les messages soient d’abord vérifiés.
 
-Une valeur que vous avez réglée n’est jamais modifiée. Les comptes qui ont leurs propres lettres les gardent : choisissez à nouveau le rôle pour les passer dans la catégorie.
+Une valeur que vous avez réglée n’est jamais modifiée. Les comptes qui ont leurs propres lettres les gardent : choisissez à nouveau le rôle pour les mettre à jour.
 
 Quand l'envoi d'e-mails est réglé (`notify`), la personne qui a demandé l'accès est informée de la réponse, favorable ou non.
 

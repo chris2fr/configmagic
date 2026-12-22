@@ -193,7 +193,10 @@
     <string name="req_sent">Запрос отправлен. Кто-то из администраторов проекта рассмотрит его и ответит вам сам; отсюда вам письмо не придёт.</string>
     <string name="req_fail">Не удалось отправить запрос:</string>
     <string name="adm_reader">Читатель</string>
-    <string name="adm_contributor">Участник</string>
+    <string name="adm_developer">Разработчик</string>
+    <string name="adm_moderator">Модератор</string>
+    <string name="adm_subscriber">Подписчик</string>
+    <string name="adm_anonymous">Аноним</string>
     <string name="adm_administrator">Администратор</string>
     <string name="adm_custom">Особые права</string>
     <string name="adm_details">Подробности (буквы Fossil)…</string>
@@ -202,4 +205,13 @@
     <string name="message">Сообщение</string>
     <string name="reply">Ответ</string>
     <string name="post_pending">Отправлено: появится после одобрения модератором.</string>
+    <string name="edit_post">Изменить сообщение</string>
+    <string name="delete_post">Удалить сообщение</string>
+    <string name="delete_post_sure">Сообщение будет очищено; Fossil сохранит прежние версии в истории.</string>
+    <string name="approve_post">Одобрить</string>
+    <string name="reject_post">Отклонить</string>
+    <string name="reject_post_sure">Ожидающее сообщение будет удалено навсегда.</string>
+    <string name="post_waiting">Ожидает одобрения</string>
+    <string name="post_deleted">Удалённое сообщение</string>
+    <string name="posts_waiting">Ожидают одобрения: %1$d</string>
 </resources>

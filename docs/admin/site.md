@@ -157,22 +157,25 @@ configmagic-server admin --repos /var/fossil \
 
 The configuration file, the sign-in backends (`header`, `bearer`, `oidc`), the accounts service, the request page and the host list service belong to `configmagic-server`: see [configmagic-server](server.md).
 
-## Reader, contributor, administrator
+## Roles
 
-The site names Fossil's own categories in plain words; Fossil's letters are under **Details**.
+The site gives each account one of Fossil’s own names; Fossil’s letters are under **Details**.
 
-| Role | Letter | Fossil's name |
+| Role | Letters | In configuration management |
 |---|---|---|
-| Reader | `u` | reader: may do what the project's `reader` account says |
-| Contributor (the default) | `v` | developer: may do what the project's `developer` account says |
-| Administrator | `a` | administrator |
+| Developer (the default) | `v` | keeps the records and makes changes |
+| Reader | `u` | consults them: a client, a manager, an auditor |
+| Moderator | `v5lq` | a developer who also approves forum posts, wiki changes and ticket changes that wait |
+| Subscriber | `7p` | only signs up for e-mail notices, where the project sends them |
+| Anonymous | `p` | no right of its own: only what the project gives anyone signed in |
+| Administrator | `a` | also manages the project’s accounts |
 
-What a category may do is set **in each project**, on those two accounts (under **Fossil's own accounts** here, or in Fossil's *Admin → Users*), and changes for everyone in the category at once. Where one still has Fossil's starting value, ConfigMagic fills it the first time it is used, because a private project lets nobody read otherwise:
+What developers and readers may do is set **in each project**, on its `developer` and `reader` accounts, and changes for everyone at once. Where one still has Fossil’s starting value, ConfigMagic fills it the first time it is used, because a private project lets nobody read otherwise:
 
 - `reader`: `ghjorzp`, read and copy the project, change their own password;
 - `developer`: `fghijkmnoprwc234`, also check in files, write wiki pages and tickets, post to the forum without moderation. Take away `4` to have forum posts checked first.
 
-A value you have set yourself is never changed. Accounts that already have their own letters keep them: choose the role again to move them to the category.
+A value you have set yourself is never changed. Accounts that already have their own letters keep them: choose the role again to move them.
 
 When e-mail is set up (`notify`), the person who asked for access is told the answer, accepted or refused.
 

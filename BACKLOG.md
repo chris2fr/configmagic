@@ -5,6 +5,8 @@ Things noticed and not done yet. Newest first. Delete a line when it is done.
 ## v0.2.9 (chosen 2026-12-22)
 
 - **Android forum**: edit and delete posts, and approve or reject waiting ones, each shown only when Fossil's own rights allow it.
+- Built: the forum items above and the roles under Fossil’s names. Untried on a phone.
+- **Fossil itself** (2.28, checked): anyone who may post can rewrite another person’s post with a hand-made request to its web pages; the earlier version stays in history. The app refuses it. Consider blocking it at the door.
 - **Rights**: accounts made automatically get Fossil's developer category (fixed on the working branch).
 
 ## Orders (added 2026-12-22)
