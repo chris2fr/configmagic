@@ -166,6 +166,27 @@ func (a *App) PickFolder() (string, error) {
 	return runtime.OpenDirectoryDialog(a.ctx, runtime.OpenDialogOptions{Title: "Choose a folder for the checkout"})
 }
 
+// Opener gives the program that opens this project's folder, and the default one.
+func (a *App) Opener(group string) (map[string]any, error) {
+	d, err := core.GroupDir(group)
+	if err != nil {
+		return nil, err
+	}
+	return map[string]any{"command": core.FolderOpener(d), "default": core.GetOpener()}, nil
+}
+
+// SetOpener chooses the program for this project's folder ("" = the default).
+func (a *App) SetOpener(group, command string) (map[string]any, error) {
+	d, err := core.GroupDir(group)
+	if err != nil {
+		return nil, err
+	}
+	if err := core.SetFolderOpener(d, command); err != nil {
+		return nil, err
+	}
+	return a.Opener(group)
+}
+
 // OpenFolder opens the group's working folder in the file manager.
 func (a *App) OpenFolder(group string) (text, error) {
 	return a.run(group, func(d string) (string, error) { return "Opened " + d, core.OpenFolder(d) })

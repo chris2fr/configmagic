@@ -284,6 +284,7 @@ const desktopCalls = {
   merge: (A, p) => A.Merge(p.group, p.name, p.integrate === '1'),
   undo: (A, p) => A.Undo(p.group),
   openfolder: (A, p) => A.OpenFolder(p.group),
+  opener: (A, p, post) => post ? A.SetOpener(p.group, p.command || '') : A.Opener(p.group),
   prefs: (A, p, post) => post ? A.SetPrefs(p.opener || '', p.work_root || '', p.fossil_path || '', p.admin_url || '', p.clone_server || '', +p.sync_minutes || 0, p.no_update_check === '1') : A.Prefs(),
   syncstatus: (A, p) => A.SyncStatus(p.group),
   newversion: (A) => A.NewVersion(),
@@ -412,6 +413,10 @@ const select = guard(async name => {
     <div class="row"><input id="pname" placeholder="display name"></div>
     <div class="row"><textarea id="pdesc" rows="3" placeholder="description"></textarea></div>
     <div class="row"><button id="psave">Save details</button></div>
+    <h2>Open folder with</h2>
+    <div class="row"><select id="opmode" aria-label="Open folder with"><option value="">Default</option><option value="custom">Custom program</option></select>
+      <input id="opcmd" aria-label="Program" placeholder="for example thunar or nautilus --new-window" hidden><button id="opsave">Save</button></div>
+    <p class="muted" id="opdefault"></p>
     <h2>Skin</h2>
     <p class="muted" id="skinstat"></p>
     <div class="row"><select id="skl" aria-label="Default language"><option value="fr">Français</option><option value="en">English</option><option value="ar">العربية</option></select>
@@ -453,6 +458,17 @@ const select = guard(async name => {
   applyI18n($('main'));
   wireTabs();
   api('project', { group: name }).then(r => { $('pname').value = r.name; $('pdesc').value = r.description; }).catch(() => {});
+  // the program for this project's folder; "Default" is the one in Settings, else the system's
+  const showOpener = r => {
+    $('opmode').value = r.command ? 'custom' : ''; $('opcmd').value = r.command; $('opcmd').hidden = !r.command;
+    $('opdefault').textContent = t('Default:') + ' ' + (r.default || t("the system's file manager"));
+  };
+  api('opener', { group: name }).then(showOpener).catch(() => {});
+  $('opmode').onchange = () => { $('opcmd').hidden = !$('opmode').value; if ($('opmode').value) $('opcmd').focus(); };
+  $('opsave').onclick = guard(async () => {
+    const command = $('opmode').value ? $('opcmd').value.trim() : '';
+    showOpener(await api('opener', { group: name, command }, true)); toast('Saved');
+  });
   $('psave').onclick = guard(async () => { await api('project', { group: name, name: $('pname').value, description: $('pdesc').value }, true); toast('Details saved'); });
   const skinInfo = () => api('skin', { group: name }).then(k => {
     $('skinstat').textContent = !k.applied ? t('No ConfigMagic skin applied.')

@@ -253,6 +253,14 @@ func (s *server) routes() http.Handler {
 		}
 		return map[string]any{"text": out}, err
 	})))
+	mux.HandleFunc("/api/opener", s.guard(s.withGroup(func(d string, r *http.Request) (any, error) {
+		if r.Method == http.MethodPost {
+			if err := core.SetFolderOpener(d, r.URL.Query().Get("command")); err != nil {
+				return nil, err
+			}
+		}
+		return map[string]any{"command": core.FolderOpener(d), "default": core.GetOpener()}, nil
+	})))
 	mux.HandleFunc("/api/openfolder", s.guard(mustPost(s.withGroup(func(d string, _ *http.Request) (any, error) {
 		return map[string]any{"text": "Opened " + d}, core.OpenFolder(d)
 	}))))
