@@ -23,8 +23,8 @@ type projectURLRule struct {
 }
 
 // ParseProjectURLRules checks the rules once, at start, and rejects a bad one by name.
-func ParseProjectURLRules(rules []string) ([]projectURLRule, error) {
-	var out []projectURLRule
+func ParseProjectURLRules(rules []string) (ProjectURLRules, error) {
+	var out ProjectURLRules
 	for _, r := range rules {
 		pat, tmpl, ok := strings.Cut(r, "=")
 		if !ok || pat == "" || tmpl == "" {
@@ -61,8 +61,14 @@ func safeProjectURL(raw string) bool {
 }
 
 // projectURL is the public address of a project, or "" when no rule matches.
-func (s *Server) projectURL(project string) string {
-	for _, r := range s.urlRules {
+func (s *Server) projectURL(project string) string { return s.urlRules.For(project) }
+
+// ProjectURLRules are checked rules, in order.
+type ProjectURLRules []projectURLRule
+
+// For is the address the rules give a project, or "".
+func (rules ProjectURLRules) For(project string) string {
+	for _, r := range rules {
 		rest := ""
 		if r.exact {
 			if project != r.prefix {

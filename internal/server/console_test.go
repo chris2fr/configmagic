@@ -61,7 +61,8 @@ func TestConsole(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan error, 1)
 	go func() {
-		done <- RunConsole(ctx, "console", []string{"--repos", repos, "--emails-dir", emails, "--state-dir", state, "--listen", "unix:" + sock, "--audit", filepath.Join(d, "audit"), "--reserve-mb", "1", "--max-file-mb", "1"}, io.Discard, io.Discard)
+		done <- RunConsole(ctx, "console", []string{"--repos", repos, "--emails-dir", emails, "--state-dir", state, "--listen", "unix:" + sock, "--audit", filepath.Join(d, "audit"), "--reserve-mb", "1", "--max-file-mb", "1",
+			"--project-url", "*=https://fossil.example.org/*", "--access-url", "*=https://acces.example.org/?fixe=1&projet=*", "--admin-url", "*=https://admin.example.org/*"}, io.Discard, io.Discard)
 	}()
 	defer func() {
 		cancel()
@@ -150,6 +151,30 @@ func TestConsole(t *testing.T) {
 		_, _, raw := call(who, "GET", "/api/projects", "")
 		if !strings.Contains(raw, `"projects":[]`) {
 			t.Errorf("%s sees %v %s", who, m, raw)
+		}
+	}
+	// the project's other views; the administration page only for its administrators
+	for who, admin := range map[string]bool{ann: false, owner: true} {
+		_, _, raw := call(who, "GET", "/api/projects", "")
+		var d struct {
+			Projects []struct {
+				Name  string
+				Links map[string]string
+			}
+		}
+		json.Unmarshal([]byte(raw), &d)
+		for _, p := range d.Projects {
+			if p.Links["fossil"] != "https://fossil.example.org/"+p.Name || p.Links["access"] != "https://acces.example.org/?fixe=1&projet="+p.Name || (p.Links["admin"] != "") != admin {
+				t.Errorf("%s: %+v", who, p)
+			}
+		}
+		if len(d.Projects) != 2 {
+			t.Error(who, raw)
+		}
+	}
+	for path, want := range map[string]int{"/essai": 200, "/team/essai": 200, "/a/b/c/d": 404, "/api/nothing": 404, "/.x": 404} {
+		if code, _, _ := call(ann, "GET", path, ""); code != want {
+			t.Errorf("%s: %d", path, code)
 		}
 	}
 	code, m = post(ann, "open", map[string]any{"area": "mine"})

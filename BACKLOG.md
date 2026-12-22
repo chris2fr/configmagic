@@ -17,12 +17,13 @@ From [people](design/user-review-2026-12.md) and [situations](design/user-review
 - **App**: "Go to version" has to be typed; let it be chosen in the history.
 - **Website**: code colouring is loaded from cdnjs; the menu takes three lines at about 1100 pixels.
 - **VS Code extension**: clone, sync, branches, the French and Russian texts, and desktop VS Code are untried.
-- **Console**: not deployed; untried on a phone.
+- **Console**: untried on a phone.
 - **Android**: wiki writing and opening or saving a file are untried on a real phone.
 
 ## Templates (added 2026-12-22)
 
-- To decide before building ([proposal](design/templates.md)): are the three templates the right ones, are the names of the lines fixed, wiki or files for servers. Best source: a project that is already kept well.
+- The three templates are our guess: compare them with a project that is already kept well.
+- The Russian text needs the Russian reader; publishing a local project does not send its ticket types.
 
 ## v0.2.0 (added 2026-12-22)
 
@@ -59,4 +60,3 @@ From [people](design/user-review-2026-12.md) and [situations](design/user-review
 
 Done in v0.1.12: two sites, `/en/` and `/fr/`, each with its own menu, search and theme words, and a landing page at `/` that picks the language from the browser (`?choose` shows the choice). Left: a French page that has no English twin (or the reverse) gets no language link; keep `docs/` and `docs-fr/` in step by hand.
 - **One look on every site** (2026-12-22): the bar and title band are one line of CSS, `Bar` in `internal/pagestyle/pagestyle.go`, copied word for word in each site; `TestOneLook` names a copy that differs. Left: the website keeps its own typeface (IBM Plex) while the others use the device's; the website's menu takes two lines on a small laptop.
-- **Templates**: the Russian text needs the Russian reader; publishing a local project does not send its ticket types.

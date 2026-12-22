@@ -61,11 +61,11 @@ Fossil has a live chat per project (`/chat`, right `C`). Before turning it on: i
 
 ## console.configmagic.com: working copies on the server
 
-ConfigMagic in a browser, on a working copy kept on the server. Built on 2026-12-22 (`configmagic-server console`, [design/console.md](design/console.md)), not yet deployed: one copy per project, shared by the people who may write to it.
+ConfigMagic in a browser, on a working copy kept on the server. Built on 2026-12-22 (`configmagic-server console`, [design/console.md](design/console.md)), deployed the same day: one copy per project, shared by the people who may write to it. Links to the other views of the project come with v0.2.7.
 
 Next:
 
-- The deployment module (`nix/console.nix`) and its sign-in client, then a trial on a test project.
+- Confirm on the real server: a commit reaches the project, and nothing is shown to someone who is not signed in.
 - Try it on a phone.
 - Later, if asked: branches and merging, a copy per person (written, switched off).
 

@@ -59,6 +59,7 @@ Every setting can be a flag or a key of the configuration file; **a flag wins ov
 | `--requests-dir DIR` | `requests_dir` | Where access requests are kept |
 | `--skin-sso-logout URL` | `skin_sso_logout` | Sign-out address written into applied skins |
 | `--project-url PATTERN=URL` (repeatable) | `project_urls` | Public address of each project, for the admin page links |
+| `--console-url PATTERN=URL` (repeatable, v0.2.7) | `console_urls` | Each project's page in the console, linked for those who may write |
 | `--listen ADDR` | `listen` | Address of the administration site (default `127.0.0.1:8099`) |
 | `--user-header NAME`, `--trusted-proxy ADDR` (repeatable) | `auth` | The `header` sign-in backend |
 | `--accounts-every D`, `--accounts-revoke` | `services.accounts` | The accounts service |
@@ -88,7 +89,7 @@ Durations such as `5m` must be at least a minute. A configuration the program do
 }
 ```
 
-Keys are `listen`, `repos`, `emails_dir`, `admins`, `host_list`, `requests_dir`, `audit`, `skin_sso_logout`, `project_urls`, `auth`, `services`. An unknown key is refused (a typo must not turn a protection off), and so is any key whose name holds `secret`, `password` or `token` and that is not a pointer (`…_file` or `…_env`): secrets never go in the file. With a file, a missing `auth` list is an error: the server will not start without a sign-in backend. Four backends exist so far, `header`, `bearer`, `oidc` and `password`; the others in the design (`mtls`, `oauth2`, `fossil`) are refused with "not available yet". Backends are tried in the listed order, the first that recognises the request wins, and a bad credential stops the request (it never falls through to a weaker backend).
+Keys are `listen`, `repos`, `emails_dir`, `admins`, `host_list`, `requests_dir`, `audit`, `skin_sso_logout`, `project_urls`, `console_urls`, `auth`, `services`. An unknown key is refused (a typo must not turn a protection off), and so is any key whose name holds `secret`, `password` or `token` and that is not a pointer (`…_file` or `…_env`): secrets never go in the file. With a file, a missing `auth` list is an error: the server will not start without a sign-in backend. Four backends exist so far, `header`, `bearer`, `oidc` and `password`; the others in the design (`mtls`, `oauth2`, `fossil`) are refused with "not available yet". Backends are tried in the listed order, the first that recognises the request wins, and a bad credential stops the request (it never falls through to a weaker backend).
 
 **`bearer`** accepts an OpenID Connect access token in `Authorization: Bearer …`, which is what the apps hold after **My account**. No proxy is needed for those requests.
 

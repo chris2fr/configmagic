@@ -51,6 +51,7 @@ type Config struct {
 	AccountsEvery     time.Duration      // > 0: the accounts service runs at start and then this often
 	AccountsRevoke    bool               // the accounts service also removes the rights of people who left a list
 	ProjectURLs       []string           // optional rules PATTERN=URL giving each project's public address (see projecturl.go)
+	ConsoleURLs       []string           // the same, for its page in the console
 	Notify            Notify             // optional: e-mail the administrators about access requests
 }
 
@@ -63,10 +64,10 @@ type Server struct {
 	cache  map[string]cachedUsers
 	descs  map[string]cachedText
 
-	urlRules []projectURLRule
-	front    *frontState
-	sends    sendLog        // how often each person used the request page
-	mail     sync.WaitGroup // e-mails on their way
+	urlRules, consoleRules ProjectURLRules
+	front                  *frontState
+	sends                  sendLog        // how often each person used the request page
+	mail                   sync.WaitGroup // e-mails on their way
 }
 
 type cachedUsers struct {
@@ -98,7 +99,8 @@ func New(cfg Config) *Server {
 		cfg.Auth = &auth.Header{Header: cfg.UserHeader, Trusted: auth.Loopback}
 	}
 	rules, _ := ParseProjectURLRules(cfg.ProjectURLs) // the command line has already refused bad ones
-	return &Server{cfg: cfg, cache: map[string]cachedUsers{}, urlRules: rules}
+	consoles, _ := ParseProjectURLRules(cfg.ConsoleURLs)
+	return &Server{cfg: cfg, cache: map[string]cachedUsers{}, urlRules: rules, consoleRules: consoles}
 }
 
 // A project is a Fossil file under the repositories folder, named by its path without
@@ -280,6 +282,16 @@ func (s *Server) visible(email string) (list []string, global bool) {
 	return
 }
 
+// MayAdminister says whether this person sees the project on the administration site.
+func (s *Server) MayAdminister(email, project string) bool {
+	email = strings.ToLower(email)
+	if s.isGlobalAdmin(email) {
+		return true
+	}
+	us, err := s.users(project)
+	return err == nil && isProjectAdmin(us, email)
+}
+
 func (s *Server) allowedEmails(project string) []string {
 	if !validProject(project) || s.cfg.EmailsDir == "" {
 		return nil
@@ -369,13 +381,19 @@ func (s *Server) Handler() http.Handler {
 		if list == nil {
 			list = []string{}
 		}
-		urls := map[string]string{}
+		urls, consoles := map[string]string{}, map[string]string{}
 		for _, p := range list {
 			if u := s.projectURL(p); u != "" {
 				urls[p] = u
 			}
+			// only for those the console would let in: an administrator may lack the right to write
+			if u := s.consoleRules.For(p); u != "" {
+				if _, _, ok := s.CheckinRight(email, p); ok {
+					consoles[p] = u
+				}
+			}
 		}
-		writeJSON(w, http.StatusOK, map[string]any{"email": email, "global": global, "projects": list, "urls": urls,
+		writeJSON(w, http.StatusOK, map[string]any{"email": email, "global": global, "projects": list, "urls": urls, "consoles": consoles,
 			"version": s.cfg.Version, "skin_version": core.BundledSkinVersion()})
 	}))
 	mux.HandleFunc("/api/users", proj(func(w http.ResponseWriter, project string, us []User) {

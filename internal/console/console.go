@@ -40,6 +40,14 @@ type Config struct {
 	Reserve   int64 // free space that must remain on the disk
 	IdleAfter time.Duration
 	Audit     string
+	Links     func(email, project string) Links // the project's other views; nil for none
+}
+
+// Links are the addresses of a project's other views, "" for those this person has not.
+type Links struct {
+	Fossil string `json:"fossil,omitempty"`
+	Access string `json:"access,omitempty"`
+	Admin  string `json:"admin,omitempty"`
 }
 
 // Defaults fills what was not given.
@@ -753,6 +761,7 @@ func (c *Console) Tidy() (removed int) {
 type Project struct {
 	Name   string `json:"name"`
 	Opened bool   `json:"opened"` // the shared copy is there
+	Links  Links  `json:"links"`
 }
 
 func (c *Console) projects(email string) []Project {
@@ -763,7 +772,11 @@ func (c *Console) projects(email string) []Project {
 			continue
 		}
 		_, e := os.Stat(filepath.Join(r.base, "project-code"))
-		out = append(out, Project{Name: name, Opened: e == nil})
+		p := Project{Name: name, Opened: e == nil}
+		if c.cfg.Links != nil {
+			p.Links = c.cfg.Links(email, name)
+		}
+		out = append(out, p)
 	}
 	return out
 }

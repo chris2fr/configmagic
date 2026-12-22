@@ -21,6 +21,7 @@ type FileConfig struct {
 	Audit         string       `json:"audit"`
 	SkinSSOLogout string       `json:"skin_sso_logout"`
 	ProjectURLs   []string     `json:"project_urls"`
+	ConsoleURLs   []string     `json:"console_urls"`
 	Auth          []AuthConfig `json:"auth"`
 	// what the server says about itself to the apps (public values only)
 	Discovery struct {

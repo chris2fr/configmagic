@@ -84,6 +84,12 @@ in {
       example = ["fossil/*=https://fossil.example.org/*"];
       description = "Adresses publiques des projets (règles --project-url, la première qui correspond l'emporte): sans elles la page d'un projet n'a pas de lien « Open Fossil UI ». Le motif porte sur le nom vu par serve-admin (dossier compris).";
     };
+    adressesConsole = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [];
+      example = ["*=https://console.example.org/*"];
+      description = "Page de chaque projet dans la console (règles --console-url, comme adressesProjets); montrée à qui peut y écrire. Demande la v0.2.7.";
+    };
     issuerUrl = lib.mkOption {type = lib.types.str; description = "Émetteur OIDC (Keycloak).";};
     issuerHote = lib.mkOption {type = lib.types.str; description = "Nom d'hôte de l'émetteur.";};
     source = lib.mkOption {
@@ -203,7 +209,8 @@ in {
           "--requests-dir ${cfg.demandes}"
         ] ++ lib.optionals (cfg.fichierHote != null) [
           "--host-list ${cfg.fichierHote}"
-        ] ++ map (r: "--project-url ${r}") cfg.adressesProjets);
+        ] ++ map (r: "--project-url ${r}") cfg.adressesProjets
+          ++ map (r: "--console-url ${r}") cfg.adressesConsole);
         StateDirectory = "configmagic-admin"; # /var/lib/configmagic-admin, inscriptible malgré ProtectSystem=strict
         Restart = "on-failure";
         RestartSec = 3;

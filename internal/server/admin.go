@@ -101,6 +101,8 @@ func adminFlags(prog string, args []string, errOut io.Writer, extra func(*flag.F
 	fs.Var(&proxies, "trusted-proxy", "address or range (10.0.0.0/8) allowed to set the user header, repeatable; default: this machine only. Required when listening on a non-loopback address")
 	var urlRules multiFlag
 	fs.Var(&urlRules, "project-url", "PATTERN=URL, repeatable: a project's public address, shown as links on the administration page (e.g. 'fossil/*=https://fossil.example.org/*'); the first matching rule wins")
+	var consoleRules multiFlag
+	fs.Var(&consoleRules, "console-url", "PATTERN=URL, repeatable: a project's page in the console, shown next to it to those who may write (e.g. '*=https://console.example.org/*')")
 	accEvery := fs.Duration("accounts-every", 0, "create the Fossil accounts of the people on the lists, at start and then this often (for example 5m); 0 = never")
 	accRevoke := fs.Bool("accounts-revoke", false, "the accounts service also removes the rights of e-mail accounts that are on no list (administrators are only reported)")
 	reqListen := fs.String("request-page-listen", "", "serve the public \"ask for access\" page on this address (needs --requests-dir); keep it on 127.0.0.1 behind your front door")
@@ -143,6 +145,9 @@ func adminFlags(prog string, args []string, errOut io.Writer, extra func(*flag.F
 		pick("audit", audit, fc.Audit)
 		pick("skin-sso-logout", logout, fc.SkinSSOLogout)
 		pick("listen", listen, fc.Listen)
+		if !set["console-url"] {
+			consoleRules = append(multiFlag(nil), fc.ConsoleURLs...)
+		}
 		if !set["project-url"] {
 			urlRules = append(multiFlag(nil), fc.ProjectURLs...)
 		}
@@ -237,6 +242,9 @@ func adminFlags(prog string, args []string, errOut io.Writer, extra func(*flag.F
 	if _, err := adminsrv.ParseProjectURLRules(urlRules); err != nil {
 		return adminsrv.Config{}, "", fmt.Errorf("%s: %w", prog, err)
 	}
+	if _, err := adminsrv.ParseProjectURLRules(consoleRules); err != nil {
+		return adminsrv.Config{}, "", fmt.Errorf("%s: %w", prog, err)
+	}
 	if *accEvery < 0 || (*accEvery > 0 && *accEvery < time.Minute) {
 		return adminsrv.Config{}, "", fmt.Errorf("%s: --accounts-every must be at least a minute", prog)
 	}
@@ -282,7 +290,7 @@ func adminFlags(prog string, args []string, errOut io.Writer, extra func(*flag.F
 	if !isLoopbackAddr(*listen) && !explicit {
 		return adminsrv.Config{}, "", fmt.Errorf("%s: listening on %s, which is not this machine, needs --trusted-proxy (the addresses allowed to say who is signed in)", prog, *listen)
 	}
-	return adminsrv.Config{ProjectURLs: urlRules, ReposDir: *repos, EmailsDir: *emails, AdminsFile: *admins, HostList: *hostList, RequestsDir: *requests, AuditFile: *audit, SkinSSOLogout: *logout, Auth: chain, Version: Version, Discovery: disc, AccountsEvery: *accEvery, AccountsRevoke: *accRevoke, RequestPageListen: *reqListen, FrontListen: *frontListen, FrontHTTPS: *frontHTTPS, FrontMaxProcs: *frontProcs, StateDir: *stateDir, HostListEvery: *hostEvery, Notify: notify}, *listen, nil
+	return adminsrv.Config{ProjectURLs: urlRules, ConsoleURLs: consoleRules, ReposDir: *repos, EmailsDir: *emails, AdminsFile: *admins, HostList: *hostList, RequestsDir: *requests, AuditFile: *audit, SkinSSOLogout: *logout, Auth: chain, Version: Version, Discovery: disc, AccountsEvery: *accEvery, AccountsRevoke: *accRevoke, RequestPageListen: *reqListen, FrontListen: *frontListen, FrontHTTPS: *frontHTTPS, FrontMaxProcs: *frontProcs, StateDir: *stateDir, HostListEvery: *hostEvery, Notify: notify}, *listen, nil
 }
 
 // BuildAuth turns the configured backends into a chain. explicit says every header backend

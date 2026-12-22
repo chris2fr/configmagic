@@ -32,6 +32,10 @@ func RunConsole(ctx context.Context, prog string, args []string, out, errOut io.
 	f.StringVar(&cfg.StateDir, "state-dir", "", "folder the console keeps its working copies in (required)")
 	listen := f.String("listen", "", "unix:/path/to/socket, or 127.0.0.1:PORT (required)")
 	header := f.String("user-header", "X-Forwarded-Email", "header the sign-in proxy fills with the e-mail")
+	var fossilURLs, accessURLs, adminURLs multiFlag
+	f.Var(&fossilURLs, "project-url", "PATTERN=URL, repeatable: a project's own pages, linked from the console (e.g. '*=https://fossil.example.org/*')")
+	f.Var(&accessURLs, "access-url", "PATTERN=URL, repeatable: where to ask for access to a project (e.g. '*=https://access.example.org/?project=*')")
+	f.Var(&adminURLs, "admin-url", "PATTERN=URL, repeatable: a project's page on the administration site, linked for its administrators (e.g. '*=https://admin.example.org/*')")
 	f.StringVar(&cfg.Audit, "audit", "", "file every change is appended to")
 	maxFile := f.Int64("max-file-mb", 5, "largest file written, in MB")
 	maxCopy := f.Int64("max-copy-mb", 200, "largest working copy, in MB")
@@ -49,6 +53,14 @@ func RunConsole(ctx context.Context, prog string, args []string, out, errOut io.
 		}
 	}
 	cfg.MaxFile, cfg.MaxCopy, cfg.MaxTotal, cfg.Reserve = *maxFile<<20, *maxCopy<<20, *maxTotal<<20, *reserve<<20
+
+	var rules [3]adminsrv.ProjectURLRules
+	for i, list := range []multiFlag{fossilURLs, accessURLs, adminURLs} {
+		var err error
+		if rules[i], err = adminsrv.ParseProjectURLRules(list); err != nil {
+			return fmt.Errorf("%s: %w", prog, err)
+		}
+	}
 
 	network, address := "tcp", *listen
 	if p, unix := strings.CutPrefix(*listen, "unix:"); unix {
@@ -70,7 +82,15 @@ func RunConsole(ctx context.Context, prog string, args []string, out, errOut io.
 	_ = os.Setenv("HOME", home)
 	_ = os.Setenv("FOSSIL_HOME", home)
 
-	c, err := console.New(cfg, adminsrv.New(admin))
+	access := adminsrv.New(admin)
+	cfg.Links = func(email, project string) console.Links {
+		l := console.Links{Fossil: rules[0].For(project), Access: rules[1].For(project)}
+		if u := rules[2].For(project); u != "" && access.MayAdminister(email, project) {
+			l.Admin = u
+		}
+		return l
+	}
+	c, err := console.New(cfg, access)
 	if err != nil {
 		return err
 	}

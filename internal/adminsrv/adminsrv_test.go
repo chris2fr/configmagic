@@ -665,6 +665,31 @@ func TestWhoamiGivesProjectURLs(t *testing.T) {
 	}
 }
 
+// The console is linked only for those who may write files, administrators included.
+func TestWhoamiLinksTheConsole(t *testing.T) {
+	s := setup(t)
+	s.consoleRules, _ = ParseProjectURLRules([]string{"*=https://console.example.org/*"})
+	for _, who := range []string{"root@example.org", "boss@example.org"} {
+		req := httptest.NewRequest("GET", "/api/whoami", nil)
+		req.Header.Set("X-Forwarded-Email", who)
+		rec := httptest.NewRecorder()
+		s.Handler().ServeHTTP(rec, req)
+		var d struct {
+			Projects []string
+			Consoles map[string]string
+		}
+		if err := json.Unmarshal(rec.Body.Bytes(), &d); err != nil || len(d.Projects) == 0 {
+			t.Fatal(err, rec.Body.String())
+		}
+		for _, p := range d.Projects {
+			_, _, may := s.CheckinRight(who, p)
+			if (d.Consoles[p] == "https://console.example.org/"+p) != may {
+				t.Errorf("%s, %s: may write %v, link %q", who, p, may, d.Consoles[p])
+			}
+		}
+	}
+}
+
 func TestDefaultTrustsOnlyThisMachine(t *testing.T) {
 	s := setup(t)
 	s.cfg.Auth = nil

@@ -116,6 +116,24 @@ in {
       description = "Adresses admises à la porte de la console, une par ligne. Les droits sur chaque projet sont vérifiés ensuite par la console. Le fichier d'hôte tenu par le site d'administration (option fichierHote du module admin) convient.";
     };
     depots = lib.mkOption {type = lib.types.str; description = "Dossier des <projet>.fossil. La console y écrit (validations): groupe fossil, dossiers 2770.";};
+    adressesFossil = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [];
+      example = ["fossil/*=https://fossil.example.org/*"];
+      description = "Pages Fossil de chaque projet (règles MOTIF=ADRESSE, la première qui correspond l'emporte; mêmes règles que adressesProjets du module admin). Donne aussi le lien vers l'application. Vide: pas de lien.";
+    };
+    adressesAcces = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [];
+      example = ["*=https://acces.example.org/?fixe=1&projet=*"];
+      description = "Demande d'accès limitée à un projet (mêmes règles).";
+    };
+    adressesAdmin = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [];
+      example = ["*=https://admin.example.org/*"];
+      description = "Page de chaque projet sur le site d'administration (mêmes règles); montrée à ses seuls administrateurs.";
+    };
     portFront = lib.mkOption {type = lib.types.port; description = "Port local de l'nginx dédié (127.0.0.1 seulement), à fournir.";};
     portSso = lib.mkOption {type = lib.types.port; description = "Port local de l'oauth2-proxy dédié (127.0.0.1 seulement), à fournir.";};
     maxFichierMo = lib.mkOption {type = lib.types.ints.positive; default = 5; description = "Plus grand fichier écrit, en Mo.";};
@@ -176,7 +194,9 @@ in {
             "--max-copy-mb ${toString cfg.maxCopieMo}"
             "--max-total-mb ${toString cfg.maxTotalMo}"
             "--reserve-mb ${toString cfg.reserveMo}"
-          ];
+          ] + lib.concatMapStrings (r: " --project-url ${r}") cfg.adressesFossil
+            + lib.concatMapStrings (r: " --access-url ${r}") cfg.adressesAcces
+            + lib.concatMapStrings (r: " --admin-url ${r}") cfg.adressesAdmin;
           StateDirectory = "configmagic-console";
           StateDirectoryMode = "0700";
           RuntimeDirectory = "configmagic-console";

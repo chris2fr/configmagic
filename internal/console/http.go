@@ -10,9 +10,13 @@ import (
 	"net/http"
 	"os"
 	"path"
+	"regexp"
 
 	"github.com/chris2fr/configmagic/web"
 )
+
+// the page itself: "/", or "/<project>" to open on that project (the page checks the name)
+var pageRe = regexp.MustCompile(`^/$|^(/[A-Za-z0-9][A-Za-z0-9._-]*){1,3}$`)
 
 type request struct {
 	Project string `json:"project"`
@@ -115,7 +119,7 @@ func (c *Console) Handler(who func(*http.Request) (string, bool)) http.Handler {
 	}
 
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/" || r.Method != http.MethodGet {
+		if !pageRe.MatchString(r.URL.Path) || r.Method != http.MethodGet {
 			http.NotFound(w, r)
 			return
 		}
@@ -126,6 +130,7 @@ func (c *Console) Handler(who func(*http.Request) (string, bool)) http.Handler {
 		h.Set("X-Content-Type-Options", "nosniff")
 		_, _ = w.Write(web.Console)
 	})
+	mux.HandleFunc("/api/", http.NotFound)
 	mux.HandleFunc("/api/projects", signed(func(w http.ResponseWriter, r *http.Request, email string) {
 		reply(w, 200, map[string]any{"email": email, "projects": c.projects(email)})
 	}))

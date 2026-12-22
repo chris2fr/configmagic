@@ -59,6 +59,7 @@ Chaque réglage est une option ou une clé du fichier de configuration ; **une o
 | `--requests-dir DOSSIER` | `requests_dir` | Où sont gardées les demandes d'accès |
 | `--skin-sso-logout URL` | `skin_sso_logout` | Adresse de déconnexion écrite dans les thèmes appliqués |
 | `--project-url MOTIF=URL` (répétable) | `project_urls` | Adresse publique de chaque projet, pour les liens de la page d'administration |
+| `--console-url MOTIF=URL` (répétable, v0.2.7) | `console_urls` | Page de chaque projet dans la console, montrée à qui peut y écrire |
 | `--listen ADRESSE` | `listen` | Adresse du site d'administration (par défaut `127.0.0.1:8099`) |
 | `--user-header NOM`, `--trusted-proxy ADRESSE` (répétable) | `auth` | Le moyen de connexion `header` |
 | `--accounts-every D`, `--accounts-revoke` | `services.accounts` | Le service des comptes |
@@ -88,7 +89,7 @@ Les durées comme `5m` doivent être d'au moins une minute. Une configuration qu
 }
 ```
 
-Les clés sont `listen`, `repos`, `emails_dir`, `admins`, `host_list`, `requests_dir`, `audit`, `skin_sso_logout`, `project_urls`, `auth`, `services`. Une clé inconnue est refusée (une faute de frappe ne doit pas désactiver une protection), de même que toute clé dont le nom contient `secret`, `password` ou `token` et qui n'est pas un pointeur (`…_file` ou `…_env`) : les secrets ne vont jamais dans le fichier. Avec un fichier, une liste `auth` absente est une erreur : le serveur ne démarre pas sans moyen de connexion. Quatre moyens existent pour l'instant, `header`, `bearer`, `oidc` et `password` ; les autres du plan (`mtls`, `oauth2`, `fossil`) sont refusés avec « not available yet ». Ils sont essayés dans l'ordre de la liste, le premier qui reconnaît la requête l'emporte, et un identifiant invalide arrête la requête (jamais de repli vers un moyen plus faible).
+Les clés sont `listen`, `repos`, `emails_dir`, `admins`, `host_list`, `requests_dir`, `audit`, `skin_sso_logout`, `project_urls`, `console_urls`, `auth`, `services`. Une clé inconnue est refusée (une faute de frappe ne doit pas désactiver une protection), de même que toute clé dont le nom contient `secret`, `password` ou `token` et qui n'est pas un pointeur (`…_file` ou `…_env`) : les secrets ne vont jamais dans le fichier. Avec un fichier, une liste `auth` absente est une erreur : le serveur ne démarre pas sans moyen de connexion. Quatre moyens existent pour l'instant, `header`, `bearer`, `oidc` et `password` ; les autres du plan (`mtls`, `oauth2`, `fossil`) sont refusés avec « not available yet ». Ils sont essayés dans l'ordre de la liste, le premier qui reconnaît la requête l'emporte, et un identifiant invalide arrête la requête (jamais de repli vers un moyen plus faible).
 
 **`bearer`** accepte un jeton d'accès OpenID Connect dans `Authorization: Bearer …`, ce que détiennent les applications après **Mon compte**. Aucun proxy n'est nécessaire pour ces requêtes.
 
