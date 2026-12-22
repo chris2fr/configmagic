@@ -8,6 +8,9 @@ import pathlib
 
 site = pathlib.Path(__file__).resolve().parent.parent / "site"
 
+# the top of every ConfigMagic site: the same line as Bar in internal/pagestyle/pagestyle.go (a test compares them)
+BAR = ":root{--bar:#2e1f7a;--head:#4a32b0}@media (prefers-color-scheme:dark){:root{--bar:#1d1350;--head:#2e1f7a}}.cm-bar,.cm-head{color:#fff;padding:.4rem max(1rem,calc(50% - 35rem));display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.2rem 1rem;line-height:1.4}.cm-bar{background:var(--bar);font-size:.9rem;padding-top:max(.4rem,env(safe-area-inset-top))}.cm-bar a,.cm-bar b,.cm-bar a:visited{color:#e0d9ff;text-decoration:none;font-weight:400}.cm-bar a:hover{color:#fff;text-decoration:underline}.cm-bar a.cm-brand,.cm-bar a.cm-brand:visited{display:flex;align-items:center;gap:.5rem;color:#fff;font-size:1.05rem;font-weight:700}.cm-brand img{display:block;width:38px;height:30px;filter:none}.cm-bar nav{display:flex;flex-wrap:wrap;margin:0 -.6rem;min-height:0;overflow:hidden}.cm-bar nav>*{padding:.3rem .6rem;margin-inline-start:-1px}.cm-bar nav a:focus-visible{outline-offset:-3px}.cm-bar nav>*+*{border-inline-start:1px solid #6a5bb5}.cm-bar nav b,.cm-bar nav b a,.cm-bar nav b a:visited{color:#fff;font-weight:700}.cm-head{background:var(--head);padding-top:.8rem;padding-bottom:.8rem}.cm-head h1{margin:0;font-size:1.4rem;font-weight:600;line-height:1.3;color:#fff}.cm-head button{background:transparent;color:#fff;border-color:#9d8fe6}.cm-head button.on{background:#fff;color:#2e1f7a;border-color:#fff}"
+
 LANDING = """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -20,26 +23,26 @@ LANDING = """<!DOCTYPE html>
 <link rel="alternate" hreflang="x-default" href="en/">
 <noscript><meta http-equiv="refresh" content="8;url=en/"></noscript>
 <style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;font:1.1rem/1.5 system-ui,sans-serif;color:#1b1f24;background:#f6f7f9;text-align:center}
-main{padding:2rem;max-width:34rem}
+body{margin:0;min-height:100vh;display:grid;grid-template-rows:auto 1fr;font:1.1rem/1.5 system-ui,sans-serif;color:#1b1f24;background:#f6f7f9;text-align:center}
+main{padding:2rem;max-width:34rem;margin:auto}
 img{width:160px;height:auto}
 h1{font-size:1.8rem;margin:.5rem 0 1.5rem}
 .go{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
 .go a{display:block;min-width:9rem;padding:.9rem 1.4rem;border-radius:8px;background:#5b3fd1;color:#fff;text-decoration:none;font-weight:600}
 .go a:focus,.go a:hover{background:#4a32b0}
 :focus-visible{outline:3px solid #f5b400;outline-offset:2px}
-.sites{margin-top:2rem;font-size:.9rem}.sites a{margin:0 .4rem;color:#5b3fd1}
 p{color:#667085}
-@media (prefers-color-scheme:dark){body{background:#14161a;color:#e8eaed}p{color:#9aa3b2}.go a{background:#7357e4}.go a:focus,.go a:hover{background:#5b3fd1}.sites a{color:#b9aef7}}
-</style>
+@media (prefers-color-scheme:dark){body{background:#14161a;color:#e8eaed}p{color:#9aa3b2}.go a{background:#7357e4}.go a:focus,.go a:hover{background:#5b3fd1}}
+
+__BAR__</style>
 </head>
 <body>
+<div class="cm-bar"><a class="cm-brand" href="https://www.configmagic.com/"><img src="en/img/cat.svg" alt="" width="38" height="30">ConfigMagic</a><nav aria-label="ConfigMagic"><b aria-current="page">www</b><a href="https://public.configmagic.com/">Public</a><a href="https://fossil.configmagic.com/">Fossil</a><a href="https://www.configmagic.com/en/download/">App</a><a href="https://acces.configmagic.com/">Accès · Access</a><a href="https://admin.configmagic.com/">Admin</a><a href="https://resdigita.org/">resdigita.org</a></nav></div>
 <main>
 <img src="en/img/logo.svg" alt="">
 <h1>ConfigMagic.com</h1>
 <p>Choose your language · Choisissez votre langue</p>
 <div class="go"><a href="en/" lang="en" hreflang="en">English</a><a href="fr/" lang="fr" hreflang="fr">Français</a></div>
-<p class="sites"><strong aria-current="page">www</strong> | <a href="https://public.configmagic.com/">Public</a> | <a href="https://fossil.configmagic.com/">Fossil</a> | <a href="https://www.configmagic.com/en/download/">App</a> | <a href="https://acces.configmagic.com/">Accès · Access</a> | <a href="https://admin.configmagic.com/">Admin</a> | <a href="https://resdigita.org/">resdigita.org</a></p>
 <p><small>__VERSION__</small></p>
 </main>
 <script>
@@ -68,18 +71,18 @@ NOT_FOUND = """<!DOCTYPE html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>404 · ConfigMagic.com</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:1.1rem/1.5 system-ui,sans-serif;color:#1b1f24;background:#f6f7f9;text-align:center}main{padding:2rem;max-width:34rem}a{color:#5b3fd1;font-weight:600}@media (prefers-color-scheme:dark){body{background:#14161a;color:#e8eaed}a{color:#b9aef7}}</style></head>
-<body><main>
+<style>body{margin:0;min-height:100vh;display:grid;grid-template-rows:auto 1fr;font:1.1rem/1.5 system-ui,sans-serif;color:#1b1f24;background:#f6f7f9;text-align:center}main{padding:2rem;max-width:34rem;margin:auto}a{color:#5b3fd1;font-weight:600}@media (prefers-color-scheme:dark){body{background:#14161a;color:#e8eaed}a{color:#b9aef7}}
+__BAR__</style></head>
+<body><div class="cm-bar"><a class="cm-brand" href="https://www.configmagic.com/"><img src="/en/img/cat.svg" alt="" width="38" height="30">ConfigMagic</a><nav aria-label="ConfigMagic"><b><a href="https://www.configmagic.com/">www</a></b><a href="https://public.configmagic.com/">Public</a><a href="https://fossil.configmagic.com/">Fossil</a><a href="https://www.configmagic.com/en/download/">App</a><a href="https://acces.configmagic.com/">Accès · Access</a><a href="https://admin.configmagic.com/">Admin</a><a href="https://resdigita.org/">resdigita.org</a></nav></div><main>
 <img src="/en/img/logo.svg" alt="" width="96" height="96">
 <h1>404</h1>
 <p lang="en">This page does not exist. <a href="/en/">Go to the English site</a>.</p>
 <p lang="fr">Cette page n'existe pas. <a href="/fr/">Aller au site français</a>.</p>
-<p><small><strong><a href="https://www.configmagic.com/">www</a></strong> | <a href="https://public.configmagic.com/">Public</a> | <a href="https://fossil.configmagic.com/">Fossil</a> | <a href="https://www.configmagic.com/en/download/">App</a> | <a href="https://acces.configmagic.com/">Accès · Access</a> | <a href="https://admin.configmagic.com/">Admin</a> | <a href="https://resdigita.org/">resdigita.org</a></small></p>
 </main></body></html>
 """
 
-(site / "index.html").write_text(LANDING.replace("__VERSION__", html.escape(os.environ.get("SITE_VERSION_LINE", ""))), encoding="utf-8")
-(site / "404.html").write_text(NOT_FOUND, encoding="utf-8")
+(site / "index.html").write_text(LANDING.replace("__BAR__", BAR).replace("__VERSION__", html.escape(os.environ.get("SITE_VERSION_LINE", ""))), encoding="utf-8")
+(site / "404.html").write_text(NOT_FOUND.replace("__BAR__", BAR), encoding="utf-8")
 n = 0
 for f in sorted((site / "en").rglob("index.html")):
     u = f.parent.relative_to(site / "en").as_posix()

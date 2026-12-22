@@ -210,8 +210,7 @@ func (s *Server) frontDenied(w http.ResponseWriter, r *http.Request, guess strin
 			link += `<p><a href="` + html.EscapeString(u) + `">Create a project / Créer un projet / Создать проект</a></p>`
 		}
 	}
-	fmt.Fprint(w, pagestyle.Page(r.Host, r.URL.Path, "en", "No access", `<h1>No access</h1>
-<p>You are signed in, but you are not allowed to open this page.</p><p lang="fr">Vous êtes connecté·e, mais vous n’avez pas le droit d’ouvrir cette page.</p><p lang="ru">Вы вошли, но у вас нет права открыть эту страницу.</p>`+link))
+	fmt.Fprint(w, pagestyle.Page(r.Host, r.URL.Path, pagestyle.Lang(r.Header.Get("Accept-Language")), "No access", `<p>You are signed in, but you are not allowed to open this page.</p><p lang="fr">Vous êtes connecté·e, mais vous n’avez pas le droit d’ouvrir cette page.</p><p lang="ru">Вы вошли, но у вас нет права открыть эту страницу.</p>`+link))
 }
 
 // frontHome lists the projects the person may reach, and those that are protected or public.
@@ -222,12 +221,11 @@ func (s *Server) frontHome(w http.ResponseWriter, r *http.Request, email string)
 // frontHomePage writes the listing; email is empty for a visitor who is not signed in.
 func (s *Server) frontHomePage(w http.ResponseWriter, r *http.Request, email string, list []DirectoryEntry) {
 	var b strings.Builder
-	name := html.EscapeString(firstOr(s.cfg.Discovery.Name, "ConfigMagic"))
 	who := `<a href="/?signin=1">Sign in / Se connecter / Войти</a>`
 	if email != "" {
 		who = html.EscapeString(email) + ` · <a href="/logout">Sign out / Se déconnecter / Выйти</a>`
 	}
-	b.WriteString(`<h1>` + name + `</h1><p class="muted">` + who + `</p><ul class="list">`)
+	b.WriteString(`<p class="muted">` + who + `</p><ul class="list">`)
 	for _, p := range list {
 		label := p.Role
 		switch {
@@ -254,7 +252,7 @@ func (s *Server) frontHomePage(w http.ResponseWriter, r *http.Request, email str
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
-	_, _ = w.Write([]byte(pagestyle.Page(r.Host, r.URL.Path, "en", firstOr(s.cfg.Discovery.Name, "ConfigMagic"), b.String())))
+	_, _ = w.Write([]byte(pagestyle.Page(r.Host, r.URL.Path, pagestyle.Lang(r.Header.Get("Accept-Language")), firstOr(s.cfg.Discovery.Name, "ConfigMagic"), b.String())))
 }
 
 // scriptFor writes (when it differs) the one-line CGI script Fossil reads and returns its path.

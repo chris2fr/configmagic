@@ -12,8 +12,8 @@ import (
 const CSS = `:root{--bg:#f6f7f9;--fg:#1b1f24;--muted:#667085;--card:#fff;--line:#dde1e7;--accent:#5b3fd1;--bad:#b42318;color-scheme:light dark;font:16px/1.45 system-ui,sans-serif}
 @media (prefers-color-scheme:dark){:root{--bg:#14161a;--fg:#e8eaed;--muted:#9aa3b2;--card:#1e2127;--line:#2f343c;--accent:#7357e4;--bad:#f97066}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
-main{max-width:40rem;margin:0 auto}
+body{margin:0;background:var(--bg);color:var(--fg)}
+main{max-width:72rem;margin:0 auto;padding:1rem max(1rem,env(safe-area-inset-right)) max(1rem,env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left))}main>*{max-width:40rem}
 h1{font-size:1.25rem;margin:.5rem 0}
 a{color:var(--accent)}@media (prefers-color-scheme:dark){a{color:#b9aef7}}
 :focus-visible{outline:3px solid #f5b400;outline-offset:2px}
@@ -25,8 +25,13 @@ label{display:block;margin:1rem 0 .25rem;color:var(--muted);font-size:.9rem}
 input,button{font:inherit;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}
 input{width:100%}
 button{cursor:pointer;margin-top:1.5rem}button.primary,button[type=submit]{background:var(--accent);border-color:var(--accent);color:#fff}
-.sites{margin:2rem 0 1rem;font-size:.85rem;color:var(--muted)}.sites>a,.sites>b{color:inherit;padding:0 .55rem}.sites>*+*{border-left:1px solid var(--line)}.sites b{color:var(--fg)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}`
+
+// Bar is the style of the top of every ConfigMagic site: the violet bar with the links between
+// the sites (.cm-bar) and the title band under it (.cm-head). The very same text is in each page
+// that cannot read this package (the website, the Fossil skin, web/*.html, services/*.py);
+// TestOneLook says which copy differs.
+const Bar = `:root{--bar:#2e1f7a;--head:#4a32b0}@media (prefers-color-scheme:dark){:root{--bar:#1d1350;--head:#2e1f7a}}.cm-bar,.cm-head{color:#fff;padding:.4rem max(1rem,calc(50% - 35rem));display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.2rem 1rem;line-height:1.4}.cm-bar{background:var(--bar);font-size:.9rem;padding-top:max(.4rem,env(safe-area-inset-top))}.cm-bar a,.cm-bar b,.cm-bar a:visited{color:#e0d9ff;text-decoration:none;font-weight:400}.cm-bar a:hover{color:#fff;text-decoration:underline}.cm-bar a.cm-brand,.cm-bar a.cm-brand:visited{display:flex;align-items:center;gap:.5rem;color:#fff;font-size:1.05rem;font-weight:700}.cm-brand img{display:block;width:38px;height:30px;filter:none}.cm-bar nav{display:flex;flex-wrap:wrap;margin:0 -.6rem;min-height:0;overflow:hidden}.cm-bar nav>*{padding:.3rem .6rem;margin-inline-start:-1px}.cm-bar nav a:focus-visible{outline-offset:-3px}.cm-bar nav>*+*{border-inline-start:1px solid #6a5bb5}.cm-bar nav b,.cm-bar nav b a,.cm-bar nav b a:visited{color:#fff;font-weight:700}.cm-head{background:var(--head);padding-top:.8rem;padding-bottom:.8rem}.cm-head h1{margin:0;font-size:1.4rem;font-weight:600;line-height:1.3;color:#fff}.cm-head button{background:transparent;color:#fff;border-color:#9d8fe6}.cm-head button.on{background:#fff;color:#2e1f7a;border-color:#fff}`
 
 // icon is the ConfigMagic favicon (branding/icon.svg), inlined so every page is self-contained.
 const icon = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsbGVkYnk9InQiPgogIDx0aXRsZSBpZD0idCI+Q29uZmlnTWFnaWM8L3RpdGxlPgogIDxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0ic3YiIGN4PSIwLjM1IiBjeT0iMC4zIiByPSIwLjkiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2VlZjBmMCIvPjxzdG9wIG9mZnNldD0iMC42IiBzdG9wLWNvbG9yPSIjYmNjMGMwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjOGY5MzkzIi8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9InVybCgjc3YpIi8+PHJlY3QgeD0iMiIgeT0iMiIgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiByeD0iMTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2I1ZTNiMCIgc3Ryb2tlLXdpZHRoPSIzIi8+PGcgc3Ryb2tlPSIjMmYzMzUwIiBzdHJva2Utd2lkdGg9IjMuNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48cGF0aCBkPSJNMTEgMzggTDEzIDI0IEwyMyAzMnogTTUzIDM4IEw1MSAyNCBMNDEgMzJ6IiBmaWxsPSIjYWViNWM2Ii8+PGVsbGlwc2UgY3g9IjMyIiBjeT0iNDMiIHJ4PSIyMSIgcnk9IjE1IiBmaWxsPSIjYWViNWM2Ii8+PHBhdGggZD0iTTIyIDMyIEwyNCA2IEg0MCBMNDIgMzJ6IiBmaWxsPSIjZmZmZGY2Ii8+PC9nPjxwYXRoIGQ9Ik0yMy40IDE0IEg0MC42IEw0MS4yIDIxIEgyMi44eiBNMjIuNiAyNiBINDEuNCBMNDEuOCAzMiBIMjIuMnoiIGZpbGw9IiNkNjNiM2IiLz48cGF0aCBkPSJNMjIgMzIgTDI0IDYgSDQwIEw0MiAzMnoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJmMzM1MCIgc3Ryb2tlLXdpZHRoPSIzLjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48ZWxsaXBzZSBjeD0iMzIiIGN5PSIzMiIgcng9IjI1IiByeT0iNC41IiBmaWxsPSIjZDYzYjNiIiBzdHJva2U9IiMyZjMzNTAiIHN0cm9rZS13aWR0aD0iMy40Ii8+PGNpcmNsZSBjeD0iMjQiIGN5PSI0MyIgcj0iNC42IiBmaWxsPSIjZThmZjdhIiBzdHJva2U9IiMyZjMzNTAiIHN0cm9rZS13aWR0aD0iMi40Ii8+PGNpcmNsZSBjeD0iNDAiIGN5PSI0MyIgcj0iNC42IiBmaWxsPSIjZThmZjdhIiBzdHJva2U9IiMyZjMzNTAiIHN0cm9rZS13aWR0aD0iMi40Ii8+PGVsbGlwc2UgY3g9IjI0IiBjeT0iNDMiIHJ4PSIxLjUiIHJ5PSIzLjYiIGZpbGw9IiMxYjEwMzAiLz48ZWxsaXBzZSBjeD0iNDAiIGN5PSI0MyIgcng9IjEuNSIgcnk9IjMuNiIgZmlsbD0iIzFiMTAzMCIvPjxwYXRoIGQ9Ik0yOS41IDQ5IGg1IGwtMi41IDN6IiBmaWxsPSIjZmY3YWEyIi8+Cjwvc3ZnPgo="
@@ -72,18 +77,32 @@ func Sites(lang, host, path string) string {
 // Version is the program's version, shown at the foot of every page; "" shows none.
 var Version string
 
-// Page wraps body (already safe HTML) in a complete page. lang is "en", "fr" or "ru"; the title is escaped.
+// Lang picks the page's language from the browser's Accept-Language header.
+func Lang(accept string) string {
+	accept = strings.ToLower(accept)
+	for _, l := range []string{"fr", "ru"} {
+		if strings.HasPrefix(accept, l) {
+			return l
+		}
+	}
+	return "en"
+}
+
+// Page wraps body (already safe HTML) in a complete page. lang is "en", "fr" or "ru"; the title,
+// shown in the band at the top, is escaped.
 func Page(host, path, lang, title, body string) string {
 	if lang != "fr" && lang != "ru" {
 		lang = "en"
 	}
-	return `<!doctype html><html lang="` + lang + `"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>` + html.EscapeString(title) + `</title><link rel="icon" href="` + icon + `"><style>` + CSS + `.brand{display:inline-block;margin:0 0 1rem}.brand img{width:101px;height:80px;display:block}.sites .editor{display:block;margin-top:.4rem}</style></head>
-<body><main><a class="brand" href="https://www.configmagic.com/"><img src="` + logo + `" alt="ConfigMagic" width="101" height="80"></a>` + body + `<nav class="sites" aria-label="ConfigMagic">` + Sites(lang, host, path) + `</nav>` + versionLine() + `</main></body></html>`
+	title = html.EscapeString(title)
+	return `<!doctype html><html lang="` + lang + `"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>` + title + `</title><link rel="icon" href="` + icon + `"><style>` + CSS + "\n" + Bar + `</style></head>
+<body><div class="cm-bar"><a class="cm-brand" href="https://www.configmagic.com/"><img src="` + logo + `" alt="" width="38" height="30">ConfigMagic</a><nav aria-label="ConfigMagic">` + Sites(lang, host, path) + `</nav></div>
+<header class="cm-head"><h1>` + title + `</h1></header><main>` + body + versionLine() + `</main></body></html>`
 }
 
 func versionLine() string {
 	if Version == "" {
 		return ""
 	}
-	return `<p class="sites">configmagic-server ` + html.EscapeString(Version) + `</p>`
+	return `<p class="muted"><small>configmagic-server ` + html.EscapeString(Version) + `</small></p>`
 }

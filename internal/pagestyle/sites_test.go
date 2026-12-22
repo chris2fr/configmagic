@@ -1,6 +1,7 @@
 package pagestyle
 
 import (
+	"os"
 	"strings"
 	"testing"
 )
@@ -23,5 +24,22 @@ func TestSites(t *testing.T) {
 			t.Errorf("%s: %s", name, s)
 		}
 		last = i
+	}
+}
+
+// Every site starts with the same bar: each copy of its style is the one in this package.
+func TestOneLook(t *testing.T) {
+	for _, f := range []string{"web/admin.html", "web/request.html", "web/console.html", "services/fossil-public.py", "services/acces-demandes.py",
+		"docs/css/custom.css", "scripts/make-landing.py", "skins/configmagic-multilingual/css.txt"} {
+		b, err := os.ReadFile("../../" + f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(string(b), Bar) {
+			t.Errorf("%s: its .cm-bar style is not pagestyle.Bar", f)
+		}
+	}
+	if p := Page("fossil.configmagic.com", "/", "fr", "Mes <dépôts>", "<p>x</p>"); !strings.Contains(p, Bar) || !strings.Contains(p, "<h1>Mes &lt;dépôts&gt;</h1>") || strings.Count(p, "<h1>") != 1 {
+		t.Error(p)
 	}
 }

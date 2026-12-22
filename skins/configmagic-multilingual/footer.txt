@@ -9,7 +9,6 @@
       html "Propulsé par <a href='https://fossil-scm.org'>Fossil</a> $release_version — Page générée en [expr {([utime]+[stime])/1000.0}] ms"
     }
   </th1>
-  <nav class="sites" id="cm-sites" aria-label="ConfigMagic"></nav>
 </footer>
 
 <script nonce="$nonce">
@@ -17,21 +16,8 @@
   var lang = document.documentElement.lang || "fr";
   var prefixes = ["fr/", "en/", "ar/"];
   var activePrefix = lang + "/";
-
-  // Links between the ConfigMagic sites (the other sites only on configmagic.com hosts). The
-  // one we are on is bold, and still a link away from its home page.
-  var fr = lang == "fr", h = location.hostname, base = "https://www.configmagic.com/" + (fr ? "fr" : "en") + "/";
-  var L = [["www.configmagic.com", base, "www"], ["public.configmagic.com", "https://public.configmagic.com/", "Public"], ["fossil.configmagic.com", "https://fossil.configmagic.com/", "Fossil"], ["", base + "download/", fr ? "Application" : "App"], ["acces.configmagic.com", "https://acces.configmagic.com/", fr ? "Accès" : "Access"], ["admin.configmagic.com", "https://admin.configmagic.com/", "Admin"], ["", "https://resdigita.org/", "resdigita.org"]];
-  if (!/(^|\.)configmagic\.com$/.test(h)) L = [L[0], L[2], L[3], L[6]];
-  var nav = document.getElementById("cm-sites");
-  if (nav) L.forEach(function(x) {
-    var a = document.createElement("a"); a.href = x[1]; a.textContent = x[2];
-    if (x[0] !== h) { nav.appendChild(a); return; }
-    var b = document.createElement("b");
-    if (location.pathname === "/") { b.textContent = x[2]; b.setAttribute("aria-current", "page"); }
-    else b.appendChild(a);
-    nav.appendChild(b);
-  });
+  // Remember the language that was picked (Fossil's pages refuse scripts written inside links).
+  if (/[?&]lang=(fr|en|ar)(&|$)/.test(location.search)) document.cookie = "lang=" + lang + ";path=/;max-age=31536000;samesite=lax";
 
   var T = {fr:["Rechercher","Sélectionner","Option","Contenu défilant"], en:["Search","Select","Option","Scrollable content"], ar:["بحث","تحديد","خيار","محتوى قابل للتمرير"]}[lang] || ["Search","Select","Option","Scrollable content"];
   // Scrolling areas must be reachable by keyboard.

@@ -45,9 +45,16 @@ func RunFossil(dir string, args ...string) (string, error) {
 	if bin == "" {
 		return "", errors.New(fossilMissing())
 	}
+	input := ""
+	if len(args) > 0 && args[0] == "sql" {
+		args, input = longSQL(args)
+	}
 	cmd := exec.Command(bin, args...)
 	cmd.Dir = dir
 	cmd.Env = withFossilUser(os.Environ())
+	if input != "" {
+		cmd.Stdin = strings.NewReader(input)
+	}
 	var out bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &out
 	err := cmd.Run()
@@ -56,8 +63,8 @@ func RunFossil(dir string, args ...string) (string, error) {
 		// `fossil sql` prints "Error: attempt to write a readonly database" and
 		// still exits 0, so a failed write would look like a success.
 		for _, l := range strings.Split(s, "\n") {
-			if strings.HasPrefix(l, "Error:") {
-				return s, fmt.Errorf("fossil sql: %s", strings.TrimSpace(strings.TrimPrefix(l, "Error:")))
+			if m := sqlErrorRe.FindString(l); m != "" {
+				return s, fmt.Errorf("fossil sql: %s", strings.TrimSpace(strings.TrimPrefix(l, m)))
 			}
 		}
 	}
@@ -65,6 +72,21 @@ func RunFossil(dir string, args ...string) (string, error) {
 		return s, fmt.Errorf("fossil %s: %s", strings.Join(args, " "), firstNonEmpty(s, err.Error()))
 	}
 	return s, nil
+}
+
+// sqlErrorRe is how `fossil sql` begins an error, for a query in its arguments or in its input.
+var sqlErrorRe = regexp.MustCompile(`^((Parse |Runtime )?[Ee]rror near line \d+|Error):`)
+
+// longSQL moves a long query from the arguments to the input: Windows refuses a command line over
+// 32 kB and Linux an argument over 128 kB, and a skin with its backup is longer than that.
+func longSQL(args []string) ([]string, string) {
+	for i, a := range args {
+		if len(a) > 16000 {
+			rest := append(append([]string{}, args[:i]...), args[i+1:]...)
+			return rest, ".bail on\n" + strings.TrimRight(a, "; \n") + ";\n"
+		}
+	}
+	return args, ""
 }
 
 // withFossilUser makes sure Fossil can tell who is committing. Fossil looks at

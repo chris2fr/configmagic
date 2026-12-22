@@ -394,7 +394,7 @@ func (p *Password) setCookie(w http.ResponseWriter, value string, ttl time.Durat
 func (p *Password) login(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Frame-Options", "DENY")
-	w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'")
+	w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'self'; frame-ancestors 'none'")
 	switch r.Method {
 	case http.MethodGet, http.MethodHead:
 		p.form(w, r, safeNext(r.URL.Query().Get("next")), "")
@@ -441,14 +441,7 @@ func (p *Password) logout(w http.ResponseWriter, r *http.Request) {
 }
 
 func (p *Password) form(w http.ResponseWriter, r *http.Request, next, msg string) {
-	al := strings.ToLower(r.Header.Get("Accept-Language"))
-	lang := "en"
-	switch {
-	case strings.HasPrefix(al, "fr"):
-		lang = "fr"
-	case strings.HasPrefix(al, "ru"):
-		lang = "ru"
-	}
+	lang := pagestyle.Lang(r.Header.Get("Accept-Language"))
 	t := map[string]string{"title": "Sign in", "email": "E-mail address", "pw": "Password", "go": "Sign in"}
 	if lang == "ru" {
 		t = map[string]string{"title": "Вход", "email": "Адрес e-mail", "pw": "Пароль", "go": "Войти"}
@@ -475,7 +468,6 @@ func (p *Password) form(w http.ResponseWriter, r *http.Request, next, msg string
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	e := html.EscapeString
 	var body strings.Builder
-	fmt.Fprintf(&body, `<h1>%s</h1>`, e(t["title"]))
 	if msg != "" {
 		fmt.Fprintf(&body, `<p class="err" role="alert">%s</p>`, e(msg))
 	}
