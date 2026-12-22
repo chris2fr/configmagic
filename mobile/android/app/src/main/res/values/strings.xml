@@ -50,6 +50,15 @@
     <string name="type">Type</string>
     <string name="description">Description</string>
     <string name="files">Files</string>
+    <string name="save_copy">Save a copy</string>
+    <string name="no_viewer">No app on this phone opens this kind of file: you can save it.</string>
+    <string name="file_saved">Saved.</string>
+    <string name="new_page">New page</string>
+    <string name="page_name">Page name</string>
+    <string name="page_text">Text (Markdown)</string>
+    <string name="edit_page">Edit</string>
+    <string name="discard">Discard my changes</string>
+    <string name="page_changed">This page was changed since you began editing. Copy your text, discard your changes, then edit again.</string>
     <string name="branches">Branches</string>
     <string name="server_address">Server address</string>
     <string name="bad_address">Enter a full https:// address.</string>

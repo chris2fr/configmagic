@@ -50,6 +50,15 @@
     <string name="type">Тип</string>
     <string name="description">Описание</string>
     <string name="files">Файлы</string>
+    <string name="save_copy">Сохранить копию</string>
+    <string name="no_viewer">Ни одно приложение на телефоне не открывает такой файл: его можно сохранить.</string>
+    <string name="file_saved">Сохранено.</string>
+    <string name="new_page">Новая страница</string>
+    <string name="page_name">Название страницы</string>
+    <string name="page_text">Текст (Markdown)</string>
+    <string name="edit_page">Изменить</string>
+    <string name="discard">Отменить мои изменения</string>
+    <string name="page_changed">Страница изменилась после начала правки. Скопируйте свой текст, отмените изменения и начните снова.</string>
     <string name="branches">Ветки</string>
     <string name="server_address">Адрес сервера</string>
     <string name="bad_address">Введите полный адрес https://.</string>

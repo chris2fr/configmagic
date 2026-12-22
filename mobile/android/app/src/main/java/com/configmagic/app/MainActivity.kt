@@ -10,6 +10,7 @@ import android.view.Gravity
 import android.view.Menu
 import android.view.View
 import android.webkit.CookieManager
+import android.webkit.MimeTypeMap
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -17,8 +18,10 @@ import android.webkit.WebViewClient
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.content.FileProvider
 import androidx.core.os.LocaleListCompat
 import androidx.core.view.GravityCompat
 import androidx.core.view.ViewCompat
@@ -29,8 +32,10 @@ import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.navigation.NavigationView
-import org.json.JSONObject
+import java.io.File
+import java.io.IOException
 import kotlin.concurrent.thread
+import org.json.JSONObject
 
 /**
  * ConfigMagic on Android: nothing is copied to the phone, and after sign-in nothing is a web
@@ -284,6 +289,7 @@ class MainActivity : AppCompatActivity() {
             rights = { can = it; buildMenu() },
             heading = { bar.title = name.substringAfterLast('/'); bar.subtitle = it },
             done = { pull.isRefreshing = false },
+            hand = ::hand,
         )
         repo = screen
         refresh = { screen.show() }
@@ -469,6 +475,41 @@ class MainActivity : AppCompatActivity() {
     }
 
     private var administering = false
+
+    /** The downloaded file waiting for the person to choose where to save it. */
+    private var saving: File? = null
+
+    private val saveAs = registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { to ->
+        val from = saving
+        saving = null
+        if (to == null || from == null) return@registerForActivityResult
+        thread {
+            val done = try {
+                contentResolver.openOutputStream(to)?.use { out -> from.inputStream().use { it.copyTo(out) } } != null
+            } catch (e: IOException) {
+                false
+            }
+            runOnUiThread { say(if (done) getString(R.string.file_saved) else getString(R.string.adm_failed, from.name)) }
+        }
+    }
+
+    /** A downloaded file goes to the phone's viewer for its kind; with none, or on request, it is saved. */
+    private fun hand(file: File, save: Boolean) {
+        if (!save) {
+            val kind = MimeTypeMap.getSingleton().getMimeTypeFromExtension(file.extension.lowercase()) ?: "application/octet-stream"
+            val view = Intent(Intent.ACTION_VIEW)
+                .setDataAndType(FileProvider.getUriForFile(this, "$packageName.files", file), kind)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            try {
+                startActivity(view)
+                return
+            } catch (e: ActivityNotFoundException) {
+                say(getString(R.string.no_viewer))
+            }
+        }
+        saving = file
+        saveAs.launch(file.name)
+    }
 
     private fun say(message: String) = android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_LONG).show()
 

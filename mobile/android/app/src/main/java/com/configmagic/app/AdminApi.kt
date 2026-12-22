@@ -2,6 +2,7 @@ package com.configmagic.app
 
 import android.webkit.CookieManager
 import org.json.JSONObject
+import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
@@ -9,12 +10,15 @@ import java.net.URL
 /** One HTTP exchange; replaced in tests. */
 typealias Send = (method: String, address: String, body: String?) -> Pair<Int, String>
 
+/** One file from the server into a file of the app; the HTTP status. Replaced in tests. */
+typealias Fetch = (address: String, into: File) -> Int
+
 /**
  * The administration server's own API, the one its web page uses (configmagic-server), with the
  * cookies the person's sign-in left in the app. It decides who may do what; nothing is decided
  * here. Called off the main thread.
  */
-class AdminApi(private val base: String, private val send: Send = ::overHttps) {
+class AdminApi(private val base: String, private val send: Send = ::overHttps, private val fetch: Fetch = ::fetchHttps) {
 
     /** missing: a server too old to know the request (it answers 404 with no JSON). */
     class Refused(message: String, val signIn: Boolean, val missing: Boolean = false) : IOException(message)
@@ -24,6 +28,19 @@ class AdminApi(private val base: String, private val send: Send = ::overHttps) {
         val more = params.joinToString("") { "&" + it.first + "=" + java.net.URLEncoder.encode(it.second, "UTF-8") }
         val query = "?project=" + java.net.URLEncoder.encode(project, "UTF-8") + more
         return answer(send("GET", base.trimEnd('/') + "/api/repo/" + what + query, null))
+    }
+
+    /** One file of a project, as it is on a branch or tag. */
+    fun download(project: String, ref: String, name: String, into: File) {
+        fun q(v: String) = java.net.URLEncoder.encode(v, "UTF-8")
+        val code = fetch(base.trimEnd('/') + "/api/repo/download?project=" + q(project) + "&ref=" + q(ref) + "&name=" + q(name), into)
+        // what a refusal says is in the file: it is read like any other answer, then thrown away
+        if (code != 200) {
+            val said = if (into.length() in 1..10_000) into.readText() else ""
+            into.delete()
+            answer(code to said)
+            throw Refused("HTTP $code", false)
+        }
     }
 
     fun get(path: String, project: String? = null): JSONObject {
@@ -64,6 +81,24 @@ private fun overHttps(method: String, address: String, body: String?): Pair<Int,
         val stream = if (code < 400) c.inputStream else c.errorStream
         val text = stream?.use { it.readBytes().toString(Charsets.UTF_8) } ?: ""
         return code to text
+    } finally {
+        c.disconnect()
+    }
+}
+
+private fun fetchHttps(address: String, into: File): Int {
+    if (plainHttps(address) == null) throw IOException("not an https address")
+    val c = URL(address).openConnection() as HttpURLConnection
+    try {
+        c.instanceFollowRedirects = false
+        c.connectTimeout = 15000
+        c.readTimeout = 60000
+        c.setRequestProperty("User-Agent", "ConfigMagic-Android")
+        CookieManager.getInstance().getCookie(address)?.let { c.setRequestProperty("Cookie", it) }
+        val code = c.responseCode
+        val stream = if (code < 400) c.inputStream else c.errorStream
+        into.outputStream().use { out -> stream?.use { it.copyTo(out) } }
+        return code
     } finally {
         c.disconnect()
     }

@@ -50,6 +50,15 @@
     <string name="type">Type</string>
     <string name="description">Description</string>
     <string name="files">Fichiers</string>
+    <string name="save_copy">Enregistrer une copie</string>
+    <string name="no_viewer">Aucune application de ce téléphone n’ouvre ce type de fichier : vous pouvez l’enregistrer.</string>
+    <string name="file_saved">Enregistré.</string>
+    <string name="new_page">Nouvelle page</string>
+    <string name="page_name">Nom de la page</string>
+    <string name="page_text">Texte (Markdown)</string>
+    <string name="edit_page">Modifier</string>
+    <string name="discard">Abandonner mes modifications</string>
+    <string name="page_changed">Cette page a changé depuis que vous avez commencé. Copiez votre texte, abandonnez vos modifications, puis modifiez à nouveau.</string>
     <string name="branches">Branches</string>
     <string name="server_address">Adresse du serveur</string>
     <string name="bad_address">Saisissez une adresse https:// complète.</string>

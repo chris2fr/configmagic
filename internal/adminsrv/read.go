@@ -9,7 +9,12 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"io"
+	"mime"
 	"net/http"
+	"os"
+	"path"
+	"path/filepath"
 	"sort"
 	"strconv"
 	"strings"
@@ -18,13 +23,17 @@ import (
 )
 
 const (
-	readLimit   = 200       // entries of a list
-	fileLimit   = 5000      // names of a tree
-	textLimit   = 400 << 10 // bytes of one file shown
-	forumThread = 200       // posts of a thread
+	readLimit     = 200       // entries of a list
+	fileLimit     = 5000      // names of a tree
+	textLimit     = 400 << 10 // bytes of one file shown
+	downloadLimit = 50 << 20  // bytes of one file handed over
+	forumThread   = 200       // posts of a thread
 )
 
 var errNotFound = errors.New("not found")
+
+// errTooBig: a file larger than what is handed over.
+var errTooBig = errors.New("too big")
 
 // repoReader runs read-only queries against one repository.
 type repoReader struct {
@@ -79,10 +88,16 @@ type rights struct {
 	NewTicket     bool `json:"ticket_new"`     // n
 	CommentTicket bool `json:"ticket_comment"` // c
 	EditTicket    bool `json:"ticket_edit"`    // w
+	// writing wiki pages, each only for someone who may read them
+	WikiNew  bool `json:"wiki_new"`  // f
+	WikiEdit bool `json:"wiki_edit"` // k
+	// who may publish where the project checks changes first
+	moderatesTickets bool // q
+	moderatesWiki    bool // l
 }
 
 func rightsOf(us []User, email string, global bool) rights {
-	every := rights{true, true, true, true, true, true, true}
+	every := rights{true, true, true, true, true, true, true, true, true, true, true}
 	if global {
 		return every
 	}
@@ -105,7 +120,13 @@ func rightsOf(us []User, email string, global bool) rights {
 	}
 	has := func(c string) bool { return strings.Contains(all, c) }
 	r := has("r")
-	return rights{has("o"), has("j"), r, has("2"), r && has("n"), r && has("c"), r && has("w")}
+	j := has("j")
+	return rights{
+		Code: has("o"), Wiki: j, Tickets: r, Forum: has("2"),
+		NewTicket: r && has("n"), CommentTicket: r && has("c"), EditTicket: r && has("w"),
+		WikiNew: j && has("f"), WikiEdit: j && has("k"),
+		moderatesTickets: has("q"), moderatesWiki: has("l"),
+	}
 }
 
 type entry struct {
@@ -184,25 +205,77 @@ func (r *repoReader) files(ref string) ([]string, error) {
 	return out, err
 }
 
-func (r *repoReader) fileText(ref, name string) (map[string]any, error) {
+// fileID is the artifact of one file as it is on a branch or tag.
+func (r *repoReader) fileID(ref, name string) (string, error) {
 	id, err := r.tip(ref)
 	if err != nil {
-		return nil, err
+		return "", err
 	}
 	var at []string
 	if id != "" {
 		if err := r.rows("SELECT json_quote(uuid) AS j FROM files_of_checkin("+sqlText(id)+") WHERE filename="+sqlText(name), &at); err != nil {
-			return nil, err
+			return "", err
 		}
 	}
 	if len(at) == 0 {
-		return nil, errNotFound
+		return "", errNotFound
+	}
+	return at[0], nil
+}
+
+// download sends one file as it is kept, whatever it holds. It is always sent as something
+// to save, never as a page: a project's file must not run on this site.
+func (r *repoReader) download(w http.ResponseWriter, ref, name string) error {
+	id, err := r.fileID(ref, name)
+	if err != nil {
+		return err
+	}
+	var size []int
+	if err := r.rows("SELECT json_quote(length(content("+sqlText(id)+"))) AS j", &size); err != nil || len(size) == 0 {
+		return errors.New("unexpected answer from Fossil")
+	}
+	if size[0] > downloadLimit {
+		return errTooBig
+	}
+	dir, err := os.MkdirTemp("", "configmagic-file-")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(dir)
+	file := filepath.Join(dir, "file")
+	if _, err := core.RunFossil(r.dir, "artifact", id, file, "-R", r.file); err != nil {
+		return err
+	}
+	f, err := os.Open(file)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	kind := mime.TypeByExtension(path.Ext(name))
+	if kind == "" {
+		kind = "application/octet-stream"
+	}
+	h := w.Header()
+	h.Set("Content-Type", kind)
+	h.Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": path.Base(name)}))
+	h.Set("Content-Length", strconv.Itoa(size[0]))
+	h.Set("X-Content-Type-Options", "nosniff")
+	h.Set("Content-Security-Policy", "sandbox")
+	h.Set("Cache-Control", "private, no-store")
+	_, _ = io.Copy(w, f) // the person may stop the download: there is nobody left to tell
+	return nil
+}
+
+func (r *repoReader) fileText(ref, name string) (map[string]any, error) {
+	id, err := r.fileID(ref, name)
+	if err != nil {
+		return nil, err
 	}
 	var info []struct {
 		Size   int `json:"size"`
 		Binary int `json:"binary"`
 	}
-	c := "content(" + sqlText(at[0]) + ")"
+	c := "content(" + sqlText(id) + ")"
 	if err := r.rows("SELECT json_object('size',length("+c+"),'binary',instr("+c+",x'00')>0) AS j", &info); err != nil || len(info) == 0 {
 		return nil, errors.New("unexpected answer from Fossil")
 	}
@@ -354,6 +427,30 @@ func (r *repoReader) wikiPages() (map[string]int, error) {
 	return out, err
 }
 
+// wikiVersion is the newest visible version of one page; Size 0 is a page that was emptied,
+// an empty ID one that never was.
+type wikiVersion struct {
+	ID   string `json:"id"`
+	Size int    `json:"size"`
+}
+
+func (r *repoReader) wikiVersion(name string) (wikiVersion, error) {
+	var list []wikiVersion
+	err := r.rows("SELECT json_object('id',b.uuid,'size',CAST(x.value AS INTEGER)) AS j FROM tag t JOIN tagxref x ON x.tagid=t.tagid "+
+		"JOIN blob b ON b.rid=x.rid WHERE t.tagname="+sqlText("wiki-"+name)+" AND x.rid NOT IN ("+r.hidden+") ORDER BY x.mtime DESC LIMIT 1", &list)
+	if err != nil || len(list) == 0 {
+		return wikiVersion{}, err
+	}
+	return list[0], nil
+}
+
+// setting tells whether an on/off setting of the repository is on.
+func (r *repoReader) setting(name string) (bool, error) {
+	var on []string
+	err := r.rows("SELECT json_quote(name) AS j FROM config WHERE name="+sqlText(name)+" AND lower(value) IN ('1','on','yes','true')", &on)
+	return len(on) > 0, err
+}
+
 type forumPost struct {
 	RID  int    `json:"rid"`
 	Prev int    `json:"prev"`
@@ -497,7 +594,7 @@ func (s *Server) readRoutes(mux *http.ServeMux) {
 		what := strings.TrimPrefix(req.URL.Path, "/api/repo/")
 		allowed, known := map[string]bool{
 			"home": true, "history": true, "checkin": may.Code, "files": may.Code, "file": may.Code,
-			"branches": may.Code, "tags": may.Code, "tickets": may.Tickets, "ticket": may.Tickets,
+			"download": may.Code, "branches": may.Code, "tags": may.Code, "tickets": may.Tickets, "ticket": may.Tickets,
 			"wiki": may.Wiki, "page": may.Wiki, "forum": may.Forum, "thread": may.Forum,
 		}[what]
 		if !known {
@@ -509,8 +606,21 @@ func (s *Server) readRoutes(mux *http.ServeMux) {
 			return
 		}
 		r, err := s.reader(project)
+		if err == nil && what == "download" {
+			ref := q.Get("ref")
+			if ref == "" {
+				ref = "trunk"
+			}
+			switch err = r.download(w, ref, q.Get("name")); {
+			case err == nil:
+				return
+			case errors.Is(err, errTooBig):
+				writeJSON(w, http.StatusRequestEntityTooLarge, map[string]any{"error": "this file is too big to download here"})
+				return
+			}
+		}
 		var out any
-		if err == nil {
+		if err == nil && what != "download" {
 			ref := q.Get("ref")
 			if ref == "" {
 				ref = "trunk"
@@ -556,7 +666,7 @@ func (s *Server) readRoutes(mux *http.ServeMux) {
 					names = append(names, n)
 				}
 				sort.Strings(names)
-				out = map[string]any{"pages": names}
+				out = map[string]any{"pages": names, "can": may}
 			case "page":
 				var pages map[string]int
 				if pages, err = r.wikiPages(); err == nil {
@@ -567,7 +677,12 @@ func (s *Server) readRoutes(mux *http.ServeMux) {
 					}
 					var a artifact
 					a, err = r.artifactOf(rid)
-					out = map[string]any{"name": q.Get("name"), "text": a.Text, "mimetype": a.Mimetype}
+					var v wikiVersion
+					if v, err = r.wikiVersion(q.Get("name")); err == nil {
+						// too big to be shown is also too big to be edited: saving would lose it
+						out = map[string]any{"name": q.Get("name"), "text": a.Text, "mimetype": a.Mimetype,
+							"id": v.ID, "too_big": v.Size > textLimit, "can": may}
+					}
 				}
 			case "forum":
 				var list []map[string]any

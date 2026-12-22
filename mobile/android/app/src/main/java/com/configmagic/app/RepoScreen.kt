@@ -9,6 +9,7 @@ import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.textfield.TextInputEditText
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
 import java.io.IOException
 import kotlin.concurrent.thread
 
@@ -26,9 +27,15 @@ sealed class Page {
     object NewTicket : Page()
     object Wiki : Page()
     data class WikiPage(val name: String) : Page()
+    data class EditPage(val name: String) : Page()
+    object NewPage : Page()
     object Forum : Page()
     data class Thread(val id: String) : Page()
 }
+
+/** Kinds of file that are not to be read as text, even when they hold nothing but text. */
+private fun isDocument(name: String) = name.substringAfterLast('.', "").lowercase() in
+    setOf("pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "odt", "ods", "odp", "rtf")
 
 private const val MULTILINE = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
 
@@ -46,6 +53,8 @@ class RepoScreen(
     private val rights: (JSONObject) -> Unit,
     private val heading: (String) -> Unit,
     private val done: () -> Unit,
+    /** A downloaded file: to be opened by the phone's viewer, or saved where the person says. */
+    private val hand: (File, Boolean) -> Unit,
 ) {
     private val stack = mutableListOf<Page>(Page.Home)
     private var drawn = 0
@@ -90,8 +99,9 @@ class RepoScreen(
         Page.Tags -> "tags" to arrayOf()
         Page.Tickets, Page.NewTicket -> "tickets" to arrayOf()
         is Page.Ticket -> "ticket" to arrayOf("id" to page.id)
-        Page.Wiki -> "wiki" to arrayOf()
+        Page.Wiki, Page.NewPage -> "wiki" to arrayOf()
         is Page.WikiPage -> "page" to arrayOf("name" to page.name)
+        is Page.EditPage -> "page" to arrayOf("name" to page.name)
         Page.Forum -> "forum" to arrayOf()
         is Page.Thread -> "thread" to arrayOf("id" to page.id)
     }
@@ -108,6 +118,8 @@ class RepoScreen(
         Page.NewTicket -> s(R.string.new_ticket)
         Page.Wiki -> s(R.string.wiki)
         is Page.WikiPage -> page.name
+        is Page.EditPage -> page.name
+        Page.NewPage -> s(R.string.new_page)
         Page.Forum, is Page.Thread -> s(R.string.forum)
     }
 
@@ -209,7 +221,7 @@ class RepoScreen(
         val title = if (edit && t.has("title")) c.draft("$id/title", R.string.ticket_title, now("title")) else null
         val status = if (edit && t.has("status")) c.pick(R.string.status, a, "status", now("status")) else null
         val type = if (edit && t.has("type")) c.pick(R.string.type, a, "type", now("type")) else null
-        c.save { body ->
+        c.saveTicket { body ->
             body.put("id", id).put("comment", comment.text.toString())
             // only what was changed is sent, so that someone else's change is not undone
             title?.text?.toString()?.let { if (it != now("title")) body.put("title", it) }
@@ -223,11 +235,93 @@ class RepoScreen(
         val title = c.draft("new/title", R.string.ticket_title)
         val type = c.pick(R.string.type, a, "type", "")
         val comment = c.draft("new/comment", R.string.description, type = MULTILINE)
-        c.save { body -> body.put("title", title.text.toString()).put("type", type()).put("comment", comment.text.toString()) }
+        c.saveTicket { body -> body.put("title", title.text.toString()).put("type", type()).put("comment", comment.text.toString()) }
+    }
+
+    private fun Column.saveTicket(fill: (JSONObject) -> Unit) = save("/api/repo/ticket/save", { page, answer ->
+        val key = (page as? Page.Ticket)?.id ?: "new"
+        drafts.keys.removeAll { it.startsWith("$key/") }
+        if (stack.last() == page) {
+            // a new ticket takes the place of the form
+            if (page == Page.NewTicket) {
+                val id = answer.optString("id")
+                stack[stack.lastIndex] = if (id.isEmpty()) Page.Tickets else Page.Ticket(id)
+            }
+            show()
+        }
+    }, fill)
+
+    /** "Open" and "Save a copy": the file is fetched when one of them is pressed. */
+    private fun Column.download(page: Page.FileText) {
+        var said: TextView? = null
+        fun get(save: Boolean) {
+            said?.text = s(R.string.loading)
+            val folder = File(activity.cacheDir, "files")
+            thread {
+                var file: File? = null
+                var failure: IOException? = null
+                try {
+                    // one file at a time is kept for the viewer
+                    folder.deleteRecursively()
+                    folder.mkdirs()
+                    val name = page.name.substringAfterLast('/').takeIf { it != "." && it != ".." && it.isNotEmpty() } ?: "file"
+                    File(folder, name).let { api.download(project, page.ref, page.name, it); file = it }
+                } catch (e: IOException) {
+                    failure = e
+                }
+                activity.runOnUiThread {
+                    if (stack.last() != page) return@runOnUiThread
+                    val e = failure
+                    said?.text = when {
+                        e == null -> ""
+                        (e as? AdminApi.Refused)?.missing == true -> s(R.string.server_old)
+                        (e as? AdminApi.Refused)?.signIn == true -> s(R.string.signin_first)
+                        else -> s(R.string.adm_failed, e.message ?: "")
+                    }
+                    if ((e as? AdminApi.Refused)?.signIn == true) signIn()
+                    file?.let { hand(it, save) }
+                }
+            }
+        }
+        button(R.string.open, true) { get(false) }
+        button(R.string.save_copy) { get(true) }
+        said = text("")
+    }
+
+    /** A new wiki page, or a change to one. What was typed remembers which version it changes. */
+    private fun editor(c: Column, page: Page, a: JSONObject) {
+        val old = (page as? Page.EditPage)?.name
+        val key = if (old == null) "newpage" else "wiki/$old"
+        if (a.optJSONObject("can")?.optBoolean(if (old == null) "wiki_new" else "wiki_edit") != true) return
+        if (a.optBoolean("too_big")) {
+            c.text(s(R.string.too_big))
+            return
+        }
+        val now = a.optString("text")
+        // the version the typing started from, however often the screen is drawn again
+        val base = if (old == null) "" else drafts["$key/base"] ?: a.optString("id")
+        if (old != null && base != a.optString("id")) c.text(s(R.string.page_changed))
+        val name = if (old == null) c.draft("$key/name", R.string.page_name) else null
+        val text = c.draft("$key/text", R.string.page_text, now, MULTILINE)
+        text.minLines = 12
+        if (old != null) text.doAfterTextChanged { if (it.toString() == now) drafts.remove("$key/base") else drafts["$key/base"] = base }
+        c.save("/api/repo/wiki/save", { from, answer ->
+            drafts.keys.removeAll { it.startsWith("$key/") }
+            if (stack.last() == from) {
+                stack.removeAt(stack.lastIndex)
+                // a new page is shown in place of the form; a changed one is already underneath
+                if (old == null) stack.add(Page.WikiPage(answer.optString("name")))
+                show()
+            }
+        }) { body -> body.put("name", old ?: name?.text.toString().trim()).put("text", text.text.toString()).put("base", base) }
+        c.button(R.string.discard) {
+            drafts.keys.removeAll { it.startsWith("$key/") }
+            back()
+        }
     }
 
     /** The "save" button: what the server refuses is said under it, and nothing typed is lost. */
-    private fun Column.save(fill: (JSONObject) -> Unit) {
+    private fun Column.save(path: String, saved: (Page, JSONObject) -> Unit, fill: (JSONObject) -> Unit) {
         var send: View? = null
         var said: TextView? = null
         send = button(R.string.save, true) {
@@ -237,24 +331,17 @@ class RepoScreen(
             send?.isEnabled = false
             said?.text = s(R.string.loading)
             thread {
-                var id = ""
+                var answer = JSONObject()
                 var failure: IOException? = null
                 try {
-                    id = api.post("/api/repo/ticket/save", body).optString("id")
+                    answer = api.post(path, body)
                 } catch (e: IOException) {
                     failure = e
                 }
                 activity.runOnUiThread {
                     val e = failure
                     if (e == null) {
-                        val key = (page as? Page.Ticket)?.id ?: "new"
-                        drafts.keys.removeAll { it.startsWith("$key/") }
-                        if (stack.last() != page) return@runOnUiThread
-                        // a new ticket takes the place of the form
-                        if (page == Page.NewTicket) {
-                            stack[stack.lastIndex] = if (id.isEmpty()) Page.Tickets else Page.Ticket(id)
-                        }
-                        show()
+                        saved(page, answer)
                     } else {
                         send?.isEnabled = true
                         said?.text = if ((e as? AdminApi.Refused)?.signIn == true) s(R.string.signin_first) else s(R.string.adm_failed, e.message ?: "")
@@ -308,8 +395,9 @@ class RepoScreen(
             }
             is Page.FileText -> {
                 c.text(page.name, true)
+                c.download(page)
                 when {
-                    a.optBoolean("binary") -> c.text(s(R.string.binary_file))
+                    a.optBoolean("binary") || isDocument(page.name) -> c.text(s(R.string.binary_file))
                     a.optBoolean("too_big") -> c.text(s(R.string.too_big))
                     page.name.endsWith(".md") -> c.text(markup(a.optString("text"), "text/x-markdown"))
                     else -> c.mono(a.optString("text"))
@@ -346,8 +434,17 @@ class RepoScreen(
                 changes(c, page.id, t, a)
             }
             Page.NewTicket -> newTicket(c, a)
-            Page.Wiki -> a.names("pages").let { list -> c.nothing(list); list.forEach { n -> c.row(n) { into(Page.WikiPage(n)) } } }
-            is Page.WikiPage -> c.text(markup(a.optString("text"), a.optString("mimetype")))
+            Page.Wiki -> a.names("pages").let { list ->
+                if (a.optJSONObject("can")?.optBoolean("wiki_new") == true) c.button(R.string.new_page, true) { into(Page.NewPage) }
+                c.nothing(list)
+                list.forEach { n -> c.row(n) { into(Page.WikiPage(n)) } }
+            }
+            is Page.WikiPage -> {
+                val editable = a.optJSONObject("can")?.optBoolean("wiki_edit") == true && !a.optBoolean("too_big")
+                if (editable) c.button(R.string.edit_page) { into(Page.EditPage(page.name)) }
+                if (a.optBoolean("too_big")) c.text(s(R.string.too_big)) else c.text(markup(a.optString("text"), a.optString("mimetype")))
+            }
+            is Page.EditPage, Page.NewPage -> editor(c, page, a)
             Page.Forum -> a.list("threads").let { list ->
                 c.nothing(list)
                 list.forEach { t ->

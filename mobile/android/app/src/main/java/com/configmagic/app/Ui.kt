@@ -88,6 +88,11 @@ class Column(context: Context) : LinearLayout(context) {
         box.hint = context.getString(hint)
         val edit = TextInputEditText(box.context)
         edit.inputType = type
+        // a box for several lines shows several from the start
+        if (type and InputType.TYPE_TEXT_FLAG_MULTI_LINE != 0) {
+            edit.minLines = 4
+            edit.gravity = android.view.Gravity.TOP or android.view.Gravity.START
+        }
         edit.setText(value)
         box.addView(edit)
         put(box)

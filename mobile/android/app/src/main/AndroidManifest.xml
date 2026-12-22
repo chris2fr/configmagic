@@ -28,6 +28,14 @@
                 <data android:scheme="configmagic" />
             </intent-filter>
         </activity>
+        <!-- lends a downloaded file to the viewer the person opens it with, and nothing else -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/shared_files" />
+        </provider>
         <!-- keeps the language chosen in Settings on Android before 13 -->
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"

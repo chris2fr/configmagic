@@ -11,6 +11,52 @@ import (
 	"github.com/chris2fr/configmagic/internal/core"
 )
 
+// author is who is writing: a signed-in person on the project's list, with a Fossil login.
+type author struct {
+	email, login, repo string
+	may                rights
+}
+
+// writer checks a request that writes into a project and reads its body into c. It has
+// already answered when it says no.
+func (s *Server) writer(w http.ResponseWriter, req *http.Request, c any, project func() string) (author, bool) {
+	fail := func(code int, msg string) (author, bool) {
+		writeJSON(w, code, map[string]any{"error": msg})
+		return author{}, false
+	}
+	email, ok := s.identity(req)
+	if !ok {
+		return fail(http.StatusUnauthorized, "not signed in")
+	}
+	// a page of another site cannot send this header without permission it will not get
+	if req.Method != http.MethodPost || req.Header.Get("X-Requested-With") != "configmagic" {
+		return fail(http.StatusBadRequest, "bad request")
+	}
+	email = strings.ToLower(email)
+	if err := json.NewDecoder(http.MaxBytesReader(w, req.Body, 2*textLimit+4096)).Decode(c); err != nil {
+		return fail(http.StatusBadRequest, "bad request")
+	}
+	repo, err := s.repoFile(project())
+	// writing is for the people on the project's list, never for passers-by of a public one
+	if err != nil || !s.mayReach(email, project()) {
+		return fail(http.StatusForbidden, "no access to this project")
+	}
+	us, err := s.users(project())
+	if err != nil {
+		return fail(http.StatusForbidden, "no access to this project")
+	}
+	out := author{email: email, repo: repo, may: rightsOf(us, email, s.isGlobalAdmin(email))}
+	for _, u := range us {
+		if strings.ToLower(u.Login) == email {
+			out.login = u.Login
+		}
+	}
+	if out.login == "" {
+		return fail(http.StatusForbidden, "you have no Fossil account on this project: an administrator can create it")
+	}
+	return out, true
+}
+
 // Writing tickets for someone who has no copy of the project: create one, comment on it,
 // change its title, status or type. The person's own Fossil rights decide, the change is
 // recorded under their name, and text that looks like a secret is refused.
@@ -65,45 +111,13 @@ type ticketChange struct {
 func (s *Server) ticketRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("/api/repo/ticket/save", func(w http.ResponseWriter, req *http.Request) {
 		fail := func(code int, msg string) { writeJSON(w, code, map[string]any{"error": msg}) }
-		email, ok := s.identity(req)
-		if !ok {
-			fail(http.StatusUnauthorized, "not signed in")
-			return
-		}
-		// a page of another site cannot send this header without permission it will not get
-		if req.Method != http.MethodPost || req.Header.Get("X-Requested-With") != "configmagic" {
-			fail(http.StatusBadRequest, "bad request")
-			return
-		}
-		email = strings.ToLower(email)
 		var c ticketChange
-		if err := json.NewDecoder(http.MaxBytesReader(w, req.Body, 128<<10)).Decode(&c); err != nil {
-			fail(http.StatusBadRequest, "bad request")
+		who, ok := s.writer(w, req, &c, func() string { return c.Project })
+		if !ok {
 			return
 		}
+		email, login, repo, may := who.email, who.login, who.repo, who.may
 		c.Title, c.Comment = strings.TrimSpace(c.Title), strings.TrimSpace(strings.ReplaceAll(c.Comment, "\r\n", "\n"))
-		repo, err := s.repoFile(c.Project)
-		// writing is for the people on the project's list, never for passers-by of a public one
-		if err != nil || !s.mayReach(email, c.Project) {
-			fail(http.StatusForbidden, "no access to this project")
-			return
-		}
-		us, err := s.users(c.Project)
-		if err != nil {
-			fail(http.StatusForbidden, "no access to this project")
-			return
-		}
-		may := rightsOf(us, email, s.isGlobalAdmin(email))
-		login := ""
-		for _, u := range us {
-			if strings.ToLower(u.Login) == email {
-				login = u.Login
-			}
-		}
-		if login == "" {
-			fail(http.StatusForbidden, "you have no Fossil account on this project: an administrator can create it")
-			return
-		}
 		if len(c.Title) > maxTitle || len(c.Comment) > maxComment || strings.ContainsRune(c.Title+c.Comment, 0) || strings.ContainsAny(c.Title, "\r\n") {
 			fail(http.StatusBadRequest, "the title or the comment is too long")
 			return
@@ -140,6 +154,17 @@ func (s *Server) ticketRoutes(mux *http.ServeMux) {
 				return
 			}
 			old, _ = one["ticket"].(map[string]any)
+		}
+		moderated, err := r.setting("modreq-tkt")
+		if err != nil {
+			s.failed(c.Project, "read tickets", err, "")
+			fail(http.StatusInternalServerError, "could not read the tickets (details in the server log)")
+			return
+		}
+		// Fossil's command line would publish it without the approval the project asks for
+		if moderated && !may.moderatesTickets {
+			fail(http.StatusForbidden, "this project checks changes before showing them: write this ticket in Fossil's web interface")
+			return
 		}
 		var pairs []string
 		set := func(field, value string) {
