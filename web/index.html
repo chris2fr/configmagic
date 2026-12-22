@@ -64,11 +64,14 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   .art { display:flex; align-items:flex-end; justify-content:center; gap:2%; margin:8vh auto 0; max-width:560px; }
   .art-dog { width:40%; min-width:0; } .art-cat { width:36%; min-width:0; } .art-mouse { width:13%; min-width:0; } .art-bug { width:7%; min-width:0; }
   .actions { display:flex; flex-direction:column; gap:8px; margin:20px 0 8px; }
-  .actions button { text-align:start; margin:0; } .actions button[aria-current] { border-color:var(--accent); box-shadow:inset 3px 0 var(--accent); font-weight:600; }
+  .actions button { width:100%; text-align:start; margin:0; } .actions.browser { margin-top:0; } .actions button[hidden] { display:none; } .actions button[aria-current] { border-color:var(--accent); box-shadow:inset 3px 0 var(--accent); font-weight:600; }
   .page { max-width:34rem; } .page[hidden], #view[hidden] { display:none; }
   .page .row[hidden] { display:none; }
   .page label { display:block; margin:14px 0 4px; font-weight:600; } .page input, .page select { width:100%; }
   .page .row input, .page .row select { width:auto; flex:1; } .page .hint { color:var(--muted); font-size:13px; margin:3px 0 0; }
+  .pane { border:1px solid var(--line); border-radius:10px; padding:0 14px 8px; margin:14px 0; background:var(--card); } .pane h2 { margin-top:12px; }
+  .history { list-style:none; padding:0; margin:0; } .history li { padding:5px 0; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+  button.link { border:0; background:none; color:var(--accent); text-decoration:underline; padding-inline:4px; }
   .newform { display:flex; flex-direction:column; gap:.4rem; max-width:34rem; }
   .newform > label { font-weight:600; margin-top:.5rem; } .newform .check { display:flex; gap:.5rem; align-items:center; font-weight:400; }
   .newform input:not([type=checkbox]) { width:100%; }
@@ -118,8 +121,9 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
     <button type="button" data-page="import">Import File</button>
     <button type="button" data-page="new" id="newbtn">New Project</button>
     <button type="button" data-page="signin" id="signin">Server Sign-In</button>
+    <button type="button" id="prefs">ConfigMagic Settings</button>
   </nav>
-  <div class="row"><button id="inbrowser" hidden>Open in browser</button></div>
+  <div class="actions browser"><button id="inbrowser" hidden>Open in browser</button></div>
 </aside>
 <main id="main" tabindex="-1">
   <div id="view"><p class="muted">Select or create a project.</p>
@@ -317,6 +321,9 @@ const desktopCalls = {
   fossilui: (A, p) => A.OpenFossilUI(p.group),
   remoteui: (A, p) => A.OpenRemoteUI(p.group),
   autosynccheck: (A, p) => A.AutosyncCheck(p.group),
+  activity: (A, p) => A.Activity(p.group, p.where),
+  entry: (A, p) => A.OpenEntry(p.group, p.id, p.where),
+  account: (A, p) => A.Account(p.group),
   syncmode: (A, p, post) => post ? A.SetSyncMode(p.group, p.mode) : A.SyncMode(p.group),
   autosync: (A, p) => A.SetAutosync(p.group, p.value === 'on'),
   project: (A, p, post) => post ? A.SetProject(p.group, p.name || '', p.description || '') : A.Project(p.group),
@@ -463,7 +470,7 @@ function wireStart() {
 }
 
 // the project view's tabs; the chosen one is kept while the same project is shown
-const TABS = ['changes', 'history', 'server', 'settings'];
+const TABS = ['changes', 'server', 'settings'];
 let tab = 'changes';
 function showTab(id, focus) {
   tab = id;
@@ -492,32 +499,59 @@ function wireTabs() {
   });
   showTab(tab);
 }
+// the latest check-ins, tickets, wiki pages and forum posts, each with a link to its page
+const KINDS = { ci: 'Check-in', t: 'Ticket', w: 'Wiki', f: 'Forum', e: 'Technote' };
+const CHANGES = { added: 'new page', changed: 'page changed', removed: 'page removed' };
+async function showHistory(name, where) {
+  let r, failed = '';
+  try { r = await api('activity', { group: name, where }); } catch (e) { failed = e.message; }
+  const box = $('hist-' + where);
+  if (!box || cur !== name) return;
+  const list = (r && r.entries) || [];
+  box.innerHTML = failed ? `<li class="muted">${esc(trErr(failed))}</li>` : list.map(x => `<li><span class="muted">${esc(new Date(x.time).toLocaleString(lang))} · ${esc(t(KINDS[x.kind] || x.kind))}</span> <a href="#" data-id="${esc(x.id)}">${esc(x.text || x.id)}</a> <span class="muted">${x.change ? '(' + esc(t(CHANGES[x.change])) + ') ' : ''}${esc(x.user)}${where === 'local' && x.unsent ? ' · ' + esc(t('not sent yet')) : ''}</span></li>`).join('') || `<li class="muted">${esc(t('Nothing yet.'))}</li>`;
+  box.querySelectorAll('a[data-id]').forEach(a => a.onclick = e => { e.preventDefault(); openEntry(name, a.dataset.id, where); });
+}
+const openEntry = guard(async (name, id, where) => {
+  const w = bound ? null : window.open('', '_blank');
+  try {
+    const r = await api('entry', { group: name, id, where }, true);
+    if (w) { w.opener = null; w.location = r.url; }
+  } catch (e) { if (w) w.close(); throw e; }
+});
+async function showAccount(name) {
+  let a;
+  try { a = await api('account', { group: name }); } catch { return; }
+  const box = $('account');
+  if (!box || cur !== name) return;
+  if (!a.address) box.innerHTML = '';
+  else if (a.signed_in) box.textContent = t('Logged in as') + ' ' + (a.who || t('(unnamed account)'));
+  else {
+    box.innerHTML = `<button type="button" id="rlogin">${esc(t('Login…'))}</button>`;
+    $('rlogin').onclick = guard(() => openSignin(a.address));
+  }
+}
 const select = guard(async name => {
   showPage(null);
   if (name !== cur) tab = 'changes';
   cur = name; loadGroups();
-  const [st, lg, br] = await Promise.all([api('status', { group: name }), api('log', { group: name }), api('branches', { group: name })]);
+  const [st, br] = await Promise.all([api('status', { group: name }), api('branches', { group: name })]);
   const curBranch = (br.find(b => b.current) || {}).name || '';
   const opts = list => list.length ? list.map(b => `<option>${esc(b.name)}</option>`).join('') : `<option>${t('no other branch')}</option>`;
   const others = br.filter(b => !b.current);
   const files = [...st.changes.map(f => `<li>${esc(f)} <span class="muted">(changed)</span></li>`), ...st.extras.map(f => `<li>${esc(f)} <span class="muted">(new)</span></li>`)].join('');
   $('view').innerHTML = `
     <h1>${esc(name)}</h1>
-    <div class="row"><button id="openf">Open folder</button><button id="fossilui">Open Fossil UI</button><button id="remoteui" title="The Fossil of this project on its server">Open on the server</button></div>
     <div class="tabs" role="tablist" aria-label="${t('Project')}">
-      <button role="tab" id="tab-changes" aria-controls="panel-changes"><span>Changes</span></button>
-      <button role="tab" id="tab-history" aria-controls="panel-history"><span>History</span></button>
-      <button role="tab" id="tab-server" aria-controls="panel-server"><span>Server</span><b class="mark" id="mark-server"></b></button>
+      <button role="tab" id="tab-changes" aria-controls="panel-changes"><span>Local</span></button>
+      <button role="tab" id="tab-server" aria-controls="panel-server"><span>Remote</span><b class="mark" id="mark-server"></b></button>
       <button role="tab" id="tab-settings" aria-controls="panel-settings"><span>Settings</span><b class="mark" id="mark-settings"></b></button>
     </div>
     <div class="panel" role="tabpanel" id="panel-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+    <div class="row"><button id="fossilui">Open Fossil UI</button><button id="openf">Open folder</button><button type="button" class="link" id="opchange">Change the program that opens the folder</button></div>
     <h2>Pending changes</h2>
     ${files ? `<ul>${files}</ul>` : '<p class="muted">Working tree is clean.</p>'}
     <div class="row"><input id="cmsg" placeholder="Commit message"><button class="primary" id="commit">Commit</button><button id="showdiff">Show diff</button></div>
     <pre id="diff" hidden></pre>
-    </div>
-    <div class="panel" role="tabpanel" id="panel-history" aria-labelledby="tab-history" tabindex="0" hidden>
-    <h2>History</h2><pre>${esc(lg.text)}</pre>
     <h2>Branches</h2>
     <div class="row"><span class="muted">Current: <b>${esc(curBranch)}</b></span></div>
     <div class="row"><select id="swsel" aria-label="Switch to branch" ${others.length ? '' : 'disabled'}>${opts(others)}</select><button id="switch" ${others.length ? '' : 'disabled'}>Switch</button>
@@ -527,15 +561,28 @@ const select = guard(async name => {
     <p class="muted">Merging leaves the result uncommitted so you can review it. Commit to finish, or undo.</p>
     <h2>Go to version</h2>
     <div class="row"><input id="ver" placeholder="version hash, tag or date"><button id="rb">Check out</button><button id="up">Back to latest</button></div>
+    <h2>History</h2>
+    <ul class="history" id="hist-local"><li class="muted">…</li></ul>
     </div>
     <div class="panel" role="tabpanel" id="panel-server" aria-labelledby="tab-server" tabindex="0" hidden>
+    <section class="pane">
+    <h2>Address</h2>
+    <div class="row"><input id="remote" aria-label="Address" placeholder="https://host/repo"><button id="setremote">Set remote</button><button id="remoteui" title="The Fossil of this project on its server">Open Remote</button></div>
+    <p id="account"></p>
+    </section>
+    <section class="pane">
     <h2>Remote &amp; sync</h2>
-    <div class="row"><input id="remote" placeholder="https://host/repo"><button id="setremote">Set remote</button><button class="primary" id="sync">Sync</button></div>
-    <div class="row"><button id="publish" title="Sets the remote to the address above and sends everything to it. The project must already exist on the server.">Publish to the server</button><button id="publishnew">Create it on the server…</button></div>
+    <div class="row"><button class="primary" id="sync">Sync</button><button id="publish" title="Sets the remote to the address above and sends everything to it. The project must already exist on the server.">Publish to the server</button><button id="publishnew">Create it on the server…</button></div>
     <p class="muted">Project not on the server yet? Create it there first, then Publish.</p>
     <div class="row"><label for="autosync">Auto-sync</label><select id="autosync"></select><button id="checksync">Check auto-sync</button></div>
     <p class="muted" id="syncstate" role="status"></p>
     <ul id="syncsteps" aria-live="polite"></ul>
+    </section>
+    <section class="pane">
+    <h2>History on the server</h2>
+    <p class="muted">As of the last sync. Press Sync to fetch newer entries.</p>
+    <ul class="history" id="hist-server"><li class="muted">…</li></ul>
+    </section>
     </div>
     <div class="panel" role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" tabindex="0" hidden>
     <h2>Details</h2>
@@ -569,7 +616,9 @@ const select = guard(async name => {
   fillSyncModes($('autosync'));
   api('syncmode', { group: name }).then(r => fillSyncModes($('autosync'), r.mode)).catch(() => {});
   showSyncState(name);
-  $('setremote').onclick = guard(async () => { await api('remote', { group: name, url: $('remote').value.trim() }, true); toast('Remote saved'); });
+  showHistory(name, 'local'); showHistory(name, 'server'); showAccount(name);
+  $('opchange').onclick = () => { showTab('settings'); $('opmode').scrollIntoView({ block: 'center' }); $('opmode').focus(); };
+  $('setremote').onclick = guard(async () => { await api('remote', { group: name, url: $('remote').value.trim() }, true); toast('Remote saved'); showAccount(name); showHistory(name, 'server'); });
   $('sync').onclick = guard(async () => { toast('Syncing…'); try { const r = await api('sync', { group: name }, true); toast(r.text || 'Synced'); } catch (e) { showSyncState(name); throw e; } select(name); });
   $('publish').onclick = guard(async () => {
     const u = $('remote').value.trim(); if (!/^https?:\/\//.test(u)) throw new Error(t('Type the server address first'));
@@ -746,6 +795,7 @@ $('newserver').onclick = () => {
 $('clone-listed').onclick = () => cloneListed('clone-remote');
 $('clone-reload').onclick = guard(async () => { toast('Loading…'); await loadServerProjects(); });
 $('clone-signin-go').onclick = guard(() => openSignin(signinAt));
+$('prefs').onclick = () => openSettings();
 document.querySelectorAll('aside [data-page]').forEach(b => b.onclick = () => ({
   open: () => goPage('open', 'opendir'), clone: () => { goPage('clone', 'clonename'); loadServerProjects(); },
   import: () => goPage('import', 'importfile'), new: showNewProject, signin: guard(() => openSignin()),

@@ -349,6 +349,46 @@ func (a *App) OpenRemoteUI(group string) (text, error) {
 	return text{"url": u}, nil
 }
 
+// Activity lists what happened lately in the project; where "server" keeps what the server has.
+func (a *App) Activity(group, where string) (map[string]any, error) {
+	d, err := core.GroupDir(group)
+	if err != nil {
+		return nil, err
+	}
+	list := core.Activity
+	if where == "server" {
+		list = core.ServerActivity
+	}
+	entries, err := list(d)
+	if err != nil {
+		return nil, err
+	}
+	return map[string]any{"entries": entries}, nil
+}
+
+// OpenEntry opens the page of one entry in the default browser.
+func (a *App) OpenEntry(group, id, where string) (text, error) {
+	d, err := core.GroupDir(group)
+	if err != nil {
+		return nil, err
+	}
+	u, err := core.EntryURL(d, id, where == "server")
+	if err != nil {
+		return nil, err
+	}
+	runtime.BrowserOpenURL(a.ctx, u)
+	return text{"url": u}, nil
+}
+
+// Account says who is signed in to the project's server.
+func (a *App) Account(group string) (core.ServerAccount, error) {
+	d, err := core.GroupDir(group)
+	if err != nil {
+		return core.ServerAccount{}, err
+	}
+	return core.AccountFor(d), nil
+}
+
 // OpenFossilUI starts Fossil's own web interface for the group (127.0.0.1 only)
 // and opens it in the default browser.
 func (a *App) OpenFossilUI(group string) (text, error) {

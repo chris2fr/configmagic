@@ -27,13 +27,13 @@ Pour démarrer un projet qui n'existe pas encore sur le serveur, appuyez sur **C
 
 **Gérer la liste.** *Fichier → Gérer les projets…* montre tous les projets connus de l'application (la liste est dans `~/.configmagic/groups.json`). Vous pouvez renommer un projet, l'orienter vers un autre dossier (après avoir déplacé le dossier à la main, par exemple) ou l'oublier. Oublier ne fait que l'enlever de la liste ; le dossier et le dépôt restent sur le disque. Un projet dont le dossier a disparu est signalé.
 
-**Dans l'autre sens.** Pour un projet commencé sur votre poste, ouvrez-le, puis dans son onglet **Serveur** appuyez sur **Le créer sur le serveur…**, et une fois créé sur **Publier sur le serveur** : l'adresse est proposée d'après le nom du projet, et tout est envoyé. Le projet doit être nouveau sur le serveur : Fossil refuse d'envoyer un projet vers un projet du serveur d'identité différente. Pour travailler sur un projet qui y existe déjà, clonez-le.
+**Dans l'autre sens.** Pour un projet commencé sur votre poste, ouvrez-le, puis dans son onglet **Distant** appuyez sur **Le créer sur le serveur…**, et une fois créé sur **Publier sur le serveur** : l'adresse est proposée d'après le nom du projet, et tout est envoyé. Le projet doit être nouveau sur le serveur : Fossil refuse d'envoyer un projet vers un projet du serveur d'identité différente. Pour travailler sur un projet qui y existe déjà, clonez-le.
 
 Si vous avez déjà un projet sur votre ordinateur, utilisez **Ouvrir un existant** pour un dossier, ou **Importer un fichier** pour un fichier `.fossil`.
 
 ## 3. Modifier des fichiers
 
-Cliquez sur **Ouvrir le dossier** pour ouvrir le dossier de travail du projet dans votre gestionnaire de fichiers. Modifiez les fichiers comme d'habitude. De retour dans ConfigMagic, **Modifications en attente** liste ce que vous avez changé ; **Voir les différences** montre précisément quoi.
+Dans l’onglet **Local** du projet, cliquez sur **Ouvrir le dossier** pour ouvrir le dossier de travail du projet dans votre gestionnaire de fichiers. Modifiez les fichiers comme d'habitude. De retour dans ConfigMagic, **Modifications en attente** liste ce que vous avez changé ; **Voir les différences** montre précisément quoi.
 
 ## 4. Enregistrer une version (Valider)
 
@@ -49,7 +49,7 @@ S'il dit que votre copie est en retard, appuyez sur **Revenir à la dernière**,
 
 ## 6. Regarder, annuler, revenir en arrière
 
-- **Historique** liste toutes les versions. **Aller à une version** revient à une version antérieure ; **Revenir à la dernière** y retourne.
+- **Historique**, au bas de l’onglet **Local**, liste les dernières validations, les tickets, les pages wiki et les messages du forum, chacun avec un lien. **Aller à une version** revient à une version antérieure ; **Revenir à la dernière** y retourne.
 - Les **Branches** permettent d'essayer à part. **Fusionner** les ramène ; le résultat reste non enregistré pour que vous le vérifiiez, et **Annuler la dernière fusion** l'abandonne.
 - **Ouvrir l'interface Fossil** ouvre l'interface web complète de Fossil pour votre copie (chronologie, wiki, tickets, navigateur de fichiers).
 
@@ -75,7 +75,7 @@ L'interface existe en anglais et en français (EN | FR en haut du menu latéral)
 
 **Je veux essayer quelque chose de risqué.** Créez une **branche** (« essai-nouvelle-structure »), travaillez dessus ; si c'est bien, **Fusionnez** (le résultat est laissé non validé pour que vous le vérifiiez), sinon **Annuler la dernière fusion** ou revenez simplement.
 
-**J'ai besoin d'une version plus ancienne.** **Historique** liste toutes les versions ; **Aller à une version** y retourne ; **Revenir à la dernière** revient.
+**J'ai besoin d'une version plus ancienne.** **Historique** montre les derniers changements ; **Aller à une version** y retourne ; **Revenir à la dernière** revient.
 
 **L'aspect du projet.** La section **Thème** de l’onglet **Paramètres** applique le thème ConfigMagic à un projet (aperçu d'abord, rétablissement à tout moment) : voir [Thèmes](../admin/skins.md).
 

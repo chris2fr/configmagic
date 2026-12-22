@@ -27,13 +27,13 @@ To start a project that does not exist on the server yet, press **Create on the 
 
 **Managing the list.** *File → Manage projects…* shows every project the app knows (the list is kept in `~/.configmagic/groups.json`). You can rename a project, point it at another folder (after moving the folder by hand, for example) or forget it. Forgetting only removes it from the list; the folder and the repository stay on disk. A project whose folder has gone is flagged.
 
-**The other way round.** For a project you started on your machine, open it, then on its **Server** tab press **Create it on the server…**, and once it exists press **Publish to the server**: the address is suggested from the project's name, and everything is sent. The project must be new on the server: Fossil refuses to send a project to a server project that has a different identity. To work on a project that already exists there, clone it instead.
+**The other way round.** For a project you started on your machine, open it, then on its **Remote** tab press **Create it on the server…**, and once it exists press **Publish to the server**: the address is suggested from the project's name, and everything is sent. The project must be new on the server: Fossil refuses to send a project to a server project that has a different identity. To work on a project that already exists there, clone it instead.
 
 If you already have a project on your computer, use **Open Existing** for a folder, or **Import File** for a `.fossil` file.
 
 ## 3. Change files
 
-Click **Open folder** to open the project's working folder in your file manager. Edit files as usual. Back in ConfigMagic, **Pending changes** lists what you changed; **Show diff** shows exactly what.
+On the project's **Local** tab, click **Open folder** to open the project's working folder in your file manager. Edit files as usual. Back in ConfigMagic, **Pending changes** lists what you changed; **Show diff** shows exactly what.
 
 ## 4. Save a version (Commit)
 
@@ -49,7 +49,7 @@ If it says your copy is behind, press **Back to latest**, check the result, comm
 
 ## 6. Look around, undo, go back
 
-- **History** lists every version. **Go to version** returns to an earlier one; **Back to latest** returns.
+- **History**, at the bottom of the **Local** tab, lists the latest check-ins, tickets, wiki pages and forum posts, each with a link. **Go to version** returns to an earlier one; **Back to latest** returns.
 - **Branches** let you try something separately. **Merge** brings it back; the result is left unsaved so you can check it, and **Undo last merge** abandons it.
 - **Open Fossil UI** opens the full Fossil web interface for your copy (timeline, wiki, tickets, file browser).
 
@@ -75,7 +75,7 @@ The interface is in English and French (EN | FR at the top of the sidebar).
 
 **I want to try something risky.** Make a **branch** ("try-new-layout"), work there; if it is good, **Merge** it (the result is left unsaved so you can check it), if not, **Undo last merge** or just switch back.
 
-**I need an older version.** **History** lists every version; **Go to version** returns to one; **Back to latest** returns.
+**I need an older version.** **History** shows the latest changes; **Go to version** returns to one; **Back to latest** returns.
 
 **The project's look.** The **Skin** section of the **Settings** tab applies the ConfigMagic skin to a project (preview first, restore any time): see [Skins](../admin/skins.md).
 
