@@ -376,13 +376,7 @@ func (s *Server) Handler() http.Handler {
 			"version": s.cfg.Version, "skin_version": core.BundledSkinVersion()})
 	}))
 	mux.HandleFunc("/api/users", proj(func(w http.ResponseWriter, project string, us []User) {
-		shown := []User{}
-		for _, u := range us {
-			if u.Login != signedInLogin {
-				shown = append(shown, u)
-			}
-		}
-		writeJSON(w, http.StatusOK, map[string]any{"project": project, "users": shown})
+		writeJSON(w, http.StatusOK, map[string]any{"project": project, "users": us})
 	}))
 	mux.HandleFunc("/api/visibility", proj(func(w http.ResponseWriter, project string, us []User) {
 		writeJSON(w, http.StatusOK, map[string]any{"project": project, "visibility": visibilityOf(us, s.isListed(project))})

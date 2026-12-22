@@ -1286,30 +1286,15 @@ func TestVisibility(t *testing.T) {
 	if v := s.visibility("sviatlana"); v != Protected {
 		t.Fatalf("after protect: %s", v)
 	}
-	// protected: everyone sees it in the list, anyone signed in reads it
+	// protected: everyone sees it in the list, only its people open it
 	if code, body, _ := frontGet(t, srv, "/", "", nil); code != 200 || !strings.Contains(body, "sviatlana") || strings.Contains(body, "other") {
 		t.Errorf("visitor listing: %d %s", code, body)
 	}
 	if code, _, _ := frontGet(t, srv, "/sviatlana/", "", nil); code != 401 {
 		t.Errorf("protected, not signed in: %d", code)
 	}
-	if code, _, _ := frontGet(t, srv, "/sviatlana/timeline", "stranger@example.org", nil); code != 200 {
+	if code, _, _ := frontGet(t, srv, "/sviatlana/timeline", "stranger@example.org", nil); code != 403 {
 		t.Errorf("protected, stranger: %d", code)
-	}
-	if u := s.fossilUser("stranger@example.org", "sviatlana"); u != signedInLogin {
-		t.Errorf("a stranger is %q to Fossil", u)
-	}
-	if u := s.fossilUser("boss@example.org", "sviatlana"); u != "boss@example.org" {
-		t.Errorf("a member is %q to Fossil", u)
-	}
-	// reading is all it gives: the wiki editor and the list of users stay closed
-	for _, p := range []string{"/sviatlana/wikiedit?name=Home", "/sviatlana/setup_ulist"} {
-		if code, body, _ := frontGet(t, srv, p, "stranger@example.org", nil); code == 200 && (strings.Contains(body, "wikiedit-content") || strings.Contains(body, "boss@example.org")) {
-			t.Errorf("a signed-in stranger reached %s", p)
-		}
-	}
-	if w := get(s, "/api/users?project=sviatlana", "boss@example.org"); strings.Contains(w.Body.String(), signedInLogin) {
-		t.Errorf("the signed-in user shows among the accounts: %s", w.Body)
 	}
 	if _, body, _ := frontGet(t, srv, "/api/projects", "stranger@example.org", nil); !strings.Contains(body, `"role":"visitor"`) || !strings.Contains(body, `"visibility":"protected"`) || strings.Contains(body, "other") {
 		t.Errorf("directory for a stranger: %s", body)
@@ -1336,9 +1321,6 @@ func TestVisibility(t *testing.T) {
 	}
 	if code, _, _ := frontGet(t, srv, "/sviatlana/timeline", "", nil); code != 401 {
 		t.Errorf("private again, visitor: %d", code)
-	}
-	if code, _, _ := frontGet(t, srv, "/sviatlana/timeline", "stranger@example.org", nil); code != 403 {
-		t.Errorf("private again, stranger: %d", code)
 	}
 	if code, _, _ := frontGet(t, srv, "/", "", nil); code != 401 {
 		t.Errorf("private again, listing: %d", code)

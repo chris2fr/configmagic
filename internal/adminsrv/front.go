@@ -116,11 +116,15 @@ func (s *Server) FrontHandler() (http.Handler, error) {
 			return
 		}
 		project := s.projectOfPath(r.URL.Path)
-		if project == "" || !s.mayOpen(email, project) {
+		if project != "" && !s.mayReach(email, project) && s.visibility(project) == Public {
+			s.serveFossil(w, r, bin, project, "") // open to all, but not as that person: they have no place on its list
+			return
+		}
+		if project == "" || !s.mayReach(email, project) {
 			s.frontDenied(w, r, firstSegment(r.URL.Path))
 			return
 		}
-		s.serveFossil(w, r, bin, project, s.fossilUser(email, project))
+		s.serveFossil(w, r, bin, project, email)
 	})
 	return mux, nil
 }

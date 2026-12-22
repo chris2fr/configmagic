@@ -132,7 +132,7 @@ func (s *Server) authCheckRoute(mux *http.ServeMux) {
 			if i := strings.IndexAny(p, "?#"); i >= 0 {
 				p = p[:i]
 			}
-			if project := s.projectOfPath(p); project != "" && !s.mayOpen(id.Email, project) {
+			if project := s.projectOfPath(p); project != "" && !s.mayReach(id.Email, project) && s.visibility(project) != Public {
 				w.WriteHeader(http.StatusForbidden)
 				return
 			}

@@ -443,7 +443,7 @@ func (s *Server) writeRoutes(mux *http.ServeMux) {
 		if u == nil {
 			return nil, 404, errors.New("unknown account")
 		}
-		if u.Login == "anonymous" || u.Login == "nobody" || u.Login == signedInLogin || u.Login == "reader" || u.Login == "developer" {
+		if u.Login == "anonymous" || u.Login == "nobody" || u.Login == "reader" || u.Login == "developer" {
 			return nil, 400, errors.New("built-in account")
 		}
 		if strings.ContainsAny(u.Caps, "as") && countAdmins(us) <= 1 {
