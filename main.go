@@ -25,6 +25,7 @@ const usage = `configmagic %s: configuration management on Fossil SCM
   init <project> [dir]        create a repository and checkout for a project; --template servers|estate|operations|client|office
                               starts it with pages and files, --lang en|fr|ru says in which language
   list                        list projects on this machine
+  example [project] [dir]     a project filled with an invented example of configuration management (--lang en|fr)
   inventory [--csv]           computers, servers, changes, incidents… of this project, what is due first
   add <files...>              track files
   status                      show changed and new files
@@ -149,6 +150,26 @@ func main() {
 			die(err)
 		}
 		fmt.Printf("Created project %q\n  checkout: %s\n", rest[0], d)
+	case "example":
+		lang := "en"
+		if len(rest) > 1 && rest[len(rest)-2] == "--lang" {
+			lang, rest = rest[len(rest)-1], rest[:len(rest)-2]
+		}
+		if len(rest) > 2 || (len(rest) > 0 && strings.HasPrefix(rest[0], "-")) {
+			die(fmt.Errorf("usage: configmagic example [project] [dir] [--lang en|fr]"))
+		}
+		name, dir := "example", ""
+		if len(rest) > 0 {
+			name = rest[0]
+		}
+		if len(rest) > 1 {
+			dir = rest[1]
+		}
+		d, err := core.Example(name, dir, lang, time.Now())
+		if err != nil {
+			die(err)
+		}
+		fmt.Printf("Created project %q, an invented example of configuration management\n  checkout: %s\n  repository: %s\n", name, d, filepath.Join(core.HomeDir(), "repos", name+".fossil"))
 	case "discover":
 		if len(rest) != 1 {
 			die(fmt.Errorf("usage: configmagic discover <https://host/>"))

@@ -115,5 +115,6 @@
  "url must start with http://, https://, ssh:// or file://": "адрес должен начинаться с http://, https://, ssh:// или file://",
  "which host?": "какой хост?",
  "working folder must be a full path (or start with ~)": "рабочая папка должна быть полным путём (или начинаться с ~)",
- "you and someone else changed the same lines (%s), so nothing was committed. Open the file, keep the right lines, remove the lines beginning with <<<<<<<, #######, |||||||, ======= and >>>>>>>, then commit again": "вы и кто-то другой изменили одни и те же строки (%s), поэтому ничего не сохранено. Откройте файл, оставьте нужные строки, удалите строки, начинающиеся с <<<<<<<, #######, |||||||, ======= и >>>>>>>, и сохраните снова"
+ "you and someone else changed the same lines (%s), so nothing was committed. Open the file, keep the right lines, remove the lines beginning with <<<<<<<, #######, |||||||, ======= and >>>>>>>, then commit again": "вы и кто-то другой изменили одни и те же строки (%s), поэтому ничего не сохранено. Откройте файл, оставьте нужные строки, удалите строки, начинающиеся с <<<<<<<, #######, |||||||, ======= и >>>>>>>, и сохраните снова",
+  "the example exists in English and French only": "пример есть только на английском и французском"
 }

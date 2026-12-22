@@ -115,5 +115,6 @@
  "url must start with http://, https://, ssh:// or file://": "l’adresse doit commencer par http://, https://, ssh:// ou file://",
  "which host?": "quel hôte ?",
  "working folder must be a full path (or start with ~)": "le dossier de travail doit être un chemin complet (ou commencer par ~)",
- "you and someone else changed the same lines (%s), so nothing was committed. Open the file, keep the right lines, remove the lines beginning with <<<<<<<, #######, |||||||, ======= and >>>>>>>, then commit again": "vous et quelqu’un d’autre avez changé les mêmes lignes (%s) : rien n’a été validé. Ouvrez le fichier, gardez les bonnes lignes, supprimez celles qui commencent par <<<<<<<, #######, |||||||, ======= et >>>>>>>, puis validez de nouveau"
+ "you and someone else changed the same lines (%s), so nothing was committed. Open the file, keep the right lines, remove the lines beginning with <<<<<<<, #######, |||||||, ======= and >>>>>>>, then commit again": "vous et quelqu’un d’autre avez changé les mêmes lignes (%s) : rien n’a été validé. Ouvrez le fichier, gardez les bonnes lignes, supprimez celles qui commencent par <<<<<<<, #######, |||||||, ======= et >>>>>>>, puis validez de nouveau",
+  "the example exists in English and French only": "l’exemple n’existe qu’en anglais et en français"
 }
