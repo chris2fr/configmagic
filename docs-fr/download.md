@@ -5,7 +5,7 @@ Tout est sur la [page des versions](https://github.com/chris2fr/configmagic/rele
 | Vous voulez | Téléchargez |
 |---|---|
 | L'application de bureau sous Linux | `ConfigMagic-linux-amd64.tar.gz` (contient l'application, la commande `configmagic` et un installeur) |
-| L'application de bureau sous Windows | `ConfigMagic-windows-amd64.zip` (ou `-arm64`) |
+| L’application de bureau sous Windows | `ConfigMagic-windows-amd64-setup.exe` (installateur), ou `ConfigMagic-windows-amd64.zip` (`-arm64` pour les deux) |
 | L'application sous macOS | Utilisez le programme en ligne de commande ci-dessous, puis lancez `configmagic gui` (même interface) ; un zip de l'application est publié quand la version macOS est construite |
 | La ligne de commande, partout | `configmagic-<système>-<amd64 ou arm64>` (`.exe` sous Windows), enregistré sous le nom `configmagic` dans votre `PATH` |
 | L'application sur votre téléphone | `ConfigMagic-android.apk` (Android, installé à la main ; voir [Sur votre téléphone](start/phone.md)) |
@@ -38,7 +38,13 @@ L'application Linux a besoin de WebKitGTK 4.1 (Ubuntu 24.04 ou plus récent, Fed
 
 ## Windows
 
-Décompressez `ConfigMagic-windows-amd64.zip` et lancez `ConfigMagic.exe`. Pour la ligne de commande, téléchargez `configmagic-windows-amd64.exe`, renommez-le `configmagic.exe` et placez-le dans un dossier de votre `PATH`.
+**Installateur** (à partir de la v0.1.20) : lancez `ConfigMagic-windows-amd64-setup.exe`. Il installe pour votre seul compte (sans droits d’administrateur), ajoute ConfigMagic au menu Démarrer (et au bureau si la case reste cochée), ouvre les liens `configmagic://` dans l’application et se désinstalle depuis *Paramètres → Applications* ; vos projets et réglages restent. Il place aussi la ligne de commande dans le même dossier, sous le nom `configmagic-cli.exe` (sans l’ajouter au `PATH`).
+
+**Sans installer :** décompressez `ConfigMagic-windows-amd64.zip` et lancez `ConfigMagic.exe`.
+
+**L’avertissement de Windows.** Les programmes ne sont pas signés : SmartScreen peut afficher *Windows a protégé votre ordinateur* la première fois. Choisissez **Informations complémentaires**, puis **Exécuter quand même**, après avoir vérifié le fichier avec `SHA256SUMS.txt`. **arm64 :** les versions Windows arm64 sont produites automatiquement mais n’ont jamais été lancées sur une machine arm64 ; dites-nous comment elles se comportent.
+
+Pour la ligne de commande, téléchargez `configmagic-windows-amd64.exe`, renommez-le `configmagic.exe` et placez-le dans un dossier de votre `PATH`.
 
 ## macOS
 

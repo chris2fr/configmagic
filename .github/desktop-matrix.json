@@ -12,14 +12,14 @@
     "name": "windows-amd64",
     "blob": "fossil-windows-amd64.exe",
     "build": "wails build -platform windows/amd64 -skipbindings",
-    "package": "7z a ../dist/ConfigMagic-windows-amd64.zip ./build/bin/ConfigMagic.exe"
+    "package": "7z a ../dist/ConfigMagic-windows-amd64.zip ./build/bin/ConfigMagic.exe\nbash packaging/windows/build-installer.sh amd64"
   },
   {
     "os": "windows-latest",
     "name": "windows-arm64",
     "blob": "fossil-windows-arm64.exe",
     "build": "wails build -platform windows/arm64 -skipbindings",
-    "package": "7z a ../dist/ConfigMagic-windows-arm64.zip ./build/bin/ConfigMagic.exe"
+    "package": "7z a ../dist/ConfigMagic-windows-arm64.zip ./build/bin/ConfigMagic.exe\nbash packaging/windows/build-installer.sh arm64"
   },
   {
     "os": "ubuntu-24.04",
