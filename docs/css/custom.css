@@ -64,3 +64,5 @@ table { border-color: var(--bs-border-color); }
 .cm-dl strong { display: block; font-size: 1.3rem; }
 .cm-dl span { display: block; font-size: .85rem; }
 .cm-get-note { font-size: .9rem; }
+.cm-copy { border: 0; background: none; padding: 0; color: var(--bs-link-color); text-decoration: underline; cursor: pointer; font: inherit; }
+.cm-copy:focus-visible { outline: 3px solid #f5b400; outline-offset: 2px; }
