@@ -6,5 +6,7 @@
     nixosModules.acces = import ./nix/acces.nix self;
     # services.configmagic.projects: Fossil behind sign-in, one entry per host
     nixosModules.doors = import ./nix/doors.nix self;
+    # services.configmagic.admin: the administration site
+    nixosModules.admin = import ./nix/admin.nix self;
   };
 }
