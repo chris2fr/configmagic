@@ -17,9 +17,11 @@
  "Actions": "Actions",
  "Address": "Adresse",
  "Address the Clone window starts from; the project name is added after it. Empty uses ConfigMagic's.": "Adresse de départ de la fenêtre Cloner ; le nom du projet s'y ajoute. Vide : celle de ConfigMagic.",
+ "Admin": "Admin",
  "Administrate Remote": "Administrer sur le serveur",
  "Administration site": "Site d'administration",
  "Another server": "Un autre serveur",
+ "App": "Application",
  "Apply skin": "Appliquer le thème",
  "As of the last sync. Press Sync to fetch newer entries.": "À la dernière synchronisation. Appuyez sur Synchroniser pour recevoir les nouveautés.",
  "Ask to create it on": "Demander sa création sur",
@@ -344,5 +346,6 @@
  "up to date": "à jour",
  "update available": "mise à jour disponible",
  "update the app": "mettez l'application à jour",
- "version hash, tag or date": "empreinte, étiquette ou date de la version"
+ "version hash, tag or date": "empreinte, étiquette ou date de la version",
+ "www": "www"
 }

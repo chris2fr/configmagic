@@ -26,6 +26,8 @@ button.add{min-height:44px;border:0;border-radius:10px;background:var(--accent);
 h2{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:24px 0 4px}
 #msg{color:var(--err);min-height:1.4em}
 #none{color:var(--mut)}
+#sites{margin-top:24px;font-size:.85rem;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 14px}
+#sites a{color:inherit;display:inline-block;min-height:32px;line-height:32px}#sites b{color:var(--fg);line-height:32px}
 [hidden]{display:none!important}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
 .bar button,.acts button,.tabs button,.update button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:inherit}
@@ -73,6 +75,7 @@ details input[type=url]{width:100%}
  <div class="bar"><button type="button" id="savehub"></button></div>
  <label><input type="checkbox" id="upd"> <span id="updlab"></span></label>
 </details>
+<nav id="sites" aria-label="ConfigMagic"></nav>
 </main>
 <script>
 "use strict";
@@ -110,6 +113,9 @@ f.onsubmit=e=>{e.preventDefault();msg.textContent="";const url=clean(u.value);if
 // suggestions: ConfigMagic's own hosts; they only fill the form, nothing is added or opened
 sg.append(T.sug+" ");[[T.s1,"https://configmagic.configmagic.com/"],[T.s2,"https://fossil.configmagic.com/"]].forEach(([k,v])=>{const b=document.createElement("button");b.type="button";b.className="sug";b.textContent=k;b.onclick=()=>{n.value=k;u.value=v};sg.append(b," ")});
 draw();
+// the ConfigMagic sites; we are in the app
+{const W="https://www.configmagic.com/"+(lang==="fr"?"fr":"en")+"/";
+[["www",W],["Fossil","https://fossil.configmagic.com/"],["Admin","https://admin.configmagic.com/"],[lang==="fr"?"Accès":lang==="ru"?"Доступ":"Access","https://acces.configmagic.com/"],[lang==="fr"?"Application":lang==="ru"?"Приложение":"App",""],["resdigita.org","https://resdigita.org/"]].forEach(([k,v])=>{const e=document.createElement(v?"a":"b");e.textContent=k;if(v)e.href=v;else e.setAttribute("aria-current","page");sites.append(e)})}
 // options come as ?auto=0&error=... (Android) or #auto=0&error=... (iOS)
 const q=new URLSearchParams(location.search||location.hash.replace(/^#/,""));
 if(q.get("error"))msg.textContent=T.fail+String(q.get("error")).slice(0,200);

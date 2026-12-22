@@ -76,7 +76,8 @@ pre {
 }
 .footer a { color: #475569; }
 .footer .sites { margin-top: 0.5rem; }
-.footer .sites a { margin: 0 0.4rem; }
+.footer .sites a, .footer .sites b { margin: 0 0.4rem; }
+.footer .sites b a { margin: 0; }
 
 /* skip link: hidden until focused */
 .skip-link {
@@ -158,4 +159,3 @@ input[type=text], input[type=password], input[type=search], select, textarea { m
 /* the ConfigMagic logo in front of the project name */
 .cm-logo { display: inline-block; vertical-align: middle; margin-inline-end: .6rem; }
 .cm-logo img { display: block; width: 32px; height: 32px; }
-.sites .cm-editor { margin-inline-start: .35rem; }
