@@ -146,7 +146,7 @@
   </div>
 </header>
 
-<nav class="mainmenu" aria-label="$<t_menu>">
+<nav class="mainmenu cm-line" aria-label="$<t_menu>">
   <th1>
     proc menulink {url label} {
       upvar home home current_page current
