@@ -23,6 +23,7 @@ PREFIXE_LISTE = os.environ.get("ACCES_PREFIXE_LISTE", "")  # préfixe du fichier
 NOM_PROJET = re.compile(r"^[a-z0-9][a-z0-9-]{1,30}[a-z0-9]$")
 RESERVES = {"admin", "oauth2", "ping", "static", "doc", "index", "login", "logout", "xfer", "mes-depots", "nouveau", "projets", "fossil", "robots", "favicon"}
 VISIBILITES = ("private", "protected", "public")
+MODELES = ("", "servers", "client", "office") if os.environ.get("ACCES_MODELES") == "1" else ("",)  # contenus de départ (templates/ dans les sources); il faut ACCES_CONFIGMAGIC au service de création
 MAX_DESC, MAX_PROJETS_PAR_PERSONNE, MAX_PROJETS = 300, 3, 200
 NOM = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 COURRIEL = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]*@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$")
@@ -42,6 +43,7 @@ T = {
            "np_ok_admin": "Projet accepté: il sera créé dans les minutes qui viennent, et vous en serez l'administrateur.", "np_ok": "Votre demande de projet est enregistrée. Un administrateur la traitera.",
            "np_nom_mauvais": "Nom invalide: 3 à 32 caractères, minuscules, chiffres et tirets, sans tiret au début ni à la fin.", "np_reserve": "Ce nom est réservé.",
            "np_pris": "Ce nom est déjà pris ou demandé.", "np_trop": "Trop de demandes de projet en attente.", "np_off": "La création de projets n'est pas activée ici.",
+           "np_mod": "Commencer avec", "np_mod_": "Rien : un projet vide", "np_mod_servers": "Serveurs et services", "np_mod_client": "Un client", "np_mod_office": "Une association ou un petit bureau",
            "np_lien": "Créer ou demander un projet", "np_court": "Créer un projet", "vis_public": "Public", "vis_protected": "Protégé", "vis_private": "Privé", "vis_verifier": "Droits à vérifier", "np_vis": "Visibilité", "np_vis_private": "Privé: seules les personnes de la liste du projet", "np_vis_protected": "Protégé: toute personne identifiée par Keycloak (liste ouverte à tout compte)", "np_vis_public": "Public: lecture ouverte (droits publics de Fossil)", "np_vis_inconnue": "Visibilité inconnue.", "pj_titre": "Demandes de projets", "pj_vide": "Aucune demande de projet en attente.",
            "pj_accepter": "Accepter", "pj_refuser": "Refuser", "pj_fait": "Décision enregistrée.", "pj_inconnue": "Demande introuvable ou déjà traitée.", "pj_interdit": "Réservé aux administrateurs."},
     "en": {"titre": "Ask for access", "connecte": "Signed in as", "projet": "Project", "message": "Message (optional, 500 characters)",
@@ -55,6 +57,7 @@ T = {
            "np_ok_admin": "Project accepted: it will be created within minutes, and you will be its administrator.", "np_ok": "Your project request is recorded. An administrator will handle it.",
            "np_nom_mauvais": "Invalid name: 3 to 32 characters, lowercase letters, digits and hyphens, no hyphen at the start or end.", "np_reserve": "This name is reserved.",
            "np_pris": "This name is already taken or requested.", "np_trop": "Too many pending project requests.", "np_off": "Project creation is not enabled here.",
+           "np_mod": "Start with", "np_mod_": "Nothing: an empty project", "np_mod_servers": "Servers and services", "np_mod_client": "A client", "np_mod_office": "An association or small office",
            "np_lien": "Create or request a project", "np_court": "New project", "vis_public": "Public", "vis_protected": "Protected", "vis_private": "Private", "vis_verifier": "Rights to check", "np_vis": "Visibility", "np_vis_private": "Private: only the people on the project's list", "np_vis_protected": "Protected: anyone identified by Keycloak (list open to any account)", "np_vis_public": "Public: open reading (Fossil's public rights)", "np_vis_inconnue": "Unknown visibility.", "pj_titre": "Project requests", "pj_vide": "No pending project requests.",
            "pj_accepter": "Accept", "pj_refuser": "Refuse", "pj_fait": "Decision recorded.", "pj_inconnue": "Request not found or already handled.", "pj_interdit": "Administrators only."},
 }
@@ -314,6 +317,7 @@ class H(BaseHTTPRequestHandler):
                  f'<input id="n" name="nom" required minlength="3" maxlength="32" pattern="[a-z0-9][a-z0-9-]{{1,30}}[a-z0-9]" value="{html.escape(nom)}" style="font:inherit;width:100%;box-sizing:border-box;padding:.5rem">'
                  f'<label for="v">{html.escape(t["np_vis"])}</label><select id="v" name="visibilite">'
                  + "".join(f'<option value="{v}"{" selected" if v == vis else ""}>{html.escape(t["np_vis_" + v])}</option>' for v in VISIBILITES) + '</select>'
+                 + (f'<label for="m">{html.escape(t["np_mod"])}</label><select id="m" name="modele">' + "".join(f'<option value="{m}">{html.escape(t["np_mod_" + m])}</option>' for m in MODELES) + '</select>' if len(MODELES) > 1 else '') +
                  f'<label for="d">{html.escape(t["np_desc"])}</label><textarea id="d" name="description" rows="3" maxlength="{MAX_DESC}">{html.escape(desc)}</textarea>'
                  f'<button type="submit">{html.escape(bouton)}</button></form>')
         if est_admin(c):
@@ -342,6 +346,9 @@ class H(BaseHTTPRequestHandler):
         nom = (f.get("nom", [""])[0]).strip().lower()
         desc = " ".join((f.get("description", [""])[0]).split())[:MAX_DESC]
         vis = (f.get("visibilite", ["private"])[0]).strip()
+        modele = (f.get("modele", [""])[0]).strip()
+        if modele not in MODELES:
+            modele = ""
         if vis not in VISIBILITES:
             return self._envoi(400, self._formulaire_projet(lang, c, erreur=t["np_vis_inconnue"], nom=nom, desc=desc))
         if not NOM_PROJET.match(nom):
@@ -356,7 +363,7 @@ class H(BaseHTTPRequestHandler):
         if not admin and (sum(1 for j in att if j.get("courriel") == c) >= MAX_PROJETS_PAR_PERSONNE or len(att) >= MAX_PROJETS):
             return self._envoi(429, self._formulaire_projet(lang, c, erreur=t["np_trop"], nom=nom, desc=desc))
         ident = secrets.token_hex(8)
-        rec = {"id": ident, "date": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "courriel": c, "nom": nom, "description": desc, "visibilite": vis,
+        rec = {"id": ident, "date": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "courriel": c, "nom": nom, "description": desc, "visibilite": vis, "modele": modele, "langue": lang,
                "statut": "accepte" if admin else "attente"}  # un administrateur global crée directement; les autres demandent
         ecrire_json(dossier_projets(), f"{rec['date'].replace(':', '')}-{ident}.json", rec)
         return self._envoi(200, self._formulaire_projet(lang, c, message_ok=t["np_ok_admin"] if admin else t["np_ok"]))

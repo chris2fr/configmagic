@@ -30,6 +30,7 @@ Set `CONFIGMAGIC_HOME` to move `~/.configmagic`. Back up both the `.fossil` file
 
 ```bash
 configmagic init acme              # new project, checkout in ./acme
+configmagic init acme --template servers --lang en   # with pages and files to fill in (v0.2.7)
 cd acme
 cp /etc/nginx/nginx.conf .
 configmagic commit -m "Import nginx config"
@@ -48,7 +49,7 @@ configmagic ui                     # browse history, wiki and tickets
 | `autosync on\|off\|check` | Turn auto-sync on or off; `check` tries each step it needs and says which one fails |
 | `clone <url> [project] [dir]` | Clone a remote Fossil repository into a new project |
 | `login`, `logout`, `sso` | Log in to hosts behind single sign-on, see [Single sign-on](sso.md) |
-| `init <project> [dir]` | Create a repository and checkout for a project |
+| `init <project> [dir]` | Create a repository and checkout for a project. `--template servers`, `client` or `office` starts it with pages, files and ticket types, in the language of `--lang` (`en`, `fr`, `ru`) |
 | `list` | List projects on this machine |
 | `add`, `status`, `diff` | Track files, see changes |
 | `commit -m <msg>` / `snapshot` | Add and remove files, scan for secrets, commit |

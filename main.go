@@ -21,7 +21,8 @@ const usage = `configmagic %s: configuration management on Fossil SCM
   logout <host>               forget the SSO login for a host
   sso                         show SSO logins
   clone <url> [project] [dir] clone a remote Fossil repository into a new project
-  init <project> [dir]        create a repository and checkout for a project
+  init <project> [dir]        create a repository and checkout for a project; --template servers|client|office
+                              starts it with pages and files, --lang en|fr|ru says in which language
   list                        list projects on this machine
   add <files...>              track files
   status                      show changed and new files
@@ -122,14 +123,26 @@ func main() {
 	case "serve-console":
 		runServeConsole(rest)
 	case "init":
-		if len(rest) < 1 {
-			die(fmt.Errorf("usage: configmagic init <project> [dir]"))
+		template, lang := "", "en"
+		for len(rest) > 1 && (rest[len(rest)-2] == "--template" || rest[len(rest)-2] == "--lang") {
+			if rest[len(rest)-2] == "--template" {
+				template = rest[len(rest)-1]
+			} else {
+				lang = rest[len(rest)-1]
+			}
+			rest = rest[:len(rest)-2]
+		}
+		if len(rest) < 1 || len(rest) > 2 || strings.HasPrefix(rest[0], "-") {
+			for _, t := range core.Templates("en") {
+				fmt.Fprintf(os.Stderr, "  %-9s %s: %s\n", t.ID, t.Name, t.About)
+			}
+			die(fmt.Errorf("usage: configmagic init <project> [dir] [--template <one of those above>] [--lang en|fr|ru]"))
 		}
 		dir := ""
 		if len(rest) > 1 {
 			dir = rest[1]
 		}
-		d, err := core.InitGroup(rest[0], dir)
+		d, err := core.InitFrom(rest[0], dir, template, lang)
 		if err != nil {
 			die(err)
 		}

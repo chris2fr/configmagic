@@ -55,6 +55,8 @@
  "set the administration site address in Settings first": "indiquez d’abord l’adresse du site d’administration dans les réglages",
  "setting %q is not editable here": "le réglage %s n’est pas modifiable ici",
  "settings must be a single line": "les réglages doivent tenir sur une ligne",
+ "someone else has committed since your last update, so nothing was committed. Your changes are still here: update, check the result, then commit again": "quelqu’un d’autre a validé depuis votre dernière mise à jour : rien n’a été validé. Vos changements sont toujours là : mettez à jour, vérifiez le résultat, puis validez de nouveau",
+ "template %q: no %s": "modèle %s : il manque %s",
  "text cannot contain a null character": "le texte ne peut pas contenir de caractère nul",
  "the administration site address must look like https://admin.example.org/": "l’adresse du site d’administration doit ressembler à https://admin.example.org/",
  "the administration site address must start with https://": "l’adresse du site d’administration doit commencer par https://",
@@ -82,6 +84,7 @@
  "there is no backup: no skin was applied with ConfigMagic yet": "il n’y a pas de sauvegarde : aucun thème n’a encore été appliqué avec ConfigMagic",
  "this folder is already project %q": "ce dossier est déjà le projet %s",
  "this folder is not an open project: give a project name (skin apply NAME), run the command from the project's folder, or use --repo FILE for a repository file": "ce dossier n’est pas un projet ouvert : donnez un nom de projet (skin apply NOM), lancez la commande depuis le dossier du projet, ou utilisez --repo FICHIER",
+ "this project already has something in it: a template is only for a new one": "ce projet contient déjà quelque chose : un modèle ne sert qu’à un nouveau projet",
  "this project has no server to sync with yet: set its remote address first": "ce projet n’a pas encore de serveur avec qui synchroniser : indiquez d’abord son adresse distante",
  "this project has no server yet: clone it from one, or set its remote address first": "ce projet n’a pas encore de serveur : clonez-le depuis un serveur, ou indiquez d’abord son adresse distante",
  "this project is not on a ConfigMagic server": "ce projet n’est pas sur un serveur ConfigMagic",
@@ -97,10 +100,10 @@
  "unknown project %q": "projet inconnu : %s",
  "unknown skin": "thème inconnu",
  "unknown synchronisation choice": "choix de synchronisation inconnu",
+ "unknown template %q": "modèle inconnu : %s",
  "unreadable link": "lien illisible",
  "url must start with http://, https://, ssh:// or file://": "l’adresse doit commencer par http://, https://, ssh:// ou file://",
  "which host?": "quel hôte ?",
  "working folder must be a full path (or start with ~)": "le dossier de travail doit être un chemin complet (ou commencer par ~)",
- "someone else has committed since your last update, so nothing was committed. Your changes are still here: update, check the result, then commit again": "quelqu’un d’autre a validé depuis votre dernière mise à jour : rien n’a été validé. Vos changements sont toujours là : mettez à jour, vérifiez le résultat, puis validez de nouveau",
  "you and someone else changed the same lines (%s), so nothing was committed. Open the file, keep the right lines, remove the lines beginning with <<<<<<<, #######, |||||||, ======= and >>>>>>>, then commit again": "vous et quelqu’un d’autre avez changé les mêmes lignes (%s) : rien n’a été validé. Ouvrez le fichier, gardez les bonnes lignes, supprimez celles qui commencent par <<<<<<<, #######, |||||||, ======= et >>>>>>>, puis validez de nouveau"
 }

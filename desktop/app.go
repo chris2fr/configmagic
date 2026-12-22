@@ -50,11 +50,14 @@ type text = map[string]any
 
 func (a *App) Groups() []core.Group { return core.Groups() }
 
-func (a *App) Init(group, dir string) (text, error) {
+// Templates lists what a project can start from.
+func (a *App) Templates(lang string) []core.TemplateInfo { return core.Templates(lang) }
+
+func (a *App) Init(group, dir, template, lang string) (text, error) {
 	if dir == "" {
 		dir = core.DefaultDir(group)
 	}
-	d, err := core.InitGroup(group, dir)
+	d, err := core.InitFrom(group, dir, template, lang)
 	return text{"dir": d}, err
 }
 

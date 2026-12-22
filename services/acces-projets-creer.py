@@ -15,6 +15,7 @@ EMAILS = os.environ["ACCES_EMAILS"]
 PREFIXE = os.environ.get("ACCES_PREFIXE_LISTE", "")
 HOTES = os.environ.get("ACCES_HOTES", "")
 FOSSIL = os.environ.get("ACCES_FOSSIL", "fossil")
+CONFIGMAGIC = os.environ.get("ACCES_CONFIGMAGIC", "")  # programme configmagic-server (v0.2.7 ou plus récent), pour les modèles de projet; vide: projets vides
 # fichiers modifiables dans le navigateur (/fileedit), p. ex. «*.md,*.wiki,*.txt». Vide (défaut) = édition en ligne désactivée.
 # À ne renseigner que si les requêtes passent par la vérification des secrets (`configmagic-server guard` ou sa porte d'entrée).
 FILEEDIT = os.environ.get("ACCES_FILEEDIT_GLOB", "").strip()
@@ -75,6 +76,15 @@ def creer(rec):
             return "droits de %s: échec (code %s)" % (u, r2.returncode)
     # la recherche de Fossil est désactivée dans un nouveau dépôt; sans elle on ne retrouve rien (Fossil ne montre que ce que la personne a le droit de lire)
     subprocess.run([FOSSIL, "fts-config", "enable", "check-in", "document", "ticket", "wiki", "technote", "forum", "-R", depot], stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60)
+    # contenu de départ (facultatif): un échec ici ne défait pas le projet, il reste seulement vide
+    modele = str(rec.get("modele", ""))
+    if CONFIGMAGIC and re.match(r"^[a-z]{1,20}$", modele):
+        langue = str(rec.get("langue", "fr"))
+        r4 = subprocess.run([CONFIGMAGIC, "template", "--repo", depot, "--user=" + courriel, "--name=" + nom, "--description=" + str(rec.get("description", ""))[:300],
+                             "--lang", langue if langue in ("en", "fr", "ru") else "fr", "--template", modele],
+                            stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=120, env={**os.environ, "CONFIGMAGIC_FOSSIL": FOSSIL})
+        if r4.returncode != 0:
+            print("modèle %s pour %s: %s" % (modele, nom, " ".join(r4.stderr.split())[:200]), file=sys.stderr)
     if FILEEDIT:  # réglage local au serveur, non synchronisé
         r3 = subprocess.run([FOSSIL, "settings", "fileedit-glob", FILEEDIT, "-R", depot], stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60)
         if r3.returncode != 0:

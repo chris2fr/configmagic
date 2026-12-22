@@ -6,7 +6,7 @@ Ideas for later. The first section is in the order we suggest; the others are in
 
 From [people](design/user-review-2026-12.md) and [situations](design/user-review-2026-12-situations.md). Done already: the secret check, projects public by accident, search on in new projects, an account as soon as a request is accepted, plain words when two people change the same lines.
 
-1. **Templates**: see below, and [the proposal](design/templates.md).
+1. **Templates**: starting a project from one is built (2026-12-22, for v0.2.7). Next: "Add…" a server, a service, an access from a short form. See [the proposal](design/templates.md).
 2. **People.** For global administrators: one person, all their projects, their last visit, and "Remove from everything". Answers "what can they still reach?" when someone leaves, and the yearly check.
 3. **Search everywhere.** One search over all the projects a person may read, and search in the Android app.
 4. **Rename and delete wiki pages**: built for Android on 2026-12-22, for v0.2.6. Later: in the console, and links in tickets and the forum.

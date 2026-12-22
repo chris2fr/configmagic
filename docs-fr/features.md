@@ -26,6 +26,7 @@ Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqu�
 | Revenir à une version antérieure, ou à la dernière | Oui | Oui | Non | Non |
 | Synchroniser avec le serveur (y compris derrière la connexion unique) | En partie : `fossil sync` marche, mais pas derrière la passerelle de connexion | Oui | Non | Non |
 | Démarrer un nouveau projet | Non | Oui | Non | Non |
+| Le commencer avec des pages, des fichiers et des types de tickets (à partir de v0.2.7) | Non | Oui | Non | Non |
 
 ## Wiki, tickets et discussion
 

@@ -41,7 +41,7 @@ Ready to copy: [pages to fill in](templates.md) for the home page, a server, acc
 
 ## Starting a new project
 
-1. In the app: **New project**, give it a short name (letters, digits, `.`, `_`, `-`).
+1. In the app: **New project**, give it a short name (letters, digits, `.`, `_`, `-`). From v0.2.7, **Start with** can fill it: servers and services, a client, or an association or small office. You get a home page, pages to complete where you see `…`, example files, and ticket types that fit. Everything is yours to change or delete.
 2. Fill in **Details** (display name and description) so people recognise it.
 3. Write the Home page and the suggested pages above.
 4. Ask the person who runs the server to host it ([Hosting a project](hosting.md)).

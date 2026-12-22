@@ -84,3 +84,23 @@ func TestWritingTickets(t *testing.T) {
 		t.Fatal("without the header:", w.Code)
 	}
 }
+
+// A project's own ticket types replace Fossil's.
+func TestOwnTicketTypes(t *testing.T) {
+	s := setup(t)
+	repo := filepath.Join(s.cfg.ReposDir, "sviatlana.fossil")
+	types := func() string {
+		r, err := s.reader("sviatlana")
+		if err != nil {
+			t.Fatal(err)
+		}
+		return strings.Join(r.choices()["type"], "|")
+	}
+	if got := types(); !strings.Contains(got, "Code_Defect") {
+		t.Error(got)
+	}
+	fossil(t, "sql", "-R", repo, "REPLACE INTO config(name,value,mtime) VALUES('ticket-common','set type_choices {\n  Incident\n  {À faire}\n}\nset status_choices {Open Closed}',now())")
+	if got := types(); got != "Incident|À faire" {
+		t.Error(got)
+	}
+}

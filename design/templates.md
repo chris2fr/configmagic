@@ -1,6 +1,6 @@
 # Templates: starting from something
 
-A proposal (December 2026). The pages to copy exist ([docs/start/templates.md](../docs/start/templates.md)); nothing else here is built.
+A proposal (December 2026). The pages to copy exist ([docs/start/templates.md](../docs/start/templates.md)). **Step 1 is built** (2026-12-22, for v0.2.7): in the app, `configmagic init --template`, and on the request page when the server switches it on (`services.configmagic.access.modeles`). The text is in `templates/en.txt`, `fr.txt` and `ru.txt`. Steps 2 and 3 are not built.
 
 ## Why
 
@@ -44,8 +44,13 @@ No database: the files remain the truth, and the lists are made again from them.
 - No general designer of forms. Copying a text file is enough.
 - No templates taken from the internet. A project's text can hold links and code, so templates come from ConfigMagic or from the team's own projects.
 
-## To decide
+## Decided for step 1, and easy to change
 
-1. Are the three templates the right ones? The best would be taken from a project that is already kept well.
-2. The names of the lines: fixed in three languages, or each project its own?
-3. Wiki or files for servers and services? We suggest files: they are compared, checked and moved together with the configuration. On a phone they can only be read today.
+1. The three templates above. They are our guess: the best would be taken from a project that is already kept well.
+2. The names of the lines are fixed, in three languages.
+3. Servers and services are files; the rest is wiki pages.
+
+## Known limits of step 1
+
+- Ticket types are a setting of the repository: a copy cloned from it has them, but publishing a project to an empty one on the server does not send them. Pages and files do arrive.
+- On Android a project cannot be created, and example files can only be read.

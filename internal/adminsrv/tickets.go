@@ -73,9 +73,33 @@ var (
 	addedRe      = regexp.MustCompile(`ticket add succeeded for ([0-9a-f]{40,64})`)
 )
 
+var typeChoicesRe = regexp.MustCompile(`(?s)set\s+type_choices\s+\{((?:[^{}]|\{[^{}]*\})*)\}`)
+var listWordRe = regexp.MustCompile(`\{([^{}]*)\}|(\S+)`)
+
+// ownTicketTypes are the types this project has chosen in Fossil's ticket settings.
+func (r *repoReader) ownTicketTypes() []string {
+	var conf []string
+	_ = r.rows("SELECT json_quote(value) AS j FROM config WHERE name='ticket-common'", &conf)
+	out := []string{}
+	for _, c := range conf {
+		if m := typeChoicesRe.FindStringSubmatch(c); m != nil {
+			for _, w := range listWordRe.FindAllStringSubmatch(m[1], -1) {
+				if v := strings.TrimSpace(w[1] + w[2]); v != "" {
+					out = append(out, v)
+				}
+			}
+		}
+	}
+	return out
+}
+
 func (r *repoReader) choices() map[string][]string {
 	out := map[string][]string{}
-	for field, base := range map[string][]string{"status": ticketStatus, "type": ticketType} {
+	types := ticketType
+	if own := r.ownTicketTypes(); len(own) > 0 {
+		types = own
+	}
+	for field, base := range map[string][]string{"status": ticketStatus, "type": types} {
 		list := append([]string{}, base...)
 		var used []string
 		// a project without this column simply offers the usual values

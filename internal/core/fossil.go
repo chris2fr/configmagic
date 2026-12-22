@@ -144,9 +144,21 @@ func GroupDir(name string) (string, error) {
 
 // ---- operations ----
 
-func InitGroup(name, dir string) (string, error) {
+// InitGroup starts an empty project.
+func InitGroup(name, dir string) (string, error) { return InitFrom(name, dir, "", "") }
+
+// InitFrom starts a project from a template (its id, "" for an empty project) in a language.
+func InitFrom(name, dir, template, lang string) (string, error) {
 	if !groupRe.MatchString(name) {
 		return "", errors.New("project name may only contain letters, digits, . _ -")
+	}
+	var tpl *projectTemplate
+	if template != "" {
+		t, err := loadTemplate(template, lang, name)
+		if err != nil {
+			return "", err
+		}
+		tpl = &t
 	}
 	if dir == "" {
 		dir = "./" + name
@@ -181,14 +193,26 @@ func InitGroup(name, dir string) (string, error) {
 	_ = SetProject(dir, Project{Name: name}) // otherwise Fossil's pages say "Unnamed Fossil Project"
 	_ = EnableSearch(dir, repo)
 	readme := fmt.Sprintf("# %s\n\nConfiguration project managed with [ConfigMagic](https://www.configmagic.com).\n\nDocument architecture and *where* credentials live (vault path, owner), never the credentials themselves.\n", name)
-	if err := os.WriteFile(filepath.Join(dir, "README.md"), []byte(readme), 0o644); err != nil {
+	names := []string{"README.md"}
+	if tpl != nil {
+		if names, err = tpl.writeFiles(dir); err != nil {
+			return "", err
+		}
+	} else if err := os.WriteFile(filepath.Join(dir, "README.md"), []byte(readme), 0o644); err != nil {
 		return "", err
 	}
-	if _, err := RunFossil(dir, "add", "README.md"); err != nil {
-		return "", err
+	if len(names) > 0 {
+		if _, err := RunFossil(dir, append([]string{"add"}, names...)...); err != nil {
+			return "", err
+		}
 	}
 	if _, err := RunFossil(dir, "commit", "-m", "Initialize "+name); err != nil {
 		return "", err
+	}
+	if tpl != nil {
+		if err := tpl.writeRepo(dir, repo, ""); err != nil {
+			return "", err
+		}
 	}
 	reg[name] = dir
 	if err := saveRegistry(reg); err != nil {

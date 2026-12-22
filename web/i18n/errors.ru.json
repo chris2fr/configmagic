@@ -55,6 +55,8 @@
  "set the administration site address in Settings first": "сначала укажите адрес сайта администрирования в настройках",
  "setting %q is not editable here": "настройку %s здесь изменить нельзя",
  "settings must be a single line": "настройки должны быть в одну строку",
+ "someone else has committed since your last update, so nothing was committed. Your changes are still here: update, check the result, then commit again": "кто-то другой уже сохранил версию после вашего последнего обновления, поэтому ничего не сохранено. Ваши изменения на месте: обновите проект, проверьте результат и сохраните снова",
+ "template %q: no %s": "шаблон %s: нет %s",
  "text cannot contain a null character": "текст не может содержать нулевой символ",
  "the administration site address must look like https://admin.example.org/": "адрес сайта администрирования должен выглядеть как https://admin.example.org/",
  "the administration site address must start with https://": "адрес сайта администрирования должен начинаться с https://",
@@ -82,6 +84,7 @@
  "there is no backup: no skin was applied with ConfigMagic yet": "резервной копии нет: ConfigMagic ещё не применял оформление",
  "this folder is already project %q": "эта папка уже является проектом %s",
  "this folder is not an open project: give a project name (skin apply NAME), run the command from the project's folder, or use --repo FILE for a repository file": "эта папка не является открытым проектом: укажите имя проекта (skin apply ИМЯ), запустите команду из папки проекта или используйте --repo ФАЙЛ",
+ "this project already has something in it: a template is only for a new one": "в этом проекте уже что-то есть: шаблон нужен только для нового",
  "this project has no server to sync with yet: set its remote address first": "у проекта пока нет сервера для синхронизации: сначала укажите адрес удалённого репозитория",
  "this project has no server yet: clone it from one, or set its remote address first": "у проекта пока нет сервера: клонируйте его с сервера или сначала укажите удалённый адрес",
  "this project is not on a ConfigMagic server": "этот проект не на сервере ConfigMagic",
@@ -97,10 +100,10 @@
  "unknown project %q": "неизвестный проект %s",
  "unknown skin": "неизвестное оформление",
  "unknown synchronisation choice": "неизвестный вариант синхронизации",
+ "unknown template %q": "неизвестный шаблон: %s",
  "unreadable link": "ссылку не удаётся прочитать",
  "url must start with http://, https://, ssh:// or file://": "адрес должен начинаться с http://, https://, ssh:// или file://",
  "which host?": "какой хост?",
  "working folder must be a full path (or start with ~)": "рабочая папка должна быть полным путём (или начинаться с ~)",
- "someone else has committed since your last update, so nothing was committed. Your changes are still here: update, check the result, then commit again": "кто-то другой уже сохранил версию после вашего последнего обновления, поэтому ничего не сохранено. Ваши изменения на месте: обновите проект, проверьте результат и сохраните снова",
  "you and someone else changed the same lines (%s), so nothing was committed. Open the file, keep the right lines, remove the lines beginning with <<<<<<<, #######, |||||||, ======= and >>>>>>>, then commit again": "вы и кто-то другой изменили одни и те же строки (%s), поэтому ничего не сохранено. Откройте файл, оставьте нужные строки, удалите строки, начинающиеся с <<<<<<<, #######, |||||||, ======= и >>>>>>>, и сохраните снова"
 }

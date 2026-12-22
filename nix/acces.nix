@@ -12,6 +12,8 @@ self: {
   cfg = config.services.configmagic.access;
   etc = cfg.dossierConfig;
   donnees = "/var/lib/configmagic-acces";
+  # seulement pour les contenus de départ des nouveaux projets (option modeles)
+  programme = pkgs.callPackage ./package.nix {src = cfg.source;};
   conf = pkgs.writeText "configmagic-acces-nginx.conf" ''
     daemon off;
     pid /run/configmagic-acces-front/nginx.pid;
@@ -59,6 +61,11 @@ self: {
   '';
 in {
   options.services.configmagic.access = {
+    modeles = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Proposer un contenu de départ (serveurs et services, un client, une association) à la création d'un projet: pages, fichiers et types de tickets, écrits une fois par `configmagic-server template`.";
+    };
     enable = lib.mkEnableOption "page « demander l'accès » sous <hostname> (connexion Keycloak, demandes dans un dossier, validation par le site d'administration)";
     issuerUrl = lib.mkOption {type = lib.types.str; description = "Émetteur OIDC (royaume Keycloak).";};
     issuerHote = lib.mkOption {type = lib.types.str; description = "Nom d'hôte de l'émetteur (redirection de déconnexion).";};
@@ -164,6 +171,7 @@ in {
       wantedBy = ["multi-user.target"];
       environment = {
         ACCES_DEPOTS = cfg.depots;
+        ACCES_MODELES = lib.optionalString cfg.modeles "1";
         ACCES_DATA = donnees;
         ACCES_PUBLIC = "https://${cfg.hostname}";
         ACCES_PORT = toString cfg.portService;
@@ -257,6 +265,7 @@ in {
         ACCES_EMAILS = cfg.listes;
         ACCES_PREFIXE_LISTE = cfg.prefixeListe;
         ACCES_FOSSIL = "${pkgs.fossil}/bin/fossil";
+        ACCES_CONFIGMAGIC = lib.optionalString cfg.modeles "${programme}/bin/configmagic-server";
         # `fossil new` exige un dossier personnel INSCRIPTIBLE (« home directory must be writeable », code 1, reproduit): FOSSIL_HOME, sous le dossier de données (tmpfiles)
         HOME = "/var/empty";
         FOSSIL_HOME = "${donnees}/fossil-home";

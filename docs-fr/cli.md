@@ -30,6 +30,7 @@ Définissez `CONFIGMAGIC_HOME` pour déplacer `~/.configmagic`. Sauvegardez à l
 
 ```bash
 configmagic init acme              # nouveau projet, dossier de travail ./acme
+configmagic init acme --template servers --lang fr   # avec des pages et des fichiers à remplir (v0.2.7)
 cd acme
 cp /etc/nginx/nginx.conf .
 configmagic commit -m "Import de la config nginx"
@@ -48,7 +49,7 @@ configmagic ui                     # historique, wiki et tickets
 | `autosync on\|off\|check` | Active ou désactive l’auto-sync ; `check` essaie une à une les étapes nécessaires et dit laquelle échoue |
 | `clone <url> [projet] [dossier]` | Clone un dépôt Fossil distant dans un nouveau projet |
 | `login`, `logout`, `sso` | Connexion aux serveurs derrière SSO, voir [SSO](sso.md) |
-| `init <projet> [dossier]` | Crée un dépôt et un dossier de travail pour un projet |
+| `init <projet> [dossier]` | Crée un dépôt et un dossier de travail pour un projet. `--template servers`, `client` ou `office` le commence avec des pages, des fichiers et des types de tickets, dans la langue de `--lang` (`en`, `fr`, `ru`) |
 | `list` | Liste les projets de cette machine |
 | `add`, `status`, `diff` | Suivre des fichiers, voir les changements |
 | `commit -m <msg>` / `snapshot` | Ajoute et retire des fichiers, recherche des secrets, valide |

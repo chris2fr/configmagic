@@ -319,7 +319,8 @@ const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','
 const bound = window.go && window.go.main && window.go.main.App;
 const desktopCalls = {
   groups: (A, p) => A.Groups(),
-  init: (A, p) => A.Init(p.group, p.dir || ''),
+  init: (A, p) => A.Init(p.group, p.dir || '', p.template || '', p.lang || ''),
+  templates: (A, p) => A.Templates(p.lang || ''),
   browser: (A, p) => A.OpenInBrowser(),
   fossilui: (A, p) => A.OpenFossilUI(p.group),
   remoteui: (A, p) => A.OpenRemoteUI(p.group),
@@ -764,6 +765,8 @@ function showNewProject() {
     <form id="newform" class="newform">
       <label for="newname">Name</label><input id="newname" placeholder="name (e.g. acme)" autocapitalize="none" spellcheck="false" required>
       <label for="newdir">Folder</label><div class="row"><input id="newdir" placeholder="folder (default ~/ConfigMagic/name)"><button type="button" id="browse" hidden>Browse…</button></div>
+      <label for="newtpl">Start with</label><select id="newtpl"><option value="">Nothing: an empty project</option></select>
+      <p class="hint" id="newtplabout" hidden></p>
       <label class="check"><input type="checkbox" id="newserverask"> <span>${esc(t('Ask to create it on') + ' ' + hub)}</span></label>
       <p class="hint">The page of the server opens in your browser. Once the project exists there, press Publish to the server.</p>
       <div class="row"><button class="primary" id="create">Create</button><button type="button" id="newcancel">Cancel</button></div>
@@ -773,6 +776,13 @@ function showNewProject() {
     $('browse').hidden = false;
     $('browse').onclick = guard(async () => { const d = await window.go.main.App.PickFolder(); if (d) $('newdir').value = d; });
   }
+  // the templates come in the language of the page, and so do the pages they make
+  const tplLang = lang;
+  api('templates', { lang: tplLang }).then(list => {
+    if (!$('newtpl')) return;
+    for (const x of list) { const o = document.createElement('option'); o.value = x.id; o.textContent = x.name; o.dataset.about = x.about; $('newtpl').append(o); }
+    $('newtpl').onchange = () => { const a = $('newtpl').selectedOptions[0].dataset.about || ''; $('newtplabout').hidden = !a; $('newtplabout').textContent = a; };
+  }).catch(() => {});
   $('newcancel').onclick = showHome;
   $('newform').onsubmit = e => {
     e.preventDefault();
@@ -780,7 +790,7 @@ function showNewProject() {
     const ask = $('newserverask').checked, w = ask && !bound ? window.open('', '_blank') : null;
     guard(async () => {
       const name = $('newname').value.trim();
-      try { await api('init', { group: name, dir: $('newdir').value.trim() }, true); }
+      try { await api('init', { group: name, dir: $('newdir').value.trim(), template: $('newtpl').value, lang: tplLang }, true); }
       catch (err) { if (w) w.close(); throw err; }
       toast(t('Created') + ' ' + name); await loadGroups();
       if (ask) {

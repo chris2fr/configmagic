@@ -268,6 +268,9 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("/api/syncstatus", s.guard(s.withGroup(func(d string, _ *http.Request) (any, error) {
 		return core.SyncStatus(d), nil
 	})))
+	mux.HandleFunc("/api/templates", s.guard(func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, core.Templates(r.URL.Query().Get("lang")), nil)
+	}))
 	mux.HandleFunc("/api/newversion", s.guard(func(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, map[string]any{"version": core.NewerVersion(Version)}, nil)
 	}))
@@ -388,7 +391,8 @@ func (s *server) initH(w http.ResponseWriter, r *http.Request) {
 	if dir == "" {
 		dir = core.DefaultDir(r.URL.Query().Get("group"))
 	}
-	d, err := core.InitGroup(r.URL.Query().Get("group"), dir)
+	q := r.URL.Query()
+	d, err := core.InitFrom(q.Get("group"), dir, q.Get("template"), q.Get("lang"))
 	writeJSON(w, map[string]any{"dir": d}, err)
 }
 
