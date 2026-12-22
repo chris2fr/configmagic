@@ -18,25 +18,26 @@
             app:navigationContentDescription="@string/menu"
             app:navigationIcon="@drawable/ic_menu" />
 
-        <ScrollView
-            android:id="@+id/scroll"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
-
-        <!-- pull down at the top of a server page to reload it -->
+        <!-- the app's screens; pull down at the top to ask the server again -->
         <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
             android:id="@+id/pull"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1"
-            android:visibility="gone">
+            android:layout_weight="1">
 
-            <WebView
-                android:id="@+id/web"
+            <ScrollView
+                android:id="@+id/scroll"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent" />
         </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+        <!-- for signing in only: the sign-in service's own page -->
+        <WebView
+            android:id="@+id/web"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:visibility="gone" />
     </LinearLayout>
 
     <com.google.android.material.navigation.NavigationView

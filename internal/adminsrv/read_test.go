@@ -1,0 +1,127 @@
+package adminsrv
+
+import (
+	"net/url"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/chris2fr/configmagic/internal/core"
+)
+
+func TestReadingAProject(t *testing.T) {
+	s := setup(t)
+	s.cfg.AdminsFile = filepath.Join(t.TempDir(), "admins")
+	if err := os.WriteFile(s.cfg.AdminsFile, []byte("root@example.org\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	repo := filepath.Join(s.cfg.ReposDir, "lecture.fossil")
+	t.Setenv("FOSSIL_USER", "root@example.org")
+	fossil(t, "init", repo, "-A", "root@example.org")
+	work := t.TempDir()
+	run := func(args ...string) {
+		t.Helper()
+		if out, err := core.RunFossil(work, args...); err != nil {
+			t.Fatalf("fossil %v: %v %s", args, err, out)
+		}
+	}
+	write := func(name, text string) {
+		t.Helper()
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(work, name)), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(work, name), []byte(text), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	run("open", "--force", repo)
+	write("servers/web1.md", "# web1\nL'hôte \"principal\"\n")
+	write("logo.bin", "a\x00b")
+	run("add", "servers/web1.md", "logo.bin")
+	run("commit", "-m", "premier serveur", "--no-warnings", "--user-override", "root@example.org", "--tag", "v1")
+	write("secret.txt", "private branch only")
+	run("add", "secret.txt")
+	run("commit", "-m", "essai caché", "--private", "--no-warnings", "--user-override", "root@example.org")
+	write("page.md", "## Accueil\nBonjour 'à' tous\n")
+	run("wiki", "create", "Accueil", filepath.Join(work, "page.md"), "-M", "text/x-markdown", "-U", "root@example.org")
+	run("ticket", "add", "title", "Renouveler le certificat", "status", "Open", "type", "Task", "private_contact", "cache@example.org", "comment", "avant mars")
+	for _, u := range []struct{ login, caps string }{{"lecteur@example.org", "o"}, {"nobody", ""}, {"anonymous", ""}} {
+		if u.login != "nobody" && u.login != "anonymous" {
+			fossil(t, "user", "new", u.login, u.login, "not-a-real-one", "-R", repo)
+		}
+		fossil(t, "user", "capabilities", u.login, u.caps, "-R", repo)
+	}
+	if err := os.WriteFile(filepath.Join(s.cfg.EmailsDir, "lecture.txt"), []byte("lecteur@example.org\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	read := func(email, what, more string, want int) string {
+		t.Helper()
+		w := get(s, "/api/repo/"+what+"?project=lecture"+more, email)
+		if w.Code != want {
+			t.Fatalf("%s %s: %d %s", email, what, w.Code, w.Body)
+		}
+		return w.Body.String()
+	}
+	has := func(body string, parts ...string) {
+		t.Helper()
+		for _, p := range parts {
+			if !strings.Contains(body, p) {
+				t.Fatalf("missing %q in %s", p, body)
+			}
+		}
+	}
+	lacks := func(body string, parts ...string) {
+		t.Helper()
+		for _, p := range parts {
+			if strings.Contains(body, p) {
+				t.Fatalf("%q should not be in %s", p, body)
+			}
+		}
+	}
+
+	const admin = "root@example.org"
+	h := read(admin, "history", "", 200)
+	has(h, "premier serveur", `"type":"ci"`, `"type":"w"`, `"type":"t"`)
+	lacks(h, "essai caché")
+	files := read(admin, "files", "", 200)
+	has(files, "servers/web1.md", "logo.bin")
+	lacks(files, "secret.txt")
+	has(read(admin, "file", "&name="+url.QueryEscape("servers/web1.md"), 200), `L'hôte \"principal\"`, `"binary":false`)
+	has(read(admin, "file", "&name=logo.bin", 200), `"binary":true`, `"text":""`)
+	read(admin, "file", "&name=secret.txt", 404)
+	has(read(admin, "branches", "", 200), `"name":"trunk"`)
+	has(read(admin, "tags", "", 200), `"v1"`)
+	has(read(admin, "files", "&ref=v1", 200), "servers/web1.md")
+	has(read(admin, "wiki", "", 200), "Accueil")
+	has(read(admin, "page", "&name=Accueil", 200), "Bonjour 'à' tous", "text/x-markdown")
+	list := read(admin, "tickets", "", 200)
+	has(list, "Renouveler le certificat", `"status":"Open"`)
+	id := list[strings.Index(list, `"id":"`)+6:]
+	id = id[:strings.Index(id, `"`)]
+	one := read(admin, "ticket", "&id="+id, 200)
+	has(one, "avant mars")
+	lacks(one, "cache@example.org", "private_contact")
+	has(read(admin, "forum", "", 200), `"threads":[]`)
+	// a hostile name is only a name
+	read(admin, "page", "&name="+url.QueryEscape("x' OR 1=1 --"), 404)
+	read(admin, "file", "&ref="+url.QueryEscape("'); DROP TABLE user; --")+"&name=logo.bin", 404)
+
+	// an account that may only read code
+	const reader = "lecteur@example.org"
+	has(read(reader, "home", "", 200), `"files":true`, `"tickets":false`)
+	only := read(reader, "history", "", 200)
+	has(only, "premier serveur")
+	lacks(only, `"type":"w"`, `"type":"t"`)
+	read(reader, "tickets", "", 403)
+	read(reader, "page", "&name=Accueil", 403)
+	// nobody on any list, a project that does not exist, and no sign-in
+	read("passant@example.org", "history", "", 403)
+	if w := get(s, "/api/repo/history?project=absent", "passant@example.org"); w.Code != 403 {
+		t.Fatal(w.Code)
+	}
+	if w := get(s, "/api/repo/history?project=lecture", ""); w.Code != 401 {
+		t.Fatal(w.Code)
+	}
+}

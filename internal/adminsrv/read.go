@@ -1,0 +1,579 @@
+package adminsrv
+
+// The read side of a project as JSON, for the apps that show it on their own screens:
+// history, files, branches, tags, tickets, wiki and forum. Read only. A person gets what
+// their Fossil rights (their account's, plus nobody's and anonymous's) let them read;
+// private check-ins, posts awaiting moderation and tickets' private contacts are never sent.
+
+import (
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"net/http"
+	"sort"
+	"strconv"
+	"strings"
+
+	"github.com/chris2fr/configmagic/internal/core"
+)
+
+const (
+	readLimit   = 200       // entries of a list
+	fileLimit   = 5000      // names of a tree
+	textLimit   = 400 << 10 // bytes of one file shown
+	forumThread = 200       // posts of a thread
+)
+
+var errNotFound = errors.New("not found")
+
+// repoReader runs read-only queries against one repository.
+type repoReader struct {
+	dir, file string
+	hidden    string // SQL: the artifacts nobody may be shown
+}
+
+// sqlText writes s as an SQL text value that cannot break out, whatever it holds.
+func sqlText(s string) string { return "CAST(x'" + hex.EncodeToString([]byte(s)) + "' AS TEXT)" }
+
+// rows runs a SELECT giving one JSON value per row and reads them into out (a slice).
+func (r *repoReader) rows(query string, out any) error {
+	res, err := core.RunFossil(r.dir, "sql", "--readonly", "-R", r.file,
+		"SELECT json_group_array(json(j)) FROM ("+query+")")
+	if err != nil {
+		return err
+	}
+	// `fossil sql` prints the value in SQL quote style: '...' with ' doubled.
+	res = strings.TrimSpace(res)
+	if len(res) >= 2 && res[0] == '\'' && res[len(res)-1] == '\'' {
+		res = strings.ReplaceAll(res[1:len(res)-1], "''", "'")
+	}
+	if err := json.Unmarshal([]byte(res), out); err != nil {
+		return errors.New("unexpected answer from Fossil")
+	}
+	return nil
+}
+
+func (s *Server) reader(project string) (*repoReader, error) {
+	file, err := s.repoFile(project)
+	if err != nil {
+		return nil, err
+	}
+	r := &repoReader{dir: s.cfg.ReposDir, file: file, hidden: "SELECT rid FROM private"}
+	var t []string
+	if err := r.rows("SELECT json_quote(name) AS j FROM sqlite_master WHERE name='modreq'", &t); err != nil {
+		return nil, err
+	}
+	if len(t) > 0 {
+		r.hidden += " UNION SELECT objid FROM modreq"
+	}
+	return r, nil
+}
+
+// rights are the Fossil capability letters that count for reading.
+type rights struct {
+	Code    bool `json:"files"`   // o: check-ins and files
+	Wiki    bool `json:"wiki"`    // j
+	Tickets bool `json:"tickets"` // r
+	Forum   bool `json:"forum"`   // 2
+}
+
+func rightsOf(us []User, email string, global bool) rights {
+	if global {
+		return rights{true, true, true, true}
+	}
+	caps := map[string]string{}
+	for _, u := range us {
+		caps[strings.ToLower(u.Login)] = u.Caps
+	}
+	all := caps["nobody"] + caps["anonymous"]
+	if email != "nobody" && email != "anonymous" {
+		all += caps[email]
+	}
+	if strings.Contains(all, "u") {
+		all += caps["reader"]
+	}
+	if strings.Contains(all, "v") {
+		all += caps["developer"]
+	}
+	if strings.ContainsAny(all, "as") {
+		return rights{true, true, true, true}
+	}
+	return rights{strings.Contains(all, "o"), strings.Contains(all, "j"), strings.Contains(all, "r"), strings.Contains(all, "2")}
+}
+
+type entry struct {
+	Type    string `json:"type"` // ci, w, t, f, g, e
+	ID      string `json:"id"`
+	Date    string `json:"date"`
+	User    string `json:"user"`
+	Comment string `json:"comment"`
+}
+
+func (r *repoReader) history(may rights) ([]entry, error) {
+	types := []string{"''"}
+	if may.Code {
+		types = append(types, "'ci'", "'g'")
+	}
+	if may.Wiki {
+		types = append(types, "'w'", "'e'")
+	}
+	if may.Tickets {
+		types = append(types, "'t'")
+	}
+	if may.Forum {
+		types = append(types, "'f'")
+	}
+	out := []entry{}
+	err := r.rows("SELECT json_object('type',e.type,'id',b.uuid,'date',datetime(e.mtime),'user',coalesce(e.euser,e.user),"+
+		"'comment',coalesce(e.ecomment,e.comment)) AS j FROM event e JOIN blob b ON b.rid=e.objid "+
+		"WHERE e.type IN ("+strings.Join(types, ",")+") AND e.objid NOT IN ("+r.hidden+") ORDER BY e.mtime DESC LIMIT "+strconv.Itoa(readLimit), &out)
+	return out, err
+}
+
+type fileChange struct {
+	Name   string `json:"name"`
+	Change string `json:"change"` // added, changed, deleted
+}
+
+// checkin is one entry with the files it touched.
+func (r *repoReader) checkin(id string) (map[string]any, error) {
+	var head []struct {
+		entry
+		RID int `json:"rid"`
+	}
+	if err := r.rows("SELECT json_object('rid',b.rid,'type',e.type,'id',b.uuid,'date',datetime(e.mtime),'user',coalesce(e.euser,e.user),"+
+		"'comment',coalesce(e.ecomment,e.comment)) AS j FROM event e JOIN blob b ON b.rid=e.objid "+
+		"WHERE e.type='ci' AND b.uuid="+sqlText(id)+" AND e.objid NOT IN ("+r.hidden+")", &head); err != nil {
+		return nil, err
+	}
+	if len(head) == 0 {
+		return nil, errNotFound
+	}
+	files := []fileChange{}
+	err := r.rows("SELECT json_object('name',f.name,'change',CASE WHEN m.fid=0 THEN 'deleted' WHEN m.pid=0 THEN 'added' ELSE 'changed' END) AS j "+
+		"FROM mlink m JOIN filename f ON f.fnid=m.fnid WHERE m.mid="+strconv.Itoa(head[0].RID)+" AND NOT m.isaux ORDER BY f.name LIMIT "+strconv.Itoa(fileLimit), &files)
+	return map[string]any{"entry": head[0].entry, "files": files}, err
+}
+
+// tip is the newest visible check-in of a branch or tag; "" when there is none.
+func (r *repoReader) tip(ref string) (string, error) {
+	var ids []string
+	err := r.rows("SELECT json_quote(b.uuid) AS j FROM tagxref x JOIN tag t ON t.tagid=x.tagid JOIN blob b ON b.rid=x.rid "+
+		"JOIN event e ON e.objid=x.rid AND e.type='ci' WHERE x.tagtype>0 AND x.rid NOT IN ("+r.hidden+") AND "+
+		"((t.tagname='branch' AND x.value="+sqlText(ref)+") OR t.tagname="+sqlText("sym-"+ref)+") ORDER BY e.mtime DESC LIMIT 1", &ids)
+	if err != nil || len(ids) == 0 {
+		return "", err
+	}
+	return ids[0], nil
+}
+
+func (r *repoReader) files(ref string) ([]string, error) {
+	out := []string{}
+	id, err := r.tip(ref)
+	if err != nil || id == "" {
+		return out, err
+	}
+	err = r.rows("SELECT json_quote(filename) AS j FROM files_of_checkin("+sqlText(id)+") ORDER BY filename LIMIT "+strconv.Itoa(fileLimit), &out)
+	return out, err
+}
+
+func (r *repoReader) fileText(ref, name string) (map[string]any, error) {
+	id, err := r.tip(ref)
+	if err != nil {
+		return nil, err
+	}
+	var at []string
+	if id != "" {
+		if err := r.rows("SELECT json_quote(uuid) AS j FROM files_of_checkin("+sqlText(id)+") WHERE filename="+sqlText(name), &at); err != nil {
+			return nil, err
+		}
+	}
+	if len(at) == 0 {
+		return nil, errNotFound
+	}
+	var info []struct {
+		Size   int `json:"size"`
+		Binary int `json:"binary"`
+	}
+	c := "content(" + sqlText(at[0]) + ")"
+	if err := r.rows("SELECT json_object('size',length("+c+"),'binary',instr("+c+",x'00')>0) AS j", &info); err != nil || len(info) == 0 {
+		return nil, errors.New("unexpected answer from Fossil")
+	}
+	out := map[string]any{"name": name, "size": info[0].Size, "binary": info[0].Binary != 0, "too_big": info[0].Size > textLimit, "text": ""}
+	if info[0].Binary == 0 && info[0].Size <= textLimit {
+		var text []string
+		if err := r.rows("SELECT json_quote(CAST("+c+" AS TEXT)) AS j", &text); err != nil || len(text) == 0 {
+			return nil, errors.New("unexpected answer from Fossil")
+		}
+		out["text"] = text[0]
+	}
+	return out, nil
+}
+
+func (r *repoReader) branches() ([]map[string]any, error) {
+	out := []map[string]any{}
+	err := r.rows("SELECT json_object('name',x.value,'date',datetime(max(e.mtime)),'closed',"+
+		"(SELECT count(*) FROM tagxref c JOIN tag ct ON ct.tagid=c.tagid AND ct.tagname='closed' WHERE c.rid=x.rid AND c.tagtype>0)>0) AS j "+
+		"FROM tagxref x JOIN tag t ON t.tagid=x.tagid AND t.tagname='branch' JOIN event e ON e.objid=x.rid AND e.type='ci' "+
+		"WHERE x.tagtype>0 AND x.rid NOT IN ("+r.hidden+") GROUP BY x.value ORDER BY max(e.mtime) DESC LIMIT "+strconv.Itoa(readLimit), &out)
+	return out, err
+}
+
+func (r *repoReader) tags() ([]string, error) {
+	out := []string{}
+	err := r.rows("SELECT json_quote(substr(t.tagname,5)) AS j FROM tag t WHERE t.tagname GLOB 'sym-*' AND EXISTS("+
+		"SELECT 1 FROM tagxref x JOIN event e ON e.objid=x.rid AND e.type='ci' WHERE x.tagid=t.tagid AND x.tagtype>0 AND x.rid NOT IN ("+r.hidden+")) "+
+		"AND substr(t.tagname,5) NOT IN (SELECT value FROM tagxref b JOIN tag bt ON bt.tagid=b.tagid AND bt.tagname='branch' WHERE value IS NOT NULL) "+
+		"ORDER BY t.tagname LIMIT "+strconv.Itoa(readLimit), &out)
+	return out, err
+}
+
+// ticketColumns are the ticket table's columns that may be shown (a repository may add its own).
+func (r *repoReader) ticketColumns() ([]string, error) {
+	var cols []string
+	err := r.rows("SELECT json_quote(name) AS j FROM pragma_table_info('ticket') WHERE name NOT IN ('tkt_id','tkt_uuid','private_contact')", &cols)
+	return cols, err
+}
+
+func quoteName(n string) string { return `"` + strings.ReplaceAll(n, `"`, `""`) + `"` }
+
+// tickets lists every ticket (id ""), or gives the one with that id.
+func (r *repoReader) tickets(id string) ([]map[string]any, error) {
+	cols, err := r.ticketColumns()
+	if err != nil {
+		return nil, err
+	}
+	have := map[string]bool{}
+	for _, c := range cols {
+		have[c] = true
+	}
+	if id == "" {
+		cols = nil
+		for _, c := range []string{"title", "status", "type"} {
+			if have[c] {
+				cols = append(cols, c)
+			}
+		}
+	}
+	pairs := []string{"'id',tkt_uuid", "'date',datetime(tkt_mtime)"}
+	for _, c := range cols {
+		if c != "tkt_ctime" && c != "tkt_mtime" {
+			pairs = append(pairs, sqlText(c)+",CAST("+quoteName(c)+" AS TEXT)")
+		}
+	}
+	where := ""
+	if id != "" {
+		where = " WHERE tkt_uuid=" + sqlText(id)
+	}
+	out := []map[string]any{}
+	err = r.rows("SELECT json_object("+strings.Join(pairs, ",")+") AS j FROM ticket"+where+" ORDER BY tkt_mtime DESC LIMIT "+strconv.Itoa(readLimit), &out)
+	return out, err
+}
+
+func (r *repoReader) ticket(id string) (map[string]any, error) {
+	list, err := r.tickets(id)
+	if err != nil {
+		return nil, err
+	}
+	if id == "" || len(list) == 0 {
+		return nil, errNotFound
+	}
+	// the remarks added over time; a repository with an older ticket setup has none to give
+	remarks := []map[string]any{}
+	if err := r.rows("SELECT json_object('date',datetime(c.tkt_mtime),'user',coalesce(nullif(c.username,''),c.login,''),'text',c.icomment) AS j "+
+		"FROM ticketchng c JOIN ticket t ON t.tkt_id=c.tkt_id WHERE t.tkt_uuid="+sqlText(id)+" AND coalesce(c.icomment,'')<>'' ORDER BY c.tkt_mtime", &remarks); err != nil {
+		remarks = []map[string]any{}
+	}
+	return map[string]any{"ticket": list[0], "remarks": remarks}, nil
+}
+
+// artifact reads the cards of a wiki page or forum post: title, mimetype, user and text.
+type artifact struct{ Title, Mimetype, User, Text string }
+
+var unescapeCard = strings.NewReplacer(`\s`, " ", `\n`, "\n", `\t`, "\t", `\r`, "\r", `\f`, "\f", `\v`, "\v", `\\`, `\`)
+
+func parseArtifact(raw string) artifact {
+	var a artifact
+	for raw != "" {
+		line, rest, _ := strings.Cut(raw, "\n")
+		raw = rest
+		card, value, _ := strings.Cut(line, " ")
+		switch card {
+		case "H":
+			a.Title = unescapeCard.Replace(value)
+		case "N":
+			a.Mimetype = unescapeCard.Replace(value)
+		case "U":
+			a.User = unescapeCard.Replace(value)
+		case "W":
+			n, err := strconv.Atoi(value)
+			if err != nil || n < 0 || n > len(raw) {
+				return a
+			}
+			a.Text, raw = raw[:n], raw[n:]
+		}
+	}
+	return a
+}
+
+func (r *repoReader) artifactOf(rid int) (artifact, error) {
+	var raw []string
+	if err := r.rows("SELECT json_quote(CAST(content(uuid) AS TEXT)) AS j FROM blob WHERE rid="+strconv.Itoa(rid)+" AND size<="+strconv.Itoa(textLimit), &raw); err != nil {
+		return artifact{}, err
+	}
+	if len(raw) == 0 {
+		return artifact{}, nil
+	}
+	return parseArtifact(raw[0]), nil
+}
+
+// wikiPages maps each wiki page to its newest visible version.
+func (r *repoReader) wikiPages() (map[string]int, error) {
+	var list []struct {
+		Name string `json:"name"`
+		RID  int    `json:"rid"`
+		Size int    `json:"size"`
+	}
+	// with max(), SQLite takes rid from the newest row; a deleted page has the value 0 (its size)
+	err := r.rows("SELECT json_object('name',substr(t.tagname,6),'rid',x.rid,'size',CAST(x.value AS INTEGER),'at',max(x.mtime)) AS j "+
+		"FROM tag t JOIN tagxref x ON x.tagid=t.tagid WHERE t.tagname GLOB 'wiki-*' AND x.rid NOT IN ("+r.hidden+") "+
+		"GROUP BY t.tagid ORDER BY t.tagname LIMIT "+strconv.Itoa(fileLimit), &list)
+	out := map[string]int{}
+	for _, p := range list {
+		if p.Size > 0 {
+			out[p.Name] = p.RID
+		}
+	}
+	return out, err
+}
+
+type forumPost struct {
+	RID  int    `json:"rid"`
+	Prev int    `json:"prev"`
+	Root int    `json:"root"`
+	ID   string `json:"id"`
+	Date string `json:"date"`
+}
+
+// posts are the newest visible version of each post, oldest first.
+func (r *repoReader) posts() ([]forumPost, error) {
+	var all []forumPost
+	err := r.rows("SELECT json_object('rid',p.fpid,'prev',coalesce(p.fprev,0),'root',p.froot,'id',b.uuid,'date',datetime(p.fmtime)) AS j "+
+		"FROM forumpost p JOIN blob b ON b.rid=p.fpid WHERE p.fpid NOT IN ("+r.hidden+") AND p.froot NOT IN ("+r.hidden+") ORDER BY p.fmtime LIMIT "+strconv.Itoa(fileLimit), &all)
+	if err != nil {
+		if strings.Contains(err.Error(), "no such table") {
+			return nil, nil // a repository nobody has posted in
+		}
+		return nil, err
+	}
+	replaced := map[int]bool{}
+	for _, p := range all {
+		replaced[p.Prev] = true
+	}
+	var out []forumPost
+	for _, p := range all {
+		if !replaced[p.RID] {
+			out = append(out, p)
+		}
+	}
+	return out, nil
+}
+
+func (r *repoReader) forum() ([]map[string]any, error) {
+	list, err := r.posts()
+	if err != nil {
+		return nil, err
+	}
+	type thread struct {
+		root, count int
+		last        forumPost
+	}
+	byRoot := map[int]*thread{}
+	var order []*thread
+	for _, p := range list {
+		t := byRoot[p.Root]
+		if t == nil {
+			t = &thread{root: p.Root}
+			byRoot[p.Root] = t
+			order = append(order, t)
+		}
+		t.count++
+		t.last = p
+	}
+	sort.Slice(order, func(i, j int) bool { return order[i].last.Date > order[j].last.Date })
+	if len(order) > 100 {
+		order = order[:100]
+	}
+	out := []map[string]any{}
+	for _, t := range order {
+		// the title is the one of the newest version of the opening post
+		title := ""
+		for _, p := range list {
+			if p.Root != t.root {
+				continue
+			}
+			a, err := r.artifactOf(p.RID)
+			if err != nil {
+				return nil, err
+			}
+			if a.Title != "" {
+				title = a.Title
+				break
+			}
+		}
+		out = append(out, map[string]any{"id": strconv.Itoa(t.root), "title": title, "date": t.last.Date, "posts": t.count})
+	}
+	return out, nil
+}
+
+func (r *repoReader) thread(id string) (map[string]any, error) {
+	root, err := strconv.Atoi(id)
+	if err != nil {
+		return nil, errNotFound
+	}
+	list, err := r.posts()
+	if err != nil {
+		return nil, err
+	}
+	title := ""
+	posts := []map[string]any{}
+	for _, p := range list {
+		if p.Root != root || len(posts) >= forumThread {
+			continue
+		}
+		a, err := r.artifactOf(p.RID)
+		if err != nil {
+			return nil, err
+		}
+		if title == "" {
+			title = a.Title
+		}
+		posts = append(posts, map[string]any{"user": a.User, "date": p.Date, "text": a.Text, "mimetype": a.Mimetype})
+	}
+	if len(posts) == 0 {
+		return nil, errNotFound
+	}
+	return map[string]any{"title": title, "posts": posts}, nil
+}
+
+// readRoutes serves GET /api/repo/<what>?project=<name>[&ref=&name=&id=].
+func (s *Server) readRoutes(mux *http.ServeMux) {
+	mux.HandleFunc("/api/repo/", func(w http.ResponseWriter, req *http.Request) {
+		email, ok := s.identity(req)
+		if !ok {
+			writeJSON(w, http.StatusUnauthorized, map[string]any{"error": "not signed in"})
+			return
+		}
+		if req.Method != http.MethodGet {
+			writeJSON(w, http.StatusBadRequest, map[string]any{"error": "bad request"})
+			return
+		}
+		email = strings.ToLower(email)
+		q := req.URL.Query()
+		project := q.Get("project")
+		// the same answer for a project that does not exist and one that is not theirs
+		denied := func() { writeJSON(w, http.StatusForbidden, map[string]any{"error": "no access to this project"}) }
+		if _, err := s.repoFile(project); err != nil {
+			denied()
+			return
+		}
+		if !s.mayReach(email, project) && s.visibility(project) != Public {
+			denied()
+			return
+		}
+		us, err := s.users(project)
+		if err != nil {
+			denied()
+			return
+		}
+		may := rightsOf(us, email, s.isGlobalAdmin(email))
+		what := strings.TrimPrefix(req.URL.Path, "/api/repo/")
+		allowed, known := map[string]bool{
+			"home": true, "history": true, "checkin": may.Code, "files": may.Code, "file": may.Code,
+			"branches": may.Code, "tags": may.Code, "tickets": may.Tickets, "ticket": may.Tickets,
+			"wiki": may.Wiki, "page": may.Wiki, "forum": may.Forum, "thread": may.Forum,
+		}[what]
+		if !known {
+			writeJSON(w, http.StatusNotFound, map[string]any{"error": "unknown request"})
+			return
+		}
+		if !allowed {
+			writeJSON(w, http.StatusForbidden, map[string]any{"error": "your account on this project may not read this"})
+			return
+		}
+		r, err := s.reader(project)
+		var out any
+		if err == nil {
+			ref := q.Get("ref")
+			if ref == "" {
+				ref = "trunk"
+			}
+			switch what {
+			case "home":
+				out = map[string]any{"description": s.projectDescription(project), "can": may}
+			case "history":
+				var list []entry
+				list, err = r.history(may)
+				out = map[string]any{"entries": list}
+			case "checkin":
+				out, err = r.checkin(q.Get("id"))
+			case "files":
+				var list []string
+				list, err = r.files(ref)
+				out = map[string]any{"ref": ref, "files": list}
+			case "file":
+				out, err = r.fileText(ref, q.Get("name"))
+			case "branches":
+				var list []map[string]any
+				list, err = r.branches()
+				out = map[string]any{"branches": list}
+			case "tags":
+				var list []string
+				list, err = r.tags()
+				out = map[string]any{"tags": list}
+			case "tickets":
+				var list []map[string]any
+				list, err = r.tickets("")
+				out = map[string]any{"tickets": list}
+			case "ticket":
+				out, err = r.ticket(q.Get("id"))
+			case "wiki":
+				var pages map[string]int
+				pages, err = r.wikiPages()
+				names := []string{}
+				for n := range pages {
+					names = append(names, n)
+				}
+				sort.Strings(names)
+				out = map[string]any{"pages": names}
+			case "page":
+				var pages map[string]int
+				if pages, err = r.wikiPages(); err == nil {
+					rid, ok := pages[q.Get("name")]
+					if !ok {
+						err = errNotFound
+						break
+					}
+					var a artifact
+					a, err = r.artifactOf(rid)
+					out = map[string]any{"name": q.Get("name"), "text": a.Text, "mimetype": a.Mimetype}
+				}
+			case "forum":
+				var list []map[string]any
+				list, err = r.forum()
+				out = map[string]any{"threads": list}
+			case "thread":
+				out, err = r.thread(q.Get("id"))
+			}
+		}
+		switch {
+		case errors.Is(err, errNotFound):
+			writeJSON(w, http.StatusNotFound, map[string]any{"error": "not found"})
+		case err != nil:
+			s.failed(project, "read "+what, err, "")
+			writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "could not read the project (details in the server log)"})
+		default:
+			writeJSON(w, http.StatusOK, out)
+		}
+	})
+}

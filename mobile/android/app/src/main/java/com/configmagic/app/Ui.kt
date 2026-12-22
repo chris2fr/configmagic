@@ -45,6 +45,30 @@ class Column(context: Context) : LinearLayout(context) {
         if (small) setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodySmall)
     })
 
+    /** A line of a list: a title, what is known about it, and what tapping it does. */
+    fun row(title: CharSequence, about: CharSequence = "", action: (() -> Unit)? = null) = put(LinearLayout(context).apply {
+        orientation = VERTICAL
+        minimumHeight = dp(48)
+        gravity = Gravity.CENTER_VERTICAL
+        setPadding(dp(4), dp(8), dp(4), dp(8))
+        addView(TextView(context).apply {
+            text = title
+            setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
+        })
+        if (about.isNotEmpty()) addView(TextView(context).apply {
+            text = about
+            setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodySmall)
+        })
+        if (action != null) {
+            val tap = android.util.TypedValue()
+            context.theme.resolveAttribute(android.R.attr.selectableItemBackground, tap, true)
+            setBackgroundResource(tap.resourceId)
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { action() }
+        }
+    }, 0)
+
     fun mono(text: CharSequence) = text(text, true).apply { typeface = android.graphics.Typeface.MONOSPACE }
 
     fun button(text: Int, main: Boolean = false, action: () -> Unit) = button(context.getString(text), main, action)
