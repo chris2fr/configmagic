@@ -8,6 +8,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/mail"
 	"net/netip"
 	"os"
 	"strings"
@@ -123,6 +124,7 @@ func adminFlags(prog string, args []string, errOut io.Writer, extra func(*flag.F
 	// The file fills what the command line left alone.
 	var authList []AuthConfig
 	var disc adminsrv.Discovery
+	var notify adminsrv.Notify
 	if *cfgPath != "" {
 		fc, err := LoadConfig(*cfgPath)
 		if err != nil {
@@ -145,6 +147,15 @@ func adminFlags(prog string, args []string, errOut io.Writer, extra func(*flag.F
 			urlRules = append(multiFlag(nil), fc.ProjectURLs...)
 		}
 		authList = fc.Auth
+		if n := fc.Notify; n != nil {
+			notify = adminsrv.Notify{SMTP: n.SMTP, From: n.From, User: n.User, PasswordFile: n.PasswordFile}
+			if _, _, err := net.SplitHostPort(n.SMTP); err != nil || !plainAddress(n.From) {
+				return adminsrv.Config{}, "", fmt.Errorf("%s: notify needs smtp (host:port) and from (an e-mail address)", prog)
+			}
+			if (n.User == "") != (n.PasswordFile == "") {
+				return adminsrv.Config{}, "", fmt.Errorf("%s: notify.user and notify.password_file go together", prog)
+			}
+		}
 		disc = adminsrv.Discovery{Name: fc.Discovery.Name, AdminURL: fc.Discovery.AdminURL, RequestURL: fc.Discovery.RequestURL, ClientID: fc.Discovery.ClientID}
 		for _, u := range []string{disc.AdminURL, disc.RequestURL} {
 			if u != "" {
@@ -271,7 +282,7 @@ func adminFlags(prog string, args []string, errOut io.Writer, extra func(*flag.F
 	if !isLoopbackAddr(*listen) && !explicit {
 		return adminsrv.Config{}, "", fmt.Errorf("%s: listening on %s, which is not this machine, needs --trusted-proxy (the addresses allowed to say who is signed in)", prog, *listen)
 	}
-	return adminsrv.Config{ProjectURLs: urlRules, ReposDir: *repos, EmailsDir: *emails, AdminsFile: *admins, HostList: *hostList, RequestsDir: *requests, AuditFile: *audit, SkinSSOLogout: *logout, Auth: chain, Version: Version, Discovery: disc, AccountsEvery: *accEvery, AccountsRevoke: *accRevoke, RequestPageListen: *reqListen, FrontListen: *frontListen, FrontHTTPS: *frontHTTPS, FrontMaxProcs: *frontProcs, StateDir: *stateDir, HostListEvery: *hostEvery}, *listen, nil
+	return adminsrv.Config{ProjectURLs: urlRules, ReposDir: *repos, EmailsDir: *emails, AdminsFile: *admins, HostList: *hostList, RequestsDir: *requests, AuditFile: *audit, SkinSSOLogout: *logout, Auth: chain, Version: Version, Discovery: disc, AccountsEvery: *accEvery, AccountsRevoke: *accRevoke, RequestPageListen: *reqListen, FrontListen: *frontListen, FrontHTTPS: *frontHTTPS, FrontMaxProcs: *frontProcs, StateDir: *stateDir, HostListEvery: *hostEvery, Notify: notify}, *listen, nil
 }
 
 // BuildAuth turns the configured backends into a chain. explicit says every header backend
@@ -423,3 +434,9 @@ type multiFlag []string
 
 func (m *multiFlag) String() string     { return strings.Join(*m, " ") }
 func (m *multiFlag) Set(v string) error { *m = append(*m, v); return nil }
+
+// plainAddress says whether s is just an e-mail address, fit for a mail header.
+func plainAddress(s string) bool {
+	a, err := mail.ParseAddress(s)
+	return err == nil && a.Address == s
+}

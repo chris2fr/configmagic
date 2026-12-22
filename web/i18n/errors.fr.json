@@ -76,6 +76,7 @@
  "the server's answer is not valid": "la réponse du serveur n’est pas valide",
  "the sign-out address must start with / or https:// and hold no quotes or spaces": "l’adresse de déconnexion doit commencer par / ou https:// et ne contenir ni guillemets ni espaces",
  "the skin has no %s": "le thème n’a pas de %s",
+ "the synchronisation interval must be between 0 and 1440 minutes": "l’intervalle de synchronisation doit être compris entre 0 et 1440 minutes",
  "there is no backup: no skin was applied with ConfigMagic yet": "il n’y a pas de sauvegarde : aucun thème n’a encore été appliqué avec ConfigMagic",
  "this folder is already project %q": "ce dossier est déjà le projet %s",
  "this folder is not an open project: give a project name (skin apply NAME), run the command from the project's folder, or use --repo FILE for a repository file": "ce dossier n’est pas un projet ouvert : donnez un nom de projet (skin apply NOM), lancez la commande depuis le dossier du projet, ou utilisez --repo FICHIER",

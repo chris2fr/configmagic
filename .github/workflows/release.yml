@@ -108,7 +108,8 @@ jobs:
             esac
           fi
           echo "$cmd"
-          $cmd
+          # a release build knows its version (the app says when a newer one is out)
+          if [ -n "$TAG" ]; then $cmd -ldflags "-X main.version=$TAG"; else $cmd; fi
       - name: Package
         shell: bash
         working-directory: desktop

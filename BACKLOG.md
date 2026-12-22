@@ -9,6 +9,8 @@ Things noticed and not done yet. Newest first. Delete a line when it is done.
 - **Still in English** in French and Russian: the Fossil install hint and some success messages.
 - **Windows**: the installer is tried by the build (amd64 and arm64), but no person has used it, and the arm64 command line program has never been run. Builds are not code-signed (SmartScreen warns).
 - **Android**: pull to refresh has not been tried on a phone.
+- **Administrator e-mails** have only been sent to a test mail server: set `notify` on the real one and try it (deployment side).
+- **Interval sync** and the update notice: not yet seen in the built desktop app.
 - **Access page** lists every project name, private ones included, to anyone signed in (asked for on 2026-12-22). Hide private names if that proves unwanted.
 - **`configmagic autosync check`** has only been run against a fake server: run it against the real one.
 - **Sign-in gate**: no limit on the rate of HTTP Basic attempts (deployment side).

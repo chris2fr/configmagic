@@ -20,6 +20,9 @@ type Prefs struct {
 	FossilPath  string `json:"fossil_path,omitempty"`  // Fossil program to use; empty = bundled or PATH
 	AdminURL    string `json:"admin_url,omitempty"`    // address of the administration site (accounts panel); empty = off
 	CloneServer string `json:"clone_server,omitempty"` // server pre-filled in the Clone dialog; empty = DefaultServer
+	// SyncMinutes > 0: while the program is open, projects with auto-sync on are synchronised this often.
+	SyncMinutes   int  `json:"sync_minutes,omitempty"`
+	NoUpdateCheck bool `json:"no_update_check,omitempty"` // do not say when a newer release is out
 }
 
 var prefsMu sync.Mutex
@@ -60,6 +63,9 @@ func SetPrefs(p Prefs) error {
 		if strings.ContainsAny(v, "\r\n") {
 			return errors.New("settings must be a single line")
 		}
+	}
+	if p.SyncMinutes < 0 || p.SyncMinutes > 1440 {
+		return errors.New("the synchronisation interval must be between 0 and 1440 minutes")
 	}
 	p.CloneServer = strings.TrimSpace(p.CloneServer)
 	if strings.ContainsAny(p.CloneServer, "\r\n") {

@@ -192,7 +192,8 @@ func (s *Server) fileRequest(email, project, service, message string) error {
 	rnd := make([]byte, 4)
 	_, _ = rand.Read(rnd)
 	id := now.Format("2006-01-02") + "-" + hex.EncodeToString(rnd)
-	body, _ := json.Marshal(accessRequest{ID: id, Date: now.Format(time.RFC3339), Email: email, Project: project, Service: service, Message: cleanMessage(message), Status: statWaiting})
+	req := accessRequest{ID: id, Date: now.Format(time.RFC3339), Email: email, Project: project, Service: service, Message: cleanMessage(message), Status: statWaiting}
+	body, _ := json.Marshal(req)
 	final := filepath.Join(s.cfg.RequestsDir, id+".json")
 	tmp := final + ".tmp"
 	f, err := os.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o660)
@@ -213,6 +214,7 @@ func (s *Server) fileRequest(email, project, service, message string) error {
 		return errors.New("the request could not be saved: tell an administrator")
 	}
 	s.audit(email, project, "request-create", id)
+	s.notifyRequest(req)
 	return nil
 }
 

@@ -78,6 +78,8 @@ sha256sum -c --ignore-missing SHA256SUMS.txt
 
 Download the newer release and install it the same way; your projects stay where they are (see [Where things are stored](cli.md#where-things-are-stored)). `configmagic version` tells you what you run.
 
+**Being told.** The app says when a newer release is out (it asks GitHub at most once a day and sends nothing about you; turn it off in *Settings*).
+
 ## What next
 
 [Start here](start/index.md) has a short guide for each kind of user, and the [CLI guide](cli.md) lists every command.

@@ -76,6 +76,7 @@
  "the server's answer is not valid": "ответ сервера недействителен",
  "the sign-out address must start with / or https:// and hold no quotes or spaces": "адрес выхода должен начинаться с / или https:// и не содержать кавычек и пробелов",
  "the skin has no %s": "в оформлении нет %s",
+ "the synchronisation interval must be between 0 and 1440 minutes": "интервал синхронизации должен быть от 0 до 1440 минут",
  "there is no backup: no skin was applied with ConfigMagic yet": "резервной копии нет: ConfigMagic ещё не применял оформление",
  "this folder is already project %q": "эта папка уже является проектом %s",
  "this folder is not an open project: give a project name (skin apply NAME), run the command from the project's folder, or use --repo FILE for a repository file": "эта папка не является открытым проектом: укажите имя проекта (skin apply ИМЯ), запустите команду из папки проекта или используйте --repo ФАЙЛ",
