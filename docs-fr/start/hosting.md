@@ -59,7 +59,7 @@ Une modification web ne passe pas par l’application ConfigMagic : placez la v�
 configmagic-server guard --upstream http://127.0.0.1:<port> --listen 127.0.0.1:8096
 ```
 
-et faites pointer le frontal web vers `127.0.0.1:8096` au lieu de Fossil. L’enregistrement est refusé si le texte ou le commentaire ressemble à un mot de passe ou à une clé. En cas de faux positif, écrivez `configmagic:allow` sur la ligne. Cela ne protège que des erreurs : le wiki, les tickets et le forum ne sont pas vérifiés, et qui peut valider peut toujours pousser ce qu’il veut avec Fossil.
+et faites pointer le frontal web vers `127.0.0.1:8096` au lieu de Fossil. Si Fossil est lancé avec `--scgi` (`scgi_pass` de nginx), ajoutez `--scgi` et donnez `--upstream 127.0.0.1:<port>`. L’enregistrement est refusé si le texte ou le commentaire ressemble à un mot de passe ou à une clé. En cas de faux positif, écrivez `configmagic:allow` sur la ligne. Cela ne protège que des erreurs : le wiki, les tickets et le forum ne sont pas vérifiés, et qui peut valider peut toujours pousser ce qu’il veut avec Fossil.
 
 ## Liste de sécurité
 

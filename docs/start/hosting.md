@@ -59,7 +59,7 @@ A web edit does not go through the ConfigMagic app, so put the secret check in f
 configmagic-server guard --upstream http://127.0.0.1:<port> --listen 127.0.0.1:8096
 ```
 
-and point the web front end at `127.0.0.1:8096` instead of Fossil. It refuses a save whose text or comment looks like a password or key. For a false positive, write `configmagic:allow` on that line. It guards against mistakes only: wiki pages, tickets and forum posts are not checked, and someone who may commit can still push anything with Fossil.
+and point the web front end at `127.0.0.1:8096` instead of Fossil. If Fossil is run with `--scgi` (nginx `scgi_pass`), add `--scgi` and give `--upstream 127.0.0.1:<port>`. It refuses a save whose text or comment looks like a password or key. For a false positive, write `configmagic:allow` on that line. It guards against mistakes only: wiki pages, tickets and forum posts are not checked, and someone who may commit can still push anything with Fossil.
 
 ## Safety checklist
 
