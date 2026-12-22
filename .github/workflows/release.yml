@@ -108,8 +108,9 @@ jobs:
             esac
           fi
           echo "$cmd"
-          # a release build knows its version (the app says when a newer one is out)
-          if [ -n "$TAG" ]; then $cmd -ldflags "-X main.version=$TAG"; else $cmd; fi
+          # a release build knows its version (the app says when a newer one is out). Given on
+          # every build, empty when there is no tag, so a branch build tries the same command.
+          $cmd -ldflags "-X main.version=$TAG"
       - name: Package
         shell: bash
         working-directory: desktop
