@@ -14,7 +14,7 @@ Opens a local web interface in your browser: list and create projects, see pendi
 
 A native window (built with [Wails](https://wails.io)) with the same interface as `configmagic gui`, plus a native folder picker. Download and install it from [Download and installation](download.md) (Linux, Windows; macOS on request).
 
-**Open Existing:** the **Open Existing** page of the app adds a folder that is already a Fossil checkout (for example one made with plain `fossil open`) as a project. Nothing is copied or changed.
+**Open Existing:** the app's opening screen (**Open Existing**) adds a folder that is already a Fossil checkout (for example one made with plain `fossil open`) as a project. Nothing is copied or changed.
 
 ## Where things are stored
 

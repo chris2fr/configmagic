@@ -133,6 +133,8 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
     <p class="pitch-big">Where was that setting again?</p>
     <p>Write it down once: servers, settings, who does what. Note where each secret is kept, never the secret. Every change is remembered, so you can always go back.</p>
     <div class="start" id="start-local" hidden><label for="start-project">Open</label><select id="start-project"></select><button type="button" id="start-open">local project</button></div>
+    <div class="start"><label for="opendir">Or a folder</label><input id="opendir" placeholder="existing checkout folder"><button type="button" id="browse2" hidden>Browse…</button></div>
+    <div class="start"><input id="openname" aria-label="Name" placeholder="project name (default: folder name)" autocapitalize="none" spellcheck="false"><button type="button" id="adopt">Open</button></div>
     <div class="start" id="start-server" hidden><label for="start-remote">Clone</label><select id="start-remote"></select><button type="button" id="start-clone">existing project from server</button></div>
     <p class="muted" id="start-note" hidden></p>
     <p class="start"><button type="button" id="start-reload">Reload the server's projects</button></p>
@@ -141,15 +143,6 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
     <div class="start"><label for="start-hub">Set</label><input id="start-hub" type="url" spellcheck="false" autocapitalize="none"><button type="button" id="start-sethub">as default distant fossil-hub server</button></div>
   </div>
   </div>
-  <section class="page" id="page-open" aria-labelledby="po-title" hidden>
-    <h1 id="po-title">Open Existing</h1>
-    <p class="hint">Use a checkout folder you already have. Its files stay where they are.</p>
-    <label for="opendir">Folder</label>
-    <div class="row"><input id="opendir" placeholder="existing checkout folder"><button type="button" id="browse2" hidden>Browse…</button></div>
-    <label for="openname">Name</label>
-    <input id="openname" placeholder="project name (default: folder name)" autocapitalize="none" spellcheck="false">
-    <div class="row"><button class="primary" id="adopt">Open</button></div>
-  </section>
   <section class="page" id="page-clone" aria-labelledby="pc-title" hidden>
     <h1 id="pc-title">Clone from Server</h1>
     <label for="clone-sync">Auto-sync</label>
@@ -445,7 +438,8 @@ const cloneListed = guard(async select_ => {
 });
 
 // The left column's buttons each open a page on the right.
-const PAGES = ['open', 'clone', 'import', 'signin'];
+// "Open Existing" is the open screen itself; the others are pages beside it.
+const PAGES = ['clone', 'import', 'signin'];
 function showPage(id) {
   $('view').hidden = PAGES.includes(id);
   for (const p of PAGES) $('page-' + p).hidden = p !== id;
@@ -457,6 +451,11 @@ function goPage(id, field) {
   if (field) $(field).focus();
 }
 function wireStart() {
+  $('adopt').onclick = guard(() => adopt('opendir', 'openname', 'Choose a checkout folder first'));
+  if (bound) {
+    $('browse2').hidden = false;
+    $('browse2').onclick = guard(async () => { const d = await window.go.main.App.PickFolder(); if (d) $('opendir').value = d; });
+  }
   $('pitch-go').onclick = showNewProject;
   $('start-open').onclick = () => select($('start-project').value);
   $('start-clone').onclick = () => cloneListed('start-remote');
@@ -770,7 +769,7 @@ function showNewProject() {
 // the open screen, as it was when the program started
 let homeHTML = '';
 function showHome() {
-  cur = null; showPage(null);
+  cur = null; showPage('open');
   $('view').innerHTML = homeHTML;
   wireStart(); loadGroups(); loadServerProjects();
 }
@@ -797,7 +796,7 @@ $('clone-reload').onclick = guard(async () => { toast('Loading…'); await loadS
 $('clone-signin-go').onclick = guard(() => openSignin(signinAt));
 $('prefs').onclick = () => openSettings();
 document.querySelectorAll('aside [data-page]').forEach(b => b.onclick = () => ({
-  open: () => goPage('open', 'opendir'), clone: () => { goPage('clone', 'clonename'); loadServerProjects(); },
+  open: showHome, clone: () => { goPage('clone', 'clonename'); loadServerProjects(); },
   import: () => goPage('import', 'importfile'), new: showNewProject, signin: guard(() => openSignin()),
 })[b.dataset.page]());
 // a checkout folder and a repository file are taken in the same way, each from its page
@@ -806,11 +805,9 @@ async function adopt(path, name, missing) {
   const r = await api('adopt', { group: $(name).value.trim(), dir }, true);
   $(path).value = $(name).value = ''; toast(t(r.kind === 'file' ? 'Imported' : 'Opened') + ' ' + r.group); await loadGroups(); select(r.group);
 }
-$('adopt').onclick = guard(() => adopt('opendir', 'openname', 'Choose a checkout folder first'));
 $('import').onclick = guard(() => adopt('importfile', 'importname', 'Choose a .fossil file first'));
 if (bound) {
-  $('browse2').hidden = false; $('browse3').hidden = false;
-  $('browse2').onclick = guard(async () => { const d = await window.go.main.App.PickFolder(); if (d) $('opendir').value = d; });
+  $('browse3').hidden = false;
   $('browse3').onclick = guard(async () => { const d = await window.go.main.App.PickFile(); if (d) $('importfile').value = d; });
 }
 applyI18n(document.querySelector('aside'));
@@ -848,7 +845,7 @@ async function openRemoteUI(name) {
 const ACTIONS = {
   fossilui: () => openFossilUI(cur),
   remoteui: () => openRemoteUI(cur),
-  new: () => showNewProject(), clone: () => { goPage('clone', 'clonename'); loadServerProjects(); }, open: () => goPage('open', 'opendir'), import: () => goPage('import', 'importfile'),
+  new: () => showNewProject(), clone: () => { goPage('clone', 'clonename'); loadServerProjects(); }, open: () => { showHome(); $('opendir').focus(); }, import: () => goPage('import', 'importfile'),
   browser: () => $('inbrowser').click(), settings: () => openSettings(), manage: () => openManage(), about: () => openAbout(),
   'lang-en': () => setLang('en'), 'lang-fr': () => setLang('fr'), 'lang-ru': () => setLang('ru'),
   'theme-system': () => setTheme('system'), 'theme-light': () => setTheme('light'), 'theme-dark': () => setTheme('dark'),
@@ -1108,7 +1105,7 @@ if (!bound) {
 applyI18n(document.body); // skip link, menu names
 fillSyncModes($('clone-sync'));
 homeHTML = $('view').innerHTML;
-wireStart(); loadGroups(); loadCloneBase(); loadServerProjects();
+wireStart(); showPage('open'); loadGroups(); loadCloneBase(); loadServerProjects();
 // Opened from a configmagic://clone link (for instance the admin page): prefill, never clone by itself.
 (async () => { try {
   const r = await api('startlink'); const l = r && r.link; if (!l) return;

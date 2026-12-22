@@ -14,7 +14,7 @@ Ouvre une interface web locale dans votre navigateur : lister et créer des proj
 
 Une fenêtre native (construite avec [Wails](https://wails.io)) avec la même interface que `configmagic gui`, plus un sélecteur de dossier natif. Téléchargez-la et installez-la depuis [Télécharger et installer](download.md) (Linux, Windows ; macOS sur demande). L'application suit la langue du système (anglais ou français).
 
-**Ouvrir un existant :** la page **Ouvrir un existant** de l’application ajoute comme projet un dossier qui est déjà un dossier de travail Fossil (par exemple créé avec `fossil open`). Rien n'est copié ni modifié.
+**Ouvrir un existant :** l’écran d’accueil de l’application (**Ouvrir un existant**) ajoute comme projet un dossier qui est déjà un dossier de travail Fossil (par exemple créé avec `fossil open`). Rien n'est copié ni modifié.
 
 ## Où sont rangées les choses
 
