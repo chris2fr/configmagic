@@ -224,12 +224,17 @@ type requestableProject struct {
 	Description string `json:"description,omitempty"`
 	Allowed     bool   `json:"allowed"` // already on its list
 	Asked       bool   `json:"asked"`   // a request of theirs is waiting
+	Refused     bool   `json:"refused"` // their last request was answered no
 }
 
 // requestable lists every project, with where this person stands.
 func (s *Server) requestable(email string) []requestableProject {
 	asked := map[string]bool{}
+	last := map[string]string{} // project: the date and answer of their newest request
 	for _, q := range s.requests() {
+		if v := q.Date + " " + q.Status; q.Email == email && v > last[q.Project] {
+			last[q.Project] = v
+		}
 		if q.Status == statWaiting && q.Email == email {
 			asked[q.Project] = true
 		}
@@ -237,6 +242,7 @@ func (s *Server) requestable(email string) []requestableProject {
 	out := []requestableProject{}
 	for _, p := range s.projects() {
 		e := requestableProject{Name: p, Allowed: s.mayReach(email, p), Asked: asked[p]}
+		e.Refused = !e.Allowed && !e.Asked && strings.HasSuffix(last[p], " "+statRefused)
 		if e.Allowed || s.visibility(p) != Private {
 			e.Description = s.projectDescription(p)
 		}

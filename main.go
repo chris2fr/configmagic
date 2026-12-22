@@ -24,7 +24,7 @@ const usage = `configmagic %s: configuration management on Fossil SCM
   init <project> [dir]        create a repository and checkout for a project
   list                        list projects on this machine
   add <files...>              track files
-  status                      show changed and untracked files
+  status                      show changed and new files
   diff [args]                 show changes
   commit -m <msg>             add/remove files, scan for secrets, commit
   snapshot [msg]              like commit, with a timestamped default message
@@ -39,6 +39,8 @@ const usage = `configmagic %s: configuration management on Fossil SCM
   ui                          Fossil's own web UI (history, wiki, tickets)
   remote [url]                show or set the remote server
   sync                        push/pull with the remote server
+  autosync on|off|check       sync by itself on each commit, or check that it can
+  skin                        see or change the look of a project's Fossil pages
   settings [name [value]]     show or change Fossil settings
   fossil <args>               run any raw fossil command
 
@@ -46,19 +48,61 @@ Commits are refused if files look like they contain credentials.
 `
 
 func die(err error) {
-	fmt.Fprintln(os.Stderr, "configmagic:", err)
+	msg := err.Error()
+	if strings.Contains(msg, "not within an open check-out") { // Fossil's words
+		msg = "this folder is not a project. Go into a project's folder (\"configmagic list\" shows them), or start one with \"configmagic init <project>\""
+	}
+	fmt.Fprintln(os.Stderr, "configmagic:", msg)
 	os.Exit(1)
 }
 
-// passthrough runs fossil in the current directory with output to the terminal.
-func passthrough(args ...string) {
-	out, err := core.RunFossil(".", args...)
-	if out != "" {
-		fmt.Println(out)
-	}
+// show prints what a command answered, or stops with its error, which already holds that answer.
+func show(out string, err error) {
 	if err != nil {
 		die(err)
 	}
+	if out != "" {
+		fmt.Println(out)
+	}
+}
+
+// passthrough runs fossil in the current directory with output to the terminal.
+func passthrough(args ...string) { show(core.RunFossil(".", args...)) }
+
+const noRemote = "no server address is set for this project. Set it with: configmagic remote <https://host/project>"
+
+// status says what is changed and what is new, in that order.
+func status() {
+	changed, err := core.RunFossil(".", "changes")
+	if err != nil {
+		die(err)
+	}
+	extra, err := core.RunFossil(".", "extras")
+	if err != nil {
+		die(err)
+	}
+	if changed == "" && extra == "" {
+		fmt.Println("Nothing to commit.")
+	}
+	if changed != "" {
+		fmt.Println(changed)
+	}
+	for _, f := range strings.Split(extra, "\n") {
+		if f != "" {
+			fmt.Printf("%-10s %s\n", "NEW", f)
+		}
+	}
+}
+
+// helpFor is the lines of the usage about one command ("" when there is none).
+func helpFor(cmd string) string {
+	var out []string
+	for _, l := range strings.Split(usage, "\n") {
+		if f := strings.Fields(l); strings.HasPrefix(l, "  ") && len(f) > 0 && f[0] == cmd {
+			out = append(out, l)
+		}
+	}
+	return strings.Join(out, "\n")
 }
 
 func main() {
@@ -139,16 +183,15 @@ func main() {
 		} else {
 			out, err = core.SetRemote(".", rest[0])
 		}
-		fmt.Println(out)
-		if err != nil {
-			die(err)
+		if err == nil && len(rest) == 0 && strings.TrimSpace(out) == "off" {
+			out = noRemote
 		}
+		show(out, err)
 	case "sync":
-		out, err := core.SyncGroup(".")
-		fmt.Println(out)
-		if err != nil {
-			die(err)
+		if r, err := core.GetRemote("."); err == nil && strings.TrimSpace(r) == "off" {
+			die(errors.New(noRemote))
 		}
+		show(core.SyncGroup("."))
 	case "autosync":
 		if len(rest) == 1 && rest[0] == "check" {
 			failed := false
@@ -170,10 +213,7 @@ func main() {
 			die(errors.New("usage: configmagic autosync on|off|check"))
 		}
 		out, err := core.SetAutosync(".", rest[0] == "on")
-		fmt.Println(out)
-		if err != nil {
-			die(err)
-		}
+		show(out, err)
 	case "settings":
 		passthrough(append([]string{"settings"}, rest...)...)
 	case "list":
@@ -187,8 +227,7 @@ func main() {
 			fmt.Printf("%s\t%s\n", n, reg[n])
 		}
 	case "status", "st":
-		passthrough("changes")
-		passthrough("extras")
+		status()
 	case "commit", "ci":
 		msg := ""
 		if len(rest) == 2 && rest[0] == "-m" {
@@ -197,16 +236,10 @@ func main() {
 			die(fmt.Errorf("usage: configmagic commit -m <message>"))
 		}
 		out, err := core.Snapshot(".", msg)
-		fmt.Println(out)
-		if err != nil {
-			die(err)
-		}
+		show(out, err)
 	case "snapshot":
 		out, err := core.Snapshot(".", strings.Join(rest, " "))
-		fmt.Println(out)
-		if err != nil {
-			die(err)
-		}
+		show(out, err)
 	case "branch":
 		if len(rest) == 0 {
 			bs, err := core.ListBranches(".")
@@ -222,10 +255,7 @@ func main() {
 			}
 		} else if len(rest) == 2 && rest[0] == "new" {
 			out, err := core.NewBranch(".", rest[1])
-			fmt.Println(out)
-			if err != nil {
-				die(err)
-			}
+			show(out, err)
 		} else {
 			die(fmt.Errorf("usage: configmagic branch [new <name>]"))
 		}
@@ -234,10 +264,7 @@ func main() {
 			die(fmt.Errorf("usage: configmagic switch <branch>"))
 		}
 		out, err := core.SwitchBranch(".", rest[0])
-		fmt.Println(out)
-		if err != nil {
-			die(err)
-		}
+		show(out, err)
 	case "merge":
 		integrate := false
 		if len(rest) == 2 && rest[0] == "--integrate" {
@@ -247,26 +274,26 @@ func main() {
 			die(fmt.Errorf("usage: configmagic merge [--integrate] <branch>"))
 		}
 		out, err := core.Merge(".", rest[0], integrate)
-		fmt.Println(out)
-		if err != nil {
-			die(err)
-		}
+		show(out, err)
 	case "undo":
 		out, err := core.Undo(".")
-		fmt.Println(out)
-		if err != nil {
-			die(err)
+		if err == nil && out == "" {
+			out = "Nothing to undo."
 		}
+		show(out, err)
 	case "rollback":
 		if len(rest) != 1 {
 			die(fmt.Errorf("usage: configmagic rollback <version>"))
 		}
 		out, err := core.Rollback(".", rest[0])
-		fmt.Println(out)
-		if err != nil {
-			die(err)
+		show(out, err)
+	case "revert":
+		out, err := core.RunFossil(".", append([]string{"revert"}, rest...)...)
+		if err == nil && out == "" {
+			out = "Nothing to revert: no file has changed."
 		}
-	case "add", "diff", "revert":
+		show(out, err)
+	case "add", "diff":
 		passthrough(append([]string{cmd}, rest...)...)
 	case "log", "timeline":
 		passthrough(append([]string{"timeline"}, rest...)...)
@@ -279,6 +306,13 @@ func main() {
 	case "version", "--version":
 		fmt.Println(version)
 	case "help", "-h", "--help":
+		if len(rest) > 0 {
+			if h := helpFor(rest[0]); h != "" {
+				fmt.Println(h)
+				return
+			}
+			die(fmt.Errorf("no command is called %q. \"configmagic help\" lists them", rest[0]))
+		}
 		fmt.Printf(usage, version)
 	default:
 		fmt.Fprintf(os.Stderr, usage, version)

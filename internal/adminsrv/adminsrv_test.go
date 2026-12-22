@@ -1330,6 +1330,71 @@ func TestVisibility(t *testing.T) {
 	}
 }
 
+// An accepted person can work at once, a refused one is told, and a project can be searched.
+func TestAnswersAndSearch(t *testing.T) {
+	s, _ := newFront(t)
+	s.cfg.RequestsDir = t.TempDir()
+	ask := func(who string) string {
+		if err := s.fileRequest(who, "sviatlana", "", "hello"); err != nil {
+			t.Fatal(err)
+		}
+		return s.waitingFor("sviatlana")[0].ID
+	}
+	entry := func(who string) requestableProject {
+		for _, p := range s.requestable(who) {
+			if p.Name == "sviatlana" {
+				return p
+			}
+		}
+		t.Fatal("not listed")
+		return requestableProject{}
+	}
+	id := ask("fresh@example.org")
+	if w := post(s, "/api/requests/accept", "boss@example.org", `{"project":"sviatlana","id":"`+id+`"}`, true); w.Code != 200 || !strings.Contains(w.Body.String(), `"account":true`) {
+		t.Fatalf("accept: %d %s", w.Code, w.Body)
+	}
+	us, _ := s.users("sviatlana")
+	caps := ""
+	for _, u := range us {
+		if u.Login == "fresh@example.org" {
+			caps = u.Caps
+		}
+	}
+	if caps == "" || strings.ContainsAny(caps, "as") {
+		t.Errorf("the accepted person's rights: %q", caps)
+	}
+	if e := entry("fresh@example.org"); !e.Allowed || e.Refused {
+		t.Errorf("accepted: %+v", e)
+	}
+	id = ask("late@example.org")
+	if w := post(s, "/api/requests/refuse", "boss@example.org", `{"project":"sviatlana","id":"`+id+`"}`, true); w.Code != 200 {
+		t.Fatalf("refuse: %d", w.Code)
+	}
+	if e := entry("late@example.org"); !e.Refused || e.Allowed || e.Asked {
+		t.Errorf("refused: %+v", e)
+	}
+	if e := entry("other@example.org"); e.Refused {
+		t.Errorf("somebody else is told: %+v", e)
+	}
+	ask("late@example.org") // asking again is allowed
+	if e := entry("late@example.org"); e.Refused || !e.Asked {
+		t.Errorf("asked again: %+v", e)
+	}
+
+	on := func() bool {
+		return strings.Contains(get(s, "/api/search?project=sviatlana", "boss@example.org").Body.String(), `"on":true`)
+	}
+	if on() {
+		t.Error("search is on before anyone turned it on")
+	}
+	if c := post(s, "/api/search/enable", "reader@example.org", `{"project":"sviatlana"}`, true).Code; c != 403 {
+		t.Errorf("a reader turned it on: %d", c)
+	}
+	if c := post(s, "/api/search/enable", "boss@example.org", `{"project":"sviatlana"}`, true).Code; c != 200 || !on() {
+		t.Errorf("turn on: %d %v", c, on())
+	}
+}
+
 // A repository made with plain Fossil is readable by all: say so, and let its own administrator close it.
 func TestPublicByDefault(t *testing.T) {
 	s, _ := newFront(t)

@@ -4,13 +4,15 @@ Things noticed and not done yet. Newest first. Delete a line when it is done.
 
 ## Seen as a user (added 2026-12-22)
 
-From [the report](design/user-review-2026-12.md); the larger items are on the roadmap.
+From [people](design/user-review-2026-12.md) and [situations](design/user-review-2026-12-situations.md); the larger items are on the roadmap.
 
-- **Administration page**, person with no project: "You do not administer any project" is wiped by the `load()` that follows it (`web/admin.html`), leaving an empty form.
-- **Administration page**: `anonymous`, `developer`, `nobody` and `reader` are listed as people, with a Delete button.
-- **Command line**: `sync` without an address shows Fossil's usage and a program path; `remote` says "off"; `undo` and `revert` are silent; `help <command>` prints the general help; some errors are said twice.
+- **Search**: projects made before v0.2.6 have it off; turn it on for each (administration page), or for all at once.
+- **Allowed list**: a person added there by hand still waits for the accounts service before they can work; only an accepted request makes the account at once.
+- **Refused request**: said on the request page, not by e-mail.
+- **New ticket**: Fossil's fields ("Subsystem", "Code Defect") are about software.
+- **Android wiki**: no way to rename or delete a page.
+- **Command line**: in English only.
 - **Default rights** (`ghijkmnoprwc`) lack `f`: a contributor cannot create a wiki page. To decide.
-- **Request page**: the person is not told when a request is accepted or refused.
 - **New projects** show "Unnamed Fossil Project" when made with plain Fossil.
 - **App**: "Go to version" has to be typed; let it be chosen in the history.
 - **Website**: code colouring is loaded from cdnjs; the menu takes three lines at about 1100 pixels.
@@ -20,7 +22,7 @@ From [the report](design/user-review-2026-12.md); the larger items are on the ro
 
 ## Templates (added 2026-12-22)
 
-- **Templates**: take a first one from a project that is already kept well.
+- To decide before building ([proposal](design/templates.md)): are the three templates the right ones, are the names of the lines fixed, wiki or files for servers. Best source: a project that is already kept well.
 
 ## v0.2.0 (added 2026-12-22)
 

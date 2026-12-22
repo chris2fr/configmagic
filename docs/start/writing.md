@@ -29,6 +29,8 @@ You can change this, but a shared habit makes projects easy to read for everyone
 | `config/` (files) | The real configuration files, version by version. |
 | **Tickets** | Things to fix or decide. |
 
+Ready to copy: [pages to fill in](templates.md) for the home page, a server, access, a procedure, an incident, a supplier, someone arriving or leaving.
+
 ## Good habits
 
 - Write for a colleague who has never seen it. Spell out abbreviations once.

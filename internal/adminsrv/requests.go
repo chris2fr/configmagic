@@ -159,6 +159,24 @@ type requestView struct {
 	Message string `json:"message"`
 }
 
+// ensureAccount gives an accepted person their Fossil account at once: without it, the
+// project they were just let into answers with Fossil's own sign-in page. An account that
+// exists is left as it is. It is called from post, which holds writeMu. A failure does not
+// undo the acceptance: the accounts service or an administrator can still make the account.
+func (s *Server) ensureAccount(project, email, actor string, us []User) bool {
+	for _, u := range us {
+		if strings.EqualFold(u.Login, email) {
+			return true
+		}
+	}
+	if ev, detail, err := s.createAccount(project, email, defaultCaps, randomPassword()); err != nil {
+		s.audit(actor, project, ev, email+detail)
+		return false
+	}
+	s.audit(actor, project, "user-create", email+" "+defaultCaps)
+	return true
+}
+
 func (s *Server) requestRoutes(mux *http.ServeMux, proj func(func(http.ResponseWriter, string, []User)) http.HandlerFunc) {
 	mux.HandleFunc("/api/requests", proj(func(w http.ResponseWriter, project string, _ []User) {
 		list := []requestView{}
@@ -194,7 +212,7 @@ func (s *Server) requestRoutes(mux *http.ServeMux, proj func(func(http.ResponseW
 					return nil, 500, s.failed(c.Project, "mark the request accepted", err, "the address was added, but the request could not be marked as accepted: answer it again")
 				}
 				s.audit(actor, c.Project, "request-accept", r.Email)
-				return map[string]any{"ok": true}, 200, nil
+				return map[string]any{"ok": true, "account": s.ensureAccount(c.Project, r.Email, actor, us)}, 200, nil
 			}
 			if err := r.setStatus(statRefused); err != nil {
 				return nil, 500, s.failed(c.Project, "mark the request refused", err, "could not mark the request as refused")

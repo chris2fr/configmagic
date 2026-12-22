@@ -1,12 +1,19 @@
 # Roadmap
 
-Ideas for later. The first section comes from going through ConfigMagic as each kind of user ([the report](design/user-review-2026-12.md)) and is in the order we suggest (its first two points, the secret check and projects public by accident, are done); the others are in the order they came up. What is already built is marked.
+Ideas for later. The first section is in the order we suggest; the others are in the order they came up. What is already built is marked.
 
 ## First: what users met (December 2026)
 
-1. **A first visit that explains itself.** Nothing to administer: say so and hide the form. On the list without an account: say what is missing and who can help. Request answered: tell the person.
-2. **Rights in plain words.** Reader, contributor, administrator; Fossil's letters under "details". Fossil's built-in accounts apart from the people.
-3. **A friendlier command line.** Clear messages, help for each command, then French and Russian.
+From [people](design/user-review-2026-12.md) and [situations](design/user-review-2026-12-situations.md). Done already: the secret check, projects public by accident, search on in new projects, an account as soon as a request is accepted, plain words when two people change the same lines.
+
+1. **Templates**: see below, and [the proposal](design/templates.md).
+2. **People.** For global administrators: one person, all their projects, their last visit, and "Remove from everything". Answers "what can they still reach?" when someone leaves, and the yearly check.
+3. **Search everywhere.** One search over all the projects a person may read, and search in the Android app.
+4. **Rename and delete wiki pages**, in Android first. Fossil has no "rename": copy to the new name, correct the links in the other pages, optionally leave a pointer. Deleting empties the page and keeps its history.
+5. **What is coming, what is missing.** Renewals by date; no one responsible; nowhere said where the credentials are.
+6. **Choosing between two versions** side by side, when two people changed the same lines.
+7. **Rights in plain words.** Reader, contributor, administrator; Fossil's letters under "details".
+8. **Tell people the answer** to their request by e-mail. The command line in French and Russian.
 
 ## Manage SSH keys from a web interface
 
@@ -64,10 +71,13 @@ Next:
 
 ## Templates, and Fossil as a configuration register (CMDB)
 
-- One home for each kind of information: files for the inventory (one per item), the wiki for how and why, tickets for changes and incidents, the forum for discussion.
-- **Project templates**, chosen at "New project": folders, first wiki pages, ticket types and reports. A template could itself be a Fossil project, copied at creation only to begin with.
-- **Item templates** inside a project: server, service, domain, contract, person with access, with a few required fields (owner, where the secret is kept, review date).
-- A generated inventory page, and checks before saving: missing owner, date passed, link to nothing.
+Proposal: [design/templates.md](design/templates.md). Pages ready to copy are on the website since December 2026. Then, each useful alone:
+
+1. A template chosen at "New project" (servers and services, a client, an association or small office): first pages, folders, and ticket types that are not about software.
+2. "Add…" inside a project: a server, a supplier, a procedure, from a short form. A project can bring its own forms.
+3. Lists made from those files: what is there, what is coming, what is missing. The files stay the only truth.
+
+One home for each kind of information: files for the inventory (one per item), the wiki for how and why, tickets for changes and incidents, the forum for discussion.
 
 ## Other open items
 

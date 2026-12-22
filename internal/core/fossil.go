@@ -157,6 +157,7 @@ func InitGroup(name, dir string) (string, error) {
 		return "", err
 	}
 	_ = SetProject(dir, Project{Name: name}) // otherwise Fossil's pages say "Unnamed Fossil Project"
+	_ = EnableSearch(dir, repo)
 	readme := fmt.Sprintf("# %s\n\nConfiguration project managed with [ConfigMagic](https://www.configmagic.com).\n\nDocument architecture and *where* credentials live (vault path, owner), never the credentials themselves.\n", name)
 	if err := os.WriteFile(filepath.Join(dir, "README.md"), []byte(readme), 0o644); err != nil {
 		return "", err
@@ -194,7 +195,29 @@ func Snapshot(dir, msg string) (string, error) {
 	if msg == "" {
 		msg = "snapshot " + time.Now().UTC().Format("2006-01-02T15:04:05Z")
 	}
-	return RunFossil(dir, "commit", "--hash", "-m", msg, "--no-warnings")
+	out, err := RunFossil(dir, "commit", "--hash", "-m", msg, "--no-warnings")
+	return out, plainCommitError(err)
+}
+
+var conflictFileRe = regexp.MustCompile(`possible unresolved merge conflict in (?:\./)?(.+)`)
+
+// plainCommitError says in ordinary words the two refusals that people meet when they work
+// on the same project, and what to do about them.
+func plainCommitError(err error) error {
+	if err == nil {
+		return nil
+	}
+	switch s := err.Error(); {
+	case strings.Contains(s, "Would fork"):
+		return errors.New("someone else has committed since your last update, so nothing was committed. Your changes are still here: update, check the result, then commit again")
+	case strings.Contains(s, "unresolved merge conflict"):
+		names := []string{}
+		for _, m := range conflictFileRe.FindAllStringSubmatch(s, -1) {
+			names = append(names, strings.TrimSpace(m[1]))
+		}
+		return fmt.Errorf("you and someone else changed the same lines (%s), so nothing was committed. Open the file, keep the right lines, remove the lines beginning with <<<<<<<, #######, |||||||, ======= and >>>>>>>, then commit again", strings.Join(names, ", "))
+	}
+	return err
 }
 
 var hashLineRe = regexp.MustCompile(`^[0-9a-f]{40}([0-9a-f]{24})?$`)

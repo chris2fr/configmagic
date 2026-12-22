@@ -73,6 +73,8 @@ def creer(rec):
         r2 = subprocess.run([FOSSIL, "user", "capabilities", u, caps, "-R", depot], stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60)
         if r2.returncode != 0:
             return "droits de %s: échec (code %s)" % (u, r2.returncode)
+    # la recherche de Fossil est désactivée dans un nouveau dépôt; sans elle on ne retrouve rien (Fossil ne montre que ce que la personne a le droit de lire)
+    subprocess.run([FOSSIL, "fts-config", "enable", "check-in", "document", "ticket", "wiki", "technote", "forum", "-R", depot], stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60)
     if FILEEDIT:  # réglage local au serveur, non synchronisé
         r3 = subprocess.run([FOSSIL, "settings", "fileedit-glob", FILEEDIT, "-R", depot], stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60)
         if r3.returncode != 0:

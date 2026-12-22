@@ -41,6 +41,7 @@ nav:
         - VS Code: start/vscode.md
         - Hosting a project: start/hosting.md
         - What to write: start/writing.md
+        - Ready-to-fill pages: start/templates.md
     - Reference:
         - What each part can do: features.md
         - Why Fossil: fossil.md

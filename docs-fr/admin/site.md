@@ -77,6 +77,8 @@ La création d'un compte se fait en tout ou rien. Fossil ne donne à un nouveau 
 
 **Je veux le nouveau thème sur tous les projets.** À partir de v0.2.6 : sous **Apparence**, appuyez sur **Mettre à jour tous les thèmes…**. La liste montre les projets que vous administrez dont le thème est ancien ; confirmez, et chacun garde sa langue et sa page d'accueil. Un thème modifié à la main n'est remplacé que si vous le cochez.
 
+**La recherche ne trouve rien.** Fossil laisse la recherche désactivée dans un nouveau dépôt. Sous **Recherche**, appuyez sur **Activer la recherche**. Elle est active dans les projets créés avec ConfigMagic à partir de v0.2.6. Chacun ne trouve que ce qu'il a le droit de lire.
+
 **Qui a fait ça ?** Le journal d'audit enregistre qui a changé quel compte ou quel thème, et quand. Les droits sont journalisés, jamais les mots de passe.
 
 
@@ -129,7 +131,7 @@ Une personne refusée par la barrière peut demander l'accès sur une page de de
 {"id":"2026-12-01-ab12","date":"2026-12-01T09:30:00Z","courriel":"alex@example.org","projet":"team/beta","service":"fossil.example.org","message":"texte libre, 500 caractères au plus","statut":"attente"}
 ```
 
-Les administrateurs du projet voient les demandes dont le `statut` est `attente` sous **Demandes d'accès**, dans l'application (Comptes) et dans la page d'administration du navigateur. **Accepter** ajoute le courriel à la liste autorisée du projet (et au fichier `--host-list`) et passe le statut à `acceptee` ; **Refuser** le passe à `refusee`. Les deux sont journalisés, réécrivent le fichier d'un seul coup et refusent une demande déjà traitée. Le message s'affiche en texte brut, jamais en balisage. Rien n'est envoyé par courriel : prévenez la personne vous-même, ou laissez votre page de demande le faire. Accepter ne crée pas de compte Fossil par lui-même ; faites-le sous Utilisateurs, ou laissez le [service des comptes](server.md) le faire.
+Les administrateurs du projet voient les demandes dont le `statut` est `attente` sous **Demandes d'accès**, dans l'application (Comptes) et dans la page d'administration du navigateur. **Accepter** ajoute le courriel à la liste autorisée du projet (et au fichier `--host-list`) passe le statut à `acceptee`, et crée aussitôt le compte Fossil de la personne, avec les droits par défaut, si elle n'en a pas ; **Refuser** le passe à `refusee`. Les deux sont journalisés, réécrivent le fichier d'un seul coup et refusent une demande déjà traitée. Le message s'affiche en texte brut, jamais en balisage. Rien n'est envoyé par courriel : prévenez la personne vous-même, ou laissez votre page de demande le faire. Accepter ne crée pas de compte Fossil par lui-même ; faites-le sous Utilisateurs, ou laissez le [service des comptes](server.md) le faire.
 
 
 ## Ouvrir un projet depuis la page d'administration

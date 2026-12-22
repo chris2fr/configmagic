@@ -81,6 +81,8 @@ Creating an account is all or nothing. Fossil gives a new account only its defau
 
 **I want every project to have the new skin.** From v0.2.6: under **Appearance**, press **Update all skins…**. It lists the projects you administer whose skin is older; confirm, and each keeps its language and home page. A skin edited by hand is replaced only if you tick it.
 
+**Nobody finds anything with the search.** Fossil leaves search off in a new repository. Under **Search**, press **Turn search on**. Projects made with ConfigMagic from v0.2.6 have it on. Each person finds only what they may read.
+
 **Who did that?** The audit log records who changed which account or skin, and when. Rights are logged, passwords never.
 
 
@@ -133,7 +135,7 @@ Someone refused by the gate can ask for access on a request page. That page writ
 {"id":"2026-12-01-ab12","date":"2026-12-01T09:30:00Z","courriel":"alex@example.org","projet":"team/beta","service":"fossil.example.org","message":"free text, 500 characters at most","statut":"attente"}
 ```
 
-The administrators of the project see the requests with `statut` `attente` under **Access requests**, in the app (Accounts) and in the browser administration page. **Accept** adds the e-mail to the project's allowed list (and to the `--host-list` file) and sets `acceptee`; **Refuse** sets `refusee`. Both are audited, rewrite the file in one step, and refuse a request already answered. The message is shown as plain text, never as markup. Nothing is e-mailed: tell the person yourself, or let your request page do it. Accepting does not create a Fossil account by itself; do that under Users, or let the [accounts service](server.md) do it.
+The administrators of the project see the requests with `statut` `attente` under **Access requests**, in the app (Accounts) and in the browser administration page. **Accept** adds the e-mail to the project's allowed list (and to the `--host-list` file) sets `acceptee`, and makes the person's Fossil account at once with the default rights if there is none; **Refuse** sets `refusee`. Both are audited, rewrite the file in one step, and refuse a request already answered. The message is shown as plain text, never as markup. Nothing is e-mailed: tell the person yourself, or let your request page do it. Accepting does not create a Fossil account by itself; do that under Users, or let the [accounts service](server.md) do it.
 
 
 ## Opening a project from the administration page

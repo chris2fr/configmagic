@@ -29,6 +29,8 @@ Vous pouvez la changer, mais une habitude commune rend les projets lisibles par 
 | `config/` (fichiers) | Les vrais fichiers de configuration, version par version. |
 | **Tickets** | Ce qui est à corriger ou à décider. |
 
+À copier : des [pages prêtes à remplir](templates.md) pour l'accueil, un serveur, les accès, une procédure, une panne, un fournisseur, une personne qui arrive ou qui part.
+
 ## Bonnes habitudes
 
 - Écrivez pour un collègue qui ne l'a jamais vu. Développez les sigles une fois.
