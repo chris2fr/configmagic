@@ -32,6 +32,7 @@
     <string name="adm_copy">Copy</string>
     <string name="adm_asis">Language: leave as it is</string>
     <string name="req_to">Request for %s</string>
+    <string name="not_found">The server has no page at this address</string>
     <string name="files">Files</string>
     <string name="branches">Branches</string>
     <string name="server_address">Server address</string>

@@ -1,6 +1,8 @@
 package com.configmagic.app
 
 import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -12,6 +14,7 @@ import android.view.View
 import android.webkit.CookieManager
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.ScrollView
@@ -19,11 +22,14 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import androidx.core.view.GravityCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.navigation.NavigationView
 import org.json.JSONObject
 import kotlin.concurrent.thread
@@ -69,6 +75,9 @@ class MainActivity : AppCompatActivity() {
             chosen(item.itemId)
             true
         }
+        drawer.addDrawerListener(object : DrawerLayout.SimpleDrawerListener() {
+            override fun onDrawerSlide(drawerView: View, slideOffset: Float) = fitLanguages()
+        })
         browser()
         linked = link(intent)
         home()
@@ -110,6 +119,11 @@ class MainActivity : AppCompatActivity() {
                 if (project == null) bar.title = view.title
             }
 
+            // say which address the server did not have, so that it can be reported
+            override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, answer: WebResourceResponse) {
+                if (request.isForMainFrame && answer.statusCode == 404) notFound(request.url.toString())
+            }
+
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                 if (request.isForMainFrame) say(getString(R.string.load_failed) + " " + request.url.host)
             }
@@ -117,6 +131,15 @@ class MainActivity : AppCompatActivity() {
         // downloads (a zip of the project, an attachment) are handed to the browser
         web.setDownloadListener { url, _, _, _, _ -> openOutside(Uri.parse(url)) }
         pull.setOnRefreshListener { web.reload() }
+    }
+
+    private fun notFound(address: String) {
+        MaterialAlertDialogBuilder(this).setTitle(R.string.not_found).setMessage(address)
+            .setNeutralButton(R.string.adm_copy) { _, _ ->
+                val clip = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                clip.setPrimaryClip(ClipData.newPlainText("address", address))
+            }
+            .setPositiveButton(R.string.adm_ok, null).show()
     }
 
     private fun checkVersion() {
@@ -166,7 +189,7 @@ class MainActivity : AppCompatActivity() {
             c.title(getString(R.string.linked))
             c.text(address, true)
             c.button(R.string.open, true) {
-                val listed = projects().firstOrNull { it.optString("clone_url").trimEnd('/') == address.trimEnd('/') }
+                val listed = projects().firstOrNull { baseOf(it).trimEnd('/') == address.trimEnd('/') }
                 if (listed != null) openListed(listed) else open(Project(address.trimEnd('/').substringAfterLast('/'), address))
             }
         }
@@ -216,11 +239,12 @@ class MainActivity : AppCompatActivity() {
             access(name)
             return
         }
-        // only https addresses are opened; a project without one of its own is under the hub
-        val base = plainHttps(p.optString("clone_url"))
-            ?: (data.optString("hub").trimEnd('/') + "/" + name.split("/").joinToString("/") { Uri.encode(it) })
+        val base = baseOf(p)
         open(Project(name, base, p.optString("role") == "administrator"))
     }
+
+    private fun baseOf(p: JSONObject) =
+        projectBase(p.optString("clone_url"), data.optString("hub").ifEmpty { DEFAULT_HUB }, p.optString("name"))
 
     private fun settings() {
         val c = column(getString(R.string.settings))
@@ -330,6 +354,13 @@ class MainActivity : AppCompatActivity() {
         row
     }
 
+    /** With a header, the side menu leaves it to the header to keep clear of the status bar. */
+    private fun fitLanguages() {
+        val top = ViewCompat.getRootWindowInsets(drawer)?.getInsets(WindowInsetsCompat.Type.statusBars())?.top ?: 0
+        val pad = (16 * resources.displayMetrics.density).toInt()
+        if (languages.paddingTop != pad + top) languages.setPadding(pad, pad + top, pad, pad / 2)
+    }
+
     private fun buildMenu() {
         val m = menu.menu
         m.clear()
@@ -345,6 +376,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
         menu.addHeaderView(languages)
+        fitLanguages()
         m.add(1, HOME, Menu.NONE, R.string.home)
         val list = projects()
         if (list.isNotEmpty()) {
@@ -425,6 +457,7 @@ class MainActivity : AppCompatActivity() {
         const val PAGE = 100
         const val PROJECT = 1000
         const val SITE = 100000
+        const val DEFAULT_HUB = "https://fossil.configmagic.com/"
         const val RELEASES = "https://github.com/chris2fr/configmagic/releases/latest"
         val SITES = listOf(
             "www" to "https://www.configmagic.com/",

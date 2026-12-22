@@ -32,6 +32,7 @@
     <string name="adm_copy">Копировать</string>
     <string name="adm_asis">Язык: не менять</string>
     <string name="req_to">Запрос: %s</string>
+    <string name="not_found">На сервере нет страницы по этому адресу</string>
     <string name="files">Файлы</string>
     <string name="branches">Ветки</string>
     <string name="server_address">Адрес сервера</string>

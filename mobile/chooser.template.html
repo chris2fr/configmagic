@@ -160,7 +160,9 @@ $("ask").onclick=()=>visit(data.request);
 $("admin").onclick=()=>visit(data.admin+"/");
 $("filter").oninput=()=>draw();
 
-const baseOf=p=>clean(p.clone_url||"")||new URL(p.name.split("/").map(encodeURIComponent).join("/"),data.hub.replace(/\/?$/,"/")).href;
+// a first folder named like the hub's own host ("fossil/essai") is not part of the address
+const baseOf=p=>{const x=clean(p.clone_url||"")||new URL(p.name.split("/").map(encodeURIComponent).join("/"),data.hub.replace(/\/?$/,"/")).href;
+ const u=new URL(x),f=u.hostname.split(".")[0];if(p.name.startsWith(f+"/")&&u.pathname.startsWith("/"+f+"/"))u.pathname=u.pathname.slice(f.length+1);return u.href};
 const page=(base,path)=>base.replace(/\/+$/,"")+path;
 
 // the pages Fossil has for a project

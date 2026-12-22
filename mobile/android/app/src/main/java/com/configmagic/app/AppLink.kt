@@ -34,3 +34,19 @@ fun plainHttps(address: String): String? = try {
 } catch (e: java.net.URISyntaxException) {
     null
 }
+
+/**
+ * Where a listed project is served. The administration server lists a project kept in a folder as
+ * "fossil/essai", while fossil.example.org serves it as /essai: a first folder named like the hub's
+ * own host is not part of the address.
+ */
+fun projectBase(cloneUrl: String?, hub: String, name: String): String {
+    var address = plainHttps(cloneUrl.orEmpty())
+        ?: (hub.trimEnd('/') + "/" + name.split("/").joinToString("/") { java.net.URLEncoder.encode(it, "UTF-8").replace("+", "%20") })
+    val u = java.net.URL(address)
+    val folder = u.host.substringBefore('.')
+    if (name.startsWith("$folder/") && u.path.startsWith("/$folder/")) {
+        address = address.replaceFirst(u.authority + "/" + folder + "/", u.authority + "/")
+    }
+    return address
+}
