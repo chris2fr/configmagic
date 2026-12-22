@@ -1,5 +1,11 @@
 # Télécharger et installer
 
+<div class="cm-get" markdown="0">
+<a class="cm-dl" href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-windows-amd64-setup.exe"><strong>⬇ Installateur Windows</strong><span>ConfigMagic-windows-amd64-setup.exe (à partir de v0.2.0)</span></a>
+<a class="cm-dl" href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-linux-amd64.tar.gz"><strong>⬇ Installeur Linux</strong><span>ConfigMagic-linux-amd64.tar.gz : décompressez, puis lancez ./install.sh</span></a>
+</div>
+<p class="cm-get-note">Windows sur ARM : <a href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-windows-arm64-setup.exe">installateur arm64</a>.</p>
+
 Tout est sur la [page des versions](https://github.com/chris2fr/configmagic/releases) : choisissez la version la plus récente et téléchargez le fichier de votre système. **Il n'y a rien d'autre à installer** : les téléchargements incluent [Fossil](https://fossil-scm.org) (voir [Pourquoi Fossil](fossil.md#installer-fossil) pour les rares cas où vous l'installez vous-même).
 
 | Vous voulez | Téléchargez |
