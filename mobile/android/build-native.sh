@@ -1,7 +1,7 @@
 #!/bin/sh
 # Build the two programs the Android app runs, into app/src/main/jniLibs/arm64-v8a/:
 # ConfigMagic (this repository) and Fossil with OpenSSL (from their sources).
-# Needs ANDROID_NDK_HOME, Go and make. VERSION=0.2.2 sets the version shown.
+# Needs ANDROID_NDK_HOME, Go and make. VERSION sets the version shown (empty: 0.0.0-dev).
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../.." && pwd)
@@ -34,3 +34,18 @@ if [ ! -f "$work/ssl/lib/libssl.a" ]; then
       --prefix="$work/ssl" --openssldir=/system/etc/security >/dev/null &&
     make -j"$jobs" >/dev/null && make install_sw >/dev/null)
 fi
+
+FOSSIL=2.28
+FOSSIL_SHA=84c18824ca227e7602d2408b663c3747f754ad306ed5c73ddab959d6589538a6
+fetch "https://fossil-scm.org/home/tarball/version-$FOSSIL/fossil-src-$FOSSIL.tar.gz" "$FOSSIL_SHA" fossil.tar.gz
+# Android has its threads in the C library; configure insists on -lpthread
+[ -f "$work/ssl/lib/libpthread.a" ] || "$tools/llvm-ar" rc "$work/ssl/lib/libpthread.a"
+rm -rf "$work/fossil" && mkdir "$work/fossil"
+tar -xzf "$work/fossil.tar.gz" -C "$work/fossil" --strip-components=1
+# BCC builds the code generators, which run on this machine
+(cd "$work/fossil" &&
+  CC="$CC" AR="$tools/llvm-ar" RANLIB="$tools/llvm-ranlib" CC_FOR_BUILD=cc LDFLAGS="-L$work/ssl/lib" \
+    ./configure --host=aarch64-linux-android --with-openssl="$work/ssl" --json >configure.out &&
+  make -j"$jobs" BCC=cc >make.out)
+"$tools/llvm-strip" -o "$out/libfossil.so" "$work/fossil/fossil"
+ls -l "$out"
