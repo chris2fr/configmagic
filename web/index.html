@@ -38,6 +38,8 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
     background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
     background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%; background-size:5px 5px,5px 5px; background-repeat:no-repeat; }
   .sites-row { font-size:.8rem; }
+  /* there is no file manager to hand a project folder to on a phone */
+  .android #openf, .android #opchange, .android .opener, .android #browse, .android #browse2, .android #browse3 { display:none !important; }
   .side-sites { line-height:1.8; margin:.5rem 0 0; }
   select:disabled, input:disabled, button:disabled { opacity:.55; cursor:not-allowed; }
   select option { background:var(--card); color:var(--fg); }
@@ -104,7 +106,12 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   .muted { color:var(--muted); } ul { margin:0; padding-left:18px; }
   @media (max-width: 720px) {
     #app { flex-direction: column; }
-    aside { width: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+    /* a phone: the side bar is a drawer over the page, opened by the menu button */
+    aside { position:fixed; top:0; bottom:0; left:0; width:min(300px,85vw); overflow-y:auto; z-index:6; display:none; box-shadow:0 0 0 100vmax rgba(0,0,0,.4); }
+    #app.drawer aside { display:block; }
+    #menubar { flex-wrap: wrap; }
+    select, input, textarea { max-width: 100%; min-width: 0; }
+    main { min-width: 0; overflow-wrap: anywhere; }
     main { padding: 14px; }
     input, button, select { min-height: 44px; }
     #msg { left: 12px; right: 12px; max-width: none; }
@@ -312,6 +319,7 @@ const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','
 // browser the same calls go over HTTP to `configmagic gui`.
 const bound = window.go && window.go.main && window.go.main.App;
 // The Android app is this interface in a WebView, which has no new windows: hand them to the phone.
+if (window.cmAndroid) document.documentElement.classList.add('android');
 if (window.cmAndroid) window.open = url => {
   if (url) window.cmAndroid.open(String(url));
   return { set opener(v) {}, set location(u) { window.cmAndroid.open(String(u)); }, close() {} };
@@ -611,10 +619,10 @@ const select = guard(async name => {
     <div class="row"><input id="pname" placeholder="display name"></div>
     <div class="row"><textarea id="pdesc" rows="3" placeholder="description"></textarea></div>
     <div class="row"><button id="psave">Save details</button></div>
-    <h2>Open folder with</h2>
-    <div class="row"><select id="opmode" aria-label="Open folder with"><option value="">Default</option><option value="custom">Custom program</option></select>
+    <h2 class="opener">Open folder with</h2>
+    <div class="row opener"><select id="opmode" aria-label="Open folder with"><option value="">Default</option><option value="custom">Custom program</option></select>
       <input id="opcmd" aria-label="Program" placeholder="for example thunar or nautilus --new-window" hidden><button id="opsave">Save</button></div>
-    <p class="muted" id="opdefault"></p>
+    <p class="muted opener" id="opdefault"></p>
     <h2>Skin</h2>
     <p class="muted" id="skinstat"></p>
     <div class="row"><select id="skl" aria-label="Default language"><option value="fr">Français</option><option value="en">English</option><option value="ar">العربية</option></select>
@@ -824,9 +832,16 @@ $('clone-reload').onclick = guard(async () => { toast('Loading…'); await loadS
 $('clone-signin-go').onclick = guard(() => openSignin(signinAt));
 $('prefs').onclick = () => openSettings();
 // the side bar stays as the person left it
+const phone = matchMedia('(max-width: 720px)');
 function showSide(on) { $('app').classList.toggle('noside', !on); $('sidetoggle').setAttribute('aria-expanded', on); }
+function drawer(on) { $('app').classList.toggle('drawer', on); $('sidetoggle').setAttribute('aria-expanded', on); }
+// on a phone, choosing something in the drawer (or touching outside it) closes it
+document.addEventListener('click', e => {
+  if (!phone.matches || !$('app').classList.contains('drawer') || e.target.closest('#sidetoggle')) return;
+  if (!e.target.closest('#side') || e.target.closest('#side button, #side a') && !e.target.closest('.lang')) drawer(false);
+});
 showSide(localStorage.getItem('cm_side') !== 'hidden');
-$('sidetoggle').onclick = () => { const on = $('app').classList.contains('noside'); localStorage.setItem('cm_side', on ? '' : 'hidden'); showSide(on); };
+$('sidetoggle').onclick = () => { if (phone.matches) return drawer(!$('app').classList.contains('drawer')); const on = $('app').classList.contains('noside'); localStorage.setItem('cm_side', on ? '' : 'hidden'); showSide(on); };
 document.querySelectorAll('aside [data-page]').forEach(b => b.onclick = () => ({
   open: showHome, clone: () => { goPage('clone', 'clonename'); loadServerProjects(); },
   import: () => goPage('import', 'importfile'), new: showNewProject, signin: guard(() => openSignin()),
