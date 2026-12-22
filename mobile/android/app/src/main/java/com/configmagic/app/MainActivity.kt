@@ -212,8 +212,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun openListed(p: JSONObject) {
         val name = p.optString("name")
-        if (p.optString("role") == "visitor" && p.optString("visibility") != "public" && data.optString("request").isNotEmpty()) {
-            visit(Uri.parse(data.optString("request")).buildUpon().appendQueryParameter("project", name).toString())
+        if (p.optString("role") == "visitor" && p.optString("visibility") != "public" && requestPage().isNotEmpty()) {
+            access(name)
             return
         }
         // only https addresses are opened; a project without one of its own is under the hub
@@ -269,7 +269,39 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun page(p: Project, path: String) {
+        showWeb()
+        bar.subtitle = null
         web.loadUrl(p.base.trimEnd('/') + path)
+    }
+
+    private fun showWeb() {
+        drawn++
+        scroll.visibility = View.GONE
+        pull.visibility = View.VISIBLE
+    }
+
+    /** How the administration server is reached; replaced in tests. */
+    var adminApi: (String) -> AdminApi = { AdminApi(it) }
+
+    /** ConfigMagic's administration of the open project, on Android's own screens. */
+    fun administration(p: Project) {
+        val server = data.optString("admin").ifEmpty { "https://admin.configmagic.com" }
+        drawn++
+        web.stopLoading()
+        pull.visibility = View.GONE
+        scroll.visibility = View.VISIBLE
+        scroll.scrollTo(0, 0)
+        bar.subtitle = getString(R.string.cm_admin)
+        AdminScreen(this, scroll, adminApi(server), p.name) { visit("$server/") }.load()
+    }
+
+    /** The access page of the server, on Android's own screens. */
+    fun access(wanted: String = "") {
+        val server = requestPage().trimEnd('/')
+        if (server.isEmpty()) return say(getString(R.string.adm_rqoff))
+        column(getString(R.string.ask_protected))
+        buildMenu()
+        AccessScreen(this, scroll, adminApi(server), wanted, { visit("$server/") }, { visit(it) }).load()
     }
 
     // ---- menus ----
@@ -305,10 +337,10 @@ class MainActivity : AppCompatActivity() {
         val p = project
         if (p != null) {
             PAGES.forEachIndexed { i, page -> m.add(1, PAGE + i, Menu.NONE, page.first) }
-            if (p.admin) m.add(1, PEOPLE, Menu.NONE, R.string.administration)
-            m.add(2, RELOAD, Menu.NONE, R.string.reload)
-            m.add(2, BROWSER, Menu.NONE, R.string.in_browser)
-            m.add(2, SHARE, Menu.NONE, R.string.share)
+            if (p.admin) {
+                m.add(2, FOSSIL_ADMIN, Menu.NONE, R.string.fossil_admin)
+                m.add(2, CM_ADMIN, Menu.NONE, R.string.cm_admin)
+            }
             m.add(3, CLOSE, Menu.NONE, R.string.close_repo)
             return
         }
@@ -331,21 +363,16 @@ class MainActivity : AppCompatActivity() {
     private fun chosen(id: Int) {
         val p = project
         when {
-            id >= SITE -> visit(SITES[id - SITE].second)
+            id >= SITE -> if (SITES[id - SITE].first == "Access") access() else visit(SITES[id - SITE].second)
             id >= PROJECT -> openListed(projects()[id - PROJECT])
             p != null && id >= PAGE -> page(p, PAGES[id - PAGE].second)
             id == HOME || id == CLOSE -> home()
             id == SETTINGS -> settings()
             id == SIGNIN -> visit(data.optString("signin"))
             id == NEW -> visit(Uri.parse(data.optString("request")).buildUpon().path("nouveau").toString())
-            id == ASK -> visit(requestPage())
-            id == RELOAD -> web.reload()
-            id == BROWSER -> web.url?.let { openOutside(Uri.parse(it)) }
-            id == SHARE -> web.url?.let {
-                startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, it), null))
-            }
-            id == PEOPLE && p != null ->
-                visit(data.optString("admin") + "/" + p.name.split("/").joinToString("/") { Uri.encode(it) })
+            id == ASK -> access()
+            id == FOSSIL_ADMIN && p != null -> page(p, "/setup")
+            id == CM_ADMIN && p != null -> administration(p)
             id == SIGNOUT -> {
                 // forget the sign-in kept in this app
                 CookieManager.getInstance().removeAllCookies { home() }
@@ -368,6 +395,8 @@ class MainActivity : AppCompatActivity() {
         when {
             drawer.isDrawerOpen(GravityCompat.START) -> drawer.closeDrawer(GravityCompat.START)
             pull.visibility == View.VISIBLE && web.canGoBack() -> web.goBack()
+            // from the administration screens, back to the project's page
+            project != null && scroll.visibility == View.VISIBLE -> { bar.subtitle = null; showWeb() }
             pull.visibility == View.VISIBLE || bar.title != getString(R.string.app_name) -> home()
             else -> super.onBackPressed()
         }
@@ -379,8 +408,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private val PAGES get() = listOf(
-        R.string.page_home to "", R.string.timeline to "/timeline", R.string.wiki to "/wcontent", R.string.tickets to "/reportlist",
-        R.string.forum to "/forum", R.string.files to "/dir", R.string.branches to "/brlist", R.string.search to "/search",
+        R.string.page_home to "", R.string.history to "/timeline", R.string.files to "/dir", R.string.branches to "/brlist",
+        R.string.tags to "/taglist", R.string.tickets to "/reportlist", R.string.wiki to "/wcontent", R.string.forum to "/forum",
     )
 
     private companion object {
@@ -391,10 +420,8 @@ class MainActivity : AppCompatActivity() {
         const val SIGNOUT = 5
         const val NEW = 6
         const val ASK = 7
-        const val RELOAD = 8
-        const val BROWSER = 9
-        const val SHARE = 10
-        const val PEOPLE = 11
+        const val FOSSIL_ADMIN = 8
+        const val CM_ADMIN = 9
         const val PAGE = 100
         const val PROJECT = 1000
         const val SITE = 100000
