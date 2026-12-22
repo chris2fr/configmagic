@@ -43,6 +43,14 @@ nav:
         - Héberger un projet: start/hosting.md
         - Quoi écrire: start/writing.md
         - Pages prêtes à remplir: start/templates.md
+    - CMDB:
+        - "Vue d’ensemble": cmdb/index.md
+        - "Créer un projet": cmdb/setup.md
+        - "Inventaire": cmdb/inventory.md
+        - "Changements, incidents, versions": cmdb/operations.md
+        - "Commandes": cmdb/orders.md
+        - "Qui peut quoi": cmdb/people.md
+        - "Tous les genres de fiches": cmdb/records.md
     - Référence:
         - Ce que fait chaque partie: features.md
         - Pourquoi Fossil: fossil.md

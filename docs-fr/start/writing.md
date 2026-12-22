@@ -84,3 +84,5 @@ Commencez un projet avec **Exploitation informatique**. Son wiki dit comment cha
 Un client accepte un lot, souvent avec un prix : c’est une **commande**. **Ajouter…**, une commande : le client, ce qu’elle comprend, les changements compris (par leurs noms), le montant et la date de l’offre. Quand le client dit oui, ouvrez l’**Inventaire**, cliquez sur le nom de la commande, mettez **État** à Acceptée et remplissez **Accepté par**, **Accepté le** et **Preuve de l’accord** (où est gardée l’offre signée ou l’e-mail). Validez : l’historique montre alors qui l’a noté et quand.
 
 Ceci note un accord, ne le recueille pas : le client signe ou répond comme aujourd’hui. Il n’y a ni factures, ni paiements, ni totaux ; `configmagic inventory --csv` donne les montants à un tableur.
+
+Le guide complet : [Gestion de configuration (CMDB)](../cmdb/index.md).

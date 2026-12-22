@@ -42,6 +42,14 @@ nav:
         - Hosting a project: start/hosting.md
         - What to write: start/writing.md
         - Ready-to-fill pages: start/templates.md
+    - CMDB:
+        - "Overview": cmdb/index.md
+        - "Set up a project": cmdb/setup.md
+        - "Inventory": cmdb/inventory.md
+        - "Changes, incidents, releases": cmdb/operations.md
+        - "Orders": cmdb/orders.md
+        - "Who can do what": cmdb/people.md
+        - "Every kind of record": cmdb/records.md
     - Reference:
         - What each part can do: features.md
         - Why Fossil: fossil.md
