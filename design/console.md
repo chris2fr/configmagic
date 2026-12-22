@@ -33,7 +33,7 @@ Project files and settings are written by people with write access, so the conso
 
 ## Deployment
 
-- A module `nix/console.nix` (`services.configmagic.console`), off by default, with no server value in it.
+- A module `nix/console.nix` (`services.configmagic.console`), off by default, with no server value in it. Written on 2026-12-22; evaluated with nixpkgs, and its nginx tried in front of the console with separate users.
 - Its own sign-in client, behind a proxy that overwrites the identity header.
 - Copies live in the service's state folder (an option). Uncommitted work exists only there: back it up, or say so on screen.
 - Several processes on one repository on a local disk is fine: wait and retry on "database is locked", keep commits short, never copy a live repository file without SQLite's backup.
