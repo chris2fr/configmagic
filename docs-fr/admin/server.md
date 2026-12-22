@@ -213,6 +213,8 @@ Les chemins sont les noms des projets : `https://fossil.example.org/team/beta/ti
 - **Le client de Fossil** (`fossil clone`, `configmagic clone`) atteint un projet par la porte quand la requête porte une connexion que les moyens acceptent, comme un jeton `bearer` (les applications de ConfigMagic en envoient un). Un simple `fossil clone` avec un mot de passe Fossil, non : la porte est la barrière, et le mot de passe n'est pas ce qu'elle vérifie. Avec le moyen `password`, en revanche, `fossil clone --httpauth COURRIEL:MOT_DE_PASSE https://…/projet` fonctionne : la porte vérifie ce mot de passe dans le fichier des utilisateurs, puis donne l'identité à Fossil. Son 401 porte un défi `Basic` quand ce moyen est actif. Il a été testé avec un vrai `fossil clone` qui s'identifie par HTTP Basic.
 - Elle ne fait pas encore le TLS, les noms d'hôte ni les sites statiques : placez-la derrière votre serveur web habituel, ou Caddy, pour cela, et ne supprimez que la barrière de connexion et le fichier de liste.
 
+**Un dépôt créé avec Fossil seul est public.** `fossil new` laisse tout le monde lire : un tel fichier, déposé dans le dossier, s'ouvre aux visiteurs même s'il a une liste de personnes autorisées. `configmagic-server check` les nomme avec `WARN`. Voir [Privé, protégé ou public](site.md#prive-protege-ou-public).
+
 ## Passer de `serve-admin`
 
 `configmagic serve-admin` et `configmagic-server run` prennent les mêmes options et se comportent de la même façon, avec **un changement voulu** : l'en-tête d'identité (`X-Forwarded-Email` ou celui que nomme `--user-header`) était cru de quiconque atteignait le port ; il n'est plus cru que des proxys que vous nommez avec `--trusted-proxy`, et par défaut seulement de cette machine (`127.0.0.1`, `::1`).

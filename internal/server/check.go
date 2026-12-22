@@ -35,6 +35,13 @@ func Check(args []string, out, errOut io.Writer) (bool, error) {
 		return nil
 	})
 	say(n > 0, "repositories: %s (%d .fossil files)", cfg.ReposDir, n)
+	if n > 0 {
+		if s := adminsrv.New(cfg); s != nil {
+			for _, p := range s.PublicByDefault() {
+				fmt.Fprintf(out, "WARN %s: anyone may read it without signing in, because Fossil opens every new repository and nobody has chosen otherwise. Close it, or confirm it is public, under \"Who can see this project\" on the administration site\n", p)
+			}
+		}
+	}
 	dirOK := func(label, p string) {
 		if p == "" {
 			fmt.Fprintf(out, "skip %s: not set\n", label)

@@ -107,6 +107,8 @@ Chaque projet a l’un de trois réglages, « Qui peut voir ce projet » sur la 
 
 Le dépôt lui-même porte le réglage, qui suit donc le fichier : *public* est l’utilisateur Fossil `nobody` avec les droits de lecture (`gjhorz`), *protégé* est le paramètre de dépôt `configmagic-listed`, et *privé* n’est ni l’un ni l’autre (`nobody` et `anonymous` sans aucun droit). Une personne qui administre un projet peut passer de privé à protégé et inversement ; **rendre un projet public, ou le reprendre au public, demande une personne administratrice générale**. Le changement est écrit dans le journal d’audit.
 
+Un dépôt créé avec Fossil seul est lisible par tout le monde sans que personne ne l’ait choisi. La page affiche alors un avertissement : la personne qui administre le projet peut appuyer sur **Le rendre privé**, et une personne administratrice générale peut aussi appuyer sur **Le laisser public**, ce qui met fin à l’avertissement.
+
 Sur la porte d’entrée, `/` liste ce que la personne peut voir : pour qui n’est pas connecté, les projets protégés et publics, avec un lien « Se connecter » (s’il n’y en a aucun, la personne est envoyée se connecter comme avant). `/api/projects` ajoute les projets protégés et publics où la personne n’a pas de place, avec `"role": "visitor"` et un champ `"visibility"`.
 
 ## Un dépôt ouvert à tout le monde

@@ -1,14 +1,12 @@
 # Roadmap
 
-Ideas for later. The first section comes from going through ConfigMagic as each kind of user ([the report](design/user-review-2026-12.md)) and is in the order we suggest; the others are in the order they came up. What is already built is marked.
+Ideas for later. The first section comes from going through ConfigMagic as each kind of user ([the report](design/user-review-2026-12.md)) and is in the order we suggest (its first two points, the secret check and projects public by accident, are done); the others are in the order they came up. What is already built is marked.
 
 ## First: what users met (December 2026)
 
-1. **A secret check that speaks our languages.** French and Russian words (`mot de passe`, `mdp`, `пароль`), short forms (`pwd`, `pass`, `passphrase`), a password inside an address, and the known shapes of cloud keys and tokens, without crying wolf on "the password is in the vault". The same check serves the app, the command line, the server, the phone, VS Code and the console.
-2. **No project public by accident.** Say it in the administration site and in `configmagic-server check` when a repository with a member list is readable by everyone, and let its own administrator make it private.
-3. **A first visit that explains itself.** Nothing to administer: say so and hide the form. On the list without an account: say what is missing and who can help. Request answered: tell the person.
-4. **Rights in plain words.** Reader, contributor, administrator; Fossil's letters under "details". Fossil's built-in accounts apart from the people.
-5. **A friendlier command line.** Clear messages, help for each command, then French and Russian.
+1. **A first visit that explains itself.** Nothing to administer: say so and hide the form. On the list without an account: say what is missing and who can help. Request answered: tell the person.
+2. **Rights in plain words.** Reader, contributor, administrator; Fossil's letters under "details". Fossil's built-in accounts apart from the people.
+3. **A friendlier command line.** Clear messages, help for each command, then French and Russian.
 
 ## Manage SSH keys from a web interface
 

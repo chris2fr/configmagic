@@ -213,6 +213,8 @@ Things to know:
 - **Fossil's own client** (`fossil clone`, `configmagic clone`) reaches a project through the front door when the request carries a sign-in the backends accept, such as a `bearer` token (ConfigMagic's apps send one). Plain `fossil clone` with a Fossil password does not: the front door is the gate, and the password is not what it checks. With the `password` backend, though, `fossil clone --httpauth EMAIL:PASSWORD https://…/project` works: the front door checks that password against the users file, then hands Fossil the identity. The 401 it sends carries a `Basic` challenge when that backend is on. It was tested with a real `fossil clone` that identifies itself with HTTP Basic credentials.
 - It does not serve TLS, host names or static sites yet: put it behind your usual web server, or Caddy, for those, and drop only the sign-in gate and the list file.
 
+**A repository made with plain Fossil is public.** `fossil new` lets everyone read, so such a file, dropped into the folder, opens to visitors even if it has a list of allowed people. `configmagic-server check` names these with `WARN`. See [Private, protected or public](site.md#private-protected-or-public).
+
 ## Moving from `serve-admin`
 
 `configmagic serve-admin` and `configmagic-server run` take the same flags and behave the same way, with one **deliberate change**: the user header (`X-Forwarded-Email` or the one named by `--user-header`) was believed from anyone who could reach the port; it is now believed only from the proxies you name with `--trusted-proxy`, and by default only from this machine (`127.0.0.1`, `::1`).

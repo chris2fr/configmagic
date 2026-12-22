@@ -111,6 +111,8 @@ Each project has one of three settings, "Who can see this project" on the admini
 
 The repository itself holds the setting, so it follows the file: *public* is Fossil's own `nobody` user holding the read rights (`gjhorz`), *protected* is the repository setting `configmagic-listed`, and *private* is neither (with `nobody` and `anonymous` holding no rights). A project administrator may switch between private and protected; **making a project public, or taking one back from public, needs a global administrator**. The change is written to the audit log.
 
+A repository made with plain Fossil is readable by everyone although nobody chose it. The page then shows a warning: the project's administrator can press **Make it private**, and a global administrator can also press **Keep it public**, which ends the warning.
+
 On the front door, `/` lists what the visitor may see: for someone who is not signed in, the protected and public projects, with a "Sign in" link (when there are none, the visitor is sent to sign in as before). `/api/projects` adds the protected and public projects a person has no place in, with `"role": "visitor"` and a `"visibility"` field.
 
 ## A repository open to everyone

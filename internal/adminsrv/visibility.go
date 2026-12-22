@@ -47,6 +47,33 @@ func visibilityOf(us []User, listed bool) string {
 	return Private
 }
 
+// publicByDefault: everyone may read the project, but nobody decided it here. Fossil gives
+// "nobody" the read rights in every new repository, so one made with plain Fossil is public
+// even when it has a list of allowed people. Making a project public here leaves two marks
+// (the setting, and exactly publicCaps); an unmarked one is worth a question.
+func publicByDefault(us []User, listed bool) bool {
+	if visibilityOf(us, listed) != Public || listed {
+		return false
+	}
+	for _, u := range us {
+		if u.Login == "nobody" {
+			return u.Caps != publicCaps
+		}
+	}
+	return false
+}
+
+// PublicByDefault names the projects everyone may read although nobody chose so.
+func (s *Server) PublicByDefault() []string {
+	var out []string
+	for _, p := range s.projects() {
+		if us, err := s.users(p); err == nil && publicByDefault(us, s.isListed(p)) {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
 func (s *Server) isListed(project string) bool {
 	f, err := s.repoFile(project)
 	if err != nil {

@@ -340,7 +340,8 @@ func (s *Server) writeRoutes(mux *http.ServeMux) {
 		if c.Visibility == Public && !g {
 			return nil, 403, errors.New("only a global administrator may make a project public")
 		}
-		if s.visibility(c.Project) == Public && c.Visibility != Public && !g {
+		// a project left open by Fossil's defaults may be closed by its own administrator
+		if listed := s.isListed(c.Project); c.Visibility != Public && !g && visibilityOf(us, listed) == Public && !publicByDefault(us, listed) {
 			return nil, 403, errors.New("only a global administrator may take a public project back")
 		}
 		if err := s.setVisibility(c.Project, c.Visibility); err != nil {

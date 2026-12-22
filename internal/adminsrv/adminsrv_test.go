@@ -1330,6 +1330,49 @@ func TestVisibility(t *testing.T) {
 	}
 }
 
+// A repository made with plain Fossil is readable by all: say so, and let its own administrator close it.
+func TestPublicByDefault(t *testing.T) {
+	s, _ := newFront(t)
+	f, err := s.repoFile("sviatlana")
+	if err != nil {
+		t.Fatal(err)
+	}
+	caps := func(c string) {
+		if _, err := core.RunFossil(filepath.Dir(f), "user", "capabilities", "nobody", c, "-R", f); err != nil {
+			t.Fatal(err)
+		}
+		s.mu.Lock() // changed behind the server's back: forget what it remembers
+		s.cache = map[string]cachedUsers{}
+		s.mu.Unlock()
+	}
+	byDefault := func() bool {
+		return strings.Contains(get(s, "/api/visibility?project=sviatlana", "boss@example.org").Body.String(), `"by_default":true`)
+	}
+	set := func(who, v string) int {
+		return post(s, "/api/visibility/set", who, `{"project":"sviatlana","visibility":"`+v+`"}`, true).Code
+	}
+	if byDefault() {
+		t.Error("a private project is said to be public by default")
+	}
+	caps("gjorz") // what "fossil new" gives
+	if l := s.PublicByDefault(); !byDefault() || len(l) != 1 || l[0] != "sviatlana" {
+		t.Errorf("not reported: %v", l)
+	}
+	if c := set("reader@example.org", "private"); c != 403 {
+		t.Errorf("a reader closed it: %d", c)
+	}
+	if c := set("boss@example.org", "private"); c != 200 || s.visibility("sviatlana") != Private {
+		t.Errorf("its administrator could not close it: %d %s", c, s.visibility("sviatlana"))
+	}
+	caps("gjorz")
+	if c := set("root@example.org", "public"); c != 200 || byDefault() || s.visibility("sviatlana") != Public {
+		t.Errorf("confirmed public: %d %v", c, byDefault())
+	}
+	if c := set("boss@example.org", "private"); c != 403 {
+		t.Errorf("a project administrator closed a project made public on purpose: %d", c)
+	}
+}
+
 // Sync tokens: mint one signed in, give it to plain Fossil as the Basic password, and
 // a commit in a plain checkout reaches the server by autosync, with no wrapper.
 func TestDomainPatterns(t *testing.T) {

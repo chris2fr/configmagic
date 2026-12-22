@@ -11,6 +11,8 @@ We went through ConfigMagic as nine kinds of people and wrote down what each one
 3. **Somebody with nothing to administer sees the whole administration form, empty.** The message meant for them ("You do not administer any project") is written and then wiped at once.
 4. **Being on the list is not enough to do anything, and nothing says so.** An address just added, without a Fossil account yet, lands on a page that offers "Login" and does not explain what is missing.
 
+Points 1 and 2 were fixed the same day.
+
 ## Person by person
 
 ### The visitor (no account)

@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"github.com/chris2fr/configmagic/internal/auth"
+	"github.com/chris2fr/configmagic/internal/core"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -250,6 +251,29 @@ func TestCheck(t *testing.T) {
 	out.Reset()
 	if ok, err := Check([]string{"--repos", d, "--emails-dir", d, "--admins", filepath.Join(d, "admins.txt")}, &out, &errb); err != nil || !ok {
 		t.Errorf("%v %v\n%s", ok, err, out.String())
+	}
+}
+
+// check names the repositories that plain Fossil left open to everyone, without failing.
+func TestCheckPublicByDefault(t *testing.T) {
+	d := t.TempDir()
+	if _, err := core.RunFossil(d, "new", "--admin-user", "boss", filepath.Join(d, "open.fossil")); err != nil {
+		t.Skip("no fossil: ", err)
+	}
+	os.WriteFile(filepath.Join(d, "admins.txt"), []byte("r@e.f\n"), 0o600)
+	var out, errb bytes.Buffer
+	args := []string{"--repos", d, "--emails-dir", d, "--admins", filepath.Join(d, "admins.txt")}
+	if ok, err := Check(args, &out, &errb); err != nil || !ok || !strings.Contains(out.String(), "WARN open: anyone may read it") {
+		t.Errorf("%v %v\n%s", ok, err, out.String())
+	}
+	for _, u := range []string{"nobody", "anonymous"} {
+		if _, err := core.RunFossil(d, "user", "capabilities", u, "", "-R", filepath.Join(d, "open.fossil")); err != nil {
+			t.Fatal(err)
+		}
+	}
+	out.Reset()
+	if ok, _ := Check(args, &out, &errb); !ok || strings.Contains(out.String(), "WARN") {
+		t.Errorf("closed, yet: %s", out.String())
 	}
 }
 
