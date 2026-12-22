@@ -564,9 +564,10 @@ class MainActivity : AppCompatActivity() {
         )
         val SITES = listOf(
             "www" to "https://www.configmagic.com/",
+            "Public" to "https://public.configmagic.com/",
             "Fossil" to "https://fossil.configmagic.com/",
-            "Admin" to "https://admin.configmagic.com/",
             "Access" to "https://acces.configmagic.com/",
+            "Admin" to "https://admin.configmagic.com/",
             "resdigita.org" to "https://resdigita.org/",
         )
     }

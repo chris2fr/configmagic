@@ -21,8 +21,8 @@
   // Links between the ConfigMagic sites (the other sites only on configmagic.com hosts). The
   // one we are on is bold, and still a link away from its home page.
   var fr = lang == "fr", h = location.hostname, base = "https://www.configmagic.com/" + (fr ? "fr" : "en") + "/";
-  var L = [["www.configmagic.com", base, "www"], ["fossil.configmagic.com", "https://fossil.configmagic.com/", "Fossil"], ["admin.configmagic.com", "https://admin.configmagic.com/", "Admin"], ["acces.configmagic.com", "https://acces.configmagic.com/", fr ? "Accès" : "Access"], ["", base + "download/", fr ? "Application" : "App"], ["", "https://resdigita.org/", "resdigita.org"]];
-  if (!/(^|\.)configmagic\.com$/.test(h)) L = [L[0], L[1], L[4], L[5]];
+  var L = [["www.configmagic.com", base, "www"], ["public.configmagic.com", "https://public.configmagic.com/", "Public"], ["fossil.configmagic.com", "https://fossil.configmagic.com/", "Fossil"], ["", base + "download/", fr ? "Application" : "App"], ["acces.configmagic.com", "https://acces.configmagic.com/", fr ? "Accès" : "Access"], ["admin.configmagic.com", "https://admin.configmagic.com/", "Admin"], ["", "https://resdigita.org/", "resdigita.org"]];
+  if (!/(^|\.)configmagic\.com$/.test(h)) L = [L[0], L[2], L[3], L[6]];
   var nav = document.getElementById("cm-sites");
   if (nav) L.forEach(function(x) {
     var a = document.createElement("a"); a.href = x[1]; a.textContent = x[2];

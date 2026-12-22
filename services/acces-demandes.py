@@ -215,15 +215,16 @@ MES_DEPOTS_URL = "https://fossil.configmagic.com/"
 # Barre de liens commune à tous les sites de la famille (même ordre partout): le site courant est en gras, avec un lien seulement hors de son accueil.
 def barre(lang, ici="", accueil=False):
     l = "en" if lang == "en" else "fr"
-    liens = (("www", f"https://www.configmagic.com/{l}/"), ("Fossil", "https://fossil.configmagic.com/"), ("Admin", "https://admin.configmagic.com/"),
-             ("Accès" if l == "fr" else "Access", "https://acces.configmagic.com/"), ("Application" if l == "fr" else "App", f"https://www.configmagic.com/{l}/download/"), ("resdigita.org", "https://resdigita.org/"))
+    liens = (("www", f"https://www.configmagic.com/{l}/"), ("Public", "https://public.configmagic.com/"), ("Fossil", "https://fossil.configmagic.com/"),
+             ("Application" if l == "fr" else "App", f"https://www.configmagic.com/{l}/download/"),
+             ("Accès" if l == "fr" else "Access", "https://acces.configmagic.com/"), ("Admin", "https://admin.configmagic.com/"), ("resdigita.org", "https://resdigita.org/"))
     items = []
     for nom, url in liens:
         a = f'<a href="{html.escape(url)}">{html.escape(nom)}</a>'
         if nom == ici or (ici == "Accès" and nom == "Access"):
             a = f"<b>{html.escape(nom)}</b>" if accueil else f"<b>{a}</b>"
         items.append(a)
-    return f'<nav class="sites" aria-label="ConfigMagic">{" · ".join(items)}</nav>'
+    return f'<nav class="sites" aria-label="ConfigMagic">{" | ".join(items)}</nav>'
 
 
 def page(lang, courriel, corps, projet_choisi="", service="", titre=None, ici="Accès", accueil=True):

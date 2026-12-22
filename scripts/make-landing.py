@@ -39,7 +39,7 @@ p{color:#667085}
 <h1>ConfigMagic.com</h1>
 <p>Choose your language · Choisissez votre langue</p>
 <div class="go"><a href="en/" lang="en" hreflang="en">English</a><a href="fr/" lang="fr" hreflang="fr">Français</a></div>
-<p class="sites"><strong aria-current="page">www</strong> · <a href="https://fossil.configmagic.com/">Fossil</a> · <a href="https://admin.configmagic.com/">Admin</a> · <a href="https://acces.configmagic.com/">Accès · Access</a> · <a href="https://www.configmagic.com/en/download/">App</a> · <a href="https://resdigita.org/">resdigita.org</a></p>
+<p class="sites"><strong aria-current="page">www</strong> | <a href="https://public.configmagic.com/">Public</a> | <a href="https://fossil.configmagic.com/">Fossil</a> | <a href="https://www.configmagic.com/en/download/">App</a> | <a href="https://acces.configmagic.com/">Accès · Access</a> | <a href="https://admin.configmagic.com/">Admin</a> | <a href="https://resdigita.org/">resdigita.org</a></p>
 <p><small>__VERSION__</small></p>
 </main>
 <script>
@@ -74,7 +74,7 @@ NOT_FOUND = """<!DOCTYPE html>
 <h1>404</h1>
 <p lang="en">This page does not exist. <a href="/en/">Go to the English site</a>.</p>
 <p lang="fr">Cette page n'existe pas. <a href="/fr/">Aller au site français</a>.</p>
-<p><small><strong><a href="https://www.configmagic.com/">www</a></strong> · <a href="https://fossil.configmagic.com/">Fossil</a> · <a href="https://admin.configmagic.com/">Admin</a> · <a href="https://acces.configmagic.com/">Accès · Access</a> · <a href="https://www.configmagic.com/en/download/">App</a> · <a href="https://resdigita.org/">resdigita.org</a></small></p>
+<p><small><strong><a href="https://www.configmagic.com/">www</a></strong> | <a href="https://public.configmagic.com/">Public</a> | <a href="https://fossil.configmagic.com/">Fossil</a> | <a href="https://www.configmagic.com/en/download/">App</a> | <a href="https://acces.configmagic.com/">Accès · Access</a> | <a href="https://admin.configmagic.com/">Admin</a> | <a href="https://resdigita.org/">resdigita.org</a></small></p>
 </main></body></html>
 """
 

@@ -54,7 +54,7 @@ func TestStartLinkOfProjectHere(t *testing.T) {
 	if err := saveRegistry(map[string]string{"mine": co}); err != nil {
 		t.Fatal(err)
 	}
-	for in, want := range map[string]string{"configmagic://fossil.example.org/essai": "mine", "configmagic://fossil.example.org/other": ""} {
+	for in, want := range map[string]string{"configmagic://fossil.example.org/essai": "mine", "configmagic://clone?url=https%3A%2F%2Ffossil.example.org%2Fessai&name=essai": "mine", "configmagic://fossil.example.org/other": ""} {
 		l, err := ParseAppLink(in)
 		if err != nil {
 			t.Fatal(err)

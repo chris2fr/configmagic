@@ -25,15 +25,16 @@ CSS = (":root{--bg:#f6f7f9;--fg:#1b1f24;--muted:#667085;--card:#fff;--line:#dde1
 # Barre de liens commune à tous les sites de la famille (même ordre partout): le site courant est en gras, avec un lien seulement hors de son accueil.
 def barre(lang, ici="", accueil=False):
     l = "en" if lang == "en" else "fr"
-    liens = (("www", f"https://www.configmagic.com/{l}/"), ("Fossil", "https://fossil.configmagic.com/"), ("Admin", "https://admin.configmagic.com/"),
-             ("Accès" if l == "fr" else "Access", "https://acces.configmagic.com/"), ("Application" if l == "fr" else "App", f"https://www.configmagic.com/{l}/download/"), ("resdigita.org", "https://resdigita.org/"))
+    liens = (("www", f"https://www.configmagic.com/{l}/"), ("Public", "https://public.configmagic.com/"), ("Fossil", "https://fossil.configmagic.com/"),
+             ("Application" if l == "fr" else "App", f"https://www.configmagic.com/{l}/download/"),
+             ("Accès" if l == "fr" else "Access", "https://acces.configmagic.com/"), ("Admin", "https://admin.configmagic.com/"), ("resdigita.org", "https://resdigita.org/"))
     items = []
     for nom, url in liens:
         a = f'<a href="{html.escape(url)}">{html.escape(nom)}</a>'
         if nom == ici or (ici == "Accès" and nom == "Access"):
             a = f"<b>{html.escape(nom)}</b>" if accueil else f"<b>{a}</b>"
         items.append(a)
-    return f'<nav class="sites" aria-label="ConfigMagic">{" · ".join(items)}</nav>'
+    return f'<nav class="sites" aria-label="ConfigMagic">{" | ".join(items)}</nav>'
 
 
 def est_public(chemin):
@@ -134,7 +135,7 @@ def page(noms):
     if not li:
         li = '<li class="muted">Aucun dépôt public pour le moment.</li>'
     return (f'<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            f'<title>Dépôts publics</title><style>{CSS}</style></head><body><main>{barre("fr")}<h1>Dépôts publics</h1>'
+            f'<title>Dépôts publics</title><style>{CSS}</style></head><body><main>{barre("fr", "Public", True)}<h1>Dépôts publics</h1>'
             f'<p class="muted">Lecture seule, sans connexion. Pour modifier un dépôt, utilisez le lien « Source » (connexion requise).</p>'
             f'<ul>{li}</ul></main></body></html>')
 

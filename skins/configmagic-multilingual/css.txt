@@ -76,8 +76,8 @@ pre {
 }
 .footer a { color: #475569; }
 .footer .sites { margin-top: 0.5rem; }
-.footer .sites a, .footer .sites b { margin: 0 0.4rem; }
-.footer .sites b a { margin: 0; }
+.footer .sites > a, .footer .sites > b { padding: 0 0.55rem; }
+.footer .sites > * + * { border-left: 1px solid currentColor; }
 
 /* skip link: hidden until focused */
 .skip-link {

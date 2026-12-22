@@ -25,7 +25,7 @@ label{display:block;margin:1rem 0 .25rem;color:var(--muted);font-size:.9rem}
 input,button{font:inherit;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}
 input{width:100%}
 button{cursor:pointer;margin-top:1.5rem}button.primary,button[type=submit]{background:var(--accent);border-color:var(--accent);color:#fff}
-.sites{margin:2rem 0 1rem;font-size:.85rem;color:var(--muted)}.sites a,.sites b{color:inherit;margin:0 .35rem}.sites b a{margin:0}.sites b{color:var(--fg)}
+.sites{margin:2rem 0 1rem;font-size:.85rem;color:var(--muted)}.sites>a,.sites>b{color:inherit;padding:0 .55rem}.sites>*+*{border-left:1px solid var(--line)}.sites b{color:var(--fg)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}`
 
 // icon is the ConfigMagic favicon (branding/icon.svg), inlined so every page is self-contained.
@@ -38,21 +38,22 @@ const logo = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcv
 // The one the reader is on (host, path) is bold, and a link only away from its home page.
 func Sites(lang, host, path string) string {
 	www := "https://www.configmagic.com/en/"
-	acces, app := "Access", "App"
+	public, acces, app := "Public", "Access", "App"
 	switch lang {
 	case "fr":
 		www, acces, app = "https://www.configmagic.com/fr/", "Accès", "Application"
 	case "ru":
-		acces, app = "Доступ", "Приложение"
+		public, acces, app = "Публичные", "Доступ", "Приложение"
 	}
 	host, _, _ = strings.Cut(host, ":")
 	var b strings.Builder
 	for _, s := range [][3]string{
 		{"www", www, "www.configmagic.com"},
+		{public, "https://public.configmagic.com/", "public.configmagic.com"},
 		{"Fossil", "https://fossil.configmagic.com/", "fossil.configmagic.com"},
-		{"Admin", "https://admin.configmagic.com/", "admin.configmagic.com"},
-		{acces, "https://acces.configmagic.com/", "acces.configmagic.com"},
 		{app, www + "download/", ""},
+		{acces, "https://acces.configmagic.com/", "acces.configmagic.com"},
+		{"Admin", "https://admin.configmagic.com/", "admin.configmagic.com"},
 		{"resdigita.org", "https://resdigita.org/", ""},
 	} {
 		link := `<a href="` + s[1] + `">` + s[0] + `</a>`

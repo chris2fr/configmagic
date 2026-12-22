@@ -26,7 +26,7 @@ button.add{min-height:44px;border:0;border-radius:10px;background:var(--accent);
 h2{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:24px 0 4px}
 #msg{color:var(--err);min-height:1.4em}
 #none{color:var(--mut)}
-#sites{margin-top:24px;font-size:.85rem;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 14px}
+#sites{margin-top:24px;font-size:.85rem;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 0}#sites>*+*{border-left:1px solid var(--mut)}#sites>*{padding:0 8px}
 #sites a{color:inherit;display:inline-block;min-height:32px;line-height:32px}#sites b{color:var(--fg);line-height:32px}
 [hidden]{display:none!important}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
@@ -116,7 +116,7 @@ sg.append(T.sug+" ");[[T.s1,"https://configmagic.configmagic.com/"],[T.s2,"https
 draw();
 // the ConfigMagic sites; we are in the app
 {const W="https://www.configmagic.com/"+(lang==="fr"?"fr":"en")+"/";
-[["www",W],["Fossil","https://fossil.configmagic.com/"],["Admin","https://admin.configmagic.com/"],[lang==="fr"?"Accès":lang==="ru"?"Доступ":"Access","https://acces.configmagic.com/"],[lang==="fr"?"Application":lang==="ru"?"Приложение":"App",""],["resdigita.org","https://resdigita.org/"]].forEach(([k,v])=>{const e=document.createElement(v?"a":"b");e.textContent=k;if(v)e.href=v;else e.setAttribute("aria-current","page");sites.append(e)})}
+[["www",W],[lang==="ru"?"Публичные":"Public","https://public.configmagic.com/"],["Fossil","https://fossil.configmagic.com/"],[lang==="fr"?"Application":lang==="ru"?"Приложение":"App",""],[lang==="fr"?"Accès":lang==="ru"?"Доступ":"Access","https://acces.configmagic.com/"],["Admin","https://admin.configmagic.com/"],["resdigita.org","https://resdigita.org/"]].forEach(([k,v])=>{const e=document.createElement(v?"a":"b");e.textContent=k;if(v)e.href=v;else e.setAttribute("aria-current","page");sites.append(e)})}
 // options come as ?auto=0&error=... (Android) or #auto=0&error=... (iOS)
 const q=new URLSearchParams(location.search||location.hash.replace(/^#/,""));
 if(q.get("v"))appver.textContent="ConfigMagic "+String(q.get("v")).slice(0,30);

@@ -41,10 +41,11 @@ def _sites_line(output, french, page):
     download page counts as the app), and a link only away from its own page."""
     home = "https://www.configmagic.com/%s/" % ("fr" if french else "en")
     here = "app" if page == "download.md" else "www"
-    items = [("www", "www", home), ("fossil", "Fossil", "https://fossil.configmagic.com/"),
-             ("admin", "Admin", "https://admin.configmagic.com/"),
-             ("acces", "Accès" if french else "Access", "https://acces.configmagic.com/"),
+    items = [("www", "www", home), ("public", "Public", "https://public.configmagic.com/"),
+             ("fossil", "Fossil", "https://fossil.configmagic.com/"),
              ("app", "Application" if french else "App", home + "download/"),
+             ("acces", "Accès" if french else "Access", "https://acces.configmagic.com/"),
+             ("admin", "Admin", "https://admin.configmagic.com/"),
              ("resdigita", "resdigita.org", "https://resdigita.org/")]
     links = []
     for key, name, url in items:
@@ -53,7 +54,7 @@ def _sites_line(output, french, page):
             own = key == "app" or page == "index.md"
             link = '<strong aria-current="page">%s</strong>' % name if own else "<strong>%s</strong>" % link
         links.append(link)
-    line = '<p class="cm-sites">%s</p>' % " · ".join(links)
+    line = '<p class="cm-sites">%s</p>' % " | ".join(links)
     return output.replace("</footer>", "    " + line + "\n</footer>", 1)
 
 

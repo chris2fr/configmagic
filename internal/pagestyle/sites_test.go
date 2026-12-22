@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// The same six links in the same order everywhere; where we are is bold, and a link only away
+// The same seven links in the same order everywhere; where we are is bold, and a link only away
 // from the home page.
 func TestSites(t *testing.T) {
 	home := Sites("fr", "fossil.configmagic.com:443", "/")
@@ -16,7 +16,7 @@ func TestSites(t *testing.T) {
 		t.Error(in)
 	}
 	last := -1
-	for _, name := range []string{">www<", ">Fossil<", ">Admin<", ">Access<", ">App<", ">resdigita.org<"} {
+	for _, name := range []string{">www<", ">Public<", ">Fossil<", ">App<", ">Access<", ">Admin<", ">resdigita.org<"} {
 		s := Sites("en", "example.org", "/")
 		i := strings.Index(s, name)
 		if i <= last || strings.Contains(s, "<b") {
