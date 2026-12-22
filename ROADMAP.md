@@ -55,6 +55,7 @@ ConfigMagic's own interface, in a browser, on copies kept on the server: sign in
 - **Turn off what would act on the server:** opening folders or programs, any folder path typed by a person, importing from the server's disk, and project hooks or settings that run commands.
 - **Upkeep:** limit the disk used, remove copies left idle (never one with uncommitted changes without warning), and say what happens when two copies conflict.
 - Deployment (the name, the sign-in client, the disk) is for the operations side.
+- Draft design: [design/console.md](design/console.md).
 
 **To decide first:** part of `configmagic-server`, or a separate program beside it.
 
