@@ -23,21 +23,29 @@ type CheckStep struct {
 var probeHTTP = &http.Client{Timeout: 20 * time.Second,
 	CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 
-// probe asks the server for the project's sync address and says what status came back.
-func probe(remote, user, password string) (int, error) {
-	req, err := http.NewRequest("GET", strings.TrimRight(remote, "/")+"/xfer", nil)
+// probe asks the server for the project's sync address and says what status came back, with
+// the address asked and, after a redirection, the one it points to.
+func probe(remote, user, password string) (int, string, error) {
+	address := strings.TrimRight(remote, "/") + "/xfer"
+	req, err := http.NewRequest("GET", address, nil)
 	if err != nil {
-		return 0, err
+		return 0, "", err
 	}
 	if password != "" {
 		req.SetBasicAuth(user, password)
 	}
 	resp, err := probeHTTP.Do(req)
 	if err != nil {
-		return 0, err
+		return 0, "", err
 	}
 	resp.Body.Close()
-	return resp.StatusCode, nil
+	seen := address
+	if to, err := resp.Location(); err == nil {
+		// without the query and fragment: a login address carries one-time values there
+		to.User, to.RawQuery, to.Fragment = nil, "", ""
+		seen += " → " + to.String()
+	}
+	return resp.StatusCode, seen, nil
 }
 
 // AutosyncCheck tries, one after the other, the things auto-sync needs for the project in dir and
@@ -60,7 +68,7 @@ func AutosyncCheck(dir string) []CheckStep {
 
 	route, signedIn := sharedRoute(remote)
 	if !signedIn {
-		code, err := probe(remote, "", "")
+		code, _, err := probe(remote, "", "")
 		switch {
 		case err != nil:
 			add("Check if the server answers", "fail", "The server could not be reached.", err.Error())
@@ -112,9 +120,9 @@ func AutosyncCheck(dir string) []CheckStep {
 		}
 	}()
 
-	code, err := probe(real, t.User, t.Token)
+	code, seen, err := probe(real, t.User, t.Token)
 	name := "Check if the server accepts the sync token"
-	info := fmt.Sprintf("%s: %d", route.target.Host, code)
+	info := fmt.Sprintf("%d: GET %s", code, seen)
 	switch {
 	case err != nil:
 		add(name, "fail", "The server could not be reached.", strings.ReplaceAll(err.Error(), t.Token, "****"))

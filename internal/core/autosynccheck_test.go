@@ -67,7 +67,7 @@ func TestAutosyncCheck(t *testing.T) {
 	if err := SetPrefs(Prefs{AdminURL: srv.URL}); err != nil {
 		t.Fatal(err)
 	}
-	if s := last(); s.Status != "fail" || s.Info != u.Host+": 302" {
+	if s := last(); s.Status != "fail" || s.Info != "302: GET "+srv.URL+"/p/xfer → "+srv.URL+"/oauth2/start" {
 		t.Errorf("redirecting gate: %+v", s)
 	}
 	mode = "ok"
@@ -76,5 +76,17 @@ func TestAutosyncCheck(t *testing.T) {
 	}
 	if revoked != "i1" {
 		t.Errorf("the test token was not revoked (%q)", revoked)
+	}
+}
+
+// A redirection says which address was asked and where it leads, without one-time values.
+func TestProbeSaysWhere(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/login?state=secret#x", http.StatusFound)
+	}))
+	defer srv.Close()
+	code, seen, err := probe(srv.URL+"/demo/", "u", "p")
+	if err != nil || code != 302 || seen != srv.URL+"/demo/xfer → "+srv.URL+"/login" {
+		t.Errorf("%d %q %v", code, seen, err)
 	}
 }
