@@ -21,12 +21,25 @@ Project files and settings are written by people with write access, so the conso
 
 1. No path leaves the copy: names are checked, and no link is followed (`allow-symlinks` off, and links refused on read and write).
 2. Nothing from a project runs: no TH1 or Tcl hooks, no commands taken from settings (editor, diff, ssh), versioned `.fossil-settings` included.
-3. The service runs as its own user, sandboxed, seeing only the repositories and its copies, with no network beyond its proxy.
+3. The service runs as its own user, sandboxed, seeing only the repositories and its copies, with no network at all: its sign-in proxy reaches it through a Unix socket with restricted rights, so no other local process can forge the identity header. Memory, processor and process limits are set.
 4. Downloads are sent as attachments, never rendered.
-5. Limits on the size of a file, of a copy and of everything; idle clean copies are removed, a copy with uncommitted work never without warning.
+5. Limits on the size of a file, a copy, a person and the total, and free space kept in reserve: a full disk hurts the whole server. Idle clean copies are removed, a copy with uncommitted work never without warning.
+6. The system lets the service write **every** repository, private ones included, so its own rights check is the only barrier: refusals are tested one by one. Rights are checked on every request; a copy becomes unreachable when the right to write is withdrawn.
+7. Every action is protected against forged requests (origin and token).
+8. Autosync and every command that uses the network are off in a copy.
+9. The secret check covers file names and commit messages as well as contents.
+10. An audit log says who did what, without contents.
+11. Where a project's moderation or locks apply, the console refuses rather than goes around them.
+
+## Deployment
+
+- A module `nix/console.nix` (`services.configmagic.console`), off by default, with no server value in it.
+- Its own sign-in client, behind a proxy that overwrites the identity header.
+- Copies live in the service's state folder (an option). Uncommitted work exists only there: back it up, or say so on screen.
+- Several processes on one repository on a local disk is fine: wait and retry on "database is locked", keep commits short, never copy a live repository file without SQLite's backup.
+- A copy records which repository it came from, to cope with a project renamed or deleted.
 
 ## To settle
 
-- Sharing one repository file between the console, Fossil's web server and the admin site: locking, file ownership.
-- Whether a commit made here should pass the project's ticket or moderation hooks, if it has any.
-- Deployment: name, sign-in client, disk, backups (operations side).
+- How much disk the copies may use.
+- Whether uncommitted work is backed up.
