@@ -2,6 +2,10 @@
 
 Things noticed and not done yet. Newest first. Delete a line when it is done.
 
+## Orders (added 2026-12-22)
+
+- Orders are to move **outside** the project tool: an order kept there, with its prices and the client's approval, pointing to Fossil items (change records, tickets, check-ins, wiki pages). Which tool is not chosen. The order records inside a project are a first look, not the target: do not build invoicing or online approval on them.
+
 ## Seen as a user (added 2026-12-22)
 
 From [people](design/user-review-2026-12.md) and [situations](design/user-review-2026-12-situations.md); the larger items are on the roadmap.
