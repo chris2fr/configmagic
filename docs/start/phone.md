@@ -37,3 +37,9 @@ The phone apps work with hosted sites only (view and edit wiki and tickets, admi
 **You spot a mistake in a page.** Edit it from the phone like on a computer: short text, a comment saying why, Save.
 
 **You need the files.** The phone is for reading, writing wiki pages and tickets, and administration. Files and syncing are done on a computer.
+
+## The forum on Android
+
+In the Android app, open a project, then **Forum**: read the threads, start one with **New thread**, or answer under a thread. The post is made under your name through your server, and Fossil's own rights and moderation apply.
+
+You see the buttons only with the forum rights: on the administration site, **Rights**, **Details**, the letters `2` (read), `3` (post) and `4` (post without moderation). The Contributor role does not include them. Without `4`, your post waits for a moderator.

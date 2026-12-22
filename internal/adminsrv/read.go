@@ -84,6 +84,8 @@ type rights struct {
 	Wiki    bool `json:"wiki"`    // j
 	Tickets bool `json:"tickets"` // r
 	Forum   bool `json:"forum"`   // 2
+	// posting, only for someone who may read the forum (3, or 4 without moderation)
+	ForumPost bool `json:"forum_post"`
 	// writing tickets, each only for someone who may read them
 	NewTicket     bool `json:"ticket_new"`     // n
 	CommentTicket bool `json:"ticket_comment"` // c
@@ -97,7 +99,7 @@ type rights struct {
 }
 
 func rightsOf(us []User, email string, global bool) rights {
-	every := rights{true, true, true, true, true, true, true, true, true, true, true}
+	every := rights{true, true, true, true, true, true, true, true, true, true, true, true}
 	if global {
 		return every
 	}
@@ -122,7 +124,7 @@ func rightsOf(us []User, email string, global bool) rights {
 	r := has("r")
 	j := has("j")
 	return rights{
-		Code: has("o"), Wiki: j, Tickets: r, Forum: has("2"),
+		Code: has("o"), Wiki: j, Tickets: r, Forum: has("2"), ForumPost: has("2") && (has("3") || has("4")),
 		NewTicket: r && has("n"), CommentTicket: r && has("c"), EditTicket: r && has("w"),
 		WikiNew: j && has("f"), WikiEdit: j && has("k"),
 		moderatesTickets: has("q"), moderatesWiki: has("l"),
@@ -552,7 +554,7 @@ func (r *repoReader) thread(id string) (map[string]any, error) {
 		if title == "" {
 			title = a.Title
 		}
-		posts = append(posts, map[string]any{"user": a.User, "date": p.Date, "text": a.Text, "mimetype": a.Mimetype})
+		posts = append(posts, map[string]any{"id": p.ID, "user": a.User, "date": p.Date, "text": a.Text, "mimetype": a.Mimetype})
 	}
 	if len(posts) == 0 {
 		return nil, errNotFound

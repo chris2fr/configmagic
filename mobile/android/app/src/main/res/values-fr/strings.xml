@@ -197,4 +197,9 @@
     <string name="adm_administrator">Administrateur</string>
     <string name="adm_custom">Droits sur mesure</string>
     <string name="adm_details">Détails (lettres de Fossil)…</string>
+    <string name="new_thread">Nouveau fil</string>
+    <string name="thread_title">Titre</string>
+    <string name="message">Message</string>
+    <string name="reply">Répondre</string>
+    <string name="post_pending">Envoyé : il paraîtra après l’accord d’une personne modératrice.</string>
 </resources>

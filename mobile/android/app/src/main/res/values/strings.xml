@@ -197,4 +197,9 @@
     <string name="adm_administrator">Administrator</string>
     <string name="adm_custom">Custom rights</string>
     <string name="adm_details">Details (Fossil’s letters)…</string>
+    <string name="new_thread">New thread</string>
+    <string name="thread_title">Title</string>
+    <string name="message">Message</string>
+    <string name="reply">Reply</string>
+    <string name="post_pending">Posted: it will show once a moderator approves it.</string>
 </resources>

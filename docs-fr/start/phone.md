@@ -37,3 +37,9 @@ Les applications pour téléphones ne travaillent qu'avec les sites hébergés (
 **Vous repérez une erreur dans une page.** Modifiez-la depuis le téléphone comme sur un ordinateur : texte court, un commentaire disant pourquoi, Enregistrer.
 
 **Vous avez besoin des fichiers.** Le téléphone sert à lire, écrire des pages de wiki et des tickets, et administrer. Les fichiers et la synchronisation se font sur un ordinateur.
+
+## Le forum sur Android
+
+Dans l’application Android, ouvrez un projet, puis **Forum** : lisez les fils, commencez-en un avec **Nouveau fil**, ou répondez sous un fil. Le message est publié sous votre nom par votre serveur, et les droits et la modération de Fossil s’appliquent.
+
+Les boutons n’apparaissent qu’avec les droits du forum : sur le site d’administration, **Droits**, **Détails**, les lettres `2` (lire), `3` (écrire) et `4` (écrire sans modération). Le rôle Contributeur ne les comprend pas. Sans `4`, votre message attend une personne modératrice.

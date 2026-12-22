@@ -2,6 +2,7 @@ package com.configmagic.app
 
 import android.text.InputType
 import android.view.View
+import android.widget.Toast
 import android.widget.EditText
 import android.widget.ScrollView
 import android.widget.TextView
@@ -33,6 +34,7 @@ sealed class Page {
     object NewPage : Page()
     object Forum : Page()
     data class Thread(val id: String) : Page()
+    object NewThread : Page()
 }
 
 /** Kinds of file that are not to be read as text, even when they hold nothing but text. */
@@ -104,7 +106,7 @@ class RepoScreen(
         Page.Wiki, Page.NewPage -> "wiki" to arrayOf()
         is Page.WikiPage -> "page" to arrayOf("name" to page.name)
         is Page.EditPage -> "page" to arrayOf("name" to page.name)
-        Page.Forum -> "forum" to arrayOf()
+        Page.Forum, Page.NewThread -> "forum" to arrayOf()
         is Page.Thread -> "thread" to arrayOf("id" to page.id)
     }
 
@@ -122,7 +124,7 @@ class RepoScreen(
         is Page.WikiPage -> page.name
         is Page.EditPage -> page.name
         Page.NewPage -> s(R.string.new_page)
-        Page.Forum, is Page.Thread -> s(R.string.forum)
+        Page.Forum, is Page.Thread, Page.NewThread -> s(R.string.forum)
     }
 
     /** Draws the top of the stack, asking the server again. */
@@ -239,6 +241,33 @@ class RepoScreen(
         val comment = c.draft("new/comment", R.string.description, type = MULTILINE)
         c.saveTicket { body -> body.put("title", title.text.toString()).put("type", type()).put("comment", comment.text.toString()) }
     }
+
+    /** A new thread of the forum, for someone who may post. */
+    private fun newThread(c: Column, a: JSONObject) {
+        if (a.optJSONObject("can")?.optBoolean("forum_post") != true) return
+        val title = c.draft("forum/title", R.string.thread_title)
+        val text = c.draft("forum/text", R.string.message, type = MULTILINE)
+        c.post("forum/", { stack[stack.lastIndex] = Page.Forum }) { body ->
+            body.put("title", title.text.toString()).put("text", text.text.toString())
+        }
+    }
+
+    /** An answer to the thread, under its posts: it answers the opening one. */
+    private fun reply(c: Column, id: String, a: JSONObject) {
+        if (a.optJSONObject("can")?.optBoolean("forum_post") != true) return
+        val first = a.list("posts").firstOrNull()?.optString("id") ?: return
+        val text = c.draft("thread-$id/text", R.string.reply, type = MULTILINE)
+        c.post("thread-$id/", {}) { body -> body.put("reply", first).put("text", text.text.toString()) }
+    }
+
+    private fun Column.post(drafted: String, gone: () -> Unit, fill: (JSONObject) -> Unit) = save("/api/repo/forum/save", { page, answer ->
+        drafts.keys.removeAll { it.startsWith(drafted) }
+        if (answer.optBoolean("pending")) Toast.makeText(activity, s(R.string.post_pending), Toast.LENGTH_LONG).show()
+        if (stack.last() == page) {
+            gone()
+            show()
+        }
+    }, fill)
 
     private fun Column.saveTicket(fill: (JSONObject) -> Unit) = save("/api/repo/ticket/save", { page, answer ->
         val key = (page as? Page.Ticket)?.id ?: "new"
@@ -537,7 +566,9 @@ class RepoScreen(
                 tidy(c, page.name, a)
             }
             is Page.EditPage, Page.NewPage -> editor(c, page, a)
+            Page.NewThread -> newThread(c, a)
             Page.Forum -> a.list("threads").let { list ->
+                if (a.optJSONObject("can")?.optBoolean("forum_post") == true) c.button(R.string.new_thread, true) { into(Page.NewThread) }
                 c.nothing(list)
                 list.forEach { t ->
                     c.row(t.optString("title"), "${t.optString("date").take(16)} · ${t.optInt("posts")}") { into(Page.Thread(t.optString("id"))) }
@@ -549,6 +580,7 @@ class RepoScreen(
                     c.title("${p.optString("user")} · ${p.optString("date").take(16)}")
                     c.text(markup(p.optString("text"), p.optString("mimetype")))
                 }
+                reply(c, page.id, a)
             }
         }
     }

@@ -197,4 +197,9 @@
     <string name="adm_administrator">Администратор</string>
     <string name="adm_custom">Особые права</string>
     <string name="adm_details">Подробности (буквы Fossil)…</string>
+    <string name="new_thread">Новая тема</string>
+    <string name="thread_title">Заголовок</string>
+    <string name="message">Сообщение</string>
+    <string name="reply">Ответ</string>
+    <string name="post_pending">Отправлено: появится после одобрения модератором.</string>
 </resources>
