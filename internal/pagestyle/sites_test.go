@@ -17,7 +17,7 @@ func TestSites(t *testing.T) {
 		t.Error(in)
 	}
 	last := -1
-	for _, name := range []string{">www<", ">Public<", ">Fossil<", ">App<", ">Access<", ">Admin<", ">resdigita.org<"} {
+	for _, name := range []string{">www<", ">Public<", ">Fossil<", ">App<", ">Access<", ">Admin<", ">Console<", ">resdigita.org<"} {
 		s := Sites("en", "example.org", "/")
 		i := strings.Index(s, name)
 		if i <= last || strings.Contains(s, "<b") {

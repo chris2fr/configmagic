@@ -10,7 +10,7 @@ ConfigMagic runs a few sites under `configmagic.com`. This page says what each o
 | `admin.configmagic.com` | The [administration site](admin/site.md): accounts, allowed e-mails, access requests and skins, for each project | Project administrators |
 | `fossil.configmagic.com` | A Fossil server for a whole folder of repositories: every repository placed in `/var/fossil/fossil` is served here | People with access to one of those repositories |
 | `acces.configmagic.com` | The request page: someone the gate refused asks for access (`configmagic-server` can serve it: see [the server program](admin/server.md)) | Anyone refused |
-| `console.configmagic.com` | In preparation: change a project's files in a browser, on a working copy its writers share (`configmagic-server console`) | People who may write to a project |
+| `console.configmagic.com` | Change a project's files in a browser, on a working copy its writers share (`configmagic-server console`) | People who may write to a project |
 | `terrafrik.configmagic.com` | A hosted project of its own, with its own allowed list | The TerrAfrik team |
 
 All of them start with the same bar: the links between the sites, with the one you are on in bold.

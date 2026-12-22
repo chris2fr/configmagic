@@ -117,6 +117,7 @@
   if {$cm_ours} {
     cmsite https://acces.configmagic.com/ $cm_acc
     cmsite https://admin.configmagic.com/ Admin
+    cmsite https://console.configmagic.com/ Console
   }
   cmsite https://resdigita.org/ resdigita.org
 </th1></nav></div>

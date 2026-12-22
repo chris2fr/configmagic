@@ -43,12 +43,12 @@ const logo = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcv
 // The one the reader is on (host, path) is bold, and a link only away from its home page.
 func Sites(lang, host, path string) string {
 	www := "https://www.configmagic.com/en/"
-	public, acces, app := "Public", "Access", "App"
+	public, acces, app, console := "Public", "Access", "App", "Console"
 	switch lang {
 	case "fr":
 		www, acces, app = "https://www.configmagic.com/fr/", "Accès", "Application"
 	case "ru":
-		public, acces, app = "Публичные", "Доступ", "Приложение"
+		public, acces, app, console = "Публичные", "Доступ", "Приложение", "Консоль"
 	}
 	host, _, _ = strings.Cut(host, ":")
 	var b strings.Builder
@@ -59,6 +59,7 @@ func Sites(lang, host, path string) string {
 		{app, www + "download/", ""},
 		{acces, "https://acces.configmagic.com/", "acces.configmagic.com"},
 		{"Admin", "https://admin.configmagic.com/", "admin.configmagic.com"},
+		{console, "https://console.configmagic.com/", "console.configmagic.com"},
 		{"resdigita.org", "https://resdigita.org/", ""},
 	} {
 		link := `<a href="` + s[1] + `">` + s[0] + `</a>`

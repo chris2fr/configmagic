@@ -31,7 +31,7 @@ def barre(lang, ici="", accueil=False):
     l = "en" if lang == "en" else "fr"
     liens = (("www", f"https://www.configmagic.com/{l}/"), ("Public", "https://public.configmagic.com/"), ("Fossil", "https://fossil.configmagic.com/"),
              ("Application" if l == "fr" else "App", f"https://www.configmagic.com/{l}/download/"),
-             ("Accès" if l == "fr" else "Access", "https://acces.configmagic.com/"), ("Admin", "https://admin.configmagic.com/"), ("resdigita.org", "https://resdigita.org/"))
+             ("Accès" if l == "fr" else "Access", "https://acces.configmagic.com/"), ("Admin", "https://admin.configmagic.com/"), ("Console", "https://console.configmagic.com/"), ("resdigita.org", "https://resdigita.org/"))
     items = []
     for nom, url in liens:
         a = f'<a href="{html.escape(url)}">{html.escape(nom)}</a>'

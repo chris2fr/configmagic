@@ -568,6 +568,7 @@ class MainActivity : AppCompatActivity() {
             "Fossil" to "https://fossil.configmagic.com/",
             "Access" to "https://acces.configmagic.com/",
             "Admin" to "https://admin.configmagic.com/",
+            "Console" to "https://console.configmagic.com/",
             "resdigita.org" to "https://resdigita.org/",
         )
     }

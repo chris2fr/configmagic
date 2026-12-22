@@ -46,6 +46,7 @@ def _sites_line(output, french, page):
              ("app", "Application" if french else "App", home + "download/"),
              ("acces", "Accès" if french else "Access", "https://acces.configmagic.com/"),
              ("admin", "Admin", "https://admin.configmagic.com/"),
+             ("console", "Console", "https://console.configmagic.com/"),
              ("resdigita", "resdigita.org", "https://resdigita.org/")]
     links = []
     for key, name, url in items:
