@@ -10,16 +10,22 @@ Download from the [releases page](https://github.com/chris2fr/configmagic/releas
 
 | System | Download | Then |
 |---|---|---|
-| Windows | `ConfigMagic-windows-amd64.zip` | Unzip and open `ConfigMagic.exe`. Windows may warn about an unknown publisher: *More info → Run anyway*. |
+| Windows | `ConfigMagic-windows-amd64-setup.exe` (installer), or `ConfigMagic-windows-amd64.zip` | Run the installer; or unzip and open `ConfigMagic.exe`. Windows may warn about an unknown publisher: *More info → Run anyway*. |
 | Windows on Arm (Snapdragon PCs, Windows on a Mac with Parallels) | `ConfigMagic-windows-arm64.zip` | Same steps. A native build with Fossil included; the author has not run it on real Arm hardware yet. The amd64 one also works there, through Windows' emulation. |
 | macOS | `ConfigMagic-macos-universal.zip` | Unzip, then **right-click the app → Open** the first time. |
 | Linux | `ConfigMagic-linux-amd64.tar.gz` | Unpack and run `./install.sh`. ConfigMagic appears in your menu. On Manjaro/Arch first run `sudo pacman -S webkit2gtk-4.1`. |
 
 The apps are not code-signed yet, which is why the warnings appear. The download includes the Fossil program it needs on Linux, Windows and macOS.
 
+## The window
+
+On the left are your projects, then **My account**, **Open Existing** (the opening screen), **Clone from Server**, **Import File** and **New Project**, then **ConfigMagic Settings** and **Open in browser**. **☰** hides and shows this column.
+
+A project has three tabs: **Local** (your copy: changes, branches, history), **Remote** (the server: address, sign-in, sync, its history as of the last sync) and **Settings** (its look, accounts, and **Open folder with**, to use another program for this project's folder).
+
 ## 2. Copy a project to your computer
 
-If the project is behind the team's sign-in, **sign in once first** (see [Command line and sign-in](admin.md#sign-in-for-hosts-behind-single-sign-on)). The app can use that sign-in, but the sign-in step itself is still done from the command line for now.
+If the project is behind the team's sign-in, **sign in once first**: **My account**, the first button on the left, then **Sign in**, and approve in the browser. One sign-in serves all of ConfigMagic's sites. For another server, open **Another server** there.
 
 Press **Clone from Server** on the left. Your projects on the server are listed there once you have signed in. To clone by address instead, type the project's name first: the address below is filled in for you (`https://fossil.configmagic.com/` followed by the name, for instance `https://fossil.configmagic.com/sviatlana`). Names become plain lower-case file names (letters, digits, `.` `_` `-`). To clone from another server, edit the address, or change the starting server in **Settings → Server for Clone**. Then **Clone**; the project appears in the list.
 
@@ -47,6 +53,8 @@ Press **Sync** to send your versions to the server and receive other people's. W
 
 If it says your copy is behind, press **Back to latest**, check the result, commit if needed, and sync again.
 
+**Auto-sync** is set per project, on the **Remote** tab or when cloning. If it does not work, **Check auto-sync** there tries each thing it needs and says which one fails. If your server asks for a Fossil password of its own, enter it on the same tab under **This project needs its own password**.
+
 ## 6. Look around, undo, go back
 
 - **History**, at the bottom of the **Local** tab, lists the latest check-ins, tickets, wiki pages and forum posts, each with a link. **Go to version** returns to an earlier one; **Back to latest** returns.
@@ -55,11 +63,11 @@ If it says your copy is behind, press **Back to latest**, check the result, comm
 
 ## Settings and menus
 
-**File → Settings** (Ctrl+,) sets the language, theme, the folder where new projects are copied, your file manager, and which Fossil to use. The menu also has **Open in browser** (the same interface in a browser tab).
+**ConfigMagic Settings** (or **File → Settings**, Ctrl+,) sets the language, theme, the folder where new projects are copied, your file manager, and which Fossil to use. **Open in browser** shows the same interface in a browser tab. **Ctrl+W** (Cmd+W) closes the window. The app says when a newer release is out; this can be turned off.
 
 ## Language
 
-The interface is in English and French (EN | FR at the top of the sidebar).
+The interface is in English, French and Russian (EN | FR | RU at the top of the sidebar).
 
 ## Scenarios
 

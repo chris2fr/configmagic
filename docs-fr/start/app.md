@@ -10,16 +10,22 @@ Téléchargez depuis la [page des versions](https://github.com/chris2fr/configma
 
 | Système | Téléchargement | Ensuite |
 |---|---|---|
-| Windows | `ConfigMagic-windows-amd64.zip` | Décompressez et ouvrez `ConfigMagic.exe`. Windows peut signaler un éditeur inconnu : *Informations complémentaires → Exécuter quand même*. |
+| Windows | `ConfigMagic-windows-amd64-setup.exe` (installateur), ou `ConfigMagic-windows-amd64.zip` | Lancez l’installateur ; ou décompressez et ouvrez `ConfigMagic.exe`. Windows peut signaler un éditeur inconnu : *Informations complémentaires → Exécuter quand même*. |
 | Windows sur Arm (PC Snapdragon, Windows sur Mac avec Parallels) | `ConfigMagic-windows-arm64.zip` | Mêmes étapes. Version native avec Fossil inclus ; l'auteur ne l'a pas encore lancée sur du vrai matériel Arm. La version amd64 fonctionne aussi, par l'émulation de Windows. |
 | macOS | `ConfigMagic-macos-universal.zip` | Décompressez, puis **clic droit sur l'application → Ouvrir** la première fois. |
 | Linux | `ConfigMagic-linux-amd64.tar.gz` | Décompressez et lancez `./install.sh`. ConfigMagic apparaît dans votre menu. Sous Manjaro/Arch, faites d'abord `sudo pacman -S webkit2gtk-4.1`. |
 
 Les applications ne sont pas encore signées, d'où ces avertissements. Le téléchargement inclut le programme Fossil dont elle a besoin sous Linux, Windows et macOS.
 
+## La fenêtre
+
+À gauche, vos projets, puis **Mon compte**, **Ouvrir un existant** (l’écran d’accueil), **Cloner depuis le serveur**, **Importer un fichier** et **Nouveau projet**, puis **Réglages de ConfigMagic** et **Ouvrir dans le navigateur**. **☰** masque et affiche cette colonne.
+
+Un projet a trois onglets : **Local** (votre copie : modifications, branches, historique), **Distant** (le serveur : adresse, connexion, synchronisation, son historique à la dernière synchronisation) et **Paramètres** (son aspect, les comptes, et **Ouvrir le dossier avec**, pour ouvrir le dossier de ce projet avec un autre programme).
+
 ## 2. Copier un projet sur votre ordinateur
 
-Si le projet est derrière la connexion de l'équipe, **connectez-vous d'abord une fois** (voir [Ligne de commande et connexion](admin.md#se-connecter-aux-serveurs-derriere-lauthentification-unique)). L'application peut utiliser cette connexion, mais l'étape de connexion elle-même se fait pour l'instant en ligne de commande.
+Si le projet est derrière la connexion de l'équipe, **connectez-vous d'abord une fois** : **Mon compte**, le premier bouton à gauche, puis **Se connecter**, et approuvez dans le navigateur. Une seule connexion vaut pour tous les sites de ConfigMagic. Pour un autre serveur, ouvrez-y **Un autre serveur**.
 
 Appuyez sur **Cloner depuis le serveur**, à gauche. Vos projets sur le serveur y sont listés une fois connecté. Pour cloner par son adresse, saisissez d'abord le nom du projet : l'adresse en dessous se remplit seule (`https://fossil.configmagic.com/` suivi du nom, par exemple `https://fossil.configmagic.com/sviatlana`). Les noms deviennent de simples noms de fichier en minuscules (lettres, chiffres, `.` `_` `-`). Pour cloner depuis un autre serveur, modifiez l'adresse, ou changez le serveur de départ dans **Réglages → Serveur pour Cloner**. Puis **Cloner** ; le projet apparaît dans la liste.
 
@@ -47,6 +53,8 @@ Appuyez sur **Synchroniser** pour envoyer vos versions au serveur et recevoir ce
 
 S'il dit que votre copie est en retard, appuyez sur **Revenir à la dernière**, vérifiez le résultat, validez si besoin, et synchronisez de nouveau.
 
+La **Synchronisation automatique** se règle par projet, dans l’onglet **Distant** ou au clonage. Si elle ne marche pas, **Vérifier l’auto-sync**, au même endroit, essaie une à une les choses nécessaires et dit laquelle échoue. Si votre serveur demande un mot de passe Fossil à part, saisissez-le dans le même onglet sous **Ce projet demande son propre mot de passe**.
+
 ## 6. Regarder, annuler, revenir en arrière
 
 - **Historique**, au bas de l’onglet **Local**, liste les dernières validations, les tickets, les pages wiki et les messages du forum, chacun avec un lien. **Aller à une version** revient à une version antérieure ; **Revenir à la dernière** y retourne.
@@ -55,11 +63,11 @@ S'il dit que votre copie est en retard, appuyez sur **Revenir à la dernière**,
 
 ## Paramètres et menus
 
-**Fichier → Paramètres** (Ctrl+,) règle la langue, le thème, le dossier où les nouveaux projets sont copiés, votre gestionnaire de fichiers et le Fossil à utiliser. Le menu propose aussi **Ouvrir dans le navigateur** (la même interface dans un onglet).
+**Réglages de ConfigMagic** (ou **Fichier → Paramètres**, Ctrl+,) règle la langue, le thème, le dossier où les nouveaux projets sont copiés, votre gestionnaire de fichiers et le Fossil à utiliser. **Ouvrir dans le navigateur** montre la même interface dans un onglet. **Ctrl+W** (Cmd+W) ferme la fenêtre. L’application signale la sortie d’une nouvelle version ; on peut le désactiver.
 
 ## Langue
 
-L'interface existe en anglais et en français (EN | FR en haut du menu latéral).
+L'interface existe en anglais, en français et en russe (EN | FR | RU en haut du menu latéral).
 
 ## Scénarios
 
