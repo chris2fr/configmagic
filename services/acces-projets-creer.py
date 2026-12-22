@@ -15,6 +15,9 @@ EMAILS = os.environ["ACCES_EMAILS"]
 PREFIXE = os.environ.get("ACCES_PREFIXE_LISTE", "")
 HOTES = os.environ.get("ACCES_HOTES", "")
 FOSSIL = os.environ.get("ACCES_FOSSIL", "fossil")
+# fichiers modifiables dans le navigateur (/fileedit), p. ex. «*.md,*.wiki,*.txt». Vide (défaut) = édition en ligne désactivée.
+# À ne renseigner que si les requêtes passent par la vérification des secrets (`configmagic-server guard` ou sa porte d'entrée).
+FILEEDIT = os.environ.get("ACCES_FILEEDIT_GLOB", "").strip()
 NOM = re.compile(r"^[a-z0-9][a-z0-9-]{1,30}[a-z0-9]$")
 COURRIEL = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]*@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$")
 RESERVES = {"admin", "oauth2", "ping", "static", "doc", "index", "login", "logout", "xfer", "mes-depots", "nouveau", "projets", "fossil", "robots", "favicon"}
@@ -70,6 +73,10 @@ def creer(rec):
         r2 = subprocess.run([FOSSIL, "user", "capabilities", u, caps, "-R", depot], stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60)
         if r2.returncode != 0:
             return "droits de %s: échec (code %s)" % (u, r2.returncode)
+    if FILEEDIT:  # réglage local au serveur, non synchronisé
+        r3 = subprocess.run([FOSSIL, "settings", "fileedit-glob", FILEEDIT, "-R", depot], stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60)
+        if r3.returncode != 0:
+            return "fileedit-glob: échec (code %s)" % r3.returncode
     liste = os.path.join(EMAILS, PREFIXE + nom + ".txt")
     if not os.path.lexists(liste):
         ecrire(liste, courriel + "\n" + ("*@*\n" if vis == "protected" else ""))

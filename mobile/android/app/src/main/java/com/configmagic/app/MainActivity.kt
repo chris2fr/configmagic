@@ -264,6 +264,12 @@ class MainActivity : AppCompatActivity() {
         open(name, p.optString("role") == "administrator")
     }
 
+    /** Fossil's own web interface of a project, in the phone's browser. */
+    private fun openFossil(name: String) {
+        val listed = projects().firstOrNull { it.optString("name") == name } ?: JSONObject().put("name", name)
+        openOutside(Uri.parse(baseOf(listed)))
+    }
+
     private fun adminServer() = data.optString("admin").ifEmpty { "https://admin.configmagic.com" }
 
     /** Open one repository, on its home screen, with its own menu. */
@@ -400,6 +406,7 @@ class MainActivity : AppCompatActivity() {
             section(PAGE + 5, R.string.tickets, "tickets")
             section(PAGE + 6, R.string.wiki, "wiki")
             section(PAGE + 7, R.string.forum, "forum")
+            m.add(2, FOSSIL_UI, Menu.NONE, R.string.open_fossil)
             if (admin) m.add(2, CM_ADMIN, Menu.NONE, R.string.cm_admin)
             if (requestPage().isNotEmpty()) m.add(2, ASK, Menu.NONE, R.string.ask_protected)
             return
@@ -438,6 +445,7 @@ class MainActivity : AppCompatActivity() {
             id == SIGNIN -> signIn(adminServer()) { home() }
             id == NEW -> openOutside(Uri.parse(data.optString("request")).buildUpon().path("nouveau").build())
             id == ASK -> access()
+            id == FOSSIL_UI -> repo?.let { openFossil(it.project) }
             id == CM_ADMIN -> repo?.let { administration(it.project) }
             id == SIGNOUT -> {
                 // forget the sign-in kept in this app
@@ -504,6 +512,7 @@ class MainActivity : AppCompatActivity() {
         const val NEW = 6
         const val ASK = 7
         const val CM_ADMIN = 9
+        const val FOSSIL_UI = 10
         const val PAGE = 100
         const val PROJECT = 1000
         const val SITE = 100000

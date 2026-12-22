@@ -45,6 +45,22 @@ fossil user capabilities anonymous "" -R /var/fossil/<project>.fossil
 
 Give normal members read, wiki and ticket rights, and keep administrator rights for very few people.
 
+## Editing files in the browser
+
+Fossil's `/fileedit` page lets people who may commit edit a text file in the browser. It is off until the project's `fileedit-glob` setting names the files (the setting stays on the server):
+
+```bash
+fossil settings fileedit-glob '*.md,*.wiki,*.txt' -R /var/fossil/<project>.fossil
+```
+
+A web edit does not go through the ConfigMagic app, so put the secret check in front of Fossil **before** turning this on. ConfigMagic's front door already has it; in front of your own Fossil server, run:
+
+```bash
+configmagic-server guard --upstream http://127.0.0.1:<port> --listen 127.0.0.1:8096
+```
+
+and point the web front end at `127.0.0.1:8096` instead of Fossil. If Fossil is run with `--scgi` (nginx `scgi_pass`), add `--scgi` and give `--upstream 127.0.0.1:<port>`. It refuses a save whose text or comment looks like a password or key. For a false positive, write `configmagic:allow` on that line. It guards against mistakes only: wiki pages, tickets and forum posts are not checked, and someone who may commit can still push anything with Fossil.
+
 ## Safety checklist
 
 - The project never contains secrets; the app refuses commits that look like secrets.

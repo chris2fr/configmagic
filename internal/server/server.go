@@ -98,6 +98,8 @@ func Main(version string, args []string, stdout, stderr io.Writer) int {
 		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 		defer stop()
 		return ExitCode(RunAdmin(ctx, args[0], args[1:], stdout, stderr), stderr)
+	case "guard":
+		return Guard(args[1:], stderr)
 	case "hostlist":
 		if len(args) < 2 || args[1] != "write" {
 			fmt.Fprint(stderr, "usage: configmagic-server hostlist write [flags of run]\n")
@@ -141,6 +143,8 @@ const usage = `configmagic-server: the server side of ConfigMagic, one program (
   hostlist write   write the --host-list file now (only when it differs), for cron or CI
   users add|passwd|remove|list FILE [EMAIL]   manage the users file of the password sign-in
   check [flags]    read the configuration as run would, look at what it points to, start nothing
+  guard            check web edits (/fileedit) for secrets in front of a Fossil server
+                   (--upstream URL required, --listen, default 127.0.0.1:8096)
   version          print the version
 
 Flags of run (see "configmagic-server run -h"): --config FILE, --repos DIR (required), --emails-dir,

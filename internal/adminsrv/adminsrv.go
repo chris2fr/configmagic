@@ -411,6 +411,7 @@ func (s *Server) Handler() http.Handler {
 		writeJSON(w, http.StatusOK, map[string]any{"project": project, "skin": st})
 	}))
 	s.readRoutes(mux)
+	s.ticketRoutes(mux)
 	s.writeRoutes(mux)
 	s.tokenRoutes(mux)
 	s.authCheckRoute(mux)

@@ -1,0 +1,222 @@
+package adminsrv
+
+import (
+	"encoding/json"
+	"errors"
+	"net/http"
+	"regexp"
+	"slices"
+	"strings"
+
+	"github.com/chris2fr/configmagic/internal/core"
+)
+
+// Writing tickets for someone who has no copy of the project: create one, comment on it,
+// change its title, status or type. The person's own Fossil rights decide, the change is
+// recorded under their name, and text that looks like a secret is refused.
+
+const (
+	maxTitle   = 200
+	maxComment = 20000
+)
+
+// Fossil's own lists; what a project already uses is offered too.
+var (
+	ticketStatus = []string{"Open", "Verified", "Review", "Deferred", "Fixed", "Tested", "Closed"}
+	ticketType   = []string{"Code_Defect", "Build_Problem", "Documentation", "Feature_Request", "Incident"}
+	addedRe      = regexp.MustCompile(`ticket add succeeded for ([0-9a-f]{40,64})`)
+)
+
+func (r *repoReader) choices() map[string][]string {
+	out := map[string][]string{}
+	for field, base := range map[string][]string{"status": ticketStatus, "type": ticketType} {
+		list := append([]string{}, base...)
+		var used []string
+		// a project without this column simply offers the usual values
+		_ = r.rows("SELECT json_quote("+field+") AS j FROM ticket WHERE coalesce("+field+",'')<>'' GROUP BY "+field+" LIMIT 50", &used)
+		for _, v := range used {
+			if !slices.Contains(list, v) {
+				list = append(list, v)
+			}
+		}
+		out[field] = list
+	}
+	return out
+}
+
+// quoteValue is Fossil's "--quote" form, in which no value can be read as an option.
+func quoteValue(v string) string {
+	q := strings.NewReplacer(`\`, `\\`, " ", `\s`, "\n", `\n`, "\r", `\r`, "\t", `\t`, "\f", `\f`, "\v", `\v`).Replace(v)
+	if strings.HasPrefix(q, "-") {
+		q = `\` + q
+	}
+	return q
+}
+
+type ticketChange struct {
+	Project string `json:"project"`
+	ID      string `json:"id"` // empty: a new ticket
+	Title   string `json:"title"`
+	Status  string `json:"status"`
+	Type    string `json:"type"`
+	Comment string `json:"comment"`
+}
+
+func (s *Server) ticketRoutes(mux *http.ServeMux) {
+	mux.HandleFunc("/api/repo/ticket/save", func(w http.ResponseWriter, req *http.Request) {
+		fail := func(code int, msg string) { writeJSON(w, code, map[string]any{"error": msg}) }
+		email, ok := s.identity(req)
+		if !ok {
+			fail(http.StatusUnauthorized, "not signed in")
+			return
+		}
+		// a page of another site cannot send this header without permission it will not get
+		if req.Method != http.MethodPost || req.Header.Get("X-Requested-With") != "configmagic" {
+			fail(http.StatusBadRequest, "bad request")
+			return
+		}
+		email = strings.ToLower(email)
+		var c ticketChange
+		if err := json.NewDecoder(http.MaxBytesReader(w, req.Body, 128<<10)).Decode(&c); err != nil {
+			fail(http.StatusBadRequest, "bad request")
+			return
+		}
+		c.Title, c.Comment = strings.TrimSpace(c.Title), strings.TrimSpace(strings.ReplaceAll(c.Comment, "\r\n", "\n"))
+		repo, err := s.repoFile(c.Project)
+		// writing is for the people on the project's list, never for passers-by of a public one
+		if err != nil || !s.mayReach(email, c.Project) {
+			fail(http.StatusForbidden, "no access to this project")
+			return
+		}
+		us, err := s.users(c.Project)
+		if err != nil {
+			fail(http.StatusForbidden, "no access to this project")
+			return
+		}
+		may := rightsOf(us, email, s.isGlobalAdmin(email))
+		login := ""
+		for _, u := range us {
+			if strings.ToLower(u.Login) == email {
+				login = u.Login
+			}
+		}
+		if login == "" {
+			fail(http.StatusForbidden, "you have no Fossil account on this project: an administrator can create it")
+			return
+		}
+		if len(c.Title) > maxTitle || len(c.Comment) > maxComment || strings.ContainsRune(c.Title+c.Comment, 0) || strings.ContainsAny(c.Title, "\r\n") {
+			fail(http.StatusBadRequest, "the title or the comment is too long")
+			return
+		}
+		if hits := append(core.ScanText("title", c.Title), core.ScanText("comment", c.Comment)...); len(hits) > 0 {
+			fail(http.StatusForbidden, "Not saved: this looks like a password or key. Write where the secret is kept, not the secret itself. If it is not a secret, add "+core.AllowMark+" on that line.")
+			return
+		}
+
+		writeMu.Lock()
+		defer writeMu.Unlock()
+		r, err := s.reader(c.Project)
+		var cols []string
+		var choices map[string][]string
+		if err == nil {
+			cols, err = r.ticketColumns()
+			choices = r.choices()
+		}
+		if err != nil {
+			s.failed(c.Project, "read tickets", err, "")
+			fail(http.StatusInternalServerError, "could not read the tickets (details in the server log)")
+			return
+		}
+		old := map[string]any{}
+		if c.ID != "" {
+			one, err := r.ticket(c.ID)
+			if errors.Is(err, errNotFound) {
+				fail(http.StatusNotFound, "not found")
+				return
+			}
+			if err != nil {
+				s.failed(c.Project, "read ticket", err, "")
+				fail(http.StatusInternalServerError, "could not read the ticket (details in the server log)")
+				return
+			}
+			old, _ = one["ticket"].(map[string]any)
+		}
+		var pairs []string
+		set := func(field, value string) {
+			if slices.Contains(cols, field) {
+				pairs = append(pairs, field, quoteValue(value))
+			}
+		}
+		changed := false
+		for _, f := range [][2]string{{"title", c.Title}, {"status", c.Status}, {"type", c.Type}} {
+			now, _ := old[f[0]].(string)
+			if f[1] == "" || f[1] == now {
+				continue
+			}
+			if list, chosen := choices[f[0]]; chosen && !slices.Contains(list, f[1]) {
+				fail(http.StatusBadRequest, "unknown "+f[0])
+				return
+			}
+			set(f[0], f[1])
+			changed = true
+		}
+		if c.ID == "" {
+			switch {
+			case !may.NewTicket:
+				fail(http.StatusForbidden, "your account on this project may not create tickets")
+				return
+			case c.Title == "":
+				fail(http.StatusBadRequest, "a ticket needs a title")
+				return
+			}
+			if c.Status == "" {
+				set("status", "Open")
+			}
+			if c.Comment != "" {
+				set("comment", c.Comment)
+			}
+		} else {
+			switch {
+			case changed && !may.EditTicket:
+				fail(http.StatusForbidden, "your account on this project may not change tickets")
+				return
+			case c.Comment != "" && !may.CommentTicket && !may.EditTicket:
+				fail(http.StatusForbidden, "your account on this project may not comment on tickets")
+				return
+			case !changed && c.Comment == "":
+				fail(http.StatusBadRequest, "nothing to save")
+				return
+			}
+			if c.Comment != "" {
+				var has []string
+				if err := r.rows("SELECT json_quote(name) AS j FROM pragma_table_info('ticketchng')", &has); err != nil || !slices.Contains(has, "icomment") {
+					fail(http.StatusConflict, "this project's tickets do not take comments")
+					return
+				}
+				for _, f := range [][2]string{{"icomment", c.Comment}, {"username", login}, {"login", login}, {"mimetype", "text/plain"}} {
+					if slices.Contains(has, f[0]) {
+						pairs = append(pairs, f[0], quoteValue(f[1]))
+					}
+				}
+			}
+		}
+
+		args := []string{"ticket", "add", "-R", repo, "--user", login, "--quote"}
+		if c.ID != "" {
+			args = []string{"ticket", "set", "-R", repo, "--user", login, "--quote", c.ID}
+		}
+		out, err := core.RunFossil(s.cfg.ReposDir, append(args, pairs...)...)
+		if err != nil {
+			s.failed(c.Project, "write ticket", err, "", c.Comment, c.Title)
+			fail(http.StatusInternalServerError, "could not save the ticket (details in the server log)")
+			return
+		}
+		if c.ID == "" {
+			if m := addedRe.FindStringSubmatch(out); m != nil {
+				c.ID = m[1]
+			}
+		}
+		s.audit(email, c.Project, "ticket-save", c.ID)
+		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "id": c.ID})
+	})
+}
