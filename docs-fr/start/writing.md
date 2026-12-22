@@ -78,3 +78,9 @@ Commencez un projet avec **Exploitation informatique**. Son wiki dit comment cha
 - La date **Prévu le** d’une fiche reste dans la liste tant que son **État** ne commence pas par Fait, Terminé, Clos, Annulé ou Refusé.
 - Les tickets servent au travail du jour et à la discussion ; la fiche, à ce que vous voudrez relire.
 - Ce sont des pages et des fichiers à remplir. ConfigMagic n’impose pas d’accord, n’envoie pas d’alerte et ne mesure pas les délais.
+
+## Commandes
+
+Un client accepte un lot, souvent avec un prix : c’est une **commande**. **Ajouter…**, une commande : le client, ce qu’elle comprend, les changements compris (par leurs noms), le montant et la date de l’offre. Quand le client dit oui, ouvrez l’**Inventaire**, cliquez sur le nom de la commande, mettez **État** à Acceptée et remplissez **Accepté par**, **Accepté le** et **Preuve de l’accord** (où est gardée l’offre signée ou l’e-mail). Validez : l’historique montre alors qui l’a noté et quand.
+
+Ceci note un accord, ne le recueille pas : le client signe ou répond comme aujourd’hui. Il n’y a ni factures, ni paiements, ni totaux ; `configmagic inventory --csv` donne les montants à un tableur.

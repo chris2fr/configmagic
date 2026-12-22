@@ -285,6 +285,16 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("/api/inventory", s.guard(s.withGroup(func(d string, _ *http.Request) (any, error) {
 		return core.Inventory(d, time.Now())
 	})))
+	mux.HandleFunc("/api/editentry", s.guard(mustPost(s.withGroup(func(d string, r *http.Request) (any, error) {
+		var c struct {
+			Path   string
+			Values []string
+		}
+		if err := json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(&c); err != nil {
+			return nil, err
+		}
+		return map[string]any{}, core.EditEntry(d, c.Path, c.Values)
+	}))))
 	mux.HandleFunc("/api/templates", s.guard(func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, core.Templates(r.URL.Query().Get("lang")), nil)
 	}))

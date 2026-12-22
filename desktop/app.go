@@ -121,6 +121,15 @@ func (a *App) Inventory(group string) ([]core.Item, error) {
 	return core.Inventory(d, time.Now())
 }
 
+// EditEntry changes the answers of one record of the inventory.
+func (a *App) EditEntry(group, path string, values []string) error {
+	d, err := core.GroupDir(group)
+	if err != nil {
+		return err
+	}
+	return core.EditEntry(d, path, values)
+}
+
 func (a *App) Rollback(group, version string) (text, error) {
 	return a.run(group, func(d string) (string, error) { return core.Rollback(d, version) })
 }

@@ -3,6 +3,7 @@ package core
 import (
 	"bytes"
 	"encoding/csv"
+	"errors"
 	"io"
 	"os"
 	"path/filepath"
@@ -172,6 +173,60 @@ func Inventory(dir string, now time.Time) ([]Item, error) {
 		return strings.ToLower(a.Name) < strings.ToLower(b.Name)
 	})
 	return out, nil
+}
+
+// EditEntry changes the answers of one record of the inventory. The values are in the order of
+// its lines; an empty one stays to be filled in.
+func EditEntry(dir, path string, values []string) error {
+	items, err := Inventory(dir, time.Now())
+	if err != nil {
+		return err
+	}
+	// only a file the inventory itself lists: never a path as a person wrote it
+	i := slices.IndexFunc(items, func(it Item) bool { return it.Path == path })
+	if i < 0 {
+		return errors.New("unknown record")
+	}
+	fields := items[i].Fields
+	if len(values) != len(fields) {
+		return errors.New("the record changed meanwhile: open it again")
+	}
+	all := ""
+	for n := range values {
+		values[n] = strings.Join(strings.Fields(values[n]), " ")
+		if len([]rune(values[n])) > 300 && values[n] != fields[n][1] {
+			return errors.New("each answer is 300 characters at most")
+		}
+		if values[n] != fields[n][1] {
+			all += fields[n][0] + ": " + values[n] + "\n"
+		}
+	}
+	if len(ScanText("entry", all)) > 0 {
+		return errors.New("this looks like a password or key: write where it is kept, not the secret itself")
+	}
+	full := filepath.Join(dir, filepath.FromSlash(items[i].Path))
+	b, err := os.ReadFile(full)
+	if err != nil {
+		return err
+	}
+	lines, n := strings.Split(string(b), "\n"), 0
+	for k, l := range lines {
+		text := strings.TrimSuffix(l, "\r")
+		m := itemLineRe.FindStringSubmatchIndex(text)
+		if m == nil || n >= len(values) {
+			continue
+		}
+		// an answer left as it was keeps its line to the letter
+		if v := values[n]; v != fields[n][1] {
+			if v == "" {
+				v = "…"
+			}
+			colon := m[3] + strings.Index(text[m[3]:], ":") + 1
+			lines[k] = text[:colon] + " " + v + l[len(text):]
+		}
+		n++
+	}
+	return os.WriteFile(full, []byte(strings.Join(lines, "\n")), 0o644)
 }
 
 // InventoryCSV is the inventory for a spreadsheet: one column for each kind of line.

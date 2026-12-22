@@ -11,13 +11,13 @@ files: computer equipment subscription vault
 tickets: Инцидент | Покупка | Изменение | Вопрос
 
 @@ template operations | Эксплуатация ИТ | Изменения, инциденты, проблемы, выпуски, тестовые кампании, окружения, конфигурация и архитектура
-pages: access changes incidents problems releases testing architecture decisions
-files: change incident problem release campaign environment component service config
+pages: access orders changes incidents problems releases testing architecture decisions
+files: order change incident problem release campaign environment component service config
 tickets: Инцидент | Изменение | Проблема | Выпуск | Тест | Вопрос
 
 @@ template client | Клиент | Что мы ведём для одного клиента и как это передать
-pages: access contacts contract handover
-files: system documents
+pages: access contacts contract orders handover
+files: system documents order
 tickets: Запрос | Инцидент | Оплата
 
 @@ template office | Объединение или небольшой офис | Кто что делает, учётные записи, поставщики, сроки
@@ -208,6 +208,19 @@ tickets: Сделать | Инцидент
 - …
 
 Почему всё так: [Решения](Решения).
+
+@@ page orders | Заказы | что клиенту предложили, что он одобрил и за что платит
+Заказ — это набор, который клиент одобряет: изменения, работа, техника или подписка, с ценой или без. На каждый — запись в `orders/` (**Добавить…**, заказ).
+
+1. **Предложен**: у клиента есть предложение: что входит, что нет, цена.
+2. **Одобрен**: кто сказал «да», когда и где хранится подтверждение (подписанное предложение, письмо). Работа начинается только теперь.
+3. **Выполнен**: каждое входящее изменение сделано и проверено.
+4. **Оплачен**: с номером счёта. Затем **Закрыт**.
+
+Всё, что добавлено после согласия, — новый заказ.
+
+- Кто может согласовать за клиента: …
+- Сколько действует предложение: …
 
 @@ file server | servers/primer.md
 # … (название сервера)
@@ -427,3 +440,21 @@ tickets: Сделать | Инцидент
 - Где настройки: …
 - Работает на: …
 - Ответственный: …
+
+@@ file order | orders/primer.md
+# … (заказ)
+
+Скопируйте этот файл для каждого случая, затем удалите пример. Даты: 2027-03-31.
+
+- Статус: …
+- Клиент: …
+- Что заказано: …
+- Входящие изменения: …
+- Сумма: …
+- Предложено: …
+- Кто согласовал: …
+- Когда согласовано: …
+- Подтверждение согласия: …
+- Запланировано на: …
+- Счёт: …
+- Оплачено: …

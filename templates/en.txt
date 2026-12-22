@@ -16,13 +16,13 @@ files: computer equipment subscription vault
 tickets: Incident | Purchase | Change | Question
 
 @@ template operations | IT operations | Changes, incidents, problems, releases, test campaigns, environments, configuration and architecture
-pages: access changes incidents problems releases testing architecture decisions
-files: change incident problem release campaign environment component service config
+pages: access orders changes incidents problems releases testing architecture decisions
+files: order change incident problem release campaign environment component service config
 tickets: Incident | Change | Problem | Release | Test | Question
 
 @@ template client | A client | What we run for one client, and how to hand it over
-pages: access contacts contract handover
-files: system documents
+pages: access contacts contract orders handover
+files: system documents order
 tickets: Request | Incident | Billing
 
 @@ template office | An association or small office | Who does what, the accounts, the suppliers, the dates
@@ -213,6 +213,19 @@ One record in `architecture/` for each part.
 - …
 
 Why things are as they are: [Decisions](Decisions).
+
+@@ page orders | Orders | what a client has been offered, has approved, and pays for
+An order is a bundle a client approves: changes, work, equipment or a subscription, with or without a price. One record in `orders/` for each (**Add…**, an order).
+
+1. **Proposed**: the client has the offer: what is in it, what is not, the price.
+2. **Approved**: who said yes, when, and where the proof is kept (signed offer, e-mail). Work starts only now.
+3. **Delivered**: each change it includes is done and checked.
+4. **Paid**: with the invoice number. Then **Closed**.
+
+Something added after approval is a new order.
+
+- Who may approve for the client: …
+- How long an offer holds: …
 
 @@ file server | servers/example.md
 # … (name of the server)
@@ -432,3 +445,21 @@ Copy this file for each one, then delete the example. Dates as 2027-03-31.
 - Where its configuration is: …
 - Runs on: …
 - Responsible: …
+
+@@ file order | orders/example.md
+# … (the order)
+
+Copy this file for each one, then delete the example. Dates as 2027-03-31.
+
+- Status: …
+- Client: …
+- What is ordered: …
+- Changes included: …
+- Amount: …
+- Offered on: …
+- Approved by: …
+- Approved on: …
+- Proof of approval: …
+- Planned for: …
+- Invoice: …
+- Paid on: …

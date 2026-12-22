@@ -17,7 +17,7 @@ import (
 
 // AddKinds are what can be added.
 var AddKinds = []string{"computer", "equipment", "subscription", "vault", "server", "service", "access",
-	"change", "incident", "problem", "release", "campaign", "environment", "component"}
+	"change", "incident", "problem", "release", "campaign", "environment", "component", "order"}
 
 var lineRe = regexp.MustCompile(`(?m)^- ([^:\n]+?)( ?:) …$`)
 

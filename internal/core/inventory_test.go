@@ -1,6 +1,7 @@
 package core
 
 import (
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -61,6 +62,25 @@ func TestInventory(t *testing.T) {
 	}
 	if a, b := items[0], items[1]; a.Name != "=Domaine" || a.Days != -21 || !a.NoOne || b.Due != "2027-03-31" || b.Days != 99 || b.NoOne {
 		t.Error(items)
+	}
+	// a change of state rewrites that line only
+	path := items[1].Path
+	values := []string{}
+	for _, f := range items[1].Fields {
+		values = append(values, f[1])
+	}
+	before, _ := os.ReadFile(filepath.Join(dir, path))
+	values[0] = "Autre type"
+	if err := EditEntry(dir, path, values); err != nil {
+		t.Fatal(err)
+	}
+	after, _ := os.ReadFile(filepath.Join(dir, path))
+	if want := strings.Replace(string(before), "- Type : …", "- Type : Autre type", 1); string(after) != want {
+		t.Errorf("%q", after)
+	}
+	values[0] = "password: hunter22secret"
+	if EditEntry(dir, path, values) == nil || EditEntry(dir, "../x.md", values) == nil || EditEntry(dir, path, values[1:]) == nil {
+		t.Error("a bad edit was accepted")
 	}
 	if s := InventoryCSV(items); !strings.Contains(s, "'=Domaine") || strings.Count(s, "\n") != 4 {
 		t.Error(s)

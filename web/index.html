@@ -87,6 +87,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   .pitch-big { margin:0 0 .4rem; font-size:clamp(1.5rem, 4vw, 2.1rem); font-weight:800; line-height:1.15; color:var(--accent); }
   .pitch-go { margin:.4rem 0 0; padding:.45rem 1.1rem; border:0; border-radius:2rem; background:var(--accent); color:#fff; font-weight:600; cursor:pointer; }
   dialog.wide { width:min(52rem, 94vw); max-width:94vw; } .inv { overflow:auto; max-height:60vh; } .inv table { width:100%; border-collapse:collapse; } .inv th, .inv td { text-align:left; vertical-align:top; padding:.35rem .5rem; border-bottom:1px solid #8884; }
+  .inv button.edit { border:0; background:none; padding:0; font:inherit; font-weight:700; text-decoration:underline; cursor:pointer; color:inherit; text-align:left; }
   .inv tr.late td:last-child { color:var(--bad, #b42318); font-weight:600; } .inv tr.soon td:last-child { font-weight:600; }
   #newver { width:100%; margin:0 0 .5rem; } #syncstate.bad { color:var(--bad, #b42318); overflow-wrap:anywhere; }
   .tabs { display:flex; flex-wrap:wrap; gap:4px; border-bottom:1px solid var(--line); margin:16px 0 4px; padding:0 8px; }
@@ -345,6 +346,7 @@ const desktopCalls = {
   log: (A, p) => A.Log(p.group),
   commit: (A, p) => A.Commit(p.group, p.message || ''),
   inventory: (A, p) => A.Inventory(p.group),
+  editentry: (A, p) => A.EditEntry(p.group, p.body.path, p.body.values),
   addfields: (A, p) => A.AddFields(p.kind, p.lang),
   addentry: (A, p) => A.AddEntry(p.group, p.body.kind, p.body.lang, p.body.name, p.body.values),
   rollback: (A, p) => A.Rollback(p.group, p.version || ''),
@@ -562,7 +564,7 @@ const roleOf = c => /[as]/.test(c) ? 'admin' : c.includes('i') ? 'contributor' :
 async function addDialog(group) {
   const d = document.createElement('dialog');
   d.innerHTML = `<form method="dialog"><h2>${t('Add…')}</h2>
-    <label>${t('What')} <select class="kind"><optgroup label="${t('What we have')}"><option value="computer">${t('A computer')}</option><option value="equipment">${t('A piece of equipment')}</option><option value="subscription">${t('A subscription')}</option><option value="vault">${t('A password manager or vault')}</option><option value="server">${t('A server')}</option><option value="service">${t('A service')}</option><option value="access">${t('An access')}</option></optgroup><optgroup label="${t('What we do')}"><option value="change">${t('A change')}</option><option value="incident">${t('An incident')}</option><option value="problem">${t('A problem')}</option><option value="release">${t('A release')}</option><option value="campaign">${t('A test campaign')}</option><option value="environment">${t('An environment')}</option><option value="component">${t('A part of the architecture')}</option></optgroup></select></label>
+    <label>${t('What')} <select class="kind"><optgroup label="${t('What we have')}"><option value="computer">${t('A computer')}</option><option value="equipment">${t('A piece of equipment')}</option><option value="subscription">${t('A subscription')}</option><option value="vault">${t('A password manager or vault')}</option><option value="server">${t('A server')}</option><option value="service">${t('A service')}</option><option value="access">${t('An access')}</option></optgroup><optgroup label="${t('What we do')}"><option value="change">${t('A change')}</option><option value="incident">${t('An incident')}</option><option value="problem">${t('A problem')}</option><option value="release">${t('A release')}</option><option value="campaign">${t('A test campaign')}</option><option value="environment">${t('An environment')}</option><option value="component">${t('A part of the architecture')}</option><option value="order">${t('An order')}</option></optgroup></select></label>
     <label>${t('Name')} <input class="aname" maxlength="80" required></label><div class="qs"></div>
     <p class="hint">${t('Never a password or key: write where it is kept.')} ${t('Dates as 2027-03-31.')}</p>
     <p class="err" role="alert"></p>
@@ -589,10 +591,10 @@ async function addDialog(group) {
 // What the project has, what is due first. Within two months is marked.
 async function inventoryDialog(group) {
   const items = await api('inventory', { group });
-  const kinds = { computer: 'A computer', equipment: 'A piece of equipment', subscription: 'A subscription', vault: 'A password manager or vault', server: 'A server', service: 'A service', change: 'A change', incident: 'An incident', problem: 'A problem', release: 'A release', campaign: 'A test campaign', environment: 'An environment', component: 'A part of the architecture' };
+  const kinds = { computer: 'A computer', equipment: 'A piece of equipment', subscription: 'A subscription', vault: 'A password manager or vault', server: 'A server', service: 'A service', change: 'A change', incident: 'An incident', problem: 'A problem', release: 'A release', campaign: 'A test campaign', environment: 'An environment', component: 'A part of the architecture', order: 'An order' };
   const day = s => new Date(s + 'T00:00:00').toLocaleDateString(lang);
   const rows = items.map(i => `<tr data-kind="${i.kind}" class="${i.due && i.days < 0 ? 'late' : i.due && i.days <= 60 ? 'soon' : ''}">
-    <td><b>${esc(i.name)}</b><br><span class="muted">${esc(i.path)}</span></td><td>${t(kinds[i.kind])}${i.status ? `<br><span class="muted">${esc(i.status)}</span>` : ''}</td>
+    <td><button type="button" class="edit" data-path="${esc(i.path)}">${esc(i.name)}</button><br><span class="muted">${esc(i.path)}</span></td><td>${t(kinds[i.kind])}${i.status ? `<br><span class="muted">${esc(i.status)}</span>` : ''}</td>
     <td>${i.noOne ? `<span class="muted">${t('No one responsible')}</span>` : esc(i.responsible)}</td>
     <td>${i.due ? `${day(i.due)}<br><span class="muted">${esc(i.dueLabel)}${i.days < 0 ? ' — ' + t('Passed') : ''}</span>` : i.badDate ? `<span class="muted">${t('Date not understood:')} ${esc(i.badDate)}</span>` : ''}</td></tr>`).join('');
   const d = document.createElement('dialog');
@@ -605,7 +607,29 @@ async function inventoryDialog(group) {
   const only = d.querySelector('.only');
   if (only) only.onchange = () => d.querySelectorAll('tbody tr').forEach(r => { r.hidden = !!only.value && r.dataset.kind !== only.value; });
   d.querySelector('.no').onclick = () => d.close();
+  d.querySelectorAll('.edit').forEach(b => b.onclick = () => { d.close(); editDialog(group, items.find(i => i.path === b.dataset.path)); });
   d.onclose = () => d.remove();
+  d.showModal();
+}
+
+// One record, line by line: how a state moves on, or an approval is noted.
+function editDialog(group, item) {
+  const d = document.createElement('dialog');
+  d.innerHTML = `<form method="dialog"><h2>${esc(item.name)}</h2><p class="muted">${esc(item.path)}</p>
+    ${item.fields.map(f => `<label>${esc(f[0])} <input class="q" value="${esc(f[1])}"></label>`).join('')}
+    <p class="hint">${t('Never a password or key: write where it is kept.')} ${t('Dates as 2027-03-31.')}</p><p class="err" role="alert"></p>
+    <div class="row"><button type="button" class="primary ok">${t('Save')}</button><button type="button" class="no">${t('Cancel')}</button></div></form>`;
+  // set as a property: an answer may hold quotes
+  d.querySelectorAll('.q').forEach((x, n) => { x.value = item.fields[n][1]; });
+  document.body.append(d);
+  d.querySelector('.no').onclick = () => d.close();
+  d.onclose = () => d.remove();
+  d.querySelector('.ok').onclick = async () => {
+    try {
+      await api('editentry', { group, body: { path: item.path, values: [...d.querySelectorAll('.q')].map(x => x.value) } }, true);
+      d.close(); toast(t('Saved. Commit to keep it in the history.')); select(group);
+    } catch (e) { d.querySelector('.err').textContent = trErr(e.message); }
+  };
   d.showModal();
 }
 

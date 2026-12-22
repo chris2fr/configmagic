@@ -78,3 +78,9 @@ Start a project with **IT operations**. Its wiki says how each thing is handled,
 - A record's **Planned for** date appears in the list until its **Status** begins with Done, Closed, Cancelled or Rejected.
 - Use tickets for the day's work and the conversation; use a record for what you will want to read again.
 - These are pages and files to fill in. ConfigMagic does not enforce approvals, send alerts or measure delays.
+
+## Orders
+
+A client approves a bundle, often with a price: that is an **order**. **Add…**, an order: the client, what is in it, the changes it includes (by their names), the amount, and when it was offered. When the client says yes, open **Inventory**, press the order's name, set **Status** to Approved and fill in **Approved by**, **Approved on** and **Proof of approval** (where the signed offer or e-mail is kept). Commit: the history then shows who noted it and when.
+
+This records an approval, it does not collect one: the client signs or answers as they do today. There are no invoices, payments or totals; `configmagic inventory --csv` gives the amounts to a spreadsheet.

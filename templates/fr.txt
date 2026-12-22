@@ -11,13 +11,13 @@ files: computer equipment subscription vault
 tickets: Incident | Achat | Changement | Question
 
 @@ template operations | Exploitation informatique | Changements, incidents, problèmes, mises en production, campagnes de recette, environnements, configuration et architecture
-pages: access changes incidents problems releases testing architecture decisions
-files: change incident problem release campaign environment component service config
+pages: access orders changes incidents problems releases testing architecture decisions
+files: order change incident problem release campaign environment component service config
 tickets: Incident | Changement | Problème | Version | Recette | Question
 
 @@ template client | Un client | Ce que nous gérons pour un client, et comment le transmettre
-pages: access contacts contract handover
-files: system documents
+pages: access contacts contract orders handover
+files: system documents order
 tickets: Demande | Incident | Facturation
 
 @@ template office | Une association ou un petit bureau | Qui fait quoi, les comptes, les fournisseurs, les dates
@@ -208,6 +208,19 @@ Une fiche dans `architecture/` pour chacun.
 - …
 
 Pourquoi les choses sont ainsi : [Décisions](Décisions).
+
+@@ page orders | Commandes | ce qui a été proposé à un client, qu’il a accepté, et qu’il paie
+Une commande est un lot qu’un client accepte : des changements, du travail, du matériel ou un abonnement, avec ou sans prix. Une fiche dans `commandes/` pour chacune (**Ajouter…**, une commande).
+
+1. **Proposée** : le client a l’offre : ce qu’elle comprend, ce qu’elle ne comprend pas, le prix.
+2. **Acceptée** : qui a dit oui, quand, et où est gardée la preuve (offre signée, e-mail). Le travail ne commence qu’ensuite.
+3. **Livrée** : chaque changement compris est fait et vérifié.
+4. **Payée** : avec le numéro de facture. Puis **Close**.
+
+Ce qui s’ajoute après l’accord est une nouvelle commande.
+
+- Qui peut accepter pour le client : …
+- Durée de validité d’une offre : …
 
 @@ file server | serveurs/exemple.md
 # … (nom du serveur)
@@ -427,3 +440,21 @@ Copiez ce fichier pour chaque cas, puis supprimez l’exemple. Les dates : 2027-
 - Où est sa configuration : …
 - Tourne sur : …
 - Responsable : …
+
+@@ file order | commandes/exemple.md
+# … (la commande)
+
+Copiez ce fichier pour chaque cas, puis supprimez l’exemple. Les dates : 2027-03-31.
+
+- État : …
+- Client : …
+- Ce qui est commandé : …
+- Changements compris : …
+- Montant : …
+- Proposée le : …
+- Accepté par : …
+- Accepté le : …
+- Preuve de l’accord : …
+- Prévu le : …
+- Facture : …
+- Payée le : …
