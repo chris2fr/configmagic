@@ -75,11 +75,16 @@ type rights struct {
 	Wiki    bool `json:"wiki"`    // j
 	Tickets bool `json:"tickets"` // r
 	Forum   bool `json:"forum"`   // 2
+	// writing tickets, each only for someone who may read them
+	NewTicket     bool `json:"ticket_new"`     // n
+	CommentTicket bool `json:"ticket_comment"` // c
+	EditTicket    bool `json:"ticket_edit"`    // w
 }
 
 func rightsOf(us []User, email string, global bool) rights {
+	every := rights{true, true, true, true, true, true, true}
 	if global {
-		return rights{true, true, true, true}
+		return every
 	}
 	caps := map[string]string{}
 	for _, u := range us {
@@ -96,9 +101,11 @@ func rightsOf(us []User, email string, global bool) rights {
 		all += caps["developer"]
 	}
 	if strings.ContainsAny(all, "as") {
-		return rights{true, true, true, true}
+		return every
 	}
-	return rights{strings.Contains(all, "o"), strings.Contains(all, "j"), strings.Contains(all, "r"), strings.Contains(all, "2")}
+	has := func(c string) bool { return strings.Contains(all, c) }
+	r := has("r")
+	return rights{has("o"), has("j"), r, has("2"), r && has("n"), r && has("c"), r && has("w")}
 }
 
 type entry struct {
@@ -534,9 +541,13 @@ func (s *Server) readRoutes(mux *http.ServeMux) {
 			case "tickets":
 				var list []map[string]any
 				list, err = r.tickets("")
-				out = map[string]any{"tickets": list}
+				out = map[string]any{"tickets": list, "can": may, "choices": r.choices()}
 			case "ticket":
-				out, err = r.ticket(q.Get("id"))
+				var one map[string]any
+				if one, err = r.ticket(q.Get("id")); err == nil {
+					one["can"], one["choices"] = may, r.choices()
+					out = one
+				}
 			case "wiki":
 				var pages map[string]int
 				pages, err = r.wikiPages()
