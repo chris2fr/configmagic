@@ -17,9 +17,11 @@
  "Actions": "Действия",
  "Address": "Адрес",
  "Address the Clone window starts from; the project name is added after it. Empty uses ConfigMagic's.": "Адрес, с которого начинается окно клонирования; имя проекта добавляется после него. Если пусто — адрес ConfigMagic.",
+ "Admin": "Admin",
  "Administrate Remote": "Администрировать на сервере",
  "Administration site": "Сайт администрирования",
  "Another server": "Другой сервер",
+ "App": "Приложение",
  "Apply skin": "Применить оформление",
  "As of the last sync. Press Sync to fetch newer entries.": "По состоянию на последнюю синхронизацию. Нажмите «Синхронизировать», чтобы получить новое.",
  "Ask to create it on": "Запросить создание на",
@@ -344,5 +346,6 @@
  "up to date": "актуально",
  "update available": "доступно обновление",
  "update the app": "обновите приложение",
- "version hash, tag or date": "хеш версии, тег или дата"
+ "version hash, tag or date": "хеш версии, тег или дата",
+ "www": "www"
 }

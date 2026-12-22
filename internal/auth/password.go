@@ -483,5 +483,5 @@ func (p *Password) form(w http.ResponseWriter, r *http.Request, next, msg string
 <label for="email">%s</label><input id="email" name="email" type="email" autocomplete="username" required autofocus>
 <label for="password">%s</label><input id="password" name="password" type="password" autocomplete="current-password" required>
 <button type="submit">%s</button></form>`, loginPath, e(next), e(t["email"]), e(t["pw"]), e(t["go"]))
-	_, _ = w.Write([]byte(pagestyle.Page(lang, t["title"], body.String())))
+	_, _ = w.Write([]byte(pagestyle.Page(r.Host, r.URL.Path, lang, t["title"], body.String())))
 }

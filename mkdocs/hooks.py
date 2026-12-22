@@ -36,21 +36,30 @@ _DARK = ("<script>if (window.matchMedia && matchMedia('(prefers-color-scheme: da
          "document.documentElement.setAttribute('data-bs-theme', 'dark');</script>")
 
 
-def _sites_line(output, french):
-    """The ConfigMagic sites, in the footer of every page."""
-    en = [("fossil.configmagic.com", "https://fossil.configmagic.com/", "Fossil"), ("admin.configmagic.com", "https://admin.configmagic.com/", "Admin"),
-          ("acces.configmagic.com", "https://acces.configmagic.com/", "Accès" if french else "Access")]
-    app = "/fr/download/" if french else "/en/download/"
-    links = " · ".join('<a href="%s">%s</a>' % (u, n) for _, u, n in en)
-    links += ' · <a href="https://www.configmagic.com%s">%s</a>' % (app, "Application" if french else "App")
-    line = '<p class="cm-sites">%s : %s</p>' % ("Les sites de ConfigMagic" if french else "The ConfigMagic sites", links)
-    line += '\n    <p class="cm-sites">%s <a href="https://resdigita.org/">resdigita.org</a></p>' % ("Édité par" if french else "Edited by")
+def _sites_line(output, french, page):
+    """The ConfigMagic sites in the footer of every page; the one we are on is bold (the
+    download page counts as the app), and a link only away from its own page."""
+    home = "https://www.configmagic.com/%s/" % ("fr" if french else "en")
+    here = "app" if page == "download.md" else "www"
+    items = [("www", "www", home), ("fossil", "Fossil", "https://fossil.configmagic.com/"),
+             ("admin", "Admin", "https://admin.configmagic.com/"),
+             ("acces", "Accès" if french else "Access", "https://acces.configmagic.com/"),
+             ("app", "Application" if french else "App", home + "download/"),
+             ("resdigita", "resdigita.org", "https://resdigita.org/")]
+    links = []
+    for key, name, url in items:
+        link = '<a href="%s">%s</a>' % (url, name)
+        if key == here:
+            own = key == "app" or page == "index.md"
+            link = '<strong aria-current="page">%s</strong>' % name if own else "<strong>%s</strong>" % link
+        links.append(link)
+    line = '<p class="cm-sites">%s</p>' % " · ".join(links)
     return output.replace("</footer>", "    " + line + "\n</footer>", 1)
 
 
 def on_post_page(output, page, config):
     french = _is_french(config)
-    output = _sites_line(output, french)
+    output = _sites_line(output, french, page.file.src_uri)
     # follow the system colour scheme, like the apps and the Fossil skin (the theme is light only)
     output = output.replace("</head>", "    " + _DARK + "\n</head>", 1)
     other_dir = _ROOT / ("docs" if french else "docs-fr")

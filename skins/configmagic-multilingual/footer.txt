@@ -18,22 +18,20 @@
   var prefixes = ["fr/", "en/", "ar/"];
   var activePrefix = lang + "/";
 
-  // Links between the ConfigMagic sites (the other sites only on configmagic.com hosts).
+  // Links between the ConfigMagic sites (the other sites only on configmagic.com hosts). The
+  // one we are on is bold, and still a link away from its home page.
   var fr = lang == "fr", h = location.hostname, base = "https://www.configmagic.com/" + (fr ? "fr" : "en") + "/";
-  var L = [["www.configmagic.com", base, "www"], ["fossil.configmagic.com", "https://fossil.configmagic.com/", "Fossil"], ["admin.configmagic.com", "https://admin.configmagic.com/", "Admin"], ["acces.configmagic.com", "https://acces.configmagic.com/", fr ? "Accès" : "Access"], ["app", base + "cli/#desktop-app", fr ? "Application" : "App"]];
-  if (!/(^|\.)configmagic\.com$/.test(h)) L = [L[0], L[1], L[4]];
+  var L = [["www.configmagic.com", base, "www"], ["fossil.configmagic.com", "https://fossil.configmagic.com/", "Fossil"], ["admin.configmagic.com", "https://admin.configmagic.com/", "Admin"], ["acces.configmagic.com", "https://acces.configmagic.com/", fr ? "Accès" : "Access"], ["", base + "download/", fr ? "Application" : "App"], ["", "https://resdigita.org/", "resdigita.org"]];
+  if (!/(^|\.)configmagic\.com$/.test(h)) L = [L[0], L[1], L[4], L[5]];
   var nav = document.getElementById("cm-sites");
   if (nav) L.forEach(function(x) {
-    if (x[0] == h && x[2] != "Fossil") return; // the Fossil link stays everywhere
-    var a = document.createElement("a"); a.href = x[1]; a.textContent = x[2]; nav.appendChild(a);
+    var a = document.createElement("a"); a.href = x[1]; a.textContent = x[2];
+    if (x[0] !== h) { nav.appendChild(a); return; }
+    var b = document.createElement("b");
+    if (location.pathname === "/") { b.textContent = x[2]; b.setAttribute("aria-current", "page"); }
+    else b.appendChild(a);
+    nav.appendChild(b);
   });
-
-  // The editor of ConfigMagic.
-  if (nav) {
-    var ed = document.createElement("span"); ed.className = "cm-editor";
-    ed.appendChild(document.createTextNode((fr ? "Édité par " : lang == "ar" ? "إصدار " : "Edited by ")));
-    var ea = document.createElement("a"); ea.href = "https://resdigita.org/"; ea.textContent = "resdigita.org"; ed.appendChild(ea); nav.appendChild(ed);
-  }
 
   var T = {fr:["Rechercher","Sélectionner","Option","Contenu défilant"], en:["Search","Select","Option","Scrollable content"], ar:["بحث","تحديد","خيار","محتوى قابل للتمرير"]}[lang] || ["Search","Select","Option","Scrollable content"];
   // Scrolling areas must be reachable by keyboard.

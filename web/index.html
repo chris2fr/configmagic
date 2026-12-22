@@ -37,6 +37,8 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
     -webkit-appearance:none; appearance:none;
     background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
     background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%; background-size:5px 5px,5px 5px; background-repeat:no-repeat; }
+  .sites-row { font-size:.8rem; }
+  .side-sites { line-height:1.8; margin:.5rem 0 0; }
   select:disabled, input:disabled, button:disabled { opacity:.55; cursor:not-allowed; }
   select option { background:var(--card); color:var(--fg); }
   input[type=checkbox] { -webkit-appearance:none; appearance:none; border:2px solid var(--muted); border-radius:4px; background:var(--card) center/14px no-repeat; vertical-align:middle; }
@@ -128,7 +130,8 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
     <button type="button" id="prefs">ConfigMagic Settings</button>
   </nav>
   <div class="actions browser"><button id="inbrowser" hidden>Open in browser</button></div>
-</aside>
+  <p class="muted sites-row side-sites"><a href="https://www.configmagic.com/" data-site="site-www">www</a> · <a href="https://fossil.configmagic.com/" data-site="site-fossil">Fossil</a> · <a href="https://admin.configmagic.com/" data-site="site-admin">Admin</a> · <a href="https://acces.configmagic.com/" data-site="site-access">Access</a> · <b aria-current="page">App</b> · <a href="https://resdigita.org/" data-site="site-editor">resdigita.org</a></p>
+  </aside>
 <main id="main" tabindex="-1">
   <div id="topbar"><button type="button" id="sidetoggle" aria-controls="side" aria-label="Show or hide the side bar" title="Show or hide the side bar">☰</button><h1 id="ptitle" hidden></h1></div>
   <div id="view"><p class="muted">Select or create a project.</p>
@@ -256,8 +259,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <p id="about-version" class="muted"></p>
   <p>Configuration management on top of Fossil: document where things are, never the secrets themselves.</p>
   <p><a href="https://www.configmagic.com/" id="about-site">www.configmagic.com</a> · <a href="https://www.configmagic.com/sites/" id="about-sites">The ConfigMagic sites</a></p>
-  <p class="muted"><a href="https://fossil.configmagic.com/" data-site="site-fossil">Fossil</a> · <a href="https://admin.configmagic.com/" data-site="site-admin">Administration</a> · <a href="https://acces.configmagic.com/" data-site="site-access">Access</a></p>
-  <p class="muted"><span>Edited by</span> <a href="https://resdigita.org/" data-site="site-editor">resdigita.org</a></p>
+  <p class="muted sites-row"><a href="https://www.configmagic.com/" data-site="site-www">www</a> · <a href="https://fossil.configmagic.com/" data-site="site-fossil">Fossil</a> · <a href="https://admin.configmagic.com/" data-site="site-admin">Admin</a> · <a href="https://acces.configmagic.com/" data-site="site-access">Access</a> · <b aria-current="page">App</b> · <a href="https://resdigita.org/" data-site="site-editor">resdigita.org</a></p>
   <div class="row end"><button class="primary" id="about-close">Close</button></div>
 </dialog>
 <div id="msg" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -876,7 +878,7 @@ const ACTIONS = {
   'theme-system': () => setTheme('system'), 'theme-light': () => setTheme('light'), 'theme-dark': () => setTheme('dark'),
   docs: () => openURL(SITE + lang + '/'), sites: () => openURL(SITE + lang + '/sites/'),
   'site-admin': async () => { let u = ''; try { u = ((await api('prefs')).prefs || {}).admin_url || ''; } catch (e) {} openURL(/^https:\/\//.test(u) ? u : 'https://admin.configmagic.com/'); },
-  'site-fossil': () => openURL('https://fossil.configmagic.com/'), 'site-access': () => openURL('https://acces.configmagic.com/'), 'site-editor': () => openURL('https://resdigita.org/'), 'site-new': () => openURL('https://acces.configmagic.com/nouveau'), 'site-project': () => openURL('https://configmagic.configmagic.com/'), source: () => openURL(SRC),
+  'site-www': () => openURL('https://www.configmagic.com/'), 'site-fossil': () => openURL('https://fossil.configmagic.com/'), 'site-access': () => openURL('https://acces.configmagic.com/'), 'site-editor': () => openURL('https://resdigita.org/'), 'site-new': () => openURL('https://acces.configmagic.com/nouveau'), 'site-project': () => openURL('https://configmagic.configmagic.com/'), source: () => openURL(SRC),
 };
 const doAction = a => guard(async () => { if (ACTIONS[a]) await ACTIONS[a](); })();
 function setTheme(v) { localStorage.setItem('cm_theme', v); applyTheme(v); }

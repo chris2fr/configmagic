@@ -6,6 +6,7 @@ build:
 	CGO_ENABLED=0 go build -ldflags '$(LDFLAGS)' -o configmagic .
 	CGO_ENABLED=0 go build -ldflags '$(LDFLAGS)' -o configmagic-server ./cmd/configmagic-server
 test:
+	@if command -v python3 >/dev/null; then PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -q -s services; fi
 	go test -p 1 ./...
 dist:
 	sh scripts/dist.sh '$(LDFLAGS)'
