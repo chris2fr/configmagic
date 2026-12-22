@@ -5,7 +5,7 @@ Everything is on the [releases page](https://github.com/chris2fr/configmagic/rel
 | You want | Download |
 |---|---|
 | The desktop app on Linux | `ConfigMagic-linux-amd64.tar.gz` (contains the app, the `configmagic` command and an installer) |
-| The desktop app on Windows | `ConfigMagic-windows-amd64.zip` (or `-arm64`) |
+| The desktop app on Windows | `ConfigMagic-windows-amd64-setup.exe` (installer), or `ConfigMagic-windows-amd64.zip` (or `-arm64` for both) |
 | The app on macOS | Use the command line program below, then run `configmagic gui` (it has the same interface); an app zip is published when the macOS build is made |
 | The command line, anywhere | `configmagic-<system>-<amd64 or arm64>` (`.exe` on Windows), saved as `configmagic` on your `PATH` |
 | The app on your phone | `ConfigMagic-android.apk` (Android, installed by hand; see [On your phone](start/phone.md)) |
@@ -38,7 +38,13 @@ The Linux app needs WebKitGTK 4.1 (Ubuntu 24.04 or later, Fedora, Arch). To buil
 
 ## Windows
 
-Unzip `ConfigMagic-windows-amd64.zip` and run `ConfigMagic.exe`. For the command line, download `configmagic-windows-amd64.exe`, rename it `configmagic.exe` and put it in a folder on your `PATH`.
+**Installer** (from v0.1.20): run `ConfigMagic-windows-amd64-setup.exe`. It installs for your account only (no administrator rights), adds ConfigMagic to the Start menu (and the desktop if you keep that box ticked), opens `configmagic://` links in the app, and can be removed from *Settings → Apps*; your projects and settings stay. It also puts the command line program in the same folder, as `configmagic-cli.exe` (it is not added to your `PATH`).
+
+**Without installing:** unzip `ConfigMagic-windows-amd64.zip` and run `ConfigMagic.exe`.
+
+**The Windows warning.** The builds are not code-signed, so SmartScreen may say *Windows protected your PC* the first time. Choose **More info**, then **Run anyway**, after checking the download against `SHA256SUMS.txt`. **arm64:** the Windows arm64 builds are made automatically but have never been run on an arm64 machine; please tell us how they go.
+
+For the command line alone, download `configmagic-windows-amd64.exe`, rename it `configmagic.exe` and put it in a folder on your `PATH`.
 
 ## macOS
 
