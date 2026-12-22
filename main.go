@@ -22,10 +22,10 @@ const usage = `configmagic %s: configuration management on Fossil SCM
   logout <host>               forget the SSO login for a host
   sso                         show SSO logins
   clone <url> [project] [dir] clone a remote Fossil repository into a new project
-  init <project> [dir]        create a repository and checkout for a project; --template servers|estate|client|office
+  init <project> [dir]        create a repository and checkout for a project; --template servers|estate|operations|client|office
                               starts it with pages and files, --lang en|fr|ru says in which language
   list                        list projects on this machine
-  inventory [--csv]           computers, subscriptions, servers… of this project, what is due first
+  inventory [--csv]           computers, servers, changes, incidents… of this project, what is due first
   add <files...>              track files
   status                      show changed and new files
   diff [args]                 show changes
@@ -259,7 +259,7 @@ func main() {
 			if it.Due != "" {
 				due = it.Due
 			}
-			note := it.Responsible
+			note := strings.TrimSpace(it.Status + " " + it.Responsible)
 			switch {
 			case it.BadDate != "":
 				note = "date not understood: " + it.BadDate

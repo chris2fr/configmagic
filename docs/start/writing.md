@@ -70,3 +70,11 @@ For your own computers, a family's, or a small organisation's: start the project
 **Passwords stay in your password manager.** Write only where each one is kept: the tool, the vault or folder, who has access, and what to do if access is lost. ConfigMagic refuses what it recognises as a password or key, not everything.
 
 Nothing sends you a reminder: open the Inventory, or the list, once a month.
+
+## Running IT: changes, incidents, releases
+
+Start a project with **IT operations**. Its wiki says how each thing is handled, and **Add…** writes a record for each: a change, an incident, a problem, a release, a test campaign, an environment, a server or service, a part of the architecture. **Inventory** lists them; choose one kind under **Show**.
+
+- A record's **Planned for** date appears in the list until its **Status** begins with Done, Closed, Cancelled or Rejected.
+- Use tickets for the day's work and the conversation; use a record for what you will want to read again.
+- These are pages and files to fill in. ConfigMagic does not enforce approvals, send alerts or measure delays.

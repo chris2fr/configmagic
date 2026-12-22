@@ -70,3 +70,11 @@ Pour vos ordinateurs, ceux d’une famille ou d’une petite organisation : comm
 **Les mots de passe restent dans votre gestionnaire.** Écrivez seulement où chacun est gardé : l’outil, le coffre ou le dossier, qui y a accès, et quoi faire si l’accès est perdu. ConfigMagic refuse ce qu’il reconnaît comme un mot de passe ou une clé, pas tout.
 
 Rien ne vous envoie de rappel : ouvrez l’Inventaire, ou la liste, une fois par mois.
+
+## Exploiter l’informatique : changements, incidents, mises en production
+
+Commencez un projet avec **Exploitation informatique**. Son wiki dit comment chaque chose se traite, et **Ajouter…** écrit une fiche pour chacune : un changement, un incident, un problème, une mise en production, une campagne de recette, un environnement, un serveur ou un service, un composant de l’architecture. **Inventaire** les liste ; choisissez une sorte sous **Afficher**.
+
+- La date **Prévu le** d’une fiche reste dans la liste tant que son **État** ne commence pas par Fait, Terminé, Clos, Annulé ou Refusé.
+- Les tickets servent au travail du jour et à la discussion ; la fiche, à ce que vous voudrez relire.
+- Ce sont des pages et des fichiers à remplir. ConfigMagic n’impose pas d’accord, n’envoie pas d’alerte et ne mesure pas les délais.

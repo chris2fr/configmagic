@@ -562,7 +562,7 @@ const roleOf = c => /[as]/.test(c) ? 'admin' : c.includes('i') ? 'contributor' :
 async function addDialog(group) {
   const d = document.createElement('dialog');
   d.innerHTML = `<form method="dialog"><h2>${t('Add…')}</h2>
-    <label>${t('What')} <select class="kind"><option value="computer">${t('A computer')}</option><option value="equipment">${t('A piece of equipment')}</option><option value="subscription">${t('A subscription')}</option><option value="vault">${t('A password manager or vault')}</option><option value="server">${t('A server')}</option><option value="service">${t('A service')}</option><option value="access">${t('An access')}</option></select></label>
+    <label>${t('What')} <select class="kind"><optgroup label="${t('What we have')}"><option value="computer">${t('A computer')}</option><option value="equipment">${t('A piece of equipment')}</option><option value="subscription">${t('A subscription')}</option><option value="vault">${t('A password manager or vault')}</option><option value="server">${t('A server')}</option><option value="service">${t('A service')}</option><option value="access">${t('An access')}</option></optgroup><optgroup label="${t('What we do')}"><option value="change">${t('A change')}</option><option value="incident">${t('An incident')}</option><option value="problem">${t('A problem')}</option><option value="release">${t('A release')}</option><option value="campaign">${t('A test campaign')}</option><option value="environment">${t('An environment')}</option><option value="component">${t('A part of the architecture')}</option></optgroup></select></label>
     <label>${t('Name')} <input class="aname" maxlength="80" required></label><div class="qs"></div>
     <p class="hint">${t('Never a password or key: write where it is kept.')} ${t('Dates as 2027-03-31.')}</p>
     <p class="err" role="alert"></p>
@@ -589,18 +589,21 @@ async function addDialog(group) {
 // What the project has, what is due first. Within two months is marked.
 async function inventoryDialog(group) {
   const items = await api('inventory', { group });
-  const kinds = { computer: 'A computer', equipment: 'A piece of equipment', subscription: 'A subscription', vault: 'A password manager or vault', server: 'A server', service: 'A service' };
+  const kinds = { computer: 'A computer', equipment: 'A piece of equipment', subscription: 'A subscription', vault: 'A password manager or vault', server: 'A server', service: 'A service', change: 'A change', incident: 'An incident', problem: 'A problem', release: 'A release', campaign: 'A test campaign', environment: 'An environment', component: 'A part of the architecture' };
   const day = s => new Date(s + 'T00:00:00').toLocaleDateString(lang);
-  const rows = items.map(i => `<tr class="${i.due && i.days < 0 ? 'late' : i.due && i.days <= 60 ? 'soon' : ''}">
-    <td><b>${esc(i.name)}</b><br><span class="muted">${esc(i.path)}</span></td><td>${t(kinds[i.kind])}</td>
+  const rows = items.map(i => `<tr data-kind="${i.kind}" class="${i.due && i.days < 0 ? 'late' : i.due && i.days <= 60 ? 'soon' : ''}">
+    <td><b>${esc(i.name)}</b><br><span class="muted">${esc(i.path)}</span></td><td>${t(kinds[i.kind])}${i.status ? `<br><span class="muted">${esc(i.status)}</span>` : ''}</td>
     <td>${i.noOne ? `<span class="muted">${t('No one responsible')}</span>` : esc(i.responsible)}</td>
     <td>${i.due ? `${day(i.due)}<br><span class="muted">${esc(i.dueLabel)}${i.days < 0 ? ' — ' + t('Passed') : ''}</span>` : i.badDate ? `<span class="muted">${t('Date not understood:')} ${esc(i.badDate)}</span>` : ''}</td></tr>`).join('');
   const d = document.createElement('dialog');
   d.className = 'wide';
-  d.innerHTML = `<h2>${t('Inventory')}</h2>${items.length ? `<div class="inv"><table><thead><tr><th>${t('Name')}</th><th>${t('What')}</th><th>${t('Responsible')}</th><th>${t('Next date')}</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p>${t('Nothing yet: use Add….')}</p>`}
+  const present = [...new Set(items.map(i => i.kind))];
+  d.innerHTML = `<h2>${t('Inventory')}</h2>${present.length > 1 ? `<label>${t('Show')} <select class="only"><option value="">${t('Everything')}</option>${present.map(k => `<option value="${k}">${t(kinds[k])}</option>`).join('')}</select></label>` : ''}${items.length ? `<div class="inv"><table><thead><tr><th>${t('Name')}</th><th>${t('What')}</th><th>${t('Responsible')}</th><th>${t('Next date')}</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p>${t('Nothing yet: use Add….')}</p>`}
     <p class="hint">${t('For a spreadsheet:')} <code>configmagic inventory --csv</code></p>
     <div class="row"><button type="button" class="no">${t('Close')}</button></div>`;
   document.body.append(d);
+  const only = d.querySelector('.only');
+  if (only) only.onchange = () => d.querySelectorAll('tbody tr').forEach(r => { r.hidden = !!only.value && r.dataset.kind !== only.value; });
   d.querySelector('.no').onclick = () => d.close();
   d.onclose = () => d.remove();
   d.showModal();
@@ -624,7 +627,7 @@ const select = guard(async name => {
     </div>
     <div class="panel" role="tabpanel" id="panel-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
     <div class="row"><button id="fossilui">Open Fossil UI</button><button id="openf">Open folder</button><button type="button" class="link" id="opchange">Change the program that opens the folder</button></div>
-    <div class="row"><button id="addthing">Add…</button><button id="inventory">Inventory</button><span class="muted">Computers, subscriptions, servers, accesses: add them, and see what is due</span></div>
+    <div class="row"><button id="addthing">Add…</button><button id="inventory">Inventory</button><span class="muted">Equipment, servers, changes, incidents and more: add them, and see what is due</span></div>
     <h2>Pending changes</h2>
     ${files ? `<ul>${files}</ul>` : '<p class="muted">Working tree is clean.</p>'}
     <div class="row"><input id="cmsg" placeholder="Commit message"><button class="primary" id="commit">Commit</button><button id="showdiff">Show diff</button></div>

@@ -41,6 +41,7 @@ No database: the files remain the truth, and the lists are made again from them.
 ### Built so far (after v0.2.7)
 
 - **Add…** also takes a computer, equipment, a subscription and a password manager or vault; the template **Computers and subscriptions** starts a project for them.
+- The template **IT operations**, and records for changes, incidents, problems, releases, test campaigns, environments and architecture.
 - **Inventory** (app, and `configmagic inventory [--csv]`): one project, on this machine, what is due first. Not yet: several projects at once, the server and Android, reminders by e-mail, pages of the wiki (accesses, suppliers).
 
 ## What we would not do

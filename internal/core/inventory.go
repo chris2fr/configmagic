@@ -23,6 +23,7 @@ type Item struct {
 	Kind        string      `json:"kind"`
 	Name        string      `json:"name"`
 	Path        string      `json:"path"`
+	Status      string      `json:"status"`
 	Responsible string      `json:"responsible"`
 	Due         string      `json:"due"`      // the earliest renewal or end of warranty, YYYY-MM-DD
 	DueLabel    string      `json:"dueLabel"` // the line it comes from
@@ -33,7 +34,10 @@ type Item struct {
 }
 
 var (
-	dueLabels  = []string{"Renew before", "Warranty until", "À renouveler avant", "Garantie jusqu’au", "Продлить до", "Гарантия до"}
+	dueLabels    = []string{"Renew before", "Warranty until", "Planned for", "À renouveler avant", "Garantie jusqu’au", "Prévu le", "Продлить до", "Гарантия до", "Запланировано на"}
+	statusLabels = []string{"Status", "État", "Статус"}
+	// a record in one of these states is over: its dates are no longer to come
+	overWords  = []string{"done", "closed", "cancelled", "rejected", "fait", "terminé", "clos", "annulé", "refusé", "сделано", "готово", "закрыт", "отмен", "отклон"}
 	respLabels = []string{"Responsible", "Responsable", "Ответственный"}
 	itemLineRe = regexp.MustCompile(`^- ([^:\n]+?) ?:\s*(.*)$`)
 )
@@ -44,7 +48,7 @@ func readDate(label, v string) (time.Time, bool) {
 	word, _, _ := strings.Cut(strings.TrimSpace(v), " ")
 	word = strings.TrimRight(word, ",;.")
 	layouts := []string{"2006-01-02", "02.01.2006"}
-	if label != "Renew before" && label != "Warranty until" {
+	if label != "Renew before" && label != "Warranty until" && label != "Planned for" {
 		layouts = append(layouts, "02/01/2006")
 	}
 	for _, l := range layouts {
@@ -72,6 +76,9 @@ func readItem(kind, path, text string, today time.Time) Item {
 			v = ""
 		}
 		it.Fields = append(it.Fields, [2]string{label, v})
+		if slices.Contains(statusLabels, label) {
+			it.Status = v
+		}
 		if slices.Contains(respLabels, label) {
 			resp = true
 			if v != "" {
@@ -91,6 +98,13 @@ func readItem(kind, path, text string, today time.Time) Item {
 		}
 	}
 	it.NoOne = resp && it.Responsible == ""
+	word := strings.ToLower(it.Status)
+	for _, o := range overWords {
+		if strings.HasPrefix(word, o) {
+			it.Due, it.DueLabel, it.Days, it.NoOne = "", "", 0, false
+			break
+		}
+	}
 	return it
 }
 
@@ -101,6 +115,15 @@ func Inventory(dir string, now time.Time) ([]Item, error) {
 	}
 	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC)
 	out, seen := []Item{}, map[string]bool{}
+	// an example in any language: two languages may share a folder ("incidents")
+	examples := map[string]bool{}
+	for _, lang := range []string{"en", "fr", "ru"} {
+		for _, kind := range AddKinds {
+			if s, ok := section(lang, "file", kind); ok {
+				examples[filepath.Base(filepath.FromSlash(s.title))] = true
+			}
+		}
+	}
 	for _, kind := range AddKinds {
 		if kind == "access" {
 			continue
@@ -110,8 +133,7 @@ func Inventory(dir string, now time.Time) ([]Item, error) {
 			if !ok {
 				continue
 			}
-			folder, example := filepath.Split(filepath.FromSlash(s.title))
-			folder = filepath.Clean(folder)
+			folder := filepath.Dir(filepath.FromSlash(s.title))
 			// a folder that is a link could lead out of the project
 			if st, err := os.Lstat(filepath.Join(dir, folder)); err != nil || !st.IsDir() {
 				continue
@@ -122,7 +144,7 @@ func Inventory(dir string, now time.Time) ([]Item, error) {
 			}
 			for _, e := range entries {
 				rel := filepath.ToSlash(filepath.Join(folder, e.Name()))
-				if seen[rel] || !e.Type().IsRegular() || !strings.HasSuffix(e.Name(), ".md") || e.Name() == example || strings.EqualFold(e.Name(), "README.md") {
+				if seen[rel] || !e.Type().IsRegular() || !strings.HasSuffix(e.Name(), ".md") || examples[e.Name()] || strings.EqualFold(e.Name(), "README.md") {
 					continue
 				}
 				seen[rel] = true
@@ -172,7 +194,7 @@ func InventoryCSV(items []Item) string {
 	}
 	var b bytes.Buffer
 	w := csv.NewWriter(&b)
-	head := []string{"kind", "name", "file", "next date", "days left"}
+	head := []string{"kind", "name", "file", "next date", "days left"} // the status is one of the lines
 	for _, l := range labels {
 		head = append(head, cell(l))
 	}

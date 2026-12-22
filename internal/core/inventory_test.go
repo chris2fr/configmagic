@@ -16,7 +16,7 @@ func TestInventory(t *testing.T) {
 			have = append(have, AddFields(kind, lang)...)
 		}
 	}
-	for _, l := range append(append([]string{}, dueLabels...), respLabels...) {
+	for _, l := range append(append(append([]string{}, dueLabels...), respLabels...), statusLabels...) {
 		if !slices.Contains(have, l) {
 			t.Errorf("no template has a line %q", l)
 		}
@@ -30,6 +30,15 @@ func TestInventory(t *testing.T) {
 		t.Fatal(err)
 	}
 	now := time.Date(2026, 12, 22, 15, 0, 0, 0, time.UTC)
+	for _, lang := range []string{"en", "fr", "ru"} {
+		ops, err := InitFrom("ops-"+lang, filepath.Join(d, "ops-"+lang), "operations", lang)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if items, err := Inventory(ops, now); err != nil || len(items) != 0 {
+			t.Error(lang, "the examples are not things", items, err)
+		}
+	}
 	if items, err := Inventory(dir, now); err != nil || len(items) != 0 {
 		t.Fatal("the examples are not things", items, err)
 	}
@@ -55,6 +64,11 @@ func TestInventory(t *testing.T) {
 	}
 	if s := InventoryCSV(items); !strings.Contains(s, "'=Domaine") || strings.Count(s, "\n") != 4 {
 		t.Error(s)
+	}
+	for _, over := range []string{"Done", "Terminé le 3", "Закрыто"} {
+		if it := readItem("change", "changes/x.md", "- Status: "+over+"\n- Planned for: 2026-01-01\n", now); it.Due != "" || it.Status != over {
+			t.Error("a finished change is still to come", it)
+		}
 	}
 	if it := readItem("server", "servers/x.md", "- Renew before: 03/04/2027\n", now); it.Due != "" || it.BadDate == "" {
 		t.Error("an ambiguous date was read", it)

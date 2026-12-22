@@ -16,7 +16,8 @@ import (
 // they are the lines of the files in the same three languages.
 
 // AddKinds are what can be added.
-var AddKinds = []string{"computer", "equipment", "subscription", "vault", "server", "service", "access"}
+var AddKinds = []string{"computer", "equipment", "subscription", "vault", "server", "service", "access",
+	"change", "incident", "problem", "release", "campaign", "environment", "component"}
 
 var lineRe = regexp.MustCompile(`(?m)^- ([^:\n]+?)( ?:) …$`)
 
