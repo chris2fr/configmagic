@@ -1,6 +1,6 @@
 # Templates: starting from something
 
-A proposal (December 2026). The pages to copy exist ([docs/start/templates.md](../docs/start/templates.md)). **Step 1 is built** (2026-12-22, for v0.2.7): in the app, `configmagic init --template`, and on the request page when the server switches it on (`services.configmagic.access.modeles`). The text is in `templates/en.txt`, `fr.txt` and `ru.txt`. Steps 2 and 3 are not built.
+A proposal (December 2026). The pages to copy exist ([docs/start/templates.md](../docs/start/templates.md)). **Step 1 is built** (2026-12-22, for v0.2.7): in the app, `configmagic init --template`, and on the request page when the server switches it on (`services.configmagic.access.modeles`). The text is in `templates/en.txt`, `fr.txt` and `ru.txt`. Part of step 2 is built: **Add…** a server, a service or an access, in the app. Step 3 is not built.
 
 ## Why
 

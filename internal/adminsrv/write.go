@@ -21,7 +21,7 @@ import (
 
 // defaultCaps lets a contributor clone, check in files, use wiki and tickets
 // and change their own password; no administration.
-const defaultCaps = "ghijkmnoprwc"
+const defaultCaps = "fghijkmnoprwc"
 
 // Everyone is the one wildcard a list may hold: whoever the sign-in lets through.
 // Only a global administrator may add it, and it is only the list's wish: a gate that

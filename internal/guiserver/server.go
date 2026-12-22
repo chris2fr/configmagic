@@ -268,6 +268,20 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("/api/syncstatus", s.guard(s.withGroup(func(d string, _ *http.Request) (any, error) {
 		return core.SyncStatus(d), nil
 	})))
+	mux.HandleFunc("/api/addfields", s.guard(func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, core.AddFields(r.URL.Query().Get("kind"), r.URL.Query().Get("lang")), nil)
+	}))
+	mux.HandleFunc("/api/addentry", s.guard(mustPost(s.withGroup(func(d string, r *http.Request) (any, error) {
+		var c struct {
+			Kind, Lang, Name string
+			Values           []string
+		}
+		if err := json.NewDecoder(io.LimitReader(r.Body, 1<<14)).Decode(&c); err != nil {
+			return nil, err
+		}
+		p, err := core.AddEntry(d, c.Kind, c.Lang, c.Name, c.Values)
+		return map[string]any{"path": p}, err
+	}))))
 	mux.HandleFunc("/api/templates", s.guard(func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, core.Templates(r.URL.Query().Get("lang")), nil)
 	}))

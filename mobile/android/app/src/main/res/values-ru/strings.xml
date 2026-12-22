@@ -192,4 +192,9 @@
     <string name="req_signed">Вы вошли:</string>
     <string name="req_sent">Запрос отправлен. Кто-то из администраторов проекта рассмотрит его и ответит вам сам; отсюда вам письмо не придёт.</string>
     <string name="req_fail">Не удалось отправить запрос:</string>
+    <string name="adm_reader">Читатель</string>
+    <string name="adm_contributor">Участник</string>
+    <string name="adm_administrator">Администратор</string>
+    <string name="adm_custom">Особые права</string>
+    <string name="adm_details">Подробности (буквы Fossil)…</string>
 </resources>

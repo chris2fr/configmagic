@@ -156,7 +156,7 @@ func TestEditing(t *testing.T) {
 	if !strings.Contains(get(s, "/api/users?project=sviatlana", "boss@example.org").Body.String(), "a@example.org") {
 		t.Error("not listed")
 	}
-	if !strings.Contains(get(s, "/api/users?project=sviatlana", "boss@example.org").Body.String(), "ghijkmnoprwc") {
+	if !strings.Contains(get(s, "/api/users?project=sviatlana", "boss@example.org").Body.String(), "fghijkmnoprwc") {
 		t.Error("default rights missing check-in")
 	}
 	// last administrator is protected

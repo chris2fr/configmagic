@@ -212,12 +212,14 @@ func (s *Server) requestRoutes(mux *http.ServeMux, proj func(func(http.ResponseW
 					return nil, 500, s.failed(c.Project, "mark the request accepted", err, "the address was added, but the request could not be marked as accepted: answer it again")
 				}
 				s.audit(actor, c.Project, "request-accept", r.Email)
+				s.notifyAnswer(*r, true)
 				return map[string]any{"ok": true, "account": s.ensureAccount(c.Project, r.Email, actor, us)}, 200, nil
 			}
 			if err := r.setStatus(statRefused); err != nil {
 				return nil, 500, s.failed(c.Project, "mark the request refused", err, "could not mark the request as refused")
 			}
 			s.audit(actor, c.Project, "request-refuse", r.Email)
+			s.notifyAnswer(*r, false)
 			return map[string]any{"ok": true}, 200, nil
 		})
 	}

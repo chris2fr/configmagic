@@ -6,6 +6,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 )
 
 // A request is e-mailed to the project's administrators and the global ones, one message each,
@@ -79,5 +80,18 @@ func TestNotifyRequest(t *testing.T) {
 	head, body, _ := strings.Cut(data[0], "\r\n\r\n")
 	if strings.Contains(head, "Bcc") || !strings.Contains(body, "> Bcc: evil@example.org") || !strings.Contains(body, "sviatlana") || !strings.Contains(body, "admin.example.org") {
 		t.Errorf("message: %q", data[0])
+	}
+}
+
+// The person is told the answer, with the project's address when accepted.
+func TestAnswerMail(t *testing.T) {
+	r := accessRequest{ID: "1", Email: "new@example.org", Project: "sviatlana"}
+	yes := string(answerMail("cm@example.org", r, true, "https://fossil.example.org/sviatlana", time.Now()))
+	no := string(answerMail("cm@example.org", r, false, "https://fossil.example.org/sviatlana", time.Now()))
+	if !strings.Contains(yes, "To: new@example.org\r\n") || !strings.Contains(yes, "fossil.example.org/sviatlana") || !strings.Contains(yes, "You now have access") {
+		t.Error(yes)
+	}
+	if !strings.Contains(no, "was not accepted") || strings.Contains(no, "fossil.example.org") {
+		t.Error(no)
 	}
 }

@@ -4,16 +4,15 @@ Ideas for later. The first section is in the order we suggest; the others are in
 
 ## First: what users met (December 2026)
 
-From [people](design/user-review-2026-12.md) and [situations](design/user-review-2026-12-situations.md). Done already: the secret check, projects public by accident, search on in new projects, an account as soon as a request is accepted, plain words when two people change the same lines.
+From [people](design/user-review-2026-12.md) and [situations](design/user-review-2026-12-situations.md). Done already: the secret check, projects public by accident, search on in new projects, an account as soon as a request is accepted, plain words when two people change the same lines, rights in plain words, the answer to an access request by e-mail, contributors creating wiki pages (all three for v0.2.7).
 
-1. **Templates**: starting a project from one is built (2026-12-22, for v0.2.7). Next: "Add…" a server, a service, an access from a short form. See [the proposal](design/templates.md).
+1. **Templates**: starting from one, and "Add…" a server, a service or an access in the app, are built (2026-12-22, for v0.2.7). Next: supplier, procedure, person; on Android and in the console; a project's own forms. See [the proposal](design/templates.md).
 2. **People.** For global administrators: one person, all their projects, their last visit, and "Remove from everything". Answers "what can they still reach?" when someone leaves, and the yearly check.
 3. **Search everywhere.** One search over all the projects a person may read, and search in the Android app.
 4. **Rename and delete wiki pages**: built for Android on 2026-12-22, for v0.2.6. Later: in the console, and links in tickets and the forum.
 5. **What is coming, what is missing.** Renewals by date; no one responsible; nowhere said where the credentials are.
 6. **Choosing between two versions** side by side, when two people changed the same lines.
-7. **Rights in plain words.** Reader, contributor, administrator; Fossil's letters under "details".
-8. **Tell people the answer** to their request by e-mail. The command line in French and Russian.
+7. **Command line** in French and Russian.
 
 ## Manage SSH keys from a web interface
 

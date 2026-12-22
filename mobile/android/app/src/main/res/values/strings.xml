@@ -192,4 +192,9 @@
     <string name="req_signed">Signed in:</string>
     <string name="req_sent">Request sent. A person who administers the project will look at it and answer you themselves; you will get no e-mail from here.</string>
     <string name="req_fail">The request could not be sent:</string>
+    <string name="adm_reader">Reader</string>
+    <string name="adm_contributor">Contributor</string>
+    <string name="adm_administrator">Administrator</string>
+    <string name="adm_custom">Custom rights</string>
+    <string name="adm_details">Details (Fossil’s letters)…</string>
 </resources>

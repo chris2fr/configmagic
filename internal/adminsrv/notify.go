@@ -64,6 +64,48 @@ func (s *Server) notifyRequest(r accessRequest) {
 	}()
 }
 
+// notifyAnswer e-mails the person who asked, once an administrator has answered. Like the
+// message to the administrators, it goes on the side.
+func (s *Server) notifyAnswer(r accessRequest, accepted bool) {
+	if s.cfg.Notify.SMTP == "" {
+		return
+	}
+	s.mail.Add(1)
+	go func() {
+		defer s.mail.Done()
+		msg := answerMail(s.cfg.Notify.From, r, accepted, s.projectURL(r.Project), time.Now())
+		if err := s.cfg.Notify.send(r.Email, msg); err != nil {
+			log.Printf("admin: the answer to request %s was not sent: %v", r.ID, err)
+		}
+	}()
+}
+
+func answerMail(from string, r accessRequest, accepted bool, projectURL string, now time.Time) []byte {
+	var body bytes.Buffer
+	subject := "access refused / accès refusé"
+	if accepted {
+		subject = "access granted / accès accordé"
+		fmt.Fprintf(&body, "You now have access to the project %s. Sign in with %s.\nVous avez maintenant accès au projet %s. Connectez-vous avec %s.\n", r.Project, r.Email, r.Project, r.Email)
+		if projectURL != "" {
+			fmt.Fprintf(&body, "\n%s\n", projectURL)
+		}
+	} else {
+		fmt.Fprintf(&body, "Your request for access to the project %s was not accepted. To know why, ask the person who runs it.\nVotre demande d'accès au projet %s n'a pas été acceptée. Pour en connaître la raison, adressez-vous à la personne qui s'en occupe.\n", r.Project, r.Project)
+	}
+	return mailMessage(from, r.Email, "ConfigMagic: "+subject+" – "+r.Project, body.Bytes(), now)
+}
+
+// mailMessage puts a plain text into a message. Nothing a person typed goes in a header.
+func mailMessage(from, to, subject string, body []byte, now time.Time) []byte {
+	var m bytes.Buffer
+	fmt.Fprintf(&m, "From: %s\r\nTo: %s\r\nSubject: %s\r\nDate: %s\r\nAuto-Submitted: auto-generated\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n",
+		from, to, mime.QEncoding.Encode("utf-8", subject), now.Format(time.RFC1123Z))
+	q := quotedprintable.NewWriter(&m)
+	_, _ = q.Write(body)
+	_ = q.Close()
+	return m.Bytes()
+}
+
 // requestMail writes the message. Everything the person typed goes in the body, never in a header;
 // the address and the project name have been checked against their patterns.
 func requestMail(from, to string, r accessRequest, adminURL string, now time.Time) []byte {
@@ -75,13 +117,7 @@ func requestMail(from, to string, r accessRequest, adminURL string, now time.Tim
 	if adminURL != "" {
 		fmt.Fprintf(&body, "Accept or refuse / Accepter ou refuser : %s\n", adminURL)
 	}
-	var m bytes.Buffer
-	fmt.Fprintf(&m, "From: %s\r\nTo: %s\r\nSubject: %s\r\nDate: %s\r\nAuto-Submitted: auto-generated\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n",
-		from, to, mime.QEncoding.Encode("utf-8", "ConfigMagic: access request / demande d'accès – "+r.Project), now.Format(time.RFC1123Z))
-	q := quotedprintable.NewWriter(&m)
-	_, _ = q.Write(body.Bytes())
-	_ = q.Close()
-	return m.Bytes()
+	return mailMessage(from, to, "ConfigMagic: access request / demande d'accès – "+r.Project, body.Bytes(), now)
 }
 
 // send delivers one message, over TLS unless the mail server is this machine.

@@ -127,7 +127,30 @@ class AdminScreen(
             .setPositiveButton(R.string.adm_ok, null).show()
     }
 
+    // rights in plain words; the letters are Fossil's
+    private val roles = listOf(R.string.adm_reader to "ghjopr", R.string.adm_contributor to "fghijkmnoprwc", R.string.adm_administrator to "afghijkmnoprwc")
+
+    private fun roleName(caps: String): String = s(
+        when {
+            'a' in caps || 's' in caps -> R.string.adm_administrator
+            'i' in caps -> R.string.adm_contributor
+            caps.isNotEmpty() && caps.all { it in "ghjoprz2" } -> R.string.adm_reader
+            else -> R.string.adm_custom
+        },
+    )
+
     private fun rights(name: String, login: String, caps: String) {
+        val names = (roles.map { s(it.first) } + s(R.string.adm_details)).toTypedArray()
+        MaterialAlertDialogBuilder(activity).setTitle(s(R.string.adm_rightsfor) + " " + login)
+            .setItems(names) { _, i ->
+                if (i < roles.size) act(name, "/api/users/caps", "email" to login, "caps" to roles[i].second) { load() }
+                else letters(name, login, caps)
+            }
+            .setNegativeButton(R.string.adm_cancel, null)
+            .show()
+    }
+
+    private fun letters(name: String, login: String, caps: String) {
         val on = BooleanArray(CAPS.size) { CAPS[it] in caps }
         val labels = CAPS.map { cap ->
             s(activity.resources.getIdentifier("adm_cap_$cap", "string", activity.packageName)) + "  ($cap)"
@@ -236,7 +259,7 @@ class AdminScreen(
         c.each(state.users, "users") { u ->
             val login = u.optString("login")
             val caps = u.optString("caps")
-            c.button("$login · $caps") {
+            c.button("$login · ${roleName(caps)}") {
                 val choices = arrayOf(s(R.string.adm_rights), s(R.string.adm_reset), s(R.string.adm_del))
                 MaterialAlertDialogBuilder(activity).setTitle(login).setItems(choices) { _, i ->
                     when (i) {

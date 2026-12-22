@@ -99,6 +99,18 @@ func (a *App) Commit(group, message string) (text, error) {
 	return a.run(group, func(d string) (string, error) { return core.Snapshot(d, message) })
 }
 
+// AddFields are the questions of "Add…"; AddEntry writes the answers in the project.
+func (a *App) AddFields(kind, lang string) []string { return core.AddFields(kind, lang) }
+
+func (a *App) AddEntry(group, kind, lang, name string, values []string) (map[string]string, error) {
+	d, err := core.GroupDir(group)
+	if err != nil {
+		return nil, err
+	}
+	p, err := core.AddEntry(d, kind, lang, name, values)
+	return map[string]string{"path": p}, err
+}
+
 func (a *App) Rollback(group, version string) (text, error) {
 	return a.run(group, func(d string) (string, error) { return core.Rollback(d, version) })
 }

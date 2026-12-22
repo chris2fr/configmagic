@@ -27,6 +27,7 @@ In the table, **Yes** means it does it, **Partly** is explained in the note, and
 | Sync with the server (including servers behind single sign-on) | Partly: `fossil sync` works, but not behind the sign-in gate | Yes | No | No |
 | Start a new project | No | Yes | No | No |
 | Start it with pages, files and ticket types (from v0.2.7) | No | Yes | No | No |
+| "Add…" a server, a service or an access from a short form (from v0.2.7) | No | Yes | No | No |
 
 ## Wiki, tickets and discussion
 

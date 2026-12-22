@@ -192,4 +192,9 @@
     <string name="req_signed">Connecté :</string>
     <string name="req_sent">Demande envoyée. Une personne qui administre le projet l’examinera ; elle vous répondra elle-même ; vous ne recevrez pas d’e-mail d’ici.</string>
     <string name="req_fail">La demande n’a pas pu être envoyée :</string>
+    <string name="adm_reader">Lecteur</string>
+    <string name="adm_contributor">Contributeur</string>
+    <string name="adm_administrator">Administrateur</string>
+    <string name="adm_custom">Droits sur mesure</string>
+    <string name="adm_details">Détails (lettres de Fossil)…</string>
 </resources>

@@ -342,6 +342,8 @@ const desktopCalls = {
   diff: (A, p) => A.Diff(p.group),
   log: (A, p) => A.Log(p.group),
   commit: (A, p) => A.Commit(p.group, p.message || ''),
+  addfields: (A, p) => A.AddFields(p.kind, p.lang),
+  addentry: (A, p) => A.AddEntry(p.group, p.body.kind, p.body.lang, p.body.name, p.body.values),
   rollback: (A, p) => A.Rollback(p.group, p.version || ''),
   update: (A, p) => A.Update(p.group),
   sync: (A, p) => A.Sync(p.group),
@@ -550,6 +552,37 @@ async function showAccount(name) {
     $('rlogin').onclick = guard(() => openSignin(a.address));
   }
 }
+// rights in plain words; the letters are Fossil's
+const ROLES = { reader: 'ghjopr', contributor: 'fghijkmnoprwc', admin: 'afghijkmnoprwc' };
+const roleOf = c => /[as]/.test(c) ? 'admin' : c.includes('i') ? 'contributor' : /^[ghjoprz2]+$/.test(c) ? 'reader' : '';
+// "Add…": the questions come from the templates, in the language of the page
+async function addDialog(group) {
+  const d = document.createElement('dialog');
+  d.innerHTML = `<form method="dialog"><h2>${t('Add…')}</h2>
+    <label>${t('What')} <select class="kind"><option value="server">${t('A server')}</option><option value="service">${t('A service')}</option><option value="access">${t('An access')}</option></select></label>
+    <label>${t('Name')} <input class="aname" maxlength="80" required></label><div class="qs"></div>
+    <p class="hint">${t('Never a password or key: write where it is kept.')}</p>
+    <p class="err" role="alert"></p>
+    <div class="row"><button type="button" class="primary ok">${t('Add')}</button><button type="button" class="no">${t('Cancel')}</button></div></form>`;
+  document.body.append(d);
+  const q = s => d.querySelector(s), l = lang;
+  const fill = async () => {
+    const list = await api('addfields', { kind: q('.kind').value, lang: l });
+    q('.qs').innerHTML = list.map(f => `<label>${esc(f)} <input class="q" maxlength="300"></label>`).join('');
+  };
+  q('.kind').onchange = fill;
+  q('.no').onclick = () => d.close();
+  d.onclose = () => d.remove();
+  q('.ok').onclick = async () => {
+    q('.err').textContent = '';
+    try {
+      const r = await api('addentry', { group, body: { kind: q('.kind').value, lang: l, name: q('.aname').value, values: [...d.querySelectorAll('.q')].map(x => x.value) } }, true);
+      d.close(); toast(t('Added') + ' ' + r.path); select(group);
+    } catch (e) { q('.err').textContent = trErr(e.message); }
+  };
+  await fill(); d.showModal(); q('.aname').focus();
+}
+
 const select = guard(async name => {
   showPage(null);
   if (name !== cur) tab = 'changes';
@@ -568,6 +601,7 @@ const select = guard(async name => {
     </div>
     <div class="panel" role="tabpanel" id="panel-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
     <div class="row"><button id="fossilui">Open Fossil UI</button><button id="openf">Open folder</button><button type="button" class="link" id="opchange">Change the program that opens the folder</button></div>
+    <div class="row"><button id="addthing">Add…</button><span class="muted">A server, a service or an access, from a short form</span></div>
     <h2>Pending changes</h2>
     ${files ? `<ul>${files}</ul>` : '<p class="muted">Working tree is clean.</p>'}
     <div class="row"><input id="cmsg" placeholder="Commit message"><button class="primary" id="commit">Commit</button><button id="showdiff">Show diff</button></div>
@@ -630,7 +664,7 @@ const select = guard(async name => {
       <div class="row"><label for="acproj">Project on the administration site</label><select id="acproj"></select></div>
       <p id="acpw" role="status" hidden></p>
       <table id="actable"><caption class="muted">Accounts of this project</caption><thead><tr><th scope="col">Account</th><th scope="col">Rights</th><th scope="col">Actions</th></tr></thead><tbody></tbody></table>
-      <div class="row"><input id="acemail" placeholder="e-mail of the new account"><input id="accaps" placeholder="rights (empty = default)"><button class="primary" id="accreate">Create account</button></div>
+      <div class="row"><input id="acemail" placeholder="e-mail of the new account"><select id="accaps" aria-label="Rights"><option value="ghjopr">Reader</option><option value="fghijkmnoprwc" selected>Contributor</option><option value="afghijkmnoprwc">Administrator</option></select><button class="primary" id="accreate">Create account</button></div>
       <h3>Access requests</h3>
       <p class="muted" id="rqmsg" role="status"></p>
       <ul id="rqlist" class="plain"></ul>
@@ -699,10 +733,12 @@ const select = guard(async name => {
     const load = guard(async () => {
       const r = await api('admin', { op: 'users', project: sel.value });
       $('actable').querySelector('tbody').innerHTML = r.users.map((u, i) => `<tr><th scope="row">${esc(u.login)}</th>
-        <td><input class="accaps" data-i="${i}" value="${esc(u.caps)}" aria-label="${t('Rights of')} ${esc(u.login)}" size="14"></td>
+        <td><select class="acrole" data-i="${i}" aria-label="${t('Rights of')} ${esc(u.login)}">${[['reader', 'Reader'], ['contributor', 'Contributor'], ['admin', 'Administrator'], ['', 'Other']].map(([k, w]) => `<option value="${k ? ROLES[k] : ''}"${roleOf(u.caps) === k ? ' selected' : ''}>${t(w)}</option>`).join('')}</select>
+        <details><summary>${t('Details')}</summary><input class="accaps" data-i="${i}" value="${esc(u.caps)}" aria-label="${t('Fossil letters of')} ${esc(u.login)}" size="14"></details></td>
         <td><button data-a="save" data-i="${i}" aria-label="${t('Save rights of')} ${esc(u.login)}">${t('Save rights')}</button>
         <button data-a="pw" data-i="${i}" aria-label="${t('New password for')} ${esc(u.login)}">${t('New password')}</button>
         <button data-a="del" data-i="${i}" aria-label="${t('Delete')} ${esc(u.login)}">${t('Delete')}</button></td></tr>`).join('');
+      $('actable').querySelectorAll('.acrole').forEach(s => s.onchange = () => { if (s.value) $('actable').querySelector(`.accaps[data-i="${s.dataset.i}"]`).value = s.value; });
       $('actable').querySelectorAll('button').forEach(b => b.onclick = guard(async () => {
         const u = r.users[+b.dataset.i], p = sel.value;
         if (b.dataset.a === 'save') { await api('admin', { op: 'caps', project: p, email: u.login, caps: $('actable').querySelector(`.accaps[data-i="${b.dataset.i}"]`).value.trim() }, true); toast('Saved'); }
@@ -752,6 +788,7 @@ const select = guard(async name => {
   $('commit').onclick = guard(async () => { const r = await api('commit', { group: name, message: $('cmsg').value }, true); toast(r.text || 'Committed'); select(name); });
   $('showdiff').onclick = guard(async () => { const r = await api('diff', { group: name }); const d = $('diff'); d.hidden = false;
     d.innerHTML = r.text ? r.text.split('\n').map(l => `<div class="${l[0] === '+' ? 'add' : l[0] === '-' ? 'del' : ''}">${esc(l)}</div>`).join('') : t('No differences in tracked files (new files are added on commit).'); });
+  $('addthing').onclick = guard(() => addDialog(name));
   $('rb').onclick = guard(async () => { await api('rollback', { group: name, version: $('ver').value }, true); toast(t('Checked out') + ' ' + $('ver').value); select(name); });
   $('up').onclick = guard(async () => { await api('update', { group: name }, true); toast('At latest version'); select(name); });
 });

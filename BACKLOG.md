@@ -8,11 +8,11 @@ From [people](design/user-review-2026-12.md) and [situations](design/user-review
 
 - **Search**: projects made before v0.2.6 have it off; turn it on for each (administration page), or for all at once.
 - **Allowed list**: a person added there by hand still waits for the accounts service before they can work; only an accepted request makes the account at once.
-- **Refused request**: said on the request page, not by e-mail.
+- **Answer e-mails** (v0.2.7) have only been tested as text: check one arrives from the real mail server.
 - **New ticket**: Fossil's fields ("Subsystem", "Code Defect") are about software.
-- **Android wiki**: renaming and deleting are untried on a real phone; a contributor with the default rights can delete but not rename (it needs `f`, creating pages).
+- **Android wiki**: renaming and deleting are untried on a real phone.
 - **Command line**: in English only.
-- **Default rights** (`ghijkmnoprwc`) lack `f`: a contributor cannot create a wiki page. To decide.
+- **Contributors made before v0.2.7** lack `f` (creating wiki pages): choose "Contributor" again for them, or add a bulk update.
 - **New projects** show "Unnamed Fossil Project" when made with plain Fossil.
 - **App**: "Go to version" has to be typed; let it be chosen in the history.
 - **Website**: code colouring is loaded from cdnjs; the menu takes three lines at about 1100 pixels.
