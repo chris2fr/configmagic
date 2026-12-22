@@ -23,14 +23,17 @@ type CheckStep struct {
 var probeHTTP = &http.Client{Timeout: 20 * time.Second,
 	CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 
-// probe asks the server for the project's sync address and says what status came back, with
-// the address asked and, after a redirection, the one it points to.
+// probe sends an empty sync message to the project's sync address and says what status came
+// back, with the address asked and, after a redirection, the one it points to. It must be a
+// POST: Fossil itself redirects a GET of /xfer, which looks like a sign-in gate refusing.
+// A 200 that is not a Fossil answer (a login page) comes back as 401.
 func probe(remote, user, password string) (int, string, error) {
 	address := strings.TrimRight(remote, "/") + "/xfer"
-	req, err := http.NewRequest("GET", address, nil)
+	req, err := http.NewRequest("POST", address, strings.NewReader("\n"))
 	if err != nil {
 		return 0, "", err
 	}
+	req.Header.Set("Content-Type", "application/x-fossil-debug")
 	if password != "" {
 		req.SetBasicAuth(user, password)
 	}
@@ -45,7 +48,11 @@ func probe(remote, user, password string) (int, string, error) {
 		to.User, to.RawQuery, to.Fragment = nil, "", ""
 		seen += " → " + to.String()
 	}
-	return resp.StatusCode, seen, nil
+	code := resp.StatusCode
+	if code == http.StatusOK && !strings.HasPrefix(resp.Header.Get("Content-Type"), "application/x-fossil") {
+		code = http.StatusUnauthorized
+	}
+	return code, seen, nil
 }
 
 // AutosyncCheck tries, one after the other, the things auto-sync needs for the project in dir and
@@ -122,7 +129,7 @@ func AutosyncCheck(dir string) []CheckStep {
 
 	code, seen, err := probe(real, t.User, t.Token)
 	name := "Check if the server accepts the sync token"
-	info := fmt.Sprintf("%d: GET %s", code, seen)
+	info := fmt.Sprintf("%d: POST %s", code, seen)
 	switch {
 	case err != nil:
 		add(name, "fail", "The server could not be reached.", strings.ReplaceAll(err.Error(), t.Token, "****"))

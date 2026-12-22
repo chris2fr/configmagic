@@ -2,9 +2,11 @@ package core
 
 import (
 	"encoding/json"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"os/exec"
 	"path/filepath"
 	"testing"
 	"time"
@@ -32,7 +34,7 @@ func TestAutosyncCheck(t *testing.T) {
 			case mode == "redirect":
 				http.Redirect(w, r, "/oauth2/start", http.StatusFound)
 			case mode == "ok" && ok && user == "a@x.org" && pw == "cmt_x":
-				w.WriteHeader(200)
+				w.Header().Set("Content-Type", "application/x-fossil-debug")
 			default:
 				w.WriteHeader(401)
 			}
@@ -67,7 +69,7 @@ func TestAutosyncCheck(t *testing.T) {
 	if err := SetPrefs(Prefs{AdminURL: srv.URL}); err != nil {
 		t.Fatal(err)
 	}
-	if s := last(); s.Status != "fail" || s.Info != "302: GET "+srv.URL+"/p/xfer → "+srv.URL+"/oauth2/start" {
+	if s := last(); s.Status != "fail" || s.Info != "302: POST "+srv.URL+"/p/xfer → "+srv.URL+"/oauth2/start" {
 		t.Errorf("redirecting gate: %+v", s)
 	}
 	mode = "ok"
@@ -88,5 +90,38 @@ func TestProbeSaysWhere(t *testing.T) {
 	code, seen, err := probe(srv.URL+"/demo/", "u", "p")
 	if err != nil || code != 302 || seen != srv.URL+"/demo/xfer → "+srv.URL+"/login" {
 		t.Errorf("%d %q %v", code, seen, err)
+	}
+}
+
+// A real Fossil server must pass the probe: it redirects a GET of /xfer but answers a POST.
+func TestProbeRealFossil(t *testing.T) {
+	repo := filepath.Join(t.TempDir(), "r.fossil")
+	if _, err := RunFossil(t.TempDir(), "init", repo, "--admin-user", "tester"); err != nil {
+		t.Skip("fossil unavailable:", err)
+	}
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, port, _ := net.SplitHostPort(l.Addr().String())
+	l.Close()
+	bin, _ := fossilBinary()
+	cmd := exec.Command(bin, "server", "--localhost", "--port", port, repo)
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = cmd.Process.Kill(); _ = cmd.Wait() }()
+	for i := 0; ; i++ {
+		code, seen, err := probe("http://127.0.0.1:"+port, "u", "p")
+		if err == nil {
+			if code != 200 {
+				t.Errorf("%d %s", code, seen)
+			}
+			return
+		}
+		if i == 50 {
+			t.Fatal(err)
+		}
+		time.Sleep(100 * time.Millisecond)
 	}
 }
