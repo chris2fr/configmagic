@@ -2,6 +2,11 @@
 
 Things noticed and not done yet. Newest first. Delete a line when it is done.
 
+## v0.2.9 (chosen 2026-12-22)
+
+- **Android forum**: edit and delete posts, and approve or reject waiting ones, each shown only when Fossil's own rights allow it.
+- **Rights**: accounts made automatically get Fossil's developer category (fixed on the working branch).
+
 ## Orders (added 2026-12-22)
 
 - Orders are to move **outside** the project tool: an order kept there, with its prices and the client's approval, pointing to Fossil items (change records, tickets, check-ins, wiki pages). Which tool is not chosen. The order records inside a project are a first look, not the target: do not build invoicing or online approval on them.
