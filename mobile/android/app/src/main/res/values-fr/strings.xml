@@ -28,18 +28,17 @@
     <string name="files">Fichiers</string>
     <string name="branches">Branches</string>
     <string name="search">Rechercher</string>
-    <string name="people">Personnes et accès</string>
     <string name="in_browser">Ouvrir dans le navigateur</string>
     <string name="share">Partager</string>
     <string name="server_address">Adresse du serveur</string>
     <string name="bad_address">Saisissez une adresse https:// complète.</string>
     <string name="save">Enregistrer</string>
     <string name="saved">Enregistré</string>
-    <string name="language">Langue</string>
-    <string name="phone_language">Langue du téléphone</string>
     <string name="update_check">Signaler les nouvelles versions</string>
     <string name="newer">La version %s est sortie. La télécharger</string>
     <string name="about">Version %s</string>
+    <string name="administration">Administration</string>
+    <string name="ask_protected">Accès aux projets protégés</string>
     <string name="access">Accès</string>
     <string name="load_failed">Impossible d’ouvrir cette page.</string>
 </resources>

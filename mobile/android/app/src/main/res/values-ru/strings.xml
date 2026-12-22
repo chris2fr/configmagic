@@ -28,18 +28,17 @@
     <string name="files">Файлы</string>
     <string name="branches">Ветки</string>
     <string name="search">Поиск</string>
-    <string name="people">Люди и доступ</string>
     <string name="in_browser">Открыть в браузере</string>
     <string name="share">Поделиться</string>
     <string name="server_address">Адрес сервера</string>
     <string name="bad_address">Введите полный адрес https://.</string>
     <string name="save">Сохранить</string>
     <string name="saved">Сохранено</string>
-    <string name="language">Язык</string>
-    <string name="phone_language">Язык телефона</string>
     <string name="update_check">Сообщать о новых версиях</string>
     <string name="newer">Вышла версия %s. Скачать</string>
     <string name="about">Версия %s</string>
+    <string name="administration">Администрирование</string>
+    <string name="ask_protected">Доступ к закрытым проектам</string>
     <string name="access">Доступ</string>
     <string name="load_failed">Не удалось открыть страницу.</string>
 </resources>

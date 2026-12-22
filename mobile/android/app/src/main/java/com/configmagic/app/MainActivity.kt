@@ -22,6 +22,8 @@ import androidx.core.view.GravityCompat
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.navigation.NavigationView
 import org.json.JSONObject
 import kotlin.concurrent.thread
@@ -163,7 +165,10 @@ class MainActivity : AppCompatActivity() {
         linked?.let { address ->
             c.title(getString(R.string.linked))
             c.text(address, true)
-            c.button(R.string.open, true) { open(Project(address.trimEnd('/').substringAfterLast('/'), address)) }
+            c.button(R.string.open, true) {
+                val listed = projects().firstOrNull { it.optString("clone_url").trimEnd('/') == address.trimEnd('/') }
+                if (listed != null) openListed(listed) else open(Project(address.trimEnd('/').substringAfterLast('/'), address))
+            }
         }
         c.title(getString(R.string.projects))
         when (answer.optString("state")) {
@@ -192,6 +197,14 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** Where one asks for access: what the server says, else ConfigMagic's page for its own server. */
+    private fun requestPage(): String {
+        val told = data.optString("request")
+        if (told.isNotEmpty()) return told
+        val hub = prefs.getString("hub", "") ?: ""
+        return if (hub.isEmpty() || Uri.parse(hub).host?.endsWith(".configmagic.com") == true) "https://acces.configmagic.com/" else ""
+    }
+
     private fun projects(): List<JSONObject> {
         val a = data.optJSONArray("projects") ?: return emptyList()
         return (0 until a.length()).mapNotNull { a.optJSONObject(it) }.filter { it.optString("name").isNotEmpty() }
@@ -214,19 +227,13 @@ class MainActivity : AppCompatActivity() {
         buildMenu()
         val server = c.field(R.string.server_address, prefs.getString("hub", "") ?: "", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
         server.hint = "https://fossil.configmagic.com/"
-        c.title(getString(R.string.language))
-        val tags = listOf("", "en", "fr", "ru")
-        val now = AppCompatDelegate.getApplicationLocales().toLanguageTags().take(2)
-        val language = c.choice(listOf(getString(R.string.phone_language), "English", "Français", "Русский"), tags.indexOf(now).coerceAtLeast(0))
         val updates = c.check(R.string.update_check, prefs.getBoolean("updates", true))
         c.button(R.string.save, true) {
             val typed = server.text.toString().trim()
             if (typed.isNotEmpty() && plainHttps(typed) == null) return@button say(getString(R.string.bad_address))
             prefs.edit().putString("hub", typed).putBoolean("updates", updates.isChecked).apply()
             say(getString(R.string.saved))
-            val tag = tags[language.selectedItemPosition]
-            if (tag != now) AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag)) // draws the app again
-            else home()
+            home()
         }
         c.text(getString(R.string.about, packageManager.getPackageInfo(packageName, 0).versionName ?: ""), true).gravity = Gravity.CENTER_HORIZONTAL
     }
@@ -267,29 +274,53 @@ class MainActivity : AppCompatActivity() {
 
     // ---- menus ----
 
+    /** EN FR RU at the top of the application's drawer, as in the desktop app's side bar. */
+    private val languages: View by lazy {
+        val row = MaterialButtonToggleGroup(this).apply {
+            isSingleSelection = true
+            isSelectionRequired = true
+            val pad = (16 * resources.displayMetrics.density).toInt()
+            setPadding(pad, pad, pad, pad / 2)
+        }
+        val now = resources.configuration.locales[0].language
+        listOf("en", "fr", "ru").forEach { tag ->
+            val b = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle)
+            b.id = View.generateViewId()
+            b.text = tag.uppercase()
+            row.addView(b)
+            if (tag == now || (tag == "en" && now != "fr" && now != "ru")) row.check(b.id)
+            b.setOnClickListener {
+                drawer.closeDrawer(GravityCompat.START)
+                // draws the app again, in that language
+                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
+            }
+        }
+        row
+    }
+
     private fun buildMenu() {
         val m = menu.menu
         m.clear()
+        if (menu.headerCount > 0) menu.removeHeaderView(languages)
         val p = project
         if (p != null) {
             PAGES.forEachIndexed { i, page -> m.add(1, PAGE + i, Menu.NONE, page.first) }
-            if (p.admin) m.add(1, PEOPLE, Menu.NONE, R.string.people)
+            if (p.admin) m.add(1, PEOPLE, Menu.NONE, R.string.administration)
             m.add(2, RELOAD, Menu.NONE, R.string.reload)
             m.add(2, BROWSER, Menu.NONE, R.string.in_browser)
             m.add(2, SHARE, Menu.NONE, R.string.share)
             m.add(3, CLOSE, Menu.NONE, R.string.close_repo)
             return
         }
+        menu.addHeaderView(languages)
         m.add(1, HOME, Menu.NONE, R.string.home)
         val list = projects()
         if (list.isNotEmpty()) {
             val sub = m.addSubMenu(R.string.projects)
             list.forEachIndexed { i, item -> sub.add(2, PROJECT + i, Menu.NONE, item.optString("name")) }
         }
-        if (data.optString("request").isNotEmpty()) {
-            m.add(3, NEW, Menu.NONE, R.string.new_project)
-            m.add(3, ASK, Menu.NONE, R.string.request_access)
-        }
+        if (data.optString("request").isNotEmpty()) m.add(3, NEW, Menu.NONE, R.string.new_project)
+        if (requestPage().isNotEmpty()) m.add(3, ASK, Menu.NONE, R.string.ask_protected)
         m.add(4, SETTINGS, Menu.NONE, R.string.settings)
         if (data.optString("state") == "ok") m.add(4, SIGNOUT, Menu.NONE, R.string.sign_out)
         else if (data.optString("signin").isNotEmpty()) m.add(4, SIGNIN, Menu.NONE, R.string.sign_in)
@@ -307,7 +338,7 @@ class MainActivity : AppCompatActivity() {
             id == SETTINGS -> settings()
             id == SIGNIN -> visit(data.optString("signin"))
             id == NEW -> visit(Uri.parse(data.optString("request")).buildUpon().path("nouveau").toString())
-            id == ASK -> visit(data.optString("request"))
+            id == ASK -> visit(requestPage())
             id == RELOAD -> web.reload()
             id == BROWSER -> web.url?.let { openOutside(Uri.parse(it)) }
             id == SHARE -> web.url?.let {
