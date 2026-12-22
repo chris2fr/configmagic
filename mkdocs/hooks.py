@@ -37,7 +37,7 @@ _DARK = ("<script>if (window.matchMedia && matchMedia('(prefers-color-scheme: da
 
 
 def _sites_line(output, french, page):
-    """The ConfigMagic sites in the footer of every page; the one we are on is bold (the
+    """The ConfigMagic sites at the top and in the footer of every page; the one we are on is bold (the
     download page counts as the app), and a link only away from its own page."""
     home = "https://www.configmagic.com/%s/" % ("fr" if french else "en")
     here = "app" if page == "download.md" else "www"
@@ -55,6 +55,10 @@ def _sites_line(output, french, page):
             link = '<strong aria-current="page">%s</strong>' % name if own else "<strong>%s</strong>" % link
         links.append(link)
     line = '<p class="cm-sites">%s</p>' % " | ".join(links)
+    top = '<nav class="container cm-sites cm-sites-top" aria-label="ConfigMagic">%s</nav>' % " | ".join(links)
+    mark = '\n        <div class="container">'  # the page itself, under the menu
+    assert mark in output, "the theme's page has changed: no place for the site links"
+    output = output.replace(mark, "\n        " + top + mark, 1)
     return output.replace("</footer>", "    " + line + "\n</footer>", 1)
 
 

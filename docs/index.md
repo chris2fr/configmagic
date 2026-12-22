@@ -10,7 +10,7 @@ Now where did I put that? What was that password again? Did I do that? ConfigMag
 2. Document where the passwords are and how to get to them (without storing the passwords or credentials themselves)
 3. Isolate configuration information specific to each project
 
-I personally am not exactly sure how to o this, but my feeling is that as long as we put everything in one place, with one general approach shared by at least three people, we have something really powerful. 
+I personally am not exactly sure how to do this, but my feeling is that as long as we put everything in one place, with one general approach shared by at least three people, we have something really powerful. 
 
 ## Who is who
 
@@ -33,11 +33,20 @@ On the server, the companion program `configmagic-server` runs the administratio
 The ConfigMagic repository (site, docs and tool) is here:  
 [https://github.com/chris2fr/configmagic/](https://github.com/chris2fr/configmagic/)
 
-The site is built with MkDocs and deployed to an roses.gv.je server.
+The site is built with MkDocs.
 
 A **project** (Fossil's own word) is a store of configuration with its history, like a database but for configs: one Fossil repository and one working folder, for one system, server or client. The program, the interface and the commands all work on projects.
 
 **New here?** Start with [Start here](start/index.md): a short guide for each kind of user.
+
+## Ways to use it
+
+| You have… | Use |
+|---|---|
+| Only a browser | The project's own pages on [fossil.configmagic.com](https://fossil.configmagic.com/), or [the public projects](https://public.configmagic.com/), without signing in |
+| A computer | The [desktop app](start/app.md), the [command line](cli.md), or the [VS Code extension](start/vscode.md) |
+| A phone | The [Android app](start/phone.md): wiki, tickets, files to read, and administration |
+| People to manage | The [administration site](admin/site.md) |
 
 ## Download
 
@@ -49,6 +58,8 @@ The sites that make up ConfigMagic (this site, the administration site, the Foss
 
 These are configurations managed in some way.
 
-### TerrAfrik
-
-<https://terrafrik.configmagic.com>
+- In the Fossil folder: <https://fossil.configmagic.com>
+    - LesGrandsVoisins: <https://fossil.configmagic.com/lesgrandsvoisins>
+    - Essai: <https://fossil.configmagic.com/essai>
+    - **To create yours**: <https://acces.configmagic.com/nouveau>
+- TerrAfrik: <https://terrafrik.configmagic.com>

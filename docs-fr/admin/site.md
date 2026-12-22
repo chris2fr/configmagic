@@ -75,6 +75,8 @@ La création d'un compte se fait en tout ou rien. Fossil ne donne à un nouveau 
 
 **Quelqu'un part.** Retirez son e-mail de la liste autorisée (il ou elle ne peut plus se connecter) et supprimez le compte. Ses changements passés restent dans l'historique, toujours à son nom.
 
+**Je veux le nouveau thème sur tous les projets.** À partir de v0.2.6 : sous **Apparence**, appuyez sur **Mettre à jour tous les thèmes…**. La liste montre les projets que vous administrez dont le thème est ancien ; confirmez, et chacun garde sa langue et sa page d'accueil. Un thème modifié à la main n'est remplacé que si vous le cochez.
+
 **Qui a fait ça ?** Le journal d'audit enregistre qui a changé quel compte ou quel thème, et quand. Les droits sont journalisés, jamais les mots de passe.
 
 

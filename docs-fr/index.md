@@ -39,6 +39,15 @@ Un **projet** (le mot de Fossil lui-même) est un magasin de configuration avec 
 
 **Nouveau ici ?** Commencez par [Par où commencer](start/index.md) : un court guide pour chaque type d'utilisateur.
 
+## Façons de l'utiliser
+
+| Vous avez… | Utilisez |
+|---|---|
+| Seulement un navigateur | Les pages du projet sur [fossil.configmagic.com](https://fossil.configmagic.com/), ou [les projets publics](https://public.configmagic.com/), sans connexion |
+| Un ordinateur | L'[application de bureau](start/app.md), la [ligne de commande](cli.md) ou l'[extension VS Code](start/vscode.md) |
+| Un téléphone | L'[application Android](start/phone.md) : wiki, tickets, lecture des fichiers et administration |
+| Des personnes à gérer | Le [site d'administration](admin/site.md) |
+
 ## Télécharger
 
 Récupérez le programme pour Linux, macOS ou Windows, et l'application pour votre téléphone : voir [Télécharger et installer](download.md).
@@ -52,7 +61,7 @@ Ce sont des configurations gérées d'une manière ou d'une autre.
 - Principaux sous le dossier Fossil : <https://fossil.configmagic.com>
   - LesGrandsVoisins : <https://fossil.configmagic.com/lesgrandsvoisins>
   - Essai : <https://fossil.configmagic.com/essai>
-  - **Pour créer le votre** : <https://acces.configmatic.com/nouveau>
+  - **Pour créer le vôtre** : <https://acces.configmagic.com/nouveau>
 - ConfigMagic : <https://configmagic.configmagic.com>
 - TerrAfrik : <https://terrafrik.configmagic.com>
 - Chris : <https://chris.configmagic.com>

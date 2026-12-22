@@ -20,8 +20,9 @@ code, pre, kbd, samp { font-family: "IBM Plex Mono", ui-monospace, Menlo, Consol
 /* the logo in front of the site name */
 .navbar-brand::before { content: ""; display: inline-block; width: 2em; height: 1.6em; margin-right: .45em; vertical-align: -.45em; background: url(../img/cat.svg) center / contain no-repeat; }
 
-/* the links between the ConfigMagic sites, in the footer */
+/* the links between the ConfigMagic sites, at the top of the page and in the footer */
 .cm-sites { margin: 0.5rem 0 0; font-size: 0.9rem; }
+body > .cm-sites-top { margin: 0 auto 1rem; min-height: 0; }
 
 /* One look for the website, the apps, the administration pages and the Fossil skin: the same violet,
    the same greys, light and dark. Keep these values in step with web/index.html, web/admin.html,

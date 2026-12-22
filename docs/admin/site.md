@@ -79,6 +79,8 @@ Creating an account is all or nothing. Fossil gives a new account only its defau
 
 **Someone leaves.** Remove their e-mail from the allowed list (so they cannot sign in) and delete the account. Their past changes stay in the history, still under their name.
 
+**I want every project to have the new skin.** From v0.2.6: under **Appearance**, press **Update all skins…**. It lists the projects you administer whose skin is older; confirm, and each keeps its language and home page. A skin edited by hand is replaced only if you tick it.
+
 **Who did that?** The audit log records who changed which account or skin, and when. Rights are logged, passwords never.
 
 

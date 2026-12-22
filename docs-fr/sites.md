@@ -6,9 +6,11 @@ ConfigMagic fait tourner quelques sites sous `configmagic.com`. Cette page dit �
 |---|---|---|
 | [www.configmagic.com](https://www.configmagic.com/) | Cette documentation, construite avec MkDocs | Tout le monde |
 | `configmagic.configmagic.com` | Le projet de configuration de ConfigMagic lui-même : un projet Fossil qui garde comment ConfigMagic est exploité (procédures, où sont les choses, aucun secret). Son contenu de départ est dans `projects/configmagic/` dans les sources | Les personnes qui exploitent ConfigMagic |
+| [public.configmagic.com](https://public.configmagic.com/) | Les projets que tout le monde peut lire, sans connexion | Tout le monde |
 | `admin.configmagic.com` | Le [site d'administration](admin/site.md) : comptes, e-mails autorisés, demandes d'accès et thèmes, pour chaque projet | Les administrateurs de projet |
 | `fossil.configmagic.com` | Un serveur Fossil pour tout un dossier de dépôts : chaque dépôt placé dans `/var/fossil/fossil` y est servi | Les personnes ayant accès à l'un de ces dépôts |
 | `acces.configmagic.com` | La page de demande : une personne refusée par la barrière demande l'accès | Toute personne refusée |
+| `console.configmagic.com` | En préparation : modifier les fichiers d'un projet dans un navigateur, sur une copie de travail commune à ceux qui peuvent y écrire (`configmagic-server console`) | Les personnes qui peuvent écrire dans un projet |
 | `terrafrik.configmagic.com` | Un projet hébergé à part, avec sa propre liste autorisée | L'équipe TerrAfrik |
 
 ## Comment on atteint un projet

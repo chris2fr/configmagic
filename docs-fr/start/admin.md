@@ -7,7 +7,7 @@ Pour les membres techniques de l'équipe et les administrateurs. Tout ce que fai
 ## Aide-mémoire
 
 ```bash
-configmagic clone https://sviatlana.configmagic.com/ sviatlana   # copier un projet ici
+configmagic clone https://fossil.configmagic.com/sviatlana sviatlana   # copier un projet ici
 cd sviatlana
 configmagic status                  # ce qui a changé
 configmagic diff                    # voir les changements
@@ -20,7 +20,13 @@ configmagic ui                      # l'interface web propre à Fossil
 
 ## Se connecter aux serveurs derrière l'authentification unique
 
-Certains serveurs (par exemple TerrAfrik) sont derrière la connexion de l'équipe. Fossil seul ne peut pas la franchir ; ConfigMagic le peut. Connectez-vous une fois par serveur :
+Certains serveurs sont derrière la connexion de l'équipe. Fossil seul ne peut pas la franchir ; ConfigMagic le peut. Pour tous les sites de configmagic.com, une seule fois :
+
+```bash
+configmagic login
+```
+
+Pour un autre serveur, une fois par serveur :
 
 ```bash
 configmagic login --issuer https://<keycloak>/realms/<realm> --client-id <client> \
@@ -29,7 +35,7 @@ configmagic login --issuer https://<keycloak>/realms/<realm> --client-id <client
 
 Il affiche un code et une adresse web et l'ouvre. Approuvez la connexion dans le navigateur. Ensuite `clone` et `sync` marchent comme d'habitude, et l'application utilise la même connexion. Détails, prérequis et risques : [Authentification unique](../sso.md).
 
-Demandez à la personne qui gère le serveur l'adresse de l'émetteur et le nom du client. **Attention :** ce chemin de connexion n'a été testé que sur des serveurs de test ; signalez tout problème avec un vrai serveur.
+Demandez à la personne qui gère le serveur l'adresse de l'émetteur et le nom du client.
 
 ## Branches, fusions, erreurs
 

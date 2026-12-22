@@ -1,6 +1,14 @@
 # Roadmap
 
-Ideas for later, roughly in the order they came up. Nothing here is built yet.
+Ideas for later. The first section comes from going through ConfigMagic as each kind of user ([the report](design/user-review-2026-12.md)) and is in the order we suggest; the others are in the order they came up. What is already built is marked.
+
+## First: what users met (December 2026)
+
+1. **A secret check that speaks our languages.** French and Russian words (`mot de passe`, `mdp`, `пароль`), short forms (`pwd`, `pass`, `passphrase`), a password inside an address, and the known shapes of cloud keys and tokens, without crying wolf on "the password is in the vault". The same check serves the app, the command line, the server, the phone, VS Code and the console.
+2. **No project public by accident.** Say it in the administration site and in `configmagic-server check` when a repository with a member list is readable by everyone, and let its own administrator make it private.
+3. **A first visit that explains itself.** Nothing to administer: say so and hide the form. On the list without an account: say what is missing and who can help. Request answered: tell the person.
+4. **Rights in plain words.** Reader, contributor, administrator; Fossil's letters under "details". Fossil's built-in accounts apart from the people.
+5. **A friendlier command line.** Clear messages, help for each command, then French and Russian.
 
 ## Manage SSH keys from a web interface
 
@@ -36,7 +44,7 @@ People who only have a browser or a phone will need to change files, and to rena
 - Check for secrets before anything is committed. ConfigMagic's check runs in its own programs, so a commit made with `/fileedit` passes it by: the front door would have to check the request, or the server would offer its own editor.
 - Add, rename, move and delete: as far as `/fileedit` does not cover them (to confirm), the server would do them in a temporary checkout, under the person's own name.
 
-**To decide first:** our own editor, or Fossil's behind a check; and what happens when two people change the same file.
+**Decided on 2026-12-22:** our own editor, in the console (below). A file changed by someone else meanwhile is not saved over.
 
 ## Writing from the Android app
 
@@ -48,16 +56,13 @@ Fossil has a live chat per project (`/chat`, right `C`). Before turning it on: i
 
 ## console.configmagic.com: working copies on the server
 
-ConfigMagic's own interface, in a browser, on copies kept on the server: sign in, open a project, edit, add, rename and delete files, commit and sync, with nothing installed. It would cover the web editing above, and commits would go through ConfigMagic's secret check.
+ConfigMagic in a browser, on a working copy kept on the server. Built on 2026-12-22 (`configmagic-server console`, [design/console.md](design/console.md)), not yet deployed: one copy per project, shared by the people who may write to it.
 
-- **One copy per person per project**, so that nobody sees or commits another's unfinished work.
-- **What exists is for one person on one computer.** `configmagic gui` listens on the local machine only and trusts whoever holds its address. The console needs the team's sign-in, each person's rights on each project, and commits under their own name.
-- **Turn off what would act on the server:** opening folders or programs, any folder path typed by a person, importing from the server's disk, and project hooks or settings that run commands.
-- **Upkeep:** limit the disk used, remove copies left idle (never one with uncommitted changes without warning), and say what happens when two copies conflict.
-- Deployment (the name, the sign-in client, the disk) is for the operations side.
-- Draft design: [design/console.md](design/console.md).
+Next:
 
-**To decide first:** part of `configmagic-server`, or a separate program beside it.
+- The deployment module (`nix/console.nix`) and its sign-in client, then a trial on a test project.
+- Try it on a phone.
+- Later, if asked: branches and merging, a copy per person (written, switched off).
 
 ## Templates, and Fossil as a configuration register (CMDB)
 
@@ -70,5 +75,6 @@ ConfigMagic's own interface, in a browser, on copies kept on the server: sign in
 
 - Single sign-on: `configmagic login` and the app's *Sign in* exist; try them end to end against the real Keycloak and oauth2-proxy setup.
 - Credentials for remote servers: sync tokens cover servers behind single sign-on. A plain HTTP or SSH password prompt still has nowhere to appear, since Fossil runs without a terminal.
+- VS Code extension: built on 2026-12-22, part of the next release. Try it in desktop VS Code on each system, then consider publishing it in the marketplaces.
 - Code-sign and notarize the macOS and Windows desktop builds.
 - Distribute the mobile apps (stores or signed downloads).

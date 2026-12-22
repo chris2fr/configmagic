@@ -7,7 +7,7 @@ For technical team members and administrators. Everything the app does is also a
 ## Cheat sheet
 
 ```bash
-configmagic clone https://sviatlana.configmagic.com/ sviatlana   # copy a project here
+configmagic clone https://fossil.configmagic.com/sviatlana sviatlana   # copy a project here
 cd sviatlana
 configmagic status                  # what changed
 configmagic diff                    # show the changes
@@ -20,7 +20,13 @@ configmagic ui                      # Fossil's own web interface
 
 ## Sign in for hosts behind single sign-on
 
-Some hosts (for example TerrAfrik) sit behind the team's sign-in. Plain Fossil cannot pass it; ConfigMagic can. Sign in once per host:
+Some hosts sit behind the team's sign-in. Plain Fossil cannot pass it; ConfigMagic can. For all of configmagic.com's sites, once:
+
+```bash
+configmagic login
+```
+
+For another server, once per host:
 
 ```bash
 configmagic login --issuer https://<keycloak>/realms/<realm> --client-id <client> \
@@ -29,7 +35,7 @@ configmagic login --issuer https://<keycloak>/realms/<realm> --client-id <client
 
 It prints a code and a web address and opens it. Approve the sign-in in the browser. Afterwards `clone` and `sync` work as usual, and the app uses the same sign-in. Details, requirements and risks: [Single sign-on](../sso.md).
 
-Ask the person who runs the server for the issuer address and the client name. **Note:** this sign-in path has been tested against test servers only; report any problem with a real server.
+Ask the person who runs the server for the issuer address and the client name.
 
 ## Branches, merges, mistakes
 

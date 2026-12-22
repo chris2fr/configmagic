@@ -2,9 +2,26 @@
 
 Things noticed and not done yet. Newest first. Delete a line when it is done.
 
-## Web editing and templates (added 2026-12-22)
+## Seen as a user (added 2026-12-22)
 
-- **Edit and move files in the web interface**, through `configmagic-server`: see the roadmap. First step: try `/fileedit` behind the front door on a test project, and see what it lets through without the secret check.
+From [the report](design/user-review-2026-12.md); the larger items are on the roadmap.
+
+- **Secret check** (`internal/core/secrets.go`): misses `mot de passe`, `mdp`, `пароль`, `pwd`, `pass`, `passphrase`, `user:password@host`, AWS and GitHub keys, Bearer tokens.
+- **Administration page**, person with no project: "You do not administer any project" is wiped by the `load()` that follows it (`web/admin.html`), leaving an empty form.
+- **Administration page**: a project administrator cannot make an accidentally public project private (`/api/visibility/set` asks for a global administrator).
+- **Administration page**: `anonymous`, `developer`, `nobody` and `reader` are listed as people, with a Delete button.
+- **Command line**: `sync` without an address shows Fossil's usage and a program path; `remote` says "off"; `undo` and `revert` are silent; `help <command>` prints the general help; some errors are said twice.
+- **Default rights** (`ghijkmnoprwc`) lack `f`: a contributor cannot create a wiki page. To decide.
+- **Request page**: the person is not told when a request is accepted or refused.
+- **New projects** show "Unnamed Fossil Project" when made with plain Fossil.
+- **App**: "Go to version" has to be typed; let it be chosen in the history.
+- **Website**: code colouring is loaded from cdnjs; the menu takes three lines at about 1100 pixels.
+- **VS Code extension**: clone, sync, branches, the French and Russian texts, and desktop VS Code are untried.
+- **Console**: not deployed; untried on a phone.
+- **Android**: wiki writing and opening or saving a file are untried on a real phone.
+
+## Templates (added 2026-12-22)
+
 - **Templates**: take a first one from a project that is already kept well.
 
 ## v0.2.0 (added 2026-12-22)

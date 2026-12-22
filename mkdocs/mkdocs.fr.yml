@@ -39,6 +39,7 @@ nav:
         - Travailler avec les fichiers: start/app.md
         - Ligne de commande et connexion: start/admin.md
         - Sur votre téléphone: start/phone.md
+        - VS Code: start/vscode.md
         - Héberger un projet: start/hosting.md
         - Quoi écrire: start/writing.md
     - Référence:

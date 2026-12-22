@@ -8,6 +8,8 @@ Pick the path that matches what you do:
 |---|---|---|
 | A colleague who needs to **read and edit notes** | Open the project in a browser, edit the wiki, add a ticket. No installation. | [I just joined](joined.md) |
 | Someone who **works with the files** (configs, documents) | Install the app, copy a project to my computer, change files, share my changes. | [Work with files: the app](app.md) |
+| Someone who works in **Visual Studio Code** | See changes, commit and sync without leaving the editor. | [VS Code](vscode.md) |
+| Someone with **only a phone** | Read, edit the wiki, write tickets. | [On your phone](phone.md) |
 | A **technical team member or admin** | Use the command line, branches, merges, single sign-on, recover from mistakes. | [Command line and sign-in](admin.md) |
 | The person who **runs the server** | Put a project online, give people access, set up sign-in. | [Hosting a project](hosting.md) |
 | The person who **starts a project** | Decide what goes in it and what never does. | [What to write](writing.md) |
@@ -16,7 +18,7 @@ Not sure which part to use? See [What each part can do](../features.md).
 
 ## The picture in one minute
 
-1. A project lives on a **server** (for example `https://sviatlana.configmagic.com/`). People sign in once with the team's single sign-on.
+1. A project lives on a **server** (for example `https://fossil.configmagic.com/sviatlana`). People sign in once with the team's single sign-on.
 2. In a **browser** you can read it and edit its **wiki** and **tickets**. That is all most people need.
 3. If you also want the **files** (configuration, scripts, documents), the ConfigMagic **app** copies the project to your computer. You change files, **Commit** (save a version with a message), then **Sync** (exchange changes with the server).
 4. History is never lost: every version is kept, and you can go back to any of them.

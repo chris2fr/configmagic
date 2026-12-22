@@ -1,6 +1,6 @@
 # Ce que fait chaque partie
 
-ConfigMagic a quatre façons d'atteindre un projet. Elles partagent les mêmes projets et le même historique, mais chacune est bonne pour des choses différentes.
+ConfigMagic a quatre façons principales d'atteindre un projet, et une [extension VS Code](start/vscode.md) pour qui travaille dans cet éditeur. Elles partagent les mêmes projets et le même historique, mais chacune est bonne pour des choses différentes.
 
 ![Quatre façons d'entrer : Fossil natif, l'application de bureau, le site d'administration et l'appli mobile atteignent le même projet](img/diagram-ways.fr.svg)
 
@@ -9,7 +9,7 @@ ConfigMagic a quatre façons d'atteindre un projet. Elles partagent les mêmes p
 | **Fossil natif** | Les pages web de Fossil (et le programme `fossil`) sur le serveur, ou sur votre ordinateur avec `configmagic ui` | Dans un navigateur |
 | **Bureau** | L'application de bureau ConfigMagic, et `configmagic gui`, qui est la même fenêtre dans votre navigateur | Sur votre ordinateur |
 | **Admin** | Le site d'administration (`configmagic serve-admin`, ou `configmagic-server` : voir [le programme serveur](admin/server.md)) | Dans un navigateur, pensé aussi pour les téléphones |
-| **Application mobile** | L'application Android et iOS : une coque autour des pages que votre serveur propose | Sur votre téléphone |
+| **Application mobile** | L'application Android, avec ses propres écrans. L'application iPhone n'est pas prête | Sur votre téléphone |
 
 Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqué dans la case, et **Non** veut dire qu'il faut une autre partie. La [ligne de commande](cli.md) sait tout faire ce que fait la colonne Bureau, et plus.
 
@@ -17,7 +17,7 @@ Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqu�
 
 | Fonction | Fossil natif | Bureau | Admin | Appli mobile |
 |---|---|---|---|---|
-| Parcourir les fichiers, l'historique (chronologie), les branches et les étiquettes | Oui | En partie : historique et branches ; le reste dans les pages de Fossil | Non | Oui, par les pages de Fossil |
+| Parcourir les fichiers, l'historique (chronologie), les branches et les étiquettes | Oui | En partie : historique et branches ; le reste dans les pages de Fossil | Non | Oui ; les fichiers s'ouvrent ou s'enregistrent, sans être modifiés |
 | Copier un projet sur votre ordinateur (clone), ou ouvrir un projet que vous avez déjà | Non | Oui | Non | Non |
 | Modifier les fichiers de travail avec vos outils | Non | Oui (ouvrir le dossier de travail) | Non | Non |
 | Voir les changements en attente et les différences exactes | Oui, sur le serveur | Oui, sur votre ordinateur | Non | Non |
@@ -31,9 +31,9 @@ Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqu�
 
 | Fonction | Fossil natif | Bureau | Admin | Appli mobile |
 |---|---|---|---|---|
-| Lire et modifier le wiki | Oui | Non : utilisez **Ouvrir l'interface Fossil** | Non | Oui |
-| Créer et suivre des tickets | Oui | Non : utilisez **Ouvrir l'interface Fossil** | Non | Oui |
-| Forum, recherche, notes techniques | Oui | Non | Non | Oui |
+| Lire et modifier le wiki | Oui | Non : utilisez **Ouvrir l'interface Fossil** | Non | Oui, avec la vérification qui refuse les mots de passe |
+| Créer et suivre des tickets | Oui | Non : utilisez **Ouvrir l'interface Fossil** | Non | Oui, avec la même vérification |
+| Forum, recherche, notes techniques | Oui | Non | Non | En partie : lit le forum |
 
 ## Apparence (thèmes)
 
@@ -42,6 +42,7 @@ Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqu�
 | Choisir parmi les thèmes intégrés de Fossil | Oui | Non | Non | Non |
 | Appliquer le thème ConfigMagic (français, anglais, arabe ; accessible ; mise en page téléphone) | En partie : un administrateur Fossil peut coller les fichiers du thème à la main | Oui | Oui | Non |
 | Voir quel thème et quelle version a un projet, et s'il est à jour | Non | Oui | Oui | Non |
+| Mettre à jour tous les thèmes anciens d'un coup (à partir de v0.2.6) | Non | Non | Oui | Non |
 | Prévisualiser les changements sans rien écrire | Non | Oui | Oui | Non |
 | Rétablir le thème précédent | Non | Oui | Oui | Non |
 | Choisir ce que `/` affiche (page d'accueil) | En partie : un réglage de Fossil | Oui | Oui | Non |
@@ -68,16 +69,15 @@ Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqu�
 |---|---|---|---|---|
 | Demande une installation | Non | Oui | Non | Oui |
 | Marche sans réseau | Non (seulement `configmagic ui` sur votre copie locale) | Oui, sauf synchronisation et comptes | Non | Non |
-| Anglais et français | En partie : le thème ConfigMagic ajoute le français et l'arabe | Oui | Oui | Les pages affichées décident |
-| Clair et sombre | Oui, avec le thème ConfigMagic | Oui, suit le système ou votre choix | Oui | Les pages affichées décident |
+| Anglais, français et russe | En partie : le thème ConfigMagic ajoute le français et l'arabe | Oui | Oui | Oui |
+| Clair et sombre | Oui, avec le thème ConfigMagic | Oui, suit le système ou votre choix | Oui | Oui, suit le système |
 | Clavier et lecteurs d'écran | Oui, avec le thème ConfigMagic (vérifié avec des outils automatiques) | Oui (vérifié avec des outils automatiques et l'arbre d'accessibilité de la fenêtre) | Pas encore vérifié | Pas encore vérifié |
-| Connexion avec l'authentification unique de l'équipe | Oui, dans le navigateur | Oui, avec le bouton **Mon compte** (ou la ligne de commande) | Oui, dans le navigateur | Oui, dans la page |
+| Connexion avec l'authentification unique de l'équipe | Oui, dans le navigateur | Oui, avec le bouton **Mon compte** (ou la ligne de commande) | Oui, dans le navigateur | Oui |
 
 ## Ce qui n'est pas prouvé
 
-- Les applications mobiles n'ont jamais tourné sur un vrai téléphone, et le code iOS n'a jamais été compilé.
+- Personne n'a encore essayé l'application iPhone.
 - La section **Comptes** de l'application de bureau marche contre une passerelle simulée dans les tests ; il faut que la vraie passerelle accepte les connexions de l'application ou de la ligne de commande.
-- Le bouton **Mon compte** a été testé dans l'interface web contre un faux service de connexion, pas dans la fenêtre de bureau ni contre un vrai Keycloak.
 - La version Windows sur Arm n'a pas tourné sur un vrai matériel Arm, et les versions macOS et Windows n'ont pas été testées par l'auteur sur ces systèmes.
 - Personne n'a utilisé de lecteur d'écran sur aucune d'elles.
 

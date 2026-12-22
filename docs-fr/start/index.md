@@ -8,6 +8,8 @@ Choisissez le parcours qui correspond à ce que vous faites :
 |---|---|---|
 | Un collègue qui doit **lire et modifier des notes** | Ouvrir le projet dans un navigateur, modifier le wiki, ajouter un ticket. Rien à installer. | [Je viens d'arriver](joined.md) |
 | Quelqu'un qui **travaille sur les fichiers** (configs, documents) | Installer l'application, copier un projet sur mon ordinateur, modifier des fichiers, partager mes changements. | [Travailler avec les fichiers : l'application](app.md) |
+| Quelqu'un qui travaille dans **Visual Studio Code** | Voir les changements, valider et synchroniser sans quitter l'éditeur. | [VS Code](vscode.md) |
+| Quelqu'un qui n'a **qu'un téléphone** | Lire, modifier le wiki, écrire des tickets. | [Sur votre téléphone](phone.md) |
 | Un **membre technique de l'équipe ou administrateur** | Utiliser la ligne de commande, les branches, les fusions, l'authentification unique, réparer une erreur. | [Ligne de commande et connexion](admin.md) |
 | La personne qui **gère le serveur** | Mettre un projet en ligne, donner l'accès, configurer la connexion. | [Héberger un projet](hosting.md) |
 | La personne qui **démarre un projet** | Décider de ce qu'il contient et de ce qui n'y entre jamais. | [Quoi écrire](writing.md) |
@@ -16,7 +18,7 @@ Vous ne savez pas quelle partie utiliser ? Voyez [Ce que fait chaque partie](../
 
 ## L'image en une minute
 
-1. Un projet vit sur un **serveur** (par exemple `https://sviatlana.configmagic.com/`). On s'y connecte une fois avec l'authentification unique de l'équipe.
+1. Un projet vit sur un **serveur** (par exemple `https://fossil.configmagic.com/sviatlana`). On s'y connecte une fois avec l'authentification unique de l'équipe.
 2. Dans un **navigateur**, on peut le lire et modifier son **wiki** et ses **tickets**. C'est tout ce qu'il faut à la plupart des gens.
 3. Pour avoir aussi les **fichiers** (configuration, scripts, documents), l'**application** ConfigMagic copie le projet sur votre ordinateur. Vous modifiez des fichiers, vous **validez** (Commit : enregistrer une version avec un message), puis vous **synchronisez** (Sync : échanger les changements avec le serveur).
 4. L'historique n'est jamais perdu : chaque version est conservée et on peut revenir à n'importe laquelle.

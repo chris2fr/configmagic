@@ -1,6 +1,6 @@
 # I just joined
 
-You do not need to install anything to read and improve a project. You need only a browser and the project's address, which the person who runs it gives you (for example `https://sviatlana.configmagic.com/`).
+You do not need to install anything to read and improve a project. You need only a browser and the project's address, which the person who runs it gives you (for example `https://fossil.configmagic.com/sviatlana`).
 
 ![Four steps with a browser: sign in, read, edit the wiki, raise a ticket](../img/diagram-join.svg)
 
