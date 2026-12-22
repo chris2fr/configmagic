@@ -2,6 +2,18 @@
 
 Things noticed and not done yet. Newest first. Delete a line when it is done.
 
+## v0.2.0 (added 2026-12-22)
+
+- **Try the iOS app**, pull to refresh included: `mobile/ios/TESTING.md` (needs a person with a Mac).
+- **Russian text**: a native reader has not checked it. `scripts/make-ru-review.py` makes the review document.
+- **Still in English** in French and Russian: the Fossil install hint and some success messages.
+- **Windows**: the installer is tried by the build (amd64 and arm64), but no person has used it, and the arm64 command line program has never been run. Builds are not code-signed (SmartScreen warns).
+- **Android**: pull to refresh has not been tried on a phone.
+- **Access page** lists every project name, private ones included, to anyone signed in (asked for on 2026-12-22). Hide private names if that proves unwanted.
+- **`configmagic autosync check`** has only been run against a fake server: run it against the real one.
+- **Sign-in gate**: no limit on the rate of HTTP Basic attempts (deployment side).
+- **Russian documentation** for the website: not started.
+
 ## Keychain (added after v0.1.10)
 
 - **Try the keychain on macOS and on Windows.** The code compiles for both (amd64 and arm64) but has only been run on Linux, against a real GNOME Keyring. Nobody has run `configmagic login` there yet.

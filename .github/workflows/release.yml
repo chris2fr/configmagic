@@ -148,7 +148,8 @@ jobs:
         with: { name: mobile-android, path: dist/* }
 
   ios:
-    if: ${{ format('{0}', github.event.inputs.macos) == 'true' }}
+    # on a release, only when asked (macOS minutes); on a branch build, to try the app in the simulator
+    if: ${{ format('{0}', github.event.inputs.macos) == 'true' || (github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/')) }}
     runs-on: macos-latest
     continue-on-error: true
     steps:
@@ -167,6 +168,19 @@ jobs:
           rm -rf Payload && mkdir Payload
           cp -R build/Build/Products/Release-iphoneos/ConfigMagic.app Payload/
           mkdir -p ../../dist && zip -qry ../../dist/ConfigMagic-ios-unsigned.ipa Payload
+      - name: Start it in the iOS simulator
+        working-directory: mobile/ios
+        run: |
+          xcodebuild -project ConfigMagic.xcodeproj -scheme ConfigMagic -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath sim CODE_SIGNING_ALLOWED=NO build
+          udid=$(xcrun simctl list devices available -j | jq -r '[.devices|to_entries[]|select(.key|contains("iOS"))|.value[]|select(.name|startswith("iPhone"))][0].udid')
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl install "$udid" sim/Build/Products/Debug-iphonesimulator/ConfigMagic.app
+          xcrun simctl launch "$udid" com.configmagic.app
+          sleep 30
+          xcrun simctl io "$udid" screenshot ../../dist/ios-simulator.png
+          # still running after half a minute, or it crashed
+          xcrun simctl spawn "$udid" launchctl list | grep -q com.configmagic.app
       - uses: actions/upload-artifact@v4
         with: { name: mobile-ios, path: dist/* }
 
