@@ -18,3 +18,7 @@ The `barre()` function is the row of links between the sites; keep it in step wi
 `internal/pagestyle` (`Sites`).
 
 Tests: `python3 -m unittest discover -s services`.
+
+## NixOS
+
+The flake at the root of this repository exposes `nixosModules.acces`, which runs the two access services behind nginx, oauth2-proxy and Caddy. Its options are `services.configmagic.access.*` (see `nix/acces.nix`); host names, ports, paths and the identity provider have no default. It needs a `fossil` group, shared with the administration site.
