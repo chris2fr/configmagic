@@ -93,6 +93,7 @@
  "unknown administration operation": "неизвестная операция администрирования",
  "unknown project %q": "неизвестный проект %s",
  "unknown skin": "неизвестное оформление",
+ "unknown synchronisation choice": "неизвестный вариант синхронизации",
  "unreadable link": "ссылку не удаётся прочитать",
  "url must start with http://, https://, ssh:// or file://": "адрес должен начинаться с http://, https://, ssh:// или file://",
  "which host?": "какой хост?",

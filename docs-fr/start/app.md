@@ -43,7 +43,7 @@ ConfigMagic vérifie d'abord l'absence de mots de passe et de clés. S'il vous a
 
 ## 5. Partager (Synchroniser)
 
-Appuyez sur **Synchroniser** pour envoyer vos versions au serveur et recevoir celles des autres. Avec **Synchroniser automatiquement à la validation** cochée, cela se fait à chaque validation.
+Appuyez sur **Synchroniser** pour envoyer vos versions au serveur et recevoir celles des autres. Avec **Synchronisation automatique** réglée sur **À la validation**, cela se fait à chaque validation ; **Dans les deux sens** reçoit aussi à l’intervalle choisi, tant que ConfigMagic est ouvert.
 
 S'il dit que votre copie est en retard, appuyez sur **Revenir à la dernière**, vérifiez le résultat, validez si besoin, et synchronisez de nouveau.
 
@@ -67,7 +67,7 @@ L'interface existe en anglais et en français (EN | FR en haut du menu latéral)
 
 **Tous les jours.** Modifiez les fichiers avec vos outils habituels, puis dans l'application : **Changements en attente** montre ce que vous avez changé, **Valider** avec un message disant *pourquoi*, **Synchroniser**. Trois clics, et un collègue a votre changement.
 
-**Je suis hors ligne.** Tout marche sauf **Synchroniser** : modifier, valider, regarder l'historique. Les validations sont gardées sur votre ordinateur ; la **Synchronisation** suivante les envoie toutes. Avec **Synchroniser automatiquement à la validation** cochée, cela se fait tout seul dès que vous êtes en ligne.
+**Je suis hors ligne.** Tout marche sauf **Synchroniser** : modifier, valider, regarder l'historique. Les validations sont gardées sur votre ordinateur ; la **Synchronisation** suivante les envoie toutes. Avec la **Synchronisation automatique** activée, cela se fait tout seul dès que vous êtes en ligne.
 
 **La validation a été refusée.** Le fichier semble contenir un mot de passe ou une clé. Remplacez-le par une note de l'endroit où il est gardé, validez à nouveau. Si le secret était réel, considérez-le comme exposé et changez-le ([pourquoi](admin.md#si-un-secret-a-ete-valide-par-erreur)).
 

@@ -43,7 +43,7 @@ ConfigMagic checks for passwords and keys first. If it stops you, it names the f
 
 ## 5. Share (Sync)
 
-Press **Sync** to send your versions to the server and receive other people's. With **Auto-sync on commit** ticked, this happens at every commit.
+Press **Sync** to send your versions to the server and receive other people's. With **Auto-sync** set to **On commit**, this happens at every commit; **Both ways** also fetches at the interval you choose, while ConfigMagic is open.
 
 If it says your copy is behind, press **Back to latest**, check the result, commit if needed, and sync again.
 
@@ -67,7 +67,7 @@ The interface is in English and French (EN | FR at the top of the sidebar).
 
 **Every day.** Edit files with your usual tools, then in the app: **Pending changes** shows what you changed, **Commit** with a message saying *why*, **Sync**. Three clicks, and a colleague has your change.
 
-**I am offline.** Everything except **Sync** works: edit, commit, look at the history. Commits are saved on your computer; the next **Sync** sends them all. With **Auto-sync on commit** ticked, it happens by itself whenever you are online.
+**I am offline.** Everything except **Sync** works: edit, commit, look at the history. Commits are saved on your computer; the next **Sync** sends them all. With **Auto-sync** on, it happens by itself whenever you are online.
 
 **Commit was refused.** The file looks like it contains a password or key. Replace it with a note of where it is kept, commit again. If the secret was real, treat it as exposed and change it ([why](admin.md#if-a-secret-was-committed-by-mistake)).
 

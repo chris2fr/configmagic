@@ -66,6 +66,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   .actions { display:flex; flex-direction:column; gap:8px; margin:20px 0 8px; }
   .actions button { text-align:start; margin:0; } .actions button[aria-current] { border-color:var(--accent); box-shadow:inset 3px 0 var(--accent); font-weight:600; }
   .page { max-width:34rem; } .page[hidden], #view[hidden] { display:none; }
+  .page .row[hidden] { display:none; }
   .page label { display:block; margin:14px 0 4px; font-weight:600; } .page input, .page select { width:100%; }
   .page .row input, .page .row select { width:auto; flex:1; } .page .hint { color:var(--muted); font-size:13px; margin:3px 0 0; }
   .newform { display:flex; flex-direction:column; gap:.4rem; max-width:34rem; }
@@ -147,6 +148,9 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   </section>
   <section class="page" id="page-clone" aria-labelledby="pc-title" hidden>
     <h1 id="pc-title">Clone from Server</h1>
+    <label for="clone-sync">Auto-sync</label>
+    <select id="clone-sync"></select>
+    <p class="hint">"On commit" sends each commit. The other choices also sync both ways at that interval while ConfigMagic is open.</p>
     <h2>Your projects on the server</h2>
     <div class="row" id="clone-server" hidden><select id="clone-remote" aria-label="Your projects on the server"></select><button type="button" id="clone-listed">Clone</button></div>
     <p class="muted" id="clone-note" hidden></p>
@@ -313,6 +317,7 @@ const desktopCalls = {
   fossilui: (A, p) => A.OpenFossilUI(p.group),
   remoteui: (A, p) => A.OpenRemoteUI(p.group),
   autosynccheck: (A, p) => A.AutosyncCheck(p.group),
+  syncmode: (A, p, post) => post ? A.SetSyncMode(p.group, p.mode) : A.SyncMode(p.group),
   autosync: (A, p) => A.SetAutosync(p.group, p.value === 'on'),
   project: (A, p, post) => post ? A.SetProject(p.group, p.name || '', p.description || '') : A.Project(p.group),
   'group/rename': (A, p) => A.RenameGroup(p.group, p.name),
@@ -412,10 +417,24 @@ async function loadServerProjects() {
     $(at + '-note').textContent = note; $(at + '-note').hidden = !note;
   }
 }
+// the choices of synchronisation, on the Clone page and in a project's Server tab
+function fillSyncModes(sel, value = sel.value || 'off') {
+  const modes = [['off', t('Off')], ['commit', t('On commit')], ['5', t('Both ways, every 5 minutes')], ['15', t('Both ways, every 15 minutes')], ['30', t('Both ways, every 30 minutes')], ['60', t('Both ways, every hour')]];
+  if (!modes.some(m => m[0] === value)) modes.push([value, `${t('Both ways, minutes:')} ${value}`]);
+  sel.innerHTML = modes.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
+  sel.value = value;
+}
+// what the Clone page asks for, once the project is here; a refusal leaves the clone in place
+async function syncAfterClone(group, mode) {
+  if (mode === 'off') return;
+  try { await api('syncmode', { group, mode }, true); }
+  catch (e) { toast(e.message, true); }
+}
 const cloneListed = guard(async select_ => {
   const p = serverList[+$(select_).value]; if (!p) return;
+  const mode = select_ === 'clone-remote' ? $('clone-sync').value : 'off';
   toast('Cloning…'); await api('clone', { group: p.name, url: p.url }, true);
-  toast(t('Cloned') + ' ' + p.name); await loadGroups(); loadServerProjects(); select(p.name);
+  toast(t('Cloned') + ' ' + p.name); await syncAfterClone(p.name, mode); await loadGroups(); loadServerProjects(); select(p.name);
 });
 
 // The left column's buttons each open a page on the right.
@@ -514,7 +533,7 @@ const select = guard(async name => {
     <div class="row"><input id="remote" placeholder="https://host/repo"><button id="setremote">Set remote</button><button class="primary" id="sync">Sync</button></div>
     <div class="row"><button id="publish" title="Sets the remote to the address above and sends everything to it. The project must already exist on the server.">Publish to the server</button><button id="publishnew">Create it on the server…</button></div>
     <p class="muted">Project not on the server yet? Create it there first, then Publish.</p>
-    <div class="row"><label><input type="checkbox" id="autosync"> Auto-sync on commit</label><button id="checksync">Check auto-sync</button></div>
+    <div class="row"><label for="autosync">Auto-sync</label><select id="autosync"></select><button id="checksync">Check auto-sync</button></div>
     <p class="muted" id="syncstate" role="status"></p>
     <ul id="syncsteps" aria-live="polite"></ul>
     </div>
@@ -547,7 +566,8 @@ const select = guard(async name => {
     </div>
     </div>`;
   api('remote', { group: name }).then(r => { const m = r.text.match(/(https?|ssh|file):\/\/\S+/); $('remote').value = m ? m[0] : cloneBase + slug(name); }).catch(() => {});
-  api('setting', { group: name, name: 'autosync' }).then(r => $('autosync').checked = /\b(1|on|true)\s*$/i.test(r.text.trim())).catch(() => {});
+  fillSyncModes($('autosync'));
+  api('syncmode', { group: name }).then(r => fillSyncModes($('autosync'), r.mode)).catch(() => {});
   showSyncState(name);
   $('setremote').onclick = guard(async () => { await api('remote', { group: name, url: $('remote').value.trim() }, true); toast('Remote saved'); });
   $('sync').onclick = guard(async () => { toast('Syncing…'); try { const r = await api('sync', { group: name }, true); toast(r.text || 'Synced'); } catch (e) { showSyncState(name); throw e; } select(name); });
@@ -564,7 +584,10 @@ const select = guard(async name => {
     const mark = { ok: '✓', fail: '✗', skip: '–' };
     $('syncsteps').innerHTML = r.steps.map(s => `<li class="step-${esc(s.status)}">${mark[s.status] || ''} ${esc(t(s.name))}${s.detail ? `<br><span class="muted">${esc(t(s.detail))}</span>` : ''}${s.info ? `<br><code>${esc(trErr(s.info))}</code>` : ''}</li>`).join('');
   });
-  $('autosync').onchange = guard(async () => { const box = $('autosync'); try { await api('autosync', { group: name, value: box.checked ? 'on' : 'off' }, true); toast('Saved'); } catch (e) { box.checked = !box.checked; throw e; } });
+  $('autosync').onchange = guard(async () => {
+    try { await api('syncmode', { group: name, mode: $('autosync').value }, true); toast('Saved'); }
+    catch (e) { fillSyncModes($('autosync'), (await api('syncmode', { group: name })).mode); throw e; }
+  });
   applyI18n($('main'));
   wireTabs();
   api('project', { group: name }).then(r => { $('pname').value = r.name; $('pdesc').value = r.description; }).catch(() => {});
@@ -714,7 +737,7 @@ $('clone').onclick = guard(async () => {
   const name = slug(typed || url.replace(/\/+$/, '').split('/').pop().replace(/\.fossil$/, ''));
   if (!name) throw new Error(t('Type a project name first'));
   toast('Cloning…'); await api('clone', { group: name, url }, true);
-  resetClone(); toast(t('Cloned') + ' ' + name); await loadGroups(); select(name);
+  resetClone(); toast(t('Cloned') + ' ' + name); await syncAfterClone(name, $('clone-sync').value); await loadGroups(); select(name);
 });
 $('newserver').onclick = () => {
   const n = slug($('clonename').value);
@@ -1031,6 +1054,7 @@ if (!bound) {
   addEventListener('pagehide', () => fetch('/api/bye', { method: 'POST', keepalive: true, headers: { 'X-Requested-With': 'configmagic' } }).catch(() => {}));
 }
 applyI18n(document.body); // skip link, menu names
+fillSyncModes($('clone-sync'));
 homeHTML = $('view').innerHTML;
 wireStart(); loadGroups(); loadCloneBase(); loadServerProjects();
 // Opened from a configmagic://clone link (for instance the admin page): prefill, never clone by itself.

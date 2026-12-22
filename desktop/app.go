@@ -293,6 +293,27 @@ func appVersion() string {
 	return "dev"
 }
 
+// SyncMode says how the project synchronises: "off", "commit" or minutes.
+func (a *App) SyncMode(group string) (map[string]any, error) {
+	d, err := core.GroupDir(group)
+	if err != nil {
+		return nil, err
+	}
+	return map[string]any{"mode": core.SyncMode(d)}, nil
+}
+
+// SetSyncMode chooses how the project synchronises.
+func (a *App) SetSyncMode(group, mode string) (map[string]any, error) {
+	d, err := core.GroupDir(group)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := core.SetSyncMode(d, mode); err != nil {
+		return nil, err
+	}
+	return a.SyncMode(group)
+}
+
 // SetAutosync turns auto-sync on or off for the project. Behind a sign-in gate, turning it on
 // asks the server for a sync token and gives it to Fossil.
 func (a *App) SetAutosync(group string, on bool) (text, error) {

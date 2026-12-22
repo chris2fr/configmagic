@@ -130,6 +130,14 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("/api/autosynccheck", s.guard(mustPost(s.withGroup(func(d string, _ *http.Request) (any, error) {
 		return map[string]any{"steps": core.AutosyncCheck(d)}, nil
 	}))))
+	mux.HandleFunc("/api/syncmode", s.guard(s.withGroup(func(d string, r *http.Request) (any, error) {
+		if r.Method == http.MethodPost {
+			if _, err := core.SetSyncMode(d, r.URL.Query().Get("mode")); err != nil {
+				return nil, err
+			}
+		}
+		return map[string]any{"mode": core.SyncMode(d)}, nil
+	})))
 	mux.HandleFunc("/api/autosync", s.guard(mustPost(s.withGroup(func(d string, r *http.Request) (any, error) {
 		out, err := core.SetAutosync(d, r.URL.Query().Get("value") == "on")
 		return map[string]any{"text": out}, err
