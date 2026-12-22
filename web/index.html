@@ -169,6 +169,11 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <div id="mg-list"></div>
   <div class="row end"><button class="primary" id="mg-close">Close</button></div>
 </dialog>
+<dialog id="signed-dlg" aria-labelledby="sd-title">
+  <h1 id="sd-title">✓ <span>Signed in</span></h1>
+  <p id="sd-host"></p>
+  <div class="row end"><button class="primary" id="sd-ok">OK</button></div>
+</dialog>
 <dialog id="signin-dlg" aria-labelledby="si-title">
   <h1 id="si-title">Sign in</h1>
   <p class="hint">Sign in to a server behind single sign-on, the same as configmagic login. You approve in your browser; this window never sees your password for the login service.</p>
@@ -666,6 +671,7 @@ if (bound) {
 applyI18n(document.querySelector('aside'));
 applyI18n($('settings'));
 applyI18n($('about'));
+applyI18n($('signed-dlg'));
 applyI18n($('main'));
 // ---- theme, menus, settings window -------------------------------------
 const theme = () => localStorage.getItem('cm_theme') || 'system';
@@ -891,7 +897,12 @@ async function siPoll() {
   const v = await api('ssoprogress');
   siShow(v);
   if (v.active) { siSeen = true; siTimer = setTimeout(guard(siPoll), 1500); }
-  else if (v.done && siSeen) { siSeen = false; toast('Signed in'); $('si-fpass').value = ''; await siHosts(); }
+  else if (v.done && siSeen) {
+    // approved in the browser: close the dialog and say so; the message stays, the person is still over there
+    siSeen = false; $('si-fpass').value = ''; $('signin-dlg').close();
+    $('sd-host').textContent = v.host || ''; $('signed-dlg').showModal();
+    loadServerProjects(); if (cur) showSyncState(cur);
+  }
 }
 async function openSignin() {
   siSeen = false;
@@ -923,6 +934,7 @@ function siFillFor(address) {
 }
 $('si-address').addEventListener('change', () => siFillFor($('si-address').value));
 $('signin').onclick = guard(openSignin);
+$('sd-ok').onclick = () => $('signed-dlg').close();
 $('si-close').onclick = () => { clearTimeout(siTimer); $('signin-dlg').close(); };
 $('signin-dlg').addEventListener('close', () => clearTimeout(siTimer));
 $('si-go').onclick = guard(async () => {

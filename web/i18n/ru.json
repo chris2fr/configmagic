@@ -132,6 +132,7 @@
  "Not signed in": "Вход не выполнен",
  "Not signed in, or the sign-in has expired. Sign in again with the “Sign in…” button of the app, or run configmagic login.": "Вход не выполнен или истёк. Войдите снова кнопкой «Войти…» в приложении или выполните configmagic login.",
  "Not synced yet.": "Синхронизации ещё не было.",
+ "OK": "ОК",
  "Off": "Выключено",
  "Open": "Открыть",
  "Open Fossil UI": "Открыть интерфейс Fossil",

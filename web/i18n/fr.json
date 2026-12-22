@@ -132,6 +132,7 @@
  "Not signed in": "Non connecté",
  "Not signed in, or the sign-in has expired. Sign in again with the “Sign in…” button of the app, or run configmagic login.": "Vous n’êtes pas connecté, ou la connexion a expiré. Reconnectez-vous avec le bouton « Se connecter… » de l’application, ou lancez configmagic login.",
  "Not synced yet.": "Pas encore synchronisé.",
+ "OK": "OK",
  "Off": "Désactivé",
  "Open": "Ouvrir",
  "Open Fossil UI": "Ouvrir l'interface Fossil",
