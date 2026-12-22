@@ -43,6 +43,12 @@
     <string name="too_big">This file is too big to show.</string>
     <string name="not_listed">This link names no project of your list.</string>
     <string name="open_fossil">Open Fossil’s interface in the browser</string>
+    <string name="new_ticket">New ticket</string>
+    <string name="comment">Comment</string>
+    <string name="ticket_title">Title</string>
+    <string name="status">Status</string>
+    <string name="type">Type</string>
+    <string name="description">Description</string>
     <string name="files">Files</string>
     <string name="branches">Branches</string>
     <string name="server_address">Server address</string>

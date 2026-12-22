@@ -1,7 +1,12 @@
 package com.configmagic.app
 
+import android.text.InputType
+import android.view.View
 import android.widget.ScrollView
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.widget.doAfterTextChanged
+import com.google.android.material.textfield.TextInputEditText
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
@@ -18,11 +23,14 @@ sealed class Page {
     object Tags : Page()
     object Tickets : Page()
     data class Ticket(val id: String) : Page()
+    object NewTicket : Page()
     object Wiki : Page()
     data class WikiPage(val name: String) : Page()
     object Forum : Page()
     data class Thread(val id: String) : Page()
 }
+
+private const val MULTILINE = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
 
 /**
  * A repository on Android's own screens, from the server's read API (/api/repo/...). The server
@@ -41,6 +49,8 @@ class RepoScreen(
 ) {
     private val stack = mutableListOf<Page>(Page.Home)
     private var drawn = 0
+    /** What has been typed and not yet saved, kept when a screen is drawn again. */
+    private val drafts = mutableMapOf<String, String>()
 
     private fun s(id: Int, vararg args: Any) = activity.getString(id, *args)
 
@@ -78,7 +88,7 @@ class RepoScreen(
         is Page.FileText -> "file" to arrayOf("ref" to page.ref, "name" to page.name)
         Page.Branches -> "branches" to arrayOf()
         Page.Tags -> "tags" to arrayOf()
-        Page.Tickets -> "tickets" to arrayOf()
+        Page.Tickets, Page.NewTicket -> "tickets" to arrayOf()
         is Page.Ticket -> "ticket" to arrayOf("id" to page.id)
         Page.Wiki -> "wiki" to arrayOf()
         is Page.WikiPage -> "page" to arrayOf("name" to page.name)
@@ -95,6 +105,7 @@ class RepoScreen(
         Page.Branches -> s(R.string.branches)
         Page.Tags -> s(R.string.tags)
         Page.Tickets, is Page.Ticket -> s(R.string.tickets)
+        Page.NewTicket -> s(R.string.new_ticket)
         Page.Wiki -> s(R.string.wiki)
         is Page.WikiPage -> page.name
         Page.Forum, is Page.Thread -> s(R.string.forum)
@@ -173,6 +184,88 @@ class RepoScreen(
         row(if (type == "w" && words.isNotEmpty() && words[0] in "+:-") words.substring(1) else words, about, open)
     }
 
+    private fun Column.draft(key: String, hint: Int, value: String = "", type: Int = InputType.TYPE_CLASS_TEXT): TextInputEditText {
+        val box = field(hint, drafts[key] ?: value, type)
+        box.doAfterTextChanged { if (it.toString() == value) drafts.remove(key) else drafts[key] = it.toString() }
+        return box
+    }
+
+    /** A list to choose from; what the ticket holds now comes first if the server did not offer it. */
+    private fun Column.pick(label: Int, a: JSONObject, field: String, now: String): () -> String {
+        val offered = a.optJSONObject("choices")?.names(field) ?: listOf()
+        val items = if (now.isEmpty() || now in offered) offered else listOf(now) + offered
+        text(s(label), true)
+        val spinner = choice(items, items.indexOf(now).coerceAtLeast(0))
+        return { spinner.selectedItem?.toString() ?: "" }
+    }
+
+    /** What the person may do to a ticket: comment, and change its title, status and type. */
+    private fun changes(c: Column, id: String, t: JSONObject, a: JSONObject) {
+        val can = a.optJSONObject("can") ?: return
+        val edit = can.optBoolean("ticket_edit")
+        if (!edit && !can.optBoolean("ticket_comment")) return
+        fun now(k: String) = if (t.isNull(k)) "" else t.optString(k)
+        val comment = c.draft("$id/comment", R.string.comment, type = MULTILINE)
+        val title = if (edit && t.has("title")) c.draft("$id/title", R.string.ticket_title, now("title")) else null
+        val status = if (edit && t.has("status")) c.pick(R.string.status, a, "status", now("status")) else null
+        val type = if (edit && t.has("type")) c.pick(R.string.type, a, "type", now("type")) else null
+        c.save { body ->
+            body.put("id", id).put("comment", comment.text.toString())
+            // only what was changed is sent, so that someone else's change is not undone
+            title?.text?.toString()?.let { if (it != now("title")) body.put("title", it) }
+            status?.invoke()?.let { if (it != now("status")) body.put("status", it) }
+            type?.invoke()?.let { if (it != now("type")) body.put("type", it) }
+        }
+    }
+
+    private fun newTicket(c: Column, a: JSONObject) {
+        if (a.optJSONObject("can")?.optBoolean("ticket_new") != true) return
+        val title = c.draft("new/title", R.string.ticket_title)
+        val type = c.pick(R.string.type, a, "type", "")
+        val comment = c.draft("new/comment", R.string.description, type = MULTILINE)
+        c.save { body -> body.put("title", title.text.toString()).put("type", type()).put("comment", comment.text.toString()) }
+    }
+
+    /** The "save" button: what the server refuses is said under it, and nothing typed is lost. */
+    private fun Column.save(fill: (JSONObject) -> Unit) {
+        var send: View? = null
+        var said: TextView? = null
+        send = button(R.string.save, true) {
+            val body = JSONObject().put("project", project)
+            fill(body)
+            val page = stack.last()
+            send?.isEnabled = false
+            said?.text = s(R.string.loading)
+            thread {
+                var id = ""
+                var failure: IOException? = null
+                try {
+                    id = api.post("/api/repo/ticket/save", body).optString("id")
+                } catch (e: IOException) {
+                    failure = e
+                }
+                activity.runOnUiThread {
+                    val e = failure
+                    if (e == null) {
+                        val key = (page as? Page.Ticket)?.id ?: "new"
+                        drafts.keys.removeAll { it.startsWith("$key/") }
+                        if (stack.last() != page) return@runOnUiThread
+                        // a new ticket takes the place of the form
+                        if (page == Page.NewTicket) {
+                            stack[stack.lastIndex] = if (id.isEmpty()) Page.Tickets else Page.Ticket(id)
+                        }
+                        show()
+                    } else {
+                        send?.isEnabled = true
+                        said?.text = if ((e as? AdminApi.Refused)?.signIn == true) s(R.string.signin_first) else s(R.string.adm_failed, e.message ?: "")
+                        if ((e as? AdminApi.Refused)?.signIn == true) signIn()
+                    }
+                }
+            }
+        }
+        said = text("")
+    }
+
     private fun draw(c: Column, page: Page, a: JSONObject) {
         when (page) {
             Page.Home -> {
@@ -231,6 +324,7 @@ class RepoScreen(
             }
             Page.Tags -> a.names("tags").let { list -> c.nothing(list); list.forEach { t -> c.row(t) { into(Page.Files(t)) } } }
             Page.Tickets -> a.list("tickets").let { list ->
+                if (a.optJSONObject("can")?.optBoolean("ticket_new") == true) c.button(R.string.new_ticket, true) { into(Page.NewTicket) }
                 c.nothing(list)
                 list.forEach { t ->
                     val about = listOf(t.optString("status"), t.optString("type"), t.optString("date").take(10)).filter { it.isNotEmpty() && it != "null" }
@@ -249,7 +343,9 @@ class RepoScreen(
                     c.title("${r.optString("user")} · ${r.optString("date").take(16)}")
                     c.text(r.optString("text"))
                 }
+                changes(c, page.id, t, a)
             }
+            Page.NewTicket -> newTicket(c, a)
             Page.Wiki -> a.names("pages").let { list -> c.nothing(list); list.forEach { n -> c.row(n) { into(Page.WikiPage(n)) } } }
             is Page.WikiPage -> c.text(markup(a.optString("text"), a.optString("mimetype")))
             Page.Forum -> a.list("threads").let { list ->

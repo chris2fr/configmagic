@@ -38,6 +38,14 @@ People who only have a browser or a phone will need to change files, and to rena
 
 **To decide first:** our own editor, or Fossil's behind a check; and what happens when two people change the same file.
 
+## Writing from the Android app
+
+Tickets first (built, not yet released); then wiki pages, forum replies and file editing.
+
+## Fossil's chat
+
+Fossil has a live chat per project (`/chat`, right `C`). Before turning it on: its messages are not versioned or synced and expire, the secret check does not cover it, and each open chat holds a waiting request on the server.
+
 ## console.configmagic.com: working copies on the server
 
 ConfigMagic's own interface, in a browser, on copies kept on the server: sign in, open a project, edit, add, rename and delete files, commit and sync, with nothing installed. It would cover the web editing above, and commits would go through ConfigMagic's secret check.
