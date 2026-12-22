@@ -17,11 +17,8 @@ android {
         targetSdk = 34
         versionCode = appVersionCode
         versionName = appVersionName
-        ndk { abiFilters += "arm64-v8a" }
     }
 
-    // ConfigMagic and Fossil are programs, not libraries: they must be unpacked at install
-    packaging { jniLibs { useLegacyPackaging = true } }
 
     buildTypes {
         release {
@@ -45,4 +42,6 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.6.1")
     implementation("androidx.drawerlayout:drawerlayout:1.2.0")
     implementation("com.google.android.material:material:1.11.0")
+    implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
+    testImplementation("junit:junit:4.13.2")
 }

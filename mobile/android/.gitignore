@@ -3,5 +3,3 @@ build/
 app/build/
 local.properties
 *.apk
-build-native/
-app/src/main/jniLibs/

@@ -3,7 +3,6 @@ package core
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/url"
 	"os/exec"
 	"runtime"
@@ -289,10 +288,6 @@ func ReopenLoginPage() {
 func openInBrowser(u string) {
 	var c *exec.Cmd
 	switch runtime.GOOS {
-	case "android":
-		// no such program there: the app that started us reads this line and opens the address
-		fmt.Println("CONFIGMAGIC-OPEN " + u)
-		return
 	case "darwin":
 		c = exec.Command("open", u)
 	case "windows":

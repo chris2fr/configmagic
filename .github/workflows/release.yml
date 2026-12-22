@@ -138,14 +138,8 @@ jobs:
           ref: ${{ env.TAG || github.ref }}
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "17" }
-      - uses: actions/setup-go@v5
-        with: { go-version-file: go.mod }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.14.3" }
-      - name: Build ConfigMagic and Fossil for the phone
-        run: |
-          export ANDROID_NDK_HOME="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}"
-          VERSION="${TAG#v}" sh mobile/android/build-native.sh
       - name: Build the APK
         run: |
           v="${TAG#v}"; [ -n "$v" ] || v="0.0.0-dev"
