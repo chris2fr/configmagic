@@ -17,4 +17,14 @@ class AppLinkTest {
             "configmagic://clone?url=http://a.example.org/", "configmagic://clone?url=javascript:alert(1)",
             "configmagic://clone?url=%zz")) assertNull(bad, appLinkAddress(bad))
     }
+
+    @Test
+    fun aListedProjectsAddress() {
+        val hub = "https://fossil.configmagic.com/"
+        assertEquals("https://fossil.configmagic.com/essai", projectBase("", hub, "fossil/essai"))
+        assertEquals("https://fossil.configmagic.com/essai", projectBase("https://fossil.configmagic.com/fossil/essai", hub, "fossil/essai"))
+        assertEquals("https://fossil.configmagic.com/essai", projectBase("https://fossil.configmagic.com/essai", hub, "fossil/essai"))
+        assertEquals("https://terrafrik.configmagic.com/", projectBase("https://terrafrik.configmagic.com/", hub, "terrafrik"))
+        assertEquals("https://example.org/equipe/a%20b", projectBase("", "https://example.org", "equipe/a b"))
+    }
 }

@@ -2,6 +2,11 @@
 
 Things noticed and not done yet. Newest first. Delete a line when it is done.
 
+## Web editing and templates (added 2026-12-22)
+
+- **Edit and move files in the web interface**, through `configmagic-server`: see the roadmap. First step: try `/fileedit` behind the front door on a test project, and see what it lets through without the secret check.
+- **Templates**: take a first one from a project that is already kept well.
+
 ## v0.2.0 (added 2026-12-22)
 
 - **Try the iOS app**, pull to refresh included: `mobile/ios/TESTING.md` (needs a person with a Mac).

@@ -129,3 +129,18 @@ func checkoutOf(t *testing.T, remote string) (string, bool) {
 	}
 	return co, true
 }
+
+func TestProjectAddress(t *testing.T) {
+	hub := "https://fossil.configmagic.com/"
+	for _, c := range []struct{ clone, name, want string }{
+		{"", "fossil/essai", "https://fossil.configmagic.com/essai"},
+		{"https://fossil.configmagic.com/fossil/essai", "fossil/essai", "https://fossil.configmagic.com/essai"},
+		{"https://fossil.configmagic.com/essai", "fossil/essai", "https://fossil.configmagic.com/essai"},
+		{"https://terrafrik.configmagic.com/", "terrafrik", "https://terrafrik.configmagic.com/"},
+		{"", "equipe/a", "https://fossil.configmagic.com/equipe/a"},
+	} {
+		if got := projectAddress(c.clone, hub, c.name); got != c.want {
+			t.Errorf("projectAddress(%q, %q) = %q, want %q", c.clone, c.name, got, c.want)
+		}
+	}
+}

@@ -68,11 +68,21 @@ func Sites(lang, host, path string) string {
 	return b.String()
 }
 
+// Version is the program's version, shown at the foot of every page; "" shows none.
+var Version string
+
 // Page wraps body (already safe HTML) in a complete page. lang is "en", "fr" or "ru"; the title is escaped.
 func Page(host, path, lang, title, body string) string {
 	if lang != "fr" && lang != "ru" {
 		lang = "en"
 	}
 	return `<!doctype html><html lang="` + lang + `"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>` + html.EscapeString(title) + `</title><link rel="icon" href="` + icon + `"><style>` + CSS + `.brand{display:inline-block;margin:0 0 1rem}.brand img{width:101px;height:80px;display:block}.sites .editor{display:block;margin-top:.4rem}</style></head>
-<body><main><a class="brand" href="https://www.configmagic.com/"><img src="` + logo + `" alt="ConfigMagic" width="101" height="80"></a>` + body + `<nav class="sites" aria-label="ConfigMagic">` + Sites(lang, host, path) + `</nav></main></body></html>`
+<body><main><a class="brand" href="https://www.configmagic.com/"><img src="` + logo + `" alt="ConfigMagic" width="101" height="80"></a>` + body + `<nav class="sites" aria-label="ConfigMagic">` + Sites(lang, host, path) + `</nav>` + versionLine() + `</main></body></html>`
+}
+
+func versionLine() string {
+	if Version == "" {
+		return ""
+	}
+	return `<p class="sites">configmagic-server ` + html.EscapeString(Version) + `</p>`
 }

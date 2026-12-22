@@ -2,6 +2,8 @@
 """Write site/index.html (the language landing page), site/404.html (a bilingual not-found page for the server root) and small redirect pages at the
 old English addresses (www.configmagic.com/cli/ -> /en/cli/). Run after both MkDocs
 builds; see scripts/build-site.sh."""
+import html
+import os
 import pathlib
 
 site = pathlib.Path(__file__).resolve().parent.parent / "site"
@@ -38,6 +40,7 @@ p{color:#667085}
 <p>Choose your language · Choisissez votre langue</p>
 <div class="go"><a href="en/" lang="en" hreflang="en">English</a><a href="fr/" lang="fr" hreflang="fr">Français</a></div>
 <p class="sites"><strong aria-current="page">www</strong> · <a href="https://fossil.configmagic.com/">Fossil</a> · <a href="https://admin.configmagic.com/">Admin</a> · <a href="https://acces.configmagic.com/">Accès · Access</a> · <a href="https://www.configmagic.com/en/download/">App</a> · <a href="https://resdigita.org/">resdigita.org</a></p>
+<p><small>__VERSION__</small></p>
 </main>
 <script>
 // Go to the language the browser prefers (first of its list that we have; English if none).
@@ -75,7 +78,7 @@ NOT_FOUND = """<!DOCTYPE html>
 </main></body></html>
 """
 
-(site / "index.html").write_text(LANDING, encoding="utf-8")
+(site / "index.html").write_text(LANDING.replace("__VERSION__", html.escape(os.environ.get("SITE_VERSION_LINE", ""))), encoding="utf-8")
 (site / "404.html").write_text(NOT_FOUND, encoding="utf-8")
 n = 0
 for f in sorted((site / "en").rglob("index.html")):

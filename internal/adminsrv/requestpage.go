@@ -106,7 +106,7 @@ func (s *Server) RequestHandler() http.Handler {
 		_, _ = w.Write(web.AdminIcon)
 	})
 	mux.HandleFunc("/api/request/who", signedIn(func(w http.ResponseWriter, r *http.Request, email string) {
-		writeJSON(w, http.StatusOK, map[string]any{"email": email, "new_url": s.newProjectURL()})
+		writeJSON(w, http.StatusOK, map[string]any{"email": email, "new_url": s.newProjectURL(), "version": s.cfg.Version})
 	}))
 	mux.HandleFunc("/api/request/projects", signedIn(func(w http.ResponseWriter, r *http.Request, email string) {
 		writeJSON(w, http.StatusOK, map[string]any{"projects": s.requestable(email)})

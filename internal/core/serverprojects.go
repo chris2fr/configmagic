@@ -119,10 +119,7 @@ func ListServerProjects() ServerProjects {
 			if name == "" || have[name] != "" || (p.Role == "visitor" && p.Visibility != "public") {
 				continue // already here, or listed only so that access can be asked for
 			}
-			address := p.CloneURL
-			if address == "" {
-				address = strings.TrimRight(hub, "/") + "/" + p.Name
-			}
+			address := projectAddress(p.CloneURL, hub, p.Name)
 			if checkURL(address) != nil || cloned[remoteKey(address)] {
 				continue
 			}
@@ -131,6 +128,26 @@ func ListServerProjects() ServerProjects {
 		return out
 	}
 	return out
+}
+
+// projectAddress is where a listed project is served. The administration server lists a
+// project kept in a folder as "fossil/essai", while fossil.example.org serves it as /essai: a
+// first folder named like the hub's own host is not part of the address.
+func projectAddress(cloneURL, hub, name string) string {
+	address := cloneURL
+	if address == "" {
+		address = strings.TrimRight(hub, "/") + "/" + name
+	}
+	u, err := url.Parse(address)
+	if err != nil {
+		return address
+	}
+	folder, _, _ := strings.Cut(u.Hostname(), ".")
+	if strings.HasPrefix(name, folder+"/") && strings.HasPrefix(u.Path, "/"+folder+"/") {
+		u.Path, u.RawPath = strings.TrimPrefix(u.Path, "/"+folder), ""
+		return u.String()
+	}
+	return address
 }
 
 // remoteKey is what two addresses of the same project share: the host and the project's path,

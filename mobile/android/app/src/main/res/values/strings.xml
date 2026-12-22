@@ -32,6 +32,16 @@
     <string name="adm_copy">Copy</string>
     <string name="adm_asis">Language: leave as it is</string>
     <string name="req_to">Request for %s</string>
+    <string name="not_found">The server has no page at this address</string>
+    <string name="nothing">Nothing here yet.</string>
+    <string name="server_old">The server does not offer this yet: configmagic-server must be updated.</string>
+    <string name="added">added</string>
+    <string name="changed">changed</string>
+    <string name="deleted">deleted</string>
+    <string name="closed">closed</string>
+    <string name="binary_file">This file is not text.</string>
+    <string name="too_big">This file is too big to show.</string>
+    <string name="not_listed">This link names no project of your list.</string>
     <string name="files">Files</string>
     <string name="branches">Branches</string>
     <string name="server_address">Server address</string>

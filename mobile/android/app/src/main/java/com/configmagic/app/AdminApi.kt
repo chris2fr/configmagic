@@ -16,7 +16,15 @@ typealias Send = (method: String, address: String, body: String?) -> Pair<Int, S
  */
 class AdminApi(private val base: String, private val send: Send = ::overHttps) {
 
-    class Refused(message: String, val signIn: Boolean) : IOException(message)
+    /** missing: a server too old to know the request (it answers 404 with no JSON). */
+    class Refused(message: String, val signIn: Boolean, val missing: Boolean = false) : IOException(message)
+
+    /** GET /api/repo/<what> of one project. */
+    fun repo(what: String, project: String, vararg params: Pair<String, String>): JSONObject {
+        val more = params.joinToString("") { "&" + it.first + "=" + java.net.URLEncoder.encode(it.second, "UTF-8") }
+        val query = "?project=" + java.net.URLEncoder.encode(project, "UTF-8") + more
+        return answer(send("GET", base.trimEnd('/') + "/api/repo/" + what + query, null))
+    }
 
     fun get(path: String, project: String? = null): JSONObject {
         val query = if (project == null) "" else "?project=" + java.net.URLEncoder.encode(project, "UTF-8")
@@ -31,7 +39,7 @@ class AdminApi(private val base: String, private val send: Send = ::overHttps) {
         if (code == 200 && json != null) return json
         // a redirection or a page where JSON was expected is the sign-in gate
         val signIn = code in 300..399 || code == 401 || (code == 200 && json == null)
-        throw Refused(json?.optString("error")?.ifEmpty { null } ?: "HTTP $code", signIn)
+        throw Refused(json?.optString("error")?.ifEmpty { null } ?: "HTTP $code", signIn, code == 404 && json == null)
     }
 }
 

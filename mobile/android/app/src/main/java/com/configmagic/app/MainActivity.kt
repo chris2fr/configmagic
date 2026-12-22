@@ -14,11 +14,15 @@ import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import androidx.core.view.GravityCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.material.appbar.MaterialToolbar
@@ -28,12 +32,10 @@ import com.google.android.material.navigation.NavigationView
 import org.json.JSONObject
 import kotlin.concurrent.thread
 
-/** A project on the server, as far as its pages and menu need it. */
-data class Project(val name: String, val base: String, val admin: Boolean = false)
-
 /**
- * A reader for the projects of a ConfigMagic server: nothing is copied to the phone. The list and
- * the menus are Android's; what a project shows is its own Fossil interface, served by the server.
+ * ConfigMagic on Android: nothing is copied to the phone, and after sign-in nothing is a web
+ * page. The list of projects, a repository's history, files, tickets, wiki and forum, its
+ * administration and the access requests are Android screens, fed by the server's API.
  */
 class MainActivity : AppCompatActivity() {
 
@@ -44,12 +46,16 @@ class MainActivity : AppCompatActivity() {
     private lateinit var pull: SwipeRefreshLayout
     private lateinit var web: WebView
 
-    /** The project being read; null on the app's own screens and on server pages. */
-    private var project: Project? = null
+    /** The repository that is open, or null on the app's own screens. */
+    private var repo: RepoScreen? = null
+    private var admin = false
+    /** How the server's API is reached; replaced in tests. */
+    var adminApi: (String) -> AdminApi = { AdminApi(it) }
+    private var can = JSONObject()
+    private var signingIn: (() -> Unit)? = null
     private var data = JSONObject()
     private var newer = ""
     private var linked: String? = null
-    private var forgetHistory = false
     private var drawn = 0
 
     private val prefs by lazy { getSharedPreferences("configmagic", Context.MODE_PRIVATE) }
@@ -69,7 +75,11 @@ class MainActivity : AppCompatActivity() {
             chosen(item.itemId)
             true
         }
+        drawer.addDrawerListener(object : DrawerLayout.SimpleDrawerListener() {
+            override fun onDrawerSlide(drawerView: View, slideOffset: Float) = fitLanguages()
+        })
         browser()
+        pull.setOnRefreshListener { refresh?.invoke() ?: run { pull.isRefreshing = false } }
         linked = link(intent)
         home()
         if (prefs.getBoolean("updates", true)) checkVersion()
@@ -82,50 +92,78 @@ class MainActivity : AppCompatActivity() {
 
     private fun link(from: Intent?): String? = from?.dataString?.let { appLinkAddress(it) }
 
+    /** The web view signs in and nothing else: it closes as soon as the server knows the person. */
     private fun browser() {
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
         web.settings.allowFileAccess = false
         web.settings.allowContentAccess = false
-        web.settings.useWideViewPort = true
-        web.settings.builtInZoomControls = true
-        web.settings.displayZoomControls = false
-        web.settings.setSupportMultipleWindows(false)
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true) // single sign-on
         web.webViewClient = object : WebViewClient() {
-            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                val uri = request.url
-                if (uri.scheme == "https") return false // stay in the app (sign-in redirects too)
-                if (uri.scheme == "mailto" || uri.scheme == "tel") openOutside(uri)
-                return true // plain http and any other scheme are never loaded
-            }
+            // https only; nothing else is ever loaded
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = request.url.scheme != "https"
 
             override fun onPageFinished(view: WebView, url: String) {
-                pull.isRefreshing = false
-                if (forgetHistory) {
-                    forgetHistory = false
-                    view.clearHistory() // "back" from the first page leaves the project
-                }
-                if (project == null) bar.title = view.title
+                signedIn()
             }
 
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                 if (request.isForMainFrame) say(getString(R.string.load_failed) + " " + request.url.host)
             }
         }
-        // downloads (a zip of the project, an attachment) are handed to the browser
-        web.setDownloadListener { url, _, _, _, _ -> openOutside(Uri.parse(url)) }
-        pull.setOnRefreshListener { web.reload() }
     }
 
+    private var probe: Pair<String, String>? = null
+
+    /** Shows the sign-in of server; once whoami answers, the app's screen takes over again. */
+    private fun signIn(server: String, whoami: String = "/api/whoami", then: () -> Unit) {
+        val to = plainHttps(server.trimEnd('/') + "/") ?: return say(getString(R.string.load_failed))
+        probe = server.trimEnd('/') to whoami
+        signingIn = then
+        pull.visibility = View.GONE
+        web.visibility = View.VISIBLE
+        bar.title = getString(R.string.sign_in)
+        bar.subtitle = null
+        web.loadUrl(to)
+    }
+
+    private fun signedIn() {
+        val (server, whoami) = probe ?: return
+        if (signingIn == null) return
+        thread {
+            val known = try {
+                adminApi(server).get(whoami)
+                true
+            } catch (e: java.io.IOException) {
+                false
+            }
+            if (known) runOnUiThread {
+                val then = signingIn ?: return@runOnUiThread
+                closeSignIn()
+                then()
+            }
+        }
+    }
+
+    private fun closeSignIn() {
+        signingIn = null
+        probe = null
+        web.stopLoading()
+        web.visibility = View.GONE
+        pull.visibility = View.VISIBLE
+        CookieManager.getInstance().flush()
+    }
+
+    private fun version() = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
+
     private fun checkVersion() {
-        val current = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
+        val current = version()
         thread {
             val latest = ServerApi.latest(current).optString("latest")
             if (isNewer(latest, current)) runOnUiThread {
                 newer = latest
-                if (scroll.visibility == View.VISIBLE && project == null) draw(data)
+                if (repo == null && signingIn == null && bar.title == getString(R.string.app_name)) draw(data)
             }
         }
     }
@@ -133,16 +171,20 @@ class MainActivity : AppCompatActivity() {
     // ---- the app's own screens ----
 
     private fun column(title: String): Column {
-        project = null
+        if (signingIn != null) closeSignIn()
+        repo = null
+        administering = false
         drawn++
-        web.stopLoading()
-        pull.visibility = View.GONE
-        scroll.visibility = View.VISIBLE
+        pull.isRefreshing = false
         bar.title = title
         bar.subtitle = null
         scroll.removeAllViews()
+        refresh = null
         return Column(this).also { scroll.addView(it) }
     }
+
+    /** What pulling down does on the screen shown. */
+    private var refresh: (() -> Unit)? = null
 
     /** The opening screen: the list is asked of the server again each time. */
     fun home() {
@@ -159,23 +201,25 @@ class MainActivity : AppCompatActivity() {
     fun draw(answer: JSONObject) {
         data = answer
         val c = column(getString(R.string.app_name))
+        refresh = { home() }
         buildMenu()
         if (newer.isNotEmpty()) c.button(getString(R.string.newer, newer)) { openOutside(Uri.parse(RELEASES)) }
         c.splash()
+        val footer = { c.text("ConfigMagic " + version(), true).gravity = Gravity.CENTER_HORIZONTAL }
         linked?.let { address ->
             c.title(getString(R.string.linked))
             c.text(address, true)
-            c.button(R.string.open, true) {
-                val listed = projects().firstOrNull { it.optString("clone_url").trimEnd('/') == address.trimEnd('/') }
-                if (listed != null) openListed(listed) else open(Project(address.trimEnd('/').substringAfterLast('/'), address))
-            }
+            val listed = projects().firstOrNull { baseOf(it).trimEnd('/') == address.trimEnd('/') }
+            if (listed != null) c.button(R.string.open, true) { openListed(listed) }
+            else if (answer.optString("state") == "ok") c.text(getString(R.string.not_listed))
+            Unit
         }
         c.title(getString(R.string.projects))
         when (answer.optString("state")) {
             "loading" -> c.text(getString(R.string.loading))
             "signin" -> {
                 c.text(getString(R.string.signin_first))
-                c.button(R.string.sign_in, true) { visit(answer.optString("signin")) }
+                c.button(R.string.sign_in, true) { signIn(adminServer()) { home() } }
             }
             "ok" -> {
                 if (answer.optString("who").isNotEmpty()) c.text(getString(R.string.signed_as, answer.optString("who")), true)
@@ -192,9 +236,10 @@ class MainActivity : AppCompatActivity() {
             else -> {
                 c.text(getString(R.string.problem, answer.optString("problem")))
                 c.button(R.string.reload) { home() }
-                c.button(R.string.sign_in) { visit(answer.optString("signin")) }
+                c.button(R.string.sign_in) { signIn(adminServer()) { home() } }
             }
         }
+        footer()
     }
 
     /** Where one asks for access: what the server says, else ConfigMagic's page for its own server. */
@@ -216,11 +261,32 @@ class MainActivity : AppCompatActivity() {
             access(name)
             return
         }
-        // only https addresses are opened; a project without one of its own is under the hub
-        val base = plainHttps(p.optString("clone_url"))
-            ?: (data.optString("hub").trimEnd('/') + "/" + name.split("/").joinToString("/") { Uri.encode(it) })
-        open(Project(name, base, p.optString("role") == "administrator"))
+        open(name, p.optString("role") == "administrator")
     }
+
+    private fun adminServer() = data.optString("admin").ifEmpty { "https://admin.configmagic.com" }
+
+    /** Open one repository, on its home screen, with its own menu. */
+    fun open(name: String, administrator: Boolean) {
+        column(name.substringAfterLast('/'))
+        linked = null
+        admin = administrator
+        can = JSONObject()
+        val screen = RepoScreen(
+            this, scroll, adminApi(adminServer()), name,
+            signIn = { signIn(adminServer()) { repo?.show() } },
+            rights = { can = it; buildMenu() },
+            heading = { bar.title = name.substringAfterLast('/'); bar.subtitle = it },
+            done = { pull.isRefreshing = false },
+        )
+        repo = screen
+        refresh = { screen.show() }
+        buildMenu()
+        screen.show()
+    }
+
+    private fun baseOf(p: JSONObject) =
+        projectBase(p.optString("clone_url"), data.optString("hub").ifEmpty { DEFAULT_HUB }, p.optString("name"))
 
     private fun settings() {
         val c = column(getString(R.string.settings))
@@ -235,64 +301,7 @@ class MainActivity : AppCompatActivity() {
             say(getString(R.string.saved))
             home()
         }
-        c.text(getString(R.string.about, packageManager.getPackageInfo(packageName, 0).versionName ?: ""), true).gravity = Gravity.CENTER_HORIZONTAL
-    }
-
-    // ---- the server's pages ----
-
-    private fun pages(address: String) {
-        val to = plainHttps(address) ?: return say(getString(R.string.load_failed))
-        drawn++
-        scroll.visibility = View.GONE
-        pull.visibility = View.VISIBLE
-        forgetHistory = true
-        web.loadUrl(to)
-    }
-
-    /** A page of the server that belongs to no project: sign-in, new project, access. */
-    private fun visit(address: String) {
-        project = null
-        bar.title = getString(R.string.app_name)
-        bar.subtitle = null
-        buildMenu()
-        pages(address)
-    }
-
-    /** Read one project: its Fossil interface, with its own menu. */
-    fun open(p: Project) {
-        project = p
-        linked = null
-        bar.title = p.name
-        bar.subtitle = null
-        buildMenu()
-        pages(p.base)
-    }
-
-    private fun page(p: Project, path: String) {
-        showWeb()
-        bar.subtitle = null
-        web.loadUrl(p.base.trimEnd('/') + path)
-    }
-
-    private fun showWeb() {
-        drawn++
-        scroll.visibility = View.GONE
-        pull.visibility = View.VISIBLE
-    }
-
-    /** How the administration server is reached; replaced in tests. */
-    var adminApi: (String) -> AdminApi = { AdminApi(it) }
-
-    /** ConfigMagic's administration of the open project, on Android's own screens. */
-    fun administration(p: Project) {
-        val server = data.optString("admin").ifEmpty { "https://admin.configmagic.com" }
-        drawn++
-        web.stopLoading()
-        pull.visibility = View.GONE
-        scroll.visibility = View.VISIBLE
-        scroll.scrollTo(0, 0)
-        bar.subtitle = getString(R.string.cm_admin)
-        AdminScreen(this, scroll, adminApi(server), p.name) { visit("$server/") }.load()
+        c.text(getString(R.string.about, version()), true).gravity = Gravity.CENTER_HORIZONTAL
     }
 
     /** The access page of the server, on Android's own screens. */
@@ -301,7 +310,13 @@ class MainActivity : AppCompatActivity() {
         if (server.isEmpty()) return say(getString(R.string.adm_rqoff))
         column(getString(R.string.ask_protected))
         buildMenu()
-        AccessScreen(this, scroll, adminApi(server), wanted, { visit("$server/") }, { visit(it) }).load()
+        val screen = AccessScreen(
+            this, scroll, adminApi(server), wanted,
+            { signIn(server, "/api/request/who") { access(wanted) } },
+            { openOutside(Uri.parse(it)) },
+        )
+        refresh = { pull.isRefreshing = false; screen.load("") }
+        screen.load()
     }
 
     // ---- menus ----
@@ -330,21 +345,67 @@ class MainActivity : AppCompatActivity() {
         row
     }
 
+    /** With a header, the side menu leaves it to the header to keep clear of the status bar. */
+    private fun fitLanguages() {
+        val top = ViewCompat.getRootWindowInsets(drawer)?.getInsets(WindowInsetsCompat.Type.statusBars())?.top ?: 0
+        val pad = (16 * resources.displayMetrics.density).toInt()
+        if (languages.paddingTop != pad + top) languages.setPadding(pad, pad + top, pad, pad / 2)
+    }
+
+    /** At the top of a repository's menu: an arrow in a circle that closes it, and its name. */
+    private fun closer(name: String): View {
+        val d = resources.displayMetrics.density
+        fun dp(n: Int) = (n * d).toInt()
+        val top = ViewCompat.getRootWindowInsets(drawer)?.getInsets(WindowInsetsCompat.Type.statusBars())?.top ?: 0
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16), dp(16) + top, dp(16), dp(8))
+            addView(
+                MaterialButton(context, null, com.google.android.material.R.attr.materialIconButtonOutlinedStyle).apply {
+                    setIconResource(R.drawable.ic_back)
+                    contentDescription = getString(R.string.close_repo)
+                    setOnClickListener {
+                        drawer.closeDrawer(GravityCompat.START)
+                        home()
+                    }
+                },
+                LinearLayout.LayoutParams(dp(48), dp(48)),
+            )
+            addView(TextView(context).apply {
+                text = name
+                setPadding(dp(16), 0, 0, 0)
+                setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_TitleMedium)
+            })
+        }
+    }
+
+    private var closing: View? = null
+
     private fun buildMenu() {
         val m = menu.menu
         m.clear()
-        if (menu.headerCount > 0) menu.removeHeaderView(languages)
-        val p = project
-        if (p != null) {
-            PAGES.forEachIndexed { i, page -> m.add(1, PAGE + i, Menu.NONE, page.first) }
-            if (p.admin) {
-                m.add(2, FOSSIL_ADMIN, Menu.NONE, R.string.fossil_admin)
-                m.add(2, CM_ADMIN, Menu.NONE, R.string.cm_admin)
+        if (menu.headerCount > 0) menu.removeHeaderView(menu.getHeaderView(0))
+        val open = repo
+        if (open != null) {
+            closing = closer(open.project.substringAfterLast('/')).also { menu.addHeaderView(it) }
+            fun section(id: Int, title: Int, right: String? = null) {
+                if (right == null || can.optBoolean(right, true)) m.add(1, id, Menu.NONE, title)
             }
-            m.add(3, CLOSE, Menu.NONE, R.string.close_repo)
+            section(PAGE + 0, R.string.page_home)
+            section(PAGE + 1, R.string.history)
+            section(PAGE + 2, R.string.files, "files")
+            section(PAGE + 3, R.string.branches, "files")
+            section(PAGE + 4, R.string.tags, "files")
+            section(PAGE + 5, R.string.tickets, "tickets")
+            section(PAGE + 6, R.string.wiki, "wiki")
+            section(PAGE + 7, R.string.forum, "forum")
+            if (admin) m.add(2, CM_ADMIN, Menu.NONE, R.string.cm_admin)
+            if (requestPage().isNotEmpty()) m.add(2, ASK, Menu.NONE, R.string.ask_protected)
             return
         }
         menu.addHeaderView(languages)
+        fitLanguages()
         m.add(1, HOME, Menu.NONE, R.string.home)
         val list = projects()
         if (list.isNotEmpty()) {
@@ -356,23 +417,28 @@ class MainActivity : AppCompatActivity() {
         m.add(4, SETTINGS, Menu.NONE, R.string.settings)
         if (data.optString("state") == "ok") m.add(4, SIGNOUT, Menu.NONE, R.string.sign_out)
         else if (data.optString("signin").isNotEmpty()) m.add(4, SIGNIN, Menu.NONE, R.string.sign_in)
-        val sites = m.addSubMenu("ConfigMagic")
+        val sites = m.addSubMenu("ConfigMagic " + version())
         SITES.forEachIndexed { i, site -> sites.add(5, SITE + i, Menu.NONE, if (site.first == "Access") getString(R.string.access) else site.first) }
     }
 
     private fun chosen(id: Int) {
-        val p = project
         when {
-            id >= SITE -> if (SITES[id - SITE].first == "Access") access() else visit(SITES[id - SITE].second)
+            // the websites are websites: they open in the phone's browser
+            id >= SITE -> if (SITES[id - SITE].first == "Access") access() else openOutside(Uri.parse(SITES[id - SITE].second))
             id >= PROJECT -> openListed(projects()[id - PROJECT])
-            p != null && id >= PAGE -> page(p, PAGES[id - PAGE].second)
-            id == HOME || id == CLOSE -> home()
+            id >= PAGE -> repo?.let {
+                if (signingIn != null) closeSignIn()
+                pull.visibility = View.VISIBLE
+                administering = false
+                refresh = { it.show() }
+                it.open(SECTIONS[id - PAGE])
+            }
+            id == HOME -> home()
             id == SETTINGS -> settings()
-            id == SIGNIN -> visit(data.optString("signin"))
-            id == NEW -> visit(Uri.parse(data.optString("request")).buildUpon().path("nouveau").toString())
+            id == SIGNIN -> signIn(adminServer()) { home() }
+            id == NEW -> openOutside(Uri.parse(data.optString("request")).buildUpon().path("nouveau").build())
             id == ASK -> access()
-            id == FOSSIL_ADMIN && p != null -> page(p, "/setup")
-            id == CM_ADMIN && p != null -> administration(p)
+            id == CM_ADMIN -> repo?.let { administration(it.project) }
             id == SIGNOUT -> {
                 // forget the sign-in kept in this app
                 CookieManager.getInstance().removeAllCookies { home() }
@@ -380,6 +446,21 @@ class MainActivity : AppCompatActivity() {
             }
         }
     }
+
+    /** ConfigMagic's administration of the open repository; "back" returns to it. */
+    fun administration(name: String) {
+        val open = repo ?: return
+        val server = adminServer()
+        drawn++
+        scroll.scrollTo(0, 0)
+        bar.subtitle = getString(R.string.cm_admin)
+        administering = true
+        val screen = AdminScreen(this, scroll, adminApi(server), name) { signIn(server) { administration(open.project) } }
+        refresh = { pull.isRefreshing = false; screen.load() }
+        screen.load()
+    }
+
+    private var administering = false
 
     private fun say(message: String) = android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_LONG).show()
 
@@ -392,12 +473,20 @@ class MainActivity : AppCompatActivity() {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
+        val open = repo
         when {
             drawer.isDrawerOpen(GravityCompat.START) -> drawer.closeDrawer(GravityCompat.START)
-            pull.visibility == View.VISIBLE && web.canGoBack() -> web.goBack()
-            // from the administration screens, back to the project's page
-            project != null && scroll.visibility == View.VISIBLE -> { bar.subtitle = null; showWeb() }
-            pull.visibility == View.VISIBLE || bar.title != getString(R.string.app_name) -> home()
+            signingIn != null -> if (web.canGoBack()) web.goBack() else {
+                closeSignIn()
+                home()
+            }
+            open != null && administering -> {
+                administering = false
+                refresh = { open.show() }
+                open.show()
+            }
+            open != null -> if (!open.back()) home()
+            bar.title != getString(R.string.app_name) -> home()
             else -> super.onBackPressed()
         }
     }
@@ -407,25 +496,22 @@ class MainActivity : AppCompatActivity() {
         super.onPause()
     }
 
-    private val PAGES get() = listOf(
-        R.string.page_home to "", R.string.history to "/timeline", R.string.files to "/dir", R.string.branches to "/brlist",
-        R.string.tags to "/taglist", R.string.tickets to "/reportlist", R.string.wiki to "/wcontent", R.string.forum to "/forum",
-    )
-
     private companion object {
         const val HOME = 1
-        const val CLOSE = 2
         const val SETTINGS = 3
         const val SIGNIN = 4
         const val SIGNOUT = 5
         const val NEW = 6
         const val ASK = 7
-        const val FOSSIL_ADMIN = 8
         const val CM_ADMIN = 9
         const val PAGE = 100
         const val PROJECT = 1000
         const val SITE = 100000
+        const val DEFAULT_HUB = "https://fossil.configmagic.com/"
         const val RELEASES = "https://github.com/chris2fr/configmagic/releases/latest"
+        val SECTIONS get() = listOf(
+            Page.Home, Page.History, Page.Files(), Page.Branches, Page.Tags, Page.Tickets, Page.Wiki, Page.Forum,
+        )
         val SITES = listOf(
             "www" to "https://www.configmagic.com/",
             "Fossil" to "https://fossil.configmagic.com/",

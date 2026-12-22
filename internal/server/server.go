@@ -11,8 +11,11 @@ import (
 	"io"
 	"os"
 	"os/signal"
+	"runtime/debug"
 	"sync"
 	"syscall"
+
+	"github.com/chris2fr/configmagic/internal/pagestyle"
 )
 
 // ErrHelp and ErrUsage mean the flag package has already printed what there was to say
@@ -76,7 +79,13 @@ func ExitCode(err error, stderr io.Writer) int {
 
 // Main is the command line of configmagic-server. It returns the exit code.
 func Main(version string, args []string, stdout, stderr io.Writer) int {
-	Version = version
+	if version == "dev" {
+		// built without the release flag: say what Go knows of the source
+		if bi, ok := debug.ReadBuildInfo(); ok && bi.Main.Version != "" && bi.Main.Version != "(devel)" {
+			version = bi.Main.Version
+		}
+	}
+	Version, pagestyle.Version = version, version
 	if len(args) == 0 {
 		fmt.Fprint(stderr, usage)
 		return 2
