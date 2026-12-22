@@ -38,7 +38,7 @@ L'application Linux a besoin de WebKitGTK 4.1 (Ubuntu 24.04 ou plus récent, Fed
 
 ## Windows
 
-**Installateur** (à partir de la v0.1.20) : lancez `ConfigMagic-windows-amd64-setup.exe`. Il installe pour votre seul compte (sans droits d’administrateur), ajoute ConfigMagic au menu Démarrer (et au bureau si la case reste cochée), ouvre les liens `configmagic://` dans l’application et se désinstalle depuis *Paramètres → Applications* ; vos projets et réglages restent. Il place aussi la ligne de commande dans le même dossier, sous le nom `configmagic-cli.exe` (sans l’ajouter au `PATH`).
+**Installateur** (à partir de la v0.2.0) : lancez `ConfigMagic-windows-amd64-setup.exe`. Il installe pour votre seul compte (sans droits d’administrateur), ajoute ConfigMagic au menu Démarrer (et au bureau si la case reste cochée), ouvre les liens `configmagic://` dans l’application et se désinstalle depuis *Paramètres → Applications* ; vos projets et réglages restent. Il place aussi la ligne de commande dans le même dossier, sous le nom `configmagic-cli.exe` (sans l’ajouter au `PATH`).
 
 **Sans installer :** décompressez `ConfigMagic-windows-amd64.zip` et lancez `ConfigMagic.exe`.
 
