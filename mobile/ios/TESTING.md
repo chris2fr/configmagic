@@ -1,4 +1,4 @@
-# Testing the iOS app (v0.2.0)
+# Testing the iOS app (v0.2.1)
 
 For someone with a Mac. Allow about half an hour, mostly downloads. Nothing to publish, no paid Apple account needed for the simulator.
 
@@ -16,14 +16,14 @@ brew install xcodegen
 ```
 
 ```bash
-git clone --branch claude/v0.2.0 https://github.com/chris2fr/configmagic.git
+git clone --branch master https://github.com/chris2fr/configmagic.git
 ```
 
 ```bash
 cd configmagic/mobile/ios && xcodegen generate && open ConfigMagic.xcodeproj
 ```
 
-(After v0.2.0 is released, use `--branch v0.2.0`.)
+(After v0.2.1 is released, use `--branch v0.2.1`.)
 
 3. In Xcode, pick an iPhone simulator at the top and press **Run** (the triangle).
 
