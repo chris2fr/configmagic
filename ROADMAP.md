@@ -9,7 +9,7 @@ From [people](design/user-review-2026-12.md) and [situations](design/user-review
 1. **Templates**: see below, and [the proposal](design/templates.md).
 2. **People.** For global administrators: one person, all their projects, their last visit, and "Remove from everything". Answers "what can they still reach?" when someone leaves, and the yearly check.
 3. **Search everywhere.** One search over all the projects a person may read, and search in the Android app.
-4. **Rename and delete wiki pages**, in Android first. Fossil has no "rename": copy to the new name, correct the links in the other pages, optionally leave a pointer. Deleting empties the page and keeps its history.
+4. **Rename and delete wiki pages**: built for Android on 2026-12-22, for v0.2.6. Later: in the console, and links in tickets and the forum.
 5. **What is coming, what is missing.** Renewals by date; no one responsible; nowhere said where the credentials are.
 6. **Choosing between two versions** side by side, when two people changed the same lines.
 7. **Rights in plain words.** Reader, contributor, administrator; Fossil's letters under "details".

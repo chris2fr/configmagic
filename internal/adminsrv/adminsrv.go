@@ -415,6 +415,7 @@ func (s *Server) Handler() http.Handler {
 	s.readRoutes(mux)
 	s.ticketRoutes(mux)
 	s.wikiRoutes(mux)
+	s.wikiMoveRoutes(mux)
 	s.writeRoutes(mux)
 	s.tokenRoutes(mux)
 	s.authCheckRoute(mux)

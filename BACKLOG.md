@@ -10,7 +10,7 @@ From [people](design/user-review-2026-12.md) and [situations](design/user-review
 - **Allowed list**: a person added there by hand still waits for the accounts service before they can work; only an accepted request makes the account at once.
 - **Refused request**: said on the request page, not by e-mail.
 - **New ticket**: Fossil's fields ("Subsystem", "Code Defect") are about software.
-- **Android wiki**: no way to rename or delete a page.
+- **Android wiki**: renaming and deleting are untried on a real phone; a contributor with the default rights can delete but not rename (it needs `f`, creating pages).
 - **Command line**: in English only.
 - **Default rights** (`ghijkmnoprwc`) lack `f`: a contributor cannot create a wiki page. To decide.
 - **New projects** show "Unnamed Fossil Project" when made with plain Fossil.

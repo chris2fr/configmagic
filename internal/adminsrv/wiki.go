@@ -96,28 +96,11 @@ func (s *Server) wikiRoutes(mux *http.ServeMux) {
 			return
 		}
 
-		dir, err := os.MkdirTemp("", "configmagic-wiki-")
-		if err != nil {
-			s.failed(c.Project, "write wiki", err, "")
-			fail(http.StatusInternalServerError, "could not save the page (details in the server log)")
-			return
+		mime := ""
+		if !exists {
+			mime = "text/x-markdown"
 		}
-		defer os.RemoveAll(dir)
-		file := filepath.Join(dir, "page")
-		if err := os.WriteFile(file, []byte(c.Text), 0o600); err != nil {
-			s.failed(c.Project, "write wiki", err, "")
-			fail(http.StatusInternalServerError, "could not save the page (details in the server log)")
-			return
-		}
-		// a page that was once emptied is still known to Fossil: it is changed, not created
-		args := []string{"wiki", "create", c.Name, file, "-R", who.repo, "--user", who.login, "--mimetype", "text/x-markdown"}
-		if page.ID != "" {
-			args = []string{"wiki", "commit", c.Name, file, "-R", who.repo, "--user", who.login}
-			if !exists {
-				args = append(args, "--mimetype", "text/x-markdown")
-			}
-		}
-		if _, err := core.RunFossil(s.cfg.ReposDir, args...); err != nil {
+		if err := s.putWiki(who, c.Name, c.Text, mime, page); err != nil {
 			s.failed(c.Project, "write wiki", err, "", c.Text, c.Name)
 			fail(http.StatusInternalServerError, "could not save the page (details in the server log)")
 			return
@@ -125,4 +108,29 @@ func (s *Server) wikiRoutes(mux *http.ServeMux) {
 		s.audit(who.email, c.Project, "wiki-save", c.Name)
 		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "name": c.Name})
 	})
+}
+
+// putWiki writes one version of a page under the person's name; empty text hides the page.
+// page is its present version. An empty mimetype keeps the format the page has.
+func (s *Server) putWiki(who author, name, text, mimetype string, page wikiVersion) error {
+	dir, err := os.MkdirTemp("", "configmagic-wiki-")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(dir)
+	file := filepath.Join(dir, "page")
+	if err := os.WriteFile(file, []byte(text), 0o600); err != nil {
+		return err
+	}
+	// a page that was once emptied is still known to Fossil: it is changed, not created
+	verb := "create"
+	if page.ID != "" {
+		verb = "commit"
+	}
+	args := []string{"wiki", verb, name, file, "-R", who.repo, "--user", who.login}
+	if mimetype != "" {
+		args = append(args, "--mimetype", mimetype)
+	}
+	_, err = core.RunFossil(s.cfg.ReposDir, args...)
+	return err
 }

@@ -2,10 +2,12 @@ package com.configmagic.app
 
 import android.text.InputType
 import android.view.View
+import android.widget.EditText
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.widget.doAfterTextChanged
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
 import org.json.JSONArray
 import org.json.JSONObject
@@ -326,6 +328,89 @@ class RepoScreen(
         }
     }
 
+    /** Renaming and deleting a wiki page, at its end. The server is asked first which pages link to it. */
+    private fun tidy(c: Column, name: String, a: JSONObject) {
+        val can = a.optJSONObject("can") ?: return
+        if (!can.optBoolean("wiki_edit")) return
+        var said: TextView? = null
+        val base = a.optString("id")
+        fun body(to: String?) = JSONObject().put("project", project).put("name", name).put("base", base).also { if (to != null) it.put("to", to) }
+
+        fun ask(what: String, to: String?, title: String, about: Int, links: Int) {
+            say(said, "/api/repo/wiki/$what", body(to).put("dry_run", true)) { first ->
+                val list = first.names("links")
+                val some = list.take(8).joinToString("\n") { "• $it" } + if (list.size > 8) "\n…" else ""
+                MaterialAlertDialogBuilder(activity).setTitle(title)
+                    .setMessage(s(about) + if (list.isEmpty()) "" else "\n\n" + s(links) + "\n" + some)
+                    .setNegativeButton(R.string.adm_cancel, null)
+                    .setPositiveButton(if (to == null) R.string.delete_page else R.string.rename_page) { _, _ ->
+                        say(said, "/api/repo/wiki/$what", body(to)) { answer -> tidied(name, to, answer) }
+                    }.show()
+            }
+        }
+        if (can.optBoolean("wiki_new") && !a.optBoolean("too_big")) c.button(R.string.rename_page) {
+            val field = EditText(activity).apply {
+                setText(name)
+                setSelection(name.length)
+                hint = s(R.string.page_name)
+                isSingleLine = true
+            }
+            MaterialAlertDialogBuilder(activity).setTitle(R.string.rename_page).setMessage(R.string.rename_help).setView(field)
+                .setNegativeButton(R.string.adm_cancel, null)
+                .setPositiveButton(R.string.adm_ok) { _, _ ->
+                    val to = field.text.toString().trim()
+                    if (to.isNotEmpty() && to != name) ask("rename", to, "$name → $to", R.string.rename_sure, R.string.rename_links)
+                }.show()
+        }
+        c.button(R.string.delete_page) { ask("delete", null, name, R.string.delete_sure, R.string.delete_links) }
+        said = c.text("")
+    }
+
+    /** After it: the page is shown under its new name, or no longer. */
+    private fun tidied(name: String, to: String?, answer: JSONObject) {
+        val begun = drafts.keys.filter { it.startsWith("wiki/$name/") }
+        begun.forEach { k -> drafts.remove(k)?.let { if (to != null) drafts["wiki/$to/" + k.removePrefix("wiki/$name/")] = it } }
+        val here = stack.last()
+        for (i in stack.indices.reversed()) {
+            if (stack[i] != Page.WikiPage(name)) continue
+            if (to != null) stack[i] = Page.WikiPage(to) else stack.removeAt(i)
+        }
+        if (here == Page.WikiPage(name)) show()
+        val failed = answer.names("failed")
+        if (failed.isNotEmpty()) {
+            MaterialAlertDialogBuilder(activity).setMessage(s(R.string.rename_failed) + "\n" + failed.joinToString("\n") { "• $it" })
+                .setPositiveButton(R.string.adm_ok, null).show()
+        }
+    }
+
+    /** Sends one request; what the server refuses is written in said. */
+    private fun say(said: TextView?, path: String, body: JSONObject, then: (JSONObject) -> Unit) {
+        val page = stack.last()
+        said?.text = s(R.string.loading)
+        thread {
+            var answer = JSONObject()
+            var failure: IOException? = null
+            try {
+                answer = api.post(path, body)
+            } catch (e: IOException) {
+                failure = e
+            }
+            activity.runOnUiThread {
+                val e = failure
+                val refused = e as? AdminApi.Refused
+                said?.text = when {
+                    e == null -> ""
+                    refused?.missing == true -> s(R.string.server_old)
+                    refused?.signIn == true -> s(R.string.signin_first)
+                    else -> s(R.string.adm_failed, e.message ?: "")
+                }
+                if (refused?.signIn == true) signIn()
+                // a question about a page the person has left would only surprise; a change is always followed up
+                if (e == null && (stack.last() == page || !body.optBoolean("dry_run"))) then(answer)
+            }
+        }
+    }
+
     /** The "save" button: what the server refuses is said under it, and nothing typed is lost. */
     private fun Column.save(path: String, saved: (Page, JSONObject) -> Unit, fill: (JSONObject) -> Unit) {
         var send: View? = null
@@ -449,6 +534,7 @@ class RepoScreen(
                 val editable = a.optJSONObject("can")?.optBoolean("wiki_edit") == true && !a.optBoolean("too_big")
                 if (editable) c.button(R.string.edit_page) { into(Page.EditPage(page.name)) }
                 if (a.optBoolean("too_big")) c.text(s(R.string.too_big)) else c.text(markup(a.optString("text"), a.optString("mimetype")))
+                tidy(c, page.name, a)
             }
             is Page.EditPage, Page.NewPage -> editor(c, page, a)
             Page.Forum -> a.list("threads").let { list ->
