@@ -4,7 +4,9 @@
 <a class="cm-dl" href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-windows-amd64-setup.exe"><strong>⬇ Installateur Windows</strong><span>ConfigMagic-windows-amd64-setup.exe (à partir de v0.2.0)</span></a>
 <a class="cm-dl" href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-linux-amd64.tar.gz"><strong>⬇ Installeur Linux</strong><span>ConfigMagic-linux-amd64.tar.gz : décompressez, puis lancez ./install.sh</span></a>
 <a class="cm-dl" href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-android.apk"><strong>⬇ Application Android</strong><span>ConfigMagic-android.apk : wiki, tickets et administration, pas les fichiers</span></a>
+<a class="cm-dl" href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-vscode.vsix"><strong>⬇ Extension VS Code</strong><span>ConfigMagic-vscode.vsix : les changements du projet, la validation et la synchronisation dans VS Code</span></a>
 </div>
+<p class="cm-get-note">VS Code : <a href="../start/vscode/">comment installer l’extension</a>.</p>
 <p class="cm-get-note">Android : à installer à la main, hors du Play Store (<a href="../start/phone/">comment l’installer</a>).</p>
 <p class="cm-get-note">Linux, en une ligne : <code>wget -qO- https://www.configmagic.com/install.sh | sh</code> <button type="button" class="cm-copy"></button> (<a href="#linux">détails</a>).</p>
 <p class="cm-get-note">Windows sur ARM : <a href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-windows-arm64-setup.exe">installateur arm64</a>.</p>
