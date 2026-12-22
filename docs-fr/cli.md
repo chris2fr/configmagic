@@ -49,7 +49,8 @@ configmagic ui                     # historique, wiki et tickets
 | `autosync on\|off\|check` | Active ou désactive l’auto-sync ; `check` essaie une à une les étapes nécessaires et dit laquelle échoue |
 | `clone <url> [projet] [dossier]` | Clone un dépôt Fossil distant dans un nouveau projet |
 | `login`, `logout`, `sso` | Connexion aux serveurs derrière SSO, voir [SSO](sso.md) |
-| `init <projet> [dossier]` | Crée un dépôt et un dossier de travail pour un projet. `--template servers`, `client` ou `office` le commence avec des pages, des fichiers et des types de tickets, dans la langue de `--lang` (`en`, `fr`, `ru`) |
+| `init <projet> [dossier]` | Crée un dépôt et un dossier de travail pour un projet. `--template servers`, `estate`, `client` ou `office` le commence avec des pages, des fichiers et des types de tickets, dans la langue de `--lang` (`en`, `fr`, `ru`) |
+| `inventory [--csv]` | Liste ce qui a été ajouté à ce projet (ordinateurs, matériel, abonnements, gestionnaires de mots de passe, serveurs, services), les échéances d’abord. `--csv` pour un tableur. |
 | `list` | Liste les projets de cette machine |
 | `add`, `status`, `diff` | Suivre des fichiers, voir les changements |
 | `commit -m <msg>` / `snapshot` | Ajoute et retire des fichiers, recherche des secrets, valide |

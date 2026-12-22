@@ -86,6 +86,8 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   .pitch { max-width:680px; margin:1.25rem auto 0; text-align:center; text-wrap:balance; }
   .pitch-big { margin:0 0 .4rem; font-size:clamp(1.5rem, 4vw, 2.1rem); font-weight:800; line-height:1.15; color:var(--accent); }
   .pitch-go { margin:.4rem 0 0; padding:.45rem 1.1rem; border:0; border-radius:2rem; background:var(--accent); color:#fff; font-weight:600; cursor:pointer; }
+  dialog.wide { width:min(52rem, 94vw); max-width:94vw; } .inv { overflow:auto; max-height:60vh; } .inv table { width:100%; border-collapse:collapse; } .inv th, .inv td { text-align:left; vertical-align:top; padding:.35rem .5rem; border-bottom:1px solid #8884; }
+  .inv tr.late td:last-child { color:var(--bad, #b42318); font-weight:600; } .inv tr.soon td:last-child { font-weight:600; }
   #newver { width:100%; margin:0 0 .5rem; } #syncstate.bad { color:var(--bad, #b42318); overflow-wrap:anywhere; }
   .tabs { display:flex; flex-wrap:wrap; gap:4px; border-bottom:1px solid var(--line); margin:16px 0 4px; padding:0 8px; }
   .tabs [role=tab] { margin:0 0 -1px; border:1px solid var(--line); border-top:3px solid var(--line); border-radius:10px 10px 0 0; background:color-mix(in srgb, var(--line) 55%, var(--bg)); color:var(--muted); }
@@ -342,6 +344,7 @@ const desktopCalls = {
   diff: (A, p) => A.Diff(p.group),
   log: (A, p) => A.Log(p.group),
   commit: (A, p) => A.Commit(p.group, p.message || ''),
+  inventory: (A, p) => A.Inventory(p.group),
   addfields: (A, p) => A.AddFields(p.kind, p.lang),
   addentry: (A, p) => A.AddEntry(p.group, p.body.kind, p.body.lang, p.body.name, p.body.values),
   rollback: (A, p) => A.Rollback(p.group, p.version || ''),
@@ -559,9 +562,9 @@ const roleOf = c => /[as]/.test(c) ? 'admin' : c.includes('i') ? 'contributor' :
 async function addDialog(group) {
   const d = document.createElement('dialog');
   d.innerHTML = `<form method="dialog"><h2>${t('Add…')}</h2>
-    <label>${t('What')} <select class="kind"><option value="server">${t('A server')}</option><option value="service">${t('A service')}</option><option value="access">${t('An access')}</option></select></label>
+    <label>${t('What')} <select class="kind"><option value="computer">${t('A computer')}</option><option value="equipment">${t('A piece of equipment')}</option><option value="subscription">${t('A subscription')}</option><option value="vault">${t('A password manager or vault')}</option><option value="server">${t('A server')}</option><option value="service">${t('A service')}</option><option value="access">${t('An access')}</option></select></label>
     <label>${t('Name')} <input class="aname" maxlength="80" required></label><div class="qs"></div>
-    <p class="hint">${t('Never a password or key: write where it is kept.')}</p>
+    <p class="hint">${t('Never a password or key: write where it is kept.')} ${t('Dates as 2027-03-31.')}</p>
     <p class="err" role="alert"></p>
     <div class="row"><button type="button" class="primary ok">${t('Add')}</button><button type="button" class="no">${t('Cancel')}</button></div></form>`;
   document.body.append(d);
@@ -583,6 +586,26 @@ async function addDialog(group) {
   await fill(); d.showModal(); q('.aname').focus();
 }
 
+// What the project has, what is due first. Within two months is marked.
+async function inventoryDialog(group) {
+  const items = await api('inventory', { group });
+  const kinds = { computer: 'A computer', equipment: 'A piece of equipment', subscription: 'A subscription', vault: 'A password manager or vault', server: 'A server', service: 'A service' };
+  const day = s => new Date(s + 'T00:00:00').toLocaleDateString(lang);
+  const rows = items.map(i => `<tr class="${i.due && i.days < 0 ? 'late' : i.due && i.days <= 60 ? 'soon' : ''}">
+    <td><b>${esc(i.name)}</b><br><span class="muted">${esc(i.path)}</span></td><td>${t(kinds[i.kind])}</td>
+    <td>${i.noOne ? `<span class="muted">${t('No one responsible')}</span>` : esc(i.responsible)}</td>
+    <td>${i.due ? `${day(i.due)}<br><span class="muted">${esc(i.dueLabel)}${i.days < 0 ? ' — ' + t('Passed') : ''}</span>` : i.badDate ? `<span class="muted">${t('Date not understood:')} ${esc(i.badDate)}</span>` : ''}</td></tr>`).join('');
+  const d = document.createElement('dialog');
+  d.className = 'wide';
+  d.innerHTML = `<h2>${t('Inventory')}</h2>${items.length ? `<div class="inv"><table><thead><tr><th>${t('Name')}</th><th>${t('What')}</th><th>${t('Responsible')}</th><th>${t('Next date')}</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p>${t('Nothing yet: use Add….')}</p>`}
+    <p class="hint">${t('For a spreadsheet:')} <code>configmagic inventory --csv</code></p>
+    <div class="row"><button type="button" class="no">${t('Close')}</button></div>`;
+  document.body.append(d);
+  d.querySelector('.no').onclick = () => d.close();
+  d.onclose = () => d.remove();
+  d.showModal();
+}
+
 const select = guard(async name => {
   showPage(null);
   if (name !== cur) tab = 'changes';
@@ -601,7 +624,7 @@ const select = guard(async name => {
     </div>
     <div class="panel" role="tabpanel" id="panel-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
     <div class="row"><button id="fossilui">Open Fossil UI</button><button id="openf">Open folder</button><button type="button" class="link" id="opchange">Change the program that opens the folder</button></div>
-    <div class="row"><button id="addthing">Add…</button><span class="muted">A server, a service or an access, from a short form</span></div>
+    <div class="row"><button id="addthing">Add…</button><button id="inventory">Inventory</button><span class="muted">Computers, subscriptions, servers, accesses: add them, and see what is due</span></div>
     <h2>Pending changes</h2>
     ${files ? `<ul>${files}</ul>` : '<p class="muted">Working tree is clean.</p>'}
     <div class="row"><input id="cmsg" placeholder="Commit message"><button class="primary" id="commit">Commit</button><button id="showdiff">Show diff</button></div>
@@ -789,6 +812,7 @@ const select = guard(async name => {
   $('showdiff').onclick = guard(async () => { const r = await api('diff', { group: name }); const d = $('diff'); d.hidden = false;
     d.innerHTML = r.text ? r.text.split('\n').map(l => `<div class="${l[0] === '+' ? 'add' : l[0] === '-' ? 'del' : ''}">${esc(l)}</div>`).join('') : t('No differences in tracked files (new files are added on commit).'); });
   $('addthing').onclick = guard(() => addDialog(name));
+  $('inventory').onclick = guard(() => inventoryDialog(name));
   $('rb').onclick = guard(async () => { await api('rollback', { group: name, version: $('ver').value }, true); toast(t('Checked out') + ' ' + $('ver').value); select(name); });
   $('up').onclick = guard(async () => { await api('update', { group: name }, true); toast('At latest version'); select(name); });
 });

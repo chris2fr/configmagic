@@ -13,7 +13,7 @@ import (
 func TestTemplatesWhole(t *testing.T) {
 	link := regexp.MustCompile(`\]\(([^)]+)\)`)
 	want := Templates("en")
-	if len(want) != 3 || len(Templates("xx")) != 3 {
+	if len(want) != 4 || len(Templates("xx")) != 4 {
 		t.Fatal(want)
 	}
 	for _, lang := range []string{"en", "fr", "ru"} {

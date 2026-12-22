@@ -38,6 +38,11 @@ From the regular lines of those files, the server makes, for each project and fo
 
 No database: the files remain the truth, and the lists are made again from them. They only read `- Name: value` lines, in the three languages, so a page written by hand works too.
 
+### Built so far (after v0.2.7)
+
+- **Add…** also takes a computer, equipment, a subscription and a password manager or vault; the template **Computers and subscriptions** starts a project for them.
+- **Inventory** (app, and `configmagic inventory [--csv]`): one project, on this machine, what is due first. Not yet: several projects at once, the server and Android, reminders by e-mail, pages of the wiki (accesses, suppliers).
+
 ## What we would not do
 
 - No required fields that block saving. People then write anything to get past. Missing lines are shown, gently, in the list.

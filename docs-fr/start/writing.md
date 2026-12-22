@@ -58,3 +58,15 @@ Vous pouvez la changer, mais une habitude commune rend les projets lisibles par 
 **À qui est-ce ?** Chaque page qui décrit un système dit à qui demander et comment le joindre. Une page sans responsable est la première chose à corriger.
 
 **Je démarre un nouveau projet.** Faites d'abord une page sur ce que c'est, où ça tourne, à qui c'est, et où sont gardés ses secrets. Tout le reste est plus facile à ajouter à un projet déjà décrit.
+
+## Ordinateurs, abonnements et le reste
+
+Pour vos ordinateurs, ceux d’une famille ou d’une petite organisation : commencez le projet avec **Ordinateurs et abonnements**, ou prenez n’importe quel projet.
+
+1. Onglet **Local**, **Ajouter…** : un ordinateur, un matériel, un abonnement, un gestionnaire de mots de passe ou un coffre, un serveur, un service ou un accès. Chaque réponse est une ligne d’un petit fichier texte, modifiable ensuite.
+2. **Inventaire**, à côté, les liste tous, le renouvellement ou la fin de garantie la plus proche en premier. Les dates dépassées sont en rouge. Écrivez les dates ainsi : `2027-03-31`.
+3. Pour un tableur, dans le dossier du projet : `configmagic inventory --csv > inventaire.csv`.
+
+**Les mots de passe restent dans votre gestionnaire.** Écrivez seulement où chacun est gardé : l’outil, le coffre ou le dossier, qui y a accès, et quoi faire si l’accès est perdu. ConfigMagic refuse ce qu’il reconnaît comme un mot de passe ou une clé, pas tout.
+
+Rien ne vous envoie de rappel : ouvrez l’Inventaire, ou la liste, une fois par mois.

@@ -6,16 +6,17 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"unicode"
 )
 
-// "Add…" inside a project (design/templates.md, step 2): a server or a service becomes a file,
-// an access becomes a line of the Access page. The questions are read from the templates, so
+// "Add…" inside a project (design/templates.md, step 2): a computer, a subscription, a server
+// and the like become a file, an access becomes a line of the Access page. The questions are read from the templates, so
 // they are the lines of the files in the same three languages.
 
 // AddKinds are what can be added.
-var AddKinds = []string{"server", "service", "access"}
+var AddKinds = []string{"computer", "equipment", "subscription", "vault", "server", "service", "access"}
 
 var lineRe = regexp.MustCompile(`(?m)^- ([^:\n]+?)( ?:) …$`)
 
@@ -45,15 +46,15 @@ func accessTable(lang string) (title string, header string, cols []string) {
 // AddFields are the questions for one kind of thing, the name aside.
 func AddFields(kind, lang string) []string {
 	out := []string{}
-	switch kind {
-	case "server", "service":
+	switch {
+	case kind == "access":
+		if _, _, cols := accessTable(lang); len(cols) > 1 {
+			out = append(out, cols[1:]...)
+		}
+	case slices.Contains(AddKinds, kind):
 		s, _ := section(lang, "file", kind)
 		for _, m := range lineRe.FindAllStringSubmatch(s.body, -1) {
 			out = append(out, m[1])
-		}
-	case "access":
-		if _, _, cols := accessTable(lang); len(cols) > 1 {
-			out = append(out, cols[1:]...)
 		}
 	}
 	return out
@@ -76,7 +77,7 @@ func fileName(name string) string {
 	return strings.Trim(b.String(), "-.")
 }
 
-// AddEntry writes one server, service or access in the project in dir and says where. The
+// AddEntry writes one thing or access in the project in dir and says where. The
 // answers are in the order of AddFields; an empty one stays to be filled in.
 func AddEntry(dir, kind, lang, name string, values []string) (string, error) {
 	name = strings.Join(strings.Fields(name), " ")

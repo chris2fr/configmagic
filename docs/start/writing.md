@@ -58,3 +58,15 @@ From v0.2.7, **Add…** in the project's **Local** tab writes a new server, serv
 **Who owns this?** Every page that describes a system says who to ask and how to reach them. A page with no owner is the first thing to fix.
 
 **I am starting a new project.** Make a page for what it is, where it runs, who owns it, and where its secrets are kept, before anything else. Everything after is easier to add to a project that is already described.
+
+## Computers, subscriptions and the rest
+
+For your own computers, a family's, or a small organisation's: start the project with **Computers and subscriptions**, or use any project.
+
+1. **Local** tab, **Add…**: a computer, a piece of equipment, a subscription, a password manager or vault, a server, a service or an access. Each answer is one line of a small text file you can edit later.
+2. **Inventory**, next to it, lists them all, with the nearest renewal or end of warranty first. Dates that have passed are in red. Write dates as `2027-03-31`.
+3. For a spreadsheet, in the project's folder: `configmagic inventory --csv > inventory.csv`.
+
+**Passwords stay in your password manager.** Write only where each one is kept: the tool, the vault or folder, who has access, and what to do if access is lost. ConfigMagic refuses what it recognises as a password or key, not everything.
+
+Nothing sends you a reminder: open the Inventory, or the list, once a month.

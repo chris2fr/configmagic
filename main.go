@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"time"
 )
 
 var version = "dev" // set with -ldflags "-X main.version=..."
@@ -21,9 +22,10 @@ const usage = `configmagic %s: configuration management on Fossil SCM
   logout <host>               forget the SSO login for a host
   sso                         show SSO logins
   clone <url> [project] [dir] clone a remote Fossil repository into a new project
-  init <project> [dir]        create a repository and checkout for a project; --template servers|client|office
+  init <project> [dir]        create a repository and checkout for a project; --template servers|estate|client|office
                               starts it with pages and files, --lang en|fr|ru says in which language
   list                        list projects on this machine
+  inventory [--csv]           computers, subscriptions, servers… of this project, what is due first
   add <files...>              track files
   status                      show changed and new files
   diff [args]                 show changes
@@ -238,6 +240,33 @@ func main() {
 		sort.Strings(names)
 		for _, n := range names {
 			fmt.Printf("%s\t%s\n", n, reg[n])
+		}
+	case "inventory":
+		csv := len(rest) == 1 && rest[0] == "--csv"
+		if len(rest) > 0 && !csv {
+			die(fmt.Errorf("usage: configmagic inventory [--csv]"))
+		}
+		items, err := core.Inventory(".", time.Now())
+		if err != nil {
+			die(err)
+		}
+		if csv {
+			fmt.Print(core.InventoryCSV(items))
+			break
+		}
+		for _, it := range items {
+			due := "          "
+			if it.Due != "" {
+				due = it.Due
+			}
+			note := it.Responsible
+			switch {
+			case it.BadDate != "":
+				note = "date not understood: " + it.BadDate
+			case it.Due != "" && it.Days < 0:
+				note = strings.TrimSpace("PASSED " + note)
+			}
+			fmt.Printf("%s  %-12s  %-30s  %s\n", due, it.Kind, it.Name, note)
 		}
 	case "status", "st":
 		status()

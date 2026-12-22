@@ -282,6 +282,9 @@ func (s *server) routes() http.Handler {
 		p, err := core.AddEntry(d, c.Kind, c.Lang, c.Name, c.Values)
 		return map[string]any{"path": p}, err
 	}))))
+	mux.HandleFunc("/api/inventory", s.guard(s.withGroup(func(d string, _ *http.Request) (any, error) {
+		return core.Inventory(d, time.Now())
+	})))
 	mux.HandleFunc("/api/templates", s.guard(func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, core.Templates(r.URL.Query().Get("lang")), nil)
 	}))

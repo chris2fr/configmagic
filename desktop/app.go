@@ -9,6 +9,7 @@ import (
 	"runtime/debug"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/chris2fr/configmagic/internal/core"
 	"github.com/chris2fr/configmagic/internal/guiserver"
@@ -109,6 +110,15 @@ func (a *App) AddEntry(group, kind, lang, name string, values []string) (map[str
 	}
 	p, err := core.AddEntry(d, kind, lang, name, values)
 	return map[string]string{"path": p}, err
+}
+
+// Inventory lists what the project has, with what is due first.
+func (a *App) Inventory(group string) ([]core.Item, error) {
+	d, err := core.GroupDir(group)
+	if err != nil {
+		return nil, err
+	}
+	return core.Inventory(d, time.Now())
 }
 
 func (a *App) Rollback(group, version string) (text, error) {
