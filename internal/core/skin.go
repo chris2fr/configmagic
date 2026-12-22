@@ -152,6 +152,9 @@ func ApplySkin(dir, repoFile string, o SkinOptions) (string, error) {
 	}
 	stamp := newStamp(skinLabel(o), skinVersion(sf), srcHash, o.Lang, texts, order)
 	stamp.Index = o.IndexPage
+	if stamp.Index == "" {
+		stamp.Index = parseStamp(cur[stampKey]).Index // left alone, so still the one recorded
+	}
 
 	if o.DryRun {
 		msg := "dry run, nothing written. " + strings.Join(changes, "; ")

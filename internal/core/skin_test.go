@@ -171,6 +171,13 @@ func TestSkinIndexPage(t *testing.T) {
 	if st, _ := SkinStatus(d, repo, SkinOptions{}); st.IndexPage != "/wiki?name=en/Index" {
 		t.Errorf("status: %+v", st)
 	}
+	// applied again without naming one: the home page stays, and stays recorded
+	if _, err := ApplySkin(d, repo, SkinOptions{}); err != nil || idx() != "/wiki?name=en/Index" {
+		t.Fatalf("again: %v %q", err, idx())
+	}
+	if st, _ := SkinStatus(d, repo, SkinOptions{}); st.IndexPage != "/wiki?name=en/Index" {
+		t.Errorf("status after applying again: %+v", st)
+	}
 	// restore goes back to what the project had before
 	if _, err := SkinRestore(d, repo); err != nil || idx() != "/home" {
 		t.Fatalf("restore: %v %q", err, idx())
