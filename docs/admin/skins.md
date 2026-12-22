@@ -58,7 +58,7 @@ The record is two extra rows in the project's Fossil `config` table (`configmagi
 - Wiki pages in a language are named `fr/…`, `en/…`, `ar/…`; the wiki list shows the visitor's language and offers "show all languages".
 - The Home menu entry opens `docs/<lang>/home.md` on trunk when the project has it, otherwise Fossil's home page.
 
-Fossil's own screens (timeline, ticket forms) stay in English; only the skin's header, menu and footer are translated.
+Fossil has no translations of its own. The skin replaces the words of the **forum, ticket and wiki** pages in French and Arabic, only where they match exactly and never in what people wrote; anything it does not know stays in English, as do the other screens (timeline, files, settings). A project keeps its old skin until you apply the new one (**Appearance** on the administration site).
 
 ## Scenarios
 

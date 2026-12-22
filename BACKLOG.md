@@ -15,6 +15,10 @@ Things noticed and not done yet. Newest first. Delete a line when it is done.
 
 - An optional richer editor for Markdown, **off by default**, turned on by each person: toolbar and preview, over the plain text (it must not rewrite a file's lines: the Inventory reads them). Console and web pages first, then Android (wiki, forum, tickets). The library is shipped with ConfigMagic, not loaded from another site.
 
+## Skin translations (added 2026-12-22)
+
+- Forum, ticket and wiki pages are translated in French and Arabic by the skin: a native reader has not checked the Arabic; no Russian (the skin has no Russian at all); the wiki editor and some messages keep English words.
+
 ## Orders (added 2026-12-22)
 
 - Orders are to move **outside** the project tool: an order kept there, with its prices and the client's approval, pointing to Fossil items (change records, tickets, check-ins, wiki pages). Which tool is not chosen. The order records inside a project are a first look, not the target: do not build invoicing or online approval on them.

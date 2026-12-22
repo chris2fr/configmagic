@@ -58,7 +58,7 @@ La trace tient en deux lignes de plus dans la table `config` de Fossil du projet
 - Les pages wiki d'une langue s'appellent `fr/…`, `en/…`, `ar/…` ; la liste du wiki montre la langue du visiteur et propose « afficher toutes les langues ».
 - L'entrée Accueil du menu ouvre `docs/<lang>/home.md` sur trunk si le projet l'a, sinon la page d'accueil de Fossil.
 
-Les écrans propres à Fossil (chronologie, formulaires de tickets) restent en anglais ; seuls l'en-tête, le menu et le pied de page du thème sont traduits.
+Fossil n’a pas de traductions. Le thème remplace les mots des pages du **forum, des tickets et du wiki** en français et en arabe, seulement là où ils correspondent exactement et jamais dans ce que les personnes ont écrit ; ce qu’il ne connaît pas reste en anglais, comme les autres écrans (historique, fichiers, réglages). Un projet garde son ancien thème tant que le nouveau n’est pas appliqué (**Apparence** sur le site d’administration).
 
 ## Scénarios
 
