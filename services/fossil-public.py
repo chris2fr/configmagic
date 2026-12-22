@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Choisit les dépôts PUBLICS pour public.configmagic.com (modules/fossil-public.nix).
+"""Choisit les dépôts PUBLICS pour public.configmagic.com (nix/public.nix).
 
 Public = dans le dépôt Fossil, l'utilisateur `nobody` a EXACTEMENT « gjhorz » (lecture seule) et `anonymous` n'a aucun droit
 (définition convenue). Tout autre cas (privé, protégé, droits particuliers) n'est PAS publié.

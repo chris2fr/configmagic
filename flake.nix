@@ -8,5 +8,9 @@
     nixosModules.doors = import ./nix/doors.nix self;
     # services.configmagic.admin: the administration site
     nixosModules.admin = import ./nix/admin.nix self;
+    # services.configmagic.public: read-only copies of the public repositories
+    nixosModules.public = import ./nix/public.nix self;
+    # services.configmagic.site: the static website
+    nixosModules.site = import ./nix/site.nix;
   };
 }
