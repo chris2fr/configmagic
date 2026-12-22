@@ -98,10 +98,10 @@ Chaque projet a l’un de trois réglages, « Qui peut voir ce projet » sur la 
 | Réglage | Listé sur la porte d’entrée | Qui l’ouvre |
 |---|---|---|
 | **Privé** (par défaut) | Seulement aux personnes de sa liste | Les personnes de sa liste |
-| **Protégé** | À tout le monde : nom et description, même avant de se connecter | Les personnes de sa liste ; les autres savent où demander l’accès |
+| **Protégé** | À tout le monde : nom et description, même avant de se connecter | Toute personne connectée peut le lire et le cloner ; seules les personnes de sa liste peuvent modifier |
 | **Public** | À tout le monde | Tout le monde, connecté ou non : cloner, parcourir, wiki, tickets. Seules les personnes de la liste peuvent modifier |
 
-Le dépôt lui-même porte le réglage, qui suit donc le fichier : *public* est l’utilisateur Fossil `nobody` avec les droits de lecture (`gjhorz`), *protégé* est le paramètre de dépôt `configmagic-listed`, et *privé* n’est ni l’un ni l’autre (`nobody` et `anonymous` sans aucun droit). Une personne qui administre un projet peut passer de privé à protégé et inversement ; **rendre un projet public, ou le reprendre au public, demande une personne administratrice générale**. Le changement est écrit dans le journal d’audit.
+Le dépôt lui-même porte le réglage, qui suit donc le fichier : *public* est l’utilisateur Fossil `nobody` avec les droits de lecture (`gjhorz`), *protégé* est le paramètre de dépôt `configmagic-listed` et un utilisateur en lecture seule `configmagic-signed-in`, que la porte d’entrée emploie pour les personnes connectées sans compte dans ce dépôt (une barrière à vous devant Fossil doit faire de même, en envoyant ce nom comme `REMOTE_USER` pour elles), et *privé* n’est ni l’un ni l’autre (`nobody` et `anonymous` sans aucun droit). Une personne qui administre un projet peut passer de privé à protégé et inversement ; **rendre un projet public, ou le reprendre au public, demande une personne administratrice générale**. Le changement est écrit dans le journal d’audit.
 
 Sur la porte d’entrée, `/` liste ce que la personne peut voir : pour qui n’est pas connecté, les projets protégés et publics, avec un lien « Se connecter » (s’il n’y en a aucun, la personne est envoyée se connecter comme avant). `/api/projects` ajoute les projets protégés et publics où la personne n’a pas de place, avec `"role": "visitor"` et un champ `"visibility"`.
 

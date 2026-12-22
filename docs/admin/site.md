@@ -102,10 +102,10 @@ Each project has one of three settings, "Who can see this project" on the admini
 | Setting | Listed on the front door | Who opens it |
 |---|---|---|
 | **Private** (the default) | Only to the people on its list | The people on its list |
-| **Protected** | To everyone: name and description, even before signing in | The people on its list; anyone else is told where to ask for access |
+| **Protected** | To everyone: name and description, even before signing in | Anyone signed in may read and clone it; only the people on its list can change anything |
 | **Public** | To everyone | Everyone, signed in or not: clone, browse, wiki, tickets. Only the people on the list can change anything |
 
-The repository itself holds the setting, so it follows the file: *public* is Fossil's own `nobody` user holding the read rights (`gjhorz`), *protected* is the repository setting `configmagic-listed`, and *private* is neither (with `nobody` and `anonymous` holding no rights). A project administrator may switch between private and protected; **making a project public, or taking one back from public, needs a global administrator**. The change is written to the audit log.
+The repository itself holds the setting, so it follows the file: *public* is Fossil's own `nobody` user holding the read rights (`gjhorz`), *protected* is the repository setting `configmagic-listed` plus a read-only user `configmagic-signed-in`, which the front door uses for signed-in people without an account there (a gate of your own in front of Fossil has to do the same, by sending that name as `REMOTE_USER` for them), and *private* is neither (with `nobody` and `anonymous` holding no rights). A project administrator may switch between private and protected; **making a project public, or taking one back from public, needs a global administrator**. The change is written to the audit log.
 
 On the front door, `/` lists what the visitor may see: for someone who is not signed in, the protected and public projects, with a "Sign in" link (when there are none, the visitor is sent to sign in as before). `/api/projects` adds the protected and public projects a person has no place in, with `"role": "visitor"` and a `"visibility"` field.
 
