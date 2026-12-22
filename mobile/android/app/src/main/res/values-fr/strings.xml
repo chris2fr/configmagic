@@ -42,6 +42,7 @@
     <string name="binary_file">Ce fichier n’est pas du texte.</string>
     <string name="too_big">Ce fichier est trop gros pour être affiché.</string>
     <string name="not_listed">Ce lien ne désigne aucun projet de votre liste.</string>
+    <string name="open_fossil">Ouvrir l’interface de Fossil dans le navigateur</string>
     <string name="files">Fichiers</string>
     <string name="branches">Branches</string>
     <string name="server_address">Adresse du serveur</string>

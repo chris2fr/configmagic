@@ -188,7 +188,7 @@ func Snapshot(dir, msg string) (string, error) {
 	}
 	if os.Getenv("CONFIGMAGIC_ALLOW_SECRETS") == "" {
 		if hits := scanSecrets(dir, changed); len(hits) > 0 {
-			return "", fmt.Errorf("possible secrets detected (store a pointer to the secret, not the secret; CONFIGMAGIC_ALLOW_SECRETS=1 overrides):\n%s", strings.Join(hits, "\n"))
+			return "", fmt.Errorf("possible secrets detected (store a pointer to the secret, not the secret; for a false positive, write configmagic:allow on that line, or set CONFIGMAGIC_ALLOW_SECRETS=1):\n%s", strings.Join(hits, "\n"))
 		}
 	}
 	if msg == "" {

@@ -59,7 +59,7 @@ Wiki pages and tickets can be exported too: `fossil wiki export PAGE file.md` fo
 
 ## What you give up without ConfigMagic
 
-- **The secret check.** `configmagic commit` refuses text that looks like a password or key; plain `fossil commit` does not. Keep the habit of writing where a secret is kept, never the secret itself.
+- **The secret check.** `configmagic commit` refuses text that looks like a password or key (for a false positive, write `configmagic:allow` on that line); plain `fossil commit` does not. Keep the habit of writing where a secret is kept, never the secret itself.
 - **Single sign-on.** Hosts behind a sign-in proxy (Keycloak and so on) cannot be reached with plain `fossil sync` over HTTPS; ConfigMagic handles the sign-in. Without it, ask the server's administrator for another way, such as a copy of the `.fossil` file or an SSH account.
 - **The friendly interface**, the French and English screens, and the project list. Fossil's own web interface (`fossil ui`) remains fully usable.
 

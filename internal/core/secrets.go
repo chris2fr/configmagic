@@ -21,6 +21,10 @@ var (
 	maskedRe = regexp.MustCompile(`^[*xX.•#_-]+$`)                 // ******, xxxxxx, ......
 )
 
+// AllowMark on a line says that what looks like a secret there is not one (a false positive).
+// It is written in the file, so it stays visible to everyone who reads it.
+const AllowMark = "configmagic:allow"
+
 // scanSecrets flags lines that look like credentials. ConfigMagic documents
 // where secrets live, never the secrets themselves.
 func scanSecrets(dir string, files []string) []string {
@@ -35,14 +39,24 @@ func scanSecrets(dir string, files []string) []string {
 		if err != nil || bytes.IndexByte(b, 0) >= 0 {
 			continue
 		}
-		for i, line := range strings.Split(string(b), "\n") {
-			if keyRe.MatchString(line) {
-				hits = append(hits, fmt.Sprintf("%s:%d: private key", f, i+1))
-				continue
-			}
-			if m := assignRe.FindStringSubmatch(line); m != nil && !placeholder(m[2]) {
-				hits = append(hits, fmt.Sprintf("%s:%d: %s assignment", f, i+1, strings.ToLower(m[1])))
-			}
+		hits = append(hits, ScanText(f, string(b))...)
+	}
+	return hits
+}
+
+// ScanText is the same check on one text; name is only used in what it reports.
+func ScanText(name, text string) []string {
+	var hits []string
+	for i, line := range strings.Split(text, "\n") {
+		if strings.Contains(line, AllowMark) {
+			continue
+		}
+		if keyRe.MatchString(line) {
+			hits = append(hits, fmt.Sprintf("%s:%d: private key", name, i+1))
+			continue
+		}
+		if m := assignRe.FindStringSubmatch(line); m != nil && !placeholder(m[2]) {
+			hits = append(hits, fmt.Sprintf("%s:%d: %s assignment", name, i+1, strings.ToLower(m[1])))
 		}
 	}
 	return hits

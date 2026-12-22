@@ -47,7 +47,7 @@
  "no usable keychain here and CONFIGMAGIC_KEYRING=require is set (on Linux install libsecret's secret-tool and run a Secret Service such as GNOME Keyring)": "здесь нет пригодной связки ключей, а задано CONFIGMAGIC_KEYRING=require (в Linux установите secret-tool из libsecret и запустите Secret Service, например GNOME Keyring)",
  "not a configmagic link": "это не ссылка configmagic",
  "not in the keychain": "нет в связке ключей",
- "possible secrets detected (store a pointer to the secret, not the secret; CONFIGMAGIC_ALLOW_SECRETS=1 overrides):\n%s": "обнаружены возможные секреты (записывайте, где лежит секрет, а не сам секрет; CONFIGMAGIC_ALLOW_SECRETS=1 отключает проверку):\n%s",
+ "possible secrets detected (store a pointer to the secret, not the secret; for a false positive, write configmagic:allow on that line, or set CONFIGMAGIC_ALLOW_SECRETS=1):\n%s": "обнаружены возможные секреты (записывайте, где лежит секрет, а не сам секрет; при ложном срабатывании напишите configmagic:allow в этой строке или задайте CONFIGMAGIC_ALLOW_SECRETS=1):\n%s",
  "project %q already exists": "проект %s уже существует",
  "project %q already exists (%s)": "проект %s уже существует (%s)",
  "project name may only contain letters, digits, . _ -": "имя проекта может содержать только буквы, цифры и . _ -",

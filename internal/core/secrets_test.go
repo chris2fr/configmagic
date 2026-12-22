@@ -33,3 +33,10 @@ func TestScanSecrets(t *testing.T) {
 		}
 	}
 }
+
+func TestAllowMarkOnALine(t *testing.T) {
+	got := ScanText("a", "token = abcdef123456 # configmagic:allow\ntoken = abcdef123456\n")
+	if len(got) != 1 || got[0] != "a:2: token assignment" {
+		t.Fatal(got)
+	}
+}

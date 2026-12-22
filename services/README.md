@@ -7,7 +7,7 @@ sign-in gates) lives elsewhere and runs these files at a tagged version.
 | File | What it does | Settings (environment variables) |
 |---|---|---|
 | `acces-demandes.py` | "Ask for access", "My repositories" and "New project" pages | `ACCES_DEPOTS`, `ACCES_DATA` (required), `ACCES_PUBLIC`, `ACCES_PORT` (8093), `ACCES_EMAILS`, `ACCES_ADMINS`, `ACCES_NOUVEAUX`, `ACCES_PREFIXE_LISTE` |
-| `acces-projets-creer.py` | Creates the accepted projects (run by a timer) | `ACCES_DATA`, `ACCES_NOUVEAUX`, `ACCES_EMAILS` (required), `ACCES_PREFIXE_LISTE`, `ACCES_HOTES`, `ACCES_FOSSIL` |
+| `acces-projets-creer.py` | Creates the accepted projects (run by a timer) | `ACCES_DATA`, `ACCES_NOUVEAUX`, `ACCES_EMAILS` (required), `ACCES_PREFIXE_LISTE`, `ACCES_HOTES`, `ACCES_FOSSIL`, `ACCES_FILEEDIT_GLOB` (empty: no editing in the browser) |
 | `fossil-public.py` | Copies the public repositories aside and writes their index page | `PUBLIC_SRC`, `PUBLIC_DEST`, `PUBLIC_WWW` (required), `PUBLIC_ECRITURE` |
 
 `acces-demandes.py` listens on 127.0.0.1 only and takes the person's address from the

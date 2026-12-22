@@ -47,7 +47,7 @@
  "no usable keychain here and CONFIGMAGIC_KEYRING=require is set (on Linux install libsecret's secret-tool and run a Secret Service such as GNOME Keyring)": "aucun trousseau utilisable ici alors que CONFIGMAGIC_KEYRING=require est défini (sous Linux, installez secret-tool de libsecret et lancez un Secret Service comme GNOME Keyring)",
  "not a configmagic link": "ce n’est pas un lien configmagic",
  "not in the keychain": "absent du trousseau",
- "possible secrets detected (store a pointer to the secret, not the secret; CONFIGMAGIC_ALLOW_SECRETS=1 overrides):\n%s": "secrets possibles détectés (notez où est le secret, pas le secret ; CONFIGMAGIC_ALLOW_SECRETS=1 passe outre) :\n%s",
+ "possible secrets detected (store a pointer to the secret, not the secret; for a false positive, write configmagic:allow on that line, or set CONFIGMAGIC_ALLOW_SECRETS=1):\n%s": "secrets possibles détectés (notez où est le secret, pas le secret ; en cas de faux positif, écrivez configmagic:allow sur la ligne, ou CONFIGMAGIC_ALLOW_SECRETS=1) :\n%s",
  "project %q already exists": "le projet %s existe déjà",
  "project %q already exists (%s)": "le projet %s existe déjà (%s)",
  "project name may only contain letters, digits, . _ -": "le nom du projet ne peut contenir que des lettres, des chiffres, . _ -",

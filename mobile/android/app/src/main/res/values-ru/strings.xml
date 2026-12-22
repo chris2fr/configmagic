@@ -42,6 +42,7 @@
     <string name="binary_file">Это не текстовый файл.</string>
     <string name="too_big">Файл слишком велик для показа.</string>
     <string name="not_listed">Эта ссылка не указывает ни на один проект из вашего списка.</string>
+    <string name="open_fossil">Открыть интерфейс Fossil в браузере</string>
     <string name="files">Файлы</string>
     <string name="branches">Ветки</string>
     <string name="server_address">Адрес сервера</string>

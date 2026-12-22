@@ -45,6 +45,22 @@ fossil user capabilities anonymous "" -R /var/fossil/<projet>.fossil
 
 Donnez aux membres ordinaires les droits de lecture, de wiki et de tickets, et réservez les droits d'administrateur à très peu de personnes.
 
+## Modifier des fichiers dans le navigateur
+
+La page `/fileedit` de Fossil permet à qui peut valider de modifier un fichier texte dans le navigateur. Elle reste désactivée tant que le réglage `fileedit-glob` du projet ne désigne pas les fichiers (le réglage reste sur le serveur) :
+
+```bash
+fossil settings fileedit-glob '*.md,*.wiki,*.txt' -R /var/fossil/<projet>.fossil
+```
+
+Une modification web ne passe pas par l’application ConfigMagic : placez la vérification des secrets devant Fossil **avant** d’activer ceci. La porte d’entrée de ConfigMagic l’a déjà ; devant votre propre serveur Fossil, lancez :
+
+```bash
+configmagic-server guard --upstream http://127.0.0.1:<port> --listen 127.0.0.1:8096
+```
+
+et faites pointer le frontal web vers `127.0.0.1:8096` au lieu de Fossil. L’enregistrement est refusé si le texte ou le commentaire ressemble à un mot de passe ou à une clé. En cas de faux positif, écrivez `configmagic:allow` sur la ligne. Cela ne protège que des erreurs : le wiki, les tickets et le forum ne sont pas vérifiés, et qui peut valider peut toujours pousser ce qu’il veut avec Fossil.
+
 ## Liste de sécurité
 
 - Le projet ne contient jamais de secrets ; l'application refuse les validations qui y ressemblent.

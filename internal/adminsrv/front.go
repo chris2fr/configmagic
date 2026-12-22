@@ -333,7 +333,7 @@ func (s *Server) serveFossil(w http.ResponseWriter, r *http.Request, bin, projec
 		env = append(env, "HTTPS=on")
 	}
 	h := &cgi.Handler{Path: bin, Root: "/" + project, Args: []string{"cgi", script}, Dir: s.cfg.StateDir, Env: env}
-	h.ServeHTTP(w, r2)
+	GuardSecrets(h).ServeHTTP(w, r2)
 }
 
 // withoutCookies removes the named cookies from a Cookie header value.
