@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ConfigMagic</string>
-    <string name="servers">Главная</string>
-    <string name="reload">Обновить</string>
-    <string name="browser">Открыть в браузере</string>
-    <string name="share">Поделиться адресом</string>
-    <string name="signout">Выйти</string>
+    <string name="stopped">ConfigMagic остановился. Закройте приложение и откройте снова.</string>
 </resources>

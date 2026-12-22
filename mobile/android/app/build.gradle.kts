@@ -17,7 +17,11 @@ android {
         targetSdk = 34
         versionCode = appVersionCode
         versionName = appVersionName
+        ndk { abiFilters += "arm64-v8a" }
     }
+
+    // ConfigMagic and Fossil are programs, not libraries: they must be unpacked at install
+    packaging { jniLibs { useLegacyPackaging = true } }
 
     buildTypes {
         release {
@@ -28,18 +32,9 @@ android {
         }
     }
 
-    // The server chooser page is shared with the iOS app.
-    sourceSets["main"].assets.srcDirs("src/main/assets", "../../shared")
-
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-}
-
-dependencies {
-    implementation("androidx.webkit:webkit:1.11.0")
-    implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
-    testImplementation("junit:junit:4.13.2")
 }

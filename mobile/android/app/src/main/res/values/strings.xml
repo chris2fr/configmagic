@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ConfigMagic</string>
-    <string name="servers">Home</string>
-    <string name="reload">Reload</string>
-    <string name="browser">Open in browser</string>
-    <string name="share">Share the address</string>
-    <string name="signout">Sign out</string>
+    <string name="stopped">ConfigMagic stopped. Close the app and open it again.</string>
 </resources>

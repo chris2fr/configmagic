@@ -311,6 +311,11 @@ const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','
 // In the desktop app (Wails) Go methods are bound on window.go.main.App; in a
 // browser the same calls go over HTTP to `configmagic gui`.
 const bound = window.go && window.go.main && window.go.main.App;
+// The Android app is this interface in a WebView, which has no new windows: hand them to the phone.
+if (window.cmAndroid) window.open = url => {
+  if (url) window.cmAndroid.open(String(url));
+  return { set opener(v) {}, set location(u) { window.cmAndroid.open(String(u)); }, close() {} };
+};
 const desktopCalls = {
   groups: (A, p) => A.Groups(),
   init: (A, p) => A.Init(p.group, p.dir || ''),
