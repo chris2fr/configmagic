@@ -1560,3 +1560,11 @@ func TestRequestableProjects(t *testing.T) {
 		t.Errorf("member: %s", body)
 	}
 }
+
+func TestProjectPagePaths(t *testing.T) {
+	for path, want := range map[string]bool{"/essai": true, "/fossil/essai/": true, "/": false, "/api/nothing": false, "/favicon.ico": false} {
+		if projectPage(path) != want {
+			t.Errorf("%s: want %v", path, want)
+		}
+	}
+}

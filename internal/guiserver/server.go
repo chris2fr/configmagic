@@ -158,6 +158,10 @@ func (s *server) routes() http.Handler {
 		out, err := core.SetAutosync(d, r.URL.Query().Get("value") == "on")
 		return map[string]any{"text": out}, err
 	}))))
+	mux.HandleFunc("/api/adminui", s.guard(s.withGroup(func(d string, _ *http.Request) (any, error) {
+		u, err := core.AdminUIURL(d)
+		return map[string]any{"url": u}, err
+	})))
 	mux.HandleFunc("/api/remoteui", s.guard(s.withGroup(func(d string, _ *http.Request) (any, error) {
 		u, err := core.RemoteUIURL(d)
 		return map[string]any{"url": u}, err

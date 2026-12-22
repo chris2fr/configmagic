@@ -338,7 +338,7 @@ func (s *Server) Handler() http.Handler {
 		m.Mount(mux) // a backend with sign-in pages of its own
 	}
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/" {
+		if r.URL.Path != "/" && !projectPage(r.URL.Path) {
 			http.NotFound(w, r)
 			return
 		}
@@ -414,4 +414,12 @@ func (s *Server) Handler() http.Handler {
 	s.tokenRoutes(mux)
 	s.authCheckRoute(mux)
 	return mux
+}
+
+// projectPage says whether path may name a project (/<name>): the page is then served and
+// opens on it. It is served whether or not the project exists, so it tells nothing about that.
+func projectPage(path string) bool {
+	name := strings.Trim(path, "/")
+	first, _, _ := strings.Cut(name, "/")
+	return name != "" && first != "api" && first != "auth" && !strings.Contains(name, ".")
 }
