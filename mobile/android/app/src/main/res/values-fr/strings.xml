@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ConfigMagic</string>
-    <string name="servers">Serveurs</string>
+    <string name="servers">Accueil</string>
     <string name="reload">Actualiser</string>
+    <string name="browser">Ouvrir dans le navigateur</string>
+    <string name="share">Partager l’adresse</string>
+    <string name="signout">Se déconnecter</string>
 </resources>
