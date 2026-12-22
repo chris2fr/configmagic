@@ -1,0 +1,137 @@
+package core
+
+import (
+	"context"
+	"encoding/json"
+	"io"
+	"net/http"
+	"net/url"
+	"strings"
+
+	"github.com/chris2fr/configmagic/internal/sso"
+)
+
+// DefaultAdminSite answers for DefaultServer, which may not say so itself (it can be plain Fossil).
+const DefaultAdminSite = "https://admin.configmagic.com/"
+
+// ServerProject is a project on the hub server that this person may clone.
+type ServerProject struct {
+	Name        string `json:"name"` // the name it would have here
+	Path        string `json:"path"` // its name on the server
+	Description string `json:"description,omitempty"`
+	URL         string `json:"url"`
+}
+
+// ServerProjects is the answer of the hub server.
+type ServerProjects struct {
+	Server   string          `json:"server"`
+	SignIn   bool            `json:"sign_in"` // nothing can be listed until the person signs in
+	Projects []ServerProject `json:"projects"`
+}
+
+// ListServerProjects lists the projects of the hub server (Settings, else ConfigMagic's) that the
+// person may clone and does not have yet. Nothing is asked of any server unless they have signed
+// in to it: without a sign-in the answer only says so.
+func ListServerProjects() ServerProjects {
+	hub := CloneBase()
+	out := ServerProjects{Server: hub, Projects: []ServerProject{}}
+	u, err := url.Parse(hub)
+	if err != nil || u.Host == "" {
+		return out
+	}
+	signedIn := func(address string) (string, bool) {
+		a, err := url.Parse(address)
+		if err != nil || a.Host == "" || (a.Scheme != "https" && !(a.Scheme == "http" && isLoopbackHost(a.Hostname()))) {
+			return "", false
+		}
+		if _, ok := SSOStore().Get(a.Host); !ok {
+			return "", false
+		}
+		tok, err := sso.Token(context.Background(), SSOStore(), a.Host)
+		return tok, err == nil
+	}
+	admin, _ := AdminURL(LoadPrefs().AdminURL)
+	if admin == "" && strings.TrimRight(hub, "/") == strings.TrimRight(DefaultServer, "/") {
+		admin = DefaultAdminSite
+	}
+	var places []string // where a list may be had, the hub's own word first
+	_, hubKnown := SSOStore().Get(u.Host)
+	adminKnown := false
+	if a, err := url.Parse(admin); err == nil && a.Host != "" {
+		_, adminKnown = SSOStore().Get(a.Host)
+	}
+	if !hubKnown && !adminKnown {
+		out.SignIn = true
+		return out
+	}
+	if info, err := Discover(u.Scheme + "://" + u.Host); err == nil {
+		if info.Projects != "" {
+			places = append(places, info.Projects)
+		}
+		if admin == "" && info.Admin != "" {
+			admin, _ = AdminURL(info.Admin)
+		}
+	}
+	if admin != "" {
+		places = append(places, strings.TrimRight(admin, "/")+"/api/projects")
+	}
+	have := LoadRegistry()
+	out.SignIn = true
+	for _, place := range places {
+		tok, ok := signedIn(place)
+		if !ok {
+			continue
+		}
+		req, _ := http.NewRequest("GET", place, nil)
+		req.Header.Set("Authorization", "Bearer "+tok)
+		req.Header.Set("Accept", "application/json")
+		resp, err := adminHTTP.Do(req)
+		if err != nil {
+			out.SignIn = false
+			continue
+		}
+		var list struct {
+			Projects []struct {
+				Name        string `json:"name"`
+				Description string `json:"description"`
+				Role        string `json:"role"`
+				Visibility  string `json:"visibility"`
+				CloneURL    string `json:"clone_url"`
+			} `json:"projects"`
+		}
+		err = json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&list)
+		resp.Body.Close()
+		if resp.StatusCode != http.StatusOK || err != nil {
+			out.SignIn = resp.StatusCode != http.StatusOK && resp.StatusCode < 500
+			continue
+		}
+		out.SignIn = false
+		for _, p := range list.Projects {
+			name := Slug(strings.ReplaceAll(p.Name, "/", "-"))
+			if name == "" || have[name] != "" || (p.Role == "visitor" && p.Visibility != "public") {
+				continue // already here, or listed only so that access can be asked for
+			}
+			address := p.CloneURL
+			if address == "" {
+				address = strings.TrimRight(hub, "/") + "/" + p.Name
+			}
+			if checkURL(address) != nil {
+				continue
+			}
+			out.Projects = append(out.Projects, ServerProject{Name: name, Path: p.Name, Description: p.Description, URL: address})
+		}
+		return out
+	}
+	return out
+}
+
+// SetCloneServer makes address the hub server, keeping the other settings.
+func SetCloneServer(address string) error {
+	address = strings.TrimSpace(address)
+	if address != "" && !strings.HasSuffix(address, "/") {
+		address += "/"
+	}
+	p := LoadPrefs()
+	p.CloneServer = address
+	return SetPrefs(p)
+}

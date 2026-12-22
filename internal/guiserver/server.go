@@ -253,6 +253,13 @@ func (s *server) routes() http.Handler {
 		}
 		return map[string]any{"text": out}, err
 	})))
+	mux.HandleFunc("/api/serverprojects", s.guard(func(w http.ResponseWriter, _ *http.Request) {
+		writeJSON(w, core.ListServerProjects(), nil)
+	}))
+	mux.HandleFunc("/api/cloneserver", s.guard(mustPost(func(w http.ResponseWriter, r *http.Request) {
+		err := core.SetCloneServer(r.URL.Query().Get("url"))
+		writeJSON(w, map[string]any{"server": core.CloneBase()}, err)
+	})))
 	mux.HandleFunc("/api/opener", s.guard(s.withGroup(func(d string, r *http.Request) (any, error) {
 		if r.Method == http.MethodPost {
 			if err := core.SetFolderOpener(d, r.URL.Query().Get("command")); err != nil {

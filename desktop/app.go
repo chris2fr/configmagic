@@ -166,6 +166,17 @@ func (a *App) PickFolder() (string, error) {
 	return runtime.OpenDirectoryDialog(a.ctx, runtime.OpenDialogOptions{Title: "Choose a folder for the checkout"})
 }
 
+// ServerProjects lists the projects of the hub server that can be cloned.
+func (a *App) ServerProjects() core.ServerProjects { return core.ListServerProjects() }
+
+// SetCloneServer makes address the hub server.
+func (a *App) SetCloneServer(address string) (map[string]any, error) {
+	if err := core.SetCloneServer(address); err != nil {
+		return nil, err
+	}
+	return map[string]any{"server": core.CloneBase()}, nil
+}
+
 // Opener gives the program that opens this project's folder, and the default one.
 func (a *App) Opener(group string) (map[string]any, error) {
 	d, err := core.GroupDir(group)
