@@ -10,7 +10,7 @@ import pathlib
 from mkdocs.structure.files import File
 
 _ROOT = pathlib.Path(__file__).resolve().parent.parent
-_SHARED = ("img", "css", "fonts")
+_SHARED = ("img", "css", "js", "fonts")
 
 
 def _is_french(config):
