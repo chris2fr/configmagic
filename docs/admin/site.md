@@ -157,6 +157,15 @@ configmagic-server admin --repos /var/fossil \
 
 The configuration file, the sign-in backends (`header`, `bearer`, `oidc`), the accounts service, the request page and the host list service belong to `configmagic-server`: see [configmagic-server](server.md).
 
+## Administrators of ConfigMagic
+
+Two levels, kept apart. The **administrators of one project** are accounts of that project (the Administrator role below). The **administrators of ConfigMagic** administer every project, and manage their own list at the bottom of the site:
+
+- those named in the server’s file (`--admins`) stay: only whoever runs the server can remove them;
+- the others are added and removed on the page. Each change is logged and, where e-mail is set up, the other administrators are told.
+
+A new administrator must also be admitted by the site’s sign-in gate. Being one gives no account in the projects themselves.
+
 ## Roles
 
 The site gives each account one of Fossil’s own names; Fossil’s letters are under **Details**.

@@ -165,7 +165,7 @@ func readList(path string) []string {
 }
 
 func (s *Server) isGlobalAdmin(email string) bool {
-	for _, a := range readList(s.cfg.AdminsFile) {
+	for _, a := range s.globalAdmins() {
 		if a == email {
 			return true
 		}
@@ -437,6 +437,7 @@ func (s *Server) Handler() http.Handler {
 	s.wikiMoveRoutes(mux)
 	s.writeRoutes(mux)
 	s.tokenRoutes(mux)
+	s.adminRoutes(mux)
 	s.authCheckRoute(mux)
 	s.keyRoutes(mux)
 	return mux

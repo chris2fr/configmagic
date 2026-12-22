@@ -181,7 +181,7 @@ func (s *Server) hostListBody() string {
 			}
 		}
 	}
-	add(readList(s.cfg.AdminsFile))
+	add(s.globalAdmins())
 	for _, p := range s.projects() {
 		if strings.Contains(p, "/") {
 			add(s.allowedEmails(p))

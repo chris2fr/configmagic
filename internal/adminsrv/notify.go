@@ -36,7 +36,7 @@ func (s *Server) administrators(project string) []string {
 			out = append(out, login)
 		}
 	}
-	for _, a := range readList(s.cfg.AdminsFile) {
+	for _, a := range s.globalAdmins() {
 		if emailRe.MatchString(a) {
 			out = append(out, a)
 		}
