@@ -1,7 +1,7 @@
 #!/bin/sh
 # Install ConfigMagic on Linux for the current user, from the latest release:
-#   curl -fsSL https://www.configmagic.com/install.sh | sh
 #   wget -qO- https://www.configmagic.com/install.sh | sh
+#   curl -fsSL https://www.configmagic.com/install.sh | sh
 # It downloads the release archive, checks it against the release's SHA256SUMS.txt and runs
 # the installer inside it (under ~/.local; no administrator rights). On arm64 there is no
 # desktop build: the command line program alone is installed.

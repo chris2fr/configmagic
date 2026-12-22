@@ -4,7 +4,7 @@
 <a class="cm-dl" href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-windows-amd64-setup.exe"><strong>⬇ Installateur Windows</strong><span>ConfigMagic-windows-amd64-setup.exe (à partir de v0.2.0)</span></a>
 <a class="cm-dl" href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-linux-amd64.tar.gz"><strong>⬇ Installeur Linux</strong><span>ConfigMagic-linux-amd64.tar.gz : décompressez, puis lancez ./install.sh</span></a>
 </div>
-<p class="cm-get-note">Linux, en une ligne : <code>curl -fsSL https://www.configmagic.com/install.sh | sh</code> (<a href="#linux">détails</a>).</p>
+<p class="cm-get-note">Linux, en une ligne : <code>wget -qO- https://www.configmagic.com/install.sh | sh</code> (<a href="#linux">détails</a>).</p>
 <p class="cm-get-note">Windows sur ARM : <a href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-windows-arm64-setup.exe">installateur arm64</a>.</p>
 
 Tout est sur la [page des versions](https://github.com/chris2fr/configmagic/releases) : choisissez la version la plus récente et téléchargez le fichier de votre système. **Il n'y a rien d'autre à installer** : les téléchargements incluent [Fossil](https://fossil-scm.org) (voir [Pourquoi Fossil](fossil.md#installer-fossil) pour les rares cas où vous l'installez vous-même).
@@ -23,20 +23,20 @@ Les applications ne sont pas signées : sous macOS, faites un clic droit puis Ou
 
 ## Linux
 
-**En une ligne.** Avec `curl`, ou avec `wget` :
-
-```bash
-curl -fsSL https://www.configmagic.com/install.sh | sh
-```
+**En une ligne.** Avec `wget` (présent sous Ubuntu et Debian), ou avec `curl` :
 
 ```bash
 wget -qO- https://www.configmagic.com/install.sh | sh
 ```
 
+```bash
+curl -fsSL https://www.configmagic.com/install.sh | sh
+```
+
 Le script télécharge la dernière version, la vérifie avec `SHA256SUMS.txt` et l’installe sous `~/.local`, sans droits d’administrateur (sur arm64, le programme en ligne de commande seul). Pour le lire avant de l’exécuter :
 
 ```bash
-curl -fsSLO https://www.configmagic.com/install.sh
+wget https://www.configmagic.com/install.sh
 less install.sh
 sh install.sh
 ```
