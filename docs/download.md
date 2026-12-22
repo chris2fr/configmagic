@@ -18,6 +18,7 @@ Everything is on the [releases page](https://github.com/chris2fr/configmagic/rel
 | The app on macOS | Use the command line program below, then run `configmagic gui` (it has the same interface); an app zip is published when the macOS build is made |
 | The command line, anywhere | `configmagic-<system>-<amd64 or arm64>` (`.exe` on Windows), saved as `configmagic` on your `PATH` |
 | The app on your phone | `ConfigMagic-android.apk` (Android, installed by hand; see [On your phone](start/phone.md)) |
+| ConfigMagic in Visual Studio Code | [`ConfigMagic-vscode.vsix`](https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-vscode.vsix) (in VS Code: Extensions, **⋯**, **Install from VSIX…**; needs the `configmagic` command line) |
 | A server | `configmagic-server-<system>-<arch>` (see [configmagic-server](admin/server.md)) |
 | To check a download | `SHA256SUMS.txt` |
 

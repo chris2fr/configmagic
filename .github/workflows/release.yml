@@ -1,6 +1,6 @@
 name: release
 # Tag v* -> test, build the command line (6 platforms) and the desktop apps (Windows, Linux; macOS on demand),
-# optionally with Fossil bundled, the Android app (iOS on demand), and publish everything in one GitHub release.
+# optionally with Fossil bundled, the Android app (iOS on demand) and the VS Code extension, and publish everything in one GitHub release.
 # By hand: Actions > release > Run workflow, tag = an existing tag to (re)build.
 # A push to master or a claude/* branch that touches the apps or the packaging builds everything
 # the same way but publishes nothing, so a broken installer shows up before a tag does.
@@ -9,7 +9,7 @@ on:
     tags: ['v*']
     branches: [master, 'claude/**']
     # not applied to tag pushes
-    paths: ['desktop/**', 'mobile/**', 'web/**', 'fossil-bin/**', '.github/workflows/release.yml', '.github/desktop-matrix.json', 'scripts/fetch-fossil.sh', 'go.mod']
+    paths: ['desktop/**', 'mobile/**', 'web/**', 'vscode/**', 'fossil-bin/**', '.github/workflows/release.yml', '.github/desktop-matrix.json', 'scripts/fetch-fossil.sh', 'go.mod']
   workflow_dispatch:
     inputs:
       tag:
@@ -186,17 +186,43 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: mobile-ios, path: dist/* }
 
+  # The VS Code extension (vscode/), numbered like the release. Like the phone apps it cannot block it.
+  vscode:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG || github.ref }}
+      - uses: actions/setup-go@v5
+        with: { go-version-file: go.mod }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: sudo apt-get update && sudo apt-get install -y fossil
+      - name: Test it against the program
+        run: |
+          go build -o "$RUNNER_TEMP/configmagic" .
+          cd vscode && CONFIGMAGIC="$RUNNER_TEMP/configmagic" node --test test/*.test.js
+      - name: Package
+        working-directory: vscode
+        run: |
+          v="${TAG#v}"; [ -n "$v" ] || v="0.0.0"
+          mkdir -p ../dist
+          npx --yes @vscode/vsce@4.1.1 package "$v" --no-git-tag-version --skip-license --no-dependencies -o ../dist/ConfigMagic-vscode.vsix
+      - uses: actions/upload-artifact@v4
+        with: { name: vscode, path: dist/* }
+
   publish:
     if: ${{ !cancelled() && (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') && needs.cli.result == 'success' && needs.desktop.result == 'success' }}
     permissions:
       contents: write
-    needs: [cli, desktop, android, ios]
+    needs: [cli, desktop, android, ios, vscode]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with: { ref: "${{ env.TAG || github.ref }}" }
       - uses: actions/download-artifact@v4
-        with: { path: out, pattern: "{cli,desktop-*,mobile-*}", merge-multiple: true }
+        with: { path: out, pattern: "{cli,desktop-*,mobile-*,vscode}", merge-multiple: true }
       - name: Checksums and notes
         run: |
           cp licenses/FOSSIL-LICENSE.txt out/
