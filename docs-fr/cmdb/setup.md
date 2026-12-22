@@ -24,7 +24,7 @@ Le projet reçoit des pages de wiki qui disent comment chaque chose se traite, u
 
 ## Un exemple rempli
 
-Pour regarder avant d’écrire le vôtre (dans la version après la 0.2.9) :
+Pour regarder avant d’écrire le vôtre (version 0.2.10) :
 
 ```bash
 configmagic example exemple --lang fr

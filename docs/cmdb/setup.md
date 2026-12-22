@@ -24,7 +24,7 @@ The project gets wiki pages explaining how each thing is handled, an `example.md
 
 ## A worked example
 
-To look around before writing your own (in the version after 0.2.9):
+To look around before writing your own (version 0.2.10):
 
 ```bash
 configmagic example
