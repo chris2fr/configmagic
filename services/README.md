@@ -22,3 +22,5 @@ Tests: `python3 -m unittest discover -s services`.
 ## NixOS
 
 The flake at the root of this repository exposes `nixosModules.acces`, which runs the two access services behind nginx, oauth2-proxy and Caddy. Its options are `services.configmagic.access.*` (see `nix/acces.nix`); host names, ports, paths and the identity provider have no default. It needs a `fossil` group, shared with the administration site.
+
+`nixosModules.doors` puts Fossil itself behind sign-in (nginx, oauth2-proxy, `fossil server --scgi`, accounts from e-mail lists), one entry of `services.configmagic.projects.<name>` per host (see `nix/doors.nix`; `services.configmagic.repositoriesDir` is required). With `projects.<name>.garde.enable`, off by default, web edits are checked for secrets between nginx and Fossil. The check needs `configmagic-server`, built by `nix/package.nix`, which needs Go 1.26 or later in the system's nixpkgs.
