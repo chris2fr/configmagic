@@ -13,6 +13,8 @@ ConfigMagic fait tourner quelques sites sous `configmagic.com`. Cette page dit �
 | `console.configmagic.com` | En préparation : modifier les fichiers d'un projet dans un navigateur, sur une copie de travail commune à ceux qui peuvent y écrire (`configmagic-server console`) | Les personnes qui peuvent écrire dans un projet |
 | `terrafrik.configmagic.com` | Un projet hébergé à part, avec sa propre liste autorisée | L'équipe TerrAfrik |
 
+Tous commencent par la même barre : les liens entre les sites, celui où vous êtes en gras.
+
 ## Comment on atteint un projet
 
 - Un projet sur son propre hôte, comme `terrafrik.configmagic.com`, est un **projet plat** : son nom sur le site d'administration est le nom simple (`terrafrik`) et sa liste autorisée est `terrafrik.txt`.
@@ -23,7 +25,7 @@ ConfigMagic fait tourner quelques sites sous `configmagic.com`. Cette page dit �
 
 Chaque hôte est derrière la même barrière d'authentification unique ([Authentification unique](sso.md)). La barrière laisse passer les personnes de la liste de l'hôte ; pour `fossil.configmagic.com`, c'est le fichier tenu par `serve-admin --host-list` : les administrateurs plus les listes des projets `fossil/<nom>`. Être laissé passer par la barrière ne donne **pas** accès à tous les dépôts : il faut aussi un compte Fossil dans ce dépôt, qu'un administrateur crée sous **Utilisateurs**.
 
-Quand la barrière refuse quelqu'un, la page 403 peut montrer **Demander l'accès**. Il mène à `acces.configmagic.com`, qui écrit un fichier de demande ; les administrateurs du projet la voient alors sous **Demandes d'accès** sur le site d'administration et l'acceptent ou la refusent ([Demandes d'accès](admin/site.md)). Accepter ajoute l'e-mail à la liste et n'envoie aucun e-mail : prévenez la personne. Le compte Fossil est créé sous **Utilisateurs**, ou tout seul par le service des comptes de [`configmagic-server`](admin/server.md) s'il tourne.
+Quand la barrière refuse quelqu'un, la page 403 peut montrer **Demander l'accès**. Il mène à `acces.configmagic.com`, qui écrit un fichier de demande ; les administrateurs du projet la voient alors sous **Demandes d'accès** sur le site d'administration et l'acceptent ou la refusent ([Demandes d'accès](admin/site.md)). Accepter ajoute l'e-mail à la liste et n'envoie aucun e-mail : prévenez la personne. À partir de v0.2.6, accepter crée aussi le compte Fossil ; avant, créez-le sous **Utilisateurs**.
 
 ## Où sont installées les pièces
 

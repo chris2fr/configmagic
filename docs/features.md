@@ -32,6 +32,7 @@ In the table, **Yes** means it does it, **Partly** is explained in the note, and
 | Feature | Native Fossil | Desktop | Admin | Mobile app |
 |---|---|---|---|---|
 | Read and edit the wiki | Yes | No: use **Open Fossil UI** | No | Yes, with the check that refuses passwords |
+| Rename, move or delete a wiki page (from v0.2.6) | No | No | No | Yes, on Android |
 | Create and follow tickets | Yes | No: use **Open Fossil UI** | No | Yes, with the same check |
 | Forum, search, technical notes | Yes | No | No | Partly: reads the forum |
 

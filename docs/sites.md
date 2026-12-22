@@ -13,6 +13,8 @@ ConfigMagic runs a few sites under `configmagic.com`. This page says what each o
 | `console.configmagic.com` | In preparation: change a project's files in a browser, on a working copy its writers share (`configmagic-server console`) | People who may write to a project |
 | `terrafrik.configmagic.com` | A hosted project of its own, with its own allowed list | The TerrAfrik team |
 
+All of them start with the same bar: the links between the sites, with the one you are on in bold.
+
 ## How a project is reached
 
 - A project on its own host, like `terrafrik.configmagic.com`, is a **flat project**: its name on the administration site is the plain name (`terrafrik`) and its allowed list is `terrafrik.txt`.
@@ -23,7 +25,7 @@ ConfigMagic runs a few sites under `configmagic.com`. This page says what each o
 
 Each host is behind the same single sign-on gate ([Single sign-on](sso.md)). The gate lets through the people on the host's list; for `fossil.configmagic.com` that list is the file kept by `serve-admin --host-list`: the administrators plus the lists of the `fossil/<name>` projects. Being let through the gate does **not** give access to every repository: a person also needs a Fossil account in that repository, which an administrator creates under **Users**.
 
-When the gate refuses someone, the 403 page can show **Request access**. It leads to `acces.configmagic.com`, which writes a request file; the project administrators then see it under **Access requests** on the administration site and accept or refuse it ([Access requests](admin/site.md)). Accepting adds the e-mail to the list and sends no e-mail: tell the person. The Fossil account is created under **Users**, or by itself by the accounts service of [`configmagic-server`](admin/server.md) when it runs.
+When the gate refuses someone, the 403 page can show **Request access**. It leads to `acces.configmagic.com`, which writes a request file; the project administrators then see it under **Access requests** on the administration site and accept or refuse it ([Access requests](admin/site.md)). Accepting adds the e-mail to the list and sends no e-mail: tell the person. From v0.2.6 accepting also creates the Fossil account; before, create it under **Users**.
 
 ## Where the pieces are set up
 

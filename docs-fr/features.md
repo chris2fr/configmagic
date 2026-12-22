@@ -32,6 +32,7 @@ Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqu�
 | Fonction | Fossil natif | Bureau | Admin | Appli mobile |
 |---|---|---|---|---|
 | Lire et modifier le wiki | Oui | Non : utilisez **Ouvrir l'interface Fossil** | Non | Oui, avec la vérification qui refuse les mots de passe |
+| Renommer, déplacer ou supprimer une page du wiki (à partir de v0.2.6) | Non | Non | Non | Oui, sur Android |
 | Créer et suivre des tickets | Oui | Non : utilisez **Ouvrir l'interface Fossil** | Non | Oui, avec la même vérification |
 | Forum, recherche, notes techniques | Oui | Non | Non | En partie : lit le forum |
 
