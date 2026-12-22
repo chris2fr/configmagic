@@ -5,6 +5,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"net/url"
 	"os/exec"
 	"path/filepath"
@@ -95,7 +96,14 @@ func TestProbeSaysWhere(t *testing.T) {
 
 // A real Fossil server must pass the probe: it redirects a GET of /xfer but answers a POST.
 func TestProbeRealFossil(t *testing.T) {
-	repo := filepath.Join(t.TempDir(), "r.fossil")
+	// not t.TempDir: a process forked by "fossil server" may still be writing after the kill,
+	// and a folder left behind must not fail the test
+	dir, err := os.MkdirTemp("", "probe")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.RemoveAll(dir) })
+	repo := filepath.Join(dir, "r.fossil")
 	if _, err := RunFossil(t.TempDir(), "init", repo, "--admin-user", "tester"); err != nil {
 		t.Skip("fossil unavailable:", err)
 	}
