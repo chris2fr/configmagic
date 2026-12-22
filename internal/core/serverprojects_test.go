@@ -67,3 +67,26 @@ func TestAskOnServer(t *testing.T) {
 		t.Errorf("remote: %q", r)
 	}
 }
+
+// When there is no list, the answer says why.
+func TestListServerProjectsSaysWhy(t *testing.T) {
+	t.Setenv("CONFIGMAGIC_HOME", t.TempDir())
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/.well-known/configmagic" {
+			_, _ = w.Write([]byte(`{"server":"configmagic-server","api":["1"],"projects":"/api/projects"}`))
+			return
+		}
+		http.Redirect(w, r, "/login", http.StatusFound)
+	}))
+	defer srv.Close()
+	if err := SetCloneServer(srv.URL); err != nil {
+		t.Fatal(err)
+	}
+	u, _ := url.Parse(srv.URL)
+	if err := SSOStore().Put(u.Host, sso.Entry{Issuer: "http://unused.invalid", ClientID: "cli", AccessToken: "tok", Expiry: time.Now().Add(time.Hour)}); err != nil {
+		t.Fatal(err)
+	}
+	if got := ListServerProjects(); got.SignIn || !strings.Contains(got.Problem, "302") {
+		t.Errorf("a gate that refuses: %+v", got)
+	}
+}

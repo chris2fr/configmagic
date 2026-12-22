@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/url"
@@ -26,7 +27,9 @@ type ServerProject struct {
 // ServerProjects is the answer of the hub server.
 type ServerProjects struct {
 	Server   string          `json:"server"`
-	SignIn   bool            `json:"sign_in"` // nothing can be listed until the person signs in
+	SignIn   bool            `json:"sign_in"`           // nothing can be listed until the person signs in
+	Address  string          `json:"address,omitempty"` // where to sign in
+	Problem  string          `json:"problem,omitempty"` // why there is no list, when signing in is not the reason
 	Projects []ServerProject `json:"projects"`
 }
 
@@ -40,31 +43,27 @@ func ListServerProjects() ServerProjects {
 	if err != nil || u.Host == "" {
 		return out
 	}
-	signedIn := func(address string) (string, bool) {
-		a, err := url.Parse(address)
-		if err != nil || a.Host == "" || (a.Scheme != "https" && !(a.Scheme == "http" && isLoopbackHost(a.Hostname()))) {
-			return "", false
-		}
-		if _, ok := SSOStore().Get(a.Host); !ok {
-			return "", false
-		}
-		tok, err := sso.Token(context.Background(), SSOStore(), a.Host)
-		return tok, err == nil
-	}
 	admin, _ := AdminURL(LoadPrefs().AdminURL)
-	if admin == "" && strings.TrimRight(hub, "/") == strings.TrimRight(DefaultServer, "/") {
+	isDefault := strings.TrimRight(hub, "/") == strings.TrimRight(DefaultServer, "/")
+	if admin == "" && isDefault {
 		admin = DefaultAdminSite
 	}
-	var places []string // where a list may be had, the hub's own word first
-	_, hubKnown := SSOStore().Get(u.Host)
-	adminKnown := false
-	if a, err := url.Parse(admin); err == nil && a.Host != "" {
-		_, adminKnown = SSOStore().Get(a.Host)
+	stored := func(address string) bool {
+		a, err := url.Parse(address)
+		if err != nil || a.Host == "" {
+			return false
+		}
+		_, ok := SSOStore().Get(a.Host)
+		return ok
 	}
-	if !hubKnown && !adminKnown {
-		out.SignIn = true
+	if !stored(hub) && !stored(admin) {
+		out.SignIn, out.Address = true, hub
+		if admin != "" {
+			out.Address = strings.TrimRight(admin, "/") + "/"
+		}
 		return out
 	}
+	var places []string // where a list may be had, the hub's own word first
 	if info, err := Discover(u.Scheme + "://" + u.Host); err == nil {
 		if info.Projects != "" {
 			places = append(places, info.Projects)
@@ -76,11 +75,21 @@ func ListServerProjects() ServerProjects {
 	if admin != "" {
 		places = append(places, strings.TrimRight(admin, "/")+"/api/projects")
 	}
+	out.Problem = errors.New("this server gives no list of projects").Error()
 	have := LoadRegistry()
-	out.SignIn = true
 	for _, place := range places {
-		tok, ok := signedIn(place)
-		if !ok {
+		a, err := url.Parse(place)
+		if err != nil || a.Host == "" || (a.Scheme != "https" && !(a.Scheme == "http" && isLoopbackHost(a.Hostname()))) {
+			continue
+		}
+		who := a.Host
+		// ConfigMagic's own two sites share one login: a sign-in to the hub serves its administration site
+		if !stored(place) && isDefault && a.Scheme+"://"+a.Host+"/" == DefaultAdminSite {
+			who = u.Host
+		}
+		tok, err := sso.Token(context.Background(), SSOStore(), who)
+		if err != nil {
+			out.SignIn, out.Address, out.Problem = true, a.Scheme+"://"+a.Host+"/", ""
 			continue
 		}
 		req, _ := http.NewRequest("GET", place, nil)
@@ -88,7 +97,7 @@ func ListServerProjects() ServerProjects {
 		req.Header.Set("Accept", "application/json")
 		resp, err := adminHTTP.Do(req)
 		if err != nil {
-			out.SignIn = false
+			out.Problem = fmt.Errorf("cannot reach %s: %v", a.Host, err).Error()
 			continue
 		}
 		var list struct {
@@ -103,10 +112,10 @@ func ListServerProjects() ServerProjects {
 		err = json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&list)
 		resp.Body.Close()
 		if resp.StatusCode != http.StatusOK || err != nil {
-			out.SignIn = resp.StatusCode != http.StatusOK && resp.StatusCode < 500
+			out.Problem = fmt.Errorf("%s did not send its list of projects (it answered %v)", a.Host, resp.StatusCode).Error()
 			continue
 		}
-		out.SignIn = false
+		out.SignIn, out.Address, out.Problem = false, "", ""
 		for _, p := range list.Projects {
 			name := Slug(strings.ReplaceAll(p.Name, "/", "-"))
 			if name == "" || have[name] != "" || (p.Role == "visitor" && p.Visibility != "public") {

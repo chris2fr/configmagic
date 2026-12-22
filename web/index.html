@@ -128,6 +128,8 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
     <p>Write it down once: servers, settings, who does what. Note where each secret is kept, never the secret. Every change is remembered, so you can always go back.</p>
     <div class="start" id="start-local" hidden><label for="start-project">Open</label><select id="start-project"></select><button type="button" id="start-open">local project</button></div>
     <div class="start" id="start-server" hidden><label for="start-remote">Clone</label><select id="start-remote"></select><button type="button" id="start-clone">existing project from server</button></div>
+    <p class="muted" id="start-note" hidden></p>
+    <p class="start"><button type="button" id="start-reload">Reload the server's projects</button></p>
     <p class="muted" id="start-signin" hidden><span>Sign in to see your projects on the server.</span> <button type="button" id="start-signin-go">Sign in…</button></p>
     <button type="button" class="pitch-go" id="pitch-go">Start a project: it takes a minute.</button>
     <div class="start"><label for="start-hub">Set</label><input id="start-hub" type="url" spellcheck="false" autocapitalize="none"><button type="button" id="start-sethub">as default distant fossil-hub server</button></div>
@@ -357,7 +359,7 @@ const loadGroups = guard(async () => {
 });
 
 // the open screen's list of projects that can be cloned from the hub server
-let serverList = [];
+let serverList = [], signinAt = '';
 async function loadServerProjects() {
   if (!$('start-remote')) return;
   let r;
@@ -367,6 +369,10 @@ async function loadServerProjects() {
   $('start-hub').value = r.server;
   $('start-server').hidden = !serverList.length;
   $('start-signin').hidden = !r.sign_in;
+  signinAt = r.address || '';
+  const host = r.server.replace(/^https?:\/\//, '').replace(/\/+$/, '');
+  const note = r.problem ? trErr(r.problem) : !r.sign_in && !serverList.length ? t('No other project to clone from') + ' ' + host : '';
+  $('start-note').textContent = note; $('start-note').hidden = !note;
   $('start-remote').innerHTML = serverList.map((p, i) => `<option value="${i}" title="${esc(p.description || '')}">${esc(p.path)}</option>`).join('');
 }
 function wireStart() {
@@ -378,7 +384,9 @@ function wireStart() {
     toast('Cloning…'); await api('clone', { group: p.name, url: p.url }, true);
     toast(t('Cloned') + ' ' + p.name); await loadGroups(); select(p.name);
   });
-  $('start-signin-go').onclick = () => $('signin').click();
+  // sign in where the list is, not at the dialog's usual address
+  $('start-signin-go').onclick = guard(() => openSignin(signinAt));
+  $('start-reload').onclick = guard(async () => { toast('Loading…'); await loadServerProjects(); });
   $('start-sethub').onclick = guard(async () => {
     await api('cloneserver', { url: $('start-hub').value.trim() }, true);
     toast('Saved'); await loadCloneBase(); loadServerProjects();
@@ -904,7 +912,7 @@ async function siPoll() {
     loadServerProjects(); if (cur) showSyncState(cur);
   }
 }
-async function openSignin() {
+async function openSignin(address) {
   siSeen = false;
   $('signin-dlg').showModal();
   await siHosts();
@@ -917,7 +925,8 @@ async function openSignin() {
   if (d.server) $('si-address').placeholder = d.server;
   if (d.issuer) $('si-issuer').placeholder = d.issuer;
   if (d.client_id) $('si-client').placeholder = d.client_id;
-  if (!$('si-address').value) $('si-address').value = d.server || (v.prefs && v.prefs.admin_url) || '';
+  if (address) $('si-address').value = address;
+  else if (!$('si-address').value) $('si-address').value = d.server || (v.prefs && v.prefs.admin_url) || '';
   siFillFor($('si-address').value);
   await siPoll();
 }
@@ -933,7 +942,7 @@ function siFillFor(address) {
   fill('si-client', known.client_id || d.client_id);
 }
 $('si-address').addEventListener('change', () => siFillFor($('si-address').value));
-$('signin').onclick = guard(openSignin);
+$('signin').onclick = guard(() => openSignin());
 $('sd-ok').onclick = () => $('signed-dlg').close();
 $('si-close').onclick = () => { clearTimeout(siTimer); $('signin-dlg').close(); };
 $('signin-dlg').addEventListener('close', () => clearTimeout(siTimer));

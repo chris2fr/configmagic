@@ -1,4 +1,5 @@
 {
+ "%s did not send its list of projects (it answered %v)": "%s не прислал список проектов (ответ %v)",
  "%s does not look like Fossil": "%s не похоже на Fossil",
  "%s does not say it is a ConfigMagic server (it answered %d); it can still be used by its address": "%s не сообщает, что это сервер ConfigMagic (ответ %s); им всё равно можно пользоваться по адресу",
  "%s does not say it is a ConfigMagic server; it can still be used by its address": "%s не сообщает, что это сервер ConfigMagic; им всё равно можно пользоваться по адресу",
@@ -83,6 +84,7 @@
  "this project has no server to sync with yet: set its remote address first": "у проекта пока нет сервера для синхронизации: сначала укажите адрес удалённого репозитория",
  "this project has no server yet: clone it from one, or set its remote address first": "у проекта пока нет сервера: клонируйте его с сервера или сначала укажите удалённый адрес",
  "this provider/client does not offer the device authorization grant; enable it on the Keycloak client": "провайдер или клиент не поддерживает авторизацию устройства; включите её в клиенте Keycloak",
+ "this server gives no list of projects": "этот сервер не выдаёт список проектов",
  "this server has no page to ask for a new project": "на этом сервере нет страницы для запроса нового проекта",
  "this server speaks version(s) %s of the ConfigMagic interface and this program speaks 1: update one of them": "сервер поддерживает версии %s интерфейса ConfigMagic, а эта программа — 1: обновите одно из них",
  "uncommitted changes present; commit or revert before %s": "есть незафиксированные изменения; зафиксируйте или отмените их перед %s",
