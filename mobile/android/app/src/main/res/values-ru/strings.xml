@@ -56,6 +56,8 @@
     <string name="new_page">Новая страница</string>
     <string name="page_name">Название страницы</string>
     <string name="page_text">Текст (Markdown)</string>
+    <string name="page_text_wiki">Текст (вики Fossil)</string>
+    <string name="page_text_plain">Текст</string>
     <string name="edit_page">Изменить</string>
     <string name="discard">Отменить мои изменения</string>
     <string name="page_changed">Страница изменилась после начала правки. Скопируйте свой текст, отмените изменения и начните снова.</string>

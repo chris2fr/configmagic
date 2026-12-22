@@ -56,6 +56,8 @@
     <string name="new_page">New page</string>
     <string name="page_name">Page name</string>
     <string name="page_text">Text (Markdown)</string>
+    <string name="page_text_wiki">Text (Fossil wiki)</string>
+    <string name="page_text_plain">Text</string>
     <string name="edit_page">Edit</string>
     <string name="discard">Discard my changes</string>
     <string name="page_changed">This page was changed since you began editing. Copy your text, discard your changes, then edit again.</string>

@@ -302,7 +302,13 @@ class RepoScreen(
         val base = if (old == null) "" else drafts["$key/base"] ?: a.optString("id")
         if (old != null && base != a.optString("id")) c.text(s(R.string.page_changed))
         val name = if (old == null) c.draft("$key/name", R.string.page_name) else null
-        val text = c.draft("$key/text", R.string.page_text, now, MULTILINE)
+        // a page keeps its format; new ones are Markdown, and Fossil's own format is often not named
+        val format = when (if (old == null) "text/x-markdown" else a.optString("mimetype")) {
+            "text/x-markdown", "text/markdown" -> R.string.page_text
+            "text/plain" -> R.string.page_text_plain
+            else -> R.string.page_text_wiki
+        }
+        val text = c.draft("$key/text", format, now, MULTILINE)
         text.minLines = 12
         if (old != null) text.doAfterTextChanged { if (it.toString() == now) drafts.remove("$key/base") else drafts["$key/base"] = base }
         c.save("/api/repo/wiki/save", { from, answer ->
