@@ -195,6 +195,18 @@ document.documentElement.lang = lang;
 (() => { for (const l of LANGS) { const b = document.getElementById("lang-" + l); if (b) { b.setAttribute("aria-pressed", String(l === lang)); b.lang = l; b.classList.toggle("on", l === lang); } } })();
 const T = TR[lang] || {};
 const t = s => T[s] || s;
+// Error messages come from Go in English; match them against the known formats and translate.
+const ERRORS = /*errors*/{};
+const ERRPAT = Object.entries(ERRORS[lang] || {}).map(([en, tr]) => [new RegExp('^' + en.split(/%[sqdvw]/).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('([\\s\\S]*?)') + '$'), tr, en.replace(/%[sqdvw]/g, '').length]).sort((a, b) => b[2] - a[2]);
+function trErr(msg, depth = 0) {
+  for (const [re, tr] of ERRPAT) {
+    const m = re.exec(msg);
+    if (!m) continue;
+    let i = 1;
+    return tr.replace(/%s/g, () => { const part = m[i++] || ''; return depth < 2 ? trErr(part, depth + 1) : part; });
+  }
+  return msg;
+}
 function applyI18n(root) {
   // names for fields that only have a placeholder, and for the project pickers
   root.querySelectorAll('input:not([type=checkbox]):not([type=hidden]):not([aria-label]),textarea:not([aria-label])').forEach(e => {
@@ -286,7 +298,7 @@ async function api(path, params = {}, post = false) {
   if (!r.ok) throw Object.assign(new Error(j.error || r.statusText), { access: j.access });
   return j;
 }
-function toast(msg, err) { const m = $('msg'); m.textContent = t(msg); m.className = err ? 'err' : ''; m.setAttribute('role', err ? 'alert' : 'status'); m.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => m.style.display = 'none', err ? 8000 : 3500); }
+function toast(msg, err) { const m = $('msg'); m.textContent = err ? trErr(t(msg)) : t(msg); m.className = err ? 'err' : ''; m.setAttribute('role', err ? 'alert' : 'status'); m.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => m.style.display = 'none', err ? 8000 : 3500); }
 const guard = f => async (...a) => { try { await f(...a); } catch (e) { if (e.access) showAccess(e.access); else toast(e.message, true); } };
 
 const loadGroups = guard(async () => {
@@ -355,14 +367,14 @@ const select = guard(async name => {
     const u = $('remote').value.trim(); if (!/^https?:\/\//.test(u)) throw new Error(t('Type the server address first'));
     await api('remote', { group: name, url: u }, true); toast('Publishing…');
     try { const r = await api('sync', { group: name }, true); toast(r.text || t('Published')); select(name); }
-    catch (e) { throw new Error(e.message + ' — ' + t('If the project does not exist on the server yet, use "Create it on the server…" first.')); }
+    catch (e) { throw new Error(trErr(e.message) + ' — ' + t('If the project does not exist on the server yet, use "Create it on the server…" first.')); }
   });
   $('publishnew').onclick = () => openURL('https://acces.configmagic.com/nouveau');
   $('checksync').onclick = guard(async () => {
     $('syncsteps').textContent = t('Checking…');
     const r = await api('autosynccheck', { group: name }, true);
     const mark = { ok: '✓', fail: '✗', skip: '–' };
-    $('syncsteps').innerHTML = r.steps.map(s => `<li class="step-${esc(s.status)}">${mark[s.status] || ''} ${esc(t(s.name))}${s.detail ? `<br><span class="muted">${esc(t(s.detail))}</span>` : ''}${s.info ? `<br><code>${esc(s.info)}</code>` : ''}</li>`).join('');
+    $('syncsteps').innerHTML = r.steps.map(s => `<li class="step-${esc(s.status)}">${mark[s.status] || ''} ${esc(t(s.name))}${s.detail ? `<br><span class="muted">${esc(t(s.detail))}</span>` : ''}${s.info ? `<br><code>${esc(trErr(s.info))}</code>` : ''}</li>`).join('');
   });
   $('autosync').onchange = guard(async () => { const box = $('autosync'); try { await api('autosync', { group: name, value: box.checked ? 'on' : 'off' }, true); toast('Saved'); } catch (e) { box.checked = !box.checked; throw e; } });
   applyI18n($('main'));

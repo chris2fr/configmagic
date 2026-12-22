@@ -62,3 +62,5 @@ Tag builds make the command line programs and the Windows and Linux desktop apps
 ## Translating the app
 
 The app's translations live in one file per language, `web/i18n/fr.json` and `web/i18n/ru.json`: English text on the left (the text is the key), the translation on the right. To add a language, add `<code>.json`, list the code in `Languages` in `web/web.go` and in `LANGS` in `web/index.html`, and add its name to the language menus. The page and the desktop's native menu both read it, and English is the fallback. `go test ./web` fails, naming the text, when a label, a placeholder, a `t('…')` or `toast('…')` message, or a menu entry has no translation in any language. A text that reads the same in French (a name) goes in `notTranslated` in `web/i18n_test.go`. Messages assembled from pieces (`${…}`) are not checked: translate their fixed parts.
+
+Error messages have their own files, `web/i18n/errors.<lang>.json`: the key is the Go format string of the error, the value the translation with `%s` for each value. `go test ./web` fails when an error in `internal/core` or `internal/sso` has none.
