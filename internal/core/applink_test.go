@@ -1,13 +1,19 @@
 package core
 
-import "testing"
+import (
+	"path/filepath"
+	"testing"
+)
 
 func TestParseAppLink(t *testing.T) {
 	ok := map[string]AppLink{
-		"configmagic://clone?url=https%3A%2F%2Ffossil.example.org%2Fessai&name=essai": {"clone", "https://fossil.example.org/essai", "essai"},
-		"configmagic:clone?url=https://fossil.example.org/essai":                      {"clone", "https://fossil.example.org/essai", ""},
-		"configmagic://clone/?url=https%3A%2F%2Fa.example.org%2F&name=a.b-c_d":        {"clone", "https://a.example.org/", "a.b-c_d"},
+		"configmagic://clone?url=https%3A%2F%2Ffossil.example.org%2Fessai&name=essai": {"clone", "https://fossil.example.org/essai", "essai", ""},
+		"configmagic:clone?url=https://fossil.example.org/essai":                      {"clone", "https://fossil.example.org/essai", "", ""},
+		"configmagic://clone/?url=https%3A%2F%2Fa.example.org%2F&name=a.b-c_d":        {"clone", "https://a.example.org/", "a.b-c_d", ""},
 	}
+	ok["configmagic://fossil.example.org/essai"] = AppLink{"clone", "https://fossil.example.org/essai", "essai", ""}
+	ok["configmagic://fossil.example.org/essai/"] = AppLink{"clone", "https://fossil.example.org/essai", "essai", ""}
+	ok["configmagic://essai.example.org"] = AppLink{"clone", "https://essai.example.org", "essai", ""}
 	for in, want := range ok {
 		got, err := ParseAppLink(in)
 		if err != nil || got != want {
@@ -30,5 +36,32 @@ func TestParseAppLink(t *testing.T) {
 	}
 	if l, found, err := LinkFromArgs([]string{"configmagic://clone?url=https://a.example.org/r"}); !found || err != nil || l.URL != "https://a.example.org/r" {
 		t.Errorf("%+v %v %v", l, found, err)
+	}
+}
+
+// A link to a project already here names it, so the app opens it instead of cloning.
+func TestStartLinkOfProjectHere(t *testing.T) {
+	t.Setenv("CONFIGMAGIC_HOME", t.TempDir())
+	co, repo := t.TempDir(), filepath.Join(t.TempDir(), "r.fossil")
+	if _, err := RunFossil(co, "init", repo, "--admin-user", "tester"); err != nil {
+		t.Skip("fossil unavailable:", err)
+	}
+	for _, args := range [][]string{{"open", repo, "--user", "tester"}, {"remote", "https://fossil.example.org/essai"}} {
+		if _, err := RunFossil(co, args...); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := saveRegistry(map[string]string{"mine": co}); err != nil {
+		t.Fatal(err)
+	}
+	for in, want := range map[string]string{"configmagic://fossil.example.org/essai": "mine", "configmagic://fossil.example.org/other": ""} {
+		l, err := ParseAppLink(in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		SetStartLink(l)
+		if got := TakeStartLink(); got.Group != want {
+			t.Errorf("%s: %q, want %q", in, got.Group, want)
+		}
 	}
 }
