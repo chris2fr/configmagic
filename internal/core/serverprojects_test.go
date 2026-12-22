@@ -71,7 +71,7 @@ func TestAskOnServer(t *testing.T) {
 		t.Fatal(err)
 	}
 	page, err := AskOnServer(co, "My Project")
-	if err != nil || page != defaultNewProjectPage {
+	if err != nil || page != defaultNewProjectPage+"?project=my-project" {
 		t.Fatalf("%q %v", page, err)
 	}
 	if r, _ := GetRemote(co); r != strings.TrimRight(DefaultServer, "/")+"/my-project" {

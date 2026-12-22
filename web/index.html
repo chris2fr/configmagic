@@ -506,7 +506,7 @@ const select = guard(async name => {
     try { const r = await api('sync', { group: name }, true); toast(r.text || t('Published')); select(name); }
     catch (e) { throw new Error(trErr(e.message) + ' — ' + t('If the project does not exist on the server yet, use "Create it on the server…" first.')); }
   });
-  $('publishnew').onclick = () => openURL('https://acces.configmagic.com/nouveau');
+  $('publishnew').onclick = () => openURL('https://acces.configmagic.com/nouveau?project=' + encodeURIComponent(slug(name)));
   $('checksync').onclick = guard(async () => {
     $('syncsteps').textContent = t('Checking…');
     const r = await api('autosynccheck', { group: name }, true);

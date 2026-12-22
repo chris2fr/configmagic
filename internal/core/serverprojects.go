@@ -185,5 +185,6 @@ func AskOnServer(dir, name string) (string, error) {
 	if _, err := SetRemote(dir, strings.TrimRight(CloneBase(), "/")+"/"+Slug(name)); err != nil {
 		return "", err
 	}
-	return page, nil
+	// the page may fill in its form from this
+	return page + "?project=" + url.QueryEscape(Slug(name)), nil
 }
