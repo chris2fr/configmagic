@@ -29,7 +29,7 @@ Pour démarrer un projet qui n'existe pas encore sur le serveur, appuyez sur **C
 
 **Dans l'autre sens.** Pour un projet commencé sur votre poste, ouvrez-le, puis dans son onglet **Serveur** appuyez sur **Le créer sur le serveur…**, et une fois créé sur **Publier sur le serveur** : l'adresse est proposée d'après le nom du projet, et tout est envoyé. Le projet doit être nouveau sur le serveur : Fossil refuse d'envoyer un projet vers un projet du serveur d'identité différente. Pour travailler sur un projet qui y existe déjà, clonez-le.
 
-Si vous avez déjà un projet sur votre ordinateur utilisez **Ouvrir un existant** pour un dossier, ou **Importer un fichier** pour un fichier `.fossil`.
+Si vous avez déjà un projet sur votre ordinateur, utilisez **Ouvrir un existant** pour un dossier, ou **Importer un fichier** pour un fichier `.fossil`.
 
 ## 3. Modifier des fichiers
 

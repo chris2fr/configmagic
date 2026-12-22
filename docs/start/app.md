@@ -29,7 +29,7 @@ To start a project that does not exist on the server yet, press **Create on the 
 
 **The other way round.** For a project you started on your machine, open it, then on its **Server** tab press **Create it on the server…**, and once it exists press **Publish to the server**: the address is suggested from the project's name, and everything is sent. The project must be new on the server: Fossil refuses to send a project to a server project that has a different identity. To work on a project that already exists there, clone it instead.
 
-If you already have a project on your computer use **Open Existing** for a folder, or **Import File** for a `.fossil` file.
+If you already have a project on your computer, use **Open Existing** for a folder, or **Import File** for a `.fossil` file.
 
 ## 3. Change files
 
