@@ -616,7 +616,7 @@ function baseSync() {
   const b = $('bsync');
   if (!b) return;
   b.hidden = !base.local;
-  b.textContent = base.remote ? t('Sync with remote now') : t('Configure remote');
+  b.textContent = base.remote ? t('Sync Local <-> Remote now') : t('Configure remote');
   b.onclick = guard(async () => {
     if (!base.remote) { showTab('server'); $('remote').focus(); return; }
     toast('Syncing…');

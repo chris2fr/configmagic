@@ -470,7 +470,7 @@
   "Clone to local": "Cloner sur cet ordinateur",
   "Sync with local": "Synchroniser avec la copie locale",
   "Configure remote": "Configurer le serveur distant",
-  "Sync with remote now": "Synchroniser maintenant avec le serveur",
+  "Sync Local <-> Remote now": "Synchroniser Local <-> Distant maintenant",
   "Every file in the folder is already part of the project.": "Tous les fichiers du dossier font déjà partie du projet.",
   "Give the full path of the file": "Indiquez le chemin complet du fichier",
   "It is cloned again from the server.": "Il est de nouveau cloné depuis le serveur.",

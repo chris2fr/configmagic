@@ -62,7 +62,7 @@ ConfigMagic cherche d’abord les mots de passe et les clés. S’il vous arrêt
 
 ## 5. Partager (Synchroniser)
 
-Appuyez sur **Synchroniser avec la copie locale** dans l’onglet **Distant**, ou sur **Synchroniser maintenant avec le serveur** dans **Base**, pour envoyer vos versions au serveur et recevoir celles des autres. Sans adresse de serveur, le bouton s’appelle **Configurer le serveur distant**. Avec **Synchronisation automatique** réglée sur **À la validation**, cela se fait à chaque validation ; **Dans les deux sens** reçoit aussi à l’intervalle choisi, tant que ConfigMagic est ouvert.
+Appuyez sur **Synchroniser avec la copie locale** dans l’onglet **Distant**, ou sur **Synchroniser Local <-> Distant maintenant** dans **Base**, pour envoyer vos versions au serveur et recevoir celles des autres. Sans adresse de serveur, le bouton s’appelle **Configurer le serveur distant**. Avec **Synchronisation automatique** réglée sur **À la validation**, cela se fait à chaque validation ; **Dans les deux sens** reçoit aussi à l’intervalle choisi, tant que ConfigMagic est ouvert.
 
 S'il dit que votre copie est en retard, appuyez sur **Revenir à la dernière**, vérifiez le résultat, validez si besoin, et synchronisez de nouveau.
 

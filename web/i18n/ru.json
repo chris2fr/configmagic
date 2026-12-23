@@ -470,7 +470,7 @@
   "Clone to local": "Клонировать на этот компьютер",
   "Sync with local": "Синхронизировать с локальной копией",
   "Configure remote": "Настроить удалённый сервер",
-  "Sync with remote now": "Синхронизировать с сервером сейчас",
+  "Sync Local <-> Remote now": "Синхронизировать Локально <-> Сервер сейчас",
   "Every file in the folder is already part of the project.": "Все файлы папки уже входят в проект.",
   "Give the full path of the file": "Укажите полный путь к файлу",
   "It is cloned again from the server.": "Проект будет заново клонирован с сервера.",
