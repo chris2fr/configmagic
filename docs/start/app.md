@@ -21,13 +21,19 @@ The apps are not code-signed yet, which is why the warnings appear. The download
 
 On the left are your projects, then **My account**, **Open Existing** (the opening screen), **Clone from Server**, **Import File** and **New Project**, then **ConfigMagic Settings** and **Open in browser**. **☰** hides and shows this column.
 
-A project has four tabs: **Folder** (your working folder: changes, branches, history), **Base** (what the project holds, see below), **Remote** (the server: address, sign-in, sync, its history as of the last sync) and **Settings** (its look, accounts, and **Open folder with**, to use another program for this project's folder).
+A project has four tabs: **Local** (your working folder and the repository file, see below), **Base** (what the project holds), **Remote** (the server: address, sign-in, sync) and **Settings** (its look, accounts, and **Open folder with**, to use another program for this project’s folder).
+
+Below your projects, **On the server** lists those of the server that are not on this computer yet. Opening one shows **Base** (on the server) and **Remote**, with **Clone to local**.
+
+**Names.** A project’s name is its key everywhere: in the list, as the name of its `.fossil` file, on the server and on its access pages. It has only lowercase letters, digits, `_` `-` `.`, and begins with a letter or a digit; the fields let nothing else be typed. Its title, under **Fossil File → Details**, is free text.
 
 ## 2. Copy a project to your computer
 
 If the project is behind the team's sign-in, **sign in once first**: **My account**, the first button on the left, then **Sign in**, and approve in the browser. One sign-in serves all of ConfigMagic's sites. For another server, open **Another server** there.
 
 Press **Clone from Server** on the left. Your projects on the server are listed there once you have signed in. To clone by address instead, type the project's name first: the address below is filled in for you (`https://fossil.configmagic.com/` followed by the name, for instance `https://fossil.configmagic.com/sviatlana`). Names become plain lower-case file names (letters, digits, `.` `_` `-`). To clone from another server, edit the address, or change the starting server in **Settings → Server for Clone**. Then **Clone**; the project appears in the list.
+
+If a project’s folder or repository file disappears from your computer, open the project and press **Clone to local** on its **Remote** tab: the folder is opened again from the repository file when that is still there (with what you had not sent yet), else the project is cloned again from the server.
 
 To start a project that does not exist on the server yet, press **Create on the server…** (also *Sites → Create a project on the server*). It opens the server's creation page in your browser; once it is created, come back and clone it by name.
 
@@ -39,17 +45,24 @@ If you already have a project on your computer, use **Open Existing** for a fold
 
 ## 3. Change files
 
-On the project's **Folder** tab, click **Open folder** to open the project's working folder in your file manager. Edit files as usual. Back in ConfigMagic, **Pending changes** lists what you changed; **Show diff** shows exactly what.
+The **Local** tab has two sides. **Working Directory** is your folder:
+
+- **Files** shows it, one folder at a time, saying what is changed, added or not part of the project. **Open folder** opens it in your file manager, to edit as usual.
+- **Add** lists the files that are not part of the project yet. A commit leaves them out until you add them.
+- **Commit** lists what you changed; **Show diff** shows exactly what.
+- **Branches & tags** switches, creates and merges branches, puts a tag on the last commit, and goes to an earlier version.
+
+**Fossil File** is the repository file behind the folder: **Open Fossil UI**, **Save as** (a copy), **Move**, **Use another file** (another copy of the same project, such as a backup), and its title, description, default user and ignored files.
 
 ## 4. Save a version (Commit)
 
-Type a short message saying **why** ("add backup server to inventory") and press **Commit**.
+On **Commit**, type a short message saying **why** ("add backup server to inventory") and press **Commit**.
 
 ConfigMagic checks for passwords and keys first. If it stops you, it names the file: replace the secret with a note of *where it is kept*, then commit again.
 
 ## 5. Share (Sync)
 
-Press **Sync** to send your versions to the server and receive other people's. With **Auto-sync** set to **On commit**, this happens at every commit; **Both ways** also fetches at the interval you choose, while ConfigMagic is open.
+Press **Sync with local** on the **Remote** tab, or **Sync with remote now** on **Base**, to send your versions to the server and receive other people's. Without a server address the button reads **Configure remote**. With **Auto-sync** set to **On commit**, this happens at every commit; **Both ways** also fetches at the interval you choose, while ConfigMagic is open.
 
 If it says your copy is behind, press **Back to latest**, check the result, commit if needed, and sync again.
 
@@ -57,9 +70,10 @@ If it says your copy is behind, press **Back to latest**, check the result, comm
 
 ## 6. Look around, undo, go back
 
-- The **Base** tab’s **History** lists the latest check-ins, tickets, wiki pages and forum posts. **Go to version** returns to an earlier one; **Back to latest** returns.
-- **Branches** let you try something separately. **Merge** brings it back; the result is left unsaved so you can check it, and **Undo last merge** abandons it.
-- **Open Fossil UI** opens the full Fossil web interface for your copy (timeline, wiki, tickets, file browser).
+- The **Base** tab’s **History** lists the latest check-ins, tickets, wiki pages and forum posts.
+- **Go to version** (under **Local → Working Directory → Branches & tags**) returns to an earlier one; **Back to latest** returns.
+- A branch lets you try something separately. **Merge** brings it back; the result is left unsaved so you can check it, and **Undo last merge** abandons it.
+- **Open Fossil UI** (under **Local → Fossil File**) opens the full Fossil web interface for your copy.
 
 ## Settings and menus
 
@@ -83,7 +97,7 @@ The interface is in English, French and Russian (EN | FR | RU at the top of the 
 
 **I want to try something risky.** Make a **branch** ("try-new-layout"), work there; if it is good, **Merge** it (the result is left unsaved so you can check it), if not, **Undo last merge** or just switch back.
 
-**I need an older version.** **Base**, then **History**, shows the latest changes; **Go to version** returns to one; **Back to latest** returns.
+**I need an older version.** **Base**, then **History**, shows the latest changes. Under **Local → Working Directory → Branches & tags**, **Go to version** returns to one; **Back to latest** returns.
 
 **The project's look.** The **Skin** section of the **Settings** tab applies the ConfigMagic skin to a project (preview first, restore any time): see [Skins](../admin/skins.md).
 
@@ -98,4 +112,4 @@ From version 0.2.11, **Base** shows the project’s history, files, branches, ta
 - **Remote** (the default when the project has a server): the server, with your sign-in and your rights there. The server must run `configmagic-server` v0.2.11 for the chat, v0.2.2 or later for the rest.
 - **Local**: the copy on this computer, as of the last sync. It is your file, so everything is allowed; what you write is recorded under the project’s default user and goes to the server with the next sync (at once if auto-sync is on). The server may refuse what your rights there do not allow. There is no chat: Fossil does not synchronise it.
 
-Editing files stays in the **Folder** tab. Attachments and ticket reports are in Fossil’s own pages.
+Editing files stays in the **Local** tab. Attachments and ticket reports are in Fossil’s own pages.

@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"sync"
 )
 
 // DefaultAdminSite answers for DefaultServer, which may not say so itself (it can be plain Fossil).
@@ -29,6 +30,18 @@ type ServerProjects struct {
 	Address  string          `json:"address,omitempty"` // where to sign in
 	Problem  string          `json:"problem,omitempty"` // why there is no list, when signing in is not the reason
 	Projects []ServerProject `json:"projects"`
+}
+
+// the projects of the last listings, so that the page names one without giving its address
+var listed sync.Map
+
+// ListedProject is a server project of the last listing, by its name on the server.
+func ListedProject(path string) (ServerProject, bool) {
+	v, ok := listed.Load(path)
+	if !ok {
+		return ServerProject{}, false
+	}
+	return v.(ServerProject), true
 }
 
 // ListServerProjects lists the projects of the hub server (Settings, else ConfigMagic's) that the
@@ -114,8 +127,13 @@ func ListServerProjects() ServerProjects {
 			continue
 		}
 		out.SignIn, out.Address, out.Problem = false, "", ""
+		taken := map[string]bool{}
 		for _, p := range list.Projects {
-			name := Slug(strings.ReplaceAll(p.Name, "/", "-"))
+			name := keyFromServer(p.Name, hub)
+			if taken[name] {
+				name = Slug(strings.ReplaceAll(p.Name, "/", "-"))
+			}
+			taken[name] = true
 			if name == "" || have[name] != "" || (p.Role == "visitor" && p.Visibility != "public") {
 				continue // already here, or listed only so that access can be asked for
 			}
@@ -123,11 +141,27 @@ func ListServerProjects() ServerProjects {
 			if checkURL(address) != nil || cloned[remoteKey(address)] {
 				continue
 			}
-			out.Projects = append(out.Projects, ServerProject{Name: name, Path: p.Name, Description: p.Description, URL: address})
+			found := ServerProject{Name: name, Path: p.Name, Description: p.Description, URL: address}
+			listed.Store(found.Path, found)
+			out.Projects = append(out.Projects, found)
 		}
 		return out
 	}
 	return out
+}
+
+// keyFromServer is the name the person knows a server project by, and so its name here and
+// its file name. The server keeps some projects in a folder named like its own host
+// (fossil/chris, also written fossil~chris, on fossil.example.org): that folder is not part
+// of the name.
+func keyFromServer(name, hub string) string {
+	name = strings.ReplaceAll(name, "~", "/")
+	if u, err := url.Parse(hub); err == nil {
+		if folder, _, _ := strings.Cut(u.Hostname(), "."); folder != "" {
+			name = strings.TrimPrefix(name, folder+"/")
+		}
+	}
+	return Slug(strings.ReplaceAll(name, "/", "-"))
 }
 
 // projectAddress is where a listed project is served. The administration server lists a

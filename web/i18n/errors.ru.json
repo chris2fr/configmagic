@@ -125,5 +125,21 @@
   "this project has no default user: set one with fossil user default": "у проекта нет пользователя по умолчанию: задайте его командой fossil user default",
   "the server does not have this yet: it needs a newer ConfigMagic": "сервер этого ещё не умеет: нужна более новая версия ConfigMagic",
   "choose the files to add": "выберите файлы для добавления",
-  "this file is not there any more, or is already tracked: look again": "этого файла больше нет, или он уже отслеживается: посмотрите ещё раз"
+  "this file is not there any more, or is already tracked: look again": "этого файла больше нет, или он уже отслеживается: посмотрите ещё раз",
+  "a project name has only lowercase letters, digits, _ - and ., and begins with a letter or a digit": "в имени проекта допустимы только строчные латинские буквы, цифры, _ - и ., и начинается оно с буквы или цифры",
+  "unknown request": "неизвестный запрос",
+  "a tag is one word of 60 characters at most, and does not begin with a dash": "метка — одно слово не длиннее 60 символов, не начинающееся с дефиса",
+  "this project has no such user": "в этом проекте нет такого пользователя",
+  "give the full path of the file": "укажите полный путь к файлу",
+  "the file name must end in .fossil": "имя файла должно оканчиваться на .fossil",
+  "there is already a file there: choose another name": "там уже есть файл: выберите другое имя",
+  "the folder for this file does not exist": "папки для этого файла не существует",
+  "another folder also uses this file (": "этот файл использует ещё одна папка (",
+  "the folder could not be pointed at the new file: nothing was removed": "не удалось привязать папку к новому файлу: ничего не удалено",
+  "commit or undo your changes before using another file": "зафиксируйте или отмените изменения, прежде чем брать другой файл",
+  "this file is not a copy of this project": "этот файл не является копией этого проекта",
+  "this file does not hold the version your folder is at: update it first": "в этом файле нет версии вашей папки: сначала обновите его",
+  "this project's copy is all there": "копия этого проекта на месте",
+  "no free folder to put the project in": "нет свободной папки для проекта",
+  "the address of its server is not known: forget the project, then clone it again from the server": "адрес сервера неизвестен: уберите проект из списка и клонируйте его заново с сервера"
 }

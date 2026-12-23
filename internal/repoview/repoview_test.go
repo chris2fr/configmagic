@@ -18,7 +18,7 @@ func TestLocal(t *testing.T) {
 	}
 	call := func(what string, params map[string]string, body map[string]any) map[string]any {
 		t.Helper()
-		data, err := Do(dir, Call{Where: "local", What: what, Params: params, Body: body})
+		data, err := Do(Target{Dir: dir}, Call{Where: "local", What: what, Params: params, Body: body})
 		if err != nil {
 			t.Fatal(what, ": ", err)
 		}
@@ -61,13 +61,13 @@ func TestLocal(t *testing.T) {
 	if len(files) > 0 {
 		name := files[0].(string)
 		call("file", map[string]string{"name": name}, nil)
-		if _, base, err := File(dir, "local", "trunk", name); err != nil || base == "" {
+		if _, base, err := File(Target{Dir: dir}, "local", "trunk", name); err != nil || base == "" {
 			t.Error(err)
 		}
 	}
 	// only the listed requests, and a change needs its body
 	for _, c := range []Call{{Where: "local", What: "users"}, {Where: "local", What: "wiki/save"}, {Where: "local", What: "chat"}, {Where: "elsewhere", What: "home"}} {
-		if _, err := Do(dir, c); err == nil {
+		if _, err := Do(Target{Dir: dir}, c); err == nil {
 			t.Error("accepted", c.Where, c.What)
 		}
 	}

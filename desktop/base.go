@@ -12,33 +12,46 @@ import (
 // The "Base" views: history, files, tickets, wiki, forum and chat of a project, read and
 // written in this computer's repository or on the server.
 
-// BaseInfo says which of the two the project offers.
-func (a *App) BaseInfo(group string) (text, error) {
-	d, err := core.GroupDir(group)
+// BaseInfo says which of the two the project offers. Server names a project of the server's
+// listing that has no copy here; it is empty for a project of the list.
+func (a *App) BaseInfo(group, server string) (text, error) {
+	t, err := repoview.Resolve(group, server)
 	if err != nil {
 		return nil, err
 	}
-	return repoview.Info(d), nil
+	return repoview.Info(t), nil
 }
 
 // Base answers one request of those views.
-func (a *App) Base(group string, call repoview.Call) (json.RawMessage, error) {
-	d, err := core.GroupDir(group)
+func (a *App) Base(group, server string, call repoview.Call) (json.RawMessage, error) {
+	t, err := repoview.Resolve(group, server)
 	if err != nil {
 		return nil, err
 	}
-	out, err := repoview.Do(d, call)
+	out, err := repoview.Do(t, call)
 	return out, accessFail(err)
+}
+
+// Work answers the "Local" tab: files, tags, the repository file.
+func (a *App) Work(group, op string, args map[string]string) (any, error) {
+	out, err := core.Work(group, op, args)
+	return out, accessFail(err)
+}
+
+// PickSave asks where to save a repository file.
+func (a *App) PickSave(name string) (string, error) {
+	return runtime.SaveFileDialog(a.ctx, runtime.SaveDialogOptions{DefaultFilename: name,
+		Filters: []runtime.FileFilter{{DisplayName: "Fossil repository (*.fossil)", Pattern: "*.fossil"}}})
 }
 
 // BaseFile opens a file of the project (only kinds that run nothing), or saves a copy where
 // the person says.
-func (a *App) BaseFile(group, where, ref, name string, open bool) (text, error) {
-	d, err := core.GroupDir(group)
+func (a *App) BaseFile(group, server, where, ref, name string, open bool) (text, error) {
+	t, err := repoview.Resolve(group, server)
 	if err != nil {
 		return nil, err
 	}
-	data, base, err := repoview.File(d, where, ref, name)
+	data, base, err := repoview.File(t, where, ref, name)
 	if err != nil {
 		return nil, err
 	}

@@ -6,17 +6,14 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
 )
 
-var badNameChars = regexp.MustCompile(`[^A-Za-z0-9._-]+`)
-
 // SuggestName turns a folder name into a valid group name.
 func SuggestName(dir string) string {
-	n := strings.Trim(badNameChars.ReplaceAllString(filepath.Base(dir), "-"), "-.")
+	n := keyFromServer(filepath.Base(dir), CloneBase())
 	if n == "" {
-		n = "group"
+		n = "project"
 	}
 	return n
 }
@@ -40,8 +37,8 @@ func AdoptGroup(name, dir string) (string, error) {
 	if name == "" {
 		name = SuggestName(dir)
 	}
-	if !groupRe.MatchString(name) {
-		return "", errors.New("project name may only contain letters, digits, . _ -")
+	if !projectKeyRe.MatchString(name) {
+		return "", errKey
 	}
 	if _, err := RunFossil(dir, "info"); err != nil {
 		return "", err
@@ -82,8 +79,8 @@ func ImportGroup(name, file, dir string) (string, error) {
 	if name == "" {
 		name = SuggestName(strings.TrimSuffix(file, filepath.Ext(file)))
 	}
-	if !groupRe.MatchString(name) {
-		return "", errors.New("project name may only contain letters, digits, . _ -")
+	if !projectKeyRe.MatchString(name) {
+		return "", errKey
 	}
 	if dir == "" {
 		dir = DefaultDir(name)

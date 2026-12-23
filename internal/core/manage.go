@@ -26,8 +26,8 @@ func GroupMissing(dir string) bool {
 // RenameGroup changes a project's name in the list (groups.json). Its folder and
 // repository file are not touched.
 func RenameGroup(old, name string) error {
-	if !groupRe.MatchString(name) {
-		return errors.New("project name may only contain letters, digits, . _ -")
+	if old != name && !projectKeyRe.MatchString(name) {
+		return errKey
 	}
 	regMu.Lock()
 	defer regMu.Unlock()

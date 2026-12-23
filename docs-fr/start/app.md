@@ -21,7 +21,11 @@ Les applications ne sont pas encore signées, d'où ces avertissements. Le tél�
 
 À gauche, vos projets, puis **Mon compte**, **Ouvrir un existant** (l’écran d’accueil), **Cloner depuis le serveur**, **Importer un fichier** et **Nouveau projet**, puis **Réglages de ConfigMagic** et **Ouvrir dans le navigateur**. **☰** masque et affiche cette colonne.
 
-Un projet a quatre onglets : **Dossier** (votre dossier de travail : modifications, branches, historique), **Base** (ce que contient le projet, voir plus bas), **Distant** (le serveur : adresse, connexion, synchronisation, son historique à la dernière synchronisation) et **Paramètres** (son aspect, les comptes, et **Ouvrir le dossier avec**, pour ouvrir le dossier de ce projet avec un autre programme).
+Un projet a quatre onglets : **Local** (votre dossier de travail et le fichier de dépôt, voir plus bas), **Base** (ce que contient le projet), **Distant** (le serveur : adresse, connexion, synchronisation) et **Réglages** (son apparence, les comptes, et **Ouvrir le dossier avec**, pour un autre programme pour le dossier de ce projet).
+
+Sous vos projets, **Sur le serveur** liste ceux du serveur qui ne sont pas encore sur cet ordinateur. En ouvrir un montre **Base** (sur le serveur) et **Distant**, avec **Cloner sur cet ordinateur**.
+
+**Les noms.** Le nom d’un projet est sa clé partout : dans la liste, comme nom de son fichier `.fossil`, sur le serveur et sur ses pages d’accès. Il ne contient que des minuscules, des chiffres, `_` `-` `.`, et commence par une lettre ou un chiffre ; les champs ne laissent rien taper d’autre. Son titre, sous **Fichier Fossil → Détails**, est libre.
 
 ## 2. Copier un projet sur votre ordinateur
 
@@ -33,23 +37,32 @@ Pour démarrer un projet qui n'existe pas encore sur le serveur, appuyez sur **C
 
 **Gérer la liste.** *Fichier → Gérer les projets…* montre tous les projets connus de l'application (la liste est dans `~/.configmagic/groups.json`). Vous pouvez renommer un projet, l'orienter vers un autre dossier (après avoir déplacé le dossier à la main, par exemple) ou l'oublier. Oublier ne fait que l'enlever de la liste ; le dossier et le dépôt restent sur le disque. Un projet dont le dossier a disparu est signalé.
 
+Si le dossier ou le fichier de dépôt d’un projet disparaît de votre ordinateur, ouvrez le projet et appuyez sur **Cloner sur cet ordinateur** dans son onglet **Distant** : le dossier est rouvert à partir du fichier de dépôt s’il est toujours là (avec ce qui n’était pas encore envoyé), sinon le projet est cloné de nouveau depuis le serveur.
+
 **Dans l'autre sens.** Pour un projet commencé sur votre poste, ouvrez-le, puis dans son onglet **Distant** appuyez sur **Le créer sur le serveur…**, et une fois créé sur **Publier sur le serveur** : l'adresse est proposée d'après le nom du projet, et tout est envoyé. Le projet doit être nouveau sur le serveur : Fossil refuse d'envoyer un projet vers un projet du serveur d'identité différente. Pour travailler sur un projet qui y existe déjà, clonez-le.
 
 Si vous avez déjà un projet sur votre ordinateur, utilisez **Ouvrir un existant** pour un dossier, ou **Importer un fichier** pour un fichier `.fossil`.
 
 ## 3. Modifier des fichiers
 
-Dans l’onglet **Dossier** du projet, cliquez sur **Ouvrir le dossier** pour ouvrir le dossier de travail du projet dans votre gestionnaire de fichiers. Modifiez les fichiers comme d'habitude. De retour dans ConfigMagic, **Modifications en attente** liste ce que vous avez changé ; **Voir les différences** montre précisément quoi.
+L’onglet **Local** a deux côtés. **Répertoire de travail** est votre dossier :
+
+- **Fichiers** le montre, un dossier à la fois, en disant ce qui est modifié, ajouté ou hors du projet. **Ouvrir le dossier** l’ouvre dans votre gestionnaire de fichiers, pour modifier comme d’habitude.
+- **Ajouter** liste les fichiers qui ne font pas encore partie du projet. Une validation les laisse de côté tant que vous ne les avez pas ajoutés.
+- **Valider** liste ce que vous avez changé ; **Voir les différences** montre exactement quoi.
+- **Branches et étiquettes** change de branche, en crée, les fusionne, étiquette le dernier commit et revient à une version antérieure.
+
+**Fichier Fossil** est le fichier de dépôt derrière le dossier : **Open Fossil UI**, **Enregistrer sous** (une copie), **Déplacer**, **Utiliser un autre fichier** (une autre copie du même projet, par exemple une sauvegarde), et son titre, sa description, son utilisateur par défaut et les fichiers ignorés.
 
 ## 4. Enregistrer une version (Valider)
 
-Saisissez un court message qui dit **pourquoi** (« ajout du serveur de sauvegarde à l'inventaire ») et appuyez sur **Valider**.
+Sous **Valider**, écrivez un court message disant **pourquoi** (« ajout du serveur de sauvegarde à l’inventaire ») et validez.
 
-ConfigMagic vérifie d'abord l'absence de mots de passe et de clés. S'il vous arrête, il nomme le fichier : remplacez le secret par une note disant *où il est rangé*, puis validez de nouveau.
+ConfigMagic cherche d’abord les mots de passe et les clés. S’il vous arrête, il nomme le fichier : remplacez le secret par une note disant *où il est conservé*, puis validez de nouveau.
 
 ## 5. Partager (Synchroniser)
 
-Appuyez sur **Synchroniser** pour envoyer vos versions au serveur et recevoir celles des autres. Avec **Synchronisation automatique** réglée sur **À la validation**, cela se fait à chaque validation ; **Dans les deux sens** reçoit aussi à l’intervalle choisi, tant que ConfigMagic est ouvert.
+Appuyez sur **Synchroniser avec la copie locale** dans l’onglet **Distant**, ou sur **Synchroniser maintenant avec le serveur** dans **Base**, pour envoyer vos versions au serveur et recevoir celles des autres. Sans adresse de serveur, le bouton s’appelle **Configurer le serveur distant**. Avec **Synchronisation automatique** réglée sur **À la validation**, cela se fait à chaque validation ; **Dans les deux sens** reçoit aussi à l’intervalle choisi, tant que ConfigMagic est ouvert.
 
 S'il dit que votre copie est en retard, appuyez sur **Revenir à la dernière**, vérifiez le résultat, validez si besoin, et synchronisez de nouveau.
 
@@ -57,9 +70,9 @@ La **Synchronisation automatique** se règle par projet, dans l’onglet **Dista
 
 ## 6. Regarder, annuler, revenir en arrière
 
-- **Historique**, dans l’onglet **Base**, liste les dernières validations, les tickets, les pages wiki et les messages du forum. **Aller à une version** revient à une version antérieure ; **Revenir à la dernière** y retourne.
+- **Historique**, dans l’onglet **Base**, liste les dernières validations, les tickets, les pages wiki et les messages du forum. **Aller à une version** (sous **Local → Répertoire de travail → Branches et étiquettes**) revient à une version antérieure ; **Revenir à la dernière** y retourne.
 - Les **Branches** permettent d'essayer à part. **Fusionner** les ramène ; le résultat reste non enregistré pour que vous le vérifiiez, et **Annuler la dernière fusion** l'abandonne.
-- **Ouvrir l'interface Fossil** ouvre l'interface web complète de Fossil pour votre copie (chronologie, wiki, tickets, navigateur de fichiers).
+- **Open Fossil UI** (sous **Local → Fichier Fossil**) ouvre l'interface web complète de Fossil pour votre copie (chronologie, wiki, tickets, navigateur de fichiers).
 
 ## Paramètres et menus
 
@@ -98,4 +111,4 @@ L'interface existe en anglais, en français et en russe (EN | FR | RU en haut du
 - **Distant** (par défaut quand le projet a un serveur) : le serveur, avec votre connexion et vos droits là-bas. Le serveur doit faire tourner `configmagic-server` v0.2.11 pour la discussion, v0.2.2 ou plus récent pour le reste.
 - **Local** : la copie de cet ordinateur, à la dernière synchronisation. C’est votre fichier, donc tout est permis ; ce que vous écrivez est enregistré au nom de l’utilisateur par défaut du projet et part au serveur à la prochaine synchronisation (tout de suite si la synchronisation automatique est activée). Le serveur peut refuser ce que vos droits là-bas ne permettent pas. Pas de discussion : Fossil ne la synchronise pas.
 
-La modification des fichiers reste dans l’onglet **Dossier**. Les pièces jointes et les rapports de tickets sont dans les pages de Fossil.
+La modification des fichiers reste dans l’onglet **Local**. Les pièces jointes et les rapports de tickets sont dans les pages de Fossil.

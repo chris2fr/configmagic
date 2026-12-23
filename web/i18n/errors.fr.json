@@ -125,5 +125,21 @@
   "this project has no default user: set one with fossil user default": "ce projet n’a pas d’utilisateur par défaut : définissez-en un avec fossil user default",
   "the server does not have this yet: it needs a newer ConfigMagic": "le serveur ne sait pas encore le faire : il lui faut un ConfigMagic plus récent",
   "choose the files to add": "choisissez les fichiers à ajouter",
-  "this file is not there any more, or is already tracked: look again": "ce fichier n’est plus là, ou est déjà suivi : regardez à nouveau"
+  "this file is not there any more, or is already tracked: look again": "ce fichier n’est plus là, ou est déjà suivi : regardez à nouveau",
+  "a project name has only lowercase letters, digits, _ - and ., and begins with a letter or a digit": "un nom de projet ne contient que des minuscules, des chiffres, _ - et ., et commence par une lettre ou un chiffre",
+  "unknown request": "demande inconnue",
+  "a tag is one word of 60 characters at most, and does not begin with a dash": "une étiquette est un seul mot de 60 caractères au plus, qui ne commence pas par un tiret",
+  "this project has no such user": "ce projet n’a pas cet utilisateur",
+  "give the full path of the file": "indiquez le chemin complet du fichier",
+  "the file name must end in .fossil": "le nom du fichier doit se terminer par .fossil",
+  "there is already a file there: choose another name": "il y a déjà un fichier à cet endroit : choisissez un autre nom",
+  "the folder for this file does not exist": "le dossier de ce fichier n’existe pas",
+  "another folder also uses this file (": "un autre dossier utilise aussi ce fichier (",
+  "the folder could not be pointed at the new file: nothing was removed": "le dossier n’a pas pu être rattaché au nouveau fichier : rien n’a été supprimé",
+  "commit or undo your changes before using another file": "validez ou annulez vos modifications avant d’utiliser un autre fichier",
+  "this file is not a copy of this project": "ce fichier n’est pas une copie de ce projet",
+  "this file does not hold the version your folder is at: update it first": "ce fichier ne contient pas la version de votre dossier : mettez-le d’abord à jour",
+  "this project's copy is all there": "la copie de ce projet est complète",
+  "no free folder to put the project in": "aucun dossier libre pour y placer le projet",
+  "the address of its server is not known: forget the project, then clone it again from the server": "l’adresse de son serveur est inconnue : retirez le projet de la liste, puis clonez-le de nouveau depuis le serveur"
 }

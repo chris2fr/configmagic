@@ -59,13 +59,13 @@ func TestRemote(t *testing.T) {
 	if _, err := core.SetRemote(dir, srv.URL+"/demo"); err != nil {
 		t.Fatal(err)
 	}
-	if Info(dir)["remote"] != srv.URL+"/demo" {
-		t.Fatal(Info(dir))
+	if Info(Target{Dir: dir})["remote"] != srv.URL+"/demo" {
+		t.Fatal(Info(Target{Dir: dir}))
 	}
 	ask := func(c Call) map[string]any {
 		t.Helper()
 		c.Where = "remote"
-		data, err := Do(dir, c)
+		data, err := Do(Target{Dir: dir}, c)
 		if err != nil {
 			t.Fatal(c.What, ": ", err)
 		}
@@ -94,7 +94,7 @@ func TestRemote(t *testing.T) {
 		t.Fatal("page")
 	}
 	// the server's refusal is passed on in its own words
-	if _, err := Do(dir, Call{Where: "remote", What: "wiki/save", Body: map[string]any{"name": "Note", "text": "x", "base": ""}}); err == nil || !strings.Contains(err.Error(), "already exists") {
+	if _, err := Do(Target{Dir: dir}, Call{Where: "remote", What: "wiki/save", Body: map[string]any{"name": "Note", "text": "x", "base": ""}}); err == nil || !strings.Contains(err.Error(), "already exists") {
 		t.Fatal(err)
 	}
 }

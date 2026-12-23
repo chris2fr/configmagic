@@ -16,7 +16,12 @@ import (
 	"time"
 )
 
-var groupRe = regexp.MustCompile(`^[A-Za-z0-9._-]+$`)
+// projectKeyRe is what a new project's name may be. That one name is the key everywhere: the list,
+// the repository file, the server's address, its administration and access pages. Titles
+// are free text. Projects named before this rule keep their names.
+var projectKeyRe = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,99}$`)
+
+var errKey = errors.New("a project name has only lowercase letters, digits, _ - and ., and begins with a letter or a digit")
 
 // homeDir returns the ConfigMagic data directory.
 func HomeDir() string {
@@ -160,8 +165,8 @@ func InitGroup(name, dir string) (string, error) { return InitFrom(name, dir, ""
 
 // InitFrom starts a project from a template (its id, "" for an empty project) in a language.
 func InitFrom(name, dir, template, lang string) (string, error) {
-	if !groupRe.MatchString(name) {
-		return "", errors.New("project name may only contain letters, digits, . _ -")
+	if !projectKeyRe.MatchString(name) {
+		return "", errKey
 	}
 	var tpl *projectTemplate
 	if template != "" {
@@ -359,9 +364,14 @@ func maskURL(s string) string {
 
 // cloneGroup clones a remote Fossil repository into a new group and opens a checkout.
 func CloneGroup(name, url, dir string) (string, error) {
-	if !groupRe.MatchString(name) {
-		return "", errors.New("project name may only contain letters, digits, . _ -")
+	if !projectKeyRe.MatchString(name) {
+		return "", errKey
 	}
+	return cloneProject(name, url, dir)
+}
+
+// cloneProject is CloneGroup for a name already checked, or already in use.
+func cloneProject(name, url, dir string) (string, error) {
 	if err := checkURL(url); err != nil {
 		return "", err
 	}

@@ -30,6 +30,10 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   h1 { font-size:18px; margin:0 0 12px; } h2 { font-size:14px; margin:20px 0 8px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
   .group { display:flex; justify-content:space-between; padding:8px 10px; border-radius:6px; cursor:pointer; }
   .group:hover { background:var(--bg); } .group.sel { background:var(--accent); color:#fff; }
+  .remoteonly { display:block; width:100%; margin:0; padding:8px 10px; border:0; border-radius:6px; background:none; color:var(--muted); font:inherit; text-align:start; overflow-wrap:anywhere; }
+  .remoteonly:hover { background:var(--bg); } .remoteonly.sel { background:var(--accent); color:#fff; } .side-head { margin:10px 10px 2px; font-size:12px; text-transform:uppercase; letter-spacing:.05em; }
+  .subnav { margin-top:10px; } .subnav button[aria-current], [data-work][aria-current] { border-color:var(--accent); box-shadow:inset 0 -3px var(--accent); font-weight:600; }
+  .crumbs { margin:10px 0 2px; overflow-wrap:anywhere; } .tree li { padding:2px 0; overflow-wrap:anywhere; } .tree button { margin:0; } input.grow { flex:1 1 16rem; min-width:0; }
   .badge { background:var(--bad); color:var(--on-bad,#fff); border-radius:10px; padding:0 7px; font-size:12px; }
   input[type=checkbox] { flex:none; min-width:0 !important; padding:0; margin-right:6px; }
   select { font:inherit; padding:7px 30px 7px 10px; border:1px solid var(--line); border-radius:6px; background-color:var(--card); color:var(--fg);
@@ -166,7 +170,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
     <p>Write it down once: servers, settings, who does what. Note where each secret is kept, never the secret. Every change is remembered, so you can always go back.</p>
     <div class="start" id="start-local" hidden><label for="start-project">Open</label><select id="start-project"></select><button type="button" id="start-open">local project</button></div>
     <div class="start"><label for="opendir">Or a folder</label><input id="opendir" placeholder="existing checkout folder"><button type="button" id="browse2" hidden>Browse…</button></div>
-    <div class="start"><input id="openname" aria-label="Name" placeholder="project name (default: folder name)" autocapitalize="none" spellcheck="false"><button type="button" id="adopt">Open</button></div>
+    <div class="start"><input class="key" id="openname" aria-label="Name" placeholder="project name (default: folder name)" autocapitalize="none" spellcheck="false"><button type="button" id="adopt">Open</button></div>
     <div class="start" id="start-server" hidden><label for="start-remote">Clone</label><select id="start-remote"></select><button type="button" id="start-clone">existing project from server</button></div>
     <p class="muted" id="start-note" hidden></p>
     <p class="start"><button type="button" id="start-reload">Reload the server's projects</button></p>
@@ -187,7 +191,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
     <div class="row"><button type="button" id="clone-reload">Reload the server's projects</button></div>
     <h2>By address</h2>
     <label for="clonename">Name</label>
-    <input id="clonename" placeholder="project name (e.g. acme)" autocapitalize="none" spellcheck="false">
+    <input class="key" id="clonename" placeholder="project name (e.g. acme)" autocapitalize="none" spellcheck="false">
     <label for="cloneurl">Address</label>
     <input id="cloneurl" placeholder="https://host/repo">
     <div class="row"><button class="primary" id="clone">Clone</button><button type="button" id="newserver" title="Opens the request page of the server in your browser">Create on the server…</button></div>
@@ -198,7 +202,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
     <label for="importfile">File</label>
     <div class="row"><input id="importfile" placeholder="path to a .fossil file"><button type="button" id="browse3" hidden>Browse…</button></div>
     <label for="importname">Name</label>
-    <input id="importname" placeholder="project name (default: file name)" autocapitalize="none" spellcheck="false">
+    <input class="key" id="importname" placeholder="project name (default: file name)" autocapitalize="none" spellcheck="false">
     <div class="row"><button class="primary" id="import">Import</button></div>
   </section>
   <section class="page" id="page-entry" aria-labelledby="en-title" hidden></section>
@@ -397,8 +401,9 @@ const desktopCalls = {
   skinrestore: (A, p) => A.SkinRestore(p.group),
   track: (A, p) => A.Track(p.group, p.body.files),
   untrack: (A, p) => A.Untrack(p.group, p.file),
-  baseinfo: (A, p) => A.BaseInfo(p.group),
-  base: (A, p) => A.Base(p.group, p.body),
+  baseinfo: (A, p) => A.BaseInfo(p.group || '', p.server || ''),
+  work: (A, p) => A.Work(p.group, p.op, p.body || {}),
+  base: (A, p) => A.Base(p.group || '', p.server || '', p.body),
   setting: (A, p, post) => post ? A.SetSetting(p.group, p.name, p.value) : A.Setting(p.group, p.name),
 };
 async function api(path, params = {}, post = false) {
@@ -428,6 +433,10 @@ const guard = f => async (...a) => { try { await f(...a); } catch (e) { if (e.ac
 const loadGroups = guard(async () => {
   const gs = await api('groups');
   $('groups').innerHTML = gs.map(g => `<button type="button" class="group ${g.name === cur ? 'sel' : ''}" data-g="${esc(g.name)}" title="${esc(g.dir)}"${g.name === cur ? ' aria-current="true"' : ''}><span>${esc(g.name)}</span>${g.changed ? `<span class="badge" aria-label="${g.changed} ${t('pending changes')}">${g.changed}</span>` : ''}</button>`).join('') || '<p class="muted">' + t('No projects yet.') + '</p>';
+  if (serverList.length) {
+    $('groups').insertAdjacentHTML('beforeend', `<p class="muted side-head">${t('On the server')}</p>` + serverList.map(p => `<button type="button" class="remoteonly ${p.path === curServer ? 'sel' : ''}" data-s="${esc(p.path)}" title="${esc(p.url)}"${p.path === curServer ? ' aria-current="true"' : ''}>${esc(p.name)}</button>`).join(''));
+    document.querySelectorAll('.remoteonly').forEach(e => e.onclick = () => selectServer(e.dataset.s));
+  }
   document.querySelectorAll('.group').forEach(e => e.onclick = () => select(e.dataset.g));
   // the open screen's list of projects already here (gone once a project is shown)
   if ($('start-project')) {
@@ -443,6 +452,7 @@ async function loadServerProjects() {
   let r;
   try { r = await api('serverprojects'); } catch { return; }
   serverList = r.projects || [];
+  loadGroups();
   signinAt = r.address || '';
   const host = r.server.replace(/^https?:\/\//, '').replace(/\/+$/, '');
   const note = r.problem ? trErr(r.problem) : !r.sign_in && !serverList.length ? t('No other project to clone from') + ' ' + host : '';
@@ -560,7 +570,7 @@ function markdown(text, mime) {
 const plain = s => String(s || '').replace(/\[[0-9a-f]{6,}\|([^\]]*)\]/g, '$1').replace(/\[([0-9a-f]{10})[0-9a-f]*\]/g, '$1');
 
 // what is typed and not yet sent is kept on this computer
-const baseKey = key => 'cm_base:' + JSON.stringify([base.group, base.where, key]);
+const baseKey = key => 'cm_base:' + JSON.stringify([base.group || '@' + base.server, base.where, key]);
 function keep(input, key, value = '') {
   const d = readDraft(baseKey(key));
   input.value = typeof d === 'string' ? d : value;
@@ -573,7 +583,7 @@ const area = (key, value = '', rows = 4) => keep(el('textarea', { rows }), key, 
 const line = (key, value = '') => keep(el('input', {}), key, value);
 
 async function baseAsk(what, params = {}, body = null) {
-  return api('base', { group: base.group, body: { where: base.where, what, params, body } }, true);
+  return api('base', { group: base.group, server: base.server, body: { where: base.where, what, params, body } }, true);
 }
 // a change: the button rests until the answer is there; done(answer) says what comes after
 function sendButton(label, what, body, done, attrs = { class: 'primary' }) {
@@ -589,14 +599,30 @@ function sendButton(label, what, body, done, attrs = { class: 'primary' }) {
   return b;
 }
 
-async function loadBase(group) {
-  if (!base || base.group !== group) base = { group, where: '', remote: '', can: {}, stack: [] };
+// group is a project of the list; server, instead, one of the server's that has no copy here
+async function loadBase(group, server = '') {
+  if (!base || base.group !== group || base.server !== server) base = { group, server, where: '', remote: '', local: false, can: {}, stack: [] };
   const mine = base;
-  const info = await api('baseinfo', { group });
+  const info = await api('baseinfo', { group, server });
   if (mine !== base) return;
-  mine.remote = info.remote;
-  if (!mine.where || (mine.where === 'remote' && !mine.remote)) mine.where = mine.remote ? 'remote' : 'local';
+  mine.remote = info.remote; mine.local = info.local;
+  if (!mine.local) mine.where = 'remote';
+  else if (!mine.where || (mine.where === 'remote' && !mine.remote)) mine.where = mine.remote ? 'remote' : 'local';
+  baseSync();
   baseWhere(mine.where);
+}
+// the button above the views: send and receive, or say first where the server is
+function baseSync() {
+  const b = $('bsync');
+  if (!b) return;
+  b.hidden = !base.local;
+  b.textContent = base.remote ? t('Sync with remote now') : t('Configure remote');
+  b.onclick = guard(async () => {
+    if (!base.remote) { showTab('server'); $('remote').focus(); return; }
+    toast('Syncing…');
+    const r = await api('sync', { group: base.group }, true);
+    toast(r.text || 'Synced'); base.stack = base.stack.slice(0, 1); drawBase();
+  });
 }
 async function baseWhere(where) {
   const mine = base;
@@ -606,10 +632,12 @@ async function baseWhere(where) {
   $('w-local').classList.toggle('on', where === 'local'); $('w-local').setAttribute('aria-pressed', where === 'local');
   $('w-remote').classList.toggle('on', where === 'remote'); $('w-remote').setAttribute('aria-pressed', where === 'remote');
   $('w-remote').disabled = !mine.remote;
+  $('w-local').disabled = !mine.local;
   $('wherenote').textContent = where === 'remote' ? mine.remote : mine.remote ? t('This computer\'s copy, as of the last sync. The chat is only on the server.') : t('This computer\'s copy. The project has no server yet.');
   const seq = ++baseSeq;
   clearInterval(chatTimer);
   $('basenav').replaceChildren();
+  if (!mine.local && !mine.remote) { $('wherenote').textContent = ''; $('bview').replaceChildren(note(t('No copy here and no known server: there is nothing to read.'))); return; }
   $('bview').replaceChildren(note('…'));
   let home;
   try { home = await baseAsk('home'); }
@@ -651,8 +679,8 @@ async function drawBase() {
 
 function fileButtons(page) {
   const name = page.name.split('/').pop();
-  if (!bound) return el('p', {}, el('a', { href: '/api/basefile?' + new URLSearchParams({ group: base.group, where: base.where, ref: page.ref || '', name: page.name }), download: name }, t('Save a copy')));
-  const get = open => guard(async () => { const r = await window.go.main.App.BaseFile(base.group, base.where, page.ref || '', page.name, open); if (r && r.saved) toast(t('Saved') + ' ' + r.saved); });
+  if (!bound) return el('p', {}, el('a', { href: '/api/basefile?' + new URLSearchParams({ group: base.group, server: base.server, where: base.where, ref: page.ref || '', name: page.name }), download: name }, t('Save a copy')));
+  const get = open => guard(async () => { const r = await window.go.main.App.BaseFile(base.group, base.server, base.where, page.ref || '', page.name, open); if (r && r.saved) toast(t('Saved') + ' ' + r.saved); });
   return el('div', { class: 'row' }, /\.(pdf|png|jpe?g|gif|webp|txt|md|csv|od[tsp]|docx|xlsx|pptx)$/i.test(page.name) ? btn(t('Open'), get(true)) : null, btn(t('Save a copy'), get(false)));
 }
 function ticketPicks(a, ticket, field_) {
@@ -804,9 +832,10 @@ const TABS = ['changes', 'base', 'server', 'settings'];
 let tab = 'changes';
 function showTab(id, focus) {
   tab = id;
-  if (id === 'base' && cur) guard(loadBase)(cur);
+  if (id === 'base' && (cur || curServer)) guard(loadBase)(cur || '', curServer);
   for (const k of TABS) {
     const b = $('tab-' + k), on = k === id;
+    if (!b) continue;
     b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1;
     $('panel-' + k).hidden = !on;
     if (on && focus) b.focus();
@@ -820,12 +849,14 @@ function markTab(id, text, label) {
   if (text) $('tab-' + id).setAttribute('aria-description', label); else $('tab-' + id).removeAttribute('aria-description');
 }
 function wireTabs() {
-  TABS.forEach((k, i) => {
+  const here = TABS.filter(k => $('tab-' + k));
+  if (!here.includes(tab)) tab = here[0];
+  here.forEach((k, i) => {
     $('tab-' + k).onclick = () => showTab(k);
     $('tab-' + k).onkeydown = e => {
-      const n = { ArrowRight: i + 1, ArrowLeft: i + TABS.length - 1, Home: 0, End: TABS.length - 1 }[e.key];
+      const n = { ArrowRight: i + 1, ArrowLeft: i + here.length - 1, Home: 0, End: here.length - 1 }[e.key];
       if (n === undefined) return;
-      e.preventDefault(); showTab(TABS[n % TABS.length], true);
+      e.preventDefault(); showTab(here[n % here.length], true);
     };
   });
   showTab(tab);
@@ -976,10 +1007,71 @@ function editPage(group, item) {
   };
 }
 
+// what the Local tab shows, kept while the same project is shown
+let curServer = '', localView = 'work', workView = 'files', workPath = '';
+const basePanel = () => `<div class="panel" role="tabpanel" id="panel-base" aria-labelledby="tab-base" tabindex="0" hidden>
+    <div class="row"><button type="button" id="bsync" class="primary" hidden></button></div>
+    <div class="lang where" role="group" aria-label="Where to read"><button type="button" id="w-local">Local</button><button type="button" id="w-remote">Remote</button></div>
+    <p class="muted" id="wherenote"></p>
+    <div class="row" id="basenav"></div>
+    <div id="bview"></div>
+    </div>`;
+function wireBase() {
+  $('w-local').onclick = () => baseWhere('local');
+  $('w-remote').onclick = () => baseWhere('remote');
+}
+
+// A project with no copy on this computer (one of the server's, or one whose folder or file
+// is gone): its records on the server, and how to get a copy.
+function showRemoteOnly({ title, remote, note, clone }) {
+  showPage(null);
+  $('ptitle').textContent = title; $('ptitle').hidden = false;
+  $('view').innerHTML = `
+    <div class="tabs" role="tablist" aria-label="${t('Project')}">
+      <button role="tab" id="tab-base" aria-controls="panel-base"><span>Base</span></button>
+      <button role="tab" id="tab-server" aria-controls="panel-server"><span>Remote</span></button>
+    </div>
+    ${basePanel()}
+    <div class="panel" role="tabpanel" id="panel-server" aria-labelledby="tab-server" tabindex="0" hidden>
+    <p>${esc(note)}</p>
+    ${remote ? `<p class="muted"><code>${esc(remote)}</code></p>` : ''}
+    <div class="row">${clone ? `<button type="button" class="primary" id="clonelocal">${t('Clone to local')}</button>` : ''}${remote ? `<button type="button" id="remoteui">${t('Open Remote')}</button>` : ''}<button type="button" id="managegone">${t('Manage projects…')}</button></div>
+    </div>`;
+  applyI18n($('main'));
+  wireBase();
+  if (clone) $('clonelocal').onclick = guard(clone);
+  if (remote) $('remoteui').onclick = () => openURL(remote);
+  $('managegone').onclick = guard(() => openManage());
+  wireTabs();
+}
+const selectServer = path => {
+  const p = serverList.find(x => x.path === path);
+  if (!p) return;
+  if (curServer !== path) tab = 'server';
+  cur = null; curServer = path; loadGroups();
+  showRemoteOnly({ title: p.name, remote: p.url, note: t('This project is on the server and not yet on this computer.'), clone: async () => {
+    toast('Cloning…'); await api('clone', { group: p.name, url: p.url }, true);
+    toast(t('Cloned') + ' ' + p.name); await syncAfterClone(p.name, 'off'); await loadGroups(); loadServerProjects(); select(p.name);
+  } });
+};
+function showGone(name, st) {
+  if (tab !== 'base') tab = 'server'; // what is wrong, and the way back, come first
+  const can = st.has_file || st.remote;
+  const note = st.missing === 'file' ? t('The repository file of this project is missing.') : t('The folder of this project is missing.');
+  const how = st.has_file ? t('Its repository file is still there: the folder is opened again from it.') : st.remote ? t('It is cloned again from the server.') : t('The address of its server is not known: forget the project, then clone it again.');
+  showRemoteOnly({ title: name, remote: st.remote, note: note + ' ' + how, clone: can && (async () => {
+    toast('Cloning…'); await api('work', { group: name, op: 'restore' }, true);
+    toast(t('Cloned') + ' ' + name); await loadGroups(); select(name);
+  }) });
+}
+
 const select = guard(async name => {
   showPage(null);
-  if (name !== cur) tab = 'changes';
-  cur = name; loadGroups();
+  if (name !== cur) { tab = 'changes'; localView = 'work'; workView = 'files'; workPath = ''; }
+  cur = name; curServer = ''; loadGroups();
+  const state = await api('work', { group: name, op: 'state' }, true);
+  if (cur !== name) return;
+  if (state.missing) { showGone(name, state); return; }
   const [st, br] = await Promise.all([api('status', { group: name }), api('branches', { group: name })]);
   const curBranch = (br.find(b => b.current) || {}).name || '';
   const opts = list => list.length ? list.map(b => `<option>${esc(b.name)}</option>`).join('') : `<option>${t('no other branch')}</option>`;
@@ -993,19 +1085,31 @@ const select = guard(async name => {
   $('ptitle').textContent = name; $('ptitle').hidden = false;
   $('view').innerHTML = `
     <div class="tabs" role="tablist" aria-label="${t('Project')}">
-      <button role="tab" id="tab-changes" aria-controls="panel-changes"><span>Folder</span></button>
+      <button role="tab" id="tab-changes" aria-controls="panel-changes"><span>Local</span></button>
       <button role="tab" id="tab-base" aria-controls="panel-base"><span>Base</span></button>
       <button role="tab" id="tab-server" aria-controls="panel-server"><span>Remote</span><b class="mark" id="mark-server"></b></button>
       <button role="tab" id="tab-settings" aria-controls="panel-settings"><span>Settings</span><b class="mark" id="mark-settings"></b></button>
     </div>
     <div class="panel" role="tabpanel" id="panel-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
-    <div class="row"><button id="fossilui">Open Fossil UI</button><button id="openf">Open folder</button><button type="button" class="link" id="opchange">Change the program that opens the folder</button></div>
+    <div class="lang where" role="group" aria-label="${t('Local')}"><button type="button" data-local="work">Working Directory</button><button type="button" data-local="file">Fossil File</button></div>
+    <div id="local-work">
+    <div class="row subnav" role="group" aria-label="Working Directory"><button type="button" data-work="files">Files</button><button type="button" data-work="add">${t('Add')}${st.extras.length ? ' (' + st.extras.length + ')' : ''}</button><button type="button" data-work="commit">${t('Commit')}${st.changes.length ? ' (' + st.changes.length + ')' : ''}</button><button type="button" data-work="branches">Branches &amp; tags</button></div>
+    <section id="work-files">
+    <div class="row"><button id="openf">Open folder</button><button type="button" class="link" id="opchange">Change the program that opens the folder</button></div>
     ${inventoryOn ? `<div class="row"><button id="addthing">Add…</button><button id="inventory">Inventory</button><span class="muted">Equipment, servers, changes, incidents and more: add them, and see what is due</span><span class="badge">alpha</span>${readDraft(draftKey(name)) ? `<span class="muted">${t('A draft is waiting.')}</span>` : ''}</div>` : ''}
+    <nav class="crumbs" id="crumbs" aria-label="${t('Folder')}"></nav>
+    <ul class="tree plain" id="tree"></ul>
+    </section>
+    <section id="work-add">
+    ${untracked || `<p class="muted">${t('Every file in the folder is already part of the project.')}</p>`}
+    </section>
+    <section id="work-commit">
     <h2>Pending changes</h2>
     ${files ? `<ul>${files}</ul>` : `<p class="muted">${st.extras.length ? t('No tracked file has changed.') : t('Working tree is clean.')}</p>`}
     <div class="row"><input id="cmsg" placeholder="Commit message"><button class="primary" id="commit">Commit</button><button id="showdiff">Show diff</button></div>
     <pre id="diff" hidden></pre>
-    ${untracked}
+    </section>
+    <section id="work-branches">
     <h2>Branches</h2>
     <div class="row"><span class="muted">Current: <b>${esc(curBranch)}</b></span></div>
     <div class="row"><select id="swsel" aria-label="Switch to branch" ${others.length ? '' : 'disabled'}>${opts(others)}</select><button id="switch" ${others.length ? '' : 'disabled'}>Switch</button>
@@ -1013,15 +1117,35 @@ const select = guard(async name => {
     <div class="row"><select id="mgsel" aria-label="Branch to merge" ${others.length ? '' : 'disabled'}>${opts(others)}</select>
       <label><input type="checkbox" id="integrate"> close after merge</label><button id="merge" ${others.length ? '' : 'disabled'}>${t('Merge into')} ${esc(curBranch)}</button><button id="undo">Undo last merge</button></div>
     <p class="muted">Merging leaves the result uncommitted so you can review it. Commit to finish, or undo.</p>
+    <h2>Tags</h2>
+    <p id="taglist" class="muted"></p>
+    <div class="row"><input id="tagname" aria-label="Tag" placeholder="tag, e.g. v1.0"><button type="button" id="tagadd">Tag the last commit</button></div>
     <h2>Go to version</h2>
     <div class="row"><input id="ver" placeholder="version hash, tag or date"><button id="rb">Check out</button><button id="up">Back to latest</button></div>
+    </section>
     </div>
-    <div class="panel" role="tabpanel" id="panel-base" aria-labelledby="tab-base" tabindex="0" hidden>
-    <div class="lang where" role="group" aria-label="Where to read"><button type="button" id="w-local">Local</button><button type="button" id="w-remote">Remote</button></div>
-    <p class="muted" id="wherenote"></p>
-    <div class="row" id="basenav"></div>
-    <div id="bview"></div>
+    <div id="local-file">
+    <p><code id="rf-path"></code> <span class="muted" id="rf-size"></span></p>
+    <div class="row"><button id="fossilui">Open Fossil UI</button></div>
+    <h2>Save a copy</h2>
+    <p class="muted">The project keeps using its own file.</p>
+    <div class="row"><input class="keyfile grow" id="rf-saveas" aria-label="${t('Save a copy')}" placeholder="/…/name.fossil"><button type="button" class="pickto" data-to="rf-saveas" hidden>Browse…</button><button type="button" id="rf-save">Save as</button></div>
+    <h2>Move the file</h2>
+    <p class="muted">The folder is pointed at the new place.</p>
+    <div class="row"><input class="keyfile grow" id="rf-moveto" aria-label="${t('Move the file')}" placeholder="/…/name.fossil"><button type="button" class="pickto" data-to="rf-moveto" hidden>Browse…</button><button type="button" id="rf-move">Move</button></div>
+    <h2>Use another file</h2>
+    <p class="muted">Another copy of this project, such as a backup. Commit your changes first.</p>
+    <div class="row"><input class="grow" id="rf-other" aria-label="${t('Use another file')}" placeholder="/…/name.fossil"><button type="button" id="rf-browse" hidden>Browse…</button><button type="button" id="rf-use">Use this file</button></div>
+    <h2>Details</h2>
+    <div class="row"><input id="pname" aria-label="Title" placeholder="display name"></div>
+    <div class="row"><textarea id="pdesc" rows="3" aria-label="Description" placeholder="description"></textarea></div>
+    <div class="row"><button id="psave">Save details</button></div>
+    <div class="row"><label for="rf-user">Default user</label><select id="rf-user"></select></div>
+    <label for="rf-ignore">Files to ignore</label>
+    <div class="row"><input class="grow" id="rf-ignore" placeholder="*.tmp,*.log"><button type="button" id="rf-ignoresave">Save</button></div>
     </div>
+    </div>
+    ${basePanel()}
     <div class="panel" role="tabpanel" id="panel-server" aria-labelledby="tab-server" tabindex="0" hidden>
     <section class="pane">
     <h2>Address</h2>
@@ -1034,7 +1158,8 @@ const select = guard(async name => {
     </section>
     <section class="pane">
     <h2>Remote &amp; sync</h2>
-    <div class="row"><button class="primary" id="sync">Sync</button><button id="publish" title="Sets the remote to the address above and sends everything to it. The project must already exist on the server.">Publish to the server</button><button id="publishnew">Create it on the server…</button></div>
+    <div class="row"><button class="primary" id="sync">Sync with local</button><button id="publish" title="Sets the remote to the address above and sends everything to it. The project must already exist on the server.">Publish to the server</button><button id="publishnew">Create it on the server…</button></div>
+    <p class="muted" id="notonserver" role="status" hidden></p>
     <p class="muted">Project not on the server yet? Create it there first, then Publish.</p>
     <div class="row"><label for="autosync">Auto-sync</label><select id="autosync"></select><button id="checksync">Check auto-sync</button></div>
     <p class="muted" id="syncstate" role="status"></p>
@@ -1042,10 +1167,6 @@ const select = guard(async name => {
     </section>
     </div>
     <div class="panel" role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" tabindex="0" hidden>
-    <h2>Details</h2>
-    <div class="row"><input id="pname" placeholder="display name"></div>
-    <div class="row"><textarea id="pdesc" rows="3" placeholder="description"></textarea></div>
-    <div class="row"><button id="psave">Save details</button></div>
     <h2>Open folder with</h2>
     <div class="row"><select id="opmode" aria-label="Open folder with"><option value="">Default</option><option value="custom">Custom program</option></select>
       <input id="opcmd" aria-label="Program" placeholder="for example thunar or nautilus --new-window" hidden><button id="opsave">Save</button></div>
@@ -1075,6 +1196,7 @@ const select = guard(async name => {
   api('syncmode', { group: name }).then(r => fillSyncModes($('autosync'), r.mode)).catch(() => {});
   showSyncState(name);
   showAccount(name);
+  wireLocal(name);
   const picks = [...document.querySelectorAll('#panel-changes .pick')];
   const picked = () => picks.filter(x => x.checked).map(x => x.value);
   const choose = () => { $('track').disabled = !picked().length; };
@@ -1084,8 +1206,7 @@ const select = guard(async name => {
     $('track').onclick = guard(async () => { await api('track', { group: name, body: { files: picked() } }, true); select(name); });
   }
   document.querySelectorAll('.untrack').forEach(b => b.onclick = guard(async () => { await api('untrack', { group: name, file: b.dataset.file }, true); select(name); }));
-  $('w-local').onclick = () => baseWhere('local');
-  $('w-remote').onclick = () => baseWhere('remote');
+  wireBase();
   $('opchange').onclick = () => { showTab('settings'); $('opmode').scrollIntoView({ block: 'center' }); $('opmode').focus(); };
   $('setremote').onclick = guard(async () => { await api('remote', { group: name, url: $('remote').value.trim() }, true); toast('Remote saved'); showAccount(name); });
   $('sync').onclick = guard(async () => { toast('Syncing…'); try { const r = await api('sync', { group: name }, true); toast(r.text || 'Synced'); } catch (e) { showSyncState(name); throw e; } select(name); });
@@ -1095,7 +1216,20 @@ const select = guard(async name => {
     try { const r = await api('sync', { group: name }, true); toast(r.text || t('Published')); select(name); }
     catch (e) { throw new Error(trErr(e.message) + ' — ' + t('If the project does not exist on the server yet, use "Create it on the server…" first.')); }
   });
-  $('publishnew').onclick = () => openURL('https://acces.configmagic.com/nouveau?project=' + encodeURIComponent(slug(name)));
+  // without an address yet, the project is pointed at its future one under its own name; with
+  // one, the page is asked for the name the server will serve
+  $('publishnew').onclick = guard(async () => {
+    const now = await api('remote', { group: name });
+    const address = (now.text.match(/https?:\/\/\S+/) || [''])[0];
+    if (address) { openURL('https://acces.configmagic.com/nouveau?project=' + encodeURIComponent(nameOf(address))); return; }
+    const w = bound ? null : window.open('', '_blank');
+    try {
+      const r = await api('askcreate', { group: name }, true);
+      if (w) { w.opener = null; w.location = r.url; }
+      select(name);
+    } catch (e) { if (w) w.close(); throw e; }
+  });
+  checkOnServer(name);
   $('checksync').onclick = guard(async () => {
     $('syncsteps').textContent = t('Checking…');
     const r = await api('autosynccheck', { group: name }, true);
@@ -1207,14 +1341,104 @@ const select = guard(async name => {
   $('up').onclick = guard(async () => { await api('update', { group: name }, true); toast('At latest version'); select(name); });
 });
 
+// Said, and the way to create it put forward, when there is no server yet or the server,
+// asked, does not list the project.
+async function checkOnServer(name) {
+  let none = false, listed = '';
+  try { none = !(await api('remote', { group: name })).text.match(/(https?|ssh|file):\/\//); if (!none) listed = (await api('work', { group: name, op: 'onserver' }, true)).listed; } catch { return; }
+  if (cur !== name || !$('notonserver') || (!none && listed !== 'no')) return;
+  const p = $('notonserver');
+  p.hidden = false;
+  p.textContent = none ? t('This project has no server yet: ask for it to be created as a new project there.') : t('The server does not list this project: ask for it to be created as a new project there.');
+  $('publishnew').classList.add('primary'); $('sync').classList.remove('primary');
+  $('sync').disabled = none;
+}
+
+// The Local tab: the working folder, on one side, and the repository file, on the other.
+function wireLocal(name) {
+  const tabs = () => {
+    for (const b of document.querySelectorAll('[data-local]')) { const on = b.dataset.local === localView; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); $('local-' + b.dataset.local).hidden = !on; }
+    for (const b of document.querySelectorAll('[data-work]')) { const on = b.dataset.work === workView; if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); $('work-' + b.dataset.work).hidden = !on; }
+  };
+  document.querySelectorAll('[data-local]').forEach(b => b.onclick = () => { localView = b.dataset.local; tabs(); if (localView === 'file') fileScreen(name); });
+  document.querySelectorAll('[data-work]').forEach(b => b.onclick = () => { workView = b.dataset.work; tabs(); });
+  tabs();
+  if (localView === 'file') fileScreen(name);
+
+  // the folder, one level at a time
+  let all = [];
+  const draw = () => {
+    if (cur !== name || !$('tree')) return;
+    while (workPath && !all.some(f => f.path.startsWith(workPath))) workPath = workPath.replace(/[^/]+\/$/, '');
+    const parts = workPath.split('/').filter(Boolean);
+    const crumb = (label, to) => el('button', { type: 'button', class: 'link' }, label);
+    const crumbs = [[name, ''], ...parts.map((p, i) => [p, parts.slice(0, i + 1).join('/') + '/'])];
+    $('crumbs').replaceChildren(...crumbs.flatMap(([label, to], i) => { const b = crumb(label); b.onclick = () => { workPath = to; draw(); }; return i ? [' / ', b] : [b]; }));
+    const folders = new Map(), here = [];
+    for (const f of all) {
+      if (!f.path.startsWith(workPath)) continue;
+      const rest = f.path.slice(workPath.length), at = rest.indexOf('/');
+      if (at < 0) here.push([rest, f]);
+      else { const d = folders.get(rest.slice(0, at)) || { changed: 0, untracked: 0 }; if (f.state === 'untracked') d.untracked++; else if (f.state) d.changed++; folders.set(rest.slice(0, at), d); }
+    }
+    const badge = text => el('span', { class: 'muted' }, ' (' + text + ')');
+    const rows = [...folders].map(([d, n]) => {
+      const b = el('button', { type: 'button', class: 'link folder' }, '📁 ' + d + '/');
+      b.onclick = () => { workPath += d + '/'; draw(); };
+      return el('li', {}, b, n.changed ? badge(n.changed + ' ' + t('changed')) : '', n.untracked ? badge(n.untracked + ' ' + t('untracked')) : '');
+    }).concat(here.map(([file, f]) => {
+      const li = el('li', {}, el('span', {}, '📄 ' + file), f.state ? badge(t(f.state)) : '');
+      if (f.state === 'untracked') { const b = el('button', { type: 'button', class: 'link' }, t('Add')); b.setAttribute('aria-label', t('Add') + ' ' + file); b.onclick = guard(async () => { await api('track', { group: name, body: { files: [f.path] } }, true); select(name); }); li.append(' ', b); }
+      return li;
+    }));
+    $('tree').replaceChildren(...(rows.length ? rows : [el('li', { class: 'muted' }, t('This folder is empty.'))]));
+  };
+  api('work', { group: name, op: 'tree' }, true).then(r => { all = r.files; draw(); }).catch(e => toast(trErr(e.message)));
+
+  const tags = () => api('work', { group: name, op: 'tags' }, true).then(r => { if (cur === name && $('taglist')) $('taglist').textContent = r.tags.length ? r.tags.join(', ') : t('No tags yet.'); }).catch(() => {});
+  tags();
+  $('tagadd').onclick = guard(async () => {
+    await api('work', { group: name, op: 'tagadd', body: { name: $('tagname').value.trim() } }, true);
+    $('tagname').value = ''; toast('Tagged'); tags();
+  });
+}
+async function fileScreen(name) {
+  let f;
+  try { f = await api('work', { group: name, op: 'repofile' }, true); } catch (e) { toast(trErr(e.message)); return; }
+  if (cur !== name || !$('rf-path')) return;
+  $('rf-path').textContent = f.path;
+  $('rf-size').textContent = f.size < 1048576 ? Math.max(1, Math.round(f.size / 1024)) + ' KB' : (f.size / 1048576).toFixed(1) + ' MB';
+  $('rf-user').replaceChildren(...(f.users.includes(f.user) ? [] : [el('option', { value: '' }, '—')]), ...f.users.map(u => el('option', { value: u }, u)));
+  $('rf-user').value = f.users.includes(f.user) ? f.user : '';
+  $('rf-ignore').value = f.ignore;
+  const folder = f.path.replace(/[^/\\]*$/, '');
+  $('rf-saveas').placeholder = folder + name + '-copy.fossil'; $('rf-moveto').placeholder = folder + name + '.fossil';
+  if (bound) {
+    document.querySelectorAll('.pickto').forEach(b => { b.hidden = false; b.onclick = guard(async () => { const p = await window.go.main.App.PickSave(name + '.fossil'); if (p) $(b.dataset.to).value = p; }); });
+    $('rf-browse').hidden = false;
+    $('rf-browse').onclick = guard(async () => { const p = await window.go.main.App.PickFile(); if (p) $('rf-other').value = p; });
+  }
+  const run = (op, args) => api('work', { group: name, op, body: args }, true);
+  const need = id => { const v = $(id).value.trim(); if (!v) { $(id).focus(); throw new Error(t('Give the full path of the file')); } return v; };
+  $('rf-save').onclick = guard(async () => { const r = await run('saveas', { path: need('rf-saveas') }); $('rf-saveas').value = ''; toast(t('Saved') + ' ' + r.path); });
+  $('rf-move').onclick = guard(async () => {
+    const to = need('rf-moveto');
+    if (!confirm(t('Move the repository file to') + ' ' + to + ' ?')) return;
+    const r = await run('move', { path: to }); $('rf-moveto').value = ''; toast(t('Moved') + ' ' + r.path); fileScreen(name);
+  });
+  $('rf-use').onclick = guard(async () => { const r = await run('use', { path: need('rf-other') }); $('rf-other').value = ''; toast(t('Now using') + ' ' + r.path); select(name); });
+  $('rf-user').onchange = guard(async () => { if (!$('rf-user').value) return; await run('setuser', { user: $('rf-user').value }); toast('Saved'); });
+  $('rf-ignoresave').onclick = guard(async () => { await api('setting', { group: name, name: 'ignore-glob', value: $('rf-ignore').value.trim() }, true); toast('Saved'); select(name); });
+}
+
 // The new-project form is shown in the content window.
 function showNewProject() {
-  cur = null; loadGroups(); showPage('new');
+  cur = null; curServer = ''; loadGroups(); showPage('new');
   const hub = cloneBase.replace(/^https?:\/\//, '').replace(/\/+$/, '');
   $('view').innerHTML = `
     <h1>New project</h1>
     <form id="newform" class="newform">
-      <label for="newname">Name</label><input id="newname" placeholder="name (e.g. acme)" autocapitalize="none" spellcheck="false" required>
+      <label for="newname">Name</label><input class="key" id="newname" placeholder="name (e.g. acme)" autocapitalize="none" spellcheck="false" required>
       <label for="newdir">Folder</label><div class="row"><input id="newdir" placeholder="folder (default ~/ConfigMagic/name)"><button type="button" id="browse" hidden>Browse…</button></div>
       <label for="newtpl">Start with</label><select id="newtpl"><option value="">Nothing: an empty project</option></select>
       <p class="hint" id="newtplabout" hidden></p>
@@ -1259,20 +1483,38 @@ function showNewProject() {
 // the open screen, as it was when the program started
 let homeHTML = '';
 function showHome() {
-  cur = null; showPage('open');
+  cur = null; curServer = ''; showPage('open');
   $('view').innerHTML = homeHTML;
   wireStart(); loadGroups(); loadServerProjects();
 }
+// A project's name is its key everywhere (list, file, server, access pages): it is typed in
+// lowercase letters, digits, _ - and . only. Its title, in the details, is free text.
+const keyType = v => v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '-').replace(/[^a-z0-9._-]/g, '').replace(/^[._-]+/, '');
+document.addEventListener('input', e => {
+  const x = e.target;
+  if (!x.matches || !x.matches('input.key, input.keyfile')) return;
+  // in a path, only the file's own name is held to the rule
+  const fix = v => x.matches('.key') ? keyType(v) : v.replace(/[^\/\\]*$/, keyType);
+  const v = fix(x.value);
+  if (v === x.value) return;
+  const at = fix(x.value.slice(0, x.selectionStart)).length;
+  x.value = v; x.setSelectionRange(at, at);
+}, true);
 // Clone: the name comes first; the address starts as server + slug(name) until typed over.
-let cloneBase = 'https://fossil.configmagic.com/', urlTouched = false;
+let cloneBase = 'https://fossil.configmagic.com/', urlTouched = false, nameTouched = false;
 const slug = (n) => n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9._]+/g, '-').replace(/^[-.]+|[-.]+$/g, '');
-function resetClone() { $('clonename').value = ''; $('cloneurl').value = cloneBase; urlTouched = false; }
+function resetClone() { $('clonename').value = ''; $('cloneurl').value = cloneBase; urlTouched = nameTouched = false; }
 async function loadCloneBase() { try { const v = await api('prefs'); if (v.version) $('side-version').textContent = 'ConfigMagic ' + v.version; cloneBase = v.clone_base || cloneBase; inventoryOn = !!(v.prefs && v.prefs.inventory); if (!urlTouched && !$('clonename').value) $('cloneurl').value = cloneBase; } catch (e) {} }
-$('clonename').addEventListener('input', () => { if (!urlTouched) $('cloneurl').value = cloneBase + slug($('clonename').value); });
-$('cloneurl').addEventListener('input', () => { urlTouched = true; });
+// the last part of an address, without the server's folder prefix (fossil~name)
+const nameOf = url => keyType(url.replace(/\/+$/, '').split('/').pop().replace(/\.fossil$/, '').split('~').pop());
+$('clonename').addEventListener('input', () => { nameTouched = !!$('clonename').value; if (!urlTouched) $('cloneurl').value = cloneBase + slug($('clonename').value); });
+$('cloneurl').addEventListener('input', () => {
+  urlTouched = true;
+  if (!nameTouched) $('clonename').value = /^https?:\/\/[^/]+\/./.test($('cloneurl').value) ? nameOf($('cloneurl').value) : '';
+});
 $('clone').onclick = guard(async () => {
   const url = $('cloneurl').value.trim(), typed = $('clonename').value.trim();
-  const name = slug(typed || url.replace(/\/+$/, '').split('/').pop().replace(/\.fossil$/, ''));
+  const name = slug(typed || nameOf(url));
   if (!name) throw new Error(t('Type a project name first'));
   toast('Cloning…'); await api('clone', { group: name, url }, true);
   resetClone(); toast(t('Cloned') + ' ' + name); await syncAfterClone(name, $('clone-sync').value); await loadGroups(); select(name);
@@ -1438,7 +1680,7 @@ async function checkNewVersion() {
 async function openManage() {
   const gs = await api('groups');
   $('mg-list').innerHTML = gs.length ? gs.map((g, i) => `<div class="mg" data-g="${esc(g.name)}">
-    <div class="row"><input class="mg-name" aria-label="${t('Name')}" value="${esc(g.name)}"><button class="mg-rename">Rename</button></div>
+    <div class="row"><input class="mg-name key" aria-label="${t('Name')}" value="${esc(g.name)}"><button class="mg-rename">Rename</button></div>
     <div class="row"><input class="mg-dir" aria-label="${t('Folder')}" value="${esc(g.dir)}"><button class="mg-move">Change folder</button><button class="mg-forget">Forget</button></div>
     ${g.missing ? `<p class="muted" role="alert">${t('This folder is missing or is no longer a Fossil checkout. Point the project at its new folder, or forget it.')}</p>` : ''}
   </div>`).join('') : `<p class="muted">${t('No projects yet.')}</p>`;

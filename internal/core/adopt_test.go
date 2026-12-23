@@ -34,7 +34,7 @@ func TestAdoptGroup(t *testing.T) {
 	if _, err := AdoptGroup("bad name!", co); err == nil {
 		t.Error("bad name accepted")
 	}
-	if SuggestName("/x/My Config (old)") != "My-Config-old" {
+	if SuggestName("/x/My Config (old)") != "my-config-old" {
 		t.Errorf("suggest: %q", SuggestName("/x/My Config (old)"))
 	}
 	_ = os.Remove(repo)
@@ -52,20 +52,20 @@ func TestImportGroup(t *testing.T) {
 	if err != nil || kind != "file" {
 		t.Fatalf("%q %q %v", dir, kind, err)
 	}
-	if got, _ := GroupDir("My-Config"); got != dir {
-		t.Fatalf("not registered under My-Config: %q", got)
+	if got, _ := GroupDir("my-config"); got != dir {
+		t.Fatalf("not registered under my-config: %q", got)
 	}
 	if v, _ := GetSetting(dir, "autosync"); !strings.Contains(v, "on") && !strings.Contains(v, "1") {
 		t.Errorf("autosync not on: %q", v)
 	}
-	if _, err := os.Stat(filepath.Join(HomeDir(), "repos", "My-Config.fossil")); err != nil {
+	if _, err := os.Stat(filepath.Join(HomeDir(), "repos", "my-config.fossil")); err != nil {
 		t.Error("repository not copied")
 	}
 	after, _ := os.ReadFile(src)
 	if string(before) != string(after) {
 		t.Error("original file was modified")
 	}
-	if _, _, err := OpenExisting("My-Config", src); err == nil {
+	if _, _, err := OpenExisting("my-config", src); err == nil {
 		t.Error("imported twice")
 	}
 	bad := filepath.Join(t.TempDir(), "x.fossil")

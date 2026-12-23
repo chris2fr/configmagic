@@ -180,7 +180,7 @@ func Slug(name string) string {
 			}
 		}
 	}
-	return strings.Trim(b.String(), "-.")
+	return strings.Trim(b.String(), "-._")
 }
 
 var slugFold = func() map[rune]rune {

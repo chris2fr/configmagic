@@ -69,6 +69,11 @@ func FindServerRepo(dir string) (ServerRepo, error) {
 	if err != nil {
 		return ServerRepo{}, err
 	}
+	return FindServerRepoAt(web)
+}
+
+// FindServerRepoAt finds the project served at the address web (without credentials).
+func FindServerRepoAt(web string) (ServerRepo, error) {
 	if v, ok := serverRepos.Load(web); ok {
 		return v.(ServerRepo), nil
 	}
@@ -100,7 +105,7 @@ func FindServerRepo(dir string) (ServerRepo, error) {
 			return found, nil
 		}
 	}
-	return ServerRepo{}, errors.New("the server does not list this project for your account")
+	return ServerRepo{}, ErrNotListed
 }
 
 // Request asks one thing about the project: GET /api/repo/<what>?…, or POST with a JSON body.

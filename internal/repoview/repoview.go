@@ -36,18 +36,45 @@ type Call struct {
 	Body   map[string]any    `json:"body"`
 }
 
-// Info says which of the two the project offers.
-func Info(dir string) map[string]any {
-	remote, err := core.RemoteUIURL(dir)
-	if err != nil {
-		remote = ""
+// Target is the project asked about: a copy on this computer, or only an address on a server
+// (a project not cloned, or whose copy is gone).
+type Target struct{ Dir, Web string }
+
+// Resolve turns what the page names into a target: a project of the list, or with server set,
+// a project of the server's listing by its name there.
+func Resolve(group, server string) (Target, error) {
+	if server != "" {
+		p, ok := core.ListedProject(server)
+		if !ok {
+			return Target{}, errors.New("the server does not list this project for your account")
+		}
+		return Target{Web: p.URL}, nil
 	}
-	return map[string]any{"remote": remote}
+	dir, err := core.GroupDir(group)
+	if err != nil {
+		return Target{}, err
+	}
+	if st := core.ProjectState(group, dir); st.Missing != "" {
+		return Target{Web: st.Remote}, nil
+	}
+	return Target{Dir: dir}, nil
 }
 
-// Do answers a call about the project in dir. A server that wants a sign-in first is not an
+// Info says which of the two the project offers.
+func Info(t Target) map[string]any {
+	remote := t.Web
+	if t.Dir != "" {
+		var err error
+		if remote, err = core.RemoteUIURL(t.Dir); err != nil {
+			remote = ""
+		}
+	}
+	return map[string]any{"remote": remote, "local": t.Dir != ""}
+}
+
+// Do answers a call about the project. A server that wants a sign-in first is not an
 // error: the answer says where to sign in.
-func Do(dir string, c Call) (json.RawMessage, error) {
+func Do(t Target, c Call) (json.RawMessage, error) {
 	writes, known := requests[c.What]
 	if !known {
 		return nil, errors.New("unknown request")
@@ -55,7 +82,7 @@ func Do(dir string, c Call) (json.RawMessage, error) {
 	if writes != (c.Body != nil) {
 		return nil, errors.New("unknown request")
 	}
-	status, _, data, err := ask(dir, c.Where, c.What, c.Params, c.Body)
+	status, _, data, err := ask(t, c.Where, c.What, c.Params, c.Body)
 	var signIn *core.NeedSignIn
 	if errors.As(err, &signIn) {
 		return json.Marshal(map[string]any{"signin": signIn.Address})
@@ -69,15 +96,16 @@ func Do(dir string, c Call) (json.RawMessage, error) {
 	if !json.Valid(data) {
 		return nil, errors.New("the server's answer is not valid")
 	}
-	if writes && c.Where == "local" && core.SyncMode(dir) != "off" {
+	if writes && c.Where == "local" && core.SyncMode(t.Dir) != "off" {
+		dir := t.Dir
 		go func() { _, _ = core.SyncGroup(dir) }() // as after a commit; the Server tab shows how it went
 	}
 	return data, nil
 }
 
 // File is one file of the project at a branch, tag or check-in, with its name.
-func File(dir, where, ref, name string) ([]byte, string, error) {
-	status, _, data, err := ask(dir, where, "download", map[string]string{"ref": ref, "name": name}, nil)
+func File(t Target, where, ref, name string) ([]byte, string, error) {
+	status, _, data, err := ask(t, where, "download", map[string]string{"ref": ref, "name": name}, nil)
 	if err != nil {
 		return nil, "", err
 	}
@@ -85,7 +113,7 @@ func File(dir, where, ref, name string) ([]byte, string, error) {
 		return nil, "", refusal(status, data)
 	}
 	base := name[strings.LastIndexByte(name, '/')+1:]
-	if base == "" || base == "." || base == ".." || strings.ContainsAny(base, "\\\x00") {
+	if base == "" || base == "." || base == ".." || strings.ContainsAny(base, "\\:\x00") {
 		return nil, "", errors.New("unknown request")
 	}
 	return data, base, nil
@@ -109,19 +137,29 @@ func refusal(status int, data []byte) error {
 	return errors.New(out.Error)
 }
 
-func ask(dir, where, what string, params map[string]string, body map[string]any) (int, string, []byte, error) {
+func ask(t Target, where, what string, params map[string]string, body map[string]any) (int, string, []byte, error) {
 	q := url.Values{}
 	for k, v := range params {
 		q.Set(k, v)
 	}
 	switch where {
 	case "remote":
-		repo, err := core.FindServerRepo(dir)
+		var repo core.ServerRepo
+		var err error
+		if t.Dir != "" {
+			repo, err = core.FindServerRepo(t.Dir)
+		} else {
+			repo, err = core.FindServerRepoAt(t.Web)
+		}
 		if err != nil {
 			return 0, "", nil, err
 		}
 		return repo.Request(what, q, body)
 	case "local":
+		dir := t.Dir
+		if dir == "" {
+			return 0, "", nil, errors.New("this project has no copy on this computer")
+		}
 		if strings.HasPrefix(what, "chat") {
 			return 0, "", nil, errors.New("the chat lives on the server: switch to Remote")
 		}

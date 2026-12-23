@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -122,7 +123,7 @@ func (s *Server) RequestHandler() http.Handler {
 			return
 		}
 		in.Project = strings.TrimSpace(in.Project)
-		if !validProject(in.Project) {
+		if !validProject(in.Project) || (in.Project != strings.ToLower(in.Project) && !slices.Contains(s.projects(), in.Project)) {
 			writeJSON(w, http.StatusBadRequest, map[string]any{"error": "the project name is not valid"})
 			return
 		}

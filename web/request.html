@@ -49,6 +49,8 @@ function draw(){$("all").hidden=!projects.length;$("list").replaceChildren(...pr
  else{const b=document.createElement("button");b.type="button";b.textContent=t("ask");b.setAttribute("aria-label",t("ask")+" "+p.name);b.onclick=()=>{$("f").hidden=false;$("go").disabled=false;$("out").textContent="";$("proj").value=p.name;$("msg").focus()};li.appendChild(b)}
  return li}))}
 function load(){fetch("/api/request/projects").then(r=>r.json()).then(d=>{projects=d.projects||[];draw()}).catch(()=>{})}
+// a project's name is typed in lowercase letters, digits, _ - and . (a folder may come before it)
+$("proj").oninput=()=>{const x=$("proj"),v=x.value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,"-").replace(/[^a-z0-9._\/-]/g,"");if(v!==x.value)x.value=v};
 const q=new URLSearchParams(location.search);$("proj").value=q.get("project")||"";
 fetch("/api/request/who").then(r=>r.json()).then(d=>{email=d.email||"";if(d.version){$("ver").textContent="configmagic-server "+d.version;$("ver").hidden=false}if(d.new_url){$("newa").href=d.new_url;$("newp").hidden=false}i18n()}).catch(()=>{});
 $("f").onsubmit=async e=>{e.preventDefault();$("out").textContent="";$("go").disabled=true;

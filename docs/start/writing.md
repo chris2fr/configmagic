@@ -43,7 +43,7 @@ Ready to copy: [pages to fill in](templates.md) for the home page, a server, acc
 
 1. In the app: **New project**, give it a short name (letters, digits, `.`, `_`, `-`). From v0.2.7, **Start with** can fill it: servers and services, a client, or an association or small office. You get a home page, pages to complete where you see `…`, example files, and ticket types that fit. Everything is yours to change or delete.
 
-From v0.2.7, **Add…** in the project's **Folder** tab writes a new server, service or access from a short form. A server or a service becomes a file, to commit with the rest; an access becomes a line of the Access page.
+From v0.2.7, **Add…** in the project's **Local → Working Directory** writes a new server, service or access from a short form. A server or a service becomes a file, to commit with the rest; an access becomes a line of the Access page.
 
 2. Fill in **Details** (display name and description) so people recognise it.
 3. Write the Home page and the suggested pages above.
@@ -63,7 +63,7 @@ From v0.2.7, **Add…** in the project's **Folder** tab writes a new server, ser
 
 For your own computers, a family's, or a small organisation's: start the project with **Computers and subscriptions**, or use any project.
 
-1. **Folder** tab, **Add…**: a computer, a piece of equipment, a subscription, a password manager or vault, a server, a service or an access. Each answer is one line of a small text file you can edit later.
+1. **Local → Working Directory**, **Add…**: a computer, a piece of equipment, a subscription, a password manager or vault, a server, a service or an access. Each answer is one line of a small text file you can edit later.
 2. **Inventory**, next to it, lists them all, with the nearest renewal or end of warranty first. Dates that have passed are in red. Write dates as `2027-03-31`.
 3. For a spreadsheet, in the project's folder: `configmagic inventory --csv > inventory.csv`.
 
