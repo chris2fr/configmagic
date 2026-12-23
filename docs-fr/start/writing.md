@@ -43,7 +43,7 @@ Vous pouvez la changer, mais une habitude commune rend les projets lisibles par 
 
 1. Dans l'application : **Nouveau projet**, avec un nom court (lettres minuscules, chiffres, `.`, `_`, `-`). À partir de v0.2.7, **Commencer avec** peut le remplir : serveurs et services, un client, une association ou un petit bureau. Vous obtenez une page d'accueil, des pages à compléter là où vous voyez `…`, des fichiers d'exemple et des types de tickets adaptés. Tout peut être changé ou supprimé.
 
-À partir de v0.2.7, **Ajouter…**, sous **Local → Répertoire de travail**, écrit un nouveau serveur, service ou accès à partir d'un court formulaire. Un serveur ou un service devient un fichier, à valider avec le reste ; un accès devient une ligne de la page Accès.
+À partir de v0.2.7, **Ajouter…**, sur l’écran **CMDB** du projet (**Base → Local → CMDB**, à partir de v0.3.1), écrit un nouveau serveur, service ou accès à partir d'un court formulaire. Un serveur ou un service devient un fichier, à valider avec le reste ; un accès devient une ligne de la page Accès.
 
 2. Remplissez **Détails** (nom affiché et description) pour que les gens le reconnaissent.
 3. Écrivez la page d'accueil et les pages conseillées ci-dessus.
@@ -63,17 +63,17 @@ Vous pouvez la changer, mais une habitude commune rend les projets lisibles par 
 
 Pour vos ordinateurs, ceux d’une famille ou d’une petite organisation : commencez le projet avec **Ordinateurs et abonnements**, ou prenez n’importe quel projet.
 
-1. **Local → Répertoire de travail**, **Ajouter…** : un ordinateur, un matériel, un abonnement, un gestionnaire de mots de passe ou un coffre, un serveur, un service ou un accès. Chaque réponse est une ligne d’un petit fichier texte, modifiable ensuite.
-2. **Inventaire**, à côté, les liste tous, le renouvellement ou la fin de garantie la plus proche en premier. Les dates dépassées sont en rouge. Écrivez les dates ainsi : `2027-03-31`.
+1. **Base → Local → CMDB**, **Ajouter…** : un ordinateur, un matériel, un abonnement, un gestionnaire de mots de passe ou un coffre, un serveur, un service ou un accès. Chaque réponse est une ligne d’un petit fichier texte, modifiable ensuite.
+2. Le même écran **CMDB** les liste tous, le renouvellement ou la fin de garantie la plus proche en premier. Les dates dépassées sont en rouge. Écrivez les dates ainsi : `2027-03-31`.
 3. Pour un tableur, dans le dossier du projet : `configmagic inventory --csv > inventaire.csv`.
 
 **Les mots de passe restent dans votre gestionnaire.** Écrivez seulement où chacun est gardé : l’outil, le coffre ou le dossier, qui y a accès, et quoi faire si l’accès est perdu. ConfigMagic refuse ce qu’il reconnaît comme un mot de passe ou une clé, pas tout.
 
-Rien ne vous envoie de rappel : ouvrez l’Inventaire, ou la liste, une fois par mois.
+Rien ne vous envoie de rappel : ouvrez l’écran CMDB, ou la liste, une fois par mois.
 
 ## Exploiter l’informatique : changements, incidents, mises en production
 
-Commencez un projet avec **Exploitation informatique**. Son wiki dit comment chaque chose se traite, et **Ajouter…** écrit une fiche pour chacune : un changement, un incident, un problème, une mise en production, une campagne de recette, un environnement, un serveur ou un service, un composant de l’architecture. **Inventaire** les liste ; choisissez une sorte sous **Afficher**.
+Commencez un projet avec **Exploitation informatique**. Son wiki dit comment chaque chose se traite, et **Ajouter…** écrit une fiche pour chacune : un changement, un incident, un problème, une mise en production, une campagne de recette, un environnement, un serveur ou un service, un composant de l’architecture. L’écran **CMDB** les liste ; choisissez une sorte sous **Afficher**.
 
 - La date **Prévu le** d’une fiche reste dans la liste tant que son **État** ne commence pas par Fait, Terminé, Clos, Annulé ou Refusé.
 - Les tickets servent au travail du jour et à la discussion ; la fiche, à ce que vous voudrez relire.
@@ -81,7 +81,7 @@ Commencez un projet avec **Exploitation informatique**. Son wiki dit comment cha
 
 ## Commandes
 
-Un client accepte un lot, souvent avec un prix : c’est une **commande**. **Ajouter…**, une commande : le client, ce qu’elle comprend, les changements compris (par leurs noms), le montant et la date de l’offre. Quand le client dit oui, ouvrez l’**Inventaire**, cliquez sur le nom de la commande, mettez **État** à Acceptée et remplissez **Accepté par**, **Accepté le** et **Preuve de l’accord** (où est gardée l’offre signée ou l’e-mail). Validez : l’historique montre alors qui l’a noté et quand.
+Un client accepte un lot, souvent avec un prix : c’est une **commande**. **Ajouter…**, une commande : le client, ce qu’elle comprend, les changements compris (par leurs noms), le montant et la date de l’offre. Quand le client dit oui, ouvrez **CMDB**, cliquez sur le nom de la commande, mettez **État** à Acceptée et remplissez **Accepté par**, **Accepté le** et **Preuve de l’accord** (où est gardée l’offre signée ou l’e-mail). Validez : l’historique montre alors qui l’a noté et quand.
 
 Ceci note un accord, ne le recueille pas : le client signe ou répond comme aujourd’hui. Il n’y a ni factures, ni paiements, ni totaux ; `configmagic inventory --csv` donne les montants à un tableur.
 

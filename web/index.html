@@ -264,8 +264,8 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <p class="hint">For projects with auto-sync on, while ConfigMagic is open. Also sends wiki pages, tickets and forum posts.</p>
   <label><input type="checkbox" id="s-update"> Tell me when a new version is out</label>
   <p class="hint">Asks GitHub for the latest release at most once a day. Nothing about you or your projects is sent.</p>
-  <label><input type="checkbox" id="s-inventory"> Inventory management (alpha)</label>
-  <p class="hint">Adds "Add…" and "Inventory" to a project: computers, servers, changes, orders and more. Still being tried out.</p>
+  <label><input type="checkbox" id="s-inventory"> CMDB (alpha)</label>
+  <p class="hint">Adds a CMDB screen to Base, on this computer’s copy: computers, servers, changes, orders and more. Still being tried out.</p>
   <label for="s-fossil">Fossil program</label>
   <input id="s-fossil" placeholder="(bundled or on your PATH)">
   <p class="hint" id="s-fossil-now"></p>
@@ -532,7 +532,7 @@ function wireStart() {
 
 // ---- Base: the project's history, files, tickets, wiki, forum and chat, from this computer's
 // repository or from the server (the same requests the phone app makes) ----
-const BASE_PAGES = [['tickets', 'Tickets'], ['wiki', 'Wiki'], ['forum', 'Forum'], ['files', 'Files'], ['history', 'History'], ['branches', 'Branches'], ['tags', 'Tags'], ['chat', 'Chat']];
+const BASE_PAGES = [['tickets', 'Tickets'], ['wiki', 'Wiki'], ['forum', 'Forum'], ['files', 'Files'], ['cmdb', 'CMDB'], ['history', 'History'], ['branches', 'Branches'], ['tags', 'Tags'], ['chat', 'Chat']];
 const BASE_RIGHT = { files: 'files', branches: 'files', tags: 'files', tickets: 'tickets', wiki: 'wiki', forum: 'forum', chat: 'chat' };
 let base = null, baseSeq = 0, chatTimer = 0;
 const el = (tag, attrs = {}, ...kids) => {
@@ -695,7 +695,7 @@ async function drawBase() {
   const mine = base, seq = ++baseSeq, page = mine.stack[mine.stack.length - 1];
   clearInterval(chatTimer);
   const section = mine.stack[0] && mine.stack[0].p;
-  $('basenav').replaceChildren(...BASE_PAGES.filter(([p]) => (p === 'chat' ? mine.where === 'remote' : p === 'history' || mine.can[BASE_RIGHT[p]]))
+  $('basenav').replaceChildren(...BASE_PAGES.filter(([p]) => (p === 'chat' ? mine.where === 'remote' : p === 'cmdb' ? inventoryOn && mine.where === 'local' : p === 'history' || mine.can[BASE_RIGHT[p]]))
     .map(([p, label]) => btn(t(label), () => baseSection(p), { 'aria-current': p === section ? 'true' : null, 'data-page': p })));
   const view = $('bview');
   if (!page) { view.replaceChildren(note(t('Choose what to look at.'))); return; }
@@ -705,6 +705,14 @@ async function drawBase() {
     return;
   }
   view.replaceChildren(note('…'));
+  // the records are read from the working folder on this computer, not asked of a server
+  if (page.p === 'cmdb') {
+    if (!inventoryOn || mine.where !== 'local') { mine.stack = []; drawBase(); return; }
+    let shown;
+    try { shown = await cmdbView(mine.group); } catch (e) { shown = [note(trErr(e.message))]; }
+    if (seq === baseSeq && mine === base) view.replaceChildren(...shown);
+    return;
+  }
   const [what, params] = {
     history: ['history', {}], checkin: ['checkin', { id: page.id }], files: ['files', { ref: page.ref || '' }], file: ['file', { ref: page.ref || '', name: page.name }],
     branches: ['branches', {}], tags: ['tags', {}], tickets: ['tickets', {}], newticket: ['tickets', {}], ticket: ['ticket', { id: page.id }],
@@ -1017,7 +1025,7 @@ async function addPage(group) {
 }
 
 // What the project has, what is due first. Within two months is marked.
-async function inventoryDialog(group) {
+async function cmdbView(group) {
   const items = await api('inventory', { group });
   const kinds = { computer: 'A computer', equipment: 'A piece of equipment', subscription: 'A subscription', vault: 'A password manager or vault', server: 'A server', service: 'A service', change: 'A change', incident: 'An incident', problem: 'A problem', release: 'A release', campaign: 'A test campaign', environment: 'An environment', component: 'A part of the architecture', order: 'An order' };
   const day = s => new Date(s + 'T00:00:00').toLocaleDateString(lang);
@@ -1025,19 +1033,15 @@ async function inventoryDialog(group) {
     <td><button type="button" class="edit" data-path="${esc(i.path)}">${esc(i.name)}</button><br><span class="muted">${esc(i.path)}</span></td><td>${t(kinds[i.kind])}${i.status ? `<br><span class="muted">${esc(i.status)}</span>` : ''}</td>
     <td>${i.noOne ? `<span class="muted">${t('No one responsible')}</span>` : esc(i.responsible)}</td>
     <td>${i.due ? `${day(i.due)}<br><span class="muted">${esc(i.dueLabel)}${i.days < 0 ? ' — ' + t('Passed') : ''}</span>` : i.badDate ? `<span class="muted">${t('Date not understood:')} ${esc(i.badDate)}</span>` : ''}</td></tr>`).join('');
-  const d = document.createElement('dialog');
-  d.className = 'wide';
   const present = [...new Set(items.map(i => i.kind))];
-  d.innerHTML = `<h2>${t('Inventory')}</h2>${present.length > 1 ? `<label>${t('Show')} <select class="only"><option value="">${t('Everything')}</option>${present.map(k => `<option value="${k}">${t(kinds[k])}</option>`).join('')}</select></label>` : ''}${items.length ? `<div class="inv"><table><thead><tr><th>${t('Name')}</th><th>${t('What')}</th><th>${t('Responsible')}</th><th>${t('Next date')}</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p>${t('Nothing yet: use Add….')}</p>`}
-    <p class="hint">${t('For a spreadsheet:')} <code>configmagic inventory --csv</code></p>
-    <div class="row"><button type="button" class="no">${t('Close')}</button></div>`;
-  document.body.append(d);
+  const d = el('div', { class: 'inv-view' });
+  d.innerHTML = `<div class="row"><button type="button" class="primary" id="addthing">${t('Add…')}</button></div>${present.length > 1 ? `<label>${t('Show')} <select class="only"><option value="">${t('Everything')}</option>${present.map(k => `<option value="${k}">${t(kinds[k])}</option>`).join('')}</select></label>` : ''}${items.length ? `<div class="inv"><table><thead><tr><th>${t('Name')}</th><th>${t('What')}</th><th>${t('Responsible')}</th><th>${t('Next date')}</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p>${t('Nothing yet: use Add….')}</p>`}
+    <p class="hint">${t('For a spreadsheet:')} <code>configmagic inventory --csv</code></p>`;
   const only = d.querySelector('.only');
   if (only) only.onchange = () => d.querySelectorAll('tbody tr').forEach(r => { r.hidden = !!only.value && r.dataset.kind !== only.value; });
-  d.querySelector('.no').onclick = () => d.close();
-  d.querySelectorAll('.edit').forEach(b => b.onclick = () => { d.close(); editPage(group, items.find(i => i.path === b.dataset.path)); });
-  d.onclose = () => d.remove();
-  d.showModal();
+  d.querySelector('#addthing').onclick = guard(() => addPage(group));
+  d.querySelectorAll('.edit').forEach(b => b.onclick = () => editPage(group, items.find(i => i.path === b.dataset.path)));
+  return [el('h3', {}, 'CMDB'), d];
 }
 
 // One record, line by line: how a state moves on, or an approval is noted.
@@ -1168,7 +1172,6 @@ const select = guard(async name => {
     <div class="row subnav" role="group" aria-label="Working Directory"><button type="button" data-work="files">Files</button><button type="button" data-work="add">${t('Add')}${st.extras.length ? ' (' + st.extras.length + ')' : ''}</button><button type="button" data-work="commit">${t('Commit')}${st.changes.length ? ' (' + st.changes.length + ')' : ''}</button><button type="button" data-work="branches">Branches &amp; tags</button></div>
     <section id="work-files">
     <div class="row"><button id="openf">Open folder</button><button type="button" class="link" id="opchange">Change the program that opens the folder</button></div>
-    ${inventoryOn ? `<div class="row"><button id="addthing">Add…</button><button id="inventory">Inventory</button><span class="muted">Equipment, servers, changes, incidents and more: add them, and see what is due</span><span class="badge">alpha</span>${readDraft(draftKey(name)) ? `<span class="muted">${t('A draft is waiting.')}</span>` : ''}</div>` : ''}
     <nav class="crumbs" id="crumbs" aria-label="${t('Folder')}"></nav>
     <ul class="tree plain" id="tree"></ul>
     </section>
@@ -1266,9 +1269,9 @@ const select = guard(async name => {
     <div class="row"><select id="opmode" aria-label="Open folder with"><option value="">Default</option><option value="custom">Custom program</option></select>
       <input id="opcmd" aria-label="Program" placeholder="for example thunar or nautilus --new-window" hidden><button id="opsave">Save</button></div>
     <p class="muted" id="opdefault"></p>
-    <h2>Inventory</h2>
-    <label><input type="checkbox" id="invon"> Inventory management (alpha)</label>
-    <p class="muted">Adds "Add…" and "Inventory" to a project: computers, servers, changes, orders and more. Still being tried out.</p>
+    <h2>CMDB</h2>
+    <label><input type="checkbox" id="invon"> CMDB (alpha)</label>
+    <p class="muted">Adds a CMDB screen to Base, on this computer’s copy: computers, servers, changes, orders and more. Still being tried out.</p>
     <p class="muted">${t('This setting is for all your projects.')}</p>
     </div>`;
   // the address is the hub's, then the project's name there; an address elsewhere is only said
@@ -1429,10 +1432,6 @@ const select = guard(async name => {
   $('commit').onclick = guard(async () => { const r = await api('commit', { group: name, message: $('cmsg').value }, true); toast(r.text || 'Committed'); select(name); });
   $('showdiff').onclick = guard(async () => { const r = await api('diff', { group: name }); const d = $('diff'); d.hidden = false;
     d.innerHTML = r.text ? r.text.split('\n').map(l => `<div class="${l[0] === '+' ? 'add' : l[0] === '-' ? 'del' : ''}">${esc(l)}</div>`).join('') : t('No differences in tracked files (new files are added on commit).'); });
-  if (inventoryOn) {
-    $('addthing').onclick = guard(() => addPage(name));
-    $('inventory').onclick = guard(() => inventoryDialog(name));
-  }
   $('rb').onclick = guard(async () => { await api('rollback', { group: name, version: $('ver').value }, true); toast(t('Checked out') + ' ' + $('ver').value); select(name); });
   $('up').onclick = guard(async () => { await api('update', { group: name }, true); toast('At latest version'); select(name); });
 });

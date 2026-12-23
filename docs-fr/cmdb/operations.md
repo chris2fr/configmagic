@@ -11,7 +11,7 @@ Partez du modèle **Exploitation informatique** : son wiki énonce les règles d
 | Il faut tester | campagne de recette et environnement | quoi, où, qui, le verdict |
 | Comment tout s’emboîte | composant de l’architecture | ce qu’il fait, ce dont il dépend |
 
-**Ajouter…** écrit la fiche ; **État** et **Prévu le** la font paraître dans l’Inventaire jusqu’à sa clôture.
+**Ajouter…** écrit la fiche ; **État** et **Prévu le** la font paraître sur l’écran CMDB jusqu’à sa clôture.
 
 Les fiches se citent **par leur nom** : un incident nomme son problème, un problème le changement qui le supprime, une mise en production sa campagne de recette.
 

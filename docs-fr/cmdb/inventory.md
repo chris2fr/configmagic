@@ -1,6 +1,6 @@
-# Inventaire : ajouter, lister, modifier
+# CMDB : ajouter, lister, modifier
 
-Dans l’application, c’est une fonction **alpha**, désactivée au départ : activez **Gestion d’inventaire (alpha)** dans les **Réglages** ou dans l’onglet **Réglages** d’un projet (version 0.3.0) ; cela vaut pour tous vos projets, puis ouvrez le projet. Ce que vous tapez dans le formulaire est gardé en brouillon sur votre ordinateur jusqu’à **Enregistrer** ou **Effacer**.
+Dans l’application, c’est une fonction **alpha**, désactivée au départ : activez **CMDB (alpha)** dans les **Réglages** ou dans l’onglet **Réglages** d’un projet (version 0.3.1) ; cela vaut pour tous vos projets, puis ouvrez le projet et allez dans **Base → Local → CMDB** (c’est sur la copie de cet ordinateur, pas du côté serveur). Ce que vous tapez dans le formulaire est gardé en brouillon sur votre ordinateur jusqu’à **Enregistrer** ou **Effacer**.
 
 ## Ajouter
 
@@ -10,7 +10,7 @@ Dans l’application, c’est une fonction **alpha**, désactivée au départ : 
 
 ## Lister
 
-**Inventaire** liste tout, l’échéance la plus proche d’abord ; les dates passées sont en rouge. **Afficher** limite la liste à un genre.
+L’écran **CMDB** liste tout, l’échéance la plus proche d’abord ; les dates passées sont en rouge. **Afficher** limite la liste à un genre.
 
 La date de la liste est la plus proche de **À renouveler avant**, **Garantie jusqu’au** et **Prévu le**. Écrivez `2027-03-31`, `31.03.2027` ou `31/03/2027`. Une date illisible est signalée, pas ignorée.
 
@@ -18,9 +18,9 @@ Une fiche dont l’**État** commence par *Fait*, *Terminé*, *Clos*, *Annulé* 
 
 ## Modifier
 
-Cliquez un nom dans l’Inventaire, changez les réponses, puis validez. Seules les lignes changées sont réécrites.
+Cliquez un nom dans la liste, changez les réponses, puis validez. Seules les lignes changées sont réécrites.
 
-Vous pouvez aussi modifier le fichier dans n’importe quel éditeur. L’Inventaire ne lit que les lignes écrites `- Nom : valeur` : gardez les noms de gauche tels quels.
+Vous pouvez aussi modifier le fichier dans n’importe quel éditeur. L’écran CMDB ne lit que les lignes écrites `- Nom : valeur` : gardez les noms de gauche tels quels.
 
 ## Pour un tableur
 

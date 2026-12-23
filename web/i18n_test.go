@@ -13,7 +13,7 @@ import (
 // notTranslated are texts that read the same in French (names, addresses, symbols).
 var notTranslated = map[string]bool{
 	"ConfigMagic": true, "✨ ConfigMagic": true, "Fossil": true, "Administration": true, "Français": true,
-	"English": true, "EN": true, "FR": true, "RU": true, "AR": true, "العربية": true, "resdigita.org": true, "configmagic-cli": true, "~/ConfigMagic": true, "Documentation": true, "Sites": true, "www.configmagic.com": true,
+	"English": true, "EN": true, "FR": true, "RU": true, "CMDB": true, "AR": true, "العربية": true, "resdigita.org": true, "configmagic-cli": true, "~/ConfigMagic": true, "Documentation": true, "Sites": true, "www.configmagic.com": true,
 }
 
 func texts(t *testing.T) map[string]string {

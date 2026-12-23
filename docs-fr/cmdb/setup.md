@@ -16,7 +16,7 @@ Ou en ligne de commande :
 configmagic init atelier --template estate --lang fr
 ```
 
-Le projet reçoit des pages de wiki qui disent comment chaque chose se traite, un fichier `exemple.md` dans chaque dossier, et des types de tickets assortis. Remplacez ce qui est marqué `…`. Les exemples ne figurent pas dans l’Inventaire.
+Le projet reçoit des pages de wiki qui disent comment chaque chose se traite, un fichier `exemple.md` dans chaque dossier, et des types de tickets assortis. Remplacez ce qui est marqué `…`. Les exemples ne figurent pas sur l’écran CMDB.
 
 **Ajouter…** fonctionne dans tout projet, quel que soit son départ : le dossier est créé au besoin.
 
@@ -30,4 +30,4 @@ Pour regarder avant d’écrire le vôtre (version 0.2.10) :
 configmagic example exemple --lang fr
 ```
 
-Cela crée le projet `exemple` : une organisation inventée avec des ordinateurs, des serveurs, un nom de domaine, un incident, son problème et le changement qui l’a réglé, une mise en production prévue avec sa recette, deux commandes, trois tickets et un peu d’historique. Des dates sont passées, d’autres proches, comptées depuis le jour de la création. Ouvrez-le dans l’application et cliquez **Inventaire**.
+Cela crée le projet `exemple` : une organisation inventée avec des ordinateurs, des serveurs, un nom de domaine, un incident, son problème et le changement qui l’a réglé, une mise en production prévue avec sa recette, deux commandes, trois tickets et un peu d’historique. Des dates sont passées, d’autres proches, comptées depuis le jour de la création. Ouvrez-le dans l’application et allez dans **Base → Local → CMDB**.

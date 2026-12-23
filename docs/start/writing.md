@@ -43,7 +43,7 @@ Ready to copy: [pages to fill in](templates.md) for the home page, a server, acc
 
 1. In the app: **New project**, give it a short name (lowercase letters, digits, `.`, `_`, `-`). From v0.2.7, **Start with** can fill it: servers and services, a client, or an association or small office. You get a home page, pages to complete where you see `…`, example files, and ticket types that fit. Everything is yours to change or delete.
 
-From v0.2.7, **Add…** in the project's **Local → Working Directory** writes a new server, service or access from a short form. A server or a service becomes a file, to commit with the rest; an access becomes a line of the Access page.
+From v0.2.7, **Add…** on the project's **CMDB** screen (**Base → Local → CMDB**, from v0.3.1) writes a new server, service or access from a short form. A server or a service becomes a file, to commit with the rest; an access becomes a line of the Access page.
 
 2. Fill in **Details** (display name and description) so people recognise it.
 3. Write the Home page and the suggested pages above.
@@ -63,17 +63,17 @@ From v0.2.7, **Add…** in the project's **Local → Working Directory** writes 
 
 For your own computers, a family's, or a small organisation's: start the project with **Computers and subscriptions**, or use any project.
 
-1. **Local → Working Directory**, **Add…**: a computer, a piece of equipment, a subscription, a password manager or vault, a server, a service or an access. Each answer is one line of a small text file you can edit later.
-2. **Inventory**, next to it, lists them all, with the nearest renewal or end of warranty first. Dates that have passed are in red. Write dates as `2027-03-31`.
+1. **Base → Local → CMDB**, **Add…**: a computer, a piece of equipment, a subscription, a password manager or vault, a server, a service or an access. Each answer is one line of a small text file you can edit later.
+2. The same **CMDB** screen lists them all, with the nearest renewal or end of warranty first. Dates that have passed are in red. Write dates as `2027-03-31`.
 3. For a spreadsheet, in the project's folder: `configmagic inventory --csv > inventory.csv`.
 
 **Passwords stay in your password manager.** Write only where each one is kept: the tool, the vault or folder, who has access, and what to do if access is lost. ConfigMagic refuses what it recognises as a password or key, not everything.
 
-Nothing sends you a reminder: open the Inventory, or the list, once a month.
+Nothing sends you a reminder: open the CMDB screen, or the list, once a month.
 
 ## Running IT: changes, incidents, releases
 
-Start a project with **IT operations**. Its wiki says how each thing is handled, and **Add…** writes a record for each: a change, an incident, a problem, a release, a test campaign, an environment, a server or service, a part of the architecture. **Inventory** lists them; choose one kind under **Show**.
+Start a project with **IT operations**. Its wiki says how each thing is handled, and **Add…** writes a record for each: a change, an incident, a problem, a release, a test campaign, an environment, a server or service, a part of the architecture. The **CMDB** screen lists them; choose one kind under **Show**.
 
 - A record's **Planned for** date appears in the list until its **Status** begins with Done, Closed, Cancelled or Rejected.
 - Use tickets for the day's work and the conversation; use a record for what you will want to read again.
@@ -81,7 +81,7 @@ Start a project with **IT operations**. Its wiki says how each thing is handled,
 
 ## Orders
 
-A client approves a bundle, often with a price: that is an **order**. **Add…**, an order: the client, what is in it, the changes it includes (by their names), the amount, and when it was offered. When the client says yes, open **Inventory**, press the order's name, set **Status** to Approved and fill in **Approved by**, **Approved on** and **Proof of approval** (where the signed offer or e-mail is kept). Commit: the history then shows who noted it and when.
+A client approves a bundle, often with a price: that is an **order**. **Add…**, an order: the client, what is in it, the changes it includes (by their names), the amount, and when it was offered. When the client says yes, open **CMDB**, press the order's name, set **Status** to Approved and fill in **Approved by**, **Approved on** and **Proof of approval** (where the signed offer or e-mail is kept). Commit: the history then shows who noted it and when.
 
 This records an approval, it does not collect one: the client signs or answers as they do today. There are no invoices, payments or totals; `configmagic inventory --csv` gives the amounts to a spreadsheet.
 

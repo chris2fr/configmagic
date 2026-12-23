@@ -11,7 +11,7 @@ Start with the template **IT operations**: its wiki states the rules for each, f
 | It must be tested | test campaign and environment | what, where, who, the verdict |
 | How it all fits | part of the architecture | what it does, what it depends on |
 
-**Add…** writes the record; **Status** and **Planned for** make it appear in the Inventory until it is over.
+**Add…** writes the record; **Status** and **Planned for** make it appear on the CMDB screen until it is over.
 
 Records link to each other **by name**: an incident names its problem, a problem names the change that removes it, a release names its test campaign.
 

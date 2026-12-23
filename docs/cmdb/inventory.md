@@ -1,6 +1,6 @@
-# Inventory: add, list, change
+# CMDB: add, list, change
 
-In the app this is an **alpha** feature, off to begin with: turn on **Inventory management (alpha)** in **ConfigMagic Settings** or on a project’s **Settings** tab (version 0.3.0); it applies to all your projects, then open the project. What you type in the form is kept as a draft on your computer until you press **Save** or **Clear**.
+In the app this is an **alpha** feature, off to begin with: turn on **CMDB (alpha)** in **ConfigMagic Settings** or on a project’s **Settings** tab (version 0.3.1); it applies to all your projects, then open the project and go to **Base → Local → CMDB** (it is on this computer’s copy, not on the server side). What you type in the form is kept as a draft on your computer until you press **Save** or **Clear**.
 
 ## Add
 
@@ -10,7 +10,7 @@ In the app this is an **alpha** feature, off to begin with: turn on **Inventory 
 
 ## List
 
-**Inventory** lists everything, what is due soonest first; past dates are in red. **Show** limits the list to one kind.
+The **CMDB** screen lists everything, what is due soonest first; past dates are in red. **Show** limits the list to one kind.
 
 The date in the list is the earliest of **Renew before**, **Warranty until** and **Planned for**. Write `2027-03-31` (or `31.03.2027`). A date that cannot be read is pointed out rather than ignored.
 
@@ -18,9 +18,9 @@ A record whose **Status** begins with *Done*, *Closed*, *Cancelled* or *Rejected
 
 ## Change
 
-Press a name in the Inventory, change the answers, then commit. Only the lines you changed are rewritten.
+Press a name in the list, change the answers, then commit. Only the lines you changed are rewritten.
 
-You can also edit the file in any editor. The Inventory reads only lines written `- Name: value`, so keep the names on the left as they are.
+You can also edit the file in any editor. The CMDB screen reads only lines written `- Name: value`, so keep the names on the left as they are.
 
 ## For a spreadsheet
 

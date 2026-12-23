@@ -3,7 +3,7 @@
 An **order** is a bundle a client approves: changes, work, equipment or a subscription, with or without a price.
 
 1. **Add…**, an order: the client, what is ordered, the changes it includes, the amount, when it was offered.
-2. When the client says yes, open it from the **Inventory**: set **Status** to *Approved* and fill in **Approved by**, **Approved on** and **Proof of approval** (where the signed offer or e-mail is kept).
+2. When the client says yes, open it from the **CMDB** screen: set **Status** to *Approved* and fill in **Approved by**, **Approved on** and **Proof of approval** (where the signed offer or e-mail is kept).
 3. After delivery and payment, note the **Invoice** and **Paid on**, then *Closed*.
 
 Something added after approval is a new order.
