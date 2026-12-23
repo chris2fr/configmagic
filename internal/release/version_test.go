@@ -3,6 +3,7 @@ package release
 import (
 	"encoding/json"
 	"os"
+	"strings"
 	"testing"
 )
 
@@ -22,5 +23,18 @@ func TestDesktopFileAgrees(t *testing.T) {
 	}
 	if w.Info.ProductVersion != Number {
 		t.Fatalf("desktop/wails.json says %s, version.go says %s", w.Info.ProductVersion, Number)
+	}
+}
+
+// The server's Python pages show the same number.
+func TestServicePagesAgree(t *testing.T) {
+	for _, f := range []string{"../../services/acces-demandes.py", "../../services/fossil-public.py"} {
+		b, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(string(b), "\nVERSION = \""+Number+"\"\n") {
+			t.Errorf("%s does not say %s", f, Number)
+		}
 	}
 }

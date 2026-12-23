@@ -236,6 +236,10 @@ def barre(lang, ici="", accueil=False):
             f'<nav aria-label="ConfigMagic">{"".join(items)}</nav></div>')
 
 
+# the version these pages belong to (the same number as internal/release/version.go: a test says so)
+VERSION = "0.3.2"
+
+
 def page(lang, courriel, corps, projet_choisi="", service="", titre=None, ici="Accès", accueil=True):
     t = T[lang]
     titre = titre or t["titre"]
@@ -249,7 +253,7 @@ def page(lang, courriel, corps, projet_choisi="", service="", titre=None, ici="A
 <title>{html.escape(titre)}</title>
 <style>{CSS}</style></head>
 <body>{barre(lang, ici, accueil)}<header class="cm-head"><h1>{html.escape(titre)}</h1></header><main><p class="muted">{html.escape(t['connecte'])} <b>{html.escape(courriel)}</b> · <a href="/logout">{html.escape(t['sortir'])}</a></p>
-<p class="haut">{nav_haut}</p>{corps}</main></body></html>"""
+<p class="haut">{nav_haut}</p>{corps}<p class="muted"><small>ConfigMagic {VERSION}</small></p></main></body></html>"""
 
 
 class H(BaseHTTPRequestHandler):

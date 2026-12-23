@@ -131,6 +131,10 @@ def synchroniser(noms):
             os.rmdir(racine)
 
 
+# the version this page belongs to (the same number as internal/release/version.go)
+VERSION = "0.3.2"
+
+
 def page(noms):
     li = ""
     for n in noms:
@@ -142,7 +146,7 @@ def page(noms):
     return (f'<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>Dépôts publics</title><style>{CSS}</style></head><body>{barre("fr", "Public", True)}<header class="cm-head"><h1>Dépôts publics</h1></header><main>'
             f'<p class="muted">Lecture seule, sans connexion. Pour modifier un dépôt, utilisez le lien « Source » (connexion requise).</p>'
-            f'<ul>{li}</ul></main></body></html>')
+            f'<ul>{li}</ul><p class="muted"><small>ConfigMagic {VERSION}</small></p></main></body></html>')
 
 
 def main():

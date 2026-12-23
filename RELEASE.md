@@ -2,7 +2,7 @@
 
 ## A release
 
-1. Check `internal/release/version.go` (and `productVersion` in `desktop/wails.json`) say X.Y.Z, and
+1. Check `internal/release/version.go` (with `productVersion` in `desktop/wails.json` and `VERSION` in `services/*.py`: tests compare them) say X.Y.Z, and
    write `.github/release-notes/vX.Y.Z.md`. Raise the number after the release.
 2. Merge into `master`, then tag `vX.Y.Z` on a commit without `[skip ci]` and push the tag.
 3. The `release` workflow tests, builds, signs (when set up, below) and publishes, with `SHA256SUMS.txt`.

@@ -11,6 +11,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/chris2fr/configmagic/internal/release"
 )
 
 // A skin applied by ConfigMagic leaves two extra rows in the project's Fossil
@@ -118,7 +120,7 @@ func buildSkin(sf fs.FS, o SkinOptions) (texts map[string]string, order []string
 			return nil, nil, "", fmt.Errorf("%s is too large or not text", f.file)
 		}
 		src.WriteString(f.key + "\x00" + string(b) + "\x00")
-		text := string(b)
+		text := strings.ReplaceAll(string(b), "{{version}}", release.Number)
 		if f.key == "header" {
 			if text, e = tune(text, o); e != nil {
 				return nil, nil, "", e
