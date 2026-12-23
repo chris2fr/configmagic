@@ -28,7 +28,23 @@ Everything is on the [releases page](https://github.com/chris2fr/configmagic/rel
 | A server | `configmagic-server-<system>-<arch>` (see [configmagic-server](admin/server.md)) |
 | To check a download | `SHA256SUMS.txt` |
 
-The builds are not code-signed: on macOS right-click the app and choose Open the first time; Windows shows a SmartScreen warning, and [Smart App Control](#smart-app-control) blocks them.
+The builds are not code-signed ([what that means for each download](#signatures)): on macOS right-click the app and choose Open the first time; Windows shows a SmartScreen warning, and [Smart App Control](#smart-app-control) blocks them.
+
+## Digital signatures and installing { #signatures }
+
+A digital signature tells your computer who made a program. ConfigMagic’s downloads are not all signed yet, so your system may warn you or refuse:
+
+| Download | Signed? | What you see, and how to install |
+|---|---|---|
+| Windows (`.exe`, installer) | Not yet | A SmartScreen warning (**More info**, **Run anyway**); [Smart App Control](#smart-app-control) refuses it |
+| macOS | Not yet | macOS refuses the first time: right-click, **Open** ([macOS](#macos)) |
+| Linux | Not needed to install | Check the download against `SHA256SUMS.txt` |
+| Android (`.apk`) | Yes, with ConfigMagic’s own key, not the Play Store’s | Android asks you to allow installing from that source ([On your phone](start/phone.md)) |
+| Firefox extension | By Mozilla, only when the release has a `.xpi` | Otherwise a temporary add-on ([In your browser](start/browser.md)) |
+| Chrome extension | Not yet (not in the Chrome Web Store) | Developer mode, **Load unpacked** ([In your browser](start/browser.md)) |
+| VS Code extension | Not in the marketplace | **Install from VSIX…** ([VS Code](start/vscode.md)) |
+
+`SHA256SUMS.txt` shows that a file arrived as it was published. It does not say who made it, which is what a signature adds. Only download from the [releases page](https://github.com/chris2fr/configmagic/releases).
 
 ## Linux
 

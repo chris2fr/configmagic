@@ -686,6 +686,9 @@ async function baseWhere(where) {
   $('w-remote').disabled = !mine.remote;
   $('w-local').disabled = !mine.local;
   $('wherenote').textContent = where === 'remote' ? mine.remote : mine.remote ? t('This computer\'s copy, as of the last sync. The chat is only on the server.') : t('This computer\'s copy. The project has no server yet.');
+  const open = where === 'remote' ? /^https?:\/\//.test(mine.remote || '') && btn(t('Open Remote Fossil UI'), guard(() => mine.group ? openRemoteUI(mine.group) : openURL(mine.remote)))
+    : mine.local && mine.group && btn(t('Open Local Fossil UI'), guard(() => openFossilUI(mine.group)));
+  $('baseopen').replaceChildren(...(open ? [open] : []));
   const seq = ++baseSeq;
   clearInterval(chatTimer);
   $('basenav').replaceChildren();
@@ -1140,6 +1143,7 @@ let curServer = '', localView = 'work', workView = 'files', workPath = '';
 const basePanel = () => `<div class="panel" role="tabpanel" id="panel-base" aria-labelledby="tab-base" tabindex="0" hidden>
     <div class="row"><button type="button" id="bsync" class="primary" hidden></button></div>
     <div class="lang where" role="group" aria-label="Where to read"><button type="button" id="w-local">Local</button><button type="button" id="w-remote">Remote</button></div>
+    <div class="row" id="baseopen"></div>
     <p class="muted" id="wherenote"></p>
     <div class="row" id="basenav"></div>
     <div id="bview"></div>
@@ -1172,7 +1176,7 @@ function showRemoteOnly({ title, remote, note: said, clone, label, needs }) {
     <div class="panel" role="tabpanel" id="panel-server" aria-labelledby="tab-server" tabindex="0" hidden>
     <p>${esc(said)}</p>
     ${remote ? `<p class="muted"><code>${esc(remote)}</code></p>` : ''}
-    <div class="row">${clone ? `<button type="button" class="primary" id="clonelocal">${t(label || 'Clone from server')}</button>` : ''}${remote ? `<button type="button" id="remoteui">${t('Open Remote')}</button>` : ''}<button type="button" id="managegone">${t('Manage projects…')}</button></div>
+    <div class="row">${clone ? `<button type="button" class="primary" id="clonelocal">${t(label || 'Clone from server')}</button>` : ''}${remote ? `<button type="button" id="remoteui">${t('Open Remote Fossil UI')}</button>` : ''}<button type="button" id="managegone">${t('Manage projects…')}</button></div>
     </div>
     <div class="panel" role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" tabindex="0" hidden>
     <h2>${t('Auto-sync')}</h2>
@@ -1284,7 +1288,7 @@ const select = guard(async (name, keep) => {
     </div>
     <div id="local-file">
     <p><code id="rf-path"></code> <span class="muted" id="rf-size"></span></p>
-    <div class="row"><button id="fossilui">Open Fossil UI</button></div>
+    <div class="row"><button id="fossilui">Open Local Fossil UI</button></div>
     <h2>Details</h2>
     <div class="row"><input id="pname" aria-label="Title" placeholder="display name"></div>
     <div class="row"><textarea id="pdesc" rows="3" aria-label="Description" placeholder="description"></textarea></div>
@@ -1310,7 +1314,8 @@ const select = guard(async (name, keep) => {
     <div class="row" id="acrow" hidden><label for="acproj">Project on the administration site</label><select id="acproj"></select></div>
     <section class="pane" id="remote-address">
     <h2>Address</h2>
-    <div class="row"><code class="muted" id="hubprefix"></code><input class="key grow" id="rname" aria-label="Name" placeholder="name" autocapitalize="none" spellcheck="false"><button id="setremote">Set remote</button><button id="remoteui" title="The Fossil of this project on its server">Open Remote</button></div>
+    <div class="row"><button id="remoteui" title="The Fossil of this project on its server" hidden>Open Remote Fossil UI</button></div>
+    <div class="row"><code class="muted" id="hubprefix"></code><input class="key grow" id="rname" aria-label="Name" placeholder="name" autocapitalize="none" spellcheck="false"><button id="setremote">Set remote</button></div>
     <p class="muted" id="rother" hidden></p>
     <p class="muted" id="notonserver" role="status" hidden></p>
     <div class="row"><button id="publishnew" class="primary" hidden>Create it on the server…</button></div>
@@ -1364,6 +1369,7 @@ const select = guard(async (name, keep) => {
     const address = (r.text.match(/(https?|ssh|file):\/\/\S+/) || [''])[0];
     if (cur !== name || !$('rname')) return;
     const onHub = address.startsWith(hub);
+    $('remoteui').hidden = !/^https?:/.test(address);
     $('rname').value = onHub ? address.slice(hub.length).replace(/\/+$/, '') : slug(name);
     if (address && !onHub) { $('rother').hidden = false; $('rother').textContent = t('Now on another server:') + ' ' + address; }
   }).catch(() => {});
@@ -1831,7 +1837,7 @@ function setTheme(v) { localStorage.setItem('cm_theme', v); applyTheme(v); }
 
 // Same items as the native menu in the desktop app (desktop/menu.go).
 const MENU = [
-  ['File', [['New project…', 'new'], ['Clone…', 'clone'], ['Open existing…', 'open'], ['Import file…', 'import'], '-', ['Open Fossil UI', 'fossilui'], ['Open on the server', 'remoteui'], ['Manage projects…', 'manage'], ['Settings…', 'settings']]],
+  ['File', [['New project…', 'new'], ['Clone…', 'clone'], ['Open existing…', 'open'], ['Import file…', 'import'], '-', ['Open Local Fossil UI', 'fossilui'], ['Open Remote Fossil UI', 'remoteui'], ['Manage projects…', 'manage'], ['Settings…', 'settings']]],
   ['View', [['English', 'lang-en'], ['Français', 'lang-fr'], ['Русский', 'lang-ru'], ['العربية', 'lang-ar'], '-', ['System', 'theme-system'], ['Light', 'theme-light'], ['Dark', 'theme-dark']]],
   ['Sites', [['Public projects', 'site-public'], ['Remote server', 'site-fossil'], ['Request access page', 'site-access'], ['Administration site', 'site-admin'], ['Console (edit files)', 'site-console'], ['Create a project on the server', 'site-new'], ["ConfigMagic's own project", 'site-project']]],
   ['Help', [['Documentation', 'docs'], ['The ConfigMagic sites', 'sites'], ['Source code', 'source'], '-', ['About ConfigMagic', 'about']]],

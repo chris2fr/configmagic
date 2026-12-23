@@ -30,6 +30,22 @@ Tout est sur la [page des versions](https://github.com/chris2fr/configmagic/rele
 
 Les applications ne sont pas signées : sous macOS, faites un clic droit puis Ouvrir la première fois ; Windows affiche un avertissement SmartScreen, et le [Contrôle intelligent des applications](#controle-intelligent) les bloque.
 
+## Signatures numériques et installation { #signatures }
+
+Une signature numérique dit à votre ordinateur qui a fait un programme. Les téléchargements de ConfigMagic ne sont pas encore tous signés : votre système peut donc vous avertir ou refuser.
+
+| Téléchargement | Signé ? | Ce que vous voyez, et comment installer |
+|---|---|---|
+| Windows (`.exe`, installateur) | Pas encore | Un avertissement SmartScreen (**Informations complémentaires**, **Exécuter quand même**) ; le [Contrôle intelligent des applications](#controle-intelligent) le refuse |
+| macOS | Pas encore | macOS refuse la première fois : clic droit, **Ouvrir** ([macOS](#macos)) |
+| Linux | Pas nécessaire pour installer | Vérifiez le téléchargement avec `SHA256SUMS.txt` |
+| Android (`.apk`) | Oui, avec la clé de ConfigMagic, pas celle du Play Store | Android demande d’autoriser l’installation depuis cette source ([Sur votre téléphone](start/phone.md)) |
+| Extension Firefox | Par Mozilla, seulement quand la version propose un `.xpi` | Sinon, un module temporaire ([Dans votre navigateur](start/browser.md)) |
+| Extension Chrome | Pas encore (absente du Chrome Web Store) | Mode développeur, **Charger l’extension non empaquetée** ([Dans votre navigateur](start/browser.md)) |
+| Extension VS Code | Absente du Marketplace | **Installer à partir d’un VSIX…** ([VS Code](start/vscode.md)) |
+
+`SHA256SUMS.txt` montre qu’un fichier vous est arrivé tel qu’il a été publié. Il ne dit pas qui l’a fait : c’est ce qu’ajoute une signature. Ne téléchargez que depuis la [page des versions](https://github.com/chris2fr/configmagic/releases).
+
 ## Linux
 
 **En une ligne.** Avec `wget` (présent sous Ubuntu et Debian), ou avec `curl` :

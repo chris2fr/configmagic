@@ -56,7 +56,7 @@ The **Local** tab has two sides. **Working Directory** is your folder:
 - **Commit** lists what you changed; **Show diff** shows exactly what.
 - **Branches & tags** switches, creates and merges branches, puts a tag on the last commit, and goes to an earlier version.
 
-**Fossil File** is the repository file behind the folder: **Open Fossil UI**, **Save as** (a copy), **Move**, **Use another file** (another copy of the same project, such as a backup), and its title, description, default user and ignored files.
+**Fossil File** is the repository file behind the folder: **Open Local Fossil UI**, **Save as** (a copy), **Move**, **Use another file** (another copy of the same project, such as a backup), and its title, description, default user and ignored files.
 
 ## 4. Save a version (Commit)
 
@@ -77,7 +77,7 @@ If it says your copy is behind, press **Back to latest**, check the result, comm
 - The **Base** tab’s **History** lists the latest check-ins, tickets, wiki pages and forum posts.
 - **Go to version** (under **Local → Working Directory → Branches & tags**) returns to an earlier one; **Back to latest** returns.
 - A branch lets you try something separately. **Merge** brings it back; the result is left unsaved so you can check it, and **Undo last merge** abandons it.
-- **Open Fossil UI** (under **Local → Fossil File**) opens the full Fossil web interface for your copy.
+- **Open Local Fossil UI** (under **Local → Fossil File**) opens the full Fossil web interface for your copy.
 
 ## Settings and menus
 
