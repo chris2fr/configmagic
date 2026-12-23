@@ -51,6 +51,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   textarea { font:inherit; padding:7px 10px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--fg); width:100%; resize:vertical; }
   input,button { font:inherit; padding:7px 10px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--fg); }
   button { cursor:pointer; } button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .row[hidden] { display:none; }
   .row { display:flex; gap:8px; margin:8px 0; flex-wrap:wrap; } .row input { flex:1; min-width:100px; }
   pre { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:12px; overflow:auto; max-height:360px; margin:0; font-size:13px; white-space:pre-wrap; }
   .add { color:var(--ok); } .del { color:var(--bad); }
@@ -371,7 +372,7 @@ const desktopCalls = {
   addentry: (A, p) => A.AddEntry(p.group, p.body.kind, p.body.lang, p.body.name, p.body.values),
   rollback: (A, p) => A.Rollback(p.group, p.version || ''),
   update: (A, p) => A.Update(p.group),
-  sync: (A, p) => A.Sync(p.group),
+  sync: (A, p) => p.verb ? A.Transfer(p.group, p.verb) : A.Sync(p.group),
   branches: (A, p) => A.Branches(p.group),
   branch: (A, p) => A.NewBranch(p.group, p.name),
   switch: (A, p) => A.SwitchBranch(p.group, p.name),
@@ -379,7 +380,7 @@ const desktopCalls = {
   undo: (A, p) => A.Undo(p.group),
   openfolder: (A, p) => A.OpenFolder(p.group),
   serverprojects: A => A.ServerProjects(),
-  askcreate: (A, p) => A.AskCreate(p.group),
+  askcreate: (A, p) => A.AskCreate(p.group, p.name || ''),
   cloneserver: (A, p) => A.SetCloneServer(p.url),
   opener: (A, p, post) => post ? A.SetOpener(p.group, p.command || '') : A.Opener(p.group),
   prefs: (A, p, post) => post ? A.SetPrefs(p.opener || '', p.work_root || '', p.fossil_path || '', p.admin_url || '', p.clone_server || '', +p.sync_minutes || 0, p.no_update_check === '1', p.inventory === '1') : A.Prefs(),
@@ -618,7 +619,7 @@ function baseSync() {
   b.hidden = !base.local;
   b.textContent = base.remote ? t('Sync Local <-> Remote now') : t('Configure remote');
   b.onclick = guard(async () => {
-    if (!base.remote) { showTab('server'); $('remote').focus(); return; }
+    if (!base.remote) { showTab('server'); $('rname').focus(); return; }
     toast('Syncing…');
     const r = await api('sync', { group: base.group }, true);
     toast(r.text || 'Synced'); base.stack = base.stack.slice(0, 1); drawBase();
@@ -1028,7 +1029,7 @@ function wireBase() {
 
 // A project with no copy on this computer (one of the server's, or one whose folder or file
 // is gone): its records on the server, and how to get a copy.
-function showRemoteOnly({ title, remote, note, clone }) {
+function showRemoteOnly({ title, remote, note, clone, label }) {
   showPage(null);
   $('ptitle').textContent = title; $('ptitle').hidden = false;
   $('view').innerHTML = `
@@ -1040,7 +1041,7 @@ function showRemoteOnly({ title, remote, note, clone }) {
     <div class="panel" role="tabpanel" id="panel-server" aria-labelledby="tab-server" tabindex="0" hidden>
     <p>${esc(note)}</p>
     ${remote ? `<p class="muted"><code>${esc(remote)}</code></p>` : ''}
-    <div class="row">${clone ? `<button type="button" class="primary" id="clonelocal">${t('Clone to local')}</button>` : ''}${remote ? `<button type="button" id="remoteui">${t('Open Remote')}</button>` : ''}<button type="button" id="managegone">${t('Manage projects…')}</button></div>
+    <div class="row">${clone ? `<button type="button" class="primary" id="clonelocal">${t(label || 'Clone from server')}</button>` : ''}${remote ? `<button type="button" id="remoteui">${t('Open Remote')}</button>` : ''}<button type="button" id="managegone">${t('Manage projects…')}</button></div>
     </div>`;
   applyI18n($('main'));
   wireBase();
@@ -1064,9 +1065,9 @@ function showGone(name, st) {
   const can = st.has_file || st.remote;
   const note = st.missing === 'file' ? t('The repository file of this project is missing.') : t('The folder of this project is missing.');
   const how = st.has_file ? t('Its repository file is still there: the folder is opened again from it.') : st.remote ? t('It is cloned again from the server.') : t('The address of its server is not known: forget the project, then clone it again.');
-  showRemoteOnly({ title: name, remote: st.remote, note: note + ' ' + how, clone: can && (async () => {
-    toast('Cloning…'); await api('work', { group: name, op: 'restore' }, true);
-    toast(t('Cloned') + ' ' + name); await loadGroups(); select(name);
+  showRemoteOnly({ title: name, remote: st.remote, note: note + ' ' + how, label: st.has_file ? 'Restore from the file' : '', clone: can && (async () => {
+    toast(st.has_file ? 'Restoring…' : 'Cloning…'); await api('work', { group: name, op: 'restore' }, true);
+    toast(t(st.has_file ? 'Restored' : 'Cloned') + ' ' + name); await loadGroups(); select(name);
   }) });
 }
 
@@ -1154,7 +1155,8 @@ const select = guard(async name => {
     <div class="panel" role="tabpanel" id="panel-server" aria-labelledby="tab-server" tabindex="0" hidden>
     <section class="pane">
     <h2>Address</h2>
-    <div class="row"><input id="remote" aria-label="Address" placeholder="https://host/repo"><button id="setremote">Set remote</button><button id="remoteui" title="The Fossil of this project on its server">Open Remote</button><button id="adminui" title="This project on the administration site: people and access" hidden>Administrate Remote</button></div>
+    <div class="row"><code class="muted" id="hubprefix"></code><input class="key grow" id="rname" aria-label="Name" placeholder="name" autocapitalize="none" spellcheck="false"><button id="setremote">Set remote</button><button id="remoteui" title="The Fossil of this project on its server">Open Remote</button><button id="adminui" title="This project on the administration site: people and access" hidden>Administrate Remote</button></div>
+    <p class="muted" id="rother" hidden></p>
     <p id="account"></p>
     <details id="ownpw" hidden><summary>This project needs its own password</summary>
       <p class="hint">Only if the server asks for one. It is used with your sign-in for every project on this server, and kept in the keychain when there is one.</p>
@@ -1163,9 +1165,9 @@ const select = guard(async name => {
     </section>
     <section class="pane">
     <h2>Remote &amp; sync</h2>
-    <div class="row"><button class="primary" id="sync">Sync with local</button><button id="publish" title="Sets the remote to the address above and sends everything to it. The project must already exist on the server.">Publish to the server</button><button id="publishnew">Create it on the server…</button></div>
+    <div class="row" id="transfer"><button id="push">Push</button><button id="pull">Pull</button><button class="primary" id="sync">Sync</button></div>
     <p class="muted" id="notonserver" role="status" hidden></p>
-    <p class="muted">Project not on the server yet? Create it there first, then Publish.</p>
+    <div class="row"><button id="publishnew" class="primary" hidden>Create it on the server…</button></div>
     <div class="row"><label for="autosync">Auto-sync</label><select id="autosync"></select><button id="checksync">Check auto-sync</button></div>
     <p class="muted" id="syncstate" role="status"></p>
     <ul id="syncsteps" aria-live="polite"></ul>
@@ -1196,7 +1198,16 @@ const select = guard(async name => {
       <ul id="rqlist" class="plain"></ul>
     </div>
     </div>`;
-  api('remote', { group: name }).then(r => { const m = r.text.match(/(https?|ssh|file):\/\/\S+/); $('remote').value = m ? m[0] : cloneBase + slug(name); }).catch(() => {});
+  // the address is the hub's, then the project's name there; an address elsewhere is only said
+  const hub = cloneBase.replace(/\/*$/, '/');
+  $('hubprefix').textContent = hub;
+  api('remote', { group: name }).then(r => {
+    const address = (r.text.match(/(https?|ssh|file):\/\/\S+/) || [''])[0];
+    if (cur !== name || !$('rname')) return;
+    const onHub = address.startsWith(hub);
+    $('rname').value = onHub ? address.slice(hub.length).replace(/\/+$/, '') : slug(name);
+    if (address && !onHub) { $('rother').hidden = false; $('rother').textContent = t('Now on another server:') + ' ' + address; }
+  }).catch(() => {});
   fillSyncModes($('autosync'));
   api('syncmode', { group: name }).then(r => fillSyncModes($('autosync'), r.mode)).catch(() => {});
   showSyncState(name);
@@ -1213,23 +1224,25 @@ const select = guard(async name => {
   document.querySelectorAll('.untrack').forEach(b => b.onclick = guard(async () => { await api('untrack', { group: name, file: b.dataset.file }, true); select(name); }));
   wireBase();
   $('opchange').onclick = () => { showTab('settings'); $('opmode').scrollIntoView({ block: 'center' }); $('opmode').focus(); };
-  $('setremote').onclick = guard(async () => { await api('remote', { group: name, url: $('remote').value.trim() }, true); toast('Remote saved'); showAccount(name); });
-  $('sync').onclick = guard(async () => { toast('Syncing…'); try { const r = await api('sync', { group: name }, true); toast(r.text || 'Synced'); } catch (e) { showSyncState(name); throw e; } select(name); });
-  $('publish').onclick = guard(async () => {
-    const u = $('remote').value.trim(); if (!/^https?:\/\//.test(u)) throw new Error(t('Type the server address first'));
-    await api('remote', { group: name, url: u }, true); toast('Publishing…');
-    try { const r = await api('sync', { group: name }, true); toast(r.text || t('Published')); select(name); }
-    catch (e) { throw new Error(trErr(e.message) + ' — ' + t('If the project does not exist on the server yet, use "Create it on the server…" first.')); }
+  $('setremote').onclick = guard(async () => {
+    const typed = $('rname').value.trim(); if (!typed) throw new Error(t('Type a project name first'));
+    await api('remote', { group: name, url: hub + typed }, true); toast('Remote saved'); select(name);
   });
-  // without an address yet, the project is pointed at its future one under its own name; with
-  // one, the page is asked for the name the server will serve
+  for (const verb of ['push', 'pull', 'sync']) $(verb).onclick = guard(async () => {
+    toast(verb === 'push' ? 'Sending…' : verb === 'pull' ? 'Receiving…' : 'Syncing…');
+    try { const r = await api('sync', verb === 'sync' ? { group: name } : { group: name, verb }, true); toast(r.text || (verb === 'push' ? 'Sent' : verb === 'pull' ? 'Received' : 'Synced')); }
+    catch (e) { showSyncState(name); throw e; }
+    select(name);
+  });
+  // without an address yet, or with one of the hub's, the project is pointed at the name typed
+  // and the server's page asked for it; elsewhere, only the page is opened
   $('publishnew').onclick = guard(async () => {
-    const now = await api('remote', { group: name });
-    const address = (now.text.match(/https?:\/\/\S+/) || [''])[0];
-    if (address) { openURL('https://acces.configmagic.com/nouveau?project=' + encodeURIComponent(nameOf(address))); return; }
+    const address = ((await api('remote', { group: name })).text.match(/https?:\/\/\S+/) || [''])[0];
+    const wanted = $('rname').value.trim() || slug(name);
+    if (address && !address.startsWith(hub)) { openURL('https://acces.configmagic.com/nouveau?project=' + encodeURIComponent(nameOf(address))); return; }
     const w = bound ? null : window.open('', '_blank');
     try {
-      const r = await api('askcreate', { group: name }, true);
+      const r = await api('askcreate', { group: name, name: wanted }, true);
       if (w) { w.opener = null; w.location = r.url; }
       select(name);
     } catch (e) { if (w) w.close(); throw e; }
@@ -1351,12 +1364,13 @@ const select = guard(async name => {
 async function checkOnServer(name) {
   let none = false, listed = '';
   try { none = !(await api('remote', { group: name })).text.match(/(https?|ssh|file):\/\//); if (!none) listed = (await api('work', { group: name, op: 'onserver' }, true)).listed; } catch { return; }
-  if (cur !== name || !$('notonserver') || (!none && listed !== 'no')) return;
+  if (cur !== name || !$('notonserver')) return;
+  $('transfer').hidden = none;
+  if (!none && listed !== 'no') return;
   const p = $('notonserver');
   p.hidden = false;
   p.textContent = none ? t('This project has no server yet: ask for it to be created as a new project there.') : t('The server does not list this project: ask for it to be created as a new project there.');
-  $('publishnew').classList.add('primary'); $('sync').classList.remove('primary');
-  $('sync').disabled = none;
+  $('publishnew').hidden = false;
 }
 
 // The Local tab: the working folder, on one side, and the repository file, on the other.

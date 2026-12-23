@@ -505,5 +505,17 @@
   "Another copy of this project, such as a backup. Commit your changes first.": "Другая копия этого проекта, например резервная. Сначала зафиксируйте изменения.",
   "Use this file": "Использовать этот файл",
   "Default user": "Пользователь по умолчанию",
-  "Files to ignore": "Игнорируемые файлы"
+  "Files to ignore": "Игнорируемые файлы",
+  "Now on another server:": "Сейчас на другом сервере:",
+  "Push": "Отправить (push)",
+  "Pull": "Получить (pull)",
+  "Sending…": "Отправка…",
+  "Receiving…": "Получение…",
+  "Sent": "Отправлено",
+  "Received": "Получено",
+  "Clone from server": "Клонировать с сервера",
+  "Restore from the file": "Восстановить из файла",
+  "Restoring…": "Восстановление…",
+  "Restored": "Восстановлено",
+  "name": "имя"
 }

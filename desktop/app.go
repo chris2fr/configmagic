@@ -153,6 +153,12 @@ func (a *App) Sync(group string) (text, error) {
 	return t, accessFail(err)
 }
 
+// Transfer sends ("push") or receives ("pull") only.
+func (a *App) Transfer(group, verb string) (text, error) {
+	t, err := a.run(group, func(d string) (string, error) { return core.Transfer(d, verb) })
+	return t, accessFail(err)
+}
+
 // accessFail passes a refusal to the page with its data, so the page can word it in
 // the person's language: the error text is "ACCESS:" and the JSON of AccessError.Info.
 func accessFail(err error) error {
@@ -223,12 +229,15 @@ func (a *App) SetCloneServer(address string) (map[string]any, error) {
 
 // AskCreate points a new project at its address on the hub server and opens, in the default
 // browser, the page where it is asked for. The address comes from the program, not the page.
-func (a *App) AskCreate(group string) (map[string]any, error) {
+func (a *App) AskCreate(group, name string) (map[string]any, error) {
+	if name == "" {
+		name = group
+	}
 	d, err := core.GroupDir(group)
 	if err != nil {
 		return nil, err
 	}
-	page, err := core.AskOnServer(d, group)
+	page, err := core.AskOnServer(d, name)
 	if err != nil {
 		return nil, err
 	}

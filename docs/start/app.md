@@ -23,7 +23,7 @@ On the left are your projects, then **My account**, **Open Existing** (the openi
 
 A project has four tabs: **Local** (your working folder and the repository file, see below), **Base** (what the project holds), **Remote** (the server: address, sign-in, sync) and **Settings** (its look, accounts, and **Open folder with**, to use another program for this project’s folder).
 
-Below your projects, **On the server** lists those of the server that are not on this computer yet. Opening one shows **Base** (on the server) and **Remote**, with **Clone to local**.
+Below your projects, **On the server** lists those of the server that are not on this computer yet. Opening one shows **Base** (on the server) and **Remote**, with **Clone from server**.
 
 **Names.** A project’s name is its key everywhere: in the list, as the name of its `.fossil` file, on the server and on its access pages. It has only lowercase letters, digits, `_` `-` `.`, and begins with a letter or a digit; the fields let nothing else be typed. Its title, under **Fossil File → Details**, is free text.
 
@@ -33,13 +33,15 @@ If the project is behind the team's sign-in, **sign in once first**: **My accoun
 
 Press **Clone from Server** on the left. Your projects on the server are listed there once you have signed in. To clone by address instead, type the project's name first: the address below is filled in for you (`https://fossil.configmagic.com/` followed by the name, for instance `https://fossil.configmagic.com/sviatlana`). Names become plain lower-case file names (letters, digits, `.` `_` `-`). To clone from another server, edit the address, or change the starting server in **Settings → Server for Clone**. Then **Clone**; the project appears in the list.
 
-If a project’s folder or repository file disappears from your computer, open the project and press **Clone to local** on its **Remote** tab: the folder is opened again from the repository file when that is still there (with what you had not sent yet), else the project is cloned again from the server.
+If a project’s folder or repository file disappears from your computer, open the project and go to its **Remote** tab. **Restore from the file** opens the folder again from the repository file when that is still there (with what you had not sent yet); else **Clone from server** fetches the project again.
 
-To start a project that does not exist on the server yet, press **Create on the server…** (also *Sites → Create a project on the server*). It opens the server's creation page in your browser; once it is created, come back and clone it by name.
+To start a project that does not exist on the server yet, press **Create it on the server…** (also *Sites → Create a project on the server*). It opens the server's creation page in your browser; once it is created, come back and clone it by name.
 
 **Managing the list.** *File → Manage projects…* shows every project the app knows (the list is kept in `~/.configmagic/groups.json`). You can rename a project, point it at another folder (after moving the folder by hand, for example) or forget it. Forgetting only removes it from the list; the folder and the repository stay on disk. A project whose folder has gone is flagged.
 
-**The other way round.** For a project you started on your machine, open it, then on its **Remote** tab press **Create it on the server…**, and once it exists press **Publish to the server**: the address is suggested from the project's name, and everything is sent. The project must be new on the server: Fossil refuses to send a project to a server project that has a different identity. To work on a project that already exists there, clone it instead.
+**The other way round.** For a project you started on your machine, open it, then on its **Remote** tab press **Create it on the server…**, and once it exists press **Push**: everything is sent. The project must be new on the server: Fossil refuses to send a project to a server project that has a different identity. To work on a project that already exists there, clone it instead.
+
+**The server address.** The **Remote** tab asks only for the project’s name on the server: the address is the server’s (`https://fossil.configmagic.com/`, or the one in **Settings → Server for Clone**) followed by that name. Type a name and press **Set remote**.
 
 If you already have a project on your computer, use **Open Existing** for a folder, or **Import File** for a `.fossil` file.
 
@@ -62,7 +64,7 @@ ConfigMagic checks for passwords and keys first. If it stops you, it names the f
 
 ## 5. Share (Sync)
 
-Press **Sync with local** on the **Remote** tab, or **Sync Local <-> Remote now** on **Base**, to send your versions to the server and receive other people's. Without a server address the button reads **Configure remote**. With **Auto-sync** set to **On commit**, this happens at every commit; **Both ways** also fetches at the interval you choose, while ConfigMagic is open.
+On the **Remote** tab, **Push** sends your versions to the server, **Pull** receives other people's, and **Sync** does both; **Sync Local <-> Remote now** on **Base** is the same as **Sync**. Without a server address the button reads **Configure remote**. With **Auto-sync** set to **On commit**, this happens at every commit; **Both ways** also fetches at the interval you choose, while ConfigMagic is open.
 
 If it says your copy is behind, press **Back to latest**, check the result, commit if needed, and sync again.
 

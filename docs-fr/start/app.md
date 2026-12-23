@@ -23,7 +23,7 @@ Les applications ne sont pas encore signées, d'où ces avertissements. Le tél�
 
 Un projet a quatre onglets : **Local** (votre dossier de travail et le fichier de dépôt, voir plus bas), **Base** (ce que contient le projet), **Distant** (le serveur : adresse, connexion, synchronisation) et **Réglages** (son apparence, les comptes, et **Ouvrir le dossier avec**, pour un autre programme pour le dossier de ce projet).
 
-Sous vos projets, **Sur le serveur** liste ceux du serveur qui ne sont pas encore sur cet ordinateur. En ouvrir un montre **Base** (sur le serveur) et **Distant**, avec **Cloner sur cet ordinateur**.
+Sous vos projets, **Sur le serveur** liste ceux du serveur qui ne sont pas encore sur cet ordinateur. En ouvrir un montre **Base** (sur le serveur) et **Distant**, avec **Cloner depuis le serveur**.
 
 **Les noms.** Le nom d’un projet est sa clé partout : dans la liste, comme nom de son fichier `.fossil`, sur le serveur et sur ses pages d’accès. Il ne contient que des minuscules, des chiffres, `_` `-` `.`, et commence par une lettre ou un chiffre ; les champs ne laissent rien taper d’autre. Son titre, sous **Fichier Fossil → Détails**, est libre.
 
@@ -37,9 +37,11 @@ Pour démarrer un projet qui n'existe pas encore sur le serveur, appuyez sur **C
 
 **Gérer la liste.** *Fichier → Gérer les projets…* montre tous les projets connus de l'application (la liste est dans `~/.configmagic/groups.json`). Vous pouvez renommer un projet, l'orienter vers un autre dossier (après avoir déplacé le dossier à la main, par exemple) ou l'oublier. Oublier ne fait que l'enlever de la liste ; le dossier et le dépôt restent sur le disque. Un projet dont le dossier a disparu est signalé.
 
-Si le dossier ou le fichier de dépôt d’un projet disparaît de votre ordinateur, ouvrez le projet et appuyez sur **Cloner sur cet ordinateur** dans son onglet **Distant** : le dossier est rouvert à partir du fichier de dépôt s’il est toujours là (avec ce qui n’était pas encore envoyé), sinon le projet est cloné de nouveau depuis le serveur.
+Si le dossier ou le fichier de dépôt d’un projet disparaît de votre ordinateur, ouvrez le projet et allez dans son onglet **Distant**. **Restaurer depuis le fichier** rouvre le dossier à partir du fichier de dépôt s’il est toujours là (avec ce qui n’était pas encore envoyé) ; sinon **Cloner depuis le serveur** va rechercher le projet.
 
-**Dans l'autre sens.** Pour un projet commencé sur votre poste, ouvrez-le, puis dans son onglet **Distant** appuyez sur **Le créer sur le serveur…**, et une fois créé sur **Publier sur le serveur** : l'adresse est proposée d'après le nom du projet, et tout est envoyé. Le projet doit être nouveau sur le serveur : Fossil refuse d'envoyer un projet vers un projet du serveur d'identité différente. Pour travailler sur un projet qui y existe déjà, clonez-le.
+**Dans l'autre sens.** Pour un projet commencé sur votre poste, ouvrez-le, puis dans son onglet **Distant** appuyez sur **Le créer sur le serveur…**, et une fois créé sur **Envoyer (push)** : tout est envoyé. Le projet doit être neuf sur le serveur : Fossil refuse d’envoyer un projet vers un projet du serveur d’une autre identité. Pour travailler sur un projet qui y existe déjà, clonez-le.
+
+**L’adresse du serveur.** L’onglet **Distant** ne demande que le nom du projet sur le serveur : l’adresse est celle du serveur (`https://fossil.configmagic.com/`, ou celle de **Réglages → Serveur pour Cloner**) suivie de ce nom. Tapez un nom et appuyez sur **Définir le serveur**.
 
 Si vous avez déjà un projet sur votre ordinateur, utilisez **Ouvrir un existant** pour un dossier, ou **Importer un fichier** pour un fichier `.fossil`.
 
@@ -62,7 +64,7 @@ ConfigMagic cherche d’abord les mots de passe et les clés. S’il vous arrêt
 
 ## 5. Partager (Synchroniser)
 
-Appuyez sur **Synchroniser avec la copie locale** dans l’onglet **Distant**, ou sur **Synchroniser Local <-> Distant maintenant** dans **Base**, pour envoyer vos versions au serveur et recevoir celles des autres. Sans adresse de serveur, le bouton s’appelle **Configurer le serveur distant**. Avec **Synchronisation automatique** réglée sur **À la validation**, cela se fait à chaque validation ; **Dans les deux sens** reçoit aussi à l’intervalle choisi, tant que ConfigMagic est ouvert.
+Dans l’onglet **Distant**, **Envoyer (push)** envoie vos versions au serveur, **Recevoir (pull)** reçoit celles des autres et **Synchroniser** fait les deux ; **Synchroniser Local <-> Distant maintenant**, dans **Base**, revient à **Synchroniser**. Sans adresse de serveur, le bouton s’appelle **Configurer le serveur distant**. Avec **Synchronisation automatique** réglée sur **À la validation**, cela se fait à chaque validation ; **Dans les deux sens** reçoit aussi à l’intervalle choisi, tant que ConfigMagic est ouvert.
 
 S'il dit que votre copie est en retard, appuyez sur **Revenir à la dernière**, vérifiez le résultat, validez si besoin, et synchronisez de nouveau.
 

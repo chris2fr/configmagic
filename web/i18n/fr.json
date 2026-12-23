@@ -505,5 +505,17 @@
   "Another copy of this project, such as a backup. Commit your changes first.": "Une autre copie de ce projet, par exemple une sauvegarde. Validez d’abord vos modifications.",
   "Use this file": "Utiliser ce fichier",
   "Default user": "Utilisateur par défaut",
-  "Files to ignore": "Fichiers à ignorer"
+  "Files to ignore": "Fichiers à ignorer",
+  "Now on another server:": "Actuellement sur un autre serveur :",
+  "Push": "Envoyer (push)",
+  "Pull": "Recevoir (pull)",
+  "Sending…": "Envoi…",
+  "Receiving…": "Réception…",
+  "Sent": "Envoyé",
+  "Received": "Reçu",
+  "Clone from server": "Cloner depuis le serveur",
+  "Restore from the file": "Restaurer depuis le fichier",
+  "Restoring…": "Restauration…",
+  "Restored": "Restauré",
+  "name": "nom"
 }

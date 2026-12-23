@@ -449,8 +449,17 @@ func SetRemote(dir, url string) (string, error) {
 }
 
 // SyncGroup synchronises the project with its server and records how it went.
-func SyncGroup(dir string) (string, error) {
-	out, err := syncGroup(dir)
+func SyncGroup(dir string) (string, error) { return Transfer(dir, "sync") }
+
+// Transfer exchanges with the server: "push" sends, "pull" receives, "sync" does both.
+func Transfer(dir, verb string) (string, error) {
+	if verb != "push" && verb != "pull" && verb != "sync" {
+		return "", errors.New("unknown request")
+	}
+	out, err := syncGroup(dir, verb)
+	if err == nil && verb != "sync" && !strings.Contains(strings.ToLower(out), "error: not authorized") {
+		return out, nil // only a full exchange counts as the last successful sync
+	}
 	if err == nil && strings.Contains(strings.ToLower(out), "error: not authorized") {
 		recordSync(dir, errors.New(out), time.Now())
 	} else {
@@ -459,11 +468,11 @@ func SyncGroup(dir string) (string, error) {
 	return out, err
 }
 
-func syncGroup(dir string) (string, error) {
+func syncGroup(dir, verb string) (string, error) {
 	remote, _ := RunFossil(dir, "remote")
 	if route, ok := routeFor(remote); ok {
 		out, err := route.withProxy(func(eff string) (string, error) {
-			return RunFossil(dir, "sync", eff, "--once")
+			return RunFossil(dir, verb, eff, "--once")
 		})
 		if err != nil || strings.Contains(strings.ToLower(out), "error: not authorized") {
 			text := out
@@ -476,11 +485,11 @@ func syncGroup(dir string) (string, error) {
 		}
 		return out, err
 	}
-	out, err := RunFossil(dir, "sync")
+	out, err := RunFossil(dir, verb)
 	// Refused as things are, but signed in to a sibling site: try with that sign-in.
 	if err != nil || strings.Contains(strings.ToLower(out), "error: not authorized") {
 		if route, ok := sharedRoute(remote); ok {
-			o, e := route.withProxy(func(eff string) (string, error) { return RunFossil(dir, "sync", eff, "--once") })
+			o, e := route.withProxy(func(eff string) (string, error) { return RunFossil(dir, verb, eff, "--once") })
 			if e == nil && !strings.Contains(strings.ToLower(o), "error: not authorized") {
 				return maskURL(o), nil
 			}

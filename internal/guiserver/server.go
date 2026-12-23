@@ -315,8 +315,12 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("/api/newversion", s.guard(func(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, map[string]any{"version": core.NewerVersion(Version)}, nil)
 	}))
-	mux.HandleFunc("/api/sync", s.guard(mustPost(s.withGroup(func(d string, _ *http.Request) (any, error) {
-		out, err := core.SyncGroup(d)
+	mux.HandleFunc("/api/sync", s.guard(mustPost(s.withGroup(func(d string, r *http.Request) (any, error) {
+		verb := r.URL.Query().Get("verb")
+		if verb == "" {
+			verb = "sync"
+		}
+		out, err := core.Transfer(d, verb)
 		return map[string]any{"text": out}, err
 	}))))
 	mux.HandleFunc("/api/remote", s.guard(s.withGroup(func(d string, r *http.Request) (any, error) {
@@ -346,7 +350,11 @@ func (s *server) routes() http.Handler {
 		writeJSON(w, map[string]any{"server": core.CloneBase()}, err)
 	})))
 	mux.HandleFunc("/api/askcreate", s.guard(mustPost(s.withGroup(func(d string, r *http.Request) (any, error) {
-		page, err := core.AskOnServer(d, r.URL.Query().Get("group"))
+		name := r.URL.Query().Get("name")
+		if name == "" {
+			name = r.URL.Query().Get("group")
+		}
+		page, err := core.AskOnServer(d, name)
 		return map[string]any{"url": page}, err
 	}))))
 	mux.HandleFunc("/api/opener", s.guard(s.withGroup(func(d string, r *http.Request) (any, error) {
