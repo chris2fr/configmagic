@@ -534,5 +534,8 @@
   "No server address for this project.": "لا عنوان خادم لهذا المشروع.",
   "Set the server address": "تعيين عنوان الخادم",
   "No working copy on this computer.": "لا مجلد عمل على هذا الحاسوب.",
-  "No repository file on this computer.": "لا ملف مستودع على هذا الحاسوب."
+  "No repository file on this computer.": "لا ملف مستودع على هذا الحاسوب.",
+  "Saving a file is done in the browser or the app.": "حفظ الملف يتم في المتصفّح أو في التطبيق.",
+  "Apply": "تطبيق",
+  "Restore": "استعادة"
 }

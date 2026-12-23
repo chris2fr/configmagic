@@ -534,5 +534,8 @@
   "No server address for this project.": "Pas d’adresse de serveur pour ce projet.",
   "Set the server address": "Indiquer l’adresse du serveur",
   "No working copy on this computer.": "Pas de copie de travail sur cet ordinateur.",
-  "No repository file on this computer.": "Pas de fichier de dépôt sur cet ordinateur."
+  "No repository file on this computer.": "Pas de fichier de dépôt sur cet ordinateur.",
+  "Saving a file is done in the browser or the app.": "L’enregistrement d’un fichier se fait dans le navigateur ou l’application.",
+  "Apply": "Appliquer",
+  "Restore": "Restaurer"
 }

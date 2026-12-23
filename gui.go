@@ -17,6 +17,7 @@ func runGUI(args []string) {
 	fs := flag.NewFlagSet("gui", flag.ExitOnError)
 	noOpen := fs.Bool("no-open", false, "do not open a browser")
 	port := fs.Int("port", 0, "port to listen on (default: random)")
+	embed := fs.Bool("embed", false, "for an editor that shows the interface in a frame (with --no-open)")
 	_ = fs.Parse(args)
 	if l, found, err := core.LinkFromArgs(fs.Args()); found {
 		if err != nil {
@@ -26,7 +27,7 @@ func runGUI(args []string) {
 	}
 
 	guiserver.Version = version
-	r, err := guiserver.Start(*port)
+	r, err := guiserver.StartWith(guiserver.Options{Port: *port, Embed: *embed})
 	if err != nil {
 		die(err)
 	}

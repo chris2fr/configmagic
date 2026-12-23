@@ -5,6 +5,7 @@
 const vscode = require('vscode');
 const fs = require('fs');
 const path = require('path');
+const { spawn } = require('child_process');
 const cm = require('./fossil');
 
 const t = vscode.l10n.t;
@@ -227,6 +228,44 @@ async function revert(...states) {
   }
 }
 
+let shown; // the interface's tab, one for the window
+
+/** The ConfigMagic interface in a tab of the editor, served by the program while the tab is open. */
+async function openInterface(source) {
+  if (shown) return shown.reveal();
+  const project = source && source.rootUri ? projects.get(source.rootUri.fsPath) : [...projects.values()][0];
+  const child = spawn(program(), ['gui', '--no-open', '--embed'], { cwd: project ? project.root : require('os').homedir(), windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+  let said = '';
+  const address = await new Promise((resolve) => {
+    const give = setTimeout(() => resolve(''), 20000);
+    const read = (chunk) => { said += chunk; const a = cm.guiAddress(said); if (a) { clearTimeout(give); resolve(a); } };
+    child.stdout.on('data', read);
+    child.stderr.on('data', read);
+    child.on('error', (e) => { said = e.message; clearTimeout(give); resolve(e.code === 'ENOENT' ? 'missing' : ''); });
+    child.on('exit', () => { clearTimeout(give); resolve(cm.guiAddress(said)); });
+  });
+  if (!address || address === 'missing') {
+    child.kill();
+    const failure = new Error(/not defined: -embed/.test(said) ? t('This needs a newer configmagic program (v0.3.1 or later).') : said.trim() || t('The interface did not start.'));
+    failure.missing = address === 'missing';
+    return report(failure);
+  }
+  const local = new URL(address);
+  // on a remote machine the editor forwards the port to this computer
+  const outside = (await vscode.env.asExternalUri(vscode.Uri.parse(local.origin))).toString(true).replace(/\/$/, '');
+  const panel = vscode.window.createWebviewPanel('configmagic.interface', 'ConfigMagic', vscode.ViewColumn.Active, { enableScripts: true, retainContextWhenHidden: true });
+  shown = panel;
+  panel.webview.html = cm.framePage(outside + local.pathname + local.search);
+  panel.webview.onDidReceiveMessage((m) => {
+    if (m && typeof m.open === 'string' && /^https?:\/\//.test(m.open)) vscode.env.openExternal(vscode.Uri.parse(m.open));
+  });
+  panel.onDidDispose(() => { shown = undefined; child.kill(); });
+  running.add(child);
+  child.on('exit', () => { running.delete(child); if (shown === panel) panel.dispose(); });
+}
+
+const running = new Set();
+
 async function setRemote(source) {
   const project = await which(source);
   if (!project) return;
@@ -292,7 +331,8 @@ function activate(context) {
   command('switchBranch', switchBranch);
   command('revert', revert);
   command('setRemote', setRemote);
-  command('openInterface', (s) => terminal(s, 'ConfigMagic', ['gui']));
+  command('openInterface', openInterface);
+  command('openInterfaceInBrowser', (s) => terminal(s, 'ConfigMagic', ['gui']));
   command('openFossil', (s) => terminal(s, 'Fossil', ['ui']));
 
   context.subscriptions.push(
@@ -312,6 +352,7 @@ function activate(context) {
     vscode.workspace.onDidChangeWorkspaceFolders(discover),
     vscode.workspace.onDidChangeConfiguration((e) => { if (e.affectsConfiguration('configmagic')) projects.forEach((p) => p.refresh(true)); }),
     { dispose: () => projects.forEach((p) => p.dispose()) },
+    { dispose: () => running.forEach((c) => c.kill()) },
   );
   discover();
   return { projects }; // for the tests

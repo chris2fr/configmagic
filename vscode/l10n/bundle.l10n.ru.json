@@ -52,5 +52,7 @@
   "Check auto-sync": "Проверить автосинхронизацию",
   "Auto-sync": "Автосинхронизация",
   "Auto-sync on each commit.": "Автосинхронизация при каждом коммите.",
-  "Auto-sync is off.": "Автосинхронизация выключена."
+  "Auto-sync is off.": "Автосинхронизация выключена.",
+  "This needs a newer configmagic program (v0.3.1 or later).": "Нужна более новая программа configmagic (v0.3.1 или новее).",
+  "The interface did not start.": "Интерфейс не запустился."
 }

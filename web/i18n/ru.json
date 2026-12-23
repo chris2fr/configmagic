@@ -534,5 +534,8 @@
   "No server address for this project.": "У этого проекта нет адреса сервера.",
   "Set the server address": "Указать адрес сервера",
   "No working copy on this computer.": "На этом компьютере нет рабочей копии.",
-  "No repository file on this computer.": "На этом компьютере нет файла репозитория."
+  "No repository file on this computer.": "На этом компьютере нет файла репозитория.",
+  "Saving a file is done in the browser or the app.": "Сохранить файл можно в браузере или в приложении.",
+  "Apply": "Применить",
+  "Restore": "Восстановить"
 }

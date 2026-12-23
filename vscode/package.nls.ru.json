@@ -16,5 +16,6 @@
   "cmd.revert": "Отменить изменения",
   "cmd.setRemote": "Задать адрес сервера…",
   "cmd.openInterface": "Открыть интерфейс ConfigMagic",
+  "cmd.openInterfaceInBrowser": "Открыть интерфейс ConfigMagic в браузере",
   "cmd.openFossil": "Открыть интерфейс Fossil (история, вики, тикеты)"
 }

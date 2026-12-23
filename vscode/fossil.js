@@ -92,4 +92,25 @@ function checkoutOf(output) {
   return m ? m[1].trim() : '';
 }
 
-module.exports = { findRoot, run, parseChanges, parseBranches, status, asPath, isServerAddress, nameFor, isProjectName, checkoutOf };
+/** The address the interface prints when it starts: this computer only, with its token. */
+function guiAddress(output) {
+  const m = /^ConfigMagic GUI: (http:\/\/127\.0\.0\.1:\d+\/\?t=[0-9a-f]+&embed=1)\s*$/m.exec(output);
+  return m ? m[1] : '';
+}
+
+/** The tab's own page: the interface in a frame, and the addresses it asks to have opened. */
+function framePage(address) {
+  // the address may go through the editor's proxy, under a path: the rules speak of its origin
+  const { origin } = new URL(address);
+  const nonce = require('crypto').randomBytes(16).toString('hex');
+  const attr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  return `<!doctype html><html><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src ${attr(origin)}; style-src 'unsafe-inline'; script-src 'nonce-${nonce}'">
+<style>html,body{margin:0;padding:0;height:100%;overflow:hidden}iframe{border:0;width:100%;height:100%;background:#fff}</style></head>
+<body><iframe src="${attr(address)}" allow="clipboard-read; clipboard-write"></iframe>
+<script nonce="${nonce}">const editor = acquireVsCodeApi();
+addEventListener('message', (e) => { if (e.origin === ${JSON.stringify(origin)} && e.data && typeof e.data.configmagicOpen === 'string') editor.postMessage({ open: e.data.configmagicOpen }); });</script>
+</body></html>`;
+}
+
+module.exports = { framePage, guiAddress, findRoot, run, parseChanges, parseBranches, status, asPath, isServerAddress, nameFor, isProjectName, checkoutOf };

@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"net/http/cookiejar"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -261,5 +262,54 @@ func TestGUISkin(t *testing.T) {
 	}
 	if c, _ := do("POST", "/api/skinapply?group=demo&index_page=//evil.example", true); c == 200 {
 		t.Error("bad index page accepted")
+	}
+}
+
+// In an editor's frame there is no cookie, and a proxy may keep its own name in Host: the
+// token sent by the page is enough there, and only there.
+func TestEmbed(t *testing.T) {
+	t.Setenv("CONFIGMAGIC_HOME", t.TempDir())
+	for _, embed := range []bool{true, false} {
+		r, err := StartWith(Options{Embed: embed})
+		if err != nil {
+			t.Fatal(err)
+		}
+		u, err := url.Parse(r.URL)
+		if err != nil {
+			t.Fatal(err)
+		}
+		token := u.Query().Get("t")
+		get := func(path, host, header string) int {
+			req, _ := http.NewRequest("GET", "http://"+u.Host+path, nil)
+			if host != "" {
+				req.Host = host
+			}
+			if header != "" {
+				req.Header.Set("X-CM-Token", header)
+			}
+			res, err := http.DefaultClient.Do(req)
+			if err != nil {
+				t.Fatal(err)
+			}
+			res.Body.Close()
+			return res.StatusCode
+		}
+		want := map[bool]int{true: 200, false: 401}[embed]
+		if got := get("/api/groups", "", token); got != want {
+			t.Errorf("embed=%v header: %d", embed, got)
+		}
+		if got := get("/api/groups", "", "wrong"); got != 401 && got != 403 {
+			t.Errorf("embed=%v wrong token: %d", embed, got)
+		}
+		if got := get("/api/groups", "editor.example", token); (got == 200) != embed {
+			t.Errorf("embed=%v proxied: %d", embed, got)
+		}
+		if got := get("/?t="+token, "editor.example", ""); (got == 200) != embed {
+			t.Errorf("embed=%v proxied page: %d", embed, got)
+		}
+		if got := get("/", "editor.example", ""); got == 200 {
+			t.Errorf("embed=%v page without token: %d", embed, got)
+		}
+		r.Stop()
 	}
 }

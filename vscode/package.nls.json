@@ -16,5 +16,6 @@
   "cmd.revert": "Discard Changes",
   "cmd.setRemote": "Set Server Address…",
   "cmd.openInterface": "Open the ConfigMagic Interface",
+  "cmd.openInterfaceInBrowser": "Open the ConfigMagic Interface in the Browser",
   "cmd.openFossil": "Open Fossil’s Interface (history, wiki, tickets)"
 }

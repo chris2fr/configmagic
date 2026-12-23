@@ -23,6 +23,7 @@ import (
 type server struct {
 	token string
 	host  string
+	embed bool // shown in an editor's frame
 
 	mu       sync.Mutex
 	lastPing time.Time // last heartbeat from an open page
@@ -36,12 +37,18 @@ func (s *server) bye()  { s.mu.Lock(); s.byeAt = time.Now(); s.mu.Unlock() }
 // SameSite=Strict, POSTs need a custom header) and anyone without the token.
 func (s *server) guard(h http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if r.Host != s.host {
+		c, err := r.Cookie("cm")
+		byCookie := err == nil && c.Value == s.token
+		// in an editor's frame no cookie is sent: the page sends the token itself, which
+		// another site can neither know nor add to a request
+		byHeader := s.embed && r.Header.Get("X-CM-Token") == s.token
+		// a cookie counts only on our own address (DNS rebinding); the header may come through
+		// an editor's proxy, which keeps its own name in Host
+		if r.Host != s.host && !byHeader {
 			http.Error(w, "bad host", http.StatusForbidden)
 			return
 		}
-		c, err := r.Cookie("cm")
-		if err != nil || c.Value != s.token {
+		if !byCookie && !byHeader {
 			http.Error(w, "unauthorized", http.StatusUnauthorized)
 			return
 		}
@@ -56,7 +63,8 @@ func (s *server) guard(h http.HandlerFunc) http.HandlerFunc {
 func (s *server) routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		if r.Host != s.host || r.URL.Path != "/" {
+		proxied := s.embed && r.URL.Query().Get("t") == s.token
+		if (r.Host != s.host && !proxied) || r.URL.Path != "/" {
 			http.NotFound(w, r)
 			return
 		}
@@ -468,6 +476,8 @@ type Options struct {
 	AutoStop    bool
 	IdleTimeout time.Duration // default 2 minutes
 	Grace       time.Duration // default 5 seconds
+	// Embed lets the page, shown in an editor's frame, send the token in a header.
+	Embed bool
 }
 
 // Start serves the interface on 127.0.0.1 (port 0 = any free port) until stopped.
@@ -484,12 +494,15 @@ func StartWith(o Options) (*Running, error) {
 	}
 	tb := make([]byte, 16)
 	_, _ = rand.Read(tb)
-	s := &server{token: hex.EncodeToString(tb), host: ln.Addr().String()}
+	s := &server{token: hex.EncodeToString(tb), host: ln.Addr().String(), embed: o.Embed}
 	r := &Running{
 		URL:  fmt.Sprintf("http://%s/?t=%s", s.host, s.token),
 		Port: ln.Addr().(*net.TCPAddr).Port,
 		srv:  &http.Server{Handler: s.routes()},
 		done: make(chan struct{}),
+	}
+	if o.Embed {
+		r.URL += "&embed=1"
 	}
 	go func() { r.err = r.srv.Serve(ln); close(r.done) }()
 	go core.SyncLoop(r.done)

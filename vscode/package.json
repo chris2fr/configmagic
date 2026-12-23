@@ -112,6 +112,12 @@
       {
         "command": "configmagic.openInterface",
         "title": "%cmd.openInterface%",
+        "category": "ConfigMagic",
+        "icon": "$(window)"
+      },
+      {
+        "command": "configmagic.openInterfaceInBrowser",
+        "title": "%cmd.openInterfaceInBrowser%",
         "category": "ConfigMagic"
       },
       {
@@ -193,6 +199,11 @@
         },
         {
           "command": "configmagic.openInterface",
+          "group": "navigation@4",
+          "when": "scmProvider == configmagic"
+        },
+        {
+          "command": "configmagic.openInterfaceInBrowser",
           "group": "1_more@6",
           "when": "scmProvider == configmagic"
         },

@@ -12,7 +12,7 @@ The `configmagic` program ([download](https://www.configmagic.com/en/download/))
 - **Commit:** write a message and press Ctrl+Enter. It commits **everything** shown, including new and deleted files: ConfigMagic has no staging area.
 - **Synchronise**, or only **Push** or **Pull**, turn **auto-sync** on each commit on or off and check it (from v0.3.1), update, switch or create a branch, discard the changes of a file, set the server address.
 - **Clone** a project from a server, or create a **new** one.
-- **Open the ConfigMagic interface**, or Fossil's (history, wiki, tickets), in your browser.
+- **Open the ConfigMagic interface** in a tab of VS Code (from v0.3.1), or in your browser, where Fossil's own pages (history, wiki, tickets) open too.
 
 To sign in to a server that asks for it, use the ConfigMagic app or `configmagic login` first.
 

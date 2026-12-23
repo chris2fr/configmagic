@@ -52,5 +52,7 @@
   "Check auto-sync": "Vérifier la synchronisation automatique",
   "Auto-sync": "Synchronisation automatique",
   "Auto-sync on each commit.": "Synchronisation automatique à chaque validation.",
-  "Auto-sync is off.": "Synchronisation automatique désactivée."
+  "Auto-sync is off.": "Synchronisation automatique désactivée.",
+  "This needs a newer configmagic program (v0.3.1 or later).": "Il faut un programme configmagic plus récent (v0.3.1 ou plus).",
+  "The interface did not start.": "L’interface n’a pas démarré."
 }

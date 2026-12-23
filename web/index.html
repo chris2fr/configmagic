@@ -352,6 +352,24 @@ const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','
 // In the desktop app (Wails) Go methods are bound on window.go.main.App; in a
 // browser the same calls go over HTTP to `configmagic gui`.
 const bound = window.go && window.go.main && window.go.main.App;
+// Inside VS Code the page sits in a frame: no cookie reaches it there and it may open no window.
+// The token then goes along with each request, and addresses are handed to the editor to open.
+const embedToken = new URLSearchParams(location.search).get('embed') ? new URLSearchParams(location.search).get('t') : '';
+if (embedToken) {
+  const plain = window.fetch.bind(window);
+  // the editor may reach the page through a proxy, under a path: requests stay under it
+  const base = location.pathname.replace(/\/$/, '');
+  window.fetch = (u, o = {}) => plain(String(u).startsWith('/api/') ? base + u : u, { ...o, headers: { ...o.headers, 'X-CM-Token': embedToken } });
+  const out = url => { if (url) parent.postMessage({ configmagicOpen: new URL(url, location.href).href }, '*'); };
+  // a window asked for before its address is known is given it later
+  window.open = url => { if (url) { out(url); return null; } return { opener: null, close() {}, set location(u) { out(u); } }; };
+  addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a) return;
+    if (/^https?:/.test(a.getAttribute('href'))) { e.preventDefault(); out(a.href); }
+    else if (a.hasAttribute('download')) { e.preventDefault(); toast('Saving a file is done in the browser or the app.'); }
+  }, true);
+}
 const desktopCalls = {
   groups: (A, p) => A.Groups(),
   init: (A, p) => A.Init(p.group, p.dir || '', p.template || '', p.lang || ''),
@@ -1408,7 +1426,7 @@ const select = guard(async name => {
         const u = r.users[+b.dataset.i], p = sel.value;
         if (b.dataset.a === 'save') { await api('admin', { op: 'caps', project: p, email: u.login, caps: $('actable').querySelector(`.accaps[data-i="${b.dataset.i}"]`).value.trim() }, true); toast('Saved'); }
         if (b.dataset.a === 'pw') { const x = await api('admin', { op: 'password', project: p, email: u.login }, true); showPw(u.login, x.password); }
-        if (b.dataset.a === 'del') { if (!confirm(t('Delete the account') + ' ' + u.login + '?')) return; await api('admin', { op: 'delete', project: p, email: u.login }, true); toast('Account deleted'); }
+        if (b.dataset.a === 'del') { if (!await sure(t('Delete the account') + ' ' + u.login + '?', t('Delete'))) return; await api('admin', { op: 'delete', project: p, email: u.login }, true); toast('Account deleted'); }
         load();
       }));
     });
@@ -1490,8 +1508,8 @@ function wireSkin(x, on) {
   }).catch(e => { if (at('skinstat')) { at('skinstat').textContent = t(e.message); at('skrestore').disabled = true; } });
   const chosen = () => ({ lang: at('skl').value, wiki: at('skw').checked ? '1' : '0', index_page: at('ski').value.trim() });
   at('skprev').onclick = guard(async () => { const o = at('skout'), text = await on.apply(chosen(), true); o.hidden = false; o.textContent = text.replace(/; /g, '\n').replace(/\. /g, '.\n'); });
-  at('skapply').onclick = guard(async () => { if (on.confirm && !confirm(on.confirm)) return; await on.apply(chosen(), false); at('skout').hidden = true; toast(t('Skin applied.')); info(); });
-  at('skrestore').onclick = guard(async () => { if (on.confirm && !confirm(on.confirm)) return; await on.restore(); at('skout').hidden = true; toast(t('Previous skin restored.')); info(); });
+  at('skapply').onclick = guard(async () => { if (on.confirm && !await sure(on.confirm, t('Apply'))) return; await on.apply(chosen(), false); at('skout').hidden = true; toast(t('Skin applied.')); info(); });
+  at('skrestore').onclick = guard(async () => { if (on.confirm && !await sure(on.confirm, t('Restore'))) return; await on.restore(); at('skout').hidden = true; toast(t('Previous skin restored.')); info(); });
   info();
 }
 // the server's copy is reached through the administration site, for those who administer it
@@ -1585,7 +1603,7 @@ async function fileScreen(name) {
   $('rf-save').onclick = guard(async () => { const r = await run('saveas', { path: need('rf-saveas') }); $('rf-saveas').value = ''; toast(t('Saved') + ' ' + r.path); });
   $('rf-move').onclick = guard(async () => {
     const to = need('rf-moveto');
-    if (!confirm(t('Move the repository file to') + ' ' + to + ' ?')) return;
+    if (!await sure(t('Move the repository file to') + ' ' + to + ' ?', t('Move'))) return;
     const r = await run('move', { path: to }); $('rf-moveto').value = ''; toast(t('Moved') + ' ' + r.path); fileScreen(name);
   });
   $('rf-use').onclick = guard(async () => { const r = await run('use', { path: need('rf-other') }); $('rf-other').value = ''; toast(t('Now using') + ' ' + r.path); select(name); });
@@ -1852,7 +1870,7 @@ async function openManage() {
     const g = el.dataset.g;
     el.querySelector('.mg-rename').onclick = () => run('group/rename', { group: g, name: el.querySelector('.mg-name').value.trim() }, t('Renamed'));
     el.querySelector('.mg-move').onclick = () => run('group/move', { group: g, dir: el.querySelector('.mg-dir').value.trim() }, t('Folder changed'));
-    el.querySelector('.mg-forget').onclick = () => { if (confirm(t('Forget this project? Its files stay where they are.') + '\n' + g)) run('group/forget', { group: g }, t('Forgotten')); };
+    el.querySelector('.mg-forget').onclick = async () => { if (await sure(t('Forget this project? Its files stay where they are.') + ' ' + g, t('Forget'))) run('group/forget', { group: g }, t('Forgotten')); };
   }
   if (!$('manage').open) $('manage').showModal();
 }
