@@ -395,7 +395,7 @@ const desktopCalls = {
   ssoopen: (A, p) => A.SSOOpen(),
   ssocancel: (A, p) => A.SSOCancel(),
   ssologout: (A, p) => A.SSOLogout(p.host),
-  admin: (A, p) => A.AdminOp(p.op, p.project || '', p.email || '', p.caps || ''),
+  admin: (A, p) => p.op.startsWith('skin') ? A.RemoteSkin(p.op, p.project || '', p.lang || '', p.wiki || '', p.dry_run || '', p.index_page || '') : A.AdminOp(p.op, p.project || '', p.email || '', p.caps || ''),
   startlink: (A) => A.StartLink().then(l => ({ link: l })),
   openurl: (A, p) => A.OpenURL(p.url),
   requestopen: (A) => A.OpenRequestPage(),
@@ -1192,6 +1192,7 @@ const select = guard(async name => {
     <div class="row"><label for="rf-user">Default user</label><select id="rf-user"></select></div>
     <label for="rf-ignore">Files to ignore</label>
     <div class="row"><input class="grow" id="rf-ignore" placeholder="*.tmp,*.log"><button type="button" id="rf-ignoresave">Save</button></div>
+    ${skinPane('local', t('Changes the repository file on this computer only: syncing does not carry the skin to the server.'))}
     <h2>Save a copy</h2>
     <p class="muted">The project keeps using its own file.</p>
     <div class="row"><input class="keyfile grow" id="rf-saveas" aria-label="${t('Save a copy')}" placeholder="/…/name.fossil"><button type="button" class="pickto" data-to="rf-saveas" hidden>Browse…</button><button type="button" id="rf-save">Save as</button></div>
@@ -1205,7 +1206,7 @@ const select = guard(async name => {
     </div>
     ${basePanel()}
     <div class="panel" role="tabpanel" id="panel-server" aria-labelledby="tab-server" tabindex="0" hidden>
-    <div class="row subnav" role="group" aria-label="Remote"><button type="button" data-remote="address">Address</button><button type="button" data-remote="sync">(Auto-)Sync</button><button type="button" data-remote="accounts">Accounts</button><button type="button" data-remote="requests">${t('Access requests')}<b class="mark" id="mark-requests"></b></button><button type="button" id="adminui" title="This project on the administration site: people and access" hidden>Open in admin.configmagic.com</button></div>
+    <div class="row subnav" role="group" aria-label="Remote"><button type="button" data-remote="address">Address</button><button type="button" data-remote="sync">(Auto-)Sync</button><button type="button" data-remote="accounts">Accounts</button><button type="button" data-remote="skin">Skin</button><button type="button" data-remote="requests">${t('Access requests')}<b class="mark" id="mark-requests"></b></button><button type="button" id="adminui" title="This project on the administration site: people and access" hidden>Open in admin.configmagic.com</button></div>
     <div class="row" id="acrow" hidden><label for="acproj">Project on the administration site</label><select id="acproj"></select></div>
     <section class="pane" id="remote-address">
     <h2>Address</h2>
@@ -1225,6 +1226,10 @@ const select = guard(async name => {
     <div class="row"><label for="autosync">Auto-sync</label><select id="autosync"></select><button id="checksync">Check auto-sync</button></div>
     <p class="muted" id="syncstate" role="status"></p>
     <ul id="syncsteps" aria-live="polite"></ul>
+    </section>
+    <section class="pane" id="remote-skin">
+    <p class="muted" id="rsmsg" role="status"></p>
+    <div id="rsbox" hidden>${skinPane('remote', t('Changes the project on the server, for everyone who uses it.'))}</div>
     </section>
     <section class="pane" id="remote-accounts">
     <h2>Accounts</h2>
@@ -1247,13 +1252,6 @@ const select = guard(async name => {
     <div class="row"><select id="opmode" aria-label="Open folder with"><option value="">Default</option><option value="custom">Custom program</option></select>
       <input id="opcmd" aria-label="Program" placeholder="for example thunar or nautilus --new-window" hidden><button id="opsave">Save</button></div>
     <p class="muted" id="opdefault"></p>
-    <h2>Skin</h2>
-    <p class="muted" id="skinstat"></p>
-    <div class="row"><select id="skl" aria-label="Default language"><option value="fr">Français</option><option value="en">English</option><option value="ar">العربية</option></select>
-      <label><input type="checkbox" id="skw" checked> Starter wiki pages</label></div>
-    <div class="row"><input id="ski" placeholder="home page, e.g. /wiki?name=en/Index (optional)"></div>
-    <div class="row"><button id="skprev">Preview</button><button class="primary" id="skapply">Apply skin</button><button id="skrestore">Restore previous skin</button></div>
-    <pre id="skout" hidden></pre>
     </div>`;
   // the address is the hub's, then the project's name there; an address elsewhere is only said
   const hub = cloneBase.replace(/\/*$/, '/');
@@ -1332,16 +1330,12 @@ const select = guard(async name => {
     showOpener(await api('opener', { group: name, command }, true)); toast('Saved');
   });
   $('psave').onclick = guard(async () => { await api('project', { group: name, name: $('pname').value, description: $('pdesc').value }, true); toast('Details saved'); });
-  const skinInfo = () => api('skin', { group: name }).then(k => {
-    $('skinstat').textContent = !k.applied ? t('No ConfigMagic skin applied.')
-      : `${k.skin} v${k.version} · ` + (k.up_to_date ? t('up to date') : k.newer ? `${t('newer than this app')} (v${k.latest}): ${t('update the app')}` : `${t('update available')} (v${k.latest})`) + (k.edited ? ' · ' + t('edited by hand since') : '') + (k.index_page ? ' · / → ' + k.index_page : '');
-    $('skrestore').disabled = !k.has_backup;
-  }).catch(() => { $('skinstat').textContent = ''; $('skrestore').disabled = true; });
-  skinInfo();
-  const skinArgs = dry => ({ group: name, lang: $('skl').value, wiki: $('skw').checked ? '1' : '0', index_page: $('ski').value.trim(), dry: dry ? '1' : '0' });
-  $('skprev').onclick = guard(async () => { const r = await api('skinapply', skinArgs(true), true); const o = $('skout'); o.hidden = false; o.textContent = r.text.replace(/; /g, '\n').replace(/\. /g, '.\n'); });
-  $('skapply').onclick = guard(async () => { const r = await api('skinapply', skinArgs(false), true); $('skout').hidden = true; toast(t('Skin applied.')); skinInfo(); });
-  $('skrestore').onclick = guard(async () => { await api('skinrestore', { group: name }, true); $('skout').hidden = true; toast(t('Previous skin restored.')); skinInfo(); });
+  wireSkin('local', {
+    status: () => api('skin', { group: name }),
+    apply: (o, dry) => api('skinapply', { group: name, lang: o.lang, wiki: o.wiki, index_page: o.index_page, dry: dry ? '1' : '0' }, true).then(r => r.text),
+    restore: () => api('skinrestore', { group: name }, true),
+  });
+  remoteSkin(name, hub);
   const acct = async () => {
     const msg = $('acmsg'), box = $('acbox');
     let who;
@@ -1431,6 +1425,51 @@ async function checkOnServer(name) {
   p.hidden = false;
   p.textContent = none ? t('This project has no server yet: ask for it to be created as a new project there.') : t('The server does not list this project: ask for it to be created as a new project there.');
   $('publishnew').hidden = false;
+}
+
+// The skin of a repository, the same controls for the file here and for the server's.
+const skinPane = (x, note) => `<h2>${t('Skin')}</h2>
+    <p class="muted">${note}</p>
+    <p class="muted" id="${x}-skinstat"></p>
+    <div class="row"><select id="${x}-skl" aria-label="${t('Default language')}"><option value="fr">Français</option><option value="en">English</option><option value="ar">العربية</option></select>
+      <label><input type="checkbox" id="${x}-skw" checked> ${t('Starter wiki pages')}</label></div>
+    <div class="row"><input id="${x}-ski" aria-label="${t('home page, e.g. /wiki?name=en/Index (optional)')}" placeholder="${t('home page, e.g. /wiki?name=en/Index (optional)')}"></div>
+    <div class="row"><button type="button" id="${x}-skprev">${t('Preview')}</button><button type="button" class="primary" id="${x}-skapply">${t('Apply skin')}</button><button type="button" id="${x}-skrestore">${t('Restore previous skin')}</button></div>
+    <pre id="${x}-skout" hidden></pre>`;
+function wireSkin(x, on) {
+  const at = id => $(x + '-' + id);
+  const info = () => on.status().then(k => {
+    if (!at('skinstat')) return;
+    at('skinstat').textContent = !k.applied ? t('No ConfigMagic skin applied.')
+      : `${k.skin} v${k.version} · ` + (k.up_to_date ? t('up to date') : k.newer ? `${t('newer than this app')} (v${k.latest}): ${t('update the app')}` : `${t('update available')} (v${k.latest})`) + (k.edited ? ' · ' + t('edited by hand since') : '') + (k.index_page ? ' · ' + k.index_page : '');
+    at('skrestore').disabled = !k.has_backup;
+  }).catch(e => { if (at('skinstat')) { at('skinstat').textContent = t(e.message); at('skrestore').disabled = true; } });
+  const chosen = () => ({ lang: at('skl').value, wiki: at('skw').checked ? '1' : '0', index_page: at('ski').value.trim() });
+  at('skprev').onclick = guard(async () => { const o = at('skout'), text = await on.apply(chosen(), true); o.hidden = false; o.textContent = text.replace(/; /g, '\n').replace(/\. /g, '.\n'); });
+  at('skapply').onclick = guard(async () => { if (on.confirm && !confirm(on.confirm)) return; await on.apply(chosen(), false); at('skout').hidden = true; toast(t('Skin applied.')); info(); });
+  at('skrestore').onclick = guard(async () => { if (on.confirm && !confirm(on.confirm)) return; await on.restore(); at('skout').hidden = true; toast(t('Previous skin restored.')); info(); });
+  info();
+}
+// the server's copy is reached through the administration site, for those who administer it
+async function remoteSkin(name, hub) {
+  const say = text => { if (cur === name && $('rsmsg')) $('rsmsg').textContent = text; };
+  let address, who;
+  try {
+    address = ((await api('remote', { group: name })).text.match(/(https?|ssh|file):\/\/\S+/) || [''])[0];
+    if (!address) return say(t('This project has no server yet: ask for it to be created as a new project there.'));
+    if (!address.startsWith(hub)) return say(t('The server of this project is not one the administration site manages.'));
+    who = await api('admin', { op: 'whoami' });
+  } catch (e) { return say(t(e.message)); }
+  const project = address.slice(hub.length).replace(/\/+$/, '');
+  if (cur !== name || !$('rsbox')) return;
+  if (!who.projects.includes(project)) return say(t('You do not administer this project on the administration site.'));
+  $('rsbox').hidden = false;
+  wireSkin('remote', {
+    confirm: t('Change the skin of this project on the server, for everyone?'),
+    status: () => api('admin', { op: 'skin', project }).then(r => r.skin),
+    apply: (o, dry) => api('admin', { op: 'skin-apply', project, ...o, dry_run: dry ? '1' : '0' }, true).then(r => r.message),
+    restore: () => api('admin', { op: 'skin-restore', project }, true),
+  });
 }
 
 // The Local tab: the working folder, on one side, and the repository file, on the other.

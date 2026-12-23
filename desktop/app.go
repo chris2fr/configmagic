@@ -529,6 +529,21 @@ func (a *App) AdminOp(op, project, email, caps string) (any, error) {
 	return v, nil
 }
 
+// RemoteSkin reads ("skin"), applies ("skin-apply") or restores ("skin-restore") the skin of a
+// project on the server, through the administration site.
+func (a *App) RemoteSkin(op, project, lang, wiki, dryRun, indexPage string) (any, error) {
+	if !strings.HasPrefix(op, "skin") {
+		return nil, errors.New("unknown administration operation")
+	}
+	out, err := core.AdminOp(op, map[string]string{"project": project, "lang": lang, "wiki": wiki, "dry_run": dryRun, "index_page": indexPage})
+	if err != nil {
+		return nil, accessFail(err)
+	}
+	var v any
+	_ = json.Unmarshal(out, &v)
+	return v, nil
+}
+
 // SSOHosts lists the signed-in hosts (no secrets); SSOLogin starts a sign-in and
 // returns the code to show; SSOProgress is polled until it is done; SSOCancel and
 // SSOLogout end a waiting sign-in and forget a host.

@@ -69,6 +69,9 @@ var adminOps = map[string]struct {
 	"requests":       {"/api/requests", false, []string{"project"}},
 	"request-accept": {"/api/requests/accept", true, []string{"project", "id"}},
 	"request-refuse": {"/api/requests/refuse", true, []string{"project", "id"}},
+	"skin":           {"/api/skin", false, []string{"project"}},
+	"skin-apply":     {"/api/skin/apply", true, []string{"project", "lang", "wiki", "dry_run", "index_page"}},
+	"skin-restore":   {"/api/skin/restore", true, []string{"project"}},
 	"token-new":      {"/api/tokens/new", true, []string{"label", "days"}},
 	"token-revoke":   {"/api/tokens/revoke", true, []string{"id"}},
 }
@@ -107,6 +110,9 @@ func AdminOpAt(base, op string, args map[string]string) (json.RawMessage, error)
 		body := map[string]any{}
 		for _, k := range o.keys {
 			body[k] = args[k]
+			if k == "wiki" || k == "dry_run" {
+				body[k] = args[k] == "1"
+			}
 			if k == "days" {
 				n, _ := strconv.Atoi(args[k])
 				body[k] = n

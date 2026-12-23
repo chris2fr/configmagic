@@ -103,7 +103,7 @@ The interface is in English, French and Russian (EN | FR | RU at the top of the 
 
 **I need an older version.** **Base**, then **History**, shows the latest changes. Under **Local → Working Directory → Branches & tags**, **Go to version** returns to one; **Back to latest** returns.
 
-**The project's look.** The **Skin** section of the **Settings** tab applies the ConfigMagic skin to a project (preview first, restore any time): see [Skins](../admin/skins.md).
+**The project's look.** The ConfigMagic skin is applied from two places (preview first, restore any time): **Local → Fossil File → Skin** changes the repository file on your computer only, and **Remote → Skin**, for administrators, changes the project on the server for everyone. See [Skins](../admin/skins.md).
 
 **Managing people.** If your administrator has set it up, **Remote → Accounts** lists who has an account, creates one, changes rights, gives a new password or deletes it, from the app itself. Set the administration site's address in **Settings** first ([Administration site](../admin/site.md#from-the-desktop-app-and-the-browser-gui)). **Remote → Access requests** lists who is waiting to get in, to accept or refuse. **Open in admin.configmagic.com** shows the project on that site.
 

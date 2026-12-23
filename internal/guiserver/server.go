@@ -215,7 +215,8 @@ func (s *server) routes() http.Handler {
 			http.Error(w, "POST only", http.StatusMethodNotAllowed)
 			return
 		}
-		args := map[string]string{"project": q.Get("project"), "email": q.Get("email"), "caps": q.Get("caps"), "id": q.Get("id")}
+		args := map[string]string{"project": q.Get("project"), "email": q.Get("email"), "caps": q.Get("caps"), "id": q.Get("id"),
+			"lang": q.Get("lang"), "wiki": q.Get("wiki"), "dry_run": q.Get("dry_run"), "index_page": q.Get("index_page")}
 		out, err := core.AdminOp(op, args)
 		var v any
 		if err == nil {

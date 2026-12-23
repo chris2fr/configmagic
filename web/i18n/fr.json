@@ -525,5 +525,10 @@
   "The server cannot show the chat here yet: it needs configmagic-server v0.2.11 or later.": "Le serveur ne peut pas encore montrer la discussion ici : il faut configmagic-server v0.2.11 ou plus récent.",
   "Open the chat in the browser": "Ouvrir la discussion dans le navigateur",
   "(Auto-)Sync": "Synchro (auto)",
-  "Open in admin.configmagic.com": "Ouvrir dans admin.configmagic.com"
+  "Open in admin.configmagic.com": "Ouvrir dans admin.configmagic.com",
+  "Changes the repository file on this computer only: syncing does not carry the skin to the server.": "Ne change que le fichier de dépôt sur cet ordinateur : la synchronisation n’emporte pas le thème vers le serveur.",
+  "Changes the project on the server, for everyone who uses it.": "Change le projet sur le serveur, pour tous ceux qui s’en servent.",
+  "Change the skin of this project on the server, for everyone?": "Changer le thème de ce projet sur le serveur, pour tout le monde ?",
+  "The server of this project is not one the administration site manages.": "Le serveur de ce projet n’est pas géré par le site d’administration.",
+  "You do not administer this project on the administration site.": "Vous n’administrez pas ce projet sur le site d’administration."
 }
