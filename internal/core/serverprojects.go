@@ -54,11 +54,7 @@ func ListServerProjects() ServerProjects {
 	if err != nil || u.Host == "" {
 		return out
 	}
-	admin, _ := AdminURL(LoadPrefs().AdminURL)
-	isDefault := strings.TrimRight(hub, "/") == strings.TrimRight(DefaultServer, "/")
-	if admin == "" && isDefault {
-		admin = DefaultAdminSite
-	}
+	admin, _ := AdminSite()
 	stored := func(address string) bool {
 		a, err := url.Parse(address)
 		return err == nil && a.Host != "" && SignedInFor(a.Host)

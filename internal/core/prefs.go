@@ -160,6 +160,16 @@ func CloneBase() string {
 	return DefaultServer
 }
 
+// AdminSite is the administration site: the one set in Settings, else ConfigMagic's own when
+// the server is ConfigMagic's. With another server and nothing set, there is none.
+func AdminSite() (string, error) {
+	base, err := AdminURL(LoadPrefs().AdminURL)
+	if err != nil || base != "" || strings.TrimRight(CloneBase(), "/") != strings.TrimRight(DefaultServer, "/") {
+		return base, err
+	}
+	return AdminURL(DefaultAdminSite)
+}
+
 // Slug turns a project name into a plain file-name-friendly one: lower case, accents
 // removed, letters, digits and single - . _ only (nothing that needs %-encoding).
 func Slug(name string) string {

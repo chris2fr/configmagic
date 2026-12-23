@@ -52,7 +52,14 @@ func TestAdminOp(t *testing.T) {
 	defer srv.Close()
 	u, _ := url.Parse(srv.URL)
 
-	// nothing set up yet
+	// ConfigMagic's own site is the default, with ConfigMagic's server
+	if a, err := AdminSite(); err != nil || a != "https://admin.configmagic.com" {
+		t.Fatalf("default: %q %v", a, err)
+	}
+	// another server and nothing set: there is none
+	if err := SetPrefs(Prefs{CloneServer: "https://fossil.example.org/"}); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := AdminOp("users", nil); err == nil || !strings.Contains(err.Error(), "Settings") {
 		t.Fatalf("no address: %v", err)
 	}

@@ -84,7 +84,7 @@ func AdminWrites(op string) (known, write bool) {
 
 // AdminOp calls one operation on the administration site and returns its JSON answer.
 func AdminOp(op string, args map[string]string) (json.RawMessage, error) {
-	base, err := AdminURL(LoadPrefs().AdminURL)
+	base, err := AdminSite()
 	if err != nil {
 		return nil, err
 	}
