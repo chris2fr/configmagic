@@ -1,5 +1,7 @@
 # Orders
 
+**Alpha, off by default.** In the desktop app, turn on **CMDB (alpha)** and then **Orders (alpha)** in the settings.
+
 An **order** is a bundle a client approves: changes, work, equipment or a subscription, with or without a price.
 
 1. **Add…**, an order: the client, what is ordered, the changes it includes, the amount, when it was offered.

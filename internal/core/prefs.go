@@ -24,6 +24,7 @@ type Prefs struct {
 	SyncMinutes   int  `json:"sync_minutes,omitempty"`
 	NoUpdateCheck bool `json:"no_update_check,omitempty"` // do not say when a newer release is out
 	Inventory     bool `json:"inventory,omitempty"`       // alpha: show "Add…" and the inventory in the app
+	Orders        bool `json:"orders,omitempty"`          // alpha: offer orders among what the inventory keeps
 }
 
 var prefsMu sync.Mutex

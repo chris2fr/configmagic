@@ -1,5 +1,7 @@
 # Commandes
 
+**Version alpha, désactivée par défaut.** Dans l’application de bureau, activez **CMDB (alpha)** puis **Commandes (alpha)** dans les réglages.
+
 Une **commande** est un lot qu’un client accepte : des changements, du travail, du matériel ou un abonnement, avec ou sans prix.
 
 1. **Ajouter…**, une commande : le client, ce qui est commandé, les changements inclus, le montant, la date de l’offre.

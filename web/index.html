@@ -265,7 +265,9 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <label><input type="checkbox" id="s-update"> Tell me when a new version is out</label>
   <p class="hint">Asks GitHub for the latest release at most once a day. Nothing about you or your projects is sent.</p>
   <label><input type="checkbox" id="s-inventory"> CMDB (alpha)</label>
-  <p class="hint">Adds a CMDB screen to Base, on this computer’s copy: computers, servers, changes, orders and more. Still being tried out.</p>
+  <p class="hint">Adds a CMDB screen to Base, on this computer’s copy: computers, servers, changes and more. Still being tried out.</p>
+  <label><input type="checkbox" id="s-orders"> Orders (alpha)</label>
+  <p class="hint">Adds orders to the CMDB screen: what a client has approved. They may later move to a separate tool.</p>
   <label for="s-fossil">Fossil program</label>
   <input id="s-fossil" placeholder="(bundled or on your PATH)">
   <p class="hint" id="s-fossil-now"></p>
@@ -410,7 +412,7 @@ const desktopCalls = {
   askcreate: (A, p) => A.AskCreate(p.group, p.name || ''),
   cloneserver: (A, p) => A.SetCloneServer(p.url),
   opener: (A, p, post) => post ? A.SetOpener(p.group, p.command || '') : A.Opener(p.group),
-  prefs: (A, p, post) => post ? A.SetPrefs(p.opener || '', p.work_root || '', p.fossil_path || '', p.admin_url || '', p.clone_server || '', +p.sync_minutes || 0, p.no_update_check === '1', p.inventory === '1') : A.Prefs(),
+  prefs: (A, p, post) => post ? A.SetPrefs(p.opener || '', p.work_root || '', p.fossil_path || '', p.admin_url || '', p.clone_server || '', +p.sync_minutes || 0, p.no_update_check === '1', p.inventory === '1', p.orders === '1') : A.Prefs(),
   syncstatus: (A, p) => A.SyncStatus(p.group),
   newversion: (A) => A.NewVersion(),
   ssohosts: (A, p) => A.SSOHosts(),
@@ -1005,7 +1007,7 @@ const ROLES = { anonymous: 'p', subscriber: '7p', developer: 'v', reader: 'u', m
 const roleOf = c => /[as]/.test(c) ? 'admin' : /[5lq]/.test(c) ? 'moderator' : /[vi]/.test(c) ? 'developer' : c.includes('u') ? 'reader' : c === 'p' ? 'anonymous' : /^(?=.*7)[7p]+$/.test(c) ? 'subscriber' : /[ghjor2]/.test(c) && /^[ghjoprz27]+$/.test(c) ? 'reader' : '';
 // Inventory (alpha, switched on in Settings): adding or changing a record is a page of its own, not a window
 // that a stray click closes. What is typed is kept as a draft on this computer until it is saved or cleared.
-let inventoryOn = false;
+let inventoryOn = false, ordersOn = false;
 const draftKey = (group, path) => 'cm_draft:' + JSON.stringify([group, path || '']);
 const readDraft = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const writeDraft = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -1036,10 +1038,11 @@ async function addPage(group) {
   const key = draftKey(group), draft = readDraft(key) || { kind: 'computer', name: '', values: {} };
   const box = entryPage(group, t('Add…'));
   box.querySelector('.body').innerHTML = `
-    <label>${t('What')} <select class="kind"><optgroup label="${t('What we have')}"><option value="computer">${t('A computer')}</option><option value="equipment">${t('A piece of equipment')}</option><option value="subscription">${t('A subscription')}</option><option value="vault">${t('A password manager or vault')}</option><option value="server">${t('A server')}</option><option value="service">${t('A service')}</option><option value="access">${t('An access')}</option></optgroup><optgroup label="${t('What we do')}"><option value="change">${t('A change')}</option><option value="incident">${t('An incident')}</option><option value="problem">${t('A problem')}</option><option value="release">${t('A release')}</option><option value="campaign">${t('A test campaign')}</option><option value="environment">${t('An environment')}</option><option value="component">${t('A part of the architecture')}</option><option value="order">${t('An order')}</option></optgroup></select></label>
+    <label>${t('What')} <select class="kind"><optgroup label="${t('What we have')}"><option value="computer">${t('A computer')}</option><option value="equipment">${t('A piece of equipment')}</option><option value="subscription">${t('A subscription')}</option><option value="vault">${t('A password manager or vault')}</option><option value="server">${t('A server')}</option><option value="service">${t('A service')}</option><option value="access">${t('An access')}</option></optgroup><optgroup label="${t('What we do')}"><option value="change">${t('A change')}</option><option value="incident">${t('An incident')}</option><option value="problem">${t('A problem')}</option><option value="release">${t('A release')}</option><option value="campaign">${t('A test campaign')}</option><option value="environment">${t('An environment')}</option><option value="component">${t('A part of the architecture')}</option>${ordersOn ? `<option value="order">${t('An order')}</option>` : ''}</optgroup></select></label>
     <label>${t('Name')} <input class="aname" maxlength="80"></label><div class="qs"></div>`;
   const q = s => box.querySelector(s), l = lang, kind = q('.kind'), name = q('.aname'), qs = q('.qs'), err = q('.err');
   kind.value = draft.kind; name.value = draft.name;
+  if (!kind.value) kind.value = 'computer'; // a draft of a kind that is switched off
   const values = () => [...qs.querySelectorAll('.q')].map(x => x.value);
   const keep = () => {
     draft.kind = kind.value; draft.name = name.value;
@@ -1075,7 +1078,8 @@ async function addPage(group) {
 
 // What the project has, what is due first. Within two months is marked.
 async function cmdbView(group) {
-  const items = await api('inventory', { group });
+  // switched off, orders are not listed; their files stay where they are
+  const items = (await api('inventory', { group })).filter(i => ordersOn || i.kind !== 'order');
   const kinds = { computer: 'A computer', equipment: 'A piece of equipment', subscription: 'A subscription', vault: 'A password manager or vault', server: 'A server', service: 'A service', change: 'A change', incident: 'An incident', problem: 'A problem', release: 'A release', campaign: 'A test campaign', environment: 'An environment', component: 'A part of the architecture', order: 'An order' };
   const day = s => new Date(s + 'T00:00:00').toLocaleDateString(lang);
   const rows = items.map(i => `<tr data-kind="${i.kind}" class="${i.due && i.days < 0 ? 'late' : i.due && i.days <= 60 ? 'soon' : ''}">
@@ -1715,7 +1719,7 @@ document.addEventListener('input', e => {
 let cloneBase = 'https://fossil.configmagic.com/', urlTouched = false, nameTouched = false;
 const slug = (n) => n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9._]+/g, '-').replace(/^[-.]+|[-.]+$/g, '');
 function resetClone() { $('clonename').value = ''; $('cloneurl').value = cloneBase; urlTouched = nameTouched = false; }
-async function loadCloneBase() { try { const v = await api('prefs'); if (v.version) $('side-version').textContent = 'ConfigMagic ' + v.version; cloneBase = v.clone_base || cloneBase; inventoryOn = !!(v.prefs && v.prefs.inventory); if (!urlTouched && !$('clonename').value) $('cloneurl').value = cloneBase; } catch (e) {} }
+async function loadCloneBase() { try { const v = await api('prefs'); if (v.version) $('side-version').textContent = 'ConfigMagic ' + v.version; cloneBase = v.clone_base || cloneBase; inventoryOn = !!(v.prefs && v.prefs.inventory); ordersOn = !!v.prefs?.orders; if (!urlTouched && !$('clonename').value) $('cloneurl').value = cloneBase; } catch (e) {} }
 // the last part of an address, without the server's folder prefix (fossil~name)
 const nameOf = url => keyType(url.replace(/\/+$/, '').split('/').pop().replace(/\.fossil$/, '').split('~').pop());
 $('clonename').addEventListener('input', () => { nameTouched = !!$('clonename').value; if (!urlTouched) $('cloneurl').value = cloneBase + slug($('clonename').value); });
@@ -1852,7 +1856,7 @@ async function openSettings() {
   $('s-sync').value = String(p.sync_minutes || 0);
   if ($('s-sync').selectedIndex < 0) { $('s-sync').add(new Option(p.sync_minutes + ' min', p.sync_minutes)); $('s-sync').value = String(p.sync_minutes); }
   $('s-update').checked = !p.no_update_check;
-  $('s-inventory').checked = !!p.inventory;
+  $('s-inventory').checked = !!p.inventory; $('s-orders').checked = !!p.orders;
   $('s-opener').value = p.opener || ''; $('s-fossil').value = p.fossil_path || ''; $('s-admin').value = p.admin_url || ''; $('s-clone').value = p.clone_server || '';
   const f = v.fossil;
   $('s-fossil-now').textContent = t('Fossil in use:') + ' ' + (f.source === 'missing' ? t('not found') : `${f.version.split('\n')[0].replace(/^This is /, '').replace(/ \[.*$/, '')} (${t(fossilWhere[f.source])})`);
@@ -1908,7 +1912,7 @@ async function openManage() {
 $('mg-close').onclick = () => $('manage').close();
 $('s-cancel').onclick = () => $('settings').close();
 $('s-save').onclick = guard(async () => {
-  await api('prefs', { opener: $('s-opener').value, work_root: $('s-root').value, fossil_path: $('s-fossil').value, admin_url: $('s-admin').value, clone_server: $('s-clone').value, sync_minutes: $('s-sync').value, no_update_check: $('s-update').checked ? '' : '1', inventory: $('s-inventory').checked ? '1' : '' }, true);
+  await api('prefs', { opener: $('s-opener').value, work_root: $('s-root').value, fossil_path: $('s-fossil').value, admin_url: $('s-admin').value, clone_server: $('s-clone').value, sync_minutes: $('s-sync').value, no_update_check: $('s-update').checked ? '' : '1', inventory: $('s-inventory').checked ? '1' : '', orders: $('s-orders').checked ? '1' : '' }, true);
   checkNewVersion();
   setTheme($('s-theme').value);
   $('settings').close(); toast('Saved'); await loadCloneBase();
