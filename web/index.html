@@ -716,6 +716,15 @@ async function drawBase() {
   catch (e) { if (seq === baseSeq && mine === base) view.replaceChildren(mine.stack.length > 1 ? btn('← ' + t('Back'), baseBack) : '', note(trErr(e.message))); return; }
   if (seq !== baseSeq || mine !== base) return;
   if (a.signin) { baseWhere(mine.where); return; }
+  // a server older than v0.3.0 sends the wiki's pages without dates: its history has them
+  if (page.p === 'wiki' && !a.dates) {
+    try {
+      const dates = {};
+      for (const e of (await baseAsk('history', {})).entries || []) if (e.type === 'w' && /^[+:]/.test(e.comment)) dates[e.comment.slice(1)] ||= e.date;
+      a.dates = dates;
+    } catch (e) { console.warn('wiki dates:', e); }
+    if (seq !== baseSeq || mine !== base) return;
+  }
   view.replaceChildren(...[mine.stack.length > 1 ? btn('← ' + t('Back'), baseBack, { class: 'bback' }) : null, ...[BASE_VIEWS[page.p](a, page)].flat()].filter(Boolean));
 }
 
@@ -771,11 +780,10 @@ const BASE_VIEWS = {
         () => { forget(page.id + '/comment', page.id + '/title'); drawBase(); })];
   },
   wiki: a => {
-    // a server older than v0.3.0 sends no dates: by name, then, and nothing to choose
     const dated = a.dates && Object.keys(a.dates).length;
     const order = dated ? localStorage.getItem('cm_wiki_order') || 'new' : 'name';
     const names = order === 'new' ? [...a.pages].sort((x, y) => (a.dates[y] || '').localeCompare(a.dates[x] || '')) : a.pages;
-    const all = names.map(n => entryRow(n, dated ? a.dates[n] + ' UTC' : '', () => baseGo({ p: 'page', name: n })));
+    const all = names.map(n => entryRow(n, a.dates && a.dates[n] ? a.dates[n] + ' UTC' : '', () => baseGo({ p: 'page', name: n })));
     const find = el('input', { type: 'search', placeholder: t('Find a page'), 'aria-label': t('Find a page'), oninput: e => all.forEach((li, i) => { li.hidden = !names[i].toLowerCase().includes(e.target.value.toLowerCase()); }) });
     let sort = null;
     if (dated && a.pages.length > 1) {
