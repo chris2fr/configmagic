@@ -1,0 +1,22 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head>
+<body class="popup">
+<header><img src="icons/32.png" alt="" width="24" height="24">ConfigMagic</header>
+<main>
+  <section id="project" hidden>
+    <h2 id="name"></h2>
+    <button id="app" class="wide primary" data-i="openApp"></button>
+    <div id="pages" class="grid"></div>
+    <div class="row"><button id="console" data-i="console"></button><button id="admin" data-i="admin"></button></div>
+    <hr>
+  </section>
+  <p id="none" class="muted" data-i="noProject" hidden></p>
+  <form id="open" class="row"><input id="other" maxlength="64" autocomplete="off" spellcheck="false"><button data-i="open"></button></form>
+  <p class="links"><button type="button" id="server" data-i="server"></button><button type="button" id="options" data-i="options"></button></p>
+</main>
+<script src="links.js"></script>
+<script src="common.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

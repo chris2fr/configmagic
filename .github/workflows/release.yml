@@ -9,7 +9,7 @@ on:
     tags: ['v*']
     branches: [master, 'claude/**']
     # not applied to tag pushes
-    paths: ['desktop/**', 'mobile/**', 'web/**', 'vscode/**', 'fossil-bin/**', '.github/workflows/release.yml', '.github/desktop-matrix.json', 'scripts/fetch-fossil.sh', 'go.mod']
+    paths: ['desktop/**', 'mobile/**', 'web/**', 'vscode/**', 'browser/**', 'fossil-bin/**', '.github/workflows/release.yml', '.github/desktop-matrix.json', 'scripts/fetch-fossil.sh', 'go.mod']
   workflow_dispatch:
     inputs:
       tag:
@@ -348,17 +348,35 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: vscode, path: dist/* }
 
+  # The Chrome and Firefox extension (browser/), numbered like the release. It cannot block it.
+  browser:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG || github.ref }}
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: node --test browser/test/*.test.js
+      - name: Package
+        run: |
+          v="${TAG#v}"; v="${v%%-*}"; [ -n "$v" ] || v="0.0.1"
+          scripts/build-browser-ext.sh dist "$v"
+      - uses: actions/upload-artifact@v4
+        with: { name: browser, path: dist/* }
+
   publish:
     if: ${{ !cancelled() && (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') && needs.cli.result == 'success' && needs.desktop.result == 'success' && (needs.sign-windows.result == 'success' || needs.sign-windows.result == 'skipped') }}
     permissions:
       contents: write
-    needs: [cli, desktop, android, ios, vscode, sign-windows]
+    needs: [cli, desktop, android, ios, vscode, browser, sign-windows]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with: { ref: "${{ env.TAG || github.ref }}" }
       - uses: actions/download-artifact@v4
-        with: { path: out, pattern: "{cli,desktop-*,mobile-*,vscode}", merge-multiple: true }
+        with: { path: out, pattern: "{cli,desktop-*,mobile-*,vscode,browser}", merge-multiple: true }
       # after the others: the signed programs take the place of the unsigned ones
       - uses: actions/download-artifact@v4
         if: needs.sign-windows.result == 'success'

@@ -1,0 +1,80 @@
+{
+ "name": {
+  "message": "ConfigMagic"
+ },
+ "description": {
+  "message": "Со страницы проекта ConfigMagic — к его заявкам, вики, файлам и прочему, или откройте его в приложении."
+ },
+ "openApp": {
+  "message": "Открыть в приложении ConfigMagic"
+ },
+ "home": {
+  "message": "Главная"
+ },
+ "tickets": {
+  "message": "Заявки"
+ },
+ "wiki": {
+  "message": "Вики"
+ },
+ "forum": {
+  "message": "Форум"
+ },
+ "files": {
+  "message": "Файлы"
+ },
+ "history": {
+  "message": "История"
+ },
+ "branches": {
+  "message": "Ветки"
+ },
+ "tags": {
+  "message": "Метки"
+ },
+ "chat": {
+  "message": "Чат"
+ },
+ "console": {
+  "message": "Консоль"
+ },
+ "admin": {
+  "message": "Admin"
+ },
+ "noProject": {
+  "message": "Эта страница не является проектом ConfigMagic."
+ },
+ "projectName": {
+  "message": "имя проекта"
+ },
+ "open": {
+  "message": "Открыть"
+ },
+ "server": {
+  "message": "Сервер"
+ },
+ "options": {
+  "message": "Настройки"
+ },
+ "optionsHelp": {
+  "message": "Меняйте только для своего сервера. Оставьте пустым, если такого сайта на нём нет."
+ },
+ "fossilAddress": {
+  "message": "Страницы проектов (Fossil)"
+ },
+ "adminAddress": {
+  "message": "Администрирование"
+ },
+ "consoleAddress": {
+  "message": "Консоль"
+ },
+ "save": {
+  "message": "Сохранить"
+ },
+ "saved": {
+  "message": "Сохранено."
+ },
+ "badAddress": {
+  "message": "Непригодный адрес (только https):"
+ }
+}

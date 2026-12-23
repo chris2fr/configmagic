@@ -2,6 +2,11 @@
 
 Things noticed and not done yet. Newest first. Delete a line when it is done.
 
+## Browser extension (added 2026-12-23)
+
+- **Untried** in the real Chrome and Firefox, on the real sites; the app link from the popup above all.
+- **Not in the stores** (Chrome Web Store, addons.mozilla.org): Firefox forgets it on closing until Mozilla signs it. Not on the download page yet.
+
 ## Server, after v0.3.2 (added 2026-12-23)
 
 - **Project creation failed** ("fossil new", code 1) for two requests of 2026-12-20; cause unknown, to be read in the creation service’s log. Both were cleared from the administration page.

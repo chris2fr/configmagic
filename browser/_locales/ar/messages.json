@@ -1,0 +1,80 @@
+{
+ "name": {
+  "message": "ConfigMagic"
+ },
+ "description": {
+  "message": "انتقل من صفحة مشروع ConfigMagic إلى تذاكره وويكيه وملفاته وغيرها، أو افتحه في تطبيق ConfigMagic."
+ },
+ "openApp": {
+  "message": "افتح في تطبيق ConfigMagic"
+ },
+ "home": {
+  "message": "الرئيسية"
+ },
+ "tickets": {
+  "message": "التذاكر"
+ },
+ "wiki": {
+  "message": "الويكي"
+ },
+ "forum": {
+  "message": "المنتدى"
+ },
+ "files": {
+  "message": "الملفات"
+ },
+ "history": {
+  "message": "السجل"
+ },
+ "branches": {
+  "message": "الفروع"
+ },
+ "tags": {
+  "message": "الوسوم"
+ },
+ "chat": {
+  "message": "الدردشة"
+ },
+ "console": {
+  "message": "وحدة التحكم"
+ },
+ "admin": {
+  "message": "الإدارة"
+ },
+ "noProject": {
+  "message": "هذه الصفحة ليست مشروع ConfigMagic."
+ },
+ "projectName": {
+  "message": "اسم المشروع"
+ },
+ "open": {
+  "message": "افتح"
+ },
+ "server": {
+  "message": "الخادم"
+ },
+ "options": {
+  "message": "الإعدادات"
+ },
+ "optionsHelp": {
+  "message": "غيّر هذه فقط لخادمك الخاص. اترك الحقل فارغًا إن لم يكن لخادمك هذا الموقع."
+ },
+ "fossilAddress": {
+  "message": "صفحات المشاريع (Fossil)"
+ },
+ "adminAddress": {
+  "message": "الإدارة"
+ },
+ "consoleAddress": {
+  "message": "وحدة التحكم"
+ },
+ "save": {
+  "message": "حفظ"
+ },
+ "saved": {
+  "message": "تم الحفظ."
+ },
+ "badAddress": {
+  "message": "عنوان غير صالح (https فقط):"
+ }
+}
