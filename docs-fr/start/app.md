@@ -41,6 +41,8 @@ Si le dossier ou le fichier de dépôt d’un projet disparaît de votre ordinat
 
 **Dans l'autre sens.** Pour un projet commencé sur votre poste, ouvrez-le, puis dans son onglet **Distant** appuyez sur **Le créer sur le serveur…**, et une fois créé sur **Envoyer (push)** : tout est envoyé. Le projet doit être neuf sur le serveur : Fossil refuse d’envoyer un projet vers un projet du serveur d’une autre identité. Pour travailler sur un projet qui y existe déjà, clonez-le.
 
+L’onglet **Distant** a un bouton par écran : **Adresse**, **Synchro (auto)**, **Comptes**, **Demandes d’accès** et, pour les administrateurs, **Ouvrir dans admin.configmagic.com**.
+
 **L’adresse du serveur.** L’onglet **Distant** ne demande que le nom du projet sur le serveur : l’adresse est celle du serveur (`https://fossil.configmagic.com/`, ou celle de **Réglages → Serveur pour Cloner**) suivie de ce nom. Tapez un nom et appuyez sur **Définir le serveur**.
 
 Si vous avez déjà un projet sur votre ordinateur, utilisez **Ouvrir un existant** pour un dossier, ou **Importer un fichier** pour un fichier `.fossil`.
@@ -102,7 +104,7 @@ L'interface existe en anglais, en français et en russe (EN | FR | RU en haut du
 
 **L'aspect du projet.** La section **Thème** de l’onglet **Paramètres** applique le thème ConfigMagic à un projet (aperçu d'abord, rétablissement à tout moment) : voir [Thèmes](../admin/skins.md).
 
-**Gérer les personnes.** Si votre administrateur l'a mis en place, la section **Comptes** du projet liste qui a un compte, en crée un, change les droits, donne un nouveau mot de passe ou supprime, depuis l'application elle-même. Réglez d'abord l'adresse du site d'administration dans **Réglages** ([Site d'administration](../admin/site.md#depuis-lapplication-de-bureau-et-linterface-web)).
+**Gérer les personnes.** Si votre administrateur l'a mis en place, **Distant → Comptes** liste qui a un compte, en crée un, change les droits, donne un nouveau mot de passe ou supprime, depuis l'application elle-même. Réglez d'abord l'adresse du site d'administration dans **Réglages** ([Site d'administration](../admin/site.md#depuis-lapplication-de-bureau-et-linterface-web)). **Distant → Demandes d’accès** liste qui attend pour entrer, à accepter ou refuser. **Ouvrir dans admin.configmagic.com** montre le projet sur ce site.
 
 **« Accès refusé » au clonage ou à la synchronisation.** Le serveur a répondu, mais pas en votre faveur. L'application montre qui il a vu (votre e-mail et votre compte Fossil, d'après votre connexion), ce qui a été refusé (lire, copier, envoyer des changements) et une demande toute prête. **Copiez la demande** et envoyez-la à la personne qui gère ce serveur ; elle vous ajoute dans le [site d'administration](../admin/site.md). Si c'est la connexion qui n'a pas été acceptée, utilisez à nouveau **Mon compte**, et vérifiez votre mot de passe Fossil si vous en gardez un.
 

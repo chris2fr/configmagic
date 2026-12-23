@@ -41,6 +41,8 @@ To start a project that does not exist on the server yet, press **Create it on t
 
 **The other way round.** For a project you started on your machine, open it, then on its **Remote** tab press **Create it on the server…**, and once it exists press **Push**: everything is sent. The project must be new on the server: Fossil refuses to send a project to a server project that has a different identity. To work on a project that already exists there, clone it instead.
 
+The **Remote** tab has one button per screen: **Address**, **(Auto-)Sync**, **Accounts**, **Access requests** and, for administrators, **Open in admin.configmagic.com**.
+
 **The server address.** The **Remote** tab asks only for the project’s name on the server: the address is the server’s (`https://fossil.configmagic.com/`, or the one in **Settings → Server for Clone**) followed by that name. Type a name and press **Set remote**.
 
 If you already have a project on your computer, use **Open Existing** for a folder, or **Import File** for a `.fossil` file.
@@ -103,7 +105,7 @@ The interface is in English, French and Russian (EN | FR | RU at the top of the 
 
 **The project's look.** The **Skin** section of the **Settings** tab applies the ConfigMagic skin to a project (preview first, restore any time): see [Skins](../admin/skins.md).
 
-**Managing people.** If your administrator has set it up, the project's **Accounts** section lists who has an account, creates one, changes rights, gives a new password or deletes it, from the app itself. Set the administration site's address in **Settings** first ([Administration site](../admin/site.md#from-the-desktop-app-and-the-browser-gui)).
+**Managing people.** If your administrator has set it up, **Remote → Accounts** lists who has an account, creates one, changes rights, gives a new password or deletes it, from the app itself. Set the administration site's address in **Settings** first ([Administration site](../admin/site.md#from-the-desktop-app-and-the-browser-gui)). **Remote → Access requests** lists who is waiting to get in, to accept or refuse. **Open in admin.configmagic.com** shows the project on that site.
 
 **"Access denied" when I clone or sync.** The server answered, but not for you. The app shows who it saw (your e-mail and Fossil account, from your sign-in), what was refused (read, copy, send changes) and a ready-made request. **Copy the request** and send it to the person who runs that server; they add you in the [administration site](../admin/site.md). If instead it says the sign-in was not accepted, use **My account** again, and check your Fossil password if you keep one.
 

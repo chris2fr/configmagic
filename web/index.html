@@ -34,6 +34,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   .group:hover { background:var(--bg); } .group.sel { background:var(--accent); color:#fff; }
   .remoteonly { display:block; width:100%; margin:0; padding:8px 10px; border:0; border-radius:6px; background:none; color:var(--muted); font:inherit; text-align:start; overflow-wrap:anywhere; }
   .remoteonly:hover { background:var(--bg); } .remoteonly.sel { background:var(--accent); color:#fff; } .side-head { margin:10px 10px 2px; font-size:12px; text-transform:uppercase; letter-spacing:.05em; }
+  .subnav .mark:not(:empty) { margin-inline-start:6px; }
   .subnav { margin-top:10px; } .subnav button[aria-current], [data-work][aria-current] { border-color:var(--accent); box-shadow:inset 0 -3px var(--accent); font-weight:600; }
   .crumbs { margin:10px 0 2px; overflow-wrap:anywhere; } .tree li { padding:2px 0; overflow-wrap:anywhere; } .tree button { margin:0; } input.grow { flex:1 1 16rem; min-width:0; }
   .badge { background:var(--bad); color:var(--on-bad,#fff); border-radius:10px; padding:0 7px; font-size:12px; }
@@ -621,7 +622,7 @@ function baseSync() {
   if (!b) return;
   b.hidden = !base.local || !!base.remote;
   b.textContent = t('Configure remote');
-  b.onclick = () => { showTab('server'); $('rname').focus(); };
+  b.onclick = () => { showTab('server'); showRemoteView('address'); $('rname').focus(); };
 }
 // how this project syncs by itself, said under the Sync button
 async function showAutosync(name) {
@@ -638,7 +639,7 @@ async function headSync(name) {
   const b = $('hsync');
   $('headsync').hidden = false;
   showAutosync(name);
-  $('hauto').onclick = () => { showTab('server'); $('autosync').scrollIntoView({ block: 'center' }); $('autosync').focus(); };
+  $('hauto').onclick = () => { showTab('server'); showRemoteView('sync'); $('autosync').scrollIntoView({ block: 'center' }); $('autosync').focus(); };
   b.onclick = guard(async () => {
     b.disabled = true; toast('Syncing…');
     try { const r = await api('sync', { group: name }, true); toast(r.text || 'Synced'); }
@@ -1053,6 +1054,17 @@ function editPage(group, item) {
 }
 
 // what the Local tab shows, kept while the same project is shown
+let remoteView = 'address', syncFailed = false, asking = 0;
+function showRemoteView(view) {
+  remoteView = view;
+  for (const b of document.querySelectorAll('[data-remote]')) { const on = b.dataset.remote === view; if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); $('remote-' + b.dataset.remote).hidden = !on; }
+  if ($('acrow')) $('acrow').hidden = !((view === 'accounts' || view === 'requests') && $('acproj').options.length > 1);
+}
+// the Remote tab's mark: a failed sync first, else how many people are waiting
+function markRemote() {
+  markTab('server', syncFailed ? '!' : asking ? String(asking) : '', t(syncFailed ? 'Last attempt failed:' : 'Access requests'));
+  if ($('mark-requests')) $('mark-requests').textContent = asking ? String(asking) : '';
+}
 let curServer = '', localView = 'work', workView = 'files', workPath = '';
 const basePanel = () => `<div class="panel" role="tabpanel" id="panel-base" aria-labelledby="tab-base" tabindex="0" hidden>
     <div class="row"><button type="button" id="bsync" class="primary" hidden></button></div>
@@ -1112,7 +1124,7 @@ function showGone(name, st) {
 
 const select = guard(async name => {
   showPage(null);
-  if (name !== cur) { tab = 'base'; localView = 'work'; workView = 'files'; workPath = ''; }
+  if (name !== cur) { tab = 'base'; localView = 'work'; workView = 'files'; workPath = ''; remoteView = 'address'; syncFailed = false; asking = 0; }
   cur = name; curServer = ''; loadGroups();
   const state = await api('work', { group: name, op: 'state' }, true);
   if (cur !== name) return;
@@ -1193,24 +1205,41 @@ const select = guard(async name => {
     </div>
     ${basePanel()}
     <div class="panel" role="tabpanel" id="panel-server" aria-labelledby="tab-server" tabindex="0" hidden>
-    <section class="pane">
+    <div class="row subnav" role="group" aria-label="Remote"><button type="button" data-remote="address">Address</button><button type="button" data-remote="sync">(Auto-)Sync</button><button type="button" data-remote="accounts">Accounts</button><button type="button" data-remote="requests">${t('Access requests')}<b class="mark" id="mark-requests"></b></button><button type="button" id="adminui" title="This project on the administration site: people and access" hidden>Open in admin.configmagic.com</button></div>
+    <div class="row" id="acrow" hidden><label for="acproj">Project on the administration site</label><select id="acproj"></select></div>
+    <section class="pane" id="remote-address">
     <h2>Address</h2>
-    <div class="row"><code class="muted" id="hubprefix"></code><input class="key grow" id="rname" aria-label="Name" placeholder="name" autocapitalize="none" spellcheck="false"><button id="setremote">Set remote</button><button id="remoteui" title="The Fossil of this project on its server">Open Remote</button><button id="adminui" title="This project on the administration site: people and access" hidden>Administrate Remote</button></div>
+    <div class="row"><code class="muted" id="hubprefix"></code><input class="key grow" id="rname" aria-label="Name" placeholder="name" autocapitalize="none" spellcheck="false"><button id="setremote">Set remote</button><button id="remoteui" title="The Fossil of this project on its server">Open Remote</button></div>
     <p class="muted" id="rother" hidden></p>
+    <p class="muted" id="notonserver" role="status" hidden></p>
+    <div class="row"><button id="publishnew" class="primary" hidden>Create it on the server…</button></div>
     <p id="account"></p>
     <details id="ownpw" hidden><summary>This project needs its own password</summary>
       <p class="hint">Only if the server asks for one. It is used with your sign-in for every project on this server, and kept in the keychain when there is one.</p>
       <div class="row"><input id="fuser" aria-label="Fossil user name" placeholder="Fossil user name" autocomplete="off"><input id="fpass" type="password" aria-label="Fossil password" placeholder="Fossil password" autocomplete="off"><button type="button" id="fsave">Save</button></div>
     </details>
     </section>
-    <section class="pane">
-    <h2>Remote &amp; sync</h2>
+    <section class="pane" id="remote-sync">
+    <h2>(Auto-)Sync</h2>
     <div class="row" id="transfer"><button id="push">Push</button><button id="pull">Pull</button></div>
-    <p class="muted" id="notonserver" role="status" hidden></p>
-    <div class="row"><button id="publishnew" class="primary" hidden>Create it on the server…</button></div>
     <div class="row"><label for="autosync">Auto-sync</label><select id="autosync"></select><button id="checksync">Check auto-sync</button></div>
     <p class="muted" id="syncstate" role="status"></p>
     <ul id="syncsteps" aria-live="polite"></ul>
+    </section>
+    <section class="pane" id="remote-accounts">
+    <h2>Accounts</h2>
+    <p class="muted" id="acmsg">…</p>
+    <div id="acbox" hidden>
+      <p id="acpw" role="status" hidden></p>
+      <table id="actable"><caption class="muted">Accounts of this project</caption><thead><tr><th scope="col">Account</th><th scope="col">Rights</th><th scope="col">Actions</th></tr></thead><tbody></tbody></table>
+      <div class="row"><input id="acemail" placeholder="e-mail of the new account"><select id="accaps" aria-label="Rights"><option value="p">Anonymous</option><option value="7p">Subscriber</option><option value="v" selected>Developer</option><option value="u">Reader</option><option value="v5lq">Moderator</option><option value="a">Administrator</option></select><button class="primary" id="accreate">Create account</button></div>
+      <p class="muted">${t('Developer: keeps the records and makes changes. Reader: consults them. Moderator: a developer who also approves what waits. Subscriber: only signs up for e-mail notices. Anonymous: only what the project gives anyone signed in. Administrator: manages the accounts.')}</p>
+    </div>
+    </section>
+    <section class="pane" id="remote-requests">
+    <h2>Access requests</h2>
+    <p class="muted" id="rqmsg" role="status">…</p>
+    <ul id="rqlist" class="plain"></ul>
     </section>
     </div>
     <div class="panel" role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" tabindex="0" hidden>
@@ -1225,18 +1254,6 @@ const select = guard(async name => {
     <div class="row"><input id="ski" placeholder="home page, e.g. /wiki?name=en/Index (optional)"></div>
     <div class="row"><button id="skprev">Preview</button><button class="primary" id="skapply">Apply skin</button><button id="skrestore">Restore previous skin</button></div>
     <pre id="skout" hidden></pre>
-    <h2>Accounts</h2>
-    <p class="muted" id="acmsg">…</p>
-    <div id="acbox" hidden>
-      <div class="row"><label for="acproj">Project on the administration site</label><select id="acproj"></select></div>
-      <p id="acpw" role="status" hidden></p>
-      <table id="actable"><caption class="muted">Accounts of this project</caption><thead><tr><th scope="col">Account</th><th scope="col">Rights</th><th scope="col">Actions</th></tr></thead><tbody></tbody></table>
-      <div class="row"><input id="acemail" placeholder="e-mail of the new account"><select id="accaps" aria-label="Rights"><option value="p">Anonymous</option><option value="7p">Subscriber</option><option value="v" selected>Developer</option><option value="u">Reader</option><option value="v5lq">Moderator</option><option value="a">Administrator</option></select><button class="primary" id="accreate">Create account</button></div>
-      <p class="muted">${t('Developer: keeps the records and makes changes. Reader: consults them. Moderator: a developer who also approves what waits. Subscriber: only signs up for e-mail notices. Anonymous: only what the project gives anyone signed in. Administrator: manages the accounts.')}</p>
-      <h3>Access requests</h3>
-      <p class="muted" id="rqmsg" role="status"></p>
-      <ul id="rqlist" class="plain"></ul>
-    </div>
     </div>`;
   // the address is the hub's, then the project's name there; an address elsewhere is only said
   const hub = cloneBase.replace(/\/*$/, '/');
@@ -1250,6 +1267,8 @@ const select = guard(async name => {
   }).catch(() => {});
   fillSyncModes($('autosync'));
   api('syncmode', { group: name }).then(r => fillSyncModes($('autosync'), r.mode)).catch(() => {});
+  document.querySelectorAll('[data-remote]').forEach(b => b.onclick = () => showRemoteView(b.dataset.remote));
+  showRemoteView(remoteView);
   showSyncState(name);
   showAccount(name);
   wireLocal(name);
@@ -1326,13 +1345,14 @@ const select = guard(async name => {
   const acct = async () => {
     const msg = $('acmsg'), box = $('acbox');
     let who;
-    try { who = await api('admin', { op: 'whoami' }); } catch (e) { msg.textContent = t(e.message); box.hidden = true; return; }
-    if (!who.projects.length) { msg.textContent = t('You do not administer any project on the administration site.'); box.hidden = true; return; }
+    try { who = await api('admin', { op: 'whoami' }); } catch (e) { msg.textContent = $('rqmsg').textContent = t(e.message); box.hidden = true; return; }
+    if (!who.projects.length) { msg.textContent = $('rqmsg').textContent = t('You do not administer any project on the administration site.'); box.hidden = true; return; }
     msg.textContent = t('Signed in as') + ' ' + who.email;
     box.hidden = false;
     const sel = $('acproj');
     sel.innerHTML = who.projects.map(p => `<option>${esc(p)}</option>`).join('');
     if (who.projects.includes(name)) sel.value = name;
+    showRemoteView(remoteView);
     const load = guard(async () => {
       const r = await api('admin', { op: 'users', project: sel.value });
       $('actable').querySelector('tbody').innerHTML = r.users.map((u, i) => `<tr><th scope="row">${esc(u.login)}</th>
@@ -1354,7 +1374,7 @@ const select = guard(async name => {
     const loadReq = guard(async () => {
       const r = await api('admin', { op: 'requests', project: sel.value });
       $('rqmsg').textContent = !r.configured ? t('Requests are not set up on the administration site.') : r.requests.length ? '' : t('No requests are waiting.');
-      markTab('settings', r.requests.length ? String(r.requests.length) : '', t('Access requests'));
+      asking = r.requests.length; markRemote();
       // the message is free text written by the person asking: it goes in as text, never as markup
       $('rqlist').innerHTML = r.requests.map((q, i) => `<li><strong>${esc(q.email)}</strong>${q.service ? ' · ' + esc(q.service) : ''}${q.date ? ' · ' + esc(q.date.slice(0, 10)) : ''}
         <div class="rqmsg" data-i="${i}"></div>
@@ -1726,7 +1746,7 @@ async function showSyncState(name) {
     b.onclick = guard(() => signInAgain(s.error.split(' ')[0], s.error.includes('Fossil account')));
     el.append(' ', b);
   }
-  markTab('server', s.error ? '!' : '', t('Last attempt failed:'));
+  syncFailed = !!s.error; markRemote();
   showSyncState.t = setTimeout(() => showSyncState(name), 30000);
 }
 async function checkNewVersion() {
