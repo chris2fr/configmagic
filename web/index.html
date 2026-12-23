@@ -1214,21 +1214,15 @@ function showGone(name, st) {
   showRemoteOnly({ title: name, remote: st.remote, note: note + ' ' + how, label: st.has_file ? 'Restore from the file' : '', clone: back, needs });
 }
 
-// The folder changes behind the app's back: what it holds is read again when it is looked at,
-// keeping the commit message and the files already ticked.
-async function rescan(name) {
-  const msg = $('cmsg') ? $('cmsg').value : '';
-  const was = document.activeElement, at = was && (was.id ? '#' + was.id : was.dataset.work ? `[data-work="${was.dataset.work}"]` : was.dataset.local ? `[data-local="${was.dataset.local}"]` : '');
-  const ticked = [...document.querySelectorAll('#panel-changes .pick:checked')].map(x => x.value);
-  await select(name);
-  if (cur !== name) return;
-  if ($('cmsg') && msg) $('cmsg').value = msg;
-  const picks = [...document.querySelectorAll('#panel-changes .pick')];
-  picks.forEach(x => { x.checked = ticked.includes(x.value); });
-  if ($('track')) $('track').disabled = !picks.some(x => x.checked);
-  if (at && document.querySelector(at)) document.querySelector(at).focus();
+// The folder changes behind the app's back: what it holds is read again when it is looked at.
+const rescan = name => select(name, true);
+// what is being typed or ticked on the Local tab, taken just before the view is drawn again
+function localState() {
+  const was = document.activeElement;
+  return { msg: $('cmsg') ? $('cmsg').value : '', ticked: [...document.querySelectorAll('#panel-changes .pick:checked')].map(x => x.value),
+    at: !was ? '' : was.id ? '#' + was.id : was.dataset.work ? `[data-work="${was.dataset.work}"]` : was.dataset.local ? `[data-local="${was.dataset.local}"]` : '' };
 }
-const select = guard(async name => {
+const select = guard(async (name, keep) => {
   showPage(null);
   if (name !== cur) { tab = 'base'; localView = 'work'; workView = 'files'; workPath = ''; remoteView = 'address'; syncFailed = false; asking = 0; }
   cur = name; curServer = ''; loadGroups();
@@ -1247,6 +1241,7 @@ const select = guard(async name => {
     <ul class="untracked">${st.extras.map(f => `<li><label><input type="checkbox" class="pick" value="${esc(f)}"> ${esc(f)}</label></li>`).join('')}</ul>
     <div class="row"><button type="button" id="track" disabled>${t('Add the chosen files')}</button><button type="button" class="link" id="pickall">${t('Choose all')}</button></div>` : '';
   $('ptitle').textContent = name; $('ptitle').hidden = false;
+  const kept = keep ? localState() : null;
   $('view').innerHTML = `
     <div class="tabs" role="tablist" aria-label="${t('Project')}">
       <button role="tab" id="tab-base" aria-controls="panel-base"><span>Base</span></button>
@@ -1392,6 +1387,12 @@ const select = guard(async name => {
     picks.forEach(x => x.onchange = choose);
     $('pickall').onclick = () => { const all = picked().length < picks.length; picks.forEach(x => { x.checked = all; }); choose(); };
     $('track').onclick = guard(async () => { await api('track', { group: name, body: { files: picked() } }, true); select(name); });
+  }
+  if (kept) {
+    if ($('cmsg')) $('cmsg').value = kept.msg;
+    picks.forEach(x => { x.checked = kept.ticked.includes(x.value); });
+    if (picks.length) choose();
+    if (kept.at && document.querySelector(kept.at)) document.querySelector(kept.at).focus();
   }
   document.querySelectorAll('.untrack').forEach(b => b.onclick = guard(async () => { await api('untrack', { group: name, file: b.dataset.file }, true); select(name); }));
   wireBase();
