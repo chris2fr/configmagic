@@ -10,8 +10,10 @@ import (
 	"net/http"
 	"path/filepath"
 	"strings"
+	"sync"
 
 	"github.com/chris2fr/configmagic/internal/auth"
+	"github.com/chris2fr/configmagic/internal/core"
 )
 
 type localRepo struct{ file, login string }
@@ -57,5 +59,27 @@ func Local(file, login string) http.Handler {
 	s.wikiRoutes(mux)
 	s.forumRoutes(mux)
 	s.wikiMoveRoutes(mux)
-	return mux
+	return keepSettings(file, mux)
+}
+
+// Writing to the forum goes through Fossil's web pages, which need the repository to accept
+// the name handed to them. On a server that is how the doors work; a person's own file is
+// left as it was.
+var localWrite sync.Mutex
+
+func keepSettings(file string, next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		if !strings.Contains(req.URL.Path, "/forum/") {
+			next.ServeHTTP(w, req)
+			return
+		}
+		localWrite.Lock()
+		defer localWrite.Unlock()
+		sql := func(q string) (string, error) { return core.RunFossil(filepath.Dir(file), "sql", "-R", file, q) }
+		had, err := sql("SELECT count(*) FROM config WHERE name='remote_user_ok'")
+		if err == nil && strings.TrimSpace(had) == "0" {
+			defer func() { _, _ = sql("DELETE FROM config WHERE name='remote_user_ok'") }()
+		}
+		next.ServeHTTP(w, req)
+	})
 }

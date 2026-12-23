@@ -42,6 +42,10 @@ func TestLocal(t *testing.T) {
 		t.Error(page)
 	}
 	call("forum/save", nil, map[string]any{"title": "Hello", "text": "first post", "reply": ""})
+	// the person's file is left as it was
+	if out, err := core.RunFossil(dir, "sql", "SELECT count(*) FROM repository.config WHERE name='remote_user_ok'"); err != nil || strings.TrimSpace(out) != "0" {
+		t.Errorf("remote_user_ok was left set: %q %v", out, err)
+	}
 	threads := call("forum", nil, nil)["threads"].([]any)
 	if len(threads) != 1 {
 		t.Fatal(threads)
