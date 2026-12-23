@@ -121,7 +121,7 @@
   "this folder is not a project": "ce dossier n’est pas un projet",
   "this project's server has no ConfigMagic pages: it can be used in Local": "le serveur de ce projet n’a pas les pages de ConfigMagic : utilisez Local",
   "the server does not list this project for your account": "le serveur ne liste pas ce projet pour votre compte",
-  "the chat lives on the server: switch to Remote": "la discussion est sur le serveur : passez à Distant",
+  "the chat lives on the server: switch to Remote": "le chat est sur le serveur : passez à Distant",
   "this project has no default user: set one with fossil user default": "ce projet n’a pas d’utilisateur par défaut : définissez-en un avec fossil user default",
   "the server does not have this yet: it needs a newer ConfigMagic": "le serveur ne sait pas encore le faire : il lui faut un ConfigMagic plus récent",
   "choose the files to add": "choisissez les fichiers à ajouter",

@@ -216,7 +216,7 @@
     <string name="post_waiting">En attente d’approbation</string>
     <string name="post_deleted">Message supprimé</string>
     <string name="posts_waiting">%1$d en attente</string>
-    <string name="chat">Discussion</string>
+    <string name="chat">Chat</string>
     <string name="chat_message">Message</string>
     <string name="chat_send">Envoyer</string>
     <string name="update_now">Chercher une mise à jour</string>

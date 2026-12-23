@@ -3,7 +3,7 @@
 <div class="cm-get" markdown="0">
 <a class="cm-dl" href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-windows-amd64-setup.exe"><strong>⬇ Installateur Windows</strong><span>ConfigMagic-windows-amd64-setup.exe (à partir de v0.2.0)</span></a>
 <a class="cm-dl" href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-linux-amd64.tar.gz"><strong>⬇ Installeur Linux</strong><span>ConfigMagic-linux-amd64.tar.gz : décompressez, puis lancez ./install.sh</span></a>
-<a class="cm-dl" href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-android.apk"><strong>⬇ Application Android</strong><span>ConfigMagic-android.apk : wiki, tickets, forum, discussion, lecture des fichiers et administration ; elle se met à jour elle-même</span></a>
+<a class="cm-dl" href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-android.apk"><strong>⬇ Application Android</strong><span>ConfigMagic-android.apk : wiki, tickets, forum, chat, lecture des fichiers et administration ; elle se met à jour elle-même</span></a>
 <a class="cm-dl" href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-vscode.vsix"><strong>⬇ Extension VS Code</strong><span>ConfigMagic-vscode.vsix : les changements du projet, la validation et la synchronisation dans VS Code</span></a>
 </div>
 <p class="cm-get-note">VS Code : <a href="../start/vscode/">comment installer l’extension</a>.</p>

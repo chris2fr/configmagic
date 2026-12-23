@@ -48,6 +48,6 @@ Dans l’application Android, ouvrez un projet, puis **Forum** : lisez les fils,
 
 Les boutons n’apparaissent qu’avec les droits du forum : `2` (lire), `3` (écrire), `4` (écrire sans modération). Les développeurs les reçoivent du compte `developer` du projet (voir [le site d’administration](../admin/site.md)). Sans `4`, un message attend une personne modératrice. Sous un message, vous pouvez alors **modifier** ou **supprimer** les vôtres (l’administration, tous), et un **modérateur** peut **approuver** ou **refuser** ce qui attend.
 
-## La discussion sur Android
+## Le chat sur Android
 
-Avec la version 0.3.0 sur le téléphone et le serveur, le menu d’un projet propose **Discussion** aux comptes qui ont le droit de discussion de Fossil (`C` ; l’administration l’a). Les messages sont rafraîchis toutes les quelques secondes tant que l’écran est ouvert. Il n’y a pas de notifications, et seul le nom des pièces jointes est affiché.
+Avec la version 0.3.0 sur le téléphone et le serveur, le menu d’un projet propose **Chat** aux comptes qui ont le droit de chat de Fossil (`C` ; l’administration l’a). Les messages sont rafraîchis toutes les quelques secondes tant que l’écran est ouvert. Il n’y a pas de notifications, et seul le nom des pièces jointes est affiché.
