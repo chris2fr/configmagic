@@ -76,7 +76,8 @@ func (a *App) Status(group string) (text, error) {
 		return nil, err
 	}
 	ch, err := core.ChangedFiles(d)
-	return text{"changes": ch, "extras": core.ExtraFiles(d)}, err
+	added, missing := core.AddedAndMissing(d)
+	return text{"changes": ch, "extras": core.ExtraFiles(d), "added": added, "missing": missing}, err
 }
 
 func (a *App) run(group string, f func(dir string) (string, error)) (text, error) {
@@ -97,7 +98,16 @@ func (a *App) Log(group string) (text, error) {
 }
 
 func (a *App) Commit(group, message string) (text, error) {
-	return a.run(group, func(d string) (string, error) { return core.Snapshot(d, message) })
+	return a.run(group, func(d string) (string, error) { return core.CommitTracked(d, message) })
+}
+
+// Track adds untracked files to the next commit; Untrack takes one out again.
+func (a *App) Track(group string, files []string) (text, error) {
+	return a.run(group, func(d string) (string, error) { return "", core.TrackFiles(d, files) })
+}
+
+func (a *App) Untrack(group, file string) (text, error) {
+	return a.run(group, func(d string) (string, error) { return "", core.UntrackFile(d, file) })
 }
 
 // AddFields are the questions of "Add…"; AddEntry writes the answers in the project.

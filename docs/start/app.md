@@ -57,7 +57,7 @@ If it says your copy is behind, press **Back to latest**, check the result, comm
 
 ## 6. Look around, undo, go back
 
-- **History**, at the bottom of the **Folder** tab, lists the latest check-ins, tickets, wiki pages and forum posts, each with a link. **Go to version** returns to an earlier one; **Back to latest** returns.
+- The **Base** tab’s **History** lists the latest check-ins, tickets, wiki pages and forum posts. **Go to version** returns to an earlier one; **Back to latest** returns.
 - **Branches** let you try something separately. **Merge** brings it back; the result is left unsaved so you can check it, and **Undo last merge** abandons it.
 - **Open Fossil UI** opens the full Fossil web interface for your copy (timeline, wiki, tickets, file browser).
 
@@ -83,7 +83,7 @@ The interface is in English, French and Russian (EN | FR | RU at the top of the 
 
 **I want to try something risky.** Make a **branch** ("try-new-layout"), work there; if it is good, **Merge** it (the result is left unsaved so you can check it), if not, **Undo last merge** or just switch back.
 
-**I need an older version.** **History** shows the latest changes; **Go to version** returns to one; **Back to latest** returns.
+**I need an older version.** **Base**, then **History**, shows the latest changes; **Go to version** returns to one; **Back to latest** returns.
 
 **The project's look.** The **Skin** section of the **Settings** tab applies the ConfigMagic skin to a project (preview first, restore any time): see [Skins](../admin/skins.md).
 

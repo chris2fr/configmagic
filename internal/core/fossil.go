@@ -41,6 +41,17 @@ func FossilPath() (string, error) {
 
 // RunFossil runs the fossil binary in dir and returns combined output.
 func RunFossil(dir string, args ...string) (string, error) {
+	out, err := runFossil(dir, args...)
+	// the app's screens ask several things of one checkout at once: a command that finds it
+	// locked by another has done nothing, and is simply run again a moment later
+	for wait := 1; err != nil && wait <= 8 && strings.Contains(out, "database is locked"); wait++ {
+		time.Sleep(time.Duration(wait) * 60 * time.Millisecond)
+		out, err = runFossil(dir, args...)
+	}
+	return out, err
+}
+
+func runFossil(dir string, args ...string) (string, error) {
 	bin, _ := fossilBinary()
 	if bin == "" {
 		return "", errors.New(fossilMissing())
@@ -226,6 +237,11 @@ func Snapshot(dir, msg string) (string, error) {
 	if _, err := RunFossil(dir, "addremove"); err != nil {
 		return "", err
 	}
+	return commitPending(dir, msg)
+}
+
+// commitPending commits what Fossil has as changed, after looking for secrets in it.
+func commitPending(dir, msg string) (string, error) {
 	changed, mergePending, err := pendingChanges(dir)
 	if err != nil {
 		return "", err

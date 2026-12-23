@@ -460,5 +460,11 @@
   "These pages link to it:": "На неё ссылаются страницы:",
   "These links will be corrected:": "Эти ссылки будут исправлены:",
   "added": "добавлен",
-  "deleted": "удалён"
+  "deleted": "удалён",
+  "Leave out": "Не включать",
+  "Untracked files": "Неотслеживаемые файлы",
+  "Not part of the project yet: a commit leaves them out until you add them.": "Ещё не входят в проект: фиксация их не берёт, пока вы их не добавите.",
+  "Add the chosen files": "Добавить выбранные файлы",
+  "Choose all": "Выбрать все",
+  "No tracked file has changed.": "Отслеживаемые файлы не менялись."
 }

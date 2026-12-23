@@ -123,5 +123,7 @@
   "the server does not list this project for your account": "сервер не показывает этот проект вашей учётной записи",
   "the chat lives on the server: switch to Remote": "чат находится на сервере: переключитесь на «Сервер»",
   "this project has no default user: set one with fossil user default": "у проекта нет пользователя по умолчанию: задайте его командой fossil user default",
-  "the server does not have this yet: it needs a newer ConfigMagic": "сервер этого ещё не умеет: нужна более новая версия ConfigMagic"
+  "the server does not have this yet: it needs a newer ConfigMagic": "сервер этого ещё не умеет: нужна более новая версия ConfigMagic",
+  "choose the files to add": "выберите файлы для добавления",
+  "this file is not there any more, or is already tracked: look again": "этого файла больше нет, или он уже отслеживается: посмотрите ещё раз"
 }

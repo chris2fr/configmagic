@@ -57,7 +57,7 @@ La **Synchronisation automatique** se règle par projet, dans l’onglet **Dista
 
 ## 6. Regarder, annuler, revenir en arrière
 
-- **Historique**, au bas de l’onglet **Dossier**, liste les dernières validations, les tickets, les pages wiki et les messages du forum, chacun avec un lien. **Aller à une version** revient à une version antérieure ; **Revenir à la dernière** y retourne.
+- **Historique**, dans l’onglet **Base**, liste les dernières validations, les tickets, les pages wiki et les messages du forum. **Aller à une version** revient à une version antérieure ; **Revenir à la dernière** y retourne.
 - Les **Branches** permettent d'essayer à part. **Fusionner** les ramène ; le résultat reste non enregistré pour que vous le vérifiiez, et **Annuler la dernière fusion** l'abandonne.
 - **Ouvrir l'interface Fossil** ouvre l'interface web complète de Fossil pour votre copie (chronologie, wiki, tickets, navigateur de fichiers).
 
@@ -83,7 +83,7 @@ L'interface existe en anglais, en français et en russe (EN | FR | RU en haut du
 
 **Je veux essayer quelque chose de risqué.** Créez une **branche** (« essai-nouvelle-structure »), travaillez dessus ; si c'est bien, **Fusionnez** (le résultat est laissé non validé pour que vous le vérifiiez), sinon **Annuler la dernière fusion** ou revenez simplement.
 
-**J'ai besoin d'une version plus ancienne.** **Historique** montre les derniers changements ; **Aller à une version** y retourne ; **Revenir à la dernière** revient.
+**J'ai besoin d'une version plus ancienne.** **Base**, puis **Historique**, montre les derniers changements ; **Aller à une version** y retourne ; **Revenir à la dernière** revient.
 
 **L'aspect du projet.** La section **Thème** de l’onglet **Paramètres** applique le thème ConfigMagic à un projet (aperçu d'abord, rétablissement à tout moment) : voir [Thèmes](../admin/skins.md).
 

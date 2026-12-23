@@ -460,5 +460,11 @@
   "These pages link to it:": "Ces pages y renvoient :",
   "These links will be corrected:": "Ces liens seront corrigés :",
   "added": "ajouté",
-  "deleted": "supprimé"
+  "deleted": "supprimé",
+  "Leave out": "Retirer",
+  "Untracked files": "Fichiers non suivis",
+  "Not part of the project yet: a commit leaves them out until you add them.": "Pas encore dans le projet : une validation les laisse de côté tant que vous ne les avez pas ajoutés.",
+  "Add the chosen files": "Ajouter les fichiers choisis",
+  "Choose all": "Tout choisir",
+  "No tracked file has changed.": "Aucun fichier suivi n’a changé."
 }

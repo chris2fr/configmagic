@@ -50,6 +50,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   .row { display:flex; gap:8px; margin:8px 0; flex-wrap:wrap; } .row input { flex:1; min-width:100px; }
   pre { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:12px; overflow:auto; max-height:360px; margin:0; font-size:13px; white-space:pre-wrap; }
   .add { color:var(--ok); } .del { color:var(--bad); }
+  .step-ok .mk { color:var(--ok); } .step-fail .mk { color:var(--bad); }
   #msg { position:fixed; bottom:16px; right:16px; max-width:480px; padding:10px 14px; border-radius:8px; background:var(--card); border:1px solid var(--line); white-space:pre-wrap; display:none; }
   #msg.err { border-color:var(--bad); color:var(--bad); }
   #menubar { display:flex; gap:2px; padding:3px 8px; background:var(--card); border-bottom:1px solid var(--line); position:relative; z-index:5; }
@@ -110,6 +111,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   .lang button:hover { background:var(--bg); }
   .lang button.on { background:var(--accent); color:#fff; cursor:default; }
   .muted { color:var(--muted); } ul { margin:0; padding-left:18px; }
+  ul.untracked { list-style:none; padding:0; } ul.untracked li { overflow-wrap:anywhere; } ul.untracked label { display:flex; gap:8px; align-items:center; }
   .where { margin:12px 0 0; } #wherenote { margin:2px 0 8px; overflow-wrap:anywhere; }
   #basenav button[aria-current] { border-color:var(--accent); box-shadow:inset 0 -3px var(--accent); font-weight:600; }
   #bview { margin-top:10px; } #bview pre { white-space:pre-wrap; overflow-wrap:anywhere; } #bview .bback { margin-bottom:6px; }
@@ -345,8 +347,6 @@ const desktopCalls = {
   remoteui: (A, p) => A.OpenRemoteUI(p.group),
   adminui: (A, p) => A.OpenAdminUI(p.group),
   autosynccheck: (A, p) => A.AutosyncCheck(p.group),
-  activity: (A, p) => A.Activity(p.group, p.where),
-  entry: (A, p) => A.OpenEntry(p.group, p.id, p.where),
   account: (A, p) => A.Account(p.group),
   fossilaccount: (A, p) => A.SetFossilAccount(p.group, p.body.user, p.body.password),
   syncmode: (A, p, post) => post ? A.SetSyncMode(p.group, p.mode) : A.SyncMode(p.group),
@@ -395,6 +395,8 @@ const desktopCalls = {
   skin: (A, p) => A.SkinStatus(p.group),
   skinapply: (A, p) => A.SkinApply(p.group, p.lang || '', p.wiki === '1', p.index_page || '', p.dry === '1'),
   skinrestore: (A, p) => A.SkinRestore(p.group),
+  track: (A, p) => A.Track(p.group, p.body.files),
+  untrack: (A, p) => A.Untrack(p.group, p.file),
   baseinfo: (A, p) => A.BaseInfo(p.group),
   base: (A, p) => A.Base(p.group, p.body),
   setting: (A, p, post) => post ? A.SetSetting(p.group, p.name, p.value) : A.Setting(p.group, p.name),
@@ -828,25 +830,9 @@ function wireTabs() {
   });
   showTab(tab);
 }
-// the latest check-ins, tickets, wiki pages and forum posts, each with a link to its page
+// the kinds of entry in a project's history (the Base tab)
 const KINDS = { ci: 'Check-in', t: 'Ticket', w: 'Wiki', f: 'Forum', e: 'Technote' };
 const CHANGES = { added: 'new page', changed: 'page changed', removed: 'page removed' };
-async function showHistory(name, where) {
-  let r, failed = '';
-  try { r = await api('activity', { group: name, where }); } catch (e) { failed = e.message; }
-  const box = $('hist-' + where);
-  if (!box || cur !== name) return;
-  const list = (r && r.entries) || [];
-  box.innerHTML = failed ? `<li class="muted">${esc(trErr(failed))}</li>` : list.map(x => `<li><span class="muted">${esc(new Date(x.time).toLocaleString(lang))} · ${esc(t(KINDS[x.kind] || x.kind))}</span> <a href="#" data-id="${esc(x.id)}">${esc(x.text || x.id)}</a> <span class="muted">${x.change ? '(' + esc(t(CHANGES[x.change])) + ') ' : ''}${esc(x.user)}${where === 'local' && x.unsent ? ' · ' + esc(t('not sent yet')) : ''}</span></li>`).join('') || `<li class="muted">${esc(t('Nothing yet.'))}</li>`;
-  box.querySelectorAll('a[data-id]').forEach(a => a.onclick = e => { e.preventDefault(); openEntry(name, a.dataset.id, where); });
-}
-const openEntry = guard(async (name, id, where) => {
-  const w = bound ? null : window.open('', '_blank');
-  try {
-    const r = await api('entry', { group: name, id, where }, true);
-    if (w) { w.opener = null; w.location = r.url; }
-  } catch (e) { if (w) w.close(); throw e; }
-});
 async function showAccount(name) {
   let a;
   try { a = await api('account', { group: name }); } catch { return; }
@@ -998,7 +984,12 @@ const select = guard(async name => {
   const curBranch = (br.find(b => b.current) || {}).name || '';
   const opts = list => list.length ? list.map(b => `<option>${esc(b.name)}</option>`).join('') : `<option>${t('no other branch')}</option>`;
   const others = br.filter(b => !b.current);
-  const files = [...st.changes.map(f => `<li>${esc(f)} <span class="muted">(changed)</span></li>`), ...st.extras.map(f => `<li>${esc(f)} <span class="muted">(new)</span></li>`)].join('');
+  // only tracked files are committed: a new one is listed apart until it is added
+  const added = st.added || [], missing = st.missing || [];
+  const files = st.changes.map(f => `<li>${esc(f)} <span class="muted">(${added.includes(f) ? t('added') : missing.includes(f) ? t('deleted') : t('changed')})</span>${added.includes(f) ? ` <button type="button" class="link untrack" data-file="${esc(f)}">${t('Leave out')}</button>` : ''}</li>`).join('');
+  const untracked = st.extras.length ? `<h2>${t('Untracked files')}</h2><p class="muted">${t('Not part of the project yet: a commit leaves them out until you add them.')}</p>
+    <ul class="untracked">${st.extras.map(f => `<li><label><input type="checkbox" class="pick" value="${esc(f)}"> ${esc(f)}</label></li>`).join('')}</ul>
+    <div class="row"><button type="button" id="track" disabled>${t('Add the chosen files')}</button><button type="button" class="link" id="pickall">${t('Choose all')}</button></div>` : '';
   $('ptitle').textContent = name; $('ptitle').hidden = false;
   $('view').innerHTML = `
     <div class="tabs" role="tablist" aria-label="${t('Project')}">
@@ -1011,9 +1002,10 @@ const select = guard(async name => {
     <div class="row"><button id="fossilui">Open Fossil UI</button><button id="openf">Open folder</button><button type="button" class="link" id="opchange">Change the program that opens the folder</button></div>
     ${inventoryOn ? `<div class="row"><button id="addthing">Add…</button><button id="inventory">Inventory</button><span class="muted">Equipment, servers, changes, incidents and more: add them, and see what is due</span><span class="badge">alpha</span>${readDraft(draftKey(name)) ? `<span class="muted">${t('A draft is waiting.')}</span>` : ''}</div>` : ''}
     <h2>Pending changes</h2>
-    ${files ? `<ul>${files}</ul>` : '<p class="muted">Working tree is clean.</p>'}
+    ${files ? `<ul>${files}</ul>` : `<p class="muted">${st.extras.length ? t('No tracked file has changed.') : t('Working tree is clean.')}</p>`}
     <div class="row"><input id="cmsg" placeholder="Commit message"><button class="primary" id="commit">Commit</button><button id="showdiff">Show diff</button></div>
     <pre id="diff" hidden></pre>
+    ${untracked}
     <h2>Branches</h2>
     <div class="row"><span class="muted">Current: <b>${esc(curBranch)}</b></span></div>
     <div class="row"><select id="swsel" aria-label="Switch to branch" ${others.length ? '' : 'disabled'}>${opts(others)}</select><button id="switch" ${others.length ? '' : 'disabled'}>Switch</button>
@@ -1023,8 +1015,6 @@ const select = guard(async name => {
     <p class="muted">Merging leaves the result uncommitted so you can review it. Commit to finish, or undo.</p>
     <h2>Go to version</h2>
     <div class="row"><input id="ver" placeholder="version hash, tag or date"><button id="rb">Check out</button><button id="up">Back to latest</button></div>
-    <h2>History</h2>
-    <ul class="history" id="hist-local"><li class="muted">…</li></ul>
     </div>
     <div class="panel" role="tabpanel" id="panel-base" aria-labelledby="tab-base" tabindex="0" hidden>
     <div class="lang where" role="group" aria-label="Where to read"><button type="button" id="w-local">Local</button><button type="button" id="w-remote">Remote</button></div>
@@ -1049,11 +1039,6 @@ const select = guard(async name => {
     <div class="row"><label for="autosync">Auto-sync</label><select id="autosync"></select><button id="checksync">Check auto-sync</button></div>
     <p class="muted" id="syncstate" role="status"></p>
     <ul id="syncsteps" aria-live="polite"></ul>
-    </section>
-    <section class="pane">
-    <h2>History on the server</h2>
-    <p class="muted">As of the last sync. Press Sync to fetch newer entries.</p>
-    <ul class="history" id="hist-server"><li class="muted">…</li></ul>
     </section>
     </div>
     <div class="panel" role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" tabindex="0" hidden>
@@ -1089,11 +1074,20 @@ const select = guard(async name => {
   fillSyncModes($('autosync'));
   api('syncmode', { group: name }).then(r => fillSyncModes($('autosync'), r.mode)).catch(() => {});
   showSyncState(name);
-  showHistory(name, 'local'); showHistory(name, 'server'); showAccount(name);
+  showAccount(name);
+  const picks = [...document.querySelectorAll('#panel-changes .pick')];
+  const picked = () => picks.filter(x => x.checked).map(x => x.value);
+  const choose = () => { $('track').disabled = !picked().length; };
+  if (picks.length) {
+    picks.forEach(x => x.onchange = choose);
+    $('pickall').onclick = () => { const all = picked().length < picks.length; picks.forEach(x => { x.checked = all; }); choose(); };
+    $('track').onclick = guard(async () => { await api('track', { group: name, body: { files: picked() } }, true); select(name); });
+  }
+  document.querySelectorAll('.untrack').forEach(b => b.onclick = guard(async () => { await api('untrack', { group: name, file: b.dataset.file }, true); select(name); }));
   $('w-local').onclick = () => baseWhere('local');
   $('w-remote').onclick = () => baseWhere('remote');
   $('opchange').onclick = () => { showTab('settings'); $('opmode').scrollIntoView({ block: 'center' }); $('opmode').focus(); };
-  $('setremote').onclick = guard(async () => { await api('remote', { group: name, url: $('remote').value.trim() }, true); toast('Remote saved'); showAccount(name); showHistory(name, 'server'); });
+  $('setremote').onclick = guard(async () => { await api('remote', { group: name, url: $('remote').value.trim() }, true); toast('Remote saved'); showAccount(name); });
   $('sync').onclick = guard(async () => { toast('Syncing…'); try { const r = await api('sync', { group: name }, true); toast(r.text || 'Synced'); } catch (e) { showSyncState(name); throw e; } select(name); });
   $('publish').onclick = guard(async () => {
     const u = $('remote').value.trim(); if (!/^https?:\/\//.test(u)) throw new Error(t('Type the server address first'));
@@ -1106,7 +1100,7 @@ const select = guard(async name => {
     $('syncsteps').textContent = t('Checking…');
     const r = await api('autosynccheck', { group: name }, true);
     const mark = { ok: '✓', fail: '✗', skip: '–' };
-    $('syncsteps').innerHTML = r.steps.map(s => `<li class="step-${esc(s.status)}">${mark[s.status] || ''} ${esc(t(s.name))}${s.detail ? `<br><span class="muted">${esc(t(s.detail))}</span>` : ''}${s.info ? `<br><code>${esc(trErr(s.info))}</code>` : ''}</li>`).join('');
+    $('syncsteps').innerHTML = r.steps.map(s => `<li class="step-${esc(s.status)}"><b class="mk">${mark[s.status] || ''}</b> ${esc(t(s.name))}${s.detail ? `<br><span class="muted">${esc(t(s.detail))}</span>` : ''}${s.info ? `<br><code>${esc(trErr(s.info))}</code>` : ''}</li>`).join('');
   });
   $('autosync').onchange = guard(async () => {
     try { await api('syncmode', { group: name, mode: $('autosync').value }, true); toast('Saved'); }

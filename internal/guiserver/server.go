@@ -75,11 +75,24 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("/api/ping", s.guard(func(w http.ResponseWriter, r *http.Request) { s.ping(); writeJSON(w, map[string]any{"ok": true}, nil) }))
 	mux.HandleFunc("/api/bye", s.guard(mustPost(func(w http.ResponseWriter, r *http.Request) { s.bye(); writeJSON(w, map[string]any{"ok": true}, nil) })))
 	s.baseRoutes(mux)
+	mux.HandleFunc("/api/track", s.guard(mustPost(s.withGroup(func(d string, r *http.Request) (any, error) {
+		var c struct {
+			Files []string `json:"files"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(nil, r.Body, 1<<20)).Decode(&c); err != nil {
+			return nil, err
+		}
+		return map[string]any{"text": ""}, core.TrackFiles(d, c.Files)
+	}))))
+	mux.HandleFunc("/api/untrack", s.guard(mustPost(s.withGroup(func(d string, r *http.Request) (any, error) {
+		return map[string]any{"text": ""}, core.UntrackFile(d, r.URL.Query().Get("file"))
+	}))))
 	mux.HandleFunc("/api/groups", s.guard(s.groups))
 	mux.HandleFunc("/api/init", s.guard(s.initH))
 	mux.HandleFunc("/api/status", s.guard(s.withGroup(func(d string, _ *http.Request) (any, error) {
 		ch, err := core.ChangedFiles(d)
-		return map[string]any{"changes": ch, "extras": core.ExtraFiles(d)}, err
+		added, missing := core.AddedAndMissing(d)
+		return map[string]any{"changes": ch, "extras": core.ExtraFiles(d), "added": added, "missing": missing}, err
 	})))
 	mux.HandleFunc("/api/diff", s.guard(s.withGroup(func(d string, _ *http.Request) (any, error) {
 		out, err := core.RunFossil(d, "diff")
@@ -90,7 +103,7 @@ func (s *server) routes() http.Handler {
 		return map[string]any{"text": out}, err
 	})))
 	mux.HandleFunc("/api/commit", s.guard(mustPost(s.withGroup(func(d string, r *http.Request) (any, error) {
-		out, err := core.Snapshot(d, r.URL.Query().Get("message"))
+		out, err := core.CommitTracked(d, r.URL.Query().Get("message"))
 		return map[string]any{"text": out}, err
 	}))))
 	mux.HandleFunc("/api/rollback", s.guard(mustPost(s.withGroup(func(d string, r *http.Request) (any, error) {
