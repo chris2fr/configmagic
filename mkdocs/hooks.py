@@ -37,13 +37,11 @@ _DARK = ("<script>if (window.matchMedia && matchMedia('(prefers-color-scheme: da
 
 
 def _sites_line(output, french, page):
-    """The ConfigMagic sites in the bar at the top of every page; the one we are on is bold (the
-    download page counts as the app), and a link only away from its own page."""
+    """The ConfigMagic sites in the bar at the top of every page; the one we are on is bold, and a link only away from its own page."""
     home = "https://www.configmagic.com/%s/" % ("fr" if french else "en")
-    here = "app" if page.file.src_uri == "download.md" else "www"
+    here = "www"
     items = [("www", "www", home), ("public", "Public", "https://public.configmagic.com/"),
-             ("fossil", "Fossil", "https://fossil.configmagic.com/"),
-             ("app", "Application" if french else "App", home + "download/"),
+             ("fossil", "Distant" if french else "Remote", "https://fossil.configmagic.com/"),
              ("acces", "Accès" if french else "Access", "https://acces.configmagic.com/"),
              ("admin", "Admin", "https://admin.configmagic.com/"),
              ("console", "Console", "https://console.configmagic.com/"),

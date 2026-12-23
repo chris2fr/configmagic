@@ -37,7 +37,7 @@ p{color:#667085}
 __BAR__</style>
 </head>
 <body>
-<div class="cm-bar cm-line"><a class="cm-brand" href="https://www.configmagic.com/"><img src="en/img/cat.svg" alt="" width="38" height="30">ConfigMagic</a><nav aria-label="ConfigMagic"><b aria-current="page">www</b><a href="https://public.configmagic.com/">Public</a><a href="https://fossil.configmagic.com/">Fossil</a><a href="https://www.configmagic.com/en/download/">App</a><a href="https://acces.configmagic.com/">Accès · Access</a><a href="https://admin.configmagic.com/">Admin</a><a href="https://console.configmagic.com/">Console</a><a href="https://resdigita.org/">resdigita.org</a></nav></div>
+<div class="cm-bar cm-line"><a class="cm-brand" href="https://www.configmagic.com/"><img src="en/img/cat.svg" alt="" width="38" height="30">ConfigMagic</a><nav aria-label="ConfigMagic"><b aria-current="page">www</b><a href="https://public.configmagic.com/">Public</a><a href="https://fossil.configmagic.com/">Distant · Remote</a><a href="https://acces.configmagic.com/">Accès · Access</a><a href="https://admin.configmagic.com/">Admin</a><a href="https://console.configmagic.com/">Console</a><a href="https://resdigita.org/">resdigita.org</a></nav></div>
 <main>
 <img src="en/img/logo.svg" alt="">
 <h1>ConfigMagic.com</h1>
@@ -73,7 +73,7 @@ NOT_FOUND = """<!DOCTYPE html>
 <title>404 · ConfigMagic.com</title>
 <style>body{margin:0;min-height:100vh;display:grid;grid-template-rows:auto 1fr;font:1.1rem/1.5 system-ui,sans-serif;color:#1b1f24;background:#f6f7f9;text-align:center}main{padding:2rem;max-width:34rem;margin:auto}a{color:#5b3fd1;font-weight:600}@media (prefers-color-scheme:dark){body{background:#14161a;color:#e8eaed}a{color:#b9aef7}}
 __BAR__</style></head>
-<body><div class="cm-bar cm-line"><a class="cm-brand" href="https://www.configmagic.com/"><img src="/en/img/cat.svg" alt="" width="38" height="30">ConfigMagic</a><nav aria-label="ConfigMagic"><b><a href="https://www.configmagic.com/">www</a></b><a href="https://public.configmagic.com/">Public</a><a href="https://fossil.configmagic.com/">Fossil</a><a href="https://www.configmagic.com/en/download/">App</a><a href="https://acces.configmagic.com/">Accès · Access</a><a href="https://admin.configmagic.com/">Admin</a><a href="https://console.configmagic.com/">Console</a><a href="https://resdigita.org/">resdigita.org</a></nav></div><main>
+<body><div class="cm-bar cm-line"><a class="cm-brand" href="https://www.configmagic.com/"><img src="/en/img/cat.svg" alt="" width="38" height="30">ConfigMagic</a><nav aria-label="ConfigMagic"><b><a href="https://www.configmagic.com/">www</a></b><a href="https://public.configmagic.com/">Public</a><a href="https://fossil.configmagic.com/">Distant · Remote</a><a href="https://acces.configmagic.com/">Accès · Access</a><a href="https://admin.configmagic.com/">Admin</a><a href="https://console.configmagic.com/">Console</a><a href="https://resdigita.org/">resdigita.org</a></nav></div><main>
 <img src="/en/img/logo.svg" alt="" width="96" height="96">
 <h1>404</h1>
 <p lang="en">This page does not exist. <a href="/en/">Go to the English site</a>.</p>

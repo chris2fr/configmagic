@@ -116,7 +116,7 @@ sg.append(T.sug+" ");[[T.s1,"https://configmagic.configmagic.com/"],[T.s2,"https
 draw();
 // the ConfigMagic sites; we are in the app
 {const W="https://www.configmagic.com/"+(lang==="fr"?"fr":"en")+"/";
-[["www",W],[lang==="ru"?"Публичные":"Public","https://public.configmagic.com/"],["Fossil","https://fossil.configmagic.com/"],[lang==="fr"?"Application":lang==="ru"?"Приложение":"App",""],[lang==="fr"?"Accès":lang==="ru"?"Доступ":"Access","https://acces.configmagic.com/"],["Admin","https://admin.configmagic.com/"],[lang==="ru"?"Консоль":"Console","https://console.configmagic.com/"],["resdigita.org","https://resdigita.org/"]].forEach(([k,v])=>{const e=document.createElement(v?"a":"b");e.textContent=k;if(v)e.href=v;else e.setAttribute("aria-current","page");sites.append(e)})}
+[["www",W],[lang==="ru"?"Публичные":"Public","https://public.configmagic.com/"],[lang==="fr"?"Distant":lang==="ru"?"Сервер":"Remote","https://fossil.configmagic.com/"],[lang==="fr"?"Accès":lang==="ru"?"Доступ":"Access","https://acces.configmagic.com/"],["Admin","https://admin.configmagic.com/"],[lang==="ru"?"Консоль":"Console","https://console.configmagic.com/"],["resdigita.org","https://resdigita.org/"]].forEach(([k,v])=>{const e=document.createElement(v?"a":"b");e.textContent=k;if(v)e.href=v;else e.setAttribute("aria-current","page");sites.append(e)})}
 // options come as ?auto=0&error=... (Android) or #auto=0&error=... (iOS)
 const q=new URLSearchParams(location.search||location.hash.replace(/^#/,""));
 if(q.get("v"))appver.textContent="ConfigMagic "+String(q.get("v")).slice(0,30);

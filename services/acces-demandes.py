@@ -223,13 +223,12 @@ LOGO = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC
 # Barre de liens commune à tous les sites de la famille (même ordre partout): le site courant est en gras, avec un lien seulement hors de son accueil.
 def barre(lang, ici="", accueil=False):
     l = "en" if lang == "en" else "fr"
-    liens = (("www", f"https://www.configmagic.com/{l}/"), ("Public", "https://public.configmagic.com/"), ("Fossil", "https://fossil.configmagic.com/"),
-             ("Application" if l == "fr" else "App", f"https://www.configmagic.com/{l}/download/"),
+    liens = (("www", f"https://www.configmagic.com/{l}/"), ("Public", "https://public.configmagic.com/"), ("Distant" if l == "fr" else "Remote", "https://fossil.configmagic.com/"),
              ("Accès" if l == "fr" else "Access", "https://acces.configmagic.com/"), ("Admin", "https://admin.configmagic.com/"), ("Console", "https://console.configmagic.com/"), ("resdigita.org", "https://resdigita.org/"))
     items = []
     for nom, url in liens:
         a = f'<a href="{html.escape(url)}">{html.escape(nom)}</a>'
-        if nom == ici or (ici == "Accès" and nom == "Access"):
+        if nom == ici or (ici == "Accès" and nom == "Access") or (ici == "Remote" and nom == "Distant"):
             a = f"<b>{html.escape(nom)}</b>" if accueil else f"<b>{a}</b>"
         items.append(a)
     return (f'<div class="cm-bar"><a class="cm-brand" href="https://www.configmagic.com/"><img src="{LOGO}" alt="" width="38" height="30">ConfigMagic</a>'
@@ -417,7 +416,7 @@ class H(BaseHTTPRequestHandler):
                 corps += f'<p><a href="{html.escape(PUBLIC)}/?prefixe={html.escape(prefixe)}">{html.escape(t["mes_demande"])}</a></p>'
             if PUBLIC and NOUVEAUX:
                 corps += f'<p><a href="{html.escape(PUBLIC)}/nouveau">{html.escape(t["np_lien"])}</a></p>'
-            return self._envoi(200, page(lang, c, corps, titre=t["mes"], ici="Fossil"))
+            return self._envoi(200, page(lang, c, corps, titre=t["mes"], ici="Remote"))
         if u.path == "/nouveau":
             return self._envoi(200, self._formulaire_projet(lang, c))
         if u.path == "/projets":

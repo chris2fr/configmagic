@@ -41,7 +41,7 @@ class Services(unittest.TestCase):
 
     def test_row_of_links(self):
         page = self.get("/", {"X-Forwarded-Email": "a@example.org", "Accept-Language": "en"})
-        order = [page.index(">%s<" % n) for n in ("www", "Public", "Fossil", "App", "Access", "Admin", "Console", "resdigita.org")]
+        order = [page.index(">%s<" % n) for n in ("www", "Public", "Remote", "Access", "Admin", "Console", "resdigita.org")]
         self.assertEqual(order, sorted(order))
         self.assertIn("<b>Access</b>", page)
         self.assertIn("<b>Accès</b>", self.get("/", {"X-Forwarded-Email": "a@example.org"}))
