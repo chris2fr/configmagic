@@ -3,6 +3,7 @@ package core
 import (
 	_ "embed"
 	"encoding/hex"
+	"fmt"
 	"strings"
 )
 
@@ -35,6 +36,27 @@ var fossilLists = []string{
 	"set severity_choices {Critical Severe Important Minor Cosmetic}",
 	"set priority_choices {Immediate High Medium Low Zero}",
 }
+
+// Fossil's "All Tickets" report as a new repository has it, recognised by what it selects.
+const fossilsReport = "title='All Tickets' AND sqlcode LIKE '%substr(tkt_uuid,1,10) AS ''#''%' AND sqlcode LIKE '%subsystem,%title%FROM ticket' AND sqlcode NOT LIKE '%WHERE tkt%'"
+
+// ticketReport is what replaces it: what is still open first, then the most urgent and important.
+const ticketReport = `SELECT
+  CASE WHEN status IN ('Open','Verified') THEN '#f2dcdc'
+       WHEN status='Review' THEN '#e8e8e8'
+       WHEN status='Fixed' THEN '#cfe8bd'
+       WHEN status='Tested' THEN '#bde5d6'
+       WHEN status='Deferred' THEN '#cacae5'
+       ELSE '#c8c8c8' END AS 'bgcolor',
+  substr(tkt_uuid,1,10) AS '#',
+  title AS 'Title',
+  type AS 'Type',
+  status AS 'Status',
+  severity AS 'Importance',
+  priority AS 'Urgency',
+  date(tkt_mtime) AS 'Changed'
+FROM ticket
+ORDER BY status IN ('Closed','Fixed','Tested'), priority, severity, tkt_mtime DESC`
 
 // setUpTickets writes those of the ticket settings that the project has not set itself: what
 // somebody chose under /tktsetup, or a template, is never replaced. In a ticket-common that is
@@ -79,6 +101,15 @@ func setUpTickets(run func(args ...string) (string, error)) ([]string, error) {
 			sql.WriteString(setConfig(k, want[k]))
 			done = append(done, k)
 		}
+	}
+	// the ticket list: only Fossil's own "All Tickets" is replaced, one somebody changed stays
+	mine, err := run("sql", "SELECT count(*) FROM reportfmt WHERE "+fossilsReport)
+	if err != nil {
+		return nil, err
+	}
+	if n := strings.TrimSpace(mine); n != "" && n != "0" {
+		fmt.Fprintf(&sql, "UPDATE reportfmt SET sqlcode=CAST(x'%x' AS TEXT), mtime=strftime('%%s','now') WHERE %s;", ticketReport, fossilsReport)
+		done = append(done, "ticket list")
 	}
 	if len(done) == 0 {
 		return nil, nil

@@ -129,6 +129,15 @@ input[type=text], input[type=password], input[type=search], select, textarea { m
   .mainmenu a { padding: 0.6rem 0.8rem; }
   .skincontent { margin: 1rem auto; }
 }
+/* the home page's large buttons, as on the desktop app's Base screen */
+.basetiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; margin: 0 0 1.5rem; }
+.basetiles a, .basetiles a:visited { display: flex; align-items: center; justify-content: center; min-height: 4.5rem; padding: .5rem; border: 1px solid #c9c2ee; border-radius: .6rem; background: #fff; color: #2e1f7a; font-weight: 600; font-size: 1.05rem; text-decoration: none; text-align: center; }
+.basetiles a:hover, .basetiles a:focus-visible { border-color: #4a32b0; background: #f1eefc; }
+@media (prefers-color-scheme: dark) {
+  .basetiles a, .basetiles a:visited { background: #1e2127; color: #e8eaed; border-color: #4b4470; }
+  .basetiles a:hover, .basetiles a:focus-visible { background: #2a2640; border-color: #b9aef7; }
+}
+
 /* dark mode follows the device */
 @media (prefers-color-scheme: dark) {
   body { color: #e8eaed; background: #14161a; }

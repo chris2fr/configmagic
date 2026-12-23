@@ -11,6 +11,9 @@ func TestSetUpTickets(t *testing.T) {
 	row := func(k, v string) string { return "'" + k + "=" + hex.EncodeToString([]byte(v)) + "'\n" }
 	have, written := "", ""
 	run := func(args ...string) (string, error) {
+		if strings.HasPrefix(args[1], "SELECT count(*) FROM reportfmt") {
+			return "0\n", nil
+		}
 		if strings.HasPrefix(args[1], "SELECT") {
 			return have, nil
 		}

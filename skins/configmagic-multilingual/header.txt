@@ -21,7 +21,7 @@
   # 3. Define translation dictionary
   if {$lang eq "en"} {
     set t_home "Home"
-    set t_timeline "Timeline"
+    set t_timeline "History"
     set t_files "Files"
     set t_branches "Branches"
     set t_tags "Tags"
@@ -164,10 +164,7 @@
     } else {
       menulink /doc/trunk/docs/$lang/home.md $t_home
     }
-    menulink /timeline $t_timeline
-    menulink /dir $t_files
-    menulink /brlist $t_branches
-    menulink /taglist $t_tags
+    # the same order as the desktop app's Base screen
     if {[hascap r]} { menulink /reportlist $t_tickets }
     # Wiki: the project's start page in the reader's language if it has one, else Fossil's own page
     if {[hascap j]} {
@@ -177,10 +174,38 @@
       if {$found} { menulink /wiki?name=$lang/Index $t_wiki } else { menulink /wiki $t_wiki }
     }
     if {[hascap 2]} { menulink /forum $t_forum }
+    menulink /dir $t_files
+    menulink /timeline $t_timeline
+    menulink /brlist $t_branches
+    menulink /taglist $t_tags
     if {[hascap C]} { menulink /chat $t_chat }
     if {[hascap s]} { menulink /setup $t_admin }
   </th1>
 </nav>
 
 <main class="skincontent" id="main" tabindex="-1">
+<th1>
+  # on the home page: the Base screen's large buttons
+  if {[string match "home*" $current_page] || [string match "index*" $current_page] || [string match "doc/trunk/docs/$lang/home.md*" $current_page]} {
+    proc tile {url label} {
+      upvar home home
+      html "<a href='$home$url'>$label</a>"
+    }
+    html "<nav class='basetiles' aria-label='$t_menu'>"
+    if {[hascap r]} { tile /reportlist $t_tickets }
+    if {[hascap j]} {
+      set found 0
+      set start wiki-$lang/Index
+      query {SELECT 1 FROM tag WHERE tagname=$start} {set found 1}
+      if {$found} { tile /wiki?name=$lang/Index $t_wiki } else { tile /wiki $t_wiki }
+    }
+    if {[hascap 2]} { tile /forum $t_forum }
+    tile /dir $t_files
+    tile /timeline $t_timeline
+    tile /brlist $t_branches
+    tile /taglist $t_tags
+    if {[hascap C]} { tile /chat $t_chat }
+    html "</nav>"
+  }
+</th1>
 

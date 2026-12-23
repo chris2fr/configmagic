@@ -123,6 +123,31 @@
         o.text = named(field, v);
       });
     });
+    // the ticket list: headings, and the words and numbers in its columns
+    if (/\/rptview(\/|[?#]|$)/.test(location.pathname)) {
+      var H = {fr: {Title: "Titre", Type: "Type", Status: "État", Importance: "Importance", Urgency: "Urgence", Changed: "Modifié"}, ar: {Title: "العنوان", Type: "النوع", Status: "الحالة", Importance: "الأهمية", Urgency: "الاستعجال", Changed: "آخر تعديل"}}[lang] || {};
+      var W = {fr: {Change: "Changement", Problem: "Problème", Incident: "Incident", "Support Request": "Demande d’assistance", Other: "Autre", Open: "Ouvert", Verified: "Vérifié", Review: "À relire", Deferred: "Reporté", Fixed: "Corrigé", Tested: "Testé", Closed: "Fermé"}, ar: {Change: "تغيير", Problem: "مشكلة", Incident: "حادث", "Support Request": "طلب دعم", Other: "أخرى", Open: "مفتوحة", Verified: "متحقق منها", Review: "للمراجعة", Deferred: "مؤجلة", Fixed: "أُصلحت", Tested: "اختُبرت", Closed: "مغلقة"}}[lang] || {};
+      // the colour key above the list, and the edit links
+      var K = {fr: {"Key:": "Couleurs :", Active: "En cours", Review: "À relire", Fixed: "Corrigé", Tested: "Testé", Deferred: "Reporté", Closed: "Fermé", edit: "modifier"}, ar: {"Key:": "الألوان:", Active: "جارية", Review: "للمراجعة", Fixed: "أُصلحت", Tested: "اختُبرت", Deferred: "مؤجلة", Closed: "مغلقة", edit: "تعديل"}}[lang] || {};
+      document.querySelectorAll("main td, main td a").forEach(function(el) {
+        var v = el.textContent.trim();
+        if (!el.children.length && Object.prototype.hasOwnProperty.call(K, v) && (v !== "edit" || el.tagName === "A") && (v === "edit" || !el.closest("tr").querySelector("a"))) el.textContent = K[v];
+      });
+      document.querySelectorAll("table.report").forEach(function(table) {
+        var heads = Array.prototype.slice.call(table.querySelectorAll("th"));
+        heads.forEach(function(th, i) {
+          var name = th.textContent.trim(), field = {Importance: "severity", Urgency: "priority"}[name];
+          if (field || name === "Type" || name === "Status") table.querySelectorAll("tr").forEach(function(row) {
+            var cell = row.children[i];
+            if (!cell || cell.tagName !== "TD") return;
+            var v = cell.textContent.trim();
+            if (field && /^[1-5]$/.test(v)) cell.textContent = named(field, v);
+            else if (!field && Object.prototype.hasOwnProperty.call(W, v)) cell.textContent = W[v];
+          });
+          if (H[name]) th.textContent = H[name];
+        });
+      });
+    }
     if (!/\/tktview(\/|[?#]|$)/.test(location.pathname)) return;
     document.querySelectorAll("td.tktDspLabel").forEach(function(label) {
       var field = /^(Importance|الأهمية)/.test(label.textContent.trim()) ? "severity" : /^(Urgency|Urgence|الاستعجال)/.test(label.textContent.trim()) ? "priority" : "";
@@ -130,6 +155,21 @@
       if (field && /^[1-5]$/.test(v)) cell.textContent = named(field, v);
     });
   })();
+
+  // Tickets: a project with a single report opens on it, not on a list of one ("Reports" there
+  // comes back with ?rn=, and stays)
+  (function() {
+    if (!/\/reportlist\/?$/.test(location.pathname) || location.search) return;
+    var reports = document.querySelectorAll("main ol li a[href*='rptview']");
+    if (reports.length === 1) location.replace(reports[0].getAttribute("href"));
+  })();
+
+  // the wiki list starts with the latest changes, as in the app (its headings still sort it)
+  window.addEventListener("load", function() {
+    if (!/\/wcontent(\/|[?#]|$)/.test(location.pathname)) return;
+    var head = document.querySelectorAll("table.sortable thead th")[1];
+    if (head) head.click();
+  });
 
   // Filter wiki list items on /wcontent
   if (window.location.pathname.indexOf("/wcontent") !== -1) {
