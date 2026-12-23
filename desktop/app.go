@@ -13,6 +13,7 @@ import (
 
 	"github.com/chris2fr/configmagic/internal/core"
 	"github.com/chris2fr/configmagic/internal/guiserver"
+	"github.com/chris2fr/configmagic/internal/release"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
@@ -343,7 +344,7 @@ func appVersion() string {
 	if bi, ok := debug.ReadBuildInfo(); ok && bi.Main.Version != "" && bi.Main.Version != "(devel)" {
 		return bi.Main.Version
 	}
-	return "dev"
+	return release.Dev
 }
 
 // SyncMode says how the project synchronises: "off", "commit" or minutes.

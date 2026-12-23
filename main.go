@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/chris2fr/configmagic/internal/core"
+	"github.com/chris2fr/configmagic/internal/release"
 	"os"
 	"path/filepath"
 	"sort"
@@ -12,7 +13,7 @@ import (
 	"time"
 )
 
-var version = "dev" // set with -ldflags "-X main.version=..."
+var version = release.Dev // releases set it with -ldflags "-X main.version=..."
 
 const usage = `configmagic %s: configuration management on Fossil SCM
 

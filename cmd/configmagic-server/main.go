@@ -5,11 +5,12 @@ package main
 import (
 	"os"
 
+	"github.com/chris2fr/configmagic/internal/release"
 	"github.com/chris2fr/configmagic/internal/server"
 )
 
 // version is set at build time (-ldflags "-X main.version=...").
-var version = "dev"
+var version = release.Dev
 
 func main() {
 	os.Exit(server.Main(version, os.Args[1:], os.Stdout, os.Stderr))

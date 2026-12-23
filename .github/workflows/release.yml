@@ -75,6 +75,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.TAG || github.ref }}
+      - name: The tag says the same version as the code
+        if: env.TAG != ''
+        run: grep -qx "const Number = \"${TAG#v}\"" internal/release/version.go || { echo "::error::$TAG, but internal/release/version.go says otherwise"; exit 1; }
       - uses: actions/setup-go@v5
         with: { go-version-file: go.mod }
       - run: sudo apt-get update && sudo apt-get install -y fossil
