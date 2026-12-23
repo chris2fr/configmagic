@@ -537,5 +537,14 @@
   "No repository file on this computer.": "لا ملف مستودع على هذا الحاسوب.",
   "Saving a file is done in the browser or the app.": "حفظ الملف يتم في المتصفّح أو في التطبيق.",
   "Apply": "تطبيق",
-  "Restore": "استعادة"
+  "Restore": "استعادة",
+  "Downloads": "التنزيلات",
+  "Files kept without history, offered for download. Replacing or deleting one cannot be undone.": "ملفات محفوظة دون تاريخ، متاحة للتنزيل. لا يمكن التراجع عن استبدال ملف أو حذفه.",
+  "Exchange downloads with the server": "تبادل التنزيلات مع الخادم",
+  "Downloads exchanged.": "تم تبادل التنزيلات.",
+  "Delete this download? It cannot be undone.": "أتريد حذف هذا التنزيل؟ لا يمكن التراجع.",
+  "Add or replace": "إضافة أو استبدال",
+  "This file is too big: 20 MB at most.": "الملف كبير جدًا: 20 ميغابايت كحد أقصى.",
+  "Replace this download? The old one is lost.": "أتريد استبدال هذا التنزيل؟ سيضيع القديم.",
+  "Add a download": "إضافة تنزيل"
 }

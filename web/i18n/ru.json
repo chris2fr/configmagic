@@ -537,5 +537,14 @@
   "No repository file on this computer.": "На этом компьютере нет файла репозитория.",
   "Saving a file is done in the browser or the app.": "Сохранить файл можно в браузере или в приложении.",
   "Apply": "Применить",
-  "Restore": "Восстановить"
+  "Restore": "Восстановить",
+  "Downloads": "Загрузки",
+  "Files kept without history, offered for download. Replacing or deleting one cannot be undone.": "Файлы без истории, доступные для скачивания. Замену или удаление нельзя отменить.",
+  "Exchange downloads with the server": "Обменяться загрузками с сервером",
+  "Downloads exchanged.": "Обмен загрузками выполнен.",
+  "Delete this download? It cannot be undone.": "Удалить эту загрузку? Это нельзя отменить.",
+  "Add or replace": "Добавить или заменить",
+  "This file is too big: 20 MB at most.": "Файл слишком большой: не более 20 МБ.",
+  "Replace this download? The old one is lost.": "Заменить эту загрузку? Прежняя будет потеряна.",
+  "Add a download": "Добавить загрузку"
 }

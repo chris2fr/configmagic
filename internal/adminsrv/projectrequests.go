@@ -20,7 +20,7 @@ import (
 //	 "visibilite":"private","modele":"","statut":"attente"}
 //
 // "attente" = waiting, "accepte" = to be created, "refuse", "cree" = made, "erreur" = it could
-// not be made (and why, in "erreur").
+// not be made (and why, in "erreur"), "efface" = such a failure an administrator has cleared.
 
 var projectNameRe = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{1,30}[a-z0-9]$`)
 
@@ -149,7 +149,8 @@ func (s *Server) projectRequestRoutes(mux *http.ServeMux, who func(http.Response
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"requests": list, "configured": s.projectRequestsDir() != "", "access": s.cfg.Discovery.RequestURL})
 	})
-	decide := func(status, action string) http.HandlerFunc {
+	// from is the state the request must be in
+	decide := func(from, status, action string) http.HandlerFunc {
 		return func(w http.ResponseWriter, r *http.Request) {
 			fail := func(code int, msg string) { writeJSON(w, code, map[string]any{"error": msg}) }
 			actor, ok := who(w, r)
@@ -177,7 +178,7 @@ func (s *Server) projectRequestRoutes(mux *http.ServeMux, who func(http.Response
 			case q == nil:
 				fail(http.StatusNotFound, "unknown request")
 				return
-			case q.Status != statWaiting:
+			case q.Status != from:
 				fail(http.StatusConflict, "this request has already been answered")
 				return
 			}
@@ -198,6 +199,9 @@ func (s *Server) projectRequestRoutes(mux *http.ServeMux, who func(http.Response
 			writeJSON(w, http.StatusOK, map[string]any{"ok": true})
 		}
 	}
-	mux.HandleFunc("/api/project-requests/accept", decide("accepte", "project-accept"))
-	mux.HandleFunc("/api/project-requests/refuse", decide("refuse", "project-refuse"))
+	mux.HandleFunc("/api/project-requests/accept", decide(statWaiting, "accepte", "project-accept"))
+	mux.HandleFunc("/api/project-requests/refuse", decide(statWaiting, "refuse", "project-refuse"))
+	// one that could not be made: try again, or take it off the list (the file stays)
+	mux.HandleFunc("/api/project-requests/retry", decide("erreur", "accepte", "project-retry"))
+	mux.HandleFunc("/api/project-requests/dismiss", decide("erreur", "efface", "project-dismiss"))
 }

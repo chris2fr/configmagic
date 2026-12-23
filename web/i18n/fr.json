@@ -537,5 +537,14 @@
   "No repository file on this computer.": "Pas de fichier de dépôt sur cet ordinateur.",
   "Saving a file is done in the browser or the app.": "L’enregistrement d’un fichier se fait dans le navigateur ou l’application.",
   "Apply": "Appliquer",
-  "Restore": "Restaurer"
+  "Restore": "Restaurer",
+  "Downloads": "Téléchargements",
+  "Files kept without history, offered for download. Replacing or deleting one cannot be undone.": "Fichiers gardés sans historique, proposés au téléchargement. Un remplacement ou une suppression ne peut pas être annulé.",
+  "Exchange downloads with the server": "Échanger les téléchargements avec le serveur",
+  "Downloads exchanged.": "Téléchargements échangés.",
+  "Delete this download? It cannot be undone.": "Supprimer ce téléchargement ? C’est irréversible.",
+  "Add or replace": "Ajouter ou remplacer",
+  "This file is too big: 20 MB at most.": "Fichier trop gros : 20 Mo au plus.",
+  "Replace this download? The old one is lost.": "Remplacer ce téléchargement ? L’ancien est perdu.",
+  "Add a download": "Ajouter un téléchargement"
 }

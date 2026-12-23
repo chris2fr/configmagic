@@ -59,6 +59,7 @@ func Local(file, login string) http.Handler {
 	s.wikiRoutes(mux)
 	s.forumRoutes(mux)
 	s.wikiMoveRoutes(mux)
+	s.uvRoutes(mux)
 	return keepSettings(file, mux)
 }
 

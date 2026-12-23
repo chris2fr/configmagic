@@ -444,6 +444,7 @@ func (s *Server) Handler() http.Handler {
 	s.forumRoutes(mux)
 	s.chatRoutes(mux)
 	s.wikiMoveRoutes(mux)
+	s.uvRoutes(mux)
 	s.writeRoutes(mux)
 	s.tokenRoutes(mux)
 	s.adminRoutes(mux)

@@ -1,0 +1,56 @@
+package adminsrv
+
+import (
+	"encoding/base64"
+	"encoding/json"
+	"strings"
+	"testing"
+)
+
+func TestUvName(t *testing.T) {
+	for n, want := range map[string]bool{"a.pdf": true, "docs/a b.pdf": true, "": false, "../a": false, "a/../b": false, "/a": false,
+		"-a": false, "d/-a": false, "a*": false, `a\b`: false, "a:b": false, "a\nb": false, " a": false} {
+		if uvName(n) != want {
+			t.Errorf("uvName(%q) = %v", n, !want)
+		}
+	}
+}
+
+func TestDownloads(t *testing.T) {
+	s := setup(t)
+	body := func(name, text string) string {
+		b, _ := json.Marshal(map[string]string{"project": "sviatlana", "name": name, "data": base64.StdEncoding.EncodeToString([]byte(text))})
+		return string(b)
+	}
+	if w := post(s, "/api/repo/uv/add", "reader@example.org", body("a.txt", "x"), true); w.Code != 403 {
+		t.Fatal(w.Code, w.Body)
+	}
+	if w := post(s, "/api/repo/uv/add", "boss@example.org", body("../a.txt", "x"), true); w.Code != 400 {
+		t.Fatal(w.Code, w.Body)
+	}
+	if w := post(s, "/api/repo/uv/add", "boss@example.org", body("a.txt", "password = hunter2hunter2"), true); w.Code != 403 {
+		t.Fatal("a secret was taken", w.Code, w.Body)
+	}
+	for _, text := range []string{"first", "second\x00binary"} {
+		if w := post(s, "/api/repo/uv/add", "boss@example.org", body("docs/a.txt", text), true); w.Code != 200 {
+			t.Fatal(w.Code, w.Body)
+		}
+	}
+	w := get(s, "/api/repo/uv?project=sviatlana", "boss@example.org")
+	if w.Code != 200 || !strings.Contains(w.Body.String(), `"name":"docs/a.txt","size":13`) || !strings.Contains(w.Body.String(), `"uv_write":true`) {
+		t.Fatal(w.Code, w.Body)
+	}
+	w = get(s, "/api/repo/uv/file?project=sviatlana&name=docs/a.txt", "boss@example.org")
+	if w.Code != 200 || w.Body.String() != "second\x00binary" || !strings.HasPrefix(w.Header().Get("Content-Disposition"), "attachment") {
+		t.Fatal(w.Code, w.Body)
+	}
+	if w := post(s, "/api/repo/uv/delete", "boss@example.org", `{"project":"sviatlana","name":"docs/a.txt"}`, true); w.Code != 200 {
+		t.Fatal(w.Code, w.Body)
+	}
+	if w := get(s, "/api/repo/uv?project=sviatlana", "boss@example.org"); strings.Contains(w.Body.String(), "a.txt") {
+		t.Fatal(w.Body)
+	}
+	if w := get(s, "/api/repo/uv/file?project=sviatlana&name=docs/a.txt", "boss@example.org"); w.Code != 404 {
+		t.Fatal(w.Code, w.Body)
+	}
+}

@@ -20,6 +20,11 @@ type author struct {
 // writer checks a request that writes into a project and reads its body into c. It has
 // already answered when it says no.
 func (s *Server) writer(w http.ResponseWriter, req *http.Request, c any, project func() string) (author, bool) {
+	return s.writerUpTo(w, req, c, project, 2*textLimit+4096)
+}
+
+// writerUpTo is writer for a request whose body may be up to limit bytes.
+func (s *Server) writerUpTo(w http.ResponseWriter, req *http.Request, c any, project func() string, limit int64) (author, bool) {
 	fail := func(code int, msg string) (author, bool) {
 		writeJSON(w, code, map[string]any{"error": msg})
 		return author{}, false
@@ -33,7 +38,7 @@ func (s *Server) writer(w http.ResponseWriter, req *http.Request, c any, project
 		return fail(http.StatusBadRequest, "bad request")
 	}
 	email = strings.ToLower(email)
-	if err := json.NewDecoder(http.MaxBytesReader(w, req.Body, 2*textLimit+4096)).Decode(c); err != nil {
+	if err := json.NewDecoder(http.MaxBytesReader(w, req.Body, limit)).Decode(c); err != nil {
 		return fail(http.StatusBadRequest, "bad request")
 	}
 	repo, err := s.repoFile(project())

@@ -91,6 +91,8 @@ type rights struct {
 	// posting, only for someone who may read the forum (3, or 4 without moderation)
 	ForumPost bool `json:"forum_post"`
 	Chat      bool `json:"chat"` // C: read and write the project's chat
+	// unversioned files (the project's downloads): read with o, add and delete with y
+	UvWrite bool `json:"uv_write"`
 	// writing tickets, each only for someone who may read them
 	NewTicket     bool `json:"ticket_new"`     // n
 	CommentTicket bool `json:"ticket_comment"` // c
@@ -107,7 +109,7 @@ type rights struct {
 }
 
 func rightsOf(us []User, email string, global bool) rights {
-	every := rights{true, true, true, true, true, true, true, true, true, true, true, true, true, true, true}
+	every := rights{true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true}
 	if global {
 		return every
 	}
@@ -132,7 +134,7 @@ func rightsOf(us []User, email string, global bool) rights {
 	r := has("r")
 	j := has("j")
 	return rights{
-		Code: has("o"), Wiki: j, Tickets: r, Forum: has("2"), ForumPost: has("2") && (has("3") || has("4")), Chat: has("C"),
+		Code: has("o"), UvWrite: has("o") && has("y"), Wiki: j, Tickets: r, Forum: has("2"), ForumPost: has("2") && (has("3") || has("4")), Chat: has("C"),
 		NewTicket: r && has("n"), CommentTicket: r && has("c"), EditTicket: r && has("w"),
 		WikiNew: j && has("f"), WikiEdit: j && has("k"),
 		moderatesTickets: has("q"), moderatesWiki: has("l"), moderatesForum: has("5"),
@@ -673,7 +675,7 @@ func (s *Server) readRoutes(mux *http.ServeMux) {
 		allowed, known := map[string]bool{
 			"home": true, "history": true, "checkin": may.Code, "files": may.Code, "file": may.Code,
 			"download": may.Code, "branches": may.Code, "tags": may.Code, "tickets": may.Tickets, "ticket": may.Tickets,
-			"wiki": may.Wiki, "page": may.Wiki, "forum": may.Forum, "thread": may.Forum, "chat": may.Chat,
+			"uv": may.Code, "uv/file": may.Code, "wiki": may.Wiki, "page": may.Wiki, "forum": may.Forum, "thread": may.Forum, "chat": may.Chat,
 		}[what]
 		if !known {
 			writeJSON(w, http.StatusNotFound, map[string]any{"error": "unknown request"})
@@ -686,6 +688,15 @@ func (s *Server) readRoutes(mux *http.ServeMux) {
 		r, err := s.reader(project)
 		if err == nil {
 			r.viewer = viewerOf(us, email)
+		}
+		if err == nil && what == "uv/file" {
+			if err = r.sendDownload(w, q.Get("name")); err == nil {
+				return
+			}
+			if errors.Is(err, errTooBig) {
+				writeJSON(w, http.StatusRequestEntityTooLarge, map[string]any{"error": "this file is too big to download here"})
+				return
+			}
 		}
 		if err == nil && what == "download" {
 			ref := q.Get("ref")
@@ -701,7 +712,7 @@ func (s *Server) readRoutes(mux *http.ServeMux) {
 			}
 		}
 		var out any
-		if err == nil && what != "download" {
+		if err == nil && what != "download" && what != "uv/file" {
 			ref := q.Get("ref")
 			if ref == "" {
 				ref = "trunk"
@@ -719,6 +730,10 @@ func (s *Server) readRoutes(mux *http.ServeMux) {
 				var list []string
 				list, err = r.files(ref)
 				out = map[string]any{"ref": ref, "files": list}
+			case "uv":
+				var list []uvFile
+				list, err = r.downloads()
+				out = map[string]any{"files": list, "can": may}
 			case "file":
 				out, err = r.fileText(ref, q.Get("name"))
 			case "branches":

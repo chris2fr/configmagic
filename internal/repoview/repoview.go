@@ -25,6 +25,7 @@ var requests = map[string]bool{
 	"thread": false, "chat": false,
 	"ticket/save": true, "wiki/save": true, "wiki/rename": true, "wiki/delete": true,
 	"forum/save": true, "forum/act": true, "chat/send": true,
+	"uv": false, "uv/add": true, "uv/delete": true, "uv/sync": true,
 }
 
 // Call is one request. Where is "local" or "remote". Params go with a reading request; body,
@@ -82,6 +83,16 @@ func Do(t Target, c Call) (json.RawMessage, error) {
 	if writes != (c.Body != nil) {
 		return nil, errors.New("unknown request")
 	}
+	// between this computer's repository and the server: nothing to ask of either
+	if c.What == "uv/sync" {
+		if c.Where != "local" || t.Dir == "" {
+			return nil, errors.New("this project has no copy on this computer")
+		}
+		if _, err := core.SyncDownloads(t.Dir); err != nil {
+			return nil, err
+		}
+		return json.Marshal(map[string]any{"ok": true})
+	}
 	status, _, data, err := ask(t, c.Where, c.What, c.Params, c.Body)
 	var signIn *core.NeedSignIn
 	if errors.As(err, &signIn) {
@@ -98,14 +109,26 @@ func Do(t Target, c Call) (json.RawMessage, error) {
 	}
 	if writes && c.Where == "local" && core.SyncMode(t.Dir) != "off" {
 		dir := t.Dir
-		go func() { _, _ = core.SyncGroup(dir) }() // as after a commit; the Server tab shows how it went
+		sync := core.SyncGroup // as after a commit; the Server tab shows how it went
+		if strings.HasPrefix(c.What, "uv/") {
+			sync = core.SyncDownloads
+		}
+		go func() { _, _ = sync(dir) }()
 	}
 	return data, nil
 }
 
+// UvRef, given to File as the ref, asks for an unversioned file (a download of the project).
+// No branch or tag can have this name.
+const UvRef = ":uv"
+
 // File is one file of the project at a branch, tag or check-in, with its name.
 func File(t Target, where, ref, name string) ([]byte, string, error) {
-	status, _, data, err := ask(t, where, "download", map[string]string{"ref": ref, "name": name}, nil)
+	what := "download"
+	if ref == UvRef {
+		what = "uv/file"
+	}
+	status, _, data, err := ask(t, where, what, map[string]string{"ref": ref, "name": name}, nil)
 	if err != nil {
 		return nil, "", err
 	}

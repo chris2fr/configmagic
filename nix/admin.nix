@@ -39,7 +39,7 @@ self: {
       fastcgi_temp_path /run/configmagic-admin-front/fcgi;
       uwsgi_temp_path /run/configmagic-admin-front/uwsgi;
       scgi_temp_path /run/configmagic-admin-front/scgi;
-      client_max_body_size 1m;
+      client_max_body_size 28m; # a download added to a project: 20 MB, in base64
       # Cookies du SSO (jeton découpé en morceaux) + cookies de Fossil: l'en-tête Cookie dépassait les 8 ko par défaut (400 « Request Header Or Cookie Too Large »)
       client_header_buffer_size 16k;
       large_client_header_buffers 4 32k;

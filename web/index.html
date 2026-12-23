@@ -550,8 +550,8 @@ function wireStart() {
 
 // ---- Base: the project's history, files, tickets, wiki, forum and chat, from this computer's
 // repository or from the server (the same requests the phone app makes) ----
-const BASE_PAGES = [['tickets', 'Tickets'], ['wiki', 'Wiki'], ['forum', 'Forum'], ['files', 'Files'], ['cmdb', 'CMDB'], ['history', 'History'], ['branches', 'Branches'], ['tags', 'Tags'], ['chat', 'Chat']];
-const BASE_RIGHT = { files: 'files', branches: 'files', tags: 'files', tickets: 'tickets', wiki: 'wiki', forum: 'forum', chat: 'chat' };
+const BASE_PAGES = [['tickets', 'Tickets'], ['wiki', 'Wiki'], ['forum', 'Forum'], ['files', 'Files'], ['uv', 'Downloads'], ['cmdb', 'CMDB'], ['history', 'History'], ['branches', 'Branches'], ['tags', 'Tags'], ['chat', 'Chat']];
+const BASE_RIGHT = { uv: 'files', files: 'files', branches: 'files', tags: 'files', tickets: 'tickets', wiki: 'wiki', forum: 'forum', chat: 'chat' };
 let base = null, baseSeq = 0, chatTimer = 0;
 const el = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag);
@@ -733,7 +733,7 @@ async function drawBase() {
   }
   const [what, params] = {
     history: ['history', {}], checkin: ['checkin', { id: page.id }], files: ['files', { ref: page.ref || '' }], file: ['file', { ref: page.ref || '', name: page.name }],
-    branches: ['branches', {}], tags: ['tags', {}], tickets: ['tickets', {}], newticket: ['tickets', {}], ticket: ['ticket', { id: page.id }],
+    branches: ['branches', {}], tags: ['tags', {}], uv: ['uv', {}], tickets: ['tickets', {}], newticket: ['tickets', {}], ticket: ['ticket', { id: page.id }],
     wiki: ['wiki', {}], newpage: ['wiki', {}], page: ['page', { name: page.name }], editpage: ['page', { name: page.name }],
     forum: ['forum', {}], newthread: ['forum', {}], thread: ['thread', { id: page.id }], editpost: ['thread', { id: page.thread }], chat: ['chat', {}],
   }[page.p];
@@ -777,6 +777,37 @@ const BASE_VIEWS = {
     const inside = a.files.filter(f => f.startsWith(folder)).map(f => f.slice(folder.length));
     const folders = [...new Set(inside.filter(f => f.includes('/')).map(f => f.split('/')[0]))];
     return [crumbs, rowList([...folders.map(d => entryRow('📁 ' + d, '', at(folder + d + '/'))), ...inside.filter(f => !f.includes('/')).map(f => entryRow(f, '', () => baseGo({ p: 'file', ref: page.ref, name: folder + f })))])];
+  },
+  uv: a => {
+    const out = [note(t('Files kept without history, offered for download. Replacing or deleting one cannot be undone.'))];
+    if (base.where === 'local') out.push(sendButton(t('Exchange downloads with the server'), 'uv/sync', () => ({}), () => { toast(t('Downloads exchanged.')); drawBase(); }, {}));
+    out.push(rowList(a.files.map(f => el('li', {}, el('span', {}, f.name), el('div', { class: 'muted' }, `${f.size} ${t('bytes')} · ${f.date} UTC`),
+      fileButtons({ name: f.name, ref: ':uv' }),
+      a.can.uv_write ? btn(t('Delete'), guard(async () => {
+        if (!await sure(t('Delete this download? It cannot be undone.') + ' ' + f.name, t('Delete'))) return;
+        const r = await baseAsk('uv/delete', {}, { name: f.name });
+        if (!r.signin) drawBase();
+      })) : null))));
+    if (a.can.uv_write) {
+      const pick = el('input', { type: 'file' });
+      const name = el('input', { placeholder: 'manual.pdf' });
+      pick.onchange = () => { if (pick.files[0]) name.value = pick.files[0].name; };
+      const add = btn(t('Add or replace'), guard(async () => {
+        const file = pick.files[0];
+        if (!file) return;
+        if (file.size > 20 * 1024 * 1024) { toast(t('This file is too big: 20 MB at most.'), true); return; }
+        const to = name.value.trim() || file.name;
+        if (a.files.some(f => f.name === to) && !await sure(t('Replace this download? The old one is lost.') + ' ' + to, t('Add or replace'))) return;
+        add.disabled = true;
+        try {
+          const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.slice(r.result.indexOf(',') + 1)); r.onerror = () => no(r.error); r.readAsDataURL(file); });
+          const r = await baseAsk('uv/add', {}, { name: to, data });
+          if (!r.signin) drawBase();
+        } finally { add.disabled = false; }
+      }), { class: 'primary' });
+      out.push(el('h3', {}, t('Add a download')), field(t('File'), pick), field(t('Name'), name), add);
+    }
+    return out;
   },
   file: (a, page) => [el('h3', {}, page.name), note(`${a.size} ${t('bytes')}`), fileButtons(page),
     a.binary ? note(t('This file is not text.')) : a.too_big ? note(t('This file is too big to be shown here.')) : /\.(md|markdown)$/i.test(page.name) ? markdown(a.text, 'text/x-markdown') : el('pre', {}, a.text)],

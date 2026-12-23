@@ -473,11 +473,21 @@ func Transfer(dir, verb string) (string, error) {
 	return out, err
 }
 
-func syncGroup(dir, verb string) (string, error) {
+// SyncDownloads also exchanges the unversioned files, which a plain sync leaves where they are.
+// For each name the newer side wins, a deletion included.
+func SyncDownloads(dir string) (string, error) {
+	out, err := syncGroup(dir, "sync", "--unversioned")
+	if err == nil && strings.Contains(strings.ToLower(out), "error: not authorized") {
+		return out, errors.New("the server did not allow it: exchanging downloads needs Fossil's right y to send")
+	}
+	return out, err
+}
+
+func syncGroup(dir, verb string, extra ...string) (string, error) {
 	remote, _ := RunFossil(dir, "remote")
 	if route, ok := routeFor(remote); ok {
 		out, err := route.withProxy(func(eff string) (string, error) {
-			return RunFossil(dir, verb, eff, "--once")
+			return RunFossil(dir, append([]string{verb, eff, "--once"}, extra...)...)
 		})
 		if err != nil || strings.Contains(strings.ToLower(out), "error: not authorized") {
 			text := out
@@ -490,11 +500,13 @@ func syncGroup(dir, verb string) (string, error) {
 		}
 		return out, err
 	}
-	out, err := RunFossil(dir, verb)
+	out, err := RunFossil(dir, append([]string{verb}, extra...)...)
 	// Refused as things are, but signed in to a sibling site: try with that sign-in.
 	if err != nil || strings.Contains(strings.ToLower(out), "error: not authorized") {
 		if route, ok := sharedRoute(remote); ok {
-			o, e := route.withProxy(func(eff string) (string, error) { return RunFossil(dir, verb, eff, "--once") })
+			o, e := route.withProxy(func(eff string) (string, error) {
+				return RunFossil(dir, append([]string{verb, eff, "--once"}, extra...)...)
+			})
 			if e == nil && !strings.Contains(strings.ToLower(o), "error: not authorized") {
 				return maskURL(o), nil
 			}

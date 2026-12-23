@@ -25,7 +25,7 @@ func (s *server) baseRoutes(mux *http.ServeMux) {
 	}))
 	mux.HandleFunc("/api/base", s.guard(mustPost(func(w http.ResponseWriter, r *http.Request) {
 		var call repoview.Call
-		if err := json.NewDecoder(http.MaxBytesReader(nil, r.Body, 1<<20)).Decode(&call); err != nil {
+		if err := json.NewDecoder(http.MaxBytesReader(nil, r.Body, 28<<20)).Decode(&call); err != nil {
 			writeJSON(w, nil, err)
 			return
 		}
