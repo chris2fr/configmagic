@@ -216,6 +216,9 @@ func StartLogin(address, issuer, clientID, fossilUser, fossilPassword string) (L
 			}
 			close(announced) // StartLogin returns after the page was asked to open
 		})
+		if err == nil {
+			supersede(host) // before the page is told the sign-in is done
+		}
 		loginMu.Lock()
 		run.view.Active = false
 		if err != nil {

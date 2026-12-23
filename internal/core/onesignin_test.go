@@ -75,3 +75,26 @@ func TestAdminPage(t *testing.T) {
 		}
 	}
 }
+
+// A site keeps preferring its own token, even one the server refuses: a fresh sign-in on
+// another of the sites must replace it.
+func TestFreshSignInSupersedes(t *testing.T) {
+	t.Setenv("CONFIGMAGIC_HOME", t.TempDir())
+	put := func(host, tok, password string) {
+		if err := SSOStore().Put(host, sso.Entry{Issuer: DefaultIssuer, ClientID: "cli", AccessToken: tok, Expiry: time.Now().Add(time.Hour), FossilPassword: password}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	put("admin.configmagic.com", "old", "")
+	put("acces.configmagic.com", "old", "kept")
+	put("fossil.configmagic.com", "new", "")
+	supersede("fossil.configmagic.com")
+	for _, h := range []string{"admin.configmagic.com", "acces.configmagic.com"} {
+		if tok, _, err := TokenFor(context.Background(), h); err != nil || tok != "new" {
+			t.Errorf("%s: %q %v", h, tok, err)
+		}
+	}
+	if e, ok := SSOStore().Get("acces.configmagic.com"); !ok || e.FossilPassword != "kept" || e.AccessToken != "" {
+		t.Errorf("the Fossil password stays: %v %q", ok, e.AccessToken)
+	}
+}

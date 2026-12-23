@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/url"
 	"strings"
+	"time"
 
 	"github.com/chris2fr/configmagic/internal/sso"
 )
@@ -35,6 +36,27 @@ func siblings(host string) []string {
 		}
 	}
 	return kept
+}
+
+// supersede drops what was stored for the other sites once host has a fresh sign-in: a
+// site's own token is preferred, so an old one the server refuses would keep being used.
+// A Fossil password kept with it stays.
+func supersede(host string) {
+	st := SSOStore()
+	if e, ok := st.Get(host); !ok || e.Issuer != DefaultIssuer {
+		return
+	}
+	for _, h := range siblings(host) {
+		e, ok := st.Get(h)
+		switch {
+		case !ok:
+		case e.FossilPassword == "":
+			_ = st.Delete(h)
+		default:
+			e.AccessToken, e.RefreshToken, e.IDToken, e.Expiry = "", "", "", time.Time{}
+			_ = st.Put(h, e)
+		}
+	}
 }
 
 // SignedInFor reports whether a sign-in is stored that may serve host.

@@ -521,7 +521,7 @@ function wireStart() {
 
 // ---- Base: the project's history, files, tickets, wiki, forum and chat, from this computer's
 // repository or from the server (the same requests the phone app makes) ----
-const BASE_PAGES = [['history', 'History'], ['files', 'Files'], ['branches', 'Branches'], ['tags', 'Tags'], ['tickets', 'Tickets'], ['wiki', 'Wiki'], ['forum', 'Forum'], ['chat', 'Chat']];
+const BASE_PAGES = [['tickets', 'Tickets'], ['wiki', 'Wiki'], ['forum', 'Forum'], ['files', 'Files'], ['history', 'History'], ['branches', 'Branches'], ['tags', 'Tags'], ['chat', 'Chat']];
 const BASE_RIGHT = { files: 'files', branches: 'files', tags: 'files', tickets: 'tickets', wiki: 'wiki', forum: 'forum', chat: 'chat' };
 let base = null, baseSeq = 0, chatTimer = 0;
 const el = (tag, attrs = {}, ...kids) => {
@@ -643,7 +643,12 @@ async function baseWhere(where) {
   try { home = await baseAsk('home'); }
   catch (e) { if (seq === baseSeq && mine === base) $('bview').replaceChildren(note(trErr(e.message))); return; }
   if (seq !== baseSeq || mine !== base) return;
-  if (home.signin) { $('bview').replaceChildren(note(t('Sign in to the server to see this project there.')), btn(t('Sign in…'), guard(() => openSignin(home.signin)), { class: 'primary' })); return; }
+  if (home.signin) { $('bview').replaceChildren(note(t('Sign in to the server to see this project there.')), btn(t('Sign in…'), guard(async () => {
+    // the server refused what is stored (or nothing is): sign out first, then in again
+    let keep = false;
+    if (mine.group) { try { keep = !!(await api('account', { group: mine.group })).fossil_user; } catch (e) { console.warn('account:', e); } }
+    await signInAgain(new URL(home.signin).host, keep);
+  }), { class: 'primary' })); return; }
   mine.can = home.can || {};
   drawBase();
 }
@@ -1765,7 +1770,7 @@ $('ac-request').onclick = guard(async () => {
 const siState = { 'signed-in': 'Signed in', 'refreshable': 'Signed in (renews by itself)', 'expired': 'Expired: sign in again', 'signed-out': 'Not signed in' };
 const siWhere = { keychain: 'secrets in the keychain', file: 'secrets in the settings file' };
 let siKnown = [], siDefaults = null;
-let myHost = '', returnTo = null; // the signed-in server; the project to go back to
+let myHost = '', returnTo = null, returnTab = ''; // the signed-in server; what to go back to
 let siTimer = null, siSeen = false; // siSeen: this dialog has watched a sign-in, so an old result is not shown again
 async function siHosts() {
   const hs = await api('ssohosts');
@@ -1799,7 +1804,7 @@ async function siPoll() {
   if (v.active) { siSeen = true; siTimer = setTimeout(guard(siPoll), 1500); }
   else if (v.done && siSeen) {
     // approved in the browser: close the dialog and say so; the message stays, the person is still over there
-    siSeen = false; if (!$('page-signin').hidden) { if (returnTo) { tab = 'server'; cur = returnTo; select(returnTo); } else showHome(); }
+    siSeen = false; if (!$('page-signin').hidden) { if (returnTo) { tab = returnTab === 'base' ? 'base' : 'server'; cur = returnTo; select(returnTo); } else if (curServer) selectServer(curServer); else showHome(); }
     $('sd-host').textContent = v.host || ''; $('signed-dlg').showModal();
     loadServerProjects(); if (cur) showSyncState(cur);
   }
@@ -1812,7 +1817,7 @@ async function signInAgain(host, keep) {
   await openSignin('https://' + host + '/');
 }
 async function openSignin(address) {
-  siSeen = false; returnTo = cur;
+  siSeen = false; returnTo = cur; returnTab = tab;
   goPage('signin');
   $('si-other').open = false;
   await siHosts();
