@@ -1,15 +1,26 @@
 [Français](/wiki?name=fr/Index&lang=fr) | [English](/wiki?name=en/Index&lang=en) | [العربية](/wiki?name=ar/Index&lang=ar)
 
-# Wiki Documentation
+# Where to find it
 
-Welcome to the English project wiki.
+What we run, who may touch it, and how things are done here.
 
-## Main Pages
-* **[Installation](/wiki?name=en/Installation)** — Requirements and getting started
-* **[Configuration](/wiki?name=en/Configuration)** — Project settings
-* **[Contributing](/wiki?name=en/Contributing)** — Contributor guidelines
+## Reference
+
+* **[Inventory](/wiki?name=en/Inventory)**: servers, services, computers, subscriptions
+* **[Access](/wiki?name=en/Access)**: who has which access, and who gives it
+* **[Procedures](/wiki?name=en/Procedures)**: how to do, check and undo
+* **[Contacts](/wiki?name=en/Contacts)**: suppliers, support, people to call
+* **[Decisions](/wiki?name=en/Decisions)**: what was decided, when and why
+
+## Day to day
+
+* [Tickets](/reportlist): changes, problems, incidents and requests
+* [Forum](/forum): discussion
+* [Files](/dir): configuration files and records
+* [History](/timeline): who changed what
+
+> Never write a password or a key here: say where it is kept, and who holds it.
 
 ---
-* [View all English pages](/wcontent)
-* [Create a new page](/wikinew)
-
+* [All pages](/wcontent)
+* [New page](/wikinew)

@@ -169,7 +169,13 @@
     menulink /brlist $t_branches
     menulink /taglist $t_tags
     if {[hascap r]} { menulink /reportlist $t_tickets }
-    if {[hascap j]} { menulink /wiki $t_wiki }
+    # Wiki: the project's start page in the reader's language if it has one, else Fossil's own page
+    if {[hascap j]} {
+      set start wiki-$lang/Index
+      set found 0
+      query {SELECT 1 FROM tag WHERE tagname=$start} {set found 1}
+      if {$found} { menulink /wiki?name=$lang/Index $t_wiki } else { menulink /wiki $t_wiki }
+    }
     if {[hascap 2]} { menulink /forum $t_forum }
     if {[hascap C]} { menulink /chat $t_chat }
     if {[hascap s]} { menulink /setup $t_admin }

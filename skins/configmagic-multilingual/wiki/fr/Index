@@ -1,15 +1,26 @@
 [Français](/wiki?name=fr/Index&lang=fr) | [English](/wiki?name=en/Index&lang=en) | [العربية](/wiki?name=ar/Index&lang=ar)
 
-# Documentation du Wiki
+# Où trouver quoi
 
-Bienvenue sur le wiki francophone du projet.
+Ce que nous faisons tourner, qui peut y toucher, et comment on procède ici.
 
-## Pages principales
-* **[Installation](/wiki?name=fr/Installation)** — Prérequis et mise en route
-* **[Configuration](/wiki?name=fr/Configuration)** — Paramètres du projet
-* **[Contribution](/wiki?name=fr/Contribution)** — Guide pour les contributeurs
+## Référence
+
+* **[Inventaire](/wiki?name=fr/Inventaire)**: serveurs, services, ordinateurs, abonnements
+* **[Accès](/wiki?name=fr/Acces)**: qui a quel accès, et qui le donne
+* **[Procédures](/wiki?name=fr/Procedures)**: comment faire, vérifier et revenir en arrière
+* **[Contacts](/wiki?name=fr/Contacts)**: fournisseurs, assistance, personnes à appeler
+* **[Décisions](/wiki?name=fr/Decisions)**: ce qui a été décidé, quand et pourquoi
+
+## Au quotidien
+
+* [Tickets](/reportlist): changements, problèmes, incidents et demandes
+* [Forum](/forum): les discussions
+* [Fichiers](/dir): fichiers de configuration et fiches
+* [Historique](/timeline): qui a changé quoi
+
+> N’écrivez jamais un mot de passe ni une clé ici : dites où il est conservé, et qui le détient.
 
 ---
-* [Voir toutes les pages en français](/wcontent)
-* [Créer une nouvelle page](/wikinew)
-
+* [Toutes les pages](/wcontent)
+* [Nouvelle page](/wikinew)
