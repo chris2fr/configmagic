@@ -76,7 +76,7 @@ func (a *App) menu(lang string) *menu.Menu {
 
 	si := m.AddSubmenu(tr("Sites"))
 	si.AddText(tr("Administration site"), nil, send("site-admin"))
-	si.AddText(tr("Fossil server"), nil, send("site-fossil"))
+	si.AddText(tr("Remote server"), nil, send("site-fossil"))
 	si.AddText(tr("Request access page"), nil, send("site-access"))
 	si.AddText(tr("ConfigMagic's own project"), nil, send("site-project"))
 

@@ -13,7 +13,6 @@ Things noticed and not done yet. Newest first. Delete a line when it is done.
 - **Downloads on Android**: no screen yet to list, add or delete unversioned files.
 - **Downloads and "Try again"** for a failed project request: tried on a test server only.
 - **Windows code signing**: the build is ready (RELEASE.md), no certificate yet; choose a provider.
-- The app’s **Sites** menu still says "Fossil server" where the links now say "Remote".
 
 ## Arabic on the desktop (added 2026-12-23)
 
