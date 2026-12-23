@@ -12,6 +12,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
 import org.json.JSONArray
 import org.json.JSONObject
+import androidx.lifecycle.Lifecycle
 import java.io.File
 import java.io.IOException
 import kotlin.concurrent.thread
@@ -33,6 +34,7 @@ sealed class Page {
     data class EditPage(val name: String) : Page()
     object NewPage : Page()
     object Forum : Page()
+    object Chat : Page()
     data class Thread(val id: String) : Page()
     object NewThread : Page()
     data class EditPost(val thread: String, val post: String) : Page()
@@ -110,6 +112,7 @@ class RepoScreen(
         Page.Forum, Page.NewThread -> "forum" to arrayOf()
         is Page.Thread -> "thread" to arrayOf("id" to page.id)
         is Page.EditPost -> "thread" to arrayOf("id" to page.thread)
+        Page.Chat -> "chat" to arrayOf()
     }
 
     private fun title(page: Page): String = when (page) {
@@ -127,6 +130,7 @@ class RepoScreen(
         is Page.EditPage -> page.name
         Page.NewPage -> s(R.string.new_page)
         Page.Forum, is Page.Thread, Page.NewThread, is Page.EditPost -> s(R.string.forum)
+        Page.Chat -> s(R.string.chat)
     }
 
     /** Draws the top of the stack, asking the server again. */
@@ -535,6 +539,70 @@ class RepoScreen(
         }
     }
 
+    /**
+     * The project's chat: the messages, a box to say something, and a new look at the server every
+     * few seconds while the screen is in front. What is being typed stays where it is.
+     */
+    private fun chat(c: Column, a: JSONObject) {
+        val mine = drawn
+        val list = Column(activity).also { it.setPadding(0, 0, 0, 0) }
+        c.addView(list)
+        var last = -1
+        fun toEnd() = scroll.post { scroll.scrollTo(0, c.height) }
+        fun fill(answer: JSONObject) {
+            val messages = answer.list("messages")
+            val newest = messages.lastOrNull()?.optInt("id") ?: 0
+            // nothing new and nothing taken away: the screen is left alone
+            val mark = newest * 1000 + messages.size
+            if (mark == last) return
+            val follow = last == -1 || !scroll.canScrollVertically(1)
+            last = mark
+            list.removeAllViews()
+            list.nothing(messages)
+            messages.forEach { m ->
+                list.text("${m.optString("user")} · ${m.optString("date")} UTC", true)
+                if (m.optString("text").isNotEmpty()) list.text(markup(m.optString("text"), "text/x-markdown"))
+                if (m.optString("file").isNotEmpty()) list.text("📎 " + m.optString("file"), true)
+            }
+            if (follow) toEnd()
+        }
+        var asking = false
+        fun look() {
+            if (asking) return
+            asking = true
+            thread {
+                val answer = try { api.repo("chat", project) } catch (e: IOException) { null }
+                activity.runOnUiThread {
+                    asking = false
+                    // a refusal or a lost network: what is shown stays, the next look may do better
+                    if (mine == drawn && answer != null) fill(answer)
+                }
+            }
+        }
+        val every = object : Runnable {
+            override fun run() {
+                if (mine != drawn || !list.isAttachedToWindow) return
+                if (activity.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) look()
+                list.postDelayed(this, 5000)
+            }
+        }
+        val box = c.draft("chat", R.string.chat_message, type = MULTILINE)
+        var said: TextView? = null
+        c.button(R.string.chat_send, true) {
+            val text = box.text.toString()
+            if (text.isBlank()) return@button
+            say(said, "/api/repo/chat/send", JSONObject().put("project", project).put("text", text)) {
+                drafts.remove("chat")
+                box.setText("")
+                last = -1
+                look()
+            }
+        }
+        said = c.text("")
+        fill(a)
+        list.postDelayed(every, 5000)
+    }
+
     private fun draw(c: Column, page: Page, a: JSONObject) {
         when (page) {
             Page.Home -> {
@@ -546,6 +614,7 @@ class RepoScreen(
                     if (can.optBoolean("wiki")) c.row(s(R.string.wiki)) { into(Page.Wiki) }
                     if (can.optBoolean("tickets")) c.row(s(R.string.tickets)) { into(Page.Tickets) }
                     if (can.optBoolean("forum")) c.row(s(R.string.forum)) { into(Page.Forum) }
+                    if (can.optBoolean("chat")) c.row(s(R.string.chat)) { into(Page.Chat) }
                 }
                 c.row(s(R.string.history)) { into(Page.History) }
             }
@@ -652,6 +721,7 @@ class RepoScreen(
                 reply(c, page.id, a)
             }
             is Page.EditPost -> editPost(c, page, a)
+            Page.Chat -> chat(c, a)
         }
     }
 }

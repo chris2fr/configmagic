@@ -214,4 +214,7 @@
     <string name="post_waiting">Ожидает одобрения</string>
     <string name="post_deleted">Удалённое сообщение</string>
     <string name="posts_waiting">Ожидают одобрения: %1$d</string>
+    <string name="chat">Чат</string>
+    <string name="chat_message">Сообщение</string>
+    <string name="chat_send">Отправить</string>
 </resources>

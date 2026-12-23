@@ -90,6 +90,7 @@ type rights struct {
 	Forum   bool `json:"forum"`   // 2
 	// posting, only for someone who may read the forum (3, or 4 without moderation)
 	ForumPost bool `json:"forum_post"`
+	Chat      bool `json:"chat"` // C: read and write the project's chat
 	// writing tickets, each only for someone who may read them
 	NewTicket     bool `json:"ticket_new"`     // n
 	CommentTicket bool `json:"ticket_comment"` // c
@@ -106,7 +107,7 @@ type rights struct {
 }
 
 func rightsOf(us []User, email string, global bool) rights {
-	every := rights{true, true, true, true, true, true, true, true, true, true, true, true, true, true}
+	every := rights{true, true, true, true, true, true, true, true, true, true, true, true, true, true, true}
 	if global {
 		return every
 	}
@@ -131,7 +132,7 @@ func rightsOf(us []User, email string, global bool) rights {
 	r := has("r")
 	j := has("j")
 	return rights{
-		Code: has("o"), Wiki: j, Tickets: r, Forum: has("2"), ForumPost: has("2") && (has("3") || has("4")),
+		Code: has("o"), Wiki: j, Tickets: r, Forum: has("2"), ForumPost: has("2") && (has("3") || has("4")), Chat: has("C"),
 		NewTicket: r && has("n"), CommentTicket: r && has("c"), EditTicket: r && has("w"),
 		WikiNew: j && has("f"), WikiEdit: j && has("k"),
 		moderatesTickets: has("q"), moderatesWiki: has("l"), moderatesForum: has("5"),
@@ -645,7 +646,7 @@ func (s *Server) readRoutes(mux *http.ServeMux) {
 		allowed, known := map[string]bool{
 			"home": true, "history": true, "checkin": may.Code, "files": may.Code, "file": may.Code,
 			"download": may.Code, "branches": may.Code, "tags": may.Code, "tickets": may.Tickets, "ticket": may.Tickets,
-			"wiki": may.Wiki, "page": may.Wiki, "forum": may.Forum, "thread": may.Forum,
+			"wiki": may.Wiki, "page": may.Wiki, "forum": may.Forum, "thread": may.Forum, "chat": may.Chat,
 		}[what]
 		if !known {
 			writeJSON(w, http.StatusNotFound, map[string]any{"error": "unknown request"})
@@ -743,6 +744,10 @@ func (s *Server) readRoutes(mux *http.ServeMux) {
 				out = map[string]any{"threads": list}
 			case "thread":
 				out, err = r.thread(q.Get("id"))
+			case "chat":
+				var list []chatMessage
+				list, err = r.chat()
+				out = map[string]any{"messages": list, "me": email}
 			}
 		}
 		switch {
