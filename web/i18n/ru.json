@@ -523,12 +523,16 @@
   "Your account does not have the chat on this project (Fossil’s right C).": "У вашей учётной записи нет чата в этом проекте (право C в Fossil).",
   "The server cannot show the chat here yet: it needs configmagic-server v0.3.0 or later.": "Сервер пока не может показать здесь чат: нужен configmagic-server v0.3.0 или новее.",
   "Open the chat in the browser": "Открыть чат в браузере",
-  "(Auto-)Sync": "(Авто)синхронизация",
   "Open in admin.configmagic.com": "Открыть в admin.configmagic.com",
   "Changes the repository file on this computer only: syncing does not carry the skin to the server.": "Изменяет только файл репозитория на этом компьютере: синхронизация не переносит оформление на сервер.",
   "Changes the project on the server, for everyone who uses it.": "Изменяет проект на сервере для всех, кто им пользуется.",
   "Change the skin of this project on the server, for everyone?": "Изменить оформление этого проекта на сервере для всех?",
   "The server of this project is not one the administration site manages.": "Сервер этого проекта не управляется административным сайтом.",
   "You do not administer this project on the administration site.": "Вы не администрируете этот проект на административном сайте.",
-  "This setting is for all your projects.": "Эта настройка действует для всех ваших проектов."
+  "Push-Pull": "Отправка и получение",
+  "Auto-sync needs a working copy, its repository file and a server.": "Для автосинхронизации нужны рабочая копия, файл репозитория и сервер.",
+  "No server address for this project.": "У этого проекта нет адреса сервера.",
+  "Set the server address": "Указать адрес сервера",
+  "No working copy on this computer.": "На этом компьютере нет рабочей копии.",
+  "No repository file on this computer.": "На этом компьютере нет файла репозитория."
 }

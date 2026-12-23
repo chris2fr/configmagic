@@ -160,11 +160,11 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <div id="groups" role="group" aria-label="Projects"></div>
   <nav class="actions" aria-label="Actions">
     <button type="button" data-page="signin" id="signin">My account</button>
+    <button type="button" id="prefs">ConfigMagic Settings</button>
     <button type="button" data-page="open">Open Existing</button>
     <button type="button" data-page="clone">Clone from Server</button>
     <button type="button" data-page="import">Import File</button>
     <button type="button" data-page="new" id="newbtn">New Project</button>
-    <button type="button" id="prefs">ConfigMagic Settings</button>
   </nav>
   <div class="actions browser"><button id="inbrowser" hidden>Open in browser</button></div>
   <p class="muted sites-row side-sites"><a href="https://www.configmagic.com/" data-site="site-www">www</a> | <a href="https://public.configmagic.com/" data-site="site-public">Public</a> | <a href="https://fossil.configmagic.com/" data-site="site-fossil">Fossil</a> | <b aria-current="page">App</b> | <a href="https://acces.configmagic.com/" data-site="site-access">Access</a> | <a href="https://admin.configmagic.com/" data-site="site-admin">Admin</a> | <a href="https://console.configmagic.com/" data-site="site-console">Console</a> | <a href="https://resdigita.org/" data-site="site-editor">resdigita.org</a></p>
@@ -645,7 +645,7 @@ async function headSync(name) {
   const b = $('hsync');
   $('headsync').hidden = false;
   showAutosync(name);
-  $('hauto').onclick = () => { showTab('server'); showRemoteView('sync'); $('autosync').scrollIntoView({ block: 'center' }); $('autosync').focus(); };
+  $('hauto').onclick = () => { showTab('settings'); $('autosync').scrollIntoView({ block: 'center' }); $('autosync').focus(); };
   b.onclick = guard(async () => {
     b.disabled = true; toast('Syncing…');
     try { const r = await api('sync', { group: name }, true); toast(r.text || 'Synced'); }
@@ -1098,24 +1098,38 @@ function wireBase() {
 
 // A project with no copy on this computer (one of the server's, or one whose folder or file
 // is gone): its records on the server, and how to get a copy.
-function showRemoteOnly({ title, remote, note, clone, label }) {
+// what auto-sync still needs, each with the way to get it
+function autosyncNeeds(needs) {
+  const box = $('as-needs');
+  if (!box) return;
+  box.hidden = false;
+  box.replaceChildren(note(t('Auto-sync needs a working copy, its repository file and a server.')),
+    el('ul', {}, needs.map(([what, link, go]) => el('li', {}, t(what), go ? ' ' : null, go ? el('button', { type: 'button', class: 'link', onclick: guard(go) }, t(link)) : null))));
+}
+function showRemoteOnly({ title, remote, note: said, clone, label, needs }) {
   showPage(null);
   $('ptitle').textContent = title; $('ptitle').hidden = false;
   $('view').innerHTML = `
     <div class="tabs" role="tablist" aria-label="${t('Project')}">
       <button role="tab" id="tab-base" aria-controls="panel-base"><span>Base</span></button>
       <button role="tab" id="tab-server" aria-controls="panel-server"><span>Remote</span></button>
+      <button role="tab" id="tab-settings" aria-controls="panel-settings"><span>Settings</span></button>
     </div>
     ${basePanel()}
     <div class="panel" role="tabpanel" id="panel-server" aria-labelledby="tab-server" tabindex="0" hidden>
-    <p>${esc(note)}</p>
+    <p>${esc(said)}</p>
     ${remote ? `<p class="muted"><code>${esc(remote)}</code></p>` : ''}
     <div class="row">${clone ? `<button type="button" class="primary" id="clonelocal">${t(label || 'Clone from server')}</button>` : ''}${remote ? `<button type="button" id="remoteui">${t('Open Remote')}</button>` : ''}<button type="button" id="managegone">${t('Manage projects…')}</button></div>
+    </div>
+    <div class="panel" role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" tabindex="0" hidden>
+    <h2>${t('Auto-sync')}</h2>
+    <div id="as-needs" hidden></div>
     </div>`;
   applyI18n($('main'));
   wireBase();
   if (clone) $('clonelocal').onclick = guard(clone);
   if (remote) $('remoteui').onclick = () => openURL(remote);
+  autosyncNeeds(needs || []);
   $('managegone').onclick = guard(() => openManage());
   wireTabs();
 }
@@ -1124,20 +1138,27 @@ const selectServer = path => {
   if (!p) return;
   if (curServer !== path) tab = 'server';
   cur = null; curServer = path; loadGroups();
-  showRemoteOnly({ title: p.name, remote: p.url, note: t('This project is on the server and not yet on this computer.'), clone: async () => {
+  const get = async () => {
     toast('Cloning…'); await api('clone', { group: p.name, url: p.url }, true);
     toast(t('Cloned') + ' ' + p.name); await syncAfterClone(p.name, 'off'); await loadGroups(); loadServerProjects(); select(p.name);
-  } });
+  };
+  showRemoteOnly({ title: p.name, remote: p.url, note: t('This project is on the server and not yet on this computer.'), clone: get,
+    needs: [['No working copy on this computer.', 'Clone from server', get], ['No repository file on this computer.', 'Clone from server', get]] });
 };
 function showGone(name, st) {
   if (tab !== 'base') tab = 'server'; // what is wrong, and the way back, come first
   const can = st.has_file || st.remote;
   const note = st.missing === 'file' ? t('The repository file of this project is missing.') : t('The folder of this project is missing.');
   const how = st.has_file ? t('Its repository file is still there: the folder is opened again from it.') : st.remote ? t('It is cloned again from the server.') : t('The address of its server is not known: forget the project, then clone it again.');
-  showRemoteOnly({ title: name, remote: st.remote, note: note + ' ' + how, label: st.has_file ? 'Restore from the file' : '', clone: can && (async () => {
+  const back = can && (async () => {
     toast(st.has_file ? 'Restoring…' : 'Cloning…'); await api('work', { group: name, op: 'restore' }, true);
     toast(t(st.has_file ? 'Restored' : 'Cloned') + ' ' + name); await loadGroups(); select(name);
-  }) });
+  });
+  const way = st.has_file ? 'Restore from the file' : 'Clone from server';
+  const needs = [['No working copy on this computer.', way, back]];
+  if (!st.has_file) needs.push(['No repository file on this computer.', way, back]);
+  if (!st.remote) needs.push(['No server address for this project.', 'Manage projects…', () => openManage()]);
+  showRemoteOnly({ title: name, remote: st.remote, note: note + ' ' + how, label: st.has_file ? 'Restore from the file' : '', clone: back, needs });
 }
 
 const select = guard(async name => {
@@ -1223,7 +1244,7 @@ const select = guard(async name => {
     </div>
     ${basePanel()}
     <div class="panel" role="tabpanel" id="panel-server" aria-labelledby="tab-server" tabindex="0" hidden>
-    <div class="row subnav" role="group" aria-label="Remote"><button type="button" data-remote="address">Address</button><button type="button" data-remote="sync">(Auto-)Sync</button><button type="button" data-remote="accounts">Accounts</button><button type="button" data-remote="skin">Skin</button><button type="button" data-remote="requests">${t('Access requests')}<b class="mark" id="mark-requests"></b></button><button type="button" id="adminui" title="This project on the administration site: people and access" hidden>Open in admin.configmagic.com</button></div>
+    <div class="row subnav" role="group" aria-label="Remote"><button type="button" data-remote="address">Address</button><button type="button" data-remote="sync">Push-Pull</button><button type="button" data-remote="accounts">Accounts</button><button type="button" data-remote="skin">Skin</button><button type="button" data-remote="requests">${t('Access requests')}<b class="mark" id="mark-requests"></b></button><button type="button" id="adminui" title="This project on the administration site: people and access" hidden>Open in admin.configmagic.com</button></div>
     <div class="row" id="acrow" hidden><label for="acproj">Project on the administration site</label><select id="acproj"></select></div>
     <section class="pane" id="remote-address">
     <h2>Address</h2>
@@ -1238,11 +1259,9 @@ const select = guard(async name => {
     </details>
     </section>
     <section class="pane" id="remote-sync">
-    <h2>(Auto-)Sync</h2>
+    <h2>Push-Pull</h2>
     <div class="row" id="transfer"><button id="push">Push</button><button id="pull">Pull</button></div>
-    <div class="row"><label for="autosync">Auto-sync</label><select id="autosync"></select><button id="checksync">Check auto-sync</button></div>
     <p class="muted" id="syncstate" role="status"></p>
-    <ul id="syncsteps" aria-live="polite"></ul>
     </section>
     <section class="pane" id="remote-skin">
     <p class="muted" id="rsmsg" role="status"></p>
@@ -1265,14 +1284,16 @@ const select = guard(async name => {
     </section>
     </div>
     <div class="panel" role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" tabindex="0" hidden>
+    <h2>Auto-sync</h2>
+    <div id="as-box" hidden>
+    <div class="row"><label for="autosync">Auto-sync</label><select id="autosync"></select><button id="checksync">Check auto-sync</button></div>
+    <ul id="syncsteps" aria-live="polite"></ul>
+    </div>
+    <div id="as-needs" hidden></div>
     <h2>Open folder with</h2>
     <div class="row"><select id="opmode" aria-label="Open folder with"><option value="">Default</option><option value="custom">Custom program</option></select>
       <input id="opcmd" aria-label="Program" placeholder="for example thunar or nautilus --new-window" hidden><button id="opsave">Save</button></div>
     <p class="muted" id="opdefault"></p>
-    <h2>CMDB</h2>
-    <label><input type="checkbox" id="invon"> CMDB (alpha)</label>
-    <p class="muted">Adds a CMDB screen to Base, on this computer’s copy: computers, servers, changes, orders and more. Still being tried out.</p>
-    <p class="muted">${t('This setting is for all your projects.')}</p>
     </div>`;
   // the address is the hub's, then the project's name there; an address elsewhere is only said
   const hub = cloneBase.replace(/\/*$/, '/');
@@ -1286,6 +1307,12 @@ const select = guard(async name => {
   }).catch(() => {});
   fillSyncModes($('autosync'));
   api('syncmode', { group: name }).then(r => fillSyncModes($('autosync'), r.mode)).catch(() => {});
+  // the working copy and its file are there, or this view would not be shown: the server remains
+  api('remote', { group: name }).then(r => {
+    if (cur !== name || !$('as-box')) return;
+    if (/(https?|ssh|file):\/\//.test(r.text)) $('as-box').hidden = false;
+    else autosyncNeeds([['No server address for this project.', 'Set the server address', () => { showTab('server'); showRemoteView('address'); $('rname').focus(); }]]);
+  }).catch(() => {});
   document.querySelectorAll('[data-remote]').forEach(b => b.onclick = () => showRemoteView(b.dataset.remote));
   showRemoteView(remoteView);
   showSyncState(name);
@@ -1346,12 +1373,6 @@ const select = guard(async name => {
   };
   api('opener', { group: name }).then(showOpener).catch(() => {});
   $('opmode').onchange = () => { $('opcmd').hidden = !$('opmode').value; if ($('opmode').value) $('opcmd').focus(); };
-  $('invon').checked = inventoryOn;
-  $('invon').onchange = guard(async () => {
-    const v = await api('prefs'), x = v.prefs || {};
-    await api('prefs', { opener: x.opener || '', work_root: x.work_root || '', fossil_path: x.fossil_path || '', admin_url: x.admin_url || '', clone_server: x.clone_server || '', sync_minutes: x.sync_minutes || 0, no_update_check: x.no_update_check ? '1' : '', inventory: $('invon').checked ? '1' : '' }, true);
-    await loadCloneBase(); toast('Saved'); select(name);
-  });
   $('opsave').onclick = guard(async () => {
     const command = $('opmode').value ? $('opcmd').value.trim() : '';
     showOpener(await api('opener', { group: name, command }, true)); toast('Saved');

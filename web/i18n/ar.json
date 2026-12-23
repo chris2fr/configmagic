@@ -523,12 +523,16 @@
  "Your account does not have the chat on this project (Fossil’s right C).": "ليست لحسابك الدردشة في هذا المشروع (صلاحية C في Fossil).",
  "The server cannot show the chat here yet: it needs configmagic-server v0.3.0 or later.": "لا يستطيع الخادم عرض الدردشة هنا بعد: يلزم configmagic-server بالإصدار 0.3.0 أو أحدث.",
  "Open the chat in the browser": "فتح الدردشة في المتصفح",
- "(Auto-)Sync": "المزامنة (التلقائية)",
  "Open in admin.configmagic.com": "فتح في admin.configmagic.com",
  "Changes the repository file on this computer only: syncing does not carry the skin to the server.": "يغيّر ملف المستودع على هذا الحاسوب فقط: لا تنقل المزامنة المظهر إلى الخادم.",
  "Changes the project on the server, for everyone who uses it.": "يغيّر المشروع على الخادم، لكل من يستعمله.",
  "Change the skin of this project on the server, for everyone?": "هل تغيّر مظهر هذا المشروع على الخادم للجميع؟",
  "The server of this project is not one the administration site manages.": "خادم هذا المشروع ليس مما يديره موقع الإدارة.",
  "You do not administer this project on the administration site.": "لا تدير هذا المشروع على موقع الإدارة.",
- "This setting is for all your projects.": "هذا الإعداد لكل مشاريعك."
+  "Push-Pull": "دفع وسحب",
+  "Auto-sync needs a working copy, its repository file and a server.": "تحتاج المزامنة التلقائية إلى مجلد عمل وملف مستودعه وخادم.",
+  "No server address for this project.": "لا عنوان خادم لهذا المشروع.",
+  "Set the server address": "تعيين عنوان الخادم",
+  "No working copy on this computer.": "لا مجلد عمل على هذا الحاسوب.",
+  "No repository file on this computer.": "لا ملف مستودع على هذا الحاسوب."
 }

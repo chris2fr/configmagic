@@ -21,7 +21,7 @@ Les applications ne sont pas encore signées, d'où ces avertissements. Le tél�
 
 À gauche, vos projets, puis **Mon compte**, **Ouvrir un existant** (l’écran d’accueil), **Cloner depuis le serveur**, **Importer un fichier** et **Nouveau projet**, puis **Réglages de ConfigMagic** et **Ouvrir dans le navigateur**. **☰** masque et affiche cette colonne.
 
-Un projet a quatre onglets : **Base** (ce que contient le projet ; c’est sur lui qu’un projet s’ouvre), **Local** (votre dossier de travail et le fichier de dépôt, voir plus bas), **Distant** (le serveur : adresse, connexion, synchronisation) et **Réglages** (son apparence, les comptes, et **Ouvrir le dossier avec**, pour un autre programme pour le dossier de ce projet).
+Un projet a quatre onglets : **Base** (ce que contient le projet ; c’est sur lui qu’un projet s’ouvre), **Local** (votre dossier de travail et le fichier de dépôt, voir plus bas), **Distant** (le serveur : adresse, connexion, synchronisation) et **Réglages** (ce qui ne concerne que ce projet : la **synchronisation automatique**, et **Ouvrir le dossier avec**, pour un autre programme pour le dossier de ce projet). Les réglages de toute l’application sont sous **Réglages ConfigMagic**, sous **Mon compte**. La synchronisation automatique demande une copie de travail, son fichier de dépôt et un serveur ; l’onglet dit ce qui manque.
 
 Sous vos projets, **Sur le serveur** liste ceux du serveur qui ne sont pas encore sur cet ordinateur. En ouvrir un montre **Base** (sur le serveur) et **Distant**, avec **Cloner depuis le serveur**.
 
@@ -41,7 +41,7 @@ Si le dossier ou le fichier de dépôt d’un projet disparaît de votre ordinat
 
 **Dans l'autre sens.** Pour un projet commencé sur votre poste, ouvrez-le, puis dans son onglet **Distant** appuyez sur **Le créer sur le serveur…**, et une fois créé sur **Envoyer (push)** : tout est envoyé. Le projet doit être neuf sur le serveur : Fossil refuse d’envoyer un projet vers un projet du serveur d’une autre identité. Pour travailler sur un projet qui y existe déjà, clonez-le.
 
-L’onglet **Distant** a un bouton par écran : **Adresse**, **Synchro (auto)**, **Comptes**, **Demandes d’accès** et, pour les administrateurs, **Ouvrir dans admin.configmagic.com**.
+L’onglet **Distant** a un bouton par écran : **Adresse**, **Envoi-réception**, **Comptes**, **Demandes d’accès** et, pour les administrateurs, **Ouvrir dans admin.configmagic.com**.
 
 **L’adresse du serveur.** L’onglet **Distant** ne demande que le nom du projet sur le serveur : l’adresse est celle du serveur (`https://fossil.configmagic.com/`, ou celle de **Réglages → Serveur pour Cloner**) suivie de ce nom. Tapez un nom et appuyez sur **Définir le serveur**.
 
@@ -70,7 +70,7 @@ Appuyez sur **Synchroniser**, en haut à droite à côté du nom du projet, pour
 
 S'il dit que votre copie est en retard, appuyez sur **Revenir à la dernière**, vérifiez le résultat, validez si besoin, et synchronisez de nouveau.
 
-La **Synchronisation automatique** se règle par projet, dans l’onglet **Distant** ou au clonage. Si elle ne marche pas, **Vérifier l’auto-sync**, au même endroit, essaie une à une les choses nécessaires et dit laquelle échoue. Si votre serveur demande un mot de passe Fossil à part, saisissez-le dans le même onglet sous **Ce projet demande son propre mot de passe**.
+La **Synchronisation automatique** se règle par projet, dans son onglet **Réglages** ou au clonage. Si elle ne marche pas, **Vérifier l’auto-sync**, au même endroit, essaie une à une les choses nécessaires et dit laquelle échoue. Si votre serveur demande un mot de passe Fossil à part, saisissez-le dans l’onglet **Distant** sous **Ce projet demande son propre mot de passe**.
 
 ## 6. Regarder, annuler, revenir en arrière
 

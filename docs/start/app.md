@@ -21,7 +21,7 @@ The apps are not code-signed yet, which is why the warnings appear. The download
 
 On the left are your projects, then **My account**, **Open Existing** (the opening screen), **Clone from Server**, **Import File** and **New Project**, then **ConfigMagic Settings** and **Open in browser**. **☰** hides and shows this column.
 
-A project has four tabs: **Base** (what the project holds; a project opens on it), **Local** (your working folder and the repository file, see below), **Remote** (the server: address, sign-in, sync) and **Settings** (its look, accounts, and **Open folder with**, to use another program for this project’s folder).
+A project has four tabs: **Base** (what the project holds; a project opens on it), **Local** (your working folder and the repository file, see below), **Remote** (the server: address, sign-in, sync) and **Settings** (what concerns this project only: **Auto-sync**, and **Open folder with**, to use another program for this project’s folder). Settings for the whole app are under **ConfigMagic Settings**, below **My account**.
 
 Below your projects, **On the server** lists those of the server that are not on this computer yet. Opening one shows **Base** (on the server) and **Remote**, with **Clone from server**.
 
@@ -41,7 +41,7 @@ To start a project that does not exist on the server yet, press **Create it on t
 
 **The other way round.** For a project you started on your machine, open it, then on its **Remote** tab press **Create it on the server…**, and once it exists press **Push**: everything is sent. The project must be new on the server: Fossil refuses to send a project to a server project that has a different identity. To work on a project that already exists there, clone it instead.
 
-The **Remote** tab has one button per screen: **Address**, **(Auto-)Sync**, **Accounts**, **Access requests** and, for administrators, **Open in admin.configmagic.com**.
+The **Remote** tab has one button per screen: **Address**, **Push-Pull**, **Accounts**, **Access requests** and, for administrators, **Open in admin.configmagic.com**.
 
 **The server address.** The **Remote** tab asks only for the project’s name on the server: the address is the server’s (`https://fossil.configmagic.com/`, or the one in **Settings → Server for Clone**) followed by that name. Type a name and press **Set remote**.
 
@@ -70,7 +70,7 @@ Press **Sync**, at the top right beside the project’s name, to send your versi
 
 If it says your copy is behind, press **Back to latest**, check the result, commit if needed, and sync again.
 
-**Auto-sync** is set per project, on the **Remote** tab or when cloning. If it does not work, **Check auto-sync** there tries each thing it needs and says which one fails. If your server asks for a Fossil password of its own, enter it on the same tab under **This project needs its own password**.
+**Auto-sync** is set per project, on its **Settings** tab or when cloning; it needs a working copy, its repository file and a server, and the tab says which is missing. If it does not work, **Check auto-sync** there tries each thing it needs and says which one fails. If your server asks for a Fossil password of its own, enter it on the **Remote** tab under **This project needs its own password**.
 
 ## 6. Look around, undo, go back
 

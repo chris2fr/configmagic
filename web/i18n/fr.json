@@ -523,12 +523,16 @@
   "Your account does not have the chat on this project (Fossil’s right C).": "Votre compte n’a pas la discussion sur ce projet (droit C de Fossil).",
   "The server cannot show the chat here yet: it needs configmagic-server v0.3.0 or later.": "Le serveur ne peut pas encore montrer la discussion ici : il faut configmagic-server v0.3.0 ou plus récent.",
   "Open the chat in the browser": "Ouvrir la discussion dans le navigateur",
-  "(Auto-)Sync": "Synchro (auto)",
   "Open in admin.configmagic.com": "Ouvrir dans admin.configmagic.com",
   "Changes the repository file on this computer only: syncing does not carry the skin to the server.": "Ne change que le fichier de dépôt sur cet ordinateur : la synchronisation n’emporte pas le thème vers le serveur.",
   "Changes the project on the server, for everyone who uses it.": "Change le projet sur le serveur, pour tous ceux qui s’en servent.",
   "Change the skin of this project on the server, for everyone?": "Changer le thème de ce projet sur le serveur, pour tout le monde ?",
   "The server of this project is not one the administration site manages.": "Le serveur de ce projet n’est pas géré par le site d’administration.",
   "You do not administer this project on the administration site.": "Vous n’administrez pas ce projet sur le site d’administration.",
-  "This setting is for all your projects.": "Ce réglage vaut pour tous vos projets."
+  "Push-Pull": "Envoi-réception",
+  "Auto-sync needs a working copy, its repository file and a server.": "La synchronisation automatique demande une copie de travail, son fichier de dépôt et un serveur.",
+  "No server address for this project.": "Pas d’adresse de serveur pour ce projet.",
+  "Set the server address": "Indiquer l’adresse du serveur",
+  "No working copy on this computer.": "Pas de copie de travail sur cet ordinateur.",
+  "No repository file on this computer.": "Pas de fichier de dépôt sur cet ordinateur."
 }
