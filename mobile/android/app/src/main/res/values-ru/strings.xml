@@ -225,4 +225,9 @@
     <string name="update_unreachable">GitHub недоступен.</string>
     <string name="update_otherkey">Новая версия подписана другим ключом, поэтому Android не может установить её поверх этой. Удалите ConfigMagic, затем установите новую версию со страницы выпуска. Потребуется войти заново.</string>
     <string name="update_page">Открыть страницу выпуска</string>
+    <string name="downloads">Загрузки</string>
+    <string name="download_add">Добавить файл</string>
+    <string name="download_delete">Удалить файл</string>
+    <string name="download_replace">Загрузка с таким именем уже есть. Заменить?</string>
+    <string name="download_too_big">Слишком большой: не более 20 МБ.</string>
 </resources>

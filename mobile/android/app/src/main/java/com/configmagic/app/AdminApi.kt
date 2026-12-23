@@ -31,9 +31,16 @@ class AdminApi(private val base: String, private val send: Send = ::overHttps, p
     }
 
     /** One file of a project, as it is on a branch or tag. */
-    fun download(project: String, ref: String, name: String, into: File) {
-        fun q(v: String) = java.net.URLEncoder.encode(v, "UTF-8")
-        val code = fetch(base.trimEnd('/') + "/api/repo/download?project=" + q(project) + "&ref=" + q(ref) + "&name=" + q(name), into)
+    fun download(project: String, ref: String, name: String, into: File) =
+        keep("download?project=" + q(project) + "&ref=" + q(ref) + "&name=" + q(name), into)
+
+    /** One of a project's downloads (Fossil's unversioned files). */
+    fun downloadFile(project: String, name: String, into: File) = keep("uv/file?project=" + q(project) + "&name=" + q(name), into)
+
+    private fun q(v: String) = java.net.URLEncoder.encode(v, "UTF-8")
+
+    private fun keep(request: String, into: File) {
+        val code = fetch(base.trimEnd('/') + "/api/repo/" + request, into)
         // what a refusal says is in the file: it is read like any other answer, then thrown away
         if (code != 200) {
             val said = if (into.length() in 1..10_000) into.readText() else ""

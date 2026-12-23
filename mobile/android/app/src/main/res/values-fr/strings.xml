@@ -225,4 +225,9 @@
     <string name="update_unreachable">GitHub est injoignable.</string>
     <string name="update_otherkey">La nouvelle version est signée avec une autre clé : Android ne peut pas l’installer par-dessus celle-ci. Désinstallez ConfigMagic, puis installez la nouvelle version depuis la page de la version. Il faudra vous reconnecter.</string>
     <string name="update_page">Ouvrir la page de la version</string>
+    <string name="downloads">Téléchargements</string>
+    <string name="download_add">Ajouter un fichier</string>
+    <string name="download_delete">Supprimer le fichier</string>
+    <string name="download_replace">Un téléchargement porte déjà ce nom. Le remplacer ?</string>
+    <string name="download_too_big">Trop gros : 20 Mo au plus.</string>
 </resources>

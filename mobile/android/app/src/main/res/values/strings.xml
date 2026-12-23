@@ -225,4 +225,9 @@
     <string name="update_unreachable">GitHub could not be reached.</string>
     <string name="update_otherkey">The new version is signed with another key, so Android cannot install it over this one. Uninstall ConfigMagic, then install the new version from the release page. You will have to sign in again.</string>
     <string name="update_page">Open the release page</string>
+    <string name="downloads">Downloads</string>
+    <string name="download_add">Add a file</string>
+    <string name="download_delete">Delete the file</string>
+    <string name="download_replace">There is already a download of this name. Replace it?</string>
+    <string name="download_too_big">Too big: 20 MB at most.</string>
 </resources>

@@ -35,6 +35,8 @@ sealed class Page {
     object NewPage : Page()
     object Forum : Page()
     object Chat : Page()
+    object Downloads : Page()
+    data class Download(val name: String) : Page()
     data class Thread(val id: String) : Page()
     object NewThread : Page()
     data class EditPost(val thread: String, val post: String) : Page()
@@ -43,6 +45,12 @@ sealed class Page {
 /** Kinds of file that are not to be read as text, even when they hold nothing but text. */
 private fun isDocument(name: String) = name.substringAfterLast('.', "").lowercase() in
     setOf("pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "odt", "ods", "odp", "rtf")
+
+/** The server takes and hands out no bigger download (uvMax). */
+const val DOWNLOAD_MAX = 20 * 1024 * 1024
+
+/** A file the person chose, to be added: its name and what it holds (null: too big, or unreadable). */
+class Chosen(val name: String, val data: ByteArray?)
 
 private const val MULTILINE = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
 
@@ -62,6 +70,8 @@ class RepoScreen(
     private val done: () -> Unit,
     /** A downloaded file: to be opened by the phone's viewer, or saved where the person says. */
     private val hand: (File, Boolean) -> Unit,
+    /** The person chooses a file of the phone; it comes back read, on the main thread. */
+    private val choose: ((Chosen) -> Unit) -> Unit,
 ) {
     private val stack = mutableListOf<Page>(Page.Home)
     private var drawn = 0
@@ -113,6 +123,7 @@ class RepoScreen(
         is Page.Thread -> "thread" to arrayOf("id" to page.id)
         is Page.EditPost -> "thread" to arrayOf("id" to page.thread)
         Page.Chat -> "chat" to arrayOf()
+        Page.Downloads, is Page.Download -> "uv" to arrayOf()
     }
 
     private fun title(page: Page): String = when (page) {
@@ -131,6 +142,8 @@ class RepoScreen(
         Page.NewPage -> s(R.string.new_page)
         Page.Forum, is Page.Thread, Page.NewThread, is Page.EditPost -> s(R.string.forum)
         Page.Chat -> s(R.string.chat)
+        Page.Downloads -> s(R.string.downloads)
+        is Page.Download -> page.name.substringAfterLast('/')
     }
 
     /** Draws the top of the stack, asking the server again. */
@@ -331,7 +344,7 @@ class RepoScreen(
     }, fill)
 
     /** "Open" and "Save a copy": the file is fetched when one of them is pressed. */
-    private fun Column.download(page: Page.FileText) {
+    private fun Column.download(page: Page, path: String, fetch: (File) -> Unit) {
         var said: TextView? = null
         fun get(save: Boolean) {
             said?.text = s(R.string.loading)
@@ -343,8 +356,8 @@ class RepoScreen(
                     // one file at a time is kept for the viewer
                     folder.deleteRecursively()
                     folder.mkdirs()
-                    val name = page.name.substringAfterLast('/').takeIf { it != "." && it != ".." && it.isNotEmpty() } ?: "file"
-                    File(folder, name).let { api.download(project, page.ref, page.name, it); file = it }
+                    val name = path.substringAfterLast('/').takeIf { it != "." && it != ".." && it.isNotEmpty() } ?: "file"
+                    File(folder, name).let { fetch(it); file = it }
                 } catch (e: IOException) {
                     failure = e
                 }
@@ -366,6 +379,53 @@ class RepoScreen(
         button(R.string.save_copy) { get(true) }
         said = text("")
     }
+
+    /** A file chosen on the phone joins the downloads; one of the same name is replaced, once confirmed. */
+    private fun addDownload(said: TextView?, there: List<String>) = choose { chosen ->
+        val data = chosen.data
+        val page = stack.last()
+        if (page != Page.Downloads) return@choose
+        if (data == null) {
+            said?.text = s(R.string.download_too_big)
+            return@choose
+        }
+        fun send() {
+            val body = JSONObject().put("project", project).put("name", chosen.name)
+                .put("data", android.util.Base64.encodeToString(data, android.util.Base64.NO_WRAP))
+            say(said, "/api/repo/uv/add", body) { if (stack.last() == page) show() }
+        }
+        if (chosen.name !in there) send()
+        else MaterialAlertDialogBuilder(activity).setTitle(chosen.name).setMessage(R.string.download_replace)
+            .setNegativeButton(R.string.adm_cancel, null)
+            .setPositiveButton(R.string.adm_ok) { _, _ -> send() }
+            .show()
+    }
+
+    /** One download: open it, keep a copy, or take it out. */
+    private fun download(c: Column, page: Page.Download, a: JSONObject) {
+        val f = a.list("files").firstOrNull { it.optString("name") == page.name }
+        if (f == null) {
+            c.text(s(R.string.nothing))
+            return
+        }
+        c.title(page.name)
+        c.text("${size(f.optLong("size"))} · ${f.optString("date").take(16)} UTC", true)
+        if (f.optLong("size") > DOWNLOAD_MAX) c.text(s(R.string.download_too_big))
+        else c.download(page, page.name) { api.downloadFile(project, page.name, it) }
+        if (a.optJSONObject("can")?.optBoolean("uv_write") != true) return
+        var said: TextView? = null
+        c.button(R.string.download_delete) {
+            MaterialAlertDialogBuilder(activity).setTitle(R.string.download_delete).setMessage(page.name)
+                .setNegativeButton(R.string.adm_cancel, null)
+                .setPositiveButton(R.string.download_delete) { _, _ ->
+                    say(said, "/api/repo/uv/delete", JSONObject().put("project", project).put("name", page.name)) { back() }
+                }
+                .show()
+        }
+        said = c.text("")
+    }
+
+    private fun size(bytes: Long) = android.text.format.Formatter.formatShortFileSize(activity, bytes)
 
     /** A new wiki page, or a change to one. What was typed remembers which version it changes. */
     private fun editor(c: Column, page: Page, a: JSONObject) {
@@ -611,6 +671,7 @@ class RepoScreen(
                 a.optJSONObject("can")?.let { can ->
                     rights(can)
                     if (can.optBoolean("files")) c.row(s(R.string.files)) { into(Page.Files()) }
+                    if (can.optBoolean("files")) c.row(s(R.string.downloads)) { into(Page.Downloads) }
                     if (can.optBoolean("wiki")) c.row(s(R.string.wiki)) { into(Page.Wiki) }
                     if (can.optBoolean("tickets")) c.row(s(R.string.tickets)) { into(Page.Tickets) }
                     if (can.optBoolean("forum")) c.row(s(R.string.forum)) { into(Page.Forum) }
@@ -645,9 +706,22 @@ class RepoScreen(
                     c.row("📄  $name") { into(Page.FileText(page.ref, prefix + name)) }
                 }
             }
+            Page.Downloads -> a.list("files").let { list ->
+                if (a.optJSONObject("can")?.optBoolean("uv_write") == true) {
+                    var said: TextView? = null
+                    c.button(R.string.download_add, true) { addDownload(said, list.map { it.optString("name") }) }
+                    said = c.text("")
+                }
+                c.nothing(list)
+                list.forEach { f ->
+                    val name = f.optString("name")
+                    c.row(name, "${size(f.optLong("size"))} · ${f.optString("date").take(10)}") { into(Page.Download(name)) }
+                }
+            }
+            is Page.Download -> download(c, page, a)
             is Page.FileText -> {
                 crumbs(c, page.ref, page.name)
-                c.download(page)
+                c.download(page, page.name) { api.download(project, page.ref, page.name, it) }
                 when {
                     a.optBoolean("binary") || isDocument(page.name) -> c.text(s(R.string.binary_file))
                     a.optBoolean("too_big") -> c.text(s(R.string.too_big))

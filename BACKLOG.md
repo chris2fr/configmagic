@@ -10,7 +10,6 @@ Things noticed and not done yet. Newest first. Delete a line when it is done.
 ## Server, after v0.3.2 (added 2026-12-23)
 
 - **Project creation failed** ("fossil new", code 1) for two requests of 2026-12-20; cause unknown, to be read in the creation service’s log. Both were cleared from the administration page.
-- **Downloads on Android**: no screen yet to list, add or delete unversioned files.
 - **Downloads and "Try again"** for a failed project request: tried on a test server only.
 - **Windows code signing**: the build is ready (RELEASE.md), no certificate yet; choose a provider.
 

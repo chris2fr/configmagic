@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.provider.OpenableColumns
 import android.text.InputType
 import android.view.Gravity
 import android.view.Menu
@@ -344,6 +345,7 @@ class MainActivity : AppCompatActivity() {
             heading = { bar.title = name.substringAfterLast('/'); bar.subtitle = it },
             done = { pull.isRefreshing = false },
             hand = ::hand,
+            choose = { then -> chosen = then; pickFile.launch(arrayOf("*/*")) },
         )
         repo = screen
         refresh = { screen.show() }
@@ -462,6 +464,7 @@ class MainActivity : AppCompatActivity() {
             section(PAGE + 0, R.string.page_home)
             section(PAGE + 1, R.string.history)
             section(PAGE + 2, R.string.files, "files")
+            section(PAGE + 9, R.string.downloads, "files")
             section(PAGE + 3, R.string.branches, "files")
             section(PAGE + 4, R.string.tags, "files")
             section(PAGE + 5, R.string.tickets, "tickets")
@@ -568,6 +571,41 @@ class MainActivity : AppCompatActivity() {
         saveAs.launch(file.name)
     }
 
+    /** Who waits for the file being chosen. */
+    private var chosen: ((Chosen) -> Unit)? = null
+
+    private val pickFile = registerForActivityResult(ActivityResultContracts.OpenDocument()) { from ->
+        val then = chosen
+        chosen = null
+        if (from == null || then == null) return@registerForActivityResult
+        thread {
+            var name = from.lastPathSegment?.substringAfterLast('/') ?: "file"
+            val data = try {
+                contentResolver.query(from, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+                    if (it.moveToFirst()) it.getString(0)?.let { shown -> name = shown }
+                }
+                contentResolver.openInputStream(from)?.use { input -> readUpTo(input, DOWNLOAD_MAX) }
+            } catch (e: IOException) {
+                null
+            } catch (e: SecurityException) {
+                null
+            }
+            runOnUiThread { then(Chosen(name, data)) }
+        }
+    }
+
+    /** All of a stream, or null when it holds more than max. */
+    private fun readUpTo(input: java.io.InputStream, max: Int): ByteArray? {
+        val out = java.io.ByteArrayOutputStream()
+        val buffer = ByteArray(64 * 1024)
+        while (true) {
+            val n = input.read(buffer)
+            if (n < 0) return out.toByteArray()
+            if (out.size() + n > max) return null
+            out.write(buffer, 0, n)
+        }
+    }
+
     private fun say(message: String) = android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_LONG).show()
 
     private fun openOutside(uri: Uri) {
@@ -617,7 +655,7 @@ class MainActivity : AppCompatActivity() {
         const val DEFAULT_HUB = "https://fossil.configmagic.com/"
         const val RELEASES = "https://github.com/chris2fr/configmagic/releases/latest"
         val SECTIONS get() = listOf(
-            Page.Home, Page.History, Page.Files(), Page.Branches, Page.Tags, Page.Tickets, Page.Wiki, Page.Forum, Page.Chat,
+            Page.Home, Page.History, Page.Files(), Page.Branches, Page.Tags, Page.Tickets, Page.Wiki, Page.Forum, Page.Chat, Page.Downloads,
         )
         val SITES = listOf(
             "www" to "https://www.configmagic.com/",
