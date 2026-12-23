@@ -71,6 +71,11 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   .art-dog { width:40%; min-width:0; } .art-cat { width:36%; min-width:0; } .art-mouse { width:13%; min-width:0; } .art-bug { width:7%; min-width:0; }
   .actions { display:flex; flex-direction:column; gap:8px; margin:20px 0 8px; }
   .actions button { width:100%; text-align:start; margin:0; } .actions.browser { margin-top:0; } .actions button[hidden] { display:none; } .actions button[aria-current] { border-color:var(--accent); box-shadow:inset 3px 0 var(--accent); font-weight:600; }
+  .badge { font-size:11px; border:1px solid var(--line); border-radius:999px; padding:0 8px; align-self:center; color:var(--muted); }
+  /* Save and Clear stay in reach at the bottom of a long form */
+  .page .entry-actions { position:sticky; bottom:0; margin:16px 0 0; padding:12px 0; background:var(--bg); border-top:1px solid var(--line); }
+  .entry-actions button.save { background:#1d4ed8; border-color:#1d4ed8; color:#fff; padding-left:28px; padding-right:28px; }
+  #page-entry .err { color:var(--bad); }
   .page { max-width:34rem; } .page[hidden], #view[hidden] { display:none; }
   .page .row[hidden] { display:none; }
   .page label { display:block; margin:14px 0 4px; font-weight:600; } .page input, .page select { width:100%; }
@@ -186,6 +191,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
     <input id="importname" placeholder="project name (default: file name)" autocapitalize="none" spellcheck="false">
     <div class="row"><button class="primary" id="import">Import</button></div>
   </section>
+  <section class="page" id="page-entry" aria-labelledby="en-title" hidden></section>
   <section class="page" id="page-signin" aria-labelledby="si-title" hidden>
     <h1 id="si-title">My account</h1>
     <p class="hint">This is you, for the whole server. Each project lets you in according to its list, with no separate password.</p>
@@ -235,6 +241,8 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <p class="hint">For projects with auto-sync on, while ConfigMagic is open. Also sends wiki pages, tickets and forum posts.</p>
   <label><input type="checkbox" id="s-update"> Tell me when a new version is out</label>
   <p class="hint">Asks GitHub for the latest release at most once a day. Nothing about you or your projects is sent.</p>
+  <label><input type="checkbox" id="s-inventory"> Inventory management (alpha)</label>
+  <p class="hint">Adds "Add…" and "Inventory" to a project: computers, servers, changes, orders and more. Still being tried out.</p>
   <label for="s-fossil">Fossil program</label>
   <input id="s-fossil" placeholder="(bundled or on your PATH)">
   <p class="hint" id="s-fossil-now"></p>
@@ -362,7 +370,7 @@ const desktopCalls = {
   askcreate: (A, p) => A.AskCreate(p.group),
   cloneserver: (A, p) => A.SetCloneServer(p.url),
   opener: (A, p, post) => post ? A.SetOpener(p.group, p.command || '') : A.Opener(p.group),
-  prefs: (A, p, post) => post ? A.SetPrefs(p.opener || '', p.work_root || '', p.fossil_path || '', p.admin_url || '', p.clone_server || '', +p.sync_minutes || 0, p.no_update_check === '1') : A.Prefs(),
+  prefs: (A, p, post) => post ? A.SetPrefs(p.opener || '', p.work_root || '', p.fossil_path || '', p.admin_url || '', p.clone_server || '', +p.sync_minutes || 0, p.no_update_check === '1', p.inventory === '1') : A.Prefs(),
   syncstatus: (A, p) => A.SyncStatus(p.group),
   newversion: (A) => A.NewVersion(),
   ssohosts: (A, p) => A.SSOHosts(),
@@ -459,7 +467,7 @@ const cloneListed = guard(async select_ => {
 
 // The left column's buttons each open a page on the right.
 // "Open Existing" is the open screen itself; the others are pages beside it.
-const PAGES = ['clone', 'import', 'signin'];
+const PAGES = ['clone', 'import', 'signin', 'entry'];
 function showPage(id) {
   $('ptitle').hidden = true; // only a project's view puts its name there
   $('view').hidden = PAGES.includes(id);
@@ -560,32 +568,74 @@ async function showAccount(name) {
 // rights in plain words; the letters are Fossil's
 const ROLES = { anonymous: 'p', subscriber: '7p', developer: 'v', reader: 'u', moderator: 'v5lq', admin: 'a' }; // Fossil's own names
 const roleOf = c => /[as]/.test(c) ? 'admin' : /[5lq]/.test(c) ? 'moderator' : /[vi]/.test(c) ? 'developer' : c.includes('u') ? 'reader' : c === 'p' ? 'anonymous' : /^(?=.*7)[7p]+$/.test(c) ? 'subscriber' : /[ghjor2]/.test(c) && /^[ghjoprz27]+$/.test(c) ? 'reader' : '';
-// "Add…": the questions come from the templates, in the language of the page
-async function addDialog(group) {
-  const d = document.createElement('dialog');
-  d.innerHTML = `<form method="dialog"><h2>${t('Add…')}</h2>
-    <label>${t('What')} <select class="kind"><optgroup label="${t('What we have')}"><option value="computer">${t('A computer')}</option><option value="equipment">${t('A piece of equipment')}</option><option value="subscription">${t('A subscription')}</option><option value="vault">${t('A password manager or vault')}</option><option value="server">${t('A server')}</option><option value="service">${t('A service')}</option><option value="access">${t('An access')}</option></optgroup><optgroup label="${t('What we do')}"><option value="change">${t('A change')}</option><option value="incident">${t('An incident')}</option><option value="problem">${t('A problem')}</option><option value="release">${t('A release')}</option><option value="campaign">${t('A test campaign')}</option><option value="environment">${t('An environment')}</option><option value="component">${t('A part of the architecture')}</option><option value="order">${t('An order')}</option></optgroup></select></label>
-    <label>${t('Name')} <input class="aname" maxlength="80" required></label><div class="qs"></div>
-    <p class="hint">${t('Never a password or key: write where it is kept.')} ${t('Dates as 2027-03-31.')}</p>
+// Inventory (alpha, switched on in Settings): adding or changing a record is a page of its own, not a window
+// that a stray click closes. What is typed is kept as a draft on this computer until it is saved or cleared.
+let inventoryOn = false;
+const draftKey = (group, path) => 'cm_draft:' + JSON.stringify([group, path || '']);
+const readDraft = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const writeDraft = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+function sure(question, yes) {
+  return new Promise(done => {
+    const d = document.createElement('dialog');
+    d.innerHTML = `<p>${esc(question)}</p><div class="row end"><button type="button" class="no">${t('Cancel')}</button><button type="button" class="yes">${esc(yes)}</button></div>`;
+    document.body.append(d);
+    let ok = false;
+    d.querySelector('.no').onclick = () => d.close();
+    d.querySelector('.yes').onclick = () => { ok = true; d.close(); };
+    d.onclose = () => { d.remove(); done(ok); };
+    d.showModal();
+  });
+}
+function entryPage(group, title) {
+  const box = $('page-entry');
+  box.innerHTML = `<button type="button" class="link back">← ${t('Back to the project')}</button><h1 id="en-title">${esc(title)}</h1><div class="body"></div>
+    <p class="hint">${t('Never a password or key: write where it is kept.')} ${t('Dates as 2027-03-31.')} ${t('What you type is kept as a draft on this computer until you save or clear it.')}</p>
     <p class="err" role="alert"></p>
-    <div class="row"><button type="button" class="primary ok">${t('Add')}</button><button type="button" class="no">${t('Cancel')}</button></div></form>`;
-  document.body.append(d);
-  const q = s => d.querySelector(s), l = lang;
+    <div class="row entry-actions"><button type="button" class="save">${t('Save')}</button><button type="button" class="clear">${t('Clear')}</button></div>`;
+  box.querySelector('.back').onclick = () => select(group);
+  showPage('entry'); $('main').scrollIntoView();
+  return box;
+}
+// the questions come from the templates, in the language of the page
+async function addPage(group) {
+  const key = draftKey(group), draft = readDraft(key) || { kind: 'computer', name: '', values: {} };
+  const box = entryPage(group, t('Add…'));
+  box.querySelector('.body').innerHTML = `
+    <label>${t('What')} <select class="kind"><optgroup label="${t('What we have')}"><option value="computer">${t('A computer')}</option><option value="equipment">${t('A piece of equipment')}</option><option value="subscription">${t('A subscription')}</option><option value="vault">${t('A password manager or vault')}</option><option value="server">${t('A server')}</option><option value="service">${t('A service')}</option><option value="access">${t('An access')}</option></optgroup><optgroup label="${t('What we do')}"><option value="change">${t('A change')}</option><option value="incident">${t('An incident')}</option><option value="problem">${t('A problem')}</option><option value="release">${t('A release')}</option><option value="campaign">${t('A test campaign')}</option><option value="environment">${t('An environment')}</option><option value="component">${t('A part of the architecture')}</option><option value="order">${t('An order')}</option></optgroup></select></label>
+    <label>${t('Name')} <input class="aname" maxlength="80"></label><div class="qs"></div>`;
+  const q = s => box.querySelector(s), l = lang, kind = q('.kind'), name = q('.aname'), qs = q('.qs'), err = q('.err');
+  kind.value = draft.kind; name.value = draft.name;
+  const values = () => [...qs.querySelectorAll('.q')].map(x => x.value);
+  const keep = () => {
+    draft.kind = kind.value; draft.name = name.value;
+    if (qs.dataset.kind === kind.value) draft.values[kind.value] = values(); // not while the questions change
+    writeDraft(key, draft);
+  };
   const fill = async () => {
-    const list = await api('addfields', { kind: q('.kind').value, lang: l });
-    q('.qs').innerHTML = list.map(f => `<label>${esc(f)} <input class="q" maxlength="300"></label>`).join('');
+    const k = kind.value, list = await api('addfields', { kind: k, lang: l });
+    if (k !== kind.value) return;
+    qs.innerHTML = list.map(f => `<label>${esc(f)} <input class="q" maxlength="300"></label>`).join('');
+    qs.querySelectorAll('.q').forEach((x, n) => { x.value = (draft.values[k] || [])[n] || ''; });
+    qs.dataset.kind = k;
   };
-  q('.kind').onchange = fill;
-  q('.no').onclick = () => d.close();
-  d.onclose = () => d.remove();
-  q('.ok').onclick = async () => {
-    q('.err').textContent = '';
+  name.oninput = qs.oninput = keep;
+  kind.onchange = guard(async () => { keep(); await fill(); });
+  q('.clear').onclick = async () => {
+    if (!await sure(t('Clear this form? What you typed is lost.'), t('Clear'))) return;
+    localStorage.removeItem(key);
+    draft.name = name.value = ''; draft.values = {};
+    qs.querySelectorAll('.q').forEach(x => { x.value = ''; });
+    err.textContent = '';
+  };
+  q('.save').onclick = async () => {
+    err.textContent = '';
+    if (qs.dataset.kind !== kind.value) return;
     try {
-      const r = await api('addentry', { group, body: { kind: q('.kind').value, lang: l, name: q('.aname').value, values: [...d.querySelectorAll('.q')].map(x => x.value) } }, true);
-      d.close(); toast(t('Added') + ' ' + r.path); select(group);
-    } catch (e) { q('.err').textContent = trErr(e.message); }
+      const r = await api('addentry', { group, body: { kind: kind.value, lang: l, name: name.value, values: values() } }, true);
+      localStorage.removeItem(key); toast(t('Added') + ' ' + r.path); select(group);
+    } catch (e) { err.textContent = trErr(e.message); }
   };
-  await fill(); d.showModal(); q('.aname').focus();
+  await fill(); name.focus();
 }
 
 // What the project has, what is due first. Within two months is marked.
@@ -607,30 +657,36 @@ async function inventoryDialog(group) {
   const only = d.querySelector('.only');
   if (only) only.onchange = () => d.querySelectorAll('tbody tr').forEach(r => { r.hidden = !!only.value && r.dataset.kind !== only.value; });
   d.querySelector('.no').onclick = () => d.close();
-  d.querySelectorAll('.edit').forEach(b => b.onclick = () => { d.close(); editDialog(group, items.find(i => i.path === b.dataset.path)); });
+  d.querySelectorAll('.edit').forEach(b => b.onclick = () => { d.close(); editPage(group, items.find(i => i.path === b.dataset.path)); });
   d.onclose = () => d.remove();
   d.showModal();
 }
 
 // One record, line by line: how a state moves on, or an approval is noted.
-function editDialog(group, item) {
-  const d = document.createElement('dialog');
-  d.innerHTML = `<form method="dialog"><h2>${esc(item.name)}</h2><p class="muted">${esc(item.path)}</p>
-    ${item.fields.map(f => `<label>${esc(f[0])} <input class="q" value="${esc(f[1])}"></label>`).join('')}
-    <p class="hint">${t('Never a password or key: write where it is kept.')} ${t('Dates as 2027-03-31.')}</p><p class="err" role="alert"></p>
-    <div class="row"><button type="button" class="primary ok">${t('Save')}</button><button type="button" class="no">${t('Cancel')}</button></div></form>`;
-  // set as a property: an answer may hold quotes
-  d.querySelectorAll('.q').forEach((x, n) => { x.value = item.fields[n][1]; });
-  document.body.append(d);
-  d.querySelector('.no').onclick = () => d.close();
-  d.onclose = () => d.remove();
-  d.querySelector('.ok').onclick = async () => {
-    try {
-      await api('editentry', { group, body: { path: item.path, values: [...d.querySelectorAll('.q')].map(x => x.value) } }, true);
-      d.close(); toast(t('Saved. Commit to keep it in the history.')); select(group);
-    } catch (e) { d.querySelector('.err').textContent = trErr(e.message); }
+function editPage(group, item) {
+  const key = draftKey(group, item.path), draft = readDraft(key) || {};
+  const box = entryPage(group, item.name);
+  box.querySelector('.body').innerHTML = `<p class="muted">${esc(item.path)}</p>${item.fields.map(f => `<label>${esc(f[0])} <input class="q"></label>`).join('')}`;
+  const inputs = [...box.querySelectorAll('.q')], err = box.querySelector('.err');
+  // set as a property: an answer may hold quotes. A draft of a line that changed meanwhile is left aside.
+  inputs.forEach((x, n) => {
+    const was = item.fields[n][1], d = draft[item.fields[n][0]];
+    x.value = d && d[0] === was ? d[1] : was;
+    x.oninput = () => writeDraft(key, Object.fromEntries(inputs.map((y, i) => [item.fields[i][0], [item.fields[i][1], y.value]]).filter(([, v]) => v[0] !== v[1])));
+  });
+  box.querySelector('.clear').onclick = async () => {
+    if (!await sure(t('Discard your changes to this record?'), t('Clear'))) return;
+    localStorage.removeItem(key);
+    inputs.forEach((x, n) => { x.value = item.fields[n][1]; });
+    err.textContent = '';
   };
-  d.showModal();
+  box.querySelector('.save').onclick = async () => {
+    err.textContent = '';
+    try {
+      await api('editentry', { group, body: { path: item.path, values: inputs.map(x => x.value) } }, true);
+      localStorage.removeItem(key); toast(t('Saved. Commit to keep it in the history.')); select(group);
+    } catch (e) { err.textContent = trErr(e.message); }
+  };
 }
 
 const select = guard(async name => {
@@ -651,7 +707,7 @@ const select = guard(async name => {
     </div>
     <div class="panel" role="tabpanel" id="panel-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
     <div class="row"><button id="fossilui">Open Fossil UI</button><button id="openf">Open folder</button><button type="button" class="link" id="opchange">Change the program that opens the folder</button></div>
-    <div class="row"><button id="addthing">Add…</button><button id="inventory">Inventory</button><span class="muted">Equipment, servers, changes, incidents and more: add them, and see what is due</span></div>
+    ${inventoryOn ? `<div class="row"><button id="addthing">Add…</button><button id="inventory">Inventory</button><span class="muted">Equipment, servers, changes, incidents and more: add them, and see what is due</span><span class="badge">alpha</span>${readDraft(draftKey(name)) ? `<span class="muted">${t('A draft is waiting.')}</span>` : ''}</div>` : ''}
     <h2>Pending changes</h2>
     ${files ? `<ul>${files}</ul>` : '<p class="muted">Working tree is clean.</p>'}
     <div class="row"><input id="cmsg" placeholder="Commit message"><button class="primary" id="commit">Commit</button><button id="showdiff">Show diff</button></div>
@@ -839,8 +895,10 @@ const select = guard(async name => {
   $('commit').onclick = guard(async () => { const r = await api('commit', { group: name, message: $('cmsg').value }, true); toast(r.text || 'Committed'); select(name); });
   $('showdiff').onclick = guard(async () => { const r = await api('diff', { group: name }); const d = $('diff'); d.hidden = false;
     d.innerHTML = r.text ? r.text.split('\n').map(l => `<div class="${l[0] === '+' ? 'add' : l[0] === '-' ? 'del' : ''}">${esc(l)}</div>`).join('') : t('No differences in tracked files (new files are added on commit).'); });
-  $('addthing').onclick = guard(() => addDialog(name));
-  $('inventory').onclick = guard(() => inventoryDialog(name));
+  if (inventoryOn) {
+    $('addthing').onclick = guard(() => addPage(name));
+    $('inventory').onclick = guard(() => inventoryDialog(name));
+  }
   $('rb').onclick = guard(async () => { await api('rollback', { group: name, version: $('ver').value }, true); toast(t('Checked out') + ' ' + $('ver').value); select(name); });
   $('up').onclick = guard(async () => { await api('update', { group: name }, true); toast('At latest version'); select(name); });
 });
@@ -905,7 +963,7 @@ function showHome() {
 let cloneBase = 'https://fossil.configmagic.com/', urlTouched = false;
 const slug = (n) => n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9._]+/g, '-').replace(/^[-.]+|[-.]+$/g, '');
 function resetClone() { $('clonename').value = ''; $('cloneurl').value = cloneBase; urlTouched = false; }
-async function loadCloneBase() { try { const v = await api('prefs'); if (v.version) $('side-version').textContent = 'ConfigMagic ' + v.version; cloneBase = v.clone_base || cloneBase; if (!urlTouched && !$('clonename').value) $('cloneurl').value = cloneBase; } catch (e) {} }
+async function loadCloneBase() { try { const v = await api('prefs'); if (v.version) $('side-version').textContent = 'ConfigMagic ' + v.version; cloneBase = v.clone_base || cloneBase; inventoryOn = !!(v.prefs && v.prefs.inventory); if (!urlTouched && !$('clonename').value) $('cloneurl').value = cloneBase; } catch (e) {} }
 $('clonename').addEventListener('input', () => { if (!urlTouched) $('cloneurl').value = cloneBase + slug($('clonename').value); });
 $('cloneurl').addEventListener('input', () => { urlTouched = true; });
 $('clone').onclick = guard(async () => {
@@ -1037,6 +1095,7 @@ async function openSettings() {
   $('s-sync').value = String(p.sync_minutes || 0);
   if ($('s-sync').selectedIndex < 0) { $('s-sync').add(new Option(p.sync_minutes + ' min', p.sync_minutes)); $('s-sync').value = String(p.sync_minutes); }
   $('s-update').checked = !p.no_update_check;
+  $('s-inventory').checked = !!p.inventory;
   $('s-opener').value = p.opener || ''; $('s-fossil').value = p.fossil_path || ''; $('s-admin').value = p.admin_url || ''; $('s-clone').value = p.clone_server || '';
   const f = v.fossil;
   $('s-fossil-now').textContent = t('Fossil in use:') + ' ' + (f.source === 'missing' ? t('not found') : `${f.version.split('\n')[0].replace(/^This is /, '').replace(/ \[.*$/, '')} (${t(fossilWhere[f.source])})`);
@@ -1092,11 +1151,12 @@ async function openManage() {
 $('mg-close').onclick = () => $('manage').close();
 $('s-cancel').onclick = () => $('settings').close();
 $('s-save').onclick = guard(async () => {
-  await api('prefs', { opener: $('s-opener').value, work_root: $('s-root').value, fossil_path: $('s-fossil').value, admin_url: $('s-admin').value, clone_server: $('s-clone').value, sync_minutes: $('s-sync').value, no_update_check: $('s-update').checked ? '' : '1' }, true);
+  await api('prefs', { opener: $('s-opener').value, work_root: $('s-root').value, fossil_path: $('s-fossil').value, admin_url: $('s-admin').value, clone_server: $('s-clone').value, sync_minutes: $('s-sync').value, no_update_check: $('s-update').checked ? '' : '1', inventory: $('s-inventory').checked ? '1' : '' }, true);
   checkNewVersion();
   setTheme($('s-theme').value);
-  $('settings').close(); toast('Saved'); loadCloneBase();
+  $('settings').close(); toast('Saved'); await loadCloneBase();
   if ($('s-lang').value !== lang) setLang($('s-lang').value);
+  else if (cur && !$('view').hidden) select(cur); // the project shows or hides the inventory at once
 });
 // A refusal, explained: who the server saw, what was refused, and what to send to
 // whoever can change it. The data comes from the program (core.AccessError.Info).

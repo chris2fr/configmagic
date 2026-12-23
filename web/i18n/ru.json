@@ -399,5 +399,14 @@
  "update available": "доступно обновление",
  "update the app": "обновите приложение",
  "version hash, tag or date": "хеш версии, тег или дата",
- "www": "www"
+ "www": "www",
+  "Inventory management (alpha)": "Учёт имущества (альфа)",
+  "Adds \"Add…\" and \"Inventory\" to a project: computers, servers, changes, orders and more. Still being tried out.": "Добавляет в проект «Добавить…» и «Инвентарь»: компьютеры, серверы, изменения, заказы и другое. Пока пробная версия.",
+  "Back to the project": "Назад к проекту",
+  "What you type is kept as a draft on this computer until you save or clear it.": "Введённое сохраняется на этом компьютере как черновик, пока вы не сохраните или не очистите форму.",
+  "Clear": "Очистить",
+  "Clear this form? What you typed is lost.": "Очистить форму? Введённое будет потеряно.",
+  "Discard your changes to this record?": "Отменить ваши изменения этой записи?",
+  "A draft is waiting.": "Есть черновик.",
+  "alpha": "альфа"
 }

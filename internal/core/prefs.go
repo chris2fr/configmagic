@@ -23,6 +23,7 @@ type Prefs struct {
 	// SyncMinutes > 0: while the program is open, projects with auto-sync on are synchronised this often.
 	SyncMinutes   int  `json:"sync_minutes,omitempty"`
 	NoUpdateCheck bool `json:"no_update_check,omitempty"` // do not say when a newer release is out
+	Inventory     bool `json:"inventory,omitempty"`       // alpha: show "Add…" and the inventory in the app
 }
 
 var prefsMu sync.Mutex

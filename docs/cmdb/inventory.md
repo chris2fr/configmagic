@@ -1,10 +1,10 @@
 # Inventory: add, list, change
 
-Open the project in the app.
+In the app this is an **alpha** feature, off to begin with: turn on **Inventory management (alpha)** in **ConfigMagic Settings** (version 0.2.11), then open the project. What you type in the form is kept as a draft on your computer until you press **Save** or **Clear**.
 
 ## Add
 
-**Add…**, choose what it is, give it a name and answer what you know. An empty answer stays as `…` to fill in later. ConfigMagic writes a file such as `computers/laptop-reception.md`. **Commit** to keep it.
+**Add…**, choose what it is, give it a name and answer what you know. An empty answer stays as `…` to fill in later. Press **Save**. ConfigMagic writes a file such as `computers/laptop-reception.md`. **Commit** to keep it.
 
 **An access** is different: it adds a line to the wiki page *Access* (system, how to get in, where the credentials are kept).
 

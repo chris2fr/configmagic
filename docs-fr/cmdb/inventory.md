@@ -1,10 +1,10 @@
 # Inventaire : ajouter, lister, modifier
 
-Ouvrez le projet dans l’application.
+Dans l’application, c’est une fonction **alpha**, désactivée au départ : activez **Gestion d’inventaire (alpha)** dans les **Réglages** (version 0.2.11), puis ouvrez le projet. Ce que vous tapez dans le formulaire est gardé en brouillon sur votre ordinateur jusqu’à **Enregistrer** ou **Effacer**.
 
 ## Ajouter
 
-**Ajouter…**, choisissez ce que c’est, donnez un nom et répondez ce que vous savez. Une réponse vide reste `…`, à compléter. ConfigMagic écrit un fichier comme `ordinateurs/portable-accueil.md`. **Validez** pour le garder.
+**Ajouter…**, choisissez ce que c’est, donnez un nom et répondez ce que vous savez. Une réponse vide reste `…`, à compléter. Cliquez **Enregistrer**. ConfigMagic écrit un fichier comme `ordinateurs/portable-accueil.md`. **Validez** pour le garder.
 
 **Un accès** est à part : il ajoute une ligne à la page de wiki *Accès* (système, comment entrer, où sont les identifiants).
 
