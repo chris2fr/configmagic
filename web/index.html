@@ -1173,6 +1173,13 @@ const select = guard(async name => {
     <div id="local-file">
     <p><code id="rf-path"></code> <span class="muted" id="rf-size"></span></p>
     <div class="row"><button id="fossilui">Open Fossil UI</button></div>
+    <h2>Details</h2>
+    <div class="row"><input id="pname" aria-label="Title" placeholder="display name"></div>
+    <div class="row"><textarea id="pdesc" rows="3" aria-label="Description" placeholder="description"></textarea></div>
+    <div class="row"><button id="psave">Save details</button></div>
+    <div class="row"><label for="rf-user">Default user</label><select id="rf-user"></select></div>
+    <label for="rf-ignore">Files to ignore</label>
+    <div class="row"><input class="grow" id="rf-ignore" placeholder="*.tmp,*.log"><button type="button" id="rf-ignoresave">Save</button></div>
     <h2>Save a copy</h2>
     <p class="muted">The project keeps using its own file.</p>
     <div class="row"><input class="keyfile grow" id="rf-saveas" aria-label="${t('Save a copy')}" placeholder="/…/name.fossil"><button type="button" class="pickto" data-to="rf-saveas" hidden>Browse…</button><button type="button" id="rf-save">Save as</button></div>
@@ -1182,13 +1189,6 @@ const select = guard(async name => {
     <h2>Use another file</h2>
     <p class="muted">Another copy of this project, such as a backup. Commit your changes first.</p>
     <div class="row"><input class="grow" id="rf-other" aria-label="${t('Use another file')}" placeholder="/…/name.fossil"><button type="button" id="rf-browse" hidden>Browse…</button><button type="button" id="rf-use">Use this file</button></div>
-    <h2>Details</h2>
-    <div class="row"><input id="pname" aria-label="Title" placeholder="display name"></div>
-    <div class="row"><textarea id="pdesc" rows="3" aria-label="Description" placeholder="description"></textarea></div>
-    <div class="row"><button id="psave">Save details</button></div>
-    <div class="row"><label for="rf-user">Default user</label><select id="rf-user"></select></div>
-    <label for="rf-ignore">Files to ignore</label>
-    <div class="row"><input class="grow" id="rf-ignore" placeholder="*.tmp,*.log"><button type="button" id="rf-ignoresave">Save</button></div>
     </div>
     </div>
     ${basePanel()}
