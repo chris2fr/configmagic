@@ -66,10 +66,10 @@ const (
 	maxComment = 20000
 )
 
-// Fossil's own lists; what a project already uses is offered too.
+// Fossil's own states and ConfigMagic's types; what a project already uses is offered too.
 var (
 	ticketStatus = []string{"Open", "Verified", "Review", "Deferred", "Fixed", "Tested", "Closed"}
-	ticketType   = []string{"Code_Defect", "Build_Problem", "Documentation", "Feature_Request", "Incident"}
+	ticketType   = []string{"Change", "Problem", "Incident", "Support Request", "Other"}
 	addedRe      = regexp.MustCompile(`ticket add succeeded for ([0-9a-f]{40,64})`)
 )
 

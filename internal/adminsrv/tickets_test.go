@@ -96,7 +96,7 @@ func TestOwnTicketTypes(t *testing.T) {
 		}
 		return strings.Join(r.choices()["type"], "|")
 	}
-	if got := types(); !strings.Contains(got, "Code_Defect") {
+	if got := types(); !strings.Contains(got, "Support Request") {
 		t.Error(got)
 	}
 	fossil(t, "sql", "-R", repo, "REPLACE INTO config(name,value,mtime) VALUES('ticket-common','set type_choices {\n  Incident\n  {À faire}\n}\nset status_choices {Open Closed}',now())")

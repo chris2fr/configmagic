@@ -1,0 +1,164 @@
+<th1>
+  # the reader's language, chosen as the project's skin chooses it
+  proc T {en fr ar} {
+    set l [getParameter lang fr]
+    if {$l eq "en"} {return $en}
+    if {$l eq "ar"} {return $ar}
+    return $fr
+  }
+</th1>
+<th1>
+  if {![info exists mutype]} {set mutype Markdown}
+  if {![info exists icomment]} {set icomment {}}
+  if {![info exists username]} {set username $login}
+  if {[info exists submit]} {
+    if {$mutype eq "Wiki"} {
+      set mimetype text/x-fossil-wiki
+    } elseif {$mutype eq "Markdown"} {
+      set mimetype text/x-markdown
+    } elseif {$mutype eq "HTML"} {
+      set mimetype text/html
+    } elseif {$mutype eq {[links only]}} {
+      set mimetype text/x-fossil-plain
+    } else {
+      set mimetype text/plain
+    }
+    submit_ticket
+    set preview 1
+  }
+</th1>
+<table cellpadding="5">
+<tr><td class="tktDspLabel"><th1>puts [T {Title:} {Titre :} {العنوان:}]</th1></td><td>
+<input type="text" name="title" value="$<title>" size="60">
+</td></tr>
+
+<tr><td class="tktDspLabel"><th1>puts [T {Status:} {État :} {الحالة:}]</th1></td><td>
+<th1>combobox status $status_choices 1</th1>
+</td></tr>
+
+<tr><td class="tktDspLabel"><th1>puts [T {Type:} {Type :} {النوع:}]</th1></td><td>
+<th1>combobox type $type_choices 1</th1>
+</td></tr>
+
+<tr><td class="tktDspLabel"><th1>puts [T {Importance:} {Importance :} {الأهمية:}]</th1></td><td>
+<th1>combobox severity $severity_choices 1</th1>
+</td></tr>
+
+<tr><td class="tktDspLabel"><th1>puts [T {Urgency:} {Urgence :} {الاستعجال:}]</th1></td><td>
+<th1>combobox priority $priority_choices 1</th1>
+</td></tr>
+
+<tr><td class="tktDspLabel"><th1>puts [T {Resolution:} {Résolution :} {المعالجة:}]</th1></td><td>
+<th1>combobox resolution $resolution_choices 1</th1>
+</td></tr>
+
+<tr><td class="tktDspLabel"><th1>puts [T {Subsystem:} {Sous-système :} {المكوّن:}]</th1></td><td>
+<th1>combobox subsystem $subsystem_choices 1</th1>
+</td></tr>
+
+<th1>enable_output [hascap e]</th1>
+  <tr><td class="tktDspLabel"><th1>puts [T {Contact:} {Contact :} {جهة الاتصال:}]</th1></td><td>
+  <input type="text" name="private_contact" size="40"
+   value="$<private_contact>">
+  </td></tr>
+<th1>enable_output 1</th1>
+
+<tr><td colspan="2">
+  <th1>puts [T {Append Remark with format} {Ajouter une remarque au format} {أضف ملاحظة بالتنسيق}]</th1>
+ <th1>combobox mutype {HTML {[links only]} Markdown {Plain Text} Wiki} 1</th1>
+  <th1>puts [T {from} {de} {من}]</th1>
+  <input type="text" name="username" value="$<username>" size="30">:<br>
+  <textarea name="icomment" cols="80" rows="15"
+   wrap="virtual" class="wikiedit">$<icomment></textarea>
+</td></tr>
+
+<th1>enable_output [info exists preview]</th1>
+<tr><td colspan="2">
+<th1>puts [T {Description Preview:} {Aperçu de la description :} {معاينة الوصف:}]</th1><br><hr>
+<th1>
+if {$mutype eq "Wiki"} {
+  wiki $icomment
+} elseif {$mutype eq "Plain Text"} {
+  set r [randhex]
+  wiki "<verbatim-$r>\n[string trimright $icomment]\n</verbatim-$r>"
+} elseif {$mutype eq "Markdown"} {
+  html [lindex [markdown "$icomment\n"] 1]
+} elseif {$mutype eq {[links only]}} {
+  set r [randhex]
+  wiki "<verbatim-$r links>\n[string trimright $icomment]</verbatim-$r>"
+} else {
+  wiki "<nowiki>\n[string trimright $icomment]\n</nowiki>"
+}
+</th1>
+<hr>
+</td></tr>
+<th1>enable_output 1</th1>
+
+<tr>
+<td align="right">
+<input type="submit" name="preview" value="<th1>puts [T {Preview} {Aperçu} {معاينة}]</th1>">
+</td>
+<td align="left"><th1>puts [T {See how the description will appear after formatting.} {Voir la description telle qu’elle apparaîtra.} {اعرض الوصف كما سيظهر بعد التنسيق.}]</th1></td>
+</tr>
+
+<th1>enable_output [info exists preview]</th1>
+<tr>
+<td align="right">
+<input type="submit" name="submit" value="<th1>puts [T {Submit} {Envoyer} {إرسال}]</th1>">
+</td>
+<td align="left"><th1>puts [T {Apply the changes shown above} {Enregistrer les modifications ci-dessus} {طبّق التغييرات أعلاه}]</th1></td>
+</tr>
+<th1>enable_output 1</th1>
+
+<tr>
+<td align="right">
+<input type="submit" name="cancel" value="<th1>puts [T {Cancel} {Annuler} {إلغاء}]</th1>">
+</td>
+<td><th1>puts [T {Abandon this edit} {Abandonner la modification} {تخلَّ عن التعديل}]</th1></td>
+</tr>
+
+<th1>
+set seenRow 0
+set alwaysPlaintext [info exists plaintext]
+query {SELECT datetime(tkt_mtime,toLocal()) AS xdate, login AS xlogin,
+              mimetype as xmimetype, icomment AS xcomment,
+              username AS xusername
+         FROM ticketchng
+        WHERE tkt_id=$tkt_id AND length(icomment)>0} {
+  if {$seenRow} {
+    html "<hr>\n"
+  } else {
+    html "<tr><td colspan='2'><hr></td></tr>\n"
+    html "<tr><td colspan='2' class='tktDspLabel' style='text-align:left'>\n"
+    puts [T {Previous User Comments:} {Remarques précédentes :} {التعليقات السابقة:}]; html "</td></tr>\n"
+    html "<tr><td colspan='2' class='tktDspValue'><div class='tktCommentArea'>\n"
+    set seenRow 1
+  }
+  html "<div class='tktCommentEntry'>"
+  html "<span class='tktDspCommenter'>"
+  puts $xlogin
+  if {$xlogin ne $xusername && [string length $xusername]>0} {
+    puts " ([T {claiming to be} {sous le nom de} {باسم}] $xusername)"
+  }
+  puts " [T {added on} {le} {بتاريخ}] $xdate:"
+  html "</span>\n"
+  if {$alwaysPlaintext || $xmimetype eq "text/plain"} {
+    set r [randhex]
+    if {$xmimetype ne "text/plain"} {puts "($xmimetype)\n"}
+    wiki "<verbatim-$r>[string trimright $xcomment]</verbatim-$r>\n"
+  } elseif {$xmimetype eq "text/x-fossil-wiki"} {
+    wiki "<p>\n[string trimright $xcomment]\n</p>\n"
+  } elseif {$xmimetype eq "text/x-markdown"} {
+    html [lindex [markdown $xcomment] 1]
+  } elseif {$xmimetype eq "text/html"} {
+    wiki "<p><nowiki>\n[string trimright $xcomment]\n</nowiki>\n"
+  } else {
+    set r [randhex]
+    wiki "<verbatim-$r links>[string trimright $xcomment]</verbatim-$r>\n"
+  }
+  html "</div>"; # .tktCommentEntry
+}
+if {$seenRow} {html "</div></td></tr>\n"}
+</th1>
+
+</table>

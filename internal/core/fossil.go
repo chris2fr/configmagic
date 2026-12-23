@@ -208,6 +208,11 @@ func InitFrom(name, dir, template, lang string) (string, error) {
 	}
 	_ = SetProject(dir, Project{Name: name}) // otherwise Fossil's pages say "Unnamed Fossil Project"
 	_ = EnableSearch(dir, repo)
+	if tpl == nil {
+		if _, err := setUpTickets(projectRunner("", repo)); err != nil {
+			return "", err
+		}
+	}
 	readme := fmt.Sprintf("# %s\n\nConfiguration project managed with [ConfigMagic](https://www.configmagic.com).\n\nDocument architecture and *where* credentials live (vault path, owner), never the credentials themselves.\n", name)
 	names := []string{"README.md"}
 	if tpl != nil {

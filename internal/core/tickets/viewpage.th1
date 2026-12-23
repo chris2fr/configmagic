@@ -1,0 +1,148 @@
+<th1>
+  # the reader's language, chosen as the project's skin chooses it
+  proc T {en fr ar} {
+    set l [getParameter lang fr]
+    if {$l eq "en"} {return $en}
+    if {$l eq "ar"} {return $ar}
+    return $fr
+  }
+</th1>
+<table cellpadding="5">
+<tr><td class="tktDspLabel"><th1>puts [T {Ticket Hash:} {Empreinte du ticket :} {بصمة التذكرة:}]</th1></td>
+<th1>
+if {[info exists tkt_uuid]} {
+  html "<td class='tktDspValue' colspan='3'>"
+  copybtn hash-tk 0 $tkt_uuid 2
+  if {[hascap s]} {
+    puts " ($tkt_id)"
+  }
+  html "</td></tr>\n"
+} else {
+  if {[hascap s]} {
+    html "<td class='tktDspValue' colspan='3'>"; puts [T {Deleted} {Supprimé} {محذوفة}]
+    html "(0)</td></tr>\n"
+  } else {
+    html "<td class='tktDspValue' colspan='3'>"; puts [T {Deleted} {Supprimé} {محذوفة}]; html "</td></tr>\n"
+  }
+}
+
+if {[capexpr {n}]} {
+  submenu link "Copy Ticket" $baseurl/tktnew/$tkt_uuid
+}
+if {[capexpr {nk}]} {
+  submenu link "Edit Wiki" $baseurl/wikiedit?name=ticket/$tkt_uuid
+}
+</th1>
+<tr><td class="tktDspLabel"><th1>puts [T {Title:} {Titre :} {العنوان:}]</th1></td>
+<td class="tktDspValue" colspan="3">
+$<title>
+</td></tr>
+<tr><td class="tktDspLabel"><th1>puts [T {Status:} {État :} {الحالة:}]</th1></td><td class="tktDspValue">
+$<status>
+</td>
+<td class="tktDspLabel"><th1>puts [T {Type:} {Type :} {النوع:}]</th1></td><td class="tktDspValue">
+$<type>
+</td></tr>
+<tr><td class="tktDspLabel"><th1>puts [T {Importance:} {Importance :} {الأهمية:}]</th1></td><td class="tktDspValue">
+$<severity>
+</td>
+<td class="tktDspLabel"><th1>puts [T {Urgency:} {Urgence :} {الاستعجال:}]</th1></td><td class="tktDspValue">
+$<priority>
+</td></tr>
+<tr><td class="tktDspLabel"><th1>puts [T {Subsystem:} {Sous-système :} {المكوّن:}]</th1></td><td class="tktDspValue">
+$<subsystem>
+</td>
+<td class="tktDspLabel"><th1>puts [T {Resolution:} {Résolution :} {المعالجة:}]</th1></td><td class="tktDspValue">
+$<resolution>
+</td></tr>
+<tr><td class="tktDspLabel"><th1>puts [T {Last Modified:} {Modifié le :} {آخر تعديل:}]</th1></td><td class="tktDspValue">
+<th1>
+if {[info exists tkt_datetime]} {
+  puts $tkt_datetime
+}
+if {[info exists tkt_mage]} {
+  html "<br>[htmlize $tkt_mage] ago"
+}
+</th1>
+</td>
+<td class="tktDspLabel"><th1>puts [T {Created:} {Créé le :} {أُنشئت في:}]</th1></td><td class="tktDspValue">
+<th1>
+if {[info exists tkt_datetime_creation]} {
+  puts $tkt_datetime_creation
+}
+if {[info exists tkt_cage]} {
+  html "<br>[htmlize $tkt_cage] ago"
+}
+</th1>
+</td></tr>
+<th1>enable_output [hascap e]</th1>
+  <tr>
+  <td class="tktDspLabel"><th1>puts [T {Contact:} {Contact :} {جهة الاتصال:}]</th1></td><td class="tktDspValue" colspan="3">
+  $<private_contact>
+  </td>
+  </tr>
+<th1>enable_output 1</th1>
+</table>
+
+<th1>
+wiki_assoc "ticket" $tkt_uuid
+</th1>
+
+<table cellpadding="5" style="min-width:100%">
+<th1>
+if {[info exists comment]} {
+  if {[string length $comment]>10} {
+    html {
+      <tr><td class="tktDspLabel">Description:</td></tr>
+      <tr><td colspan="5" class="tktDspValue">
+    }
+    if {[info exists plaintext]} {
+      set r [randhex]
+      wiki "<verbatim-$r links>\n$comment\n</verbatim-$r>"
+    } else {
+      wiki $comment
+    }
+  }
+}
+set seenRow 0
+set alwaysPlaintext [info exists plaintext]
+query {SELECT datetime(tkt_mtime,toLocal()) AS xdate, login AS xlogin,
+              mimetype as xmimetype, icomment AS xcomment,
+              username AS xusername
+         FROM ticketchng
+        WHERE tkt_id=$tkt_id AND length(icomment)>0} {
+  if {$seenRow} {
+    html "<hr>\n"
+  } else {
+    html "<tr><td class='tktDspLabel' style='text-align:left'>\n"
+    puts [T {User Comments:} {Remarques :} {التعليقات:}]; html "</td></tr>\n"
+    html "<tr><td colspan='5' class='tktDspValue'><div class='tktCommentArea'>\n"
+    set seenRow 1
+  }
+  html "<div class='tktCommentEntry'>"
+  html "<span class='tktDspCommenter'>"
+  puts $xlogin
+  if {$xlogin ne $xusername && [string length $xusername]>0} {
+    puts " ([T {claiming to be} {sous le nom de} {باسم}] $xusername)"
+  }
+  puts " [T {added on} {le} {بتاريخ}] $xdate:"
+  html "</span>\n"
+  if {$alwaysPlaintext || $xmimetype eq "text/plain"} {
+    set r [randhex]
+    if {$xmimetype ne "text/plain"} {puts "($xmimetype)\n"}
+    wiki "<verbatim-$r>[string trimright $xcomment]</verbatim-$r>\n"
+  } elseif {$xmimetype eq "text/x-fossil-wiki"} {
+    wiki "<p>\n[string trimright $xcomment]\n</p>\n"
+  } elseif {$xmimetype eq "text/x-markdown"} {
+    html [lindex [markdown $xcomment] 1]
+  } elseif {$xmimetype eq "text/html"} {
+    wiki "<p><nowiki>\n[string trimright $xcomment]\n</nowiki>\n"
+  } else {
+    set r [randhex]
+    wiki "<verbatim-$r links>[string trimright $xcomment]</verbatim-$r>\n"
+  }
+  html "</div>"; # .tktCommentEntry
+}
+if {$seenRow} {html "</div></td></tr>\n"}
+</th1>
+</table>

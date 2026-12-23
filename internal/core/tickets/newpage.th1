@@ -1,0 +1,144 @@
+<th1>
+  # the reader's language, chosen as the project's skin chooses it
+  proc T {en fr ar} {
+    set l [getParameter lang fr]
+    if {$l eq "en"} {return $en}
+    if {$l eq "ar"} {return $ar}
+    return $fr
+  }
+</th1>
+<th1>
+  set signed 0
+  if {[info exists login]} {
+     if {$login ne "" && $login ne "anonymous" && $login ne "nobody"} {set signed 1}
+  }
+  if {![info exists mutype]} {set mutype Markdown}
+  # importance (severity) and urgency (priority) run from 1 (the most) to 5: a new ticket
+  # starts in the middle
+  if {![info exists severity]} {set severity 3}
+  if {$severity eq ""} {set severity 3}
+  if {![info exists priority]} {set priority 3}
+  if {$priority eq ""} {set priority 3}
+  if {[info exists submit] || [info exists submitandnew]} {
+     set status Open
+     # who is signed in is already known: their address is the contact
+     if {$signed} {set private_contact $login}
+     if {$mutype eq "HTML"} {
+       set mimetype "text/html"
+     } elseif {$mutype eq "Wiki"} {
+       set mimetype "text/x-fossil-wiki"
+     } elseif {$mutype eq "Markdown"} {
+       set mimetype text/x-markdown
+     } elseif {$mutype eq {[links only]}} {
+       set mimetype "text/x-fossil-plain"
+     } else {
+       set mimetype "text/plain"
+     }
+     submit_ticket
+     set preview 1
+  }
+</th1>
+<h1 style="text-align: center;"><th1>puts [T {Enter A New Ticket} {Saisir un nouveau ticket} {تذكرة جديدة}]</th1></h1>
+<table cellpadding="5">
+<tr>
+<td colspan="3">
+<th1>puts [T {Enter a one-line summary of the ticket:} {Résumez le ticket en une ligne :} {لخّص التذكرة في سطر واحد:}]</th1><br>
+<input type="text" name="title" size="60" value="$<title>">
+</td>
+</tr>
+
+<tr>
+<td align="right"><th1>puts [T {Type:} {Type :} {النوع:}]</th1></td>
+<td align="left"><th1>combobox type $type_choices 1</th1></td>
+<td align="left"><th1>puts [T {What type of ticket is this?} {De quel type de ticket s’agit-il ?} {ما نوع هذه التذكرة؟}]</th1></td>
+</tr>
+
+<tr>
+<td align="right"><th1>puts [T {Importance:} {Importance :} {الأهمية:}]</th1></td>
+<td align="left"><th1>combobox severity $severity_choices 1</th1></td>
+<td align="left"><th1>puts [T {How much does it matter to the organisation's work?} {Quel poids pour le travail de l’organisation ?} {ما أثره على عمل المؤسسة؟}]</th1></td>
+</tr>
+
+<th1>
+  if {[capexpr {w}]} {
+     html {<tr><td class="tktDspLabel">}; puts [T {Urgency:} {Urgence :} {الاستعجال:}]; html {</td><td>}
+     combobox priority $priority_choices 1
+     html {<td align="left">}; puts [T {How soon must it be dealt with?} {Dans quel délai faut-il le traiter ?} {متى يجب التعامل معه؟}]; html {</td></tr>}
+
+     if {[llength $subsystem_choices] > 0} {
+     html {<tr><td class="tktDspLabel">}; puts [T {Subsystem:} {Sous-système :} {المكوّن:}]; html {</td><td>}
+     combobox subsystem $subsystem_choices 1
+     html {<td align="left">}; puts [T {Which subsystem is affected?} {Quel sous-système est concerné ?} {ما المكوّن المعني؟}]; html {</td></tr>}
+     }
+  }
+</th1>
+
+<th1>
+  if {!$signed} {
+     html {<tr><td align="right">}; puts [T {EMail:} {E-mail :} {البريد الإلكتروني:}]
+     html {</td><td align="left"><input name="private_contact" size="30"></td><td align="left"><u>}; puts [T {Not publicly visible} {Non visible publiquement} {غير ظاهر للعموم}]
+     html {</u> }; puts [T {Used to contact you with questions.} {Pour vous poser des questions.} {للتواصل معك عند وجود أسئلة.}]; html {</td></tr>}
+  }
+</th1>
+
+<tr>
+<td colspan="3">
+<th1>puts [T {Describe it: what is concerned (server, service, computer), what happens or what should change, and since when or by when. Never write a password or a key: say where it is kept.  Format:} {Décrivez : ce qui est concerné (serveur, service, ordinateur), ce qui se passe ou doit changer, et depuis quand ou pour quand. N’écrivez jamais un mot de passe ni une clé : dites où il est conservé. Format :} {صف الأمر: ما المعني (خادم، خدمة، حاسوب)، وما الذي يحدث أو يجب تغييره، ومنذ متى أو قبل متى. لا تكتب أبدًا كلمة مرور أو مفتاحًا: اذكر مكان حفظه. التنسيق:}]</th1>
+<th1>combobox mutype {HTML {[links only]} Markdown {Plain Text} Wiki} 1</th1>
+<br>
+<th1>set nline [linecount $comment 50 10]</th1>
+<textarea name="icomment" cols="80" rows="$nline"
+ wrap="virtual" class="wikiedit">$<icomment></textarea><br>
+</tr>
+
+<th1>enable_output [info exists preview]</th1>
+<tr><td colspan="3">
+<th1>puts [T {Description Preview:} {Aperçu de la description :} {معاينة الوصف:}]</th1><br><hr>
+<th1>
+if {$mutype eq "Wiki"} {
+  wiki $icomment
+} elseif {$mutype eq "Plain Text"} {
+  set r [randhex]
+  wiki "<verbatim-$r>[string trimright $icomment]\n</verbatim-$r>"
+} elseif {$mutype eq "Markdown"} {
+  html [lindex [markdown "$icomment\n"] 1]
+} elseif {$mutype eq {[links only]}} {
+  set r [randhex]
+  wiki "<verbatim-$r links>[string trimright $icomment]\n</verbatim-$r>"
+} else {
+  wiki "<nowiki>$icomment\n</nowiki>"
+}
+</th1>
+<hr></td></tr>
+<th1>enable_output 1</th1>
+
+<tr>
+<td><td align="left">
+<input type="submit" name="preview" value="<th1>puts [T {Preview} {Aperçu} {معاينة}]</th1>">
+</td>
+<td align="left"><th1>puts [T {See how the description will appear after formatting.} {Voir la description telle qu’elle apparaîtra.} {اعرض الوصف كما سيظهر بعد التنسيق.}]</th1></td>
+</tr>
+
+<th1>enable_output [info exists preview]</th1>
+<tr>
+<td><td align="left">
+<input type="submit" name="submit" value="<th1>puts [T {Submit} {Envoyer} {إرسال}]</th1>">
+</td>
+<td align="left"><th1>puts [T {After filling in the information above, press this button to create the new ticket.} {Créer le ticket avec ces informations.} {أنشئ التذكرة بهذه المعلومات.}]</th1></td>
+</tr>
+
+<tr>
+<td><td align="left">
+<input type="submit" name="submitandnew" value="<th1>puts [T {Submit and New} {Envoyer et en saisir un autre} {إرسال وإنشاء أخرى}]</th1>">
+</td>
+<td align="left"><th1>puts [T {Create the new ticket and start another ticket form with the inputs.} {Créer le ticket et en commencer un autre avec les mêmes informations.} {أنشئ التذكرة وابدأ أخرى بالمعلومات نفسها.}]</th1></td>
+</tr>
+<th1>enable_output 1</th1>
+
+<tr>
+<td><td align="left">
+<input type="submit" name="cancel" value="<th1>puts [T {Cancel} {Annuler} {إلغاء}]</th1>">
+</td>
+<td><th1>puts [T {Abandon and forget this ticket.} {Abandonner ce ticket.} {تخلَّ عن هذه التذكرة.}]</th1></td>
+</tr>
+</table>

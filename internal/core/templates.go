@@ -137,10 +137,12 @@ func (t projectTemplate) writeFiles(dir string) ([]string, error) {
 }
 
 // ticketCommon is the script Fossil's ticket pages take their lists from. Status, priority and
-// the like are Fossil's own values, which its reports and colours expect; only the types change.
+// the like are Fossil's own values, which its reports and colours expect; the types change, and
+// importance (severity) and urgency
+// (priority) are numbers from 1 (the most) to 5.
 const ticketCommon = `set type_choices {%s}
-set priority_choices {Immediate High Medium Low Zero}
-set severity_choices {Critical Severe Important Minor Cosmetic}
+set priority_choices {1 2 3 4 5}
+set severity_choices {1 2 3 4 5}
 set resolution_choices {Open Fixed Rejected Workaround Unable_To_Reproduce Works_As_Designed External_Bug Not_A_Bug Duplicate Overcome_By_Events Drive_By_Patch Misconfiguration}
 set status_choices {Open Verified Review Deferred Fixed Tested Closed}
 set subsystem_choices {}
@@ -166,15 +168,23 @@ func (t projectTemplate) writeRepo(dir, repo, user string) error {
 			return err
 		}
 	}
-	types := []string{}
-	for _, v := range t.tickets {
+	if _, err := RunFossil(dir, "sql", "-R", repo, setConfig(ticketCommonKey, ticketScript(t.tickets))); err != nil {
+		return err
+	}
+	_, err = setUpTickets(projectRunner("", repo))
+	return err
+}
+
+// ticketScript is ticket-common with these types.
+func ticketScript(types []string) string {
+	words := []string{}
+	for _, v := range types {
 		if strings.Contains(v, " ") {
 			v = "{" + v + "}"
 		}
-		types = append(types, v)
+		words = append(words, v)
 	}
-	_, err = RunFossil(dir, "sql", "-R", repo, setConfig("ticket-common", fmt.Sprintf(ticketCommon, strings.Join(types, " "))))
-	return err
+	return fmt.Sprintf(ticketCommon, strings.Join(words, " "))
 }
 
 // FillRepository starts a repository that has nothing in it yet from a template, under a

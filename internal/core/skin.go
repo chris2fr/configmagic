@@ -167,6 +167,7 @@ func ApplySkin(dir, repoFile string, o SkinOptions) (string, error) {
 		if differs {
 			msg += ". The current skin would be kept as a backup (skin restore)"
 		}
+		msg += ". Ticket settings the project has not set itself would be set"
 		if o.Wiki {
 			have := map[string]bool{}
 			if out, err := run("wiki", "list"); err == nil {
@@ -209,6 +210,12 @@ func ApplySkin(dir, repoFile string, o SkinOptions) (string, error) {
 	msg := "skin applied: " + strings.Join(order, ", ") + fmt.Sprintf(" (%s v%s)", stamp.Skin, stamp.Version)
 	if differs {
 		msg += "; the previous skin is kept as a backup"
+	}
+	// only what is not set yet: a project's own /tktsetup stays
+	if set, err := setUpTickets(run); err != nil {
+		return msg + "; the ticket settings could not be set: " + err.Error(), nil
+	} else if len(set) > 0 {
+		msg += "; ticket settings added: " + strings.Join(set, ", ")
 	}
 
 	if o.Wiki {
