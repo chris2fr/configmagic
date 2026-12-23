@@ -41,7 +41,7 @@ dialog::backdrop{background:#0008}
 <header class="cm-head"><h1><span data-i="title">Administration</span></h1>
 <span class="seg"><button id="en">EN</button><button id="fr">FR</button><button id="ru">RU</button></span></header>
 <main>
-<p id="who" class="muted"></p><p id="ver" class="muted" style="font-size:.85rem"></p><p id="err" class="err" role="alert"></p>
+<p id="who" class="muted"></p><p id="err" class="err" role="alert"></p>
 <section id="prsec" hidden><h2 data-i="prequests">Project requests</h2><p id="prs" class="muted"></p><p><a id="prlink" data-i="pronaccess" hidden>Also on the access page</a></p><div id="prl" class="list"></div></section>
 <label><span data-i="project">Project</span> <select id="proj"></select></label>
 <span id="launch" class="form"></span>
@@ -80,11 +80,12 @@ dialog::backdrop{background:#0008}
 function appLink(u,name){return /^https:\/\/[^\/?#@]*\.[^\/?#@]*(\/[^?#]*)?$/.test(u)?"configmagic://"+u.slice(8):"configmagic://clone?url="+encodeURIComponent(u)+"&name="+encodeURIComponent(name)}
 function sites(){var dl=(document.documentElement.lang||"").slice(0,2),fr=dl=="fr",ru=dl=="ru",h=location.hostname,W="https://www.configmagic.com/"+(fr?"fr":"en")+"/",L=[["www.configmagic.com",W,"www"],["public.configmagic.com","https://public.configmagic.com/",ru?"Публичные":"Public"],["fossil.configmagic.com","https://fossil.configmagic.com/","Fossil"],["",W+"download/",fr?"Application":ru?"Приложение":"App"],["acces.configmagic.com","https://acces.configmagic.com/",fr?"Accès":ru?"Доступ":"Access"],["admin.configmagic.com","https://admin.configmagic.com/","Admin"],["console.configmagic.com","https://console.configmagic.com/",ru?"Консоль":"Console"],["","https://resdigita.org/","resdigita.org"]];
 if(!/(^|\.)configmagic\.com$/.test(h))L=[L[0],L[3],L[L.length-1]];var n=document.getElementById("sites");n.textContent="";L.forEach(function(x){var a=document.createElement("a");a.href=x[1];a.textContent=x[2];if(x[0]!==h){n.appendChild(a);return}var b=document.createElement("b");if(location.pathname==="/"){b.textContent=x[2];b.setAttribute("aria-current","page")}else b.appendChild(a);n.appendChild(b)})}sites();</script>
-</main>
 <div id="sitesec" hidden><h2 data-i="sitehead">ConfigMagic itself: administrators</h2>
 <p class="muted" data-i="sitehelp">These people administer every project. The administrators of one project are accounts of that project, above. A new administrator must also be admitted by this site’s sign-in gate.</p>
 <div class="form"><input id="na" type="email" inputmode="email" autocapitalize="none" autocomplete="off" placeholder="name@example.org"> <button id="aa" class="primary" data-i="add">Add</button></div>
 <div id="admins" class="list"></div></div>
+<p id="ver" class="muted" style="font-size:.85rem"></p>
+</main>
 <dialog id="dlg"><form method="dialog" id="dform"><h2 id="dtitle" style="margin-top:0"></h2><div id="dbody"></div><div class="dlgact"><button value="cancel" id="dno" data-i="cancel">Cancel</button><button value="ok" id="dyes" class="primary" data-i="ok">OK</button></div></form></dialog>
 <div id="toast" role="alert"></div>
 <script>

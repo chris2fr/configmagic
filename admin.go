@@ -31,6 +31,7 @@ func runServeAdmin(args []string) {
 func runServeConsole(args []string) {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	server.Version = version
 	switch err := server.RunConsole(ctx, "serve-console", args, os.Stdout, os.Stderr); {
 	case err == nil, errors.Is(err, server.ErrHelp):
 	case errors.Is(err, server.ErrUsage):

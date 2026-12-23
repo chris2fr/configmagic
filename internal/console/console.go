@@ -33,11 +33,12 @@ type Access interface {
 // Config says where the copies live and how large they may grow.
 type Config struct {
 	StateDir  string
-	PerPerson bool  // also offer each person a copy of their own (off for now)
-	MaxFile   int64 // largest file written through the console
-	MaxCopy   int64 // largest working copy
-	MaxTotal  int64 // all copies together
-	Reserve   int64 // free space that must remain on the disk
+	Version   string // shown at the bottom of the page
+	PerPerson bool   // also offer each person a copy of their own (off for now)
+	MaxFile   int64  // largest file written through the console
+	MaxCopy   int64  // largest working copy
+	MaxTotal  int64  // all copies together
+	Reserve   int64  // free space that must remain on the disk
 	IdleAfter time.Duration
 	Audit     string
 	Links     func(email, project string) Links // the project's other views; nil for none

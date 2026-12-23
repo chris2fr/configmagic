@@ -90,6 +90,7 @@ func RunConsole(ctx context.Context, prog string, args []string, out, errOut io.
 		}
 		return l
 	}
+	cfg.Version = Version
 	c, err := console.New(cfg, access)
 	if err != nil {
 		return err
