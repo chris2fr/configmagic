@@ -15,13 +15,13 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   a { color:var(--accent); } @media (prefers-color-scheme: dark) { html:not([data-theme="light"]) a { color:#b9aef7; } } html[data-theme="dark"] a { color:#b9aef7; }
   :focus-visible { outline:3px solid #f5b400; outline-offset:2px; }
   .skip { position:absolute; left:8px; top:-60px; z-index:20; background:var(--card); color:var(--fg); padding:8px 14px; border:2px solid var(--accent); border-radius:6px; } .skip:focus { top:8px; }
-  .group { background:none; border:0; width:100%; text-align:left; color:inherit; font:inherit; }
+  .group { background:none; border:0; width:100%; text-align:start; color:inherit; font:inherit; }
   button, input, select, textarea { min-height:32px; }
   input[type=checkbox] { min-height:0; width:20px; height:20px; }
   @media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; scroll-behavior:auto !important; } }
   body { margin:0; font:15px/1.45 system-ui,sans-serif; background:var(--bg); color:var(--fg); display:flex; flex-direction:column; min-height:100vh; }
   #app { display:flex; flex:1; min-height:0; }
-  aside { width:260px; padding:16px; border-right:1px solid var(--line); background:var(--card); }
+  aside { width:260px; padding:16px; border-inline-end:1px solid var(--line); background:var(--card); }
   main { flex:1; padding:20px; min-width:0; }
   #topbar { display:grid; grid-template-columns:1fr auto 1fr; column-gap:8px; align-items:center; margin:-10px -10px 8px; }
   #sidetoggle { justify-self:start; margin:0; padding:4px 10px; }
@@ -38,7 +38,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   .subnav { margin-top:10px; } .subnav button[aria-current], [data-work][aria-current] { border-color:var(--accent); box-shadow:inset 0 -3px var(--accent); font-weight:600; }
   .crumbs { margin:10px 0 2px; overflow-wrap:anywhere; } .tree li { padding:2px 0; overflow-wrap:anywhere; } .tree button { margin:0; } input.grow { flex:1 1 16rem; min-width:0; }
   .badge { background:var(--bad); color:var(--on-bad,#fff); border-radius:10px; padding:0 7px; font-size:12px; }
-  input[type=checkbox] { flex:none; min-width:0 !important; padding:0; margin-right:6px; }
+  input[type=checkbox] { flex:none; min-width:0 !important; padding:0; margin-inline-end:6px; }
   select { font:inherit; padding:7px 30px 7px 10px; border:1px solid var(--line); border-radius:6px; background-color:var(--card); color:var(--fg);
     /* drawn by us, not by the system theme: the system one ignores our colours in some windows */
     -webkit-appearance:none; appearance:none;
@@ -59,16 +59,16 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   pre { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:12px; overflow:auto; max-height:360px; margin:0; font-size:13px; white-space:pre-wrap; }
   .add { color:var(--ok); } .del { color:var(--bad); }
   .step-ok .mk { color:var(--ok); } .step-fail .mk { color:var(--bad); }
-  #msg { position:fixed; bottom:16px; right:16px; max-width:480px; padding:10px 14px; border-radius:8px; background:var(--card); border:1px solid var(--line); white-space:pre-wrap; display:none; }
+  #msg { position:fixed; bottom:16px; inset-inline-end:16px; max-width:480px; padding:10px 14px; border-radius:8px; background:var(--card); border:1px solid var(--line); white-space:pre-wrap; display:none; }
   #msg.err { border-color:var(--bad); color:var(--bad); }
   #menubar { display:flex; gap:2px; padding:3px 8px; background:var(--card); border-bottom:3px solid #2ea043; position:relative; z-index:5; } /* the green line of every ConfigMagic site */
   #menubar[hidden] { display:none; }
   #menubar > div { position:relative; }
   #menubar .top { border:0; background:none; padding:4px 10px; border-radius:5px; }
   #menubar .top:hover, #menubar .top.open { background:var(--bg); }
-  #menubar .pop { display:none; position:absolute; left:0; top:100%; min-width:230px; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:4px; box-shadow:0 8px 24px rgba(0,0,0,.18); }
+  #menubar .pop { display:none; position:absolute; inset-inline-start:0; top:100%; min-width:230px; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:4px; box-shadow:0 8px 24px rgba(0,0,0,.18); }
   #menubar .pop.open { display:block; }
-  #menubar .pop button { display:block; width:100%; text-align:left; border:0; background:none; padding:6px 10px; border-radius:5px; }
+  #menubar .pop button { display:block; width:100%; text-align:start; border:0; background:none; padding:6px 10px; border-radius:5px; }
   #menubar .pop button:hover { background:var(--accent); color:#fff; }
   #menubar .pop hr { border:0; border-top:1px solid var(--line); margin:4px 0; }
   dialog { border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--fg); padding:20px 22px; width:min(560px,92vw); }
@@ -83,7 +83,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   .badge { font-size:11px; border:1px solid var(--line); border-radius:999px; padding:0 8px; align-self:center; color:var(--muted); }
   /* Save and Clear stay in reach at the bottom of a long form */
   .page .entry-actions { position:sticky; bottom:0; margin:16px 0 0; padding:12px 0; background:var(--bg); border-top:1px solid var(--line); }
-  .entry-actions button.save { background:#1d4ed8; border-color:#1d4ed8; color:#fff; padding-left:28px; padding-right:28px; }
+  .entry-actions button.save { background:#1d4ed8; border-color:#1d4ed8; color:#fff; padding-inline-start:28px; padding-inline-end:28px; }
   #page-entry .err { color:var(--bad); }
   .page { max-width:34rem; } .page[hidden], #view[hidden] { display:none; }
   .page .row[hidden] { display:none; }
@@ -100,8 +100,8 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   .pitch { max-width:680px; margin:1.25rem auto 0; text-align:center; text-wrap:balance; }
   .pitch-big { margin:0 0 .4rem; font-size:clamp(1.5rem, 4vw, 2.1rem); font-weight:800; line-height:1.15; color:var(--accent); }
   .pitch-go { margin:.4rem 0 0; padding:.45rem 1.1rem; border:0; border-radius:2rem; background:var(--accent); color:#fff; font-weight:600; cursor:pointer; }
-  dialog.wide { width:min(52rem, 94vw); max-width:94vw; } .inv { overflow:auto; max-height:60vh; } .inv table { width:100%; border-collapse:collapse; } .inv th, .inv td { text-align:left; vertical-align:top; padding:.35rem .5rem; border-bottom:1px solid #8884; }
-  .inv button.edit { border:0; background:none; padding:0; font:inherit; font-weight:700; text-decoration:underline; cursor:pointer; color:inherit; text-align:left; }
+  dialog.wide { width:min(52rem, 94vw); max-width:94vw; } .inv { overflow:auto; max-height:60vh; } .inv table { width:100%; border-collapse:collapse; } .inv th, .inv td { text-align:start; vertical-align:top; padding:.35rem .5rem; border-bottom:1px solid #8884; }
+  .inv button.edit { border:0; background:none; padding:0; font:inherit; font-weight:700; text-decoration:underline; cursor:pointer; color:inherit; text-align:start; }
   .inv tr.late td:last-child { color:var(--bad, #b42318); font-weight:600; } .inv tr.soon td:last-child { font-weight:600; }
   #newver { width:100%; margin:0 0 .5rem; } #syncstate.bad { color:var(--bad, #b42318); overflow-wrap:anywhere; }
   .tabs { display:flex; flex-wrap:wrap; gap:4px; border-bottom:1px solid var(--line); margin:16px 0 4px; padding:0 8px; }
@@ -115,10 +115,10 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   dialog .row.end { justify-content:flex-end; margin-top:18px; }
   .lang { display:inline-flex; margin:-4px 0 12px; border:1px solid var(--line); border-radius:6px; overflow:hidden; }
   .lang button { border:0; border-radius:0; padding:4px 12px; font-size:13px; font-weight:600; background:var(--card); color:var(--fg); }
-  .lang button + button { border-left:1px solid var(--line); }
+  .lang button + button { border-inline-start:1px solid var(--line); }
   .lang button:hover { background:var(--bg); }
   .lang button.on { background:var(--accent); color:#fff; cursor:default; }
-  .muted { color:var(--muted); } ul { margin:0; padding-left:18px; }
+  .muted { color:var(--muted); } ul { margin:0; padding-inline-start:18px; }
   ul.untracked { list-style:none; padding:0; } ul.untracked li { overflow-wrap:anywhere; } ul.untracked label { display:flex; gap:8px; align-items:center; }
   .where { margin:12px 0 0; } #wherenote { margin:2px 0 8px; overflow-wrap:anywhere; }
   #basenav button[aria-current] { border-color:var(--accent); box-shadow:inset 0 -3px var(--accent); font-weight:600; }
@@ -126,12 +126,12 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   #bview .field { display:block; margin:10px 0 6px; } #bview .field span { display:block; font-weight:600; margin-bottom:3px; }
   #bview .field input, #bview .field textarea { width:100%; max-width:44rem; box-sizing:border-box; }
   #bview .post { border-bottom:1px solid var(--line); padding:4px 0 6px; } #bview .post p { margin:.3rem 0; }
-  #bview table.fields th { text-align:left; vertical-align:top; padding:2px 12px 2px 0; color:var(--muted); font-weight:600; } #bview table.fields td { white-space:pre-wrap; overflow-wrap:anywhere; }
+  #bview table.fields th { text-align:start; vertical-align:top; padding:2px 12px 2px 0; color:var(--muted); font-weight:600; } #bview table.fields td { white-space:pre-wrap; overflow-wrap:anywhere; }
   .chatlist { max-height:44vh; overflow:auto; border:1px solid var(--line); border-radius:8px; padding:0 10px; }
   @media (max-width: 720px) {
     #app { flex-direction: column; }
     /* a phone: the side bar is a drawer over the page, opened by the menu button */
-    aside { position:fixed; top:0; bottom:0; left:0; width:min(300px,85vw); overflow-y:auto; z-index:6; display:none; box-shadow:0 0 0 100vmax rgba(0,0,0,.4); }
+    aside { position:fixed; top:0; bottom:0; inset-inline-start:0; width:min(300px,85vw); overflow-y:auto; z-index:6; display:none; box-shadow:0 0 0 100vmax rgba(0,0,0,.4); }
     #app.drawer aside { display:block; }
     #menubar { flex-wrap: wrap; }
     select, input, textarea { max-width: 100%; min-width: 0; }
@@ -141,6 +141,11 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
     #msg { left: 12px; right: 12px; max-width: none; }
     #menubar .pop { min-width: min(230px, 90vw); }
   }
+  /* code, addresses, paths and file names read left to right in Arabic too */
+  [dir=rtl] :is(code, pre, .diff, #diff, input.key, input.keyfile, input[type=url], input[type=email], input[type=password], #rname) { direction:ltr; unicode-bidi:isolate; text-align:left; }
+  [dir=rtl] #menubar .pop button { text-align:start; }
+  /* what people wrote, and names of files and pages: each in its own direction */
+  [dir=rtl] :is(.crumbs, .tree li > :first-child, .history li > :first-child, .md p, .md li, .md h1, .md h2, .md h3) { unicode-bidi:plaintext; }
 </style>
 </head>
 <body>
@@ -149,7 +154,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
 <div id="app">
 <aside id="side">
   <h1><img class="brand" alt="" width="58" height="46" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xOCAxNTQgMzQxIDI3MCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsbGVkYnk9InQiPjx0aXRsZSBpZD0idCI+VGhlIGNhdDwvdGl0bGU+PGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InNreSIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM4ZmQzZmYiPjwvc3RvcD48c3RvcCBvZmZzZXQ9IjAuNyIgc3RvcC1jb2xvcj0iI2Q2ZjBmZiI+PC9zdG9wPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmZjRjZiI+PC9zdG9wPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0iZ2xvdyIgY3g9IjAuNSIgY3k9IjAuNSIgcj0iMC41Ij4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmNmMyIiBzdG9wLW9wYWNpdHk9Ii45NSI+PC9zdG9wPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmZDU0YSIgc3RvcC1vcGFjaXR5PSIwIj48L3N0b3A+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPGNsaXBQYXRoIGlkPSJjYXJkIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjEwNCI+PC9yZWN0PjwvY2xpcFBhdGg+CiAgPC9kZWZzPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEyMCAzMzApIj4KICAgICAgPCEtLSBmbG93aW5nIGdyZXkgY2xvYWsgLS0+CiAgICAgIDxwYXRoIGQ9Ik0tMzQgLTMwIFEtOTYgLTM2IC0xMjggLTQgUS0xMDAgMCAtMTEyIDI2IFEtNzggMTQgLTY0IDM0IFEtNDAgMjQgLTIyIDM2IFEtNiAtMiAtMzQgLTMweiIgZmlsbD0iIzZkNzU5MCIgc3Ryb2tlPSIjMmYzMzUwIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjwvcGF0aD4KICAgICAgPCEtLSB0YWlsIC0tPgogICAgICA8cGF0aCBkPSJNLTcwIDIwIFEtMTEyIDEwIC0xMDQgLTM4IFEtMTAwIC02MiAtNzYgLTY0IiBzdHJva2U9IiMyZjMzNTAiIHN0cm9rZS13aWR0aD0iMTYiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+PC9wYXRoPgogICAgICA8cGF0aCBkPSJNLTcwIDIwIFEtMTEyIDEwIC0xMDQgLTM4IFEtMTAwIC02MiAtNzYgLTY0IiBzdHJva2U9IiNhZWI1YzYiIHN0cm9rZS13aWR0aD0iMTAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+PC9wYXRoPgogICAgICA8cGF0aCBkPSJNLTcwIC03NiBsNCAxMiAxMiA0IC0xMiA0IC00IDEyIC00IC0xMiAtMTIgLTQgMTIgLTR6IiBmaWxsPSIjZmZlMjdhIj48L3BhdGg+CiAgICAgIDwhLS0gYmFjayBsZWdzIC0tPgogICAgICA8ZyBzdHJva2U9IiMyZjMzNTAiIHN0cm9rZS13aWR0aD0iMTUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSI+PHBhdGggZD0iTS00NCAyOCBsLTM0IDMwIj48L3BhdGg+PHBhdGggZD0iTS0yMCAzNCBsLTIwIDM2Ij48L3BhdGg+PC9nPgogICAgICA8ZyBzdHJva2U9IiNhZWI1YzYiIHN0cm9rZS13aWR0aD0iOSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNLTQ0IDI4IGwtMzQgMzAiPjwvcGF0aD48cGF0aCBkPSJNLTIwIDM0IGwtMjAgMzYiPjwvcGF0aD48L2c+CiAgICAgIDwhLS0gYm9keSAtLT4KICAgICAgPHBhdGggZD0iTS03NiA4IFEtNzAgLTM0IC0xMCAtMzQgUTUwIC0zNiA2MiA0IFE2NiA0MCAyMCA0NiBRLTQwIDU0IC03NiA4eiIgZmlsbD0iI2FlYjVjNiIgc3Ryb2tlPSIjMmYzMzUwIiBzdHJva2Utd2lkdGg9IjQiPjwvcGF0aD4KICAgICAgPHBhdGggZD0iTS0zMCAtMzAgcTYgMTAgMCAyMiBNLTggLTM0IHE2IDEwIDAgMjIgTTE0IC0zNCBxNiAxMCAwIDIyIiBzdHJva2U9IiM4YTkyYTgiIHN0cm9rZS13aWR0aD0iNSIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48L3BhdGg+CiAgICAgIDxwYXRoIGQ9Ik0tOCAzMCBRMzAgMzggNTYgMTQgUTUwIDQ0IDE0IDQ2IFEtMTQgNDYgLTggMzB6IiBmaWxsPSIjZWVmMGY3Ij48L3BhdGg+CiAgICAgIDwhLS0gZnJvbnQgbGVncyAtLT4KICAgICAgPGcgc3Ryb2tlPSIjMmYzMzUwIiBzdHJva2Utd2lkdGg9IjE2IiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiPjxwYXRoIGQ9Ik00MCAyOCBsMzQgMjIiPjwvcGF0aD48cGF0aCBkPSJNMjYgMzQgbDE0IDQwIj48L3BhdGg+PC9nPgogICAgICA8ZyBzdHJva2U9IiNhZWI1YzYiIHN0cm9rZS13aWR0aD0iOSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNNDAgMjggbDM0IDIyIj48L3BhdGg+PHBhdGggZD0iTTI2IDM0IGwxNCA0MCI+PC9wYXRoPjwvZz4KICAgICAgPGNpcmNsZSBjeD0iNzYiIGN5PSI1MiIgcj0iOCIgZmlsbD0iI2VlZjBmNyIgc3Ryb2tlPSIjMmYzMzUwIiBzdHJva2Utd2lkdGg9IjMiPjwvY2lyY2xlPgogICAgICA8Y2lyY2xlIGN4PSI0MCIgY3k9Ijc2IiByPSI4IiBmaWxsPSIjZWVmMGY3IiBzdHJva2U9IiMyZjMzNTAiIHN0cm9rZS13aWR0aD0iMyI+PC9jaXJjbGU+CiAgICAgIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQ4IC00NCkiPgogICAgICAgIDwhLS0gZWFycyAtLT4KICAgICAgICA8cGF0aCBkPSJNLTQyIC0yIEwtNDAgLTQ2IEwtMTQgLTI0eiIgZmlsbD0iI2FlYjVjNiIgc3Ryb2tlPSIjMmYzMzUwIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjwvcGF0aD4KICAgICAgICA8cGF0aCBkPSJNNDIgLTIgTDQwIC00NiBMMTQgLTI0eiIgZmlsbD0iI2FlYjVjNiIgc3Ryb2tlPSIjMmYzMzUwIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjwvcGF0aD4KICAgICAgICA8cGF0aCBkPSJNLTM3IC0xMiBMLTM2IC0zNiBMLTIyIC0yNHogTTM3IC0xMiBMMzYgLTM2IEwyMiAtMjR6IiBmaWxsPSIjZjJhNmJkIj48L3BhdGg+CiAgICAgICAgPGVsbGlwc2UgY3g9IjAiIGN5PSI4IiByeD0iNDAiIHJ5PSIzNCIgZmlsbD0iI2FlYjVjNiIgc3Ryb2tlPSIjMmYzMzUwIiBzdHJva2Utd2lkdGg9IjQiPjwvZWxsaXBzZT4KICAgICAgICA8cGF0aCBkPSJNLTEyIC0yMCBxNCA4IDAgMTQgTTAgLTIyIHE0IDggMCAxNCBNMTIgLTIwIHE0IDggMCAxNCIgc3Ryb2tlPSIjOGE5MmE4IiBzdHJva2Utd2lkdGg9IjQiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+PC9wYXRoPgogICAgICAgIDxlbGxpcHNlIGN4PSIwIiBjeT0iMjAiIHJ4PSIyMiIgcnk9IjE1IiBmaWxsPSIjZWVmMGY3Ij48L2VsbGlwc2U+CiAgICAgICAgPCEtLSBleWVzIC0tPgogICAgICAgIDxlbGxpcHNlIGN4PSItMTYiIGN5PSI2IiByeD0iOSIgcnk9IjEwIiBmaWxsPSIjZThmZjdhIiBzdHJva2U9IiMyZjMzNTAiIHN0cm9rZS13aWR0aD0iMi42Ij48L2VsbGlwc2U+CiAgICAgICAgPGVsbGlwc2UgY3g9IjE2IiBjeT0iNiIgcng9IjkiIHJ5PSIxMCIgZmlsbD0iI2U4ZmY3YSIgc3Ryb2tlPSIjMmYzMzUwIiBzdHJva2Utd2lkdGg9IjIuNiI+PC9lbGxpcHNlPgogICAgICAgIDxlbGxpcHNlIGN4PSItMTMiIGN5PSI2IiByeD0iMyIgcnk9IjgiIGZpbGw9IiMxYjEwMzAiPjwvZWxsaXBzZT48ZWxsaXBzZSBjeD0iMTkiIGN5PSI2IiByeD0iMyIgcnk9IjgiIGZpbGw9IiMxYjEwMzAiPjwvZWxsaXBzZT4KICAgICAgICA8IS0tIGJ1c2h5IHdoaXRlIGV5ZWJyb3dzIC0tPgogICAgICAgIDxwYXRoIGQ9Ik0tMzIgLTYgUS0yMiAtMjIgLTQgLTggUS0xNiAtMTIgLTMyIC02eiBNMzIgLTYgUTIyIC0yMiA0IC04IFExNiAtMTIgMzIgLTZ6IiBmaWxsPSIjZmZmIiBzdHJva2U9IiMyZjMzNTAiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48L3BhdGg+CiAgICAgICAgPHBhdGggZD0iTS00IDE2IGg4IGwtNCA1eiIgZmlsbD0iI2ZmN2FhMiI+PC9wYXRoPgogICAgICAgIDwhLS0gbG9uZyB3aGl0ZSB3aGlza2VycyB0aGF0IEFSRSB0aGUgYmVhcmQgLS0+CiAgICAgICAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwIDE4KSBzY2FsZSguODYgLjY2KSB0cmFuc2xhdGUoMCAtMTgpIj4KICAgICAgICAgIDxnIHN0cm9rZT0iIzJmMzM1MCIgc3Ryb2tlLXdpZHRoPSI3LjUiPjxwYXRoIGQ9Ik0tMjQgMTggQy01MiAzMCAtNDYgNjIgLTM0IDc4IEMtMzAgODQgLTI2IDg4IC0yOCA5NCI+PC9wYXRoPjxwYXRoIGQ9Ik0tMTggMjAgQy00MCA0MCAtMzAgNzAgLTIwIDg0IEMtMTYgOTIgLTE4IDk4IC0xNCAxMDQiPjwvcGF0aD48cGF0aCBkPSJNMTggMjAgQzM4IDQwIDMwIDcwIDIyIDg0IEMxOCA5MiAyMiA5OCAxOCAxMDQiPjwvcGF0aD48cGF0aCBkPSJNMjQgMTggQzUyIDMwIDQ2IDYyIDM0IDc4IEMzMCA4NCAzNCA4OCAzMCA5NCI+PC9wYXRoPjxwYXRoIGQ9Ik0tMjIgMTQgQy01MCAxMiAtNjAgMjIgLTY2IDQwIj48L3BhdGg+PHBhdGggZD0iTTIyIDE0IEM1MCAxMiA2MCAyMiA2NiA0MCI+PC9wYXRoPjxwYXRoIGQ9Ik0tMjIgMTkgQy01MiAyNCAtNjIgMzggLTY2IDU2Ij48L3BhdGg+PHBhdGggZD0iTTIyIDE5IEM1MiAyNCA2MiAzOCA2NiA1NiI+PC9wYXRoPjwvZz4KICAgICAgICAgIDxnIHN0cm9rZT0iI2ZiZmNmZiIgc3Ryb2tlLXdpZHRoPSI0Ij48cGF0aCBkPSJNLTI0IDE4IEMtNTIgMzAgLTQ2IDYyIC0zNCA3OCBDLTMwIDg0IC0yNiA4OCAtMjggOTQiPjwvcGF0aD48cGF0aCBkPSJNLTE4IDIwIEMtNDAgNDAgLTMwIDcwIC0yMCA4NCBDLTE2IDkyIC0xOCA5OCAtMTQgMTA0Ij48L3BhdGg+PHBhdGggZD0iTTE4IDIwIEMzOCA0MCAzMCA3MCAyMiA4NCBDMTggOTIgMjIgOTggMTggMTA0Ij48L3BhdGg+PHBhdGggZD0iTTI0IDE4IEM1MiAzMCA0NiA2MiAzNCA3OCBDMzAgODQgMzQgODggMzAgOTQiPjwvcGF0aD48cGF0aCBkPSJNLTIyIDE0IEMtNTAgMTIgLTYwIDIyIC02NiA0MCI+PC9wYXRoPjxwYXRoIGQ9Ik0yMiAxNCBDNTAgMTIgNjAgMjIgNjYgNDAiPjwvcGF0aD48cGF0aCBkPSJNLTIyIDE5IEMtNTIgMjQgLTYyIDM4IC02NiA1NiI+PC9wYXRoPjxwYXRoIGQ9Ik0yMiAxOSBDNTIgMjQgNjIgMzggNjYgNTYiPjwvcGF0aD48L2c+CiAgICAgICAgICAgICAgICAgIDwvZz4KICAgICAgICA8cGF0aCBkPSJNLTEyIDI4IHE2IDYgMTIgMCBxNiA2IDEyIDAiIHN0cm9rZT0iIzJmMzM1MCIgc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiPjwvcGF0aD4KICAgICAgICA8IS0tIHRhbGwgcmVkLWFuZC13aGl0ZSBzdHJpcGVkIGhhdCwgd2l0aCBhIGJyaW0gLS0+CiAgICAgICAgPGNsaXBQYXRoIGlkPSJoYXRib2R5Ij48cGF0aCBkPSJNLTMxIC0yMCBDLTM3IC01MCAtMzAgLTg4IC0yNSAtMTIwIEwyNSAtMTIwIEMzMSAtODggMzcgLTUwIDMxIC0yMHoiPjwvcGF0aD48L2NsaXBQYXRoPgogICAgICAgIDxnIGNsaXAtcGF0aD0idXJsKCNoYXRib2R5KSI+PHJlY3QgeD0iLTQ0IiB5PSItMTI0IiB3aWR0aD0iODgiIGhlaWdodD0iMTA2IiBmaWxsPSIjZmZmZGY2Ij48L3JlY3Q+CiAgICAgICAgICA8cmVjdCB4PSItNDQiIHk9Ii00MCIgd2lkdGg9Ijg4IiBoZWlnaHQ9IjE3IiBmaWxsPSIjZDYzYjNiIj48L3JlY3Q+PHJlY3QgeD0iLTQ0IiB5PSItNzQiIHdpZHRoPSI4OCIgaGVpZ2h0PSIxNyIgZmlsbD0iI2Q2M2IzYiI+PC9yZWN0PjxyZWN0IHg9Ii00NCIgeT0iLTEwOCIgd2lkdGg9Ijg4IiBoZWlnaHQ9IjE3IiBmaWxsPSIjZDYzYjNiIj48L3JlY3Q+PC9nPgogICAgICAgIDxwYXRoIGQ9Ik0tMzEgLTIwIEMtMzcgLTUwIC0zMCAtODggLTI1IC0xMjAgTDI1IC0xMjAgQzMxIC04OCAzNyAtNTAgMzEgLTIwIiBmaWxsPSJub25lIiBzdHJva2U9IiMyZjMzNTAiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PC9wYXRoPgogICAgICAgIDxlbGxpcHNlIGN4PSIwIiBjeT0iLTEyMCIgcng9IjI1IiByeT0iNiIgZmlsbD0iI2IzMmQyZCIgc3Ryb2tlPSIjMmYzMzUwIiBzdHJva2Utd2lkdGg9IjQiPjwvZWxsaXBzZT4KICAgICAgICA8ZWxsaXBzZSBjeD0iMCIgY3k9Ii0xNyIgcng9IjU1IiByeT0iMTAiIGZpbGw9IiNkNjNiM2IiIHN0cm9rZT0iIzJmMzM1MCIgc3Ryb2tlLXdpZHRoPSI0Ij48L2VsbGlwc2U+CiAgICAgICAgPHBhdGggZD0iTS00MCAtMTUgUTAgLTggNDAgLTE1IiBzdHJva2U9IiM5YzI2MjYiIHN0cm9rZS13aWR0aD0iMyIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48L3BhdGg+CiAgICAgIDwvZz4KICAgICAgPCEtLSBzdGFmZiB3aXRoIGEgZ2xvd2luZyBzdG9uZSAtLT4KICAgICAgPGc+CiAgICAgICAgPHBhdGggZD0iTTgwIDU2IFExMDQgMTAgMTMwIC0zNCBRMTQyIC01MiAxNTAgLTcwIiBzdHJva2U9IiMyYTE2MGEiIHN0cm9rZS13aWR0aD0iOSIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48L3BhdGg+CiAgICAgICAgPHBhdGggZD0iTTgwIDU2IFExMDQgMTAgMTMwIC0zNCBRMTQyIC01MiAxNTAgLTcwIiBzdHJva2U9IiM4YTVhMmIiIHN0cm9rZS13aWR0aD0iNSIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48L3BhdGg+CiAgICAgICAgPHBhdGggZD0iTTE0MiAtNTYgcS0xNCAtMTAgLTggLTI0IHE4IC0xNCAyMiAtOCBxOCA2IDIgMTQiIHN0cm9rZT0iIzJhMTYwYSIgc3Ryb2tlLXdpZHRoPSI3IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiPjwvcGF0aD4KICAgICAgICA8cGF0aCBkPSJNMTQyIC01NiBxLTE0IC0xMCAtOCAtMjQgcTggLTE0IDIyIC04IHE4IDYgMiAxNCIgc3Ryb2tlPSIjOGE1YTJiIiBzdHJva2Utd2lkdGg9IjMuNCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48L3BhdGg+CiAgICAgICAgPGNpcmNsZSBjeD0iMTUwIiBjeT0iLTg4IiByPSIzNCIgZmlsbD0idXJsKCNnbG93KSI+PC9jaXJjbGU+CiAgICAgICAgPHBhdGggZD0iTTE1MCAtMTA2IGw3IDEyIC03IDE4IC03IC0xOHoiIGZpbGw9IiNmZmY2YzIiIHN0cm9rZT0iI2ZmZDU0YSIgc3Ryb2tlLXdpZHRoPSIyLjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjwvcGF0aD4KICAgICAgICA8ZyBmaWxsPSIjZmZlMjdhIj48Y2lyY2xlIGN4PSIxODIiIGN5PSItMTAwIiByPSIzLjQiPjwvY2lyY2xlPjxjaXJjbGUgY3g9IjE5MCIgY3k9Ii03NiIgcj0iMi42Ij48L2NpcmNsZT48Y2lyY2xlIGN4PSIxNzQiIGN5PSItMTIyIiByPSIyLjQiPjwvY2lyY2xlPjxjaXJjbGUgY3g9IjExOCIgY3k9Ii0xMTAiIHI9IjIuNiI+PC9jaXJjbGU+PC9nPgogICAgICA8L2c+CiAgICA8L2c+PC9zdmc+Cg=="> ConfigMagic</h1>
-  <div class="lang" role="group" aria-label="Language"><button id="lang-en" onclick="setLang('en')">EN</button><button id="lang-fr" onclick="setLang('fr')">FR</button><button id="lang-ru" onclick="setLang('ru')">RU</button></div>
+  <div class="lang" role="group" aria-label="Language"><button id="lang-en" onclick="setLang('en')">EN</button><button id="lang-fr" onclick="setLang('fr')">FR</button><button id="lang-ru" onclick="setLang('ru')">RU</button><button id="lang-ar" onclick="setLang('ar')">AR</button></div>
   <p class="muted side-sites" id="side-version"></p>
   <button id="newver" hidden></button>
   <div id="groups" role="group" aria-label="Projects"></div>
@@ -239,7 +244,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
 <dialog id="settings">
   <h1>Settings</h1>
   <label for="s-lang">Language</label>
-  <select id="s-lang"><option value="en">English</option><option value="fr">Français</option><option value="ru">Русский</option></select>
+  <select id="s-lang"><option value="en">English</option><option value="fr">Français</option><option value="ru">Русский</option><option value="ar">العربية</option></select>
   <label for="s-theme">Theme</label>
   <select id="s-theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
   <label for="s-root">Folder for new working folders</label>
@@ -302,9 +307,10 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
 // Interface language: English or French. Follows the browser/system language,
 // or the choice made with the EN | FR links (kept in localStorage).
 const TR = /*i18n*/{};
-const LANGS = ['en', 'fr', 'ru'];
+const LANGS = ['en', 'fr', 'ru', 'ar'];
 let lang = (l => LANGS.includes(l) ? l : ((p) => LANGS.includes(p) ? p : 'en')((navigator.language || '').toLowerCase().slice(0, 2)))(localStorage.getItem('cm_lang'));
 document.documentElement.lang = lang;
+document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
 (() => { for (const l of LANGS) { const b = document.getElementById("lang-" + l); if (b) { b.setAttribute("aria-pressed", String(l === lang)); b.lang = l; b.classList.toggle("on", l === lang); } } })();
 const T = TR[lang] || {};
 const t = s => T[s] || s;
@@ -1718,7 +1724,7 @@ const ACTIONS = {
   remoteui: () => openRemoteUI(cur),
   new: () => showNewProject(), clone: () => { goPage('clone', 'clonename'); loadServerProjects(); }, open: () => { showHome(); $('opendir').focus(); }, import: () => goPage('import', 'importfile'),
   browser: () => $('inbrowser').click(), settings: () => openSettings(), manage: () => openManage(), about: () => openAbout(),
-  'lang-en': () => setLang('en'), 'lang-fr': () => setLang('fr'), 'lang-ru': () => setLang('ru'),
+  'lang-en': () => setLang('en'), 'lang-fr': () => setLang('fr'), 'lang-ru': () => setLang('ru'), 'lang-ar': () => setLang('ar'),
   'theme-system': () => setTheme('system'), 'theme-light': () => setTheme('light'), 'theme-dark': () => setTheme('dark'),
   docs: () => openURL(SITE + lang + '/'), sites: () => openURL(SITE + lang + '/sites/'),
   'site-admin': async () => { let u = ''; try { u = ((await api('prefs')).prefs || {}).admin_url || ''; } catch (e) {} openURL(/^https:\/\//.test(u) ? u : 'https://admin.configmagic.com/'); },
@@ -1730,7 +1736,7 @@ function setTheme(v) { localStorage.setItem('cm_theme', v); applyTheme(v); }
 // Same items as the native menu in the desktop app (desktop/menu.go).
 const MENU = [
   ['File', [['New project…', 'new'], ['Clone…', 'clone'], ['Open existing…', 'open'], ['Import file…', 'import'], '-', ['Open Fossil UI', 'fossilui'], ['Open on the server', 'remoteui'], ['Manage projects…', 'manage'], ['Settings…', 'settings']]],
-  ['View', [['English', 'lang-en'], ['Français', 'lang-fr'], ['Русский', 'lang-ru'], '-', ['System', 'theme-system'], ['Light', 'theme-light'], ['Dark', 'theme-dark']]],
+  ['View', [['English', 'lang-en'], ['Français', 'lang-fr'], ['Русский', 'lang-ru'], ['العربية', 'lang-ar'], '-', ['System', 'theme-system'], ['Light', 'theme-light'], ['Dark', 'theme-dark']]],
   ['Sites', [['Public projects', 'site-public'], ['Fossil server', 'site-fossil'], ['Request access page', 'site-access'], ['Administration site', 'site-admin'], ['Console (edit files)', 'site-console'], ['Create a project on the server', 'site-new'], ["ConfigMagic's own project", 'site-project']]],
   ['Help', [['Documentation', 'docs'], ['The ConfigMagic sites', 'sites'], ['Source code', 'source'], '-', ['About ConfigMagic', 'about']]],
 ];

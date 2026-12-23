@@ -313,7 +313,7 @@ func (a *App) OpenRequestPage() error {
 	return nil
 }
 
-// SetLanguage re-labels the native menu ("en", "fr" or "ru").
+// SetLanguage re-labels the native menu ("en", "fr", "ru" or "ar").
 func (a *App) SetLanguage(lang string) {
 	if !supportedLang(lang) {
 		lang = "en"

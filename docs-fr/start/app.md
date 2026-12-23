@@ -84,7 +84,7 @@ La **Synchronisation automatique** se règle par projet, dans l’onglet **Dista
 
 ## Langue
 
-L'interface existe en anglais, en français et en russe (EN | FR | RU en haut du menu latéral).
+L'interface existe en anglais, en français, en russe et, à partir de la version 0.2.11 sur ordinateur, en arabe, disposée de droite à gauche (EN | FR | RU | AR en haut du menu latéral).
 
 ## Scénarios
 

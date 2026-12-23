@@ -2,6 +2,10 @@
 
 Things noticed and not done yet. Newest first. Delete a line when it is done.
 
+## Arabic on the desktop (added 2026-12-23)
+
+- A native reader has not checked it. The **Add…** forms and the Inventory’s field names stay in English, French or Russian; no Arabic on Android or on the server pages.
+
 ## Android update (added 2026-12-23)
 
 - **Before the release**: the two signing secrets (mobile/README.md). Without them the APK cannot update an installed one.

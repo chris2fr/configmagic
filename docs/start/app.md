@@ -85,7 +85,7 @@ If it says your copy is behind, press **Back to latest**, check the result, comm
 
 ## Language
 
-The interface is in English, French and Russian (EN | FR | RU at the top of the sidebar).
+The interface is in English, French, Russian and, from version 0.2.11 on the desktop, Arabic, laid out right to left (EN | FR | RU | AR at the top of the sidebar).
 
 ## Scenarios
 

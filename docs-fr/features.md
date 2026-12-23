@@ -80,7 +80,7 @@ Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqu�
 | Marche sans réseau | Non (seulement `configmagic ui` sur votre copie locale) | Oui, sauf synchronisation et comptes | Non | Non |
 | Se mettre à jour | Non | Dit qu’une nouvelle version est sortie | Non | Android : la télécharge et l’installe (v0.2.11) |
 | Se mettre à jour | Non | Dit qu’une nouvelle version est sortie | Non | Android : la télécharge et l’installe (v0.2.11) |
-| Anglais, français et russe | En partie : le thème ConfigMagic ajoute le français et l'arabe | Oui | Oui | Oui |
+| Anglais, français et russe ; arabe sur ordinateur (v0.2.11) | En partie : le thème ConfigMagic ajoute le français et l'arabe | Oui | Oui, sans l’arabe | Oui, sans l’arabe |
 | Clair et sombre | Oui, avec le thème ConfigMagic | Oui, suit le système ou votre choix | Oui | Oui, suit le système |
 | Clavier et lecteurs d'écran | Oui, avec le thème ConfigMagic (vérifié avec des outils automatiques) | Oui (vérifié avec des outils automatiques et l'arbre d'accessibilité de la fenêtre) | Pas encore vérifié | Pas encore vérifié |
 | Connexion avec l'authentification unique de l'équipe | Oui, dans le navigateur | Oui, avec le bouton **Mon compte** (ou la ligne de commande) | Oui, dans le navigateur | Oui |

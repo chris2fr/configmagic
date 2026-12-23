@@ -79,7 +79,7 @@ In the table, **Yes** means it does it, **Partly** is explained in the note, and
 | Needs an installation | No | Yes | No | Yes |
 | Works with no network | No (only `configmagic ui` on your local copy) | Yes, apart from sync and accounts | No | No |
 | Update itself | No | Says when a new version is out | No | Android: downloads and installs it (v0.2.11) |
-| English, French and Russian | Partly: the ConfigMagic skin adds French and Arabic | Yes | Yes | Yes |
+| English, French and Russian; Arabic on the desktop (v0.2.11) | Partly: the ConfigMagic skin adds French and Arabic | Yes | Yes, without Arabic | Yes, without Arabic |
 | Light and dark | Yes, with the ConfigMagic skin | Yes, follows the system or your choice | Yes | Yes, follows the system |
 | Keyboard use and screen readers | Yes, with the ConfigMagic skin (checked with automated tools) | Yes (checked with automated tools and the window's accessibility tree) | Not checked yet | Not checked yet |
 | Sign in with your team's single sign-on | Yes, in the browser | Yes, with the **My account** button (or the command line) | Yes, in the browser | Yes |
