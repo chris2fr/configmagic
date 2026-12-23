@@ -21,7 +21,7 @@ Les applications ne sont pas encore signées, d'où ces avertissements. Le tél�
 
 À gauche, vos projets, puis **Mon compte**, **Ouvrir un existant** (l’écran d’accueil), **Cloner depuis le serveur**, **Importer un fichier** et **Nouveau projet**, puis **Réglages de ConfigMagic** et **Ouvrir dans le navigateur**. **☰** masque et affiche cette colonne.
 
-Un projet a quatre onglets : **Local** (votre dossier de travail et le fichier de dépôt, voir plus bas), **Base** (ce que contient le projet), **Distant** (le serveur : adresse, connexion, synchronisation) et **Réglages** (son apparence, les comptes, et **Ouvrir le dossier avec**, pour un autre programme pour le dossier de ce projet).
+Un projet a quatre onglets : **Base** (ce que contient le projet ; c’est sur lui qu’un projet s’ouvre), **Local** (votre dossier de travail et le fichier de dépôt, voir plus bas), **Distant** (le serveur : adresse, connexion, synchronisation) et **Réglages** (son apparence, les comptes, et **Ouvrir le dossier avec**, pour un autre programme pour le dossier de ce projet).
 
 Sous vos projets, **Sur le serveur** liste ceux du serveur qui ne sont pas encore sur cet ordinateur. En ouvrir un montre **Base** (sur le serveur) et **Distant**, avec **Cloner depuis le serveur**.
 
@@ -64,7 +64,7 @@ ConfigMagic cherche d’abord les mots de passe et les clés. S’il vous arrêt
 
 ## 5. Partager (Synchroniser)
 
-Appuyez sur **Synchroniser**, en haut à droite à côté du nom du projet, pour envoyer vos versions au serveur et recevoir celles des autres, depuis n’importe quel onglet ; le bouton paraît quand le projet a un serveur. Dans l’onglet **Distant**, **Envoyer (push)** ne fait qu’envoyer et **Recevoir (pull)** que recevoir. Sans adresse de serveur, **Base** propose **Configurer le serveur distant**. Avec **Synchronisation automatique** réglée sur **À la validation**, cela se fait à chaque validation ; **Dans les deux sens** reçoit aussi à l’intervalle choisi, tant que ConfigMagic est ouvert.
+Appuyez sur **Synchroniser**, en haut à droite à côté du nom du projet, pour envoyer vos versions au serveur et recevoir celles des autres, depuis n’importe quel onglet ; le bouton paraît quand le projet a un serveur. Dessous, l’application dit comment le projet se synchronise tout seul (**désactivée**, **à la validation** ou **toutes les** tant de minutes) ; appuyez dessus pour changer. Dans l’onglet **Distant**, **Envoyer (push)** ne fait qu’envoyer et **Recevoir (pull)** que recevoir. Sans adresse de serveur, **Base** propose **Configurer le serveur distant**. Avec **Synchronisation automatique** réglée sur **À la validation**, cela se fait à chaque validation ; **Dans les deux sens** reçoit aussi à l’intervalle choisi, tant que ConfigMagic est ouvert.
 
 S'il dit que votre copie est en retard, appuyez sur **Revenir à la dernière**, vérifiez le résultat, validez si besoin, et synchronisez de nouveau.
 

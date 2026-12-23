@@ -515,5 +515,7 @@
   "Restore from the file": "Restaurer depuis le fichier",
   "Restoring…": "Restauration…",
   "Restored": "Restauré",
-  "name": "nom"
+  "name": "nom",
+  "Auto-sync off": "Auto-sync désactivée",
+  "Auto-sync every": "Auto-sync toutes les"
 }

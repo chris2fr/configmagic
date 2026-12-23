@@ -21,7 +21,7 @@ The apps are not code-signed yet, which is why the warnings appear. The download
 
 On the left are your projects, then **My account**, **Open Existing** (the opening screen), **Clone from Server**, **Import File** and **New Project**, then **ConfigMagic Settings** and **Open in browser**. **☰** hides and shows this column.
 
-A project has four tabs: **Local** (your working folder and the repository file, see below), **Base** (what the project holds), **Remote** (the server: address, sign-in, sync) and **Settings** (its look, accounts, and **Open folder with**, to use another program for this project’s folder).
+A project has four tabs: **Base** (what the project holds; a project opens on it), **Local** (your working folder and the repository file, see below), **Remote** (the server: address, sign-in, sync) and **Settings** (its look, accounts, and **Open folder with**, to use another program for this project’s folder).
 
 Below your projects, **On the server** lists those of the server that are not on this computer yet. Opening one shows **Base** (on the server) and **Remote**, with **Clone from server**.
 
@@ -64,7 +64,7 @@ ConfigMagic checks for passwords and keys first. If it stops you, it names the f
 
 ## 5. Share (Sync)
 
-Press **Sync**, at the top right beside the project’s name, to send your versions to the server and receive other people’s, from any tab; it shows when the project has a server. On the **Remote** tab, **Push** only sends and **Pull** only receives. Without a server address, **Base** has **Configure remote**. With **Auto-sync** set to **On commit**, this happens at every commit; **Both ways** also fetches at the interval you choose, while ConfigMagic is open.
+Press **Sync**, at the top right beside the project’s name, to send your versions to the server and receive other people’s, from any tab; it shows when the project has a server. Under it, the app says how the project syncs by itself (**Auto-sync off**, **on commit** or **every** so many minutes); press that to change it. On the **Remote** tab, **Push** only sends and **Pull** only receives. Without a server address, **Base** has **Configure remote**. With **Auto-sync** set to **On commit**, this happens at every commit; **Both ways** also fetches at the interval you choose, while ConfigMagic is open.
 
 If it says your copy is behind, press **Back to latest**, check the result, commit if needed, and sync again.
 
