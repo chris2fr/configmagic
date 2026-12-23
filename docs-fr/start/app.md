@@ -110,6 +110,8 @@ L'interface existe en anglais, en français et en russe (EN | FR | RU en haut du
 
 À partir de la version 0.2.11, **Base** montre dans l’application l’historique, les fichiers, les branches, les étiquettes, les tickets, le wiki, le forum et la discussion du projet, et permet d’écrire des tickets, des pages wiki, des messages du forum et de la discussion. Le commutateur en haut dit où :
 
+Le wiki liste ses pages, les plus récentes d’abord ; choisissez **Par nom** pour l’ordre alphabétique. La **Discussion** n’est que du côté **Distant**.
+
 - **Distant** (par défaut quand le projet a un serveur) : le serveur, avec votre connexion et vos droits là-bas. Le serveur doit faire tourner `configmagic-server` v0.2.11 pour la discussion, v0.2.2 ou plus récent pour le reste.
 - **Local** : la copie de cet ordinateur, à la dernière synchronisation. C’est votre fichier, donc tout est permis ; ce que vous écrivez est enregistré au nom de l’utilisateur par défaut du projet et part au serveur à la prochaine synchronisation (tout de suite si la synchronisation automatique est activée). Le serveur peut refuser ce que vos droits là-bas ne permettent pas. Pas de discussion : Fossil ne la synchronise pas.
 

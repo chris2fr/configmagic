@@ -688,10 +688,15 @@ async function drawBase() {
   const mine = base, seq = ++baseSeq, page = mine.stack[mine.stack.length - 1];
   clearInterval(chatTimer);
   const section = mine.stack[0] && mine.stack[0].p;
-  $('basenav').replaceChildren(...BASE_PAGES.filter(([p]) => (p === 'history' || mine.can[BASE_RIGHT[p]]) && !(p === 'chat' && mine.where === 'local'))
+  $('basenav').replaceChildren(...BASE_PAGES.filter(([p]) => (p === 'chat' ? mine.where === 'remote' : p === 'history' || mine.can[BASE_RIGHT[p]]))
     .map(([p, label]) => btn(t(label), () => baseSection(p), { 'aria-current': p === section ? 'true' : null, 'data-page': p })));
   const view = $('bview');
   if (!page) { view.replaceChildren(note(t('Choose what to look at.'))); return; }
+  if (page.p === 'chat' && !mine.can.chat) {
+    view.replaceChildren(note('chat' in mine.can ? t('Your account does not have the chat on this project (Fossil’s right C).') : t('The server cannot show the chat here yet: it needs configmagic-server v0.2.11 or later.')),
+      btn(t('Open the chat in the browser'), () => openURL(mine.remote.replace(/\/+$/, '') + '/chat')));
+    return;
+  }
   view.replaceChildren(note('…'));
   const [what, params] = {
     history: ['history', {}], checkin: ['checkin', { id: page.id }], files: ['files', { ref: page.ref || '' }], file: ['file', { ref: page.ref || '', name: page.name }],
@@ -759,9 +764,19 @@ const BASE_VIEWS = {
         () => { forget(page.id + '/comment', page.id + '/title'); drawBase(); })];
   },
   wiki: a => {
-    const all = a.pages.map(n => entryRow(n, '', () => baseGo({ p: 'page', name: n })));
-    const find = el('input', { type: 'search', placeholder: t('Find a page'), 'aria-label': t('Find a page'), oninput: e => all.forEach((li, i) => { li.hidden = !a.pages[i].toLowerCase().includes(e.target.value.toLowerCase()); }) });
-    return [a.can.wiki_new ? btn(t('New page'), () => baseGo({ p: 'newpage' }), { class: 'primary' }) : null, a.pages.length > 8 ? find : null, rowList(all)];
+    // a server older than v0.2.11 sends no dates: by name, then, and nothing to choose
+    const dated = a.dates && Object.keys(a.dates).length;
+    const order = dated ? localStorage.getItem('cm_wiki_order') || 'new' : 'name';
+    const names = order === 'new' ? [...a.pages].sort((x, y) => (a.dates[y] || '').localeCompare(a.dates[x] || '')) : a.pages;
+    const all = names.map(n => entryRow(n, dated ? a.dates[n] + ' UTC' : '', () => baseGo({ p: 'page', name: n })));
+    const find = el('input', { type: 'search', placeholder: t('Find a page'), 'aria-label': t('Find a page'), oninput: e => all.forEach((li, i) => { li.hidden = !names[i].toLowerCase().includes(e.target.value.toLowerCase()); }) });
+    let sort = null;
+    if (dated && a.pages.length > 1) {
+      sort = el('select', { 'aria-label': t('Order') }, el('option', { value: 'new' }, t('Newest first')), el('option', { value: 'name' }, t('By name')));
+      sort.value = order;
+      sort.onchange = () => { localStorage.setItem('cm_wiki_order', sort.value); drawBase(); };
+    }
+    return [a.can.wiki_new ? btn(t('New page'), () => baseGo({ p: 'newpage' }), { class: 'primary' }) : null, sort, a.pages.length > 8 ? find : null, rowList(all)];
   },
   newpage: a => {
     if (!a.can.wiki_new) return note('');

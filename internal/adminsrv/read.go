@@ -437,6 +437,22 @@ func (r *repoReader) wikiPages() (map[string]int, error) {
 	return out, err
 }
 
+// wikiDates is when each wiki page was last changed (UTC).
+func (r *repoReader) wikiDates() (map[string]string, error) {
+	var list []struct {
+		Name string `json:"name"`
+		Date string `json:"date"`
+	}
+	err := r.rows("SELECT json_object('name',substr(t.tagname,6),'date',datetime(max(x.mtime))) AS j "+
+		"FROM tag t JOIN tagxref x ON x.tagid=t.tagid WHERE t.tagname GLOB 'wiki-*' AND x.rid NOT IN ("+r.hidden+") "+
+		"GROUP BY t.tagid LIMIT "+strconv.Itoa(fileLimit), &list)
+	out := map[string]string{}
+	for _, p := range list {
+		out[p.Name] = p.Date
+	}
+	return out, err
+}
+
 // wikiVersion is the newest visible version of one page; Size 0 is a page that was emptied,
 // an empty ID one that never was.
 type wikiVersion struct {
@@ -731,7 +747,16 @@ func (s *Server) readRoutes(mux *http.ServeMux) {
 					names = append(names, n)
 				}
 				sort.Strings(names)
-				out = map[string]any{"pages": names, "can": may}
+				var dates map[string]string
+				if err == nil {
+					dates, err = r.wikiDates()
+				}
+				for n := range dates {
+					if _, ok := pages[n]; !ok {
+						delete(dates, n) // a deleted page
+					}
+				}
+				out = map[string]any{"pages": names, "dates": dates, "can": may}
 			case "page":
 				var pages map[string]int
 				if pages, err = r.wikiPages(); err == nil {
