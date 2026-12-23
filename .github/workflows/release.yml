@@ -44,7 +44,10 @@ jobs:
       - name: Fetch Fossil (checked against the pinned checksums)
         if: env.WINDOWS_SIGNING != ''
         shell: bash
-        run: sh scripts/fetch-fossil.sh "$FOSSIL_VERSION"
+        # a fossil is needed to clone the site when it refuses a plain download
+        run: |
+          choco install fossil -y --no-progress
+          sh scripts/fetch-fossil.sh "$FOSSIL_VERSION"
       - name: Sign
         if: env.WINDOWS_SIGNING != ''
         shell: pwsh
