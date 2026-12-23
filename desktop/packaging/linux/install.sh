@@ -1,10 +1,39 @@
 #!/bin/sh
-# Install ConfigMagic for the current user: program, menu entry and icon.
-#   ./install.sh            installs under ~/.local
-#   PREFIX=/usr sudo -E ./install.sh   system-wide
+# Install ConfigMagic: program, menu entry and icon.
+#   ./install.sh               asks: just for you (~/.local) or for all users (/usr/local, with sudo)
+#   ./install.sh --me          just for you, without asking (also what happens with no terminal to ask on)
+#   ./install.sh --all-users   for everyone on this computer
+#   PREFIX=/some/dir ./install.sh   somewhere else
 # Works from the unpacked release folder, or from desktop/packaging/linux in a source checkout after `just desktop`.
 set -e
 here="$(cd "$(dirname "$0")" && pwd)"
+scope=
+for a in "$@"; do
+  case "$a" in
+    --me) scope=me ;;
+    --all-users) scope=all ;;
+    *) echo "usage: install.sh [--me | --all-users]" >&2; exit 2 ;;
+  esac
+done
+if [ -z "$scope" ] && [ -z "${PREFIX:-}" ]; then
+  if [ "$(id -u)" = 0 ]; then scope=all # run with sudo: root's own folder would help nobody
+  elif (: </dev/tty) 2>/dev/null; then
+    printf 'Install ConfigMagic\n  1) just for me, in ~/.local (no password)\n  2) for all users of this computer, in /usr/local (asks for an administrator password)\nChoice [1]: ' >/dev/tty
+    read -r answer </dev/tty || answer=
+    case "$answer" in 2) scope=all ;; "" | 1) scope=me ;; *) echo "Please answer 1 or 2: nothing was installed." >&2; exit 1 ;; esac
+  fi
+fi
+if [ "$scope" = all ]; then
+  PREFIX="${PREFIX:-/usr/local}"
+  if [ "$(id -u)" != 0 ]; then
+    as_root="$(command -v sudo || command -v doas)" || { echo "Installing for all users needs sudo (or run this script as root)." >&2; exit 1; }
+    if [ -e "$HOME/.local/bin/ConfigMagic" ]; then
+      echo "Note: you also have ConfigMagic in $HOME/.local, which you will keep getting instead of the one for all users until you remove it."
+    fi
+    exec "$as_root" env PREFIX="$PREFIX" sh "$here/$(basename "$0")" --all-users
+  fi
+  umask 022 # everyone must be able to read what is installed
+fi
 PREFIX="${PREFIX:-$HOME/.local}"
 # Menu entries and the launcher need absolute paths: make a relative PREFIX absolute.
 case "$PREFIX" in /*) ;; *) mkdir -p "$PREFIX" && PREFIX="$(cd "$PREFIX" && pwd)" ;; esac
@@ -41,4 +70,5 @@ for k in kbuildsycoca6 kbuildsycoca5; do command -v "$k" >/dev/null && { "$k" >/
 echo "Installed to $PREFIX. Look for ConfigMagic in your application menu."
 command -v xdg-icon-resource >/dev/null && xdg-icon-resource forceupdate 2>/dev/null || true
 echo "If the old icon still shows, sign out and in again, or run: gtk-update-icon-cache -f -t $PREFIX/share/icons/hicolor"
-echo "Remove with: rm $PREFIX/bin/ConfigMagic $PREFIX/bin/configmagic $PREFIX/share/applications/ConfigMagic.desktop $PREFIX/share/icons/hicolor/scalable/apps/configmagic.svg $PREFIX/share/icons/hicolor/512x512/apps/configmagic.png"
+undo="rm"; [ "$(id -u)" = 0 ] && undo="sudo rm" # root installed it, so root removes it
+echo "Remove with: $undo $PREFIX/bin/ConfigMagic $PREFIX/bin/configmagic $PREFIX/share/applications/ConfigMagic.desktop $PREFIX/share/icons/hicolor/scalable/apps/configmagic.svg $PREFIX/share/icons/hicolor/512x512/apps/configmagic.png"
