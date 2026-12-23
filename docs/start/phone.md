@@ -43,3 +43,7 @@ The phone apps work with hosted sites only (view and edit wiki and tickets, admi
 In the Android app, open a project, then **Forum**: read the threads, start one with **New thread**, or answer under a thread. The post is made under your name through your server, and Fossil's own rights and moderation apply.
 
 You see the buttons only with the forum rights: `2` (read), `3` (post), `4` (post without moderation). Developers get them from the project’s `developer` account (see [the administration site](../admin/site.md)). Without `4`, a post waits for a moderator. Under a post you may then **Edit** or **Delete** your own (an administrator, any), and a **Moderator** gets **Approve** and **Reject** on what waits.
+
+## Chat on Android
+
+With version 0.2.11 on the phone and the server, a project’s menu has **Chat** for those whose account has Fossil’s chat right (`C`; administrators have it). The messages are refreshed every few seconds while the screen is open. There are no notifications, and attachments show only their name.
