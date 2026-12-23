@@ -153,6 +153,19 @@ input[type=text], input[type=password], input[type=search], select, textarea { m
   div.filetreeline:hover, .fileage tr:hover { background-color: #232830; }
   div.forumpost-closure-warning { background: #5a4a00; color: #fff3c4; }
   .skip-link { background: #14161a; color: #e8eaed; border-color: #b9aef7; }
+  /* a ticket's fields and comments: Fossil's light grey cells */
+  td.tktDspValue { background-color: #1e2127; color: #e8eaed; border: 1px solid #2f343c; }
+  /* report rows keep their light colour, which says the state of the ticket: the text on them stays dark */
+  table.report tr[style], table.report tr[style] a, table.report td[style], table.report td[style] a, table.report tr[bgcolor], table.report tr[bgcolor] a { color: #1b1f24; }
+  /* the other light backgrounds of Fossil's pages */
+  td.diffln del, td.difftxt del > del { background-color: #6b2b2b; }
+  td.difftxt del { background-color: #3d2224; }
+  td.difftxt ins { background-color: #17351f; }
+  td.difftxt ins > ins { background-color: #25603a; }
+  td.difftxt del > del.edit, td.difftxt ins > ins.edit { background-color: #2f3570; }
+  .capsumWrite { background-color: #3a3417; }
+  .error, .warning, .fossil-toast-message.error, .fossil-toast-message.warning { background: #5a4a00; color: #fff3c4; }
+  table.numbered-lines td.line-numbers span.selected-line { background-color: #2f3570; }
 }
 
 /* the top of every ConfigMagic site: the same line as Bar in internal/pagestyle/pagestyle.go (a test compares them) */
