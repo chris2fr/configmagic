@@ -39,6 +39,7 @@ nav:
         - Command line and sign-in: start/admin.md
         - On your phone: start/phone.md
         - VS Code: start/vscode.md
+        - Browser extension: start/browser.md
         - Hosting a project: start/hosting.md
         - What to write: start/writing.md
         - Ready-to-fill pages: start/templates.md

@@ -5,7 +5,10 @@
 <a class="cm-dl" href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-linux-amd64.tar.gz"><strong>⬇ Linux installer</strong><span>ConfigMagic-linux-amd64.tar.gz: unpack, then run ./install.sh</span></a>
 <a class="cm-dl" href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-android.apk"><strong>⬇ Android app</strong><span>ConfigMagic-android.apk: wiki, tickets, forum, chat, files to read and administration; it updates itself</span></a>
 <a class="cm-dl" href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-vscode.vsix"><strong>⬇ VS Code extension</strong><span>ConfigMagic-vscode.vsix: your project’s changes, commit and sync inside VS Code</span></a>
+<a class="cm-dl" href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-chrome.zip"><strong>⬇ Chrome extension</strong><span>ConfigMagic-chrome.zip (from v0.3.3): from a project page to its tickets, wiki, files, or into the app</span></a>
+<a class="cm-dl" href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-firefox.zip"><strong>⬇ Firefox extension</strong><span>ConfigMagic-firefox.zip (from v0.3.3): the same, for Firefox</span></a>
 </div>
+<p class="cm-get-note">Chrome and Firefox: <a href="../start/browser/">how to install the extension</a>.</p>
 <p class="cm-get-note">VS Code: <a href="../start/vscode/">how to install the extension</a>.</p>
 <p class="cm-get-note">Android: installed by hand, from outside the Play Store (<a href="../start/phone/">how to install it</a>).</p>
 <p class="cm-get-note">Linux, in one line: <code>wget -qO- https://www.configmagic.com/install.sh | sh</code> <button type="button" class="cm-copy"></button> (<a href="#linux">details</a>).</p>
@@ -21,6 +24,7 @@ Everything is on the [releases page](https://github.com/chris2fr/configmagic/rel
 | The command line, anywhere | `configmagic-<system>-<amd64 or arm64>` (`.exe` on Windows), saved as `configmagic` on your `PATH` |
 | The app on your phone | `ConfigMagic-android.apk` (Android, installed by hand; see [On your phone](start/phone.md)) |
 | ConfigMagic in Visual Studio Code | [`ConfigMagic-vscode.vsix`](https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-vscode.vsix) (in VS Code: Extensions, **⋯**, **Install from VSIX…**; needs the `configmagic` command line) |
+| ConfigMagic in your browser | [`ConfigMagic-chrome.zip`](https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-chrome.zip) or [`ConfigMagic-firefox.zip`](https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-firefox.zip) (from v0.3.3; see [In your browser](start/browser.md)) |
 | A server | `configmagic-server-<system>-<arch>` (see [configmagic-server](admin/server.md)) |
 | To check a download | `SHA256SUMS.txt` |
 
