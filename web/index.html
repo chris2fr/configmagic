@@ -1392,7 +1392,6 @@ const select = guard(async (name, keep) => {
     if ($('cmsg')) $('cmsg').value = kept.msg;
     picks.forEach(x => { x.checked = kept.ticked.includes(x.value); });
     if (picks.length) choose();
-    if (kept.at && document.querySelector(kept.at)) document.querySelector(kept.at).focus();
   }
   document.querySelectorAll('.untrack').forEach(b => b.onclick = guard(async () => { await api('untrack', { group: name, file: b.dataset.file }, true); select(name); }));
   wireBase();
@@ -1433,6 +1432,7 @@ const select = guard(async (name, keep) => {
   });
   applyI18n($('main'));
   wireTabs();
+  if (kept && kept.at && document.querySelector(kept.at)) document.querySelector(kept.at).focus(); // once its tab is shown
   api('project', { group: name }).then(r => { $('pname').value = r.name; $('pdesc').value = r.description; }).catch(() => {});
   // the program for this project's folder; "Default" is the one in Settings, else the system's
   const showOpener = r => {
