@@ -74,7 +74,6 @@ dialog::backdrop{background:#0008}
 <div class="form"><label style="flex:1 1 100%"><span data-i="homepage">Home page (what / shows)</span> <input id="sx" list="sxl" placeholder="/wiki?name=en/Index" autocapitalize="none" autocomplete="off" spellcheck="false"></label><datalist id="sxl"></datalist></div>
 <p id="ss" class="muted"></p>
 <div class="form"><button id="sp" data-i="previewskin">Preview the changes</button> <button id="sr" data-i="restoreskin">Restore the previous skin</button> </div>
-<div id="skinall"><div class="form"><button id="sa" data-i="updateall">Update all skins…</button></div><p id="sas" class="muted"></p></div>
 <p id="pw" class="muted"></p>
 
 <script>
@@ -89,7 +88,8 @@ if(!/(^|\.)configmagic\.com$/.test(h))L=[L[0],L[L.length-1]];var n=document.getE
 <p class="muted" data-i="sitehelp">These people administer every project. The administrators of one project are accounts of that project (the “One project” tab). A new administrator must also be admitted by this site’s sign-in gate.</p>
 <div class="form"><input id="na" type="email" inputmode="email" autocapitalize="none" autocomplete="off" placeholder="name@example.org"> <button id="aa" class="primary" data-i="add">Add</button></div>
 <div id="admins" class="list"></div></div>
-<div id="skinsite" hidden><h2 data-i="appearance">Appearance</h2></div>
+<h2 data-i="appearance">Appearance</h2>
+<div class="form"><button id="sa" data-i="updateall">Update all skins…</button></div><p id="sas" class="muted"></p>
 </div>
 <p id="ver" class="muted" style="font-size:.85rem"></p>
 </main>
@@ -165,7 +165,7 @@ function showPane(to){pane=me&&me.global?to:"proj";for(const n of ["proj","site"
  history.replaceState(null,"",location.pathname+location.search+(pane==="site"?"#server":""))}
 document.getElementById("tab-proj").onclick=()=>showPane("proj");document.getElementById("tab-site").onclick=()=>showPane("site");
 // only an administrator of ConfigMagic itself has a second pane
-function panes(){if(!me.global)return;tabs.hidden=false;document.querySelector("#pane-proj .scope").hidden=false;skinsite.hidden=false;skinsite.append(skinall);showPane(pane)}
+function panes(){if(!me.global)return;tabs.hidden=false;document.querySelector("#pane-proj .scope").hidden=false;showPane(pane)}
 window.F=async(what,i)=>{if(await act("/api/project-requests/"+what,{id:window._p[i].id}))loadProj()};
 window.P=async(ok,i)=>{if(await act(ok?"/api/project-requests/accept":"/api/project-requests/refuse",{id:window._p[i].id}))toast2(t(ok?"praccepted":"prrefused"));loadProj()};
 async function loadReq(){const p=proj.value;if(!p){rql.innerHTML=rqs.textContent="";return}
