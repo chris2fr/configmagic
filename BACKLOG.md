@@ -2,19 +2,27 @@
 
 Things noticed and not done yet. Newest first. Delete a line when it is done.
 
+## Server, after v0.3.2 (added 2026-12-23)
+
+- **Project creation failed** ("fossil new", code 1) for two requests of 2026-12-20; cause unknown, to be read in the creation service’s log. Both were cleared from the administration page.
+- **Downloads on Android**: no screen yet to list, add or delete unversioned files.
+- **Downloads and "Try again"** for a failed project request: tried on a test server only.
+- **Windows code signing**: the build is ready (RELEASE.md), no certificate yet; choose a provider.
+- The app’s **Sites** menu still says "Fossil server" where the links now say "Remote".
+
 ## Arabic on the desktop (added 2026-12-23)
 
 - A native reader has not checked it. The **Add…** forms and the Inventory’s field names stay in English, French or Russian; no Arabic on Android or on the server pages.
 
 ## Android update (added 2026-12-23)
 
-- **Before the release**: the two signing secrets (mobile/README.md). Without them the APK cannot update an installed one.
+- **Older tablet**: installing the APK was refused; ConfigMagic needs Android 7.0 or later. The tablet’s version is not known yet.
 - **Untried** on a phone: the download and Android’s installer.
 
 ## Desktop Local and Base (added 2026-12-23)
 
 - **Skin on the server** (Remote → Skin): tried against stand-in replies only.
-- **Untried**: the v0.3.0 screens in the real desktop window, against the real server, and on Windows and macOS.
+- **Untried**: the Base and Local screens in the real desktop window on Windows and macOS.
 - **History in Base** lacks what the old panes had: marks for "not sent yet" and links to open an entry in the browser.
 - **Files opened from Base** leave a temporary copy behind.
 - **Projects named before the name rule** (capitals, or the server folder as in `fossil-name`) keep their names; renaming in Manage projects changes the list, not the repository file.
@@ -47,7 +55,6 @@ From [people](design/user-review-2026-12.md) and [situations](design/user-review
 - **Search**: projects made before v0.2.6 have it off; turn it on for each (administration page), or for all at once.
 - **Allowed list**: a person added there by hand still waits for the accounts service before they can work; only an accepted request makes the account at once.
 - **Answer e-mails** (v0.2.7) have only been tested as text: check one arrives from the real mail server.
-- **New ticket**: Fossil's fields ("Subsystem", "Code Defect") are about software.
 - **Android wiki**: renaming and deleting are untried on a real phone.
 - **Command line**: in English only.
 - **Contributors made before v0.2.7** lack `f` (creating wiki pages): choose "Contributor" again for them, or add a bulk update.
@@ -68,7 +75,7 @@ From [people](design/user-review-2026-12.md) and [situations](design/user-review
 - **Try the iOS app**, pull to refresh included: `mobile/ios/TESTING.md` (needs a person with a Mac).
 - **Russian text**: a native reader has not checked it. `scripts/make-ru-review.py` makes the review document.
 - **Still in English** in French and Russian: the Fossil install hint and some success messages.
-- **Windows**: the installer is tried by the build (amd64 and arm64), but no person has used it, and the arm64 command line program has never been run. Builds are not code-signed (SmartScreen warns).
+- **Windows**: the installer is tried by the build (amd64 and arm64), but no person has used it, and the arm64 command line program has never been run.
 - **Android**: pull to refresh has not been tried on a phone.
 - **Administrator e-mails** have only been sent to a test mail server: set `notify` on the real one and try it (deployment side).
 - **Interval sync** and the update notice: not yet seen in the built desktop app.
