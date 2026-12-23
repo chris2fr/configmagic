@@ -54,6 +54,10 @@ People who only have a browser or a phone will need to change files, and to rena
 
 Tickets (done in v0.2.3), wiki pages (v0.2.4) and new forum posts and replies (v0.2.8). Editing, deleting and approving posts (v0.2.9). Next: file editing.
 
+## Desktop app
+
+Base (the project's records, on your copy or on the server) and Local (working folder and repository file) are in v0.2.11. Next: try them in the real window on each system.
+
 ## Fossil's chat
 
 Fossil has a live chat per project (`/chat`, right `C`). Before turning it on: its messages are not versioned or synced and expire, the secret check does not cover it, and each open chat holds a waiting request on the server.

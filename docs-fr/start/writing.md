@@ -41,7 +41,7 @@ Vous pouvez la changer, mais une habitude commune rend les projets lisibles par 
 
 ## Démarrer un nouveau projet
 
-1. Dans l'application : **Nouveau projet**, avec un nom court (lettres, chiffres, `.`, `_`, `-`). À partir de v0.2.7, **Commencer avec** peut le remplir : serveurs et services, un client, une association ou un petit bureau. Vous obtenez une page d'accueil, des pages à compléter là où vous voyez `…`, des fichiers d'exemple et des types de tickets adaptés. Tout peut être changé ou supprimé.
+1. Dans l'application : **Nouveau projet**, avec un nom court (lettres minuscules, chiffres, `.`, `_`, `-`). À partir de v0.2.7, **Commencer avec** peut le remplir : serveurs et services, un client, une association ou un petit bureau. Vous obtenez une page d'accueil, des pages à compléter là où vous voyez `…`, des fichiers d'exemple et des types de tickets adaptés. Tout peut être changé ou supprimé.
 
 À partir de v0.2.7, **Ajouter…**, sous **Local → Répertoire de travail**, écrit un nouveau serveur, service ou accès à partir d'un court formulaire. Un serveur ou un service devient un fichier, à valider avec le reste ; un accès devient une ligne de la page Accès.
 

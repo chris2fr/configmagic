@@ -2,6 +2,13 @@
 
 Things noticed and not done yet. Newest first. Delete a line when it is done.
 
+## Desktop Local and Base (added 2026-12-23)
+
+- **Untried**: the v0.2.11 screens in the real desktop window, against the real server, and on Windows and macOS.
+- **History in Base** lacks what the old panes had: marks for "not sent yet" and links to open an entry in the browser.
+- **Files opened from Base** leave a temporary copy behind.
+- **Projects named before the name rule** (capitals, or the server folder as in `fossil-name`) keep their names; renaming in Manage projects changes the list, not the repository file.
+
 ## Forum (added 2026-12-22)
 
 - **Fossil itself** (2.28, checked): anyone who may post can rewrite another person’s post with a hand-made request to its web pages; the earlier version stays in history. The app refuses it. Consider blocking it at the door.
@@ -35,7 +42,7 @@ From [people](design/user-review-2026-12.md) and [situations](design/user-review
 - **Command line**: in English only.
 - **Contributors made before v0.2.7** lack `f` (creating wiki pages): choose "Contributor" again for them, or add a bulk update.
 - **New projects** show "Unnamed Fossil Project" when made with plain Fossil.
-- **App**: "Go to version" has to be typed; let it be chosen in the history.
+- **App**: "Go to version" (Local, Branches & tags) has to be typed; let it be chosen in the history.
 - **Website**: code colouring is loaded from cdnjs; the menu takes three lines at about 1100 pixels.
 - **VS Code extension**: clone, sync, branches, the French and Russian texts, and desktop VS Code are untried.
 - **Console**: untried on a phone.

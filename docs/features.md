@@ -17,14 +17,18 @@ In the table, **Yes** means it does it, **Partly** is explained in the note, and
 
 | Feature | Native Fossil | Desktop | Admin | Mobile app |
 |---|---|---|---|---|
-| Browse the files, history (timeline), branches and tags | Yes | Partly: history and branches; open Fossil's pages for the rest | No | Yes; files can be opened or saved, not changed |
-| Copy a project to your computer (clone), or open one you already have | No | Yes | No | No |
+| Browse the files, history, branches and tags | Yes | Yes: **Base**, on your copy or on the server | No | Yes; files can be opened or saved, not changed |
+| See the working folder file by file, with what is changed or not yet added | No | Yes | No | No |
+| Copy a project to your computer (clone), or open one you already have | No | Yes; the server's projects you do not have yet are listed | No | No |
+| Bring back a project whose folder or file has gone | No | Yes | No | No |
 | Edit the working files with your own tools | No | Yes (open the working folder) | No | No |
+| Add new files to the project | With the `fossil` program | Yes, apart from commit | No | No |
 | See pending changes and the exact differences | Yes, on the server | Yes, on your computer | No | No |
 | Commit, with the check that refuses passwords and keys | Partly: the `fossil` program commits, but without ConfigMagic's check | Yes | No | No |
-| Create a branch, switch, merge, undo the last merge | Partly: with the `fossil` program, not the web pages | Yes | No | No |
+| Create a branch, switch, merge, undo the last merge; tag a version | Partly: with the `fossil` program | Yes | No | No |
 | Go back to an earlier version, or return to the latest | Yes | Yes | No | No |
 | Sync with the server (including servers behind single sign-on) | Partly: `fossil sync` works, but not behind the sign-in gate | Yes | No | No |
+| Save a copy of the repository file, move it, or use another copy | With the `fossil` program | Yes | No | No |
 | Start a new project | No | Yes | No | No |
 | Start it with pages, files and ticket types (from v0.2.7) | No | Yes | No | No |
 | "Add…" a server, a service or an access from a short form (from v0.2.7) | No | Yes | No | No |
@@ -33,10 +37,12 @@ In the table, **Yes** means it does it, **Partly** is explained in the note, and
 
 | Feature | Native Fossil | Desktop | Admin | Mobile app |
 |---|---|---|---|---|
-| Read and edit the wiki | Yes | No: use **Open Fossil UI** | No | Yes, with the check that refuses passwords |
-| Rename, move or delete a wiki page (from v0.2.6) | No | No | No | Yes, on Android |
-| Create and follow tickets | Yes | No: use **Open Fossil UI** | No | Yes, with the same check |
-| Forum, search, technical notes | Yes | No | No | Partly: reads the forum |
+| Read and edit the wiki | Yes | Yes (v0.2.11), with the check that refuses passwords | No | Yes, with the same check |
+| Rename or delete a wiki page | No | Yes (v0.2.11) | No | Yes (v0.2.6) |
+| Create and follow tickets | Yes | Yes (v0.2.11), with the same check | No | Yes, with the same check |
+| Forum: read, post, reply, edit, delete, approve | Yes | Yes (v0.2.11), as your rights allow | No | Yes (v0.2.9), as your rights allow |
+| Chat | Yes | Yes (v0.2.11), on the server | No | Yes (v0.2.11) |
+| Search | Yes | No: use **Open Fossil UI** | No | No |
 
 ## Appearance (skins)
 
@@ -80,13 +86,14 @@ In the table, **Yes** means it does it, **Partly** is explained in the note, and
 ## What has not been proven
 
 - The iPhone app has not been tried by anyone.
+- The desktop app's **Base** and **Local** screens of v0.2.11 are tested in a browser, not yet in the desktop window on each system.
 - The desktop app's **Accounts** section works against a stand-in gate in tests; it needs the real gate to accept logins from the app or the command line.
 - The Windows on Arm build has not run on real Arm hardware, and the macOS and Windows builds have not been tested by the author on those systems.
 - Nobody has used a screen reader on any of them.
 
 ## Which one should I use?
 
-- Read or edit the wiki or tickets: **Native Fossil** in a browser, or the **Mobile app**.
+- Read or write the wiki, tickets or forum: **Native Fossil** in a browser, the **Desktop** app's **Base** tab, or the **Mobile app**.
 - Work on files: **Desktop** (or the command line).
-- Give someone access, reset a password, change the look of a project: **Admin** (or the project’s Settings tab in **Desktop**).
+- Give someone access, reset a password, change the look of a project: **Admin** (or the project's Settings tab in **Desktop**).
 - On your phone: **Mobile app** or the browser; use a computer for files.

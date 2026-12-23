@@ -45,7 +45,7 @@ A **project** (Fossil's own word) is a store of configuration with its history, 
 |---|---|
 | Only a browser | The project's own pages on [fossil.configmagic.com](https://fossil.configmagic.com/), or [the public projects](https://public.configmagic.com/), without signing in |
 | A computer | The [desktop app](start/app.md), the [command line](cli.md), or the [VS Code extension](start/vscode.md) |
-| A phone | The [Android app](start/phone.md): wiki, tickets, files to read, and administration |
+| A phone | The [Android app](start/phone.md): wiki, tickets, forum, chat, files to read, and administration |
 | People to manage | The [administration site](admin/site.md) |
 
 ## Download

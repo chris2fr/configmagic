@@ -45,7 +45,7 @@ Un **projet** (le mot de Fossil lui-même) est un magasin de configuration avec 
 |---|---|
 | Seulement un navigateur | Les pages du projet sur [fossil.configmagic.com](https://fossil.configmagic.com/), ou [les projets publics](https://public.configmagic.com/), sans connexion |
 | Un ordinateur | L'[application de bureau](start/app.md), la [ligne de commande](cli.md) ou l'[extension VS Code](start/vscode.md) |
-| Un téléphone | L'[application Android](start/phone.md) : wiki, tickets, lecture des fichiers et administration |
+| Un téléphone | L'[application Android](start/phone.md) : wiki, tickets, forum, discussion, lecture des fichiers et administration |
 | Des personnes à gérer | Le [site d'administration](admin/site.md) |
 
 ## Télécharger

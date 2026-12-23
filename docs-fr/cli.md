@@ -41,6 +41,8 @@ configmagic update                 # retour à la dernière
 configmagic ui                     # historique, wiki et tickets
 ```
 
+Le nom d’un nouveau projet ne contient que des minuscules, des chiffres, `.`, `_` et `-`, et commence par une lettre ou un chiffre : il nomme le projet, son fichier de dépôt et son adresse sur le serveur. Les projets créés avant gardent leur nom.
+
 ## Commandes
 
 | Commande | Rôle |

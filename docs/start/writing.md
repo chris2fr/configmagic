@@ -41,7 +41,7 @@ Ready to copy: [pages to fill in](templates.md) for the home page, a server, acc
 
 ## Starting a new project
 
-1. In the app: **New project**, give it a short name (letters, digits, `.`, `_`, `-`). From v0.2.7, **Start with** can fill it: servers and services, a client, or an association or small office. You get a home page, pages to complete where you see `…`, example files, and ticket types that fit. Everything is yours to change or delete.
+1. In the app: **New project**, give it a short name (lowercase letters, digits, `.`, `_`, `-`). From v0.2.7, **Start with** can fill it: servers and services, a client, or an association or small office. You get a home page, pages to complete where you see `…`, example files, and ticket types that fit. Everything is yours to change or delete.
 
 From v0.2.7, **Add…** in the project's **Local → Working Directory** writes a new server, service or access from a short form. A server or a service becomes a file, to commit with the rest; an access becomes a line of the Access page.
 

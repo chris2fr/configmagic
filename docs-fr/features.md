@@ -17,14 +17,18 @@ Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqu�
 
 | Fonction | Fossil natif | Bureau | Admin | Appli mobile |
 |---|---|---|---|---|
-| Parcourir les fichiers, l'historique (chronologie), les branches et les étiquettes | Oui | En partie : historique et branches ; le reste dans les pages de Fossil | Non | Oui ; les fichiers s'ouvrent ou s'enregistrent, sans être modifiés |
-| Copier un projet sur votre ordinateur (clone), ou ouvrir un projet que vous avez déjà | Non | Oui | Non | Non |
+| Parcourir les fichiers, l’historique, les branches et les étiquettes | Oui | Oui : **Base**, sur votre copie ou sur le serveur | Non | Oui ; les fichiers s’ouvrent ou s’enregistrent, sans être modifiés |
+| Voir le dossier de travail fichier par fichier, avec ce qui est modifié ou pas encore ajouté | Non | Oui | Non | Non |
+| Copier un projet sur votre ordinateur (clone), ou ouvrir un projet que vous avez déjà | Non | Oui ; les projets du serveur que vous n’avez pas encore sont listés | Non | Non |
+| Retrouver un projet dont le dossier ou le fichier a disparu | Non | Oui | Non | Non |
 | Modifier les fichiers de travail avec vos outils | Non | Oui (ouvrir le dossier de travail) | Non | Non |
+| Ajouter de nouveaux fichiers au projet | Avec le programme `fossil` | Oui, à part de la validation | Non | Non |
 | Voir les changements en attente et les différences exactes | Oui, sur le serveur | Oui, sur votre ordinateur | Non | Non |
 | Valider, avec la vérification qui refuse mots de passe et clés | En partie : le programme `fossil` valide, mais sans la vérification de ConfigMagic | Oui | Non | Non |
-| Créer une branche, changer, fusionner, annuler la dernière fusion | En partie : avec le programme `fossil`, pas les pages web | Oui | Non | Non |
+| Créer une branche, changer, fusionner, annuler la dernière fusion ; étiqueter une version | En partie : avec le programme `fossil` | Oui | Non | Non |
 | Revenir à une version antérieure, ou à la dernière | Oui | Oui | Non | Non |
 | Synchroniser avec le serveur (y compris derrière la connexion unique) | En partie : `fossil sync` marche, mais pas derrière la passerelle de connexion | Oui | Non | Non |
+| Enregistrer une copie du fichier de dépôt, le déplacer ou en utiliser une autre copie | Avec le programme `fossil` | Oui | Non | Non |
 | Démarrer un nouveau projet | Non | Oui | Non | Non |
 | Le commencer avec des pages, des fichiers et des types de tickets (à partir de v0.2.7) | Non | Oui | Non | Non |
 | « Ajouter… » un serveur, un service ou un accès avec un court formulaire (à partir de v0.2.7) | Non | Oui | Non | Non |
@@ -33,10 +37,12 @@ Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqu�
 
 | Fonction | Fossil natif | Bureau | Admin | Appli mobile |
 |---|---|---|---|---|
-| Lire et modifier le wiki | Oui | Non : utilisez **Ouvrir l'interface Fossil** | Non | Oui, avec la vérification qui refuse les mots de passe |
-| Renommer, déplacer ou supprimer une page du wiki (à partir de v0.2.6) | Non | Non | Non | Oui, sur Android |
-| Créer et suivre des tickets | Oui | Non : utilisez **Ouvrir l'interface Fossil** | Non | Oui, avec la même vérification |
-| Forum, recherche, notes techniques | Oui | Non | Non | En partie : lit le forum |
+| Lire et modifier le wiki | Oui | Oui (v0.2.11), avec la vérification qui refuse les mots de passe | Non | Oui, avec la même vérification |
+| Renommer ou supprimer une page du wiki | Non | Oui (v0.2.11) | Non | Oui (v0.2.6) |
+| Créer et suivre des tickets | Oui | Oui (v0.2.11), avec la même vérification | Non | Oui, avec la même vérification |
+| Forum : lire, écrire, répondre, modifier, supprimer, approuver | Oui | Oui (v0.2.11), selon vos droits | Non | Oui (v0.2.9), selon vos droits |
+| Discussion en direct | Oui | Oui (v0.2.11), sur le serveur | Non | Oui (v0.2.11) |
+| Recherche | Oui | Non : utilisez **Open Fossil UI** | Non | Non |
 
 ## Apparence (thèmes)
 
@@ -79,14 +85,15 @@ Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqu�
 
 ## Ce qui n'est pas prouvé
 
-- Personne n'a encore essayé l'application iPhone.
-- La section **Comptes** de l'application de bureau marche contre une passerelle simulée dans les tests ; il faut que la vraie passerelle accepte les connexions de l'application ou de la ligne de commande.
-- La version Windows sur Arm n'a pas tourné sur un vrai matériel Arm, et les versions macOS et Windows n'ont pas été testées par l'auteur sur ces systèmes.
-- Personne n'a utilisé de lecteur d'écran sur aucune d'elles.
+- Personne n’a encore essayé l’application iPhone.
+- Les écrans **Base** et **Local** de la v0.2.11 sur ordinateur sont testés dans un navigateur, pas encore dans la fenêtre de bureau sur chaque système.
+- La section **Comptes** de l’application de bureau marche contre une passerelle simulée dans les tests ; il faut que la vraie passerelle accepte les connexions de l’application ou de la ligne de commande.
+- La version Windows sur Arm n’a pas tourné sur un vrai matériel Arm, et les versions macOS et Windows n’ont pas été testées par l’auteur sur ces systèmes.
+- Personne n’a utilisé de lecteur d’écran sur aucune d’elles.
 
 ## Laquelle utiliser ?
 
-- Lire ou modifier le wiki ou les tickets : **Fossil natif** dans un navigateur, ou l'**application mobile**.
+- Lire ou écrire le wiki, les tickets ou le forum : **Fossil natif** dans un navigateur, l’onglet **Base** de l’application de **Bureau**, ou l’**application mobile**.
 - Travailler sur des fichiers : **Bureau** (ou la ligne de commande).
-- Donner un accès, réinitialiser un mot de passe, changer l'aspect d'un projet : **Admin** (ou l’onglet Paramètres du projet dans **Bureau**).
-- Sur votre téléphone : l'**application mobile** ou le navigateur ; utilisez un ordinateur pour les fichiers.
+- Donner un accès, réinitialiser un mot de passe, changer l’aspect d’un projet : **Admin** (ou l’onglet Réglages du projet dans **Bureau**).
+- Sur votre téléphone : l’**application mobile** ou le navigateur ; utilisez un ordinateur pour les fichiers.

@@ -41,6 +41,8 @@ configmagic update                 # back to the latest
 configmagic ui                     # browse history, wiki and tickets
 ```
 
+A new project’s name has only lowercase letters, digits, `.`, `_` and `-`, and begins with a letter or a digit: it names the project, its repository file and its address on the server. Projects made earlier keep their names.
+
 ## Commands
 
 | Command | Purpose |
