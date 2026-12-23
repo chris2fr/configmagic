@@ -85,7 +85,7 @@ If it says your copy is behind, press **Back to latest**, check the result, comm
 
 ## Language
 
-The interface is in English, French, Russian and, from version 0.2.11 on the desktop, Arabic, laid out right to left (EN | FR | RU | AR at the top of the sidebar).
+The interface is in English, French, Russian and, from version 0.3.0 on the desktop, Arabic, laid out right to left (EN | FR | RU | AR at the top of the sidebar).
 
 ## Scenarios
 
@@ -111,11 +111,11 @@ The interface is in English, French, Russian and, from version 0.2.11 on the des
 
 ## The Base tab
 
-From version 0.2.11, **Base** shows the project’s history, files, branches, tags, tickets, wiki, forum and chat in the app itself, and lets you write tickets, wiki pages, forum posts and chat messages. The switch at the top says where:
+From version 0.3.0, **Base** shows the project’s history, files, branches, tags, tickets, wiki, forum and chat in the app itself, and lets you write tickets, wiki pages, forum posts and chat messages. The switch at the top says where:
 
 The wiki lists its pages newest first; choose **By name** to have them in alphabetical order. **Chat** is on the **Remote** side only.
 
-- **Remote** (the default when the project has a server): the server, with your sign-in and your rights there. The server must run `configmagic-server` v0.2.11 for the chat, v0.2.2 or later for the rest.
+- **Remote** (the default when the project has a server): the server, with your sign-in and your rights there. The server must run `configmagic-server` v0.3.0 for the chat, v0.2.2 or later for the rest.
 - **Local**: the copy on this computer, as of the last sync. It is your file, so everything is allowed; what you write is recorded under the project’s default user and goes to the server with the next sync (at once if auto-sync is on). The server may refuse what your rights there do not allow. There is no chat: Fossil does not synchronise it.
 
 Editing files stays in the **Local** tab. Attachments and ticket reports are in Fossil’s own pages.

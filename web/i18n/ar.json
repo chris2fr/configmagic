@@ -522,7 +522,7 @@
  "Newest first": "الأحدث أولًا",
  "By name": "حسب الاسم",
  "Your account does not have the chat on this project (Fossil’s right C).": "ليست لحسابك الدردشة في هذا المشروع (صلاحية C في Fossil).",
- "The server cannot show the chat here yet: it needs configmagic-server v0.2.11 or later.": "لا يستطيع الخادم عرض الدردشة هنا بعد: يلزم configmagic-server بالإصدار 0.2.11 أو أحدث.",
+ "The server cannot show the chat here yet: it needs configmagic-server v0.3.0 or later.": "لا يستطيع الخادم عرض الدردشة هنا بعد: يلزم configmagic-server بالإصدار 0.3.0 أو أحدث.",
  "Open the chat in the browser": "فتح الدردشة في المتصفح",
  "(Auto-)Sync": "المزامنة (التلقائية)",
  "Open in admin.configmagic.com": "فتح في admin.configmagic.com",

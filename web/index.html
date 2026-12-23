@@ -700,7 +700,7 @@ async function drawBase() {
   const view = $('bview');
   if (!page) { view.replaceChildren(note(t('Choose what to look at.'))); return; }
   if (page.p === 'chat' && !mine.can.chat) {
-    view.replaceChildren(note('chat' in mine.can ? t('Your account does not have the chat on this project (Fossil’s right C).') : t('The server cannot show the chat here yet: it needs configmagic-server v0.2.11 or later.')),
+    view.replaceChildren(note('chat' in mine.can ? t('Your account does not have the chat on this project (Fossil’s right C).') : t('The server cannot show the chat here yet: it needs configmagic-server v0.3.0 or later.')),
       btn(t('Open the chat in the browser'), () => openURL(mine.remote.replace(/\/+$/, '') + '/chat')));
     return;
   }
@@ -771,7 +771,7 @@ const BASE_VIEWS = {
         () => { forget(page.id + '/comment', page.id + '/title'); drawBase(); })];
   },
   wiki: a => {
-    // a server older than v0.2.11 sends no dates: by name, then, and nothing to choose
+    // a server older than v0.3.0 sends no dates: by name, then, and nothing to choose
     const dated = a.dates && Object.keys(a.dates).length;
     const order = dated ? localStorage.getItem('cm_wiki_order') || 'new' : 'name';
     const names = order === 'new' ? [...a.pages].sort((x, y) => (a.dates[y] || '').localeCompare(a.dates[x] || '')) : a.pages;

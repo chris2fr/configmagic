@@ -522,7 +522,7 @@
   "Newest first": "Plus récentes d’abord",
   "By name": "Par nom",
   "Your account does not have the chat on this project (Fossil’s right C).": "Votre compte n’a pas la discussion sur ce projet (droit C de Fossil).",
-  "The server cannot show the chat here yet: it needs configmagic-server v0.2.11 or later.": "Le serveur ne peut pas encore montrer la discussion ici : il faut configmagic-server v0.2.11 ou plus récent.",
+  "The server cannot show the chat here yet: it needs configmagic-server v0.3.0 or later.": "Le serveur ne peut pas encore montrer la discussion ici : il faut configmagic-server v0.3.0 ou plus récent.",
   "Open the chat in the browser": "Ouvrir la discussion dans le navigateur",
   "(Auto-)Sync": "Synchro (auto)",
   "Open in admin.configmagic.com": "Ouvrir dans admin.configmagic.com",

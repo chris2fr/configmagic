@@ -56,7 +56,7 @@ Tickets (done in v0.2.3), wiki pages (v0.2.4) and new forum posts and replies (v
 
 ## Desktop app
 
-Base (the project's records, on your copy or on the server) and Local (working folder and repository file) are in v0.2.11. Next: try them in the real window on each system.
+Base (the project's records, on your copy or on the server) and Local (working folder and repository file) are in v0.3.0. Next: try them in the real window on each system.
 
 ## Fossil's chat
 

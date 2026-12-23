@@ -8,8 +8,8 @@ import org.junit.Test
 class UpdateTest {
     @Test
     fun onlyAReleaseTagIsAsked() {
-        assertTrue(Update.isTag("v0.2.11"))
-        assertFalse(Update.isTag("v0.2.11/../../x"))
+        assertTrue(Update.isTag("v0.3.0"))
+        assertFalse(Update.isTag("v0.3.0/../../x"))
         assertFalse(Update.isTag(""))
     }
 

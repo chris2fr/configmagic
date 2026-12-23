@@ -37,11 +37,11 @@ In the table, **Yes** means it does it, **Partly** is explained in the note, and
 
 | Feature | Native Fossil | Desktop | Admin | Mobile app |
 |---|---|---|---|---|
-| Read and edit the wiki, newest or by name | Partly: by name | Yes (v0.2.11), with the check that refuses passwords | No | Yes, with the same check |
-| Rename or delete a wiki page | No | Yes (v0.2.11) | No | Yes (v0.2.6) |
-| Create and follow tickets | Yes | Yes (v0.2.11), with the same check | No | Yes, with the same check |
-| Forum: read, post, reply, edit, delete, approve | Yes | Yes (v0.2.11), as your rights allow | No | Yes (v0.2.9), as your rights allow |
-| Chat | Yes | Yes (v0.2.11), on the server | No | Yes (v0.2.11) |
+| Read and edit the wiki, newest or by name | Partly: by name | Yes (v0.3.0), with the check that refuses passwords | No | Yes, with the same check |
+| Rename or delete a wiki page | No | Yes (v0.3.0) | No | Yes (v0.2.6) |
+| Create and follow tickets | Yes | Yes (v0.3.0), with the same check | No | Yes, with the same check |
+| Forum: read, post, reply, edit, delete, approve | Yes | Yes (v0.3.0), as your rights allow | No | Yes (v0.2.9), as your rights allow |
+| Chat | Yes | Yes (v0.3.0), on the server | No | Yes (v0.3.0) |
 | Search | Yes | No: use **Open Fossil UI** | No | No |
 
 ## Appearance (skins)
@@ -78,8 +78,8 @@ In the table, **Yes** means it does it, **Partly** is explained in the note, and
 |---|---|---|---|---|
 | Needs an installation | No | Yes | No | Yes |
 | Works with no network | No (only `configmagic ui` on your local copy) | Yes, apart from sync and accounts | No | No |
-| Update itself | No | Says when a new version is out | No | Android: downloads and installs it (v0.2.11) |
-| English, French and Russian; Arabic on the desktop (v0.2.11) | Partly: the ConfigMagic skin adds French and Arabic | Yes | Yes, without Arabic | Yes, without Arabic |
+| Update itself | No | Says when a new version is out | No | Android: downloads and installs it (v0.3.0) |
+| English, French and Russian; Arabic on the desktop (v0.3.0) | Partly: the ConfigMagic skin adds French and Arabic | Yes | Yes, without Arabic | Yes, without Arabic |
 | Light and dark | Yes, with the ConfigMagic skin | Yes, follows the system or your choice | Yes | Yes, follows the system |
 | Keyboard use and screen readers | Yes, with the ConfigMagic skin (checked with automated tools) | Yes (checked with automated tools and the window's accessibility tree) | Not checked yet | Not checked yet |
 | Sign in with your team's single sign-on | Yes, in the browser | Yes, with the **My account** button (or the command line) | Yes, in the browser | Yes |
@@ -87,7 +87,7 @@ In the table, **Yes** means it does it, **Partly** is explained in the note, and
 ## What has not been proven
 
 - The iPhone app has not been tried by anyone.
-- The desktop app's **Base** and **Local** screens of v0.2.11 are tested in a browser, not yet in the desktop window on each system.
+- The desktop app's **Base** and **Local** screens of v0.3.0 are tested in a browser, not yet in the desktop window on each system.
 - The desktop app's **Accounts**, **Access requests** and remote **Skin** screens work against a stand-in gate in tests; they need the real gate to accept logins from the app or the command line.
 - The Windows on Arm build has not run on real Arm hardware, and the macOS and Windows builds have not been tested by the author on those systems.
 - Nobody has used a screen reader on any of them.

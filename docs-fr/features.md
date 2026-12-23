@@ -37,11 +37,11 @@ Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqu�
 
 | Fonction | Fossil natif | Bureau | Admin | Appli mobile |
 |---|---|---|---|---|
-| Lire et modifier le wiki, par date ou par nom | En partie : par nom | Oui (v0.2.11), avec la vérification qui refuse les mots de passe | Non | Oui, avec la même vérification |
-| Renommer ou supprimer une page du wiki | Non | Oui (v0.2.11) | Non | Oui (v0.2.6) |
-| Créer et suivre des tickets | Oui | Oui (v0.2.11), avec la même vérification | Non | Oui, avec la même vérification |
-| Forum : lire, écrire, répondre, modifier, supprimer, approuver | Oui | Oui (v0.2.11), selon vos droits | Non | Oui (v0.2.9), selon vos droits |
-| Discussion en direct | Oui | Oui (v0.2.11), sur le serveur | Non | Oui (v0.2.11) |
+| Lire et modifier le wiki, par date ou par nom | En partie : par nom | Oui (v0.3.0), avec la vérification qui refuse les mots de passe | Non | Oui, avec la même vérification |
+| Renommer ou supprimer une page du wiki | Non | Oui (v0.3.0) | Non | Oui (v0.2.6) |
+| Créer et suivre des tickets | Oui | Oui (v0.3.0), avec la même vérification | Non | Oui, avec la même vérification |
+| Forum : lire, écrire, répondre, modifier, supprimer, approuver | Oui | Oui (v0.3.0), selon vos droits | Non | Oui (v0.2.9), selon vos droits |
+| Discussion en direct | Oui | Oui (v0.3.0), sur le serveur | Non | Oui (v0.3.0) |
 | Recherche | Oui | Non : utilisez **Open Fossil UI** | Non | Non |
 
 ## Apparence (thèmes)
@@ -78,9 +78,9 @@ Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqu�
 |---|---|---|---|---|
 | Demande une installation | Non | Oui | Non | Oui |
 | Marche sans réseau | Non (seulement `configmagic ui` sur votre copie locale) | Oui, sauf synchronisation et comptes | Non | Non |
-| Se mettre à jour | Non | Dit qu’une nouvelle version est sortie | Non | Android : la télécharge et l’installe (v0.2.11) |
-| Se mettre à jour | Non | Dit qu’une nouvelle version est sortie | Non | Android : la télécharge et l’installe (v0.2.11) |
-| Anglais, français et russe ; arabe sur ordinateur (v0.2.11) | En partie : le thème ConfigMagic ajoute le français et l'arabe | Oui | Oui, sans l’arabe | Oui, sans l’arabe |
+| Se mettre à jour | Non | Dit qu’une nouvelle version est sortie | Non | Android : la télécharge et l’installe (v0.3.0) |
+| Se mettre à jour | Non | Dit qu’une nouvelle version est sortie | Non | Android : la télécharge et l’installe (v0.3.0) |
+| Anglais, français et russe ; arabe sur ordinateur (v0.3.0) | En partie : le thème ConfigMagic ajoute le français et l'arabe | Oui | Oui, sans l’arabe | Oui, sans l’arabe |
 | Clair et sombre | Oui, avec le thème ConfigMagic | Oui, suit le système ou votre choix | Oui | Oui, suit le système |
 | Clavier et lecteurs d'écran | Oui, avec le thème ConfigMagic (vérifié avec des outils automatiques) | Oui (vérifié avec des outils automatiques et l'arbre d'accessibilité de la fenêtre) | Pas encore vérifié | Pas encore vérifié |
 | Connexion avec l'authentification unique de l'équipe | Oui, dans le navigateur | Oui, avec le bouton **Mon compte** (ou la ligne de commande) | Oui, dans le navigateur | Oui |
@@ -88,7 +88,7 @@ Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqu�
 ## Ce qui n'est pas prouvé
 
 - Personne n’a encore essayé l’application iPhone.
-- Les écrans **Base** et **Local** de la v0.2.11 sur ordinateur sont testés dans un navigateur, pas encore dans la fenêtre de bureau sur chaque système.
+- Les écrans **Base** et **Local** de la v0.3.0 sur ordinateur sont testés dans un navigateur, pas encore dans la fenêtre de bureau sur chaque système.
 - Les écrans **Comptes**, **Demandes d’accès** et **Thème** (distant) de l’application de bureau marchent contre une passerelle simulée dans les tests ; il faut que la vraie passerelle accepte les connexions de l’application ou de la ligne de commande.
 - La version Windows sur Arm n’a pas tourné sur un vrai matériel Arm, et les versions macOS et Windows n’ont pas été testées par l’auteur sur ces systèmes.
 - Personne n’a utilisé de lecteur d’écran sur aucune d’elles.

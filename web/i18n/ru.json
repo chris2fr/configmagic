@@ -522,7 +522,7 @@
   "Newest first": "Сначала новые",
   "By name": "По названию",
   "Your account does not have the chat on this project (Fossil’s right C).": "У вашей учётной записи нет чата в этом проекте (право C в Fossil).",
-  "The server cannot show the chat here yet: it needs configmagic-server v0.2.11 or later.": "Сервер пока не может показать здесь чат: нужен configmagic-server v0.2.11 или новее.",
+  "The server cannot show the chat here yet: it needs configmagic-server v0.3.0 or later.": "Сервер пока не может показать здесь чат: нужен configmagic-server v0.3.0 или новее.",
   "Open the chat in the browser": "Открыть чат в браузере",
   "(Auto-)Sync": "(Авто)синхронизация",
   "Open in admin.configmagic.com": "Открыть в admin.configmagic.com",
