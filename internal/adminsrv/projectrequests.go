@@ -147,7 +147,7 @@ func (s *Server) projectRequestRoutes(mux *http.ServeMux, who func(http.Response
 				list = append(list, q)
 			}
 		}
-		writeJSON(w, http.StatusOK, map[string]any{"requests": list, "configured": s.projectRequestsDir() != ""})
+		writeJSON(w, http.StatusOK, map[string]any{"requests": list, "configured": s.projectRequestsDir() != "", "access": s.cfg.Discovery.RequestURL})
 	})
 	decide := func(status, action string) http.HandlerFunc {
 		return func(w http.ResponseWriter, r *http.Request) {

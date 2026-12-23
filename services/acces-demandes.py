@@ -282,8 +282,10 @@ class H(BaseHTTPRequestHandler):
             ps = [p for p in ps if p.startswith(prefixe)]
         if fixe and choisi not in ps:
             fixe = False
+        # for an administrator: the new projects waiting to be accepted
+        admin = f'<p><a href="/projets">{html.escape(t["pj_titre"])}</a></p>' if NOUVEAUX and est_admin(courriel) else ""
         if not ps:
-            return page(lang, courriel, f'<p class="m">{html.escape(t["aucun"])}</p>')
+            return page(lang, courriel, f'<p class="m">{html.escape(t["aucun"])}</p>' + admin)
         opts = "".join(f'<option value="{html.escape(p)}"{" selected" if p == choisi else ""}>{html.escape(p)}</option>' for p in ps)
         etat = ""
         if message_ok:
@@ -301,7 +303,7 @@ class H(BaseHTTPRequestHandler):
         corps = (f'{etat}<form method="post" action="/demander">{champ}<label for="m">{html.escape(t["message"])}</label>'
                  f'<textarea id="m" name="message" rows="4" maxlength="{MAX_MSG}"></textarea>'
                  f'<input type="hidden" name="service" value="{html.escape(service)}"><button type="submit">{html.escape(t["envoyer"])}</button></form>')
-        return page(lang, courriel, corps)
+        return page(lang, courriel, corps + admin)
 
     def _formulaire_projet(self, lang, c, erreur=None, message_ok=None, nom="", desc="", vis="private"):
         t = T[lang]

@@ -46,6 +46,15 @@ class Services(unittest.TestCase):
         self.assertIn("<b>Access</b>", page)
         self.assertIn("<b>Accès</b>", self.get("/", {"X-Forwarded-Email": "a@example.org"}))
 
+    def test_administrator_sees_the_project_requests(self):
+        saved = self.acces.NOUVEAUX, self.acces.est_admin
+        self.acces.NOUVEAUX, self.acces.est_admin = self.tmp.name, lambda c: c == "admin@example.org"
+        try:
+            self.assertIn('href="/projets"', self.get("/", {"X-Forwarded-Email": "admin@example.org"}))
+            self.assertNotIn('href="/projets"', self.get("/", {"X-Forwarded-Email": "a@example.org"}))
+        finally:
+            self.acces.NOUVEAUX, self.acces.est_admin = saved
+
 
 if __name__ == "__main__":
     unittest.main()
