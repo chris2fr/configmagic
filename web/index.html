@@ -971,7 +971,7 @@ function wireTabs() {
   const here = TABS.filter(k => $('tab-' + k));
   if (!here.includes(tab)) tab = here[0];
   here.forEach((k, i) => {
-    $('tab-' + k).onclick = () => showTab(k);
+    $('tab-' + k).onclick = () => { showTab(k); if (k === 'changes' && cur && localView === 'work') rescan(cur); };
     $('tab-' + k).onkeydown = e => {
       const n = { ArrowRight: i + 1, ArrowLeft: i + here.length - 1, Home: 0, End: here.length - 1 }[e.key];
       if (n === undefined) return;
@@ -1214,6 +1214,20 @@ function showGone(name, st) {
   showRemoteOnly({ title: name, remote: st.remote, note: note + ' ' + how, label: st.has_file ? 'Restore from the file' : '', clone: back, needs });
 }
 
+// The folder changes behind the app's back: what it holds is read again when it is looked at,
+// keeping the commit message and the files already ticked.
+async function rescan(name) {
+  const msg = $('cmsg') ? $('cmsg').value : '';
+  const was = document.activeElement, at = was && (was.id ? '#' + was.id : was.dataset.work ? `[data-work="${was.dataset.work}"]` : was.dataset.local ? `[data-local="${was.dataset.local}"]` : '');
+  const ticked = [...document.querySelectorAll('#panel-changes .pick:checked')].map(x => x.value);
+  await select(name);
+  if (cur !== name) return;
+  if ($('cmsg') && msg) $('cmsg').value = msg;
+  const picks = [...document.querySelectorAll('#panel-changes .pick')];
+  picks.forEach(x => { x.checked = ticked.includes(x.value); });
+  if ($('track')) $('track').disabled = !picks.some(x => x.checked);
+  if (at && document.querySelector(at)) document.querySelector(at).focus();
+}
 const select = guard(async name => {
   showPage(null);
   if (name !== cur) { tab = 'base'; localView = 'work'; workView = 'files'; workPath = ''; remoteView = 'address'; syncFailed = false; asking = 0; }
@@ -1575,8 +1589,8 @@ function wireLocal(name) {
     for (const b of document.querySelectorAll('[data-local]')) { const on = b.dataset.local === localView; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); $('local-' + b.dataset.local).hidden = !on; }
     for (const b of document.querySelectorAll('[data-work]')) { const on = b.dataset.work === workView; if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); $('work-' + b.dataset.work).hidden = !on; }
   };
-  document.querySelectorAll('[data-local]').forEach(b => b.onclick = () => { localView = b.dataset.local; tabs(); if (localView === 'file') fileScreen(name); });
-  document.querySelectorAll('[data-work]').forEach(b => b.onclick = () => { workView = b.dataset.work; tabs(); });
+  document.querySelectorAll('[data-local]').forEach(b => b.onclick = () => { localView = b.dataset.local; tabs(); if (localView === 'file') fileScreen(name); else rescan(name); });
+  document.querySelectorAll('[data-work]').forEach(b => b.onclick = () => { workView = b.dataset.work; tabs(); if (workView !== 'branches') rescan(name); });
   tabs();
   if (localView === 'file') fileScreen(name);
 
