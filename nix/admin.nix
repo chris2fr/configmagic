@@ -218,7 +218,7 @@ in {
         ProtectSystem = "strict";
         ProtectHome = true;
         PrivateTmp = true;
-        ReadWritePaths = [cfg.depots "${etc}/emails" "/var/log/configmagic-admin.log"] ++ lib.optional (cfg.demandes != null) cfg.demandes ++ lib.optional (cfg.fichierHote != null) (builtins.dirOf cfg.fichierHote);
+        ReadWritePaths = [cfg.depots "${etc}/emails" "/var/log/configmagic-admin.log"] ++ lib.optionals (cfg.demandes != null) [cfg.demandes "-${builtins.dirOf cfg.demandes}/projets"] ++ lib.optional (cfg.fichierHote != null) (builtins.dirOf cfg.fichierHote);
       };
     };
 

@@ -134,6 +134,12 @@ Une personne refusée par la barrière peut demander l'accès sur une page de de
 Les administrateurs du projet voient les demandes dont le `statut` est `attente` sous **Demandes d'accès**, dans l'application (Comptes) et dans la page d'administration du navigateur. **Accepter** ajoute le courriel à la liste autorisée du projet (et au fichier `--host-list`) passe le statut à `acceptee`, et crée aussitôt le compte Fossil de la personne, avec les droits par défaut, si elle n'en a pas ; **Refuser** le passe à `refusee`. Les deux sont journalisés, réécrivent le fichier d'un seul coup et refusent une demande déjà traitée. Le message s'affiche en texte brut, jamais en balisage. Rien n'est envoyé par courriel : prévenez la personne vous-même, ou laissez votre page de demande le faire. Accepter ne crée pas de compte Fossil par lui-même ; faites-le sous Utilisateurs, ou laissez le [service des comptes](server.md) le faire.
 
 
+## Demandes de projets
+
+À partir de v0.3.1, les administrateurs de ConfigMagic (pas d’un seul projet) voient **Demandes de projets** en haut de la page d’administration : ce qui a été demandé sur la page **Nouveau projet** et attend une réponse. **Accepter** : le projet est créé dans les minutes qui viennent, avec la personne qui l’a demandé pour administrateur ; **Refuser** clôt la demande. Une création qui a échoué est signalée avec la raison.
+
+La page lit le dossier `projets`, voisin du dossier `demandes` des demandes d’accès, tous deux écrits par les [services d’accès](https://github.com/chris2fr/configmagic/tree/master/services) ; le site doit pouvoir y écrire. Aucun e-mail n’est encore envoyé pour une demande de projet.
+
 ## Ouvrir un projet depuis la page d'administration
 
 Indiquez au site où chaque projet est servi : la page affiche alors deux liens à côté de la liste des projets.

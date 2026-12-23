@@ -138,6 +138,12 @@ Someone refused by the gate can ask for access on a request page. That page writ
 The administrators of the project see the requests with `statut` `attente` under **Access requests**, in the app (Accounts) and in the browser administration page. **Accept** adds the e-mail to the project's allowed list (and to the `--host-list` file) sets `acceptee`, and makes the person's Fossil account at once with the default rights if there is none; **Refuse** sets `refusee`. Both are audited, rewrite the file in one step, and refuse a request already answered. The message is shown as plain text, never as markup. Nothing is e-mailed: tell the person yourself, or let your request page do it. Accepting does not create a Fossil account by itself; do that under Users, or let the [accounts service](server.md) do it.
 
 
+## Project requests
+
+From v0.3.1, administrators of ConfigMagic (not of one project) see **Project requests** at the top of the administration page: what people asked for on the **New project** page and nobody has answered. **Accept** and the project is made within minutes, with the person who asked as its administrator; **Refuse** closes the request. A creation that failed is shown with the reason.
+
+It reads the folder `projets` beside the access requests' `demandes`, both written by the [access services](https://github.com/chris2fr/configmagic/tree/master/services); the site must be able to write there. No e-mail is sent for a new project request yet.
+
 ## Opening a project from the administration page
 
 Tell the site where each project is served and the page shows two links next to the project list:
