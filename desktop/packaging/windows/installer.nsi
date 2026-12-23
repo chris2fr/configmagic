@@ -12,6 +12,15 @@ Unicode true
 
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\ConfigMagic"
 
+; -DSIGN: the uninstaller, then the installer, are signed as they are written; a failure stops the build
+!ifdef SIGN
+  !ifndef SIGNCMD
+    !define SIGNCMD 'pwsh -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "${__FILEDIR__}\sign.ps1"'
+  !endif
+  !uninstfinalize '${SIGNCMD} "%1"' = 0
+  !finalize '${SIGNCMD} "%1"' = 0
+!endif
+
 Name "ConfigMagic"
 OutFile "${OUT}"
 InstallDir "$LOCALAPPDATA\Programs\ConfigMagic"
@@ -19,6 +28,7 @@ InstallDirRegKey HKCU "Software\ConfigMagic" "InstallDir"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 VIProductVersion "${VERSION}.0"
+VIAddVersionKey "CompanyName" "resdigita.org"
 VIAddVersionKey "ProductName" "ConfigMagic"
 VIAddVersionKey "FileDescription" "ConfigMagic installer"
 VIAddVersionKey "FileVersion" "${VERSION}"

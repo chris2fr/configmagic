@@ -25,8 +25,48 @@ env:
   WAILS_VERSION: v2.17.2
   FOSSIL_VERSION: "2.28"
   TAG: ${{ github.event.inputs.tag || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || '' }}
+  # Windows code signing (RELEASE.md): "azure" or "pfx", and only for a
+  # release, so that a branch build never signs anything
+  WINDOWS_SIGNING: ${{ (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') && vars.WINDOWS_SIGNING || '' }}
 jobs:
+  # Fossil is carried inside ConfigMagic and unpacked at first use: Smart App Control judges it on
+  # its own, so it is signed before it is put inside. Does nothing while signing is off.
+  sign-fossil:
+    runs-on: windows-latest
+    environment: ${{ (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') && vars.WINDOWS_SIGNING != '' && 'release' || '' }}
+    steps:
+      - if: env.WINDOWS_SIGNING != ''
+        run: git config --global core.autocrlf false
+      - if: env.WINDOWS_SIGNING != ''
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG || github.ref }}
+      - name: Fetch Fossil (checked against the pinned checksums)
+        if: env.WINDOWS_SIGNING != ''
+        shell: bash
+        run: sh scripts/fetch-fossil.sh "$FOSSIL_VERSION"
+      - name: Sign
+        if: env.WINDOWS_SIGNING != ''
+        shell: pwsh
+        env:
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_SIGNING_ENDPOINT: ${{ secrets.AZURE_SIGNING_ENDPOINT }}
+          AZURE_SIGNING_ACCOUNT: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
+          AZURE_SIGNING_PROFILE: ${{ secrets.AZURE_SIGNING_PROFILE }}
+          WINDOWS_CERT_PFX_BASE64: ${{ secrets.WINDOWS_CERT_PFX_BASE64 }}
+          WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+        run: |
+          $files = @(Get-ChildItem fossil-bin -Filter 'fossil-windows-*.exe' | ForEach-Object FullName)
+          if (-not $files) { throw 'no Fossil to sign' }
+          desktop/packaging/windows/sign.ps1 @files
+      - if: env.WINDOWS_SIGNING != ''
+        uses: actions/upload-artifact@v4
+        with: { name: signed-fossil, path: "fossil-bin/fossil-windows-*.exe" }
+
   cli:
+    needs: [sign-fossil]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -38,6 +78,10 @@ jobs:
       - run: make test
       - name: Fetch Fossil (only platforms with a pinned checksum)
         run: sh scripts/fetch-fossil.sh "$FOSSIL_VERSION"
+      - name: The signed Fossil takes the place of the downloaded one
+        if: env.WINDOWS_SIGNING != ''
+        uses: actions/download-artifact@v4
+        with: { name: signed-fossil, path: fossil-bin }
       - run: make dist-bundled
       - uses: actions/upload-artifact@v4
         with: { name: cli, path: dist/* }
@@ -66,6 +110,8 @@ jobs:
         include: ${{ fromJSON(needs.plan.outputs.matrix) }}
     continue-on-error: ${{ matrix.optional == true }}
     runs-on: ${{ matrix.os }}
+    # holds the signing secrets, and can ask for an approval before they are used
+    environment: ${{ (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') && vars.WINDOWS_SIGNING != '' && startsWith(matrix.os, 'windows') && 'release' || '' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -96,6 +142,13 @@ jobs:
               cp "$src" internal/fossilbin/blobs/fossil-darwin-arm64
             fi
           fi
+      # the file's own version, shown by Windows in its properties
+      - name: Version of the Windows program
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          v="${TAG#v}"; [[ $v =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || v=0.0.0
+          jq --arg v "$v" '.info.productVersion = $v' desktop/wails.json > wails.json.new && mv wails.json.new desktop/wails.json
       - name: Build
         shell: bash
         working-directory: desktop
@@ -111,9 +164,42 @@ jobs:
           # a release build knows its version (the app says when a newer one is out). Given on
           # every build, empty when there is no tag, so a branch build tries the same command.
           $cmd -ldflags "-X main.version=$TAG"
+      - name: Sign the programs
+        if: runner.os == 'Windows' && env.WINDOWS_SIGNING != ''
+        shell: pwsh
+        env:
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_SIGNING_ENDPOINT: ${{ secrets.AZURE_SIGNING_ENDPOINT }}
+          AZURE_SIGNING_ACCOUNT: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
+          AZURE_SIGNING_PROFILE: ${{ secrets.AZURE_SIGNING_PROFILE }}
+          WINDOWS_CERT_PFX_BASE64: ${{ secrets.WINDOWS_CERT_PFX_BASE64 }}
+          WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+        run: |
+          $files = @('desktop/build/bin/ConfigMagic.exe')
+          $cli = "cli-dist/configmagic-windows-${{ matrix.name == 'windows-arm64' && 'arm64' || 'amd64' }}.exe"
+          if (Test-Path $cli) { $files += $cli }
+          # what the installer itself runs: its PATH script and NSIS's helper libraries,
+          # which it unpacks on the person's computer
+          $files += 'desktop/packaging/windows/path.ps1'
+          $nsis = "${env:ProgramFiles(x86)}\NSIS"
+          if (-not (Test-Path "$nsis\makensis.exe")) { choco install nsis -y --no-progress }
+          foreach ($dll in 'System', 'nsExec', 'LangDLL', 'nsDialogs') { $files += "$nsis\Plugins\x86-unicode\$dll.dll" }
+          desktop/packaging/windows/sign.ps1 @files
       - name: Package
         shell: bash
         working-directory: desktop
+        # NSIS signs the uninstaller and the installer as it writes them
+        env:
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_SIGNING_ENDPOINT: ${{ secrets.AZURE_SIGNING_ENDPOINT }}
+          AZURE_SIGNING_ACCOUNT: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
+          AZURE_SIGNING_PROFILE: ${{ secrets.AZURE_SIGNING_PROFILE }}
+          WINDOWS_CERT_PFX_BASE64: ${{ secrets.WINDOWS_CERT_PFX_BASE64 }}
+          WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
         run: |
           mkdir -p ../dist
           ${{ matrix.package }}
@@ -124,6 +210,39 @@ jobs:
         run: desktop/packaging/windows/test-installer.ps1 -Arch ${{ matrix.name == 'windows-arm64' && 'arm64' || 'amd64' }}
       - uses: actions/upload-artifact@v4
         with: { name: "desktop-${{ matrix.name }}", path: dist/* }
+
+  # The command line programs offered on their own are built on Linux: they are signed here, and
+  # the signed copies replace them in the release.
+  sign-windows:
+    needs: [cli]
+    if: ${{ (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') && vars.WINDOWS_SIGNING != '' }}
+    runs-on: windows-latest
+    environment: release
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG || github.ref }}
+      - uses: actions/download-artifact@v4
+        with: { name: cli, path: cli-dist }
+      - name: Sign
+        shell: pwsh
+        env:
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_SIGNING_ENDPOINT: ${{ secrets.AZURE_SIGNING_ENDPOINT }}
+          AZURE_SIGNING_ACCOUNT: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
+          AZURE_SIGNING_PROFILE: ${{ secrets.AZURE_SIGNING_PROFILE }}
+          WINDOWS_CERT_PFX_BASE64: ${{ secrets.WINDOWS_CERT_PFX_BASE64 }}
+          WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+        run: |
+          $files = @(Get-ChildItem cli-dist -Filter '*windows*.exe' | ForEach-Object FullName)
+          if (-not $files) { throw 'no Windows program to sign' }
+          desktop/packaging/windows/sign.ps1 @files
+          New-Item -ItemType Directory signed | Out-Null
+          Copy-Item $files signed/
+      - uses: actions/upload-artifact@v4
+        with: { name: signed-windows, path: signed/* }
 
   # Phone apps (a thin shell around the server's phone-friendly pages, see mobile/README.md).
   # Neither can block the release. Android is built on every tag, debug-signed so it can be
@@ -224,16 +343,20 @@ jobs:
         with: { name: vscode, path: dist/* }
 
   publish:
-    if: ${{ !cancelled() && (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') && needs.cli.result == 'success' && needs.desktop.result == 'success' }}
+    if: ${{ !cancelled() && (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') && needs.cli.result == 'success' && needs.desktop.result == 'success' && (needs.sign-windows.result == 'success' || needs.sign-windows.result == 'skipped') }}
     permissions:
       contents: write
-    needs: [cli, desktop, android, ios, vscode]
+    needs: [cli, desktop, android, ios, vscode, sign-windows]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with: { ref: "${{ env.TAG || github.ref }}" }
       - uses: actions/download-artifact@v4
         with: { path: out, pattern: "{cli,desktop-*,mobile-*,vscode}", merge-multiple: true }
+      # after the others: the signed programs take the place of the unsigned ones
+      - uses: actions/download-artifact@v4
+        if: needs.sign-windows.result == 'success'
+        with: { name: signed-windows, path: out }
       - name: Checksums and notes
         run: |
           cp licenses/FOSSIL-LICENSE.txt out/

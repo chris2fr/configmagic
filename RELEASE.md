@@ -1,0 +1,75 @@
+# Releasing
+
+## A release
+
+1. Write `.github/release-notes/vX.Y.Z.md`.
+2. Merge into `master`, then tag `vX.Y.Z` on a commit without `[skip ci]` and push the tag.
+3. The `release` workflow tests, builds, signs (when set up, below) and publishes, with `SHA256SUMS.txt`.
+
+# Signing the Windows programs
+
+Windows 11 with **Smart App Control** on refuses unsigned programs, with no "Run anyway". Signing is
+therefore needed, not optional, for those computers.
+
+Off until the repository variable `WINDOWS_SIGNING` is set; until then releases are built unsigned,
+as before. Only releases are signed (a `v*` tag, or a run by hand for a tag), never a branch build.
+
+## What gets signed
+
+| File | Where |
+|---|---|
+| Fossil (`fossil-windows-*.exe`), carried inside ConfigMagic and unpacked at first use | job `sign-fossil`, before anything is built around it |
+| `ConfigMagic.exe` (in the zip and the installer) | job `desktop`, before packaging |
+| `configmagic.exe` inside the installer | job `desktop`, before packaging |
+| `path.ps1` and NSIS's helper libraries (`System`, `nsExec`, `LangDLL`, `nsDialogs`), run by the installer | job `desktop`, before packaging |
+| `uninstall.exe` and `…-setup.exe` | by NSIS, through `!uninstfinalize` and `!finalize` |
+| `configmagic-windows-*.exe` and `configmagic-server-windows-*.exe` downloads | job `sign-windows` |
+
+There is no other `.exe` or `.dll` in the Windows packages (WebView2 is Microsoft's, part of Windows).
+None of this has run with a real certificate yet: try it on a test tag first, and install the result
+on a computer with Smart App Control on.
+
+## Azure Artifact Signing
+
+Who may use it is limited (at the time of writing: organisations in the USA, Canada, the EU and the
+UK; individuals in the USA and Canada) and needs a paid Azure subscription. Check Microsoft's current
+conditions first.
+
+1. In Azure, create an Artifact Signing account, have the identity validated, and create a
+   **Public Trust** certificate profile.
+2. Create an app registration with a client secret and give it the role
+   **Artifact Signing Certificate Profile Signer** on the account.
+3. In GitHub, create an environment named `release` (add yourself as required reviewer), and put there:
+
+| Kind | Name | Value |
+|---|---|---|
+| Repository variable | `WINDOWS_SIGNING` | `azure` |
+| Secret | `AZURE_TENANT_ID` | the directory (tenant) id |
+| Secret | `AZURE_CLIENT_ID` | the application id |
+| Secret | `AZURE_CLIENT_SECRET` | the client secret (it expires: note the date) |
+| Secret | `AZURE_SIGNING_ENDPOINT` | the account's region address, such as `https://weu.codesigning.azure.net/` |
+| Secret | `AZURE_SIGNING_ACCOUNT` | the signing account's name |
+| Secret | `AZURE_SIGNING_PROFILE` | the certificate profile's name |
+
+## SignPath Foundation (free for open source)
+
+Not wired in. It asks for an OSI-approved licence (**this repository has no LICENSE file yet**), an
+application, and a manual approval of each signing. It signs files sent to it from the workflow, so
+the uninstaller needs NSIS run twice. See <https://signpath.org/terms>.
+
+## A certificate file
+
+`WINDOWS_SIGNING=pfx` with `WINDOWS_CERT_PFX_BASE64` and `WINDOWS_CERT_PASSWORD`. A self-signed
+certificate tries the pipeline but removes no warning.
+
+## What signing does not do
+
+A new certificate and a new file have no reputation: SmartScreen may still warn for a while, also
+with an Extended Validation certificate. Sign every release with the same identity so reputation can
+build. If a file is wrongly blocked, send it to Microsoft:
+<https://www.microsoft.com/wdsi/filesubmission>.
+
+## While releases are not signed
+
+See the note for Windows 11 in the release notes and on the download page. `winget`, the zip and a
+build from the sources do **not** get past Smart App Control: the program is just as unsigned.

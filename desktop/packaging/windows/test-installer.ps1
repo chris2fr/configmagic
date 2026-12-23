@@ -10,6 +10,17 @@ $before = UserPath
 $p = Start-Process -FilePath $setup -ArgumentList '/S' -Wait -PassThru
 Check ($p.ExitCode -eq 0) 'installs silently'
 Check (Test-Path "$dir\ConfigMagic.exe") 'the app is there'
+# Windows shows the file's own version: it has to be the release's
+$version = if ($env:TAG -match '^v(\d+\.\d+\.\d+)$') { $Matches[1] } else { '0.0.0' }
+foreach ($f in $setup, "$dir\ConfigMagic.exe") {
+    $info = (Get-Item $f).VersionInfo
+    Check ($info.ProductVersion -like "$version*") "$(Split-Path $f -Leaf) says version $version, not '$($info.ProductVersion)'"
+}
+if ($env:WINDOWS_SIGNING -eq 'azure') {
+    foreach ($f in $setup, "$dir\ConfigMagic.exe", "$dir\uninstall.exe", "$dir\bin\configmagic.exe", "$dir\path.ps1") {
+        Check ((Get-AuthenticodeSignature $f).Status -eq 'Valid') "$(Split-Path $f -Leaf) is signed"
+    }
+}
 Check (Test-Path "$dir\uninstall.exe") 'the uninstaller is there'
 Check (Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\ConfigMagic.lnk") 'Start menu shortcut'
 Check (Test-Path 'HKCU:\Software\Classes\configmagic\shell\open\command') 'configmagic:// is registered'

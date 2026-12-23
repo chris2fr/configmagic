@@ -24,7 +24,7 @@ Everything is on the [releases page](https://github.com/chris2fr/configmagic/rel
 | A server | `configmagic-server-<system>-<arch>` (see [configmagic-server](admin/server.md)) |
 | To check a download | `SHA256SUMS.txt` |
 
-The builds are not code-signed: on macOS right-click the app and choose Open the first time, and Windows shows a SmartScreen warning.
+The builds are not code-signed: on macOS right-click the app and choose Open the first time; Windows shows a SmartScreen warning, and [Smart App Control](#smart-app-control) blocks them.
 
 ## Linux
 
@@ -73,6 +73,14 @@ The Linux app needs WebKitGTK 4.1 (Ubuntu 24.04 or later, Fedora, Arch). To buil
 **Without installing:** unzip `ConfigMagic-windows-amd64.zip` and run `ConfigMagic.exe`.
 
 **The Windows warning.** The builds are not code-signed, so SmartScreen may say *Windows protected your PC* the first time. Choose **More info**, then **Run anyway**, after checking the download against `SHA256SUMS.txt`. **arm64:** the Windows arm64 builds are made automatically but have never been run on an arm64 machine; please tell us how they go.
+
+### Smart App Control
+
+If Windows 11 says **Smart App Control blocked an app that may be unsafe**, there is no *Run anyway*: it refuses every unsigned program. Signing is being set up. Meanwhile the zip, `winget` (ConfigMagic is not published there) and building from the sources do **not** help, since the program is just as unsigned. What you can do:
+
+- **Use ConfigMagic in Linux on the same computer** ([WSL](https://learn.microsoft.com/windows/wsl/install)): in the Linux terminal, install with the line under [Linux](#linux), then run `configmagic gui` and open the address it prints in your Windows browser. We have not tried this on a computer with Smart App Control on.
+- **Use your phone** ([Android app](start/phone.md)) or the project's pages on the server, in any browser.
+- **Turn Smart App Control off** (*Windows Security → App & browser control → Smart App Control*). This lowers your computer's protection for every program, and on some versions of Windows it cannot be turned back on without reinstalling: we do not recommend it.
 
 For the command line alone, download `configmagic-windows-amd64.exe`, rename it `configmagic.exe` and put it in a folder on your `PATH`.
 

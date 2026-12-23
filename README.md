@@ -9,6 +9,10 @@ Two websites, English in [./docs](./docs) and French in [./docs-fr](./docs-fr), 
 Site resulting from build [./site](./site). The website is not in the repositry, .gitignore is configured this way, but a webhook publishes it to [ConfigMagic.com](https://www.configmagic.com)
 
 
+## Windows 11 and Smart App Control
+
+The Windows programs are not signed yet, and Smart App Control refuses unsigned programs: see [the download page](docs/download.md#smart-app-control) for what to do meanwhile, and [RELEASE.md](RELEASE.md) for setting up signing.
+
 ## Requirements
 
 ConfigMagic needs [Fossil](https://fossil-scm.org) installed separately; it is bundled only in release builds that say so. If it is missing, the program tells you the command for your system:

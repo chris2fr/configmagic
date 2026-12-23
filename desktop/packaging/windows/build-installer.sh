@@ -26,5 +26,7 @@ args=("${opt}VERSION=$version"
   "${opt}OUT=$(win "$(cd "$desktop/../dist" && pwd)/ConfigMagic-windows-$arch-setup.exe")")
 cli="$desktop/../cli-dist/configmagic-windows-$arch.exe"
 if [ -f "$cli" ]; then args+=("${opt}CLI=$(win "$cli")"); fi
+# set by the release workflow for a release, see RELEASE.md
+case ${WINDOWS_SIGNING:-} in azure | pfx) args+=("${opt}SIGN") ;; esac
 
 "$nsis" "${args[@]}" "$(win "$here/installer.nsi")"

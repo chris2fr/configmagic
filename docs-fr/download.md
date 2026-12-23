@@ -24,7 +24,7 @@ Tout est sur la [page des versions](https://github.com/chris2fr/configmagic/rele
 | Un serveur | `configmagic-server-<système>-<arch>` (voir [configmagic-server](admin/server.md)) |
 | Vérifier un téléchargement | `SHA256SUMS.txt` |
 
-Les applications ne sont pas signées : sous macOS, faites un clic droit puis Ouvrir la première fois ; Windows affiche un avertissement SmartScreen.
+Les applications ne sont pas signées : sous macOS, faites un clic droit puis Ouvrir la première fois ; Windows affiche un avertissement SmartScreen, et le [Contrôle intelligent des applications](#controle-intelligent) les bloque.
 
 ## Linux
 
@@ -73,6 +73,14 @@ L'application Linux a besoin de WebKitGTK 4.1 (Ubuntu 24.04 ou plus récent, Fed
 **Sans installer :** décompressez `ConfigMagic-windows-amd64.zip` et lancez `ConfigMagic.exe`.
 
 **L’avertissement de Windows.** Les programmes ne sont pas signés : SmartScreen peut afficher *Windows a protégé votre ordinateur* la première fois. Choisissez **Informations complémentaires**, puis **Exécuter quand même**, après avoir vérifié le fichier avec `SHA256SUMS.txt`. **arm64 :** les versions Windows arm64 sont produites automatiquement mais n’ont jamais été lancées sur une machine arm64 ; dites-nous comment elles se comportent.
+
+### Contrôle intelligent des applications { #controle-intelligent }
+
+Si Windows 11 indique que le **Contrôle intelligent des applications a bloqué une application potentiellement dangereuse**, il n’y a pas d’« Exécuter quand même » : il refuse tout programme non signé. La signature est en cours de mise en place. En attendant, le zip, `winget` (ConfigMagic n’y est pas publié) et la compilation depuis les sources **n’y changent rien**, le programme étant tout aussi peu signé. Vous pouvez :
+
+- **utiliser ConfigMagic sous Linux sur le même ordinateur** ([WSL](https://learn.microsoft.com/fr-fr/windows/wsl/install)) : dans le terminal Linux, installez avec la ligne donnée sous Linux, puis lancez `configmagic gui` et ouvrez dans votre navigateur Windows l’adresse affichée. Nous ne l’avons pas essayé sur un ordinateur où ce contrôle est actif ;
+- **utiliser votre téléphone** ([application Android](start/phone.md)) ou les pages du projet sur le serveur, dans un navigateur ;
+- **désactiver ce contrôle** (*Sécurité Windows → Contrôle des applications et du navigateur*). Cela réduit la protection de l’ordinateur pour tous les programmes, et sur certaines versions de Windows on ne peut pas le réactiver sans réinstaller : nous ne le recommandons pas.
 
 Pour la ligne de commande, téléchargez `configmagic-windows-amd64.exe`, renommez-le `configmagic.exe` et placez-le dans un dossier de votre `PATH`.
 
