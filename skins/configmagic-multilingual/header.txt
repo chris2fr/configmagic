@@ -28,6 +28,7 @@
     set t_tickets "Tickets"
     set t_wiki "Wiki"
     set t_forum "Forum"
+    set t_chat "Chat"
     set t_admin "Admin"
     set t_login "Login"
     set t_logout "Logout"
@@ -46,6 +47,7 @@
     set t_tickets "التذاكر"
     set t_wiki "الويكي"
     set t_forum "المنتدى"
+    set t_chat "الدردشة"
     set t_admin "الإدارة"
     set t_login "تسجيل الدخول"
     set t_logout "تسجيل الخروج"
@@ -64,6 +66,7 @@
     set t_tickets "Tickets"
     set t_wiki "Wiki"
     set t_forum "Forum"
+    set t_chat "Discussion"
     set t_admin "Administration"
     set t_login "Connexion"
     set t_logout "Déconnexion"
@@ -168,6 +171,7 @@
     if {[hascap r]} { menulink /reportlist $t_tickets }
     if {[hascap j]} { menulink /wiki $t_wiki }
     if {[hascap 2]} { menulink /forum $t_forum }
+    if {[hascap C]} { menulink /chat $t_chat }
     if {[hascap s]} { menulink /setup $t_admin }
   </th1>
 </nav>
