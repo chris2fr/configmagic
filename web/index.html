@@ -110,6 +110,14 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   .lang button:hover { background:var(--bg); }
   .lang button.on { background:var(--accent); color:#fff; cursor:default; }
   .muted { color:var(--muted); } ul { margin:0; padding-left:18px; }
+  .where { margin:12px 0 0; } #wherenote { margin:2px 0 8px; overflow-wrap:anywhere; }
+  #basenav button[aria-current] { border-color:var(--accent); box-shadow:inset 0 -3px var(--accent); font-weight:600; }
+  #bview { margin-top:10px; } #bview pre { white-space:pre-wrap; overflow-wrap:anywhere; } #bview .bback { margin-bottom:6px; }
+  #bview .field { display:block; margin:10px 0 6px; } #bview .field span { display:block; font-weight:600; margin-bottom:3px; }
+  #bview .field input, #bview .field textarea { width:100%; max-width:44rem; box-sizing:border-box; }
+  #bview .post { border-bottom:1px solid var(--line); padding:4px 0 6px; } #bview .post p { margin:.3rem 0; }
+  #bview table.fields th { text-align:left; vertical-align:top; padding:2px 12px 2px 0; color:var(--muted); font-weight:600; } #bview table.fields td { white-space:pre-wrap; overflow-wrap:anywhere; }
+  .chatlist { max-height:44vh; overflow:auto; border:1px solid var(--line); border-radius:8px; padding:0 10px; }
   @media (max-width: 720px) {
     #app { flex-direction: column; }
     /* a phone: the side bar is a drawer over the page, opened by the menu button */
@@ -387,6 +395,8 @@ const desktopCalls = {
   skin: (A, p) => A.SkinStatus(p.group),
   skinapply: (A, p) => A.SkinApply(p.group, p.lang || '', p.wiki === '1', p.index_page || '', p.dry === '1'),
   skinrestore: (A, p) => A.SkinRestore(p.group),
+  baseinfo: (A, p) => A.BaseInfo(p.group),
+  base: (A, p) => A.Base(p.group, p.body),
   setting: (A, p, post) => post ? A.SetSetting(p.group, p.name, p.value) : A.Setting(p.group, p.name),
 };
 async function api(path, params = {}, post = false) {
@@ -497,11 +507,302 @@ function wireStart() {
   });
 }
 
+// ---- Base: the project's history, files, tickets, wiki, forum and chat, from this computer's
+// repository or from the server (the same requests the phone app makes) ----
+const BASE_PAGES = [['history', 'History'], ['files', 'Files'], ['branches', 'Branches'], ['tags', 'Tags'], ['tickets', 'Tickets'], ['wiki', 'Wiki'], ['forum', 'Forum'], ['chat', 'Chat']];
+const BASE_RIGHT = { files: 'files', branches: 'files', tags: 'files', tickets: 'tickets', wiki: 'wiki', forum: 'forum', chat: 'chat' };
+let base = null, baseSeq = 0, chatTimer = 0;
+const el = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) { if (k.startsWith('on')) e[k] = v; else if (v !== false && v != null) e.setAttribute(k, v === true ? '' : v); }
+  e.append(...kids.flat().filter(k => k !== null && k !== undefined && k !== false));
+  return e;
+};
+const btn = (label, onclick, attrs = {}) => el('button', { type: 'button', ...attrs, onclick }, label);
+const note = text => el('p', { class: 'muted' }, text);
+const entryRow = (title, about, onclick) => el('li', {}, onclick ? el('button', { type: 'button', class: 'link', onclick }, title) : el('span', {}, title), about ? el('div', { class: 'muted' }, about) : null);
+const rowList = rows => rows.length ? el('ul', { class: 'history' }, rows) : note(t('Nothing yet.'));
+
+// Markdown as far as wiki pages and posts need it. Everything is escaped first; links are
+// shown with their address, and only those to other wiki pages can be clicked.
+function markdown(text, mime) {
+  const box = el('div', { class: 'md' });
+  if (mime === 'text/plain') { box.append(el('pre', {}, text)); return box; }
+  const wiki = mime !== 'text/x-markdown' && mime !== 'text/markdown';
+  const inline = s => esc(s)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>')
+    .replace(/\[([^\]]*)\]\(\/wiki\?name=([^)\s]+)\)/g, (m, words, page) => `<a href="#" data-wiki="${page}">${words || page}</a>`)
+    .replace(/\[([^\]]*)\]\(([^)\s]*)\)/g, (m, words, address) => !words || words === address ? address : `${words} (${address})`);
+  let html = '', code = null, list = false, para = [];
+  const flush = () => { if (para.length) html += `<p>${para.join(wiki ? ' ' : '<br>')}</p>`; para = []; if (list) html += '</ul>'; list = false; };
+  for (let line of text.replace(/\r\n/g, '\n').split('\n')) {
+    if (line.trimStart().startsWith('```')) { if (code === null) { flush(); code = []; } else { html += `<pre>${esc(code.join('\n'))}</pre>`; code = null; } continue; }
+    if (code !== null) { code.push(line); continue; }
+    if (wiki || /<[A-Za-z/]/.test(line)) line = line.replace(/<\/?[A-Za-z][^>]*>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
+    const h = /^(#{1,6})\s+(.*?)\s*#*$/.exec(line), li = /^\s*(?:[-*+]|\d+\.)\s+(.*)$/.exec(line);
+    if (h) { flush(); const n = Math.min(h[1].length + 2, 6); html += `<h${n}>${inline(h[2])}</h${n}>`; }
+    else if (li) { if (!list) { flush(); html += '<ul>'; list = true; } html += `<li>${inline(li[1])}</li>`; }
+    else if (!line.trim()) flush();
+    else if (line.trimStart().startsWith('|')) { flush(); html += `<pre>${esc(line)}</pre>`; }
+    else { if (list) flush(); para.push(inline(line)); }
+  }
+  if (code !== null) html += `<pre>${esc(code.join('\n'))}</pre>`;
+  flush();
+  box.innerHTML = html;
+  box.querySelectorAll('a[data-wiki]').forEach(a => a.onclick = e => { e.preventDefault(); let name = a.dataset.wiki; try { name = decodeURIComponent(name.replace(/\+/g, ' ')); } catch {} baseGo({ p: 'page', name }); });
+  return box;
+}
+// Fossil's timeline comments write links as [hash|shown]
+const plain = s => String(s || '').replace(/\[[0-9a-f]{6,}\|([^\]]*)\]/g, '$1').replace(/\[([0-9a-f]{10})[0-9a-f]*\]/g, '$1');
+
+// what is typed and not yet sent is kept on this computer
+const baseKey = key => 'cm_base:' + JSON.stringify([base.group, base.where, key]);
+function keep(input, key, value = '') {
+  const d = readDraft(baseKey(key));
+  input.value = typeof d === 'string' ? d : value;
+  input.addEventListener('input', () => input.value === value ? localStorage.removeItem(baseKey(key)) : writeDraft(baseKey(key), input.value));
+  return input;
+}
+const forget = (...keys) => keys.forEach(k => localStorage.removeItem(baseKey(k)));
+const field = (label, input) => el('label', { class: 'field' }, el('span', {}, label), input);
+const area = (key, value = '', rows = 4) => keep(el('textarea', { rows }), key, value);
+const line = (key, value = '') => keep(el('input', {}), key, value);
+
+async function baseAsk(what, params = {}, body = null) {
+  return api('base', { group: base.group, body: { where: base.where, what, params, body } }, true);
+}
+// a change: the button rests until the answer is there; done(answer) says what comes after
+function sendButton(label, what, body, done, attrs = { class: 'primary' }) {
+  const b = btn(label, guard(async () => {
+    const mine = base, seq = baseSeq;
+    b.disabled = true;
+    try {
+      const out = await baseAsk(what, {}, body());
+      if (out.signin) { toast('sign in to the server first', true); return; }
+      if (mine === base && seq === baseSeq) await done(out);
+    } finally { b.disabled = false; }
+  }), attrs);
+  return b;
+}
+
+async function loadBase(group) {
+  if (!base || base.group !== group) base = { group, where: '', remote: '', can: {}, stack: [] };
+  const mine = base;
+  const info = await api('baseinfo', { group });
+  if (mine !== base) return;
+  mine.remote = info.remote;
+  if (!mine.where || (mine.where === 'remote' && !mine.remote)) mine.where = mine.remote ? 'remote' : 'local';
+  baseWhere(mine.where);
+}
+async function baseWhere(where) {
+  const mine = base;
+  if (mine.where !== where) { mine.where = where; mine.stack = []; }
+  mine.can = {};
+  if (!$('basenav')) return;
+  $('w-local').classList.toggle('on', where === 'local'); $('w-local').setAttribute('aria-pressed', where === 'local');
+  $('w-remote').classList.toggle('on', where === 'remote'); $('w-remote').setAttribute('aria-pressed', where === 'remote');
+  $('w-remote').disabled = !mine.remote;
+  $('wherenote').textContent = where === 'remote' ? mine.remote : mine.remote ? t('This computer\'s copy, as of the last sync. The chat is only on the server.') : t('This computer\'s copy. The project has no server yet.');
+  const seq = ++baseSeq;
+  clearInterval(chatTimer);
+  $('basenav').replaceChildren();
+  $('bview').replaceChildren(note('…'));
+  let home;
+  try { home = await baseAsk('home'); }
+  catch (e) { if (seq === baseSeq && mine === base) $('bview').replaceChildren(note(trErr(e.message))); return; }
+  if (seq !== baseSeq || mine !== base) return;
+  if (home.signin) { $('bview').replaceChildren(note(t('Sign in to the server to see this project there.')), btn(t('Sign in…'), guard(() => openSignin(home.signin)), { class: 'primary' })); return; }
+  mine.can = home.can || {};
+  drawBase();
+}
+function baseGo(page) { base.stack.push(page); drawBase(); }
+function baseBack() { base.stack.pop(); drawBase(); }
+function baseSection(p) { base.stack = [{ p }]; drawBase(); }
+// a page is shown again in place of what led to it, after a change
+function baseReplace(page) { base.stack[base.stack.length - 1] = page; drawBase(); }
+
+async function drawBase() {
+  if (!$('basenav')) return;
+  const mine = base, seq = ++baseSeq, page = mine.stack[mine.stack.length - 1];
+  clearInterval(chatTimer);
+  const section = mine.stack[0] && mine.stack[0].p;
+  $('basenav').replaceChildren(...BASE_PAGES.filter(([p]) => (p === 'history' || mine.can[BASE_RIGHT[p]]) && !(p === 'chat' && mine.where === 'local'))
+    .map(([p, label]) => btn(t(label), () => baseSection(p), { 'aria-current': p === section ? 'true' : null, 'data-page': p })));
+  const view = $('bview');
+  if (!page) { view.replaceChildren(note(t('Choose what to look at.'))); return; }
+  view.replaceChildren(note('…'));
+  const [what, params] = {
+    history: ['history', {}], checkin: ['checkin', { id: page.id }], files: ['files', { ref: page.ref || '' }], file: ['file', { ref: page.ref || '', name: page.name }],
+    branches: ['branches', {}], tags: ['tags', {}], tickets: ['tickets', {}], newticket: ['tickets', {}], ticket: ['ticket', { id: page.id }],
+    wiki: ['wiki', {}], newpage: ['wiki', {}], page: ['page', { name: page.name }], editpage: ['page', { name: page.name }],
+    forum: ['forum', {}], newthread: ['forum', {}], thread: ['thread', { id: page.id }], editpost: ['thread', { id: page.thread }], chat: ['chat', {}],
+  }[page.p];
+  let a;
+  try { a = await baseAsk(what, params); }
+  catch (e) { if (seq === baseSeq && mine === base) view.replaceChildren(mine.stack.length > 1 ? btn('← ' + t('Back'), baseBack) : '', note(trErr(e.message))); return; }
+  if (seq !== baseSeq || mine !== base) return;
+  if (a.signin) { baseWhere(mine.where); return; }
+  view.replaceChildren(...[mine.stack.length > 1 ? btn('← ' + t('Back'), baseBack, { class: 'bback' }) : null, ...[BASE_VIEWS[page.p](a, page)].flat()].filter(Boolean));
+}
+
+function fileButtons(page) {
+  const name = page.name.split('/').pop();
+  if (!bound) return el('p', {}, el('a', { href: '/api/basefile?' + new URLSearchParams({ group: base.group, where: base.where, ref: page.ref || '', name: page.name }), download: name }, t('Save a copy')));
+  const get = open => guard(async () => { const r = await window.go.main.App.BaseFile(base.group, base.where, page.ref || '', page.name, open); if (r && r.saved) toast(t('Saved') + ' ' + r.saved); });
+  return el('div', { class: 'row' }, /\.(pdf|png|jpe?g|gif|webp|txt|md|csv|od[tsp]|docx|xlsx|pptx)$/i.test(page.name) ? btn(t('Open'), get(true)) : null, btn(t('Save a copy'), get(false)));
+}
+function ticketPicks(a, ticket, field_) {
+  const offered = (a.choices && a.choices[field_]) || [], now = ticket[field_] || '';
+  const sel = el('select', {}, (now && !offered.includes(now) ? [now, ...offered] : offered).map(v => el('option', { value: v }, v)));
+  sel.value = now || offered[0] || '';
+  return sel;
+}
+const BASE_VIEWS = {
+  history: a => rowList(a.entries.map(e => entryRow(e.type === 'w' && /^[+:-]/.test(e.comment) ? `${e.comment.slice(1)} (${t(CHANGES[{ '+': 'added', ':': 'changed', '-': 'removed' }[e.comment[0]]])})` : plain(e.comment) || e.id.slice(0, 10), `${e.date} UTC · ${t(KINDS[e.type] || 'Check-in')} · ${e.user}`, e.type === 'ci' ? () => baseGo({ p: 'checkin', id: e.id }) : null))),
+  checkin: a => [el('h3', {}, plain(a.entry.comment)), note(`${a.entry.date} UTC · ${a.entry.user} · ${a.entry.id.slice(0, 10)}`),
+    rowList(a.files.map(f => entryRow(f.name, t(f.change))))],
+  files: (a, page) => {
+    const folder = page.folder || '', parts = folder.split('/').filter(Boolean);
+    const at = f => () => baseReplace({ ...page, folder: f });
+    const crumbs = el('nav', { class: 'crumbs', 'aria-label': t('Folder') }, btn(a.ref, at(''), { class: 'link' }), parts.map((x, i) => [' / ', btn(x, at(parts.slice(0, i + 1).join('/') + '/'), { class: 'link' })]).flat());
+    const inside = a.files.filter(f => f.startsWith(folder)).map(f => f.slice(folder.length));
+    const folders = [...new Set(inside.filter(f => f.includes('/')).map(f => f.split('/')[0]))];
+    return [crumbs, rowList([...folders.map(d => entryRow('📁 ' + d, '', at(folder + d + '/'))), ...inside.filter(f => !f.includes('/')).map(f => entryRow(f, '', () => baseGo({ p: 'file', ref: page.ref, name: folder + f })))])];
+  },
+  file: (a, page) => [el('h3', {}, page.name), note(`${a.size} ${t('bytes')}`), fileButtons(page),
+    a.binary ? note(t('This file is not text.')) : a.too_big ? note(t('This file is too big to be shown here.')) : /\.(md|markdown)$/i.test(page.name) ? markdown(a.text, 'text/x-markdown') : el('pre', {}, a.text)],
+  branches: a => rowList(a.branches.map(b => entryRow(b.name, b.date + ' UTC' + (b.closed ? ' · ' + t('closed') : ''), () => baseGo({ p: 'files', ref: b.name })))),
+  tags: a => rowList(a.tags.map(x => entryRow(x, '', () => baseGo({ p: 'files', ref: x })))),
+  tickets: a => [a.can.ticket_new ? btn(t('New ticket'), () => baseGo({ p: 'newticket' }), { class: 'primary' }) : null,
+    rowList(a.tickets.map(k => entryRow(k.title || k.id.slice(0, 10), [k.status, k.type, k.date + ' UTC'].filter(Boolean).join(' · '), () => baseGo({ p: 'ticket', id: k.id }))))],
+  newticket: a => {
+    if (!a.can.ticket_new) return note('');
+    const title = line('new/title'), type = ticketPicks(a, {}, 'type'), comment = area('new/comment');
+    return [el('h3', {}, t('New ticket')), field(t('Title'), title), field(t('Type'), type), field(t('Description'), comment),
+      sendButton(t('Save'), 'ticket/save', () => ({ title: title.value, type: type.value, comment: comment.value }), out => { forget('new/title', 'new/comment'); baseReplace({ p: 'ticket', id: out.id }); })];
+  },
+  ticket: (a, page) => {
+    const k = a.ticket, can = a.can, edit = can.ticket_edit;
+    const out = [el('h3', {}, k.title || page.id.slice(0, 10)),
+      el('table', { class: 'fields' }, Object.entries(k).filter(([n, v]) => v && n !== 'id' && n !== 'title').map(([n, v]) => el('tr', {}, el('th', {}, n), el('td', {}, String(v))))),
+      ...a.remarks.map(r => el('div', { class: 'post' }, note(`${r.user} · ${r.date} UTC`), el('pre', {}, r.text)))];
+    if (!edit && !can.ticket_comment) return out;
+    const comment = area(page.id + '/comment');
+    const title = edit && 'title' in k ? line(page.id + '/title', k.title || '') : null;
+    const status = edit && 'status' in k ? ticketPicks(a, k, 'status') : null, type = edit && 'type' in k ? ticketPicks(a, k, 'type') : null;
+    // only what was changed is sent, so that someone else's change is not undone
+    const changed = (input, name) => input && input.value !== (k[name] || '') ? input.value : '';
+    return [...out, field(t('Comment'), comment), title && field(t('Title'), title), status && field(t('Status'), status), type && field(t('Type'), type),
+      sendButton(t('Save'), 'ticket/save', () => ({ id: page.id, comment: comment.value, title: changed(title, 'title'), status: changed(status, 'status'), type: changed(type, 'type') }),
+        () => { forget(page.id + '/comment', page.id + '/title'); drawBase(); })];
+  },
+  wiki: a => {
+    const all = a.pages.map(n => entryRow(n, '', () => baseGo({ p: 'page', name: n })));
+    const find = el('input', { type: 'search', placeholder: t('Find a page'), 'aria-label': t('Find a page'), oninput: e => all.forEach((li, i) => { li.hidden = !a.pages[i].toLowerCase().includes(e.target.value.toLowerCase()); }) });
+    return [a.can.wiki_new ? btn(t('New page'), () => baseGo({ p: 'newpage' }), { class: 'primary' }) : null, a.pages.length > 8 ? find : null, rowList(all)];
+  },
+  newpage: a => {
+    if (!a.can.wiki_new) return note('');
+    const name = line('newpage/name'), text = area('newpage/text', '', 14);
+    return [el('h3', {}, t('New page')), field(t('Page name'), name), field(t('Text (Markdown)'), text),
+      sendButton(t('Save'), 'wiki/save', () => ({ name: name.value.trim(), text: text.value, base: '' }), out => { forget('newpage/name', 'newpage/text'); baseReplace({ p: 'page', name: out.name }); })];
+  },
+  page: (a, page) => {
+    const out = [el('h3', {}, a.name)];
+    if (a.too_big) return [...out, note(t('This page is too big to be shown here.'))];
+    out.push(markdown(a.text, a.mimetype));
+    if (!a.can.wiki_edit) return out;
+    // what else links to the page is asked first, and shown before anything is changed
+    const move = (what, to) => guard(async () => {
+      const body = { name: a.name, base: a.id, ...(to === undefined ? {} : { to }) };
+      const first = await baseAsk('wiki/' + what, {}, { ...body, dry_run: true });
+      const links = first.links && first.links.length ? '\n' + t(to === undefined ? 'These pages link to it:' : 'These links will be corrected:') + '\n' + first.links.join('\n') : '';
+      if (!await sure((to === undefined ? t('Delete this page?') : `${a.name} → ${to}`) + links, t(to === undefined ? 'Delete the page' : 'Rename'))) return;
+      const done = await baseAsk('wiki/' + what, {}, body);
+      if (done.failed && done.failed.length) toast(t('Some links could not be corrected:') + ' ' + done.failed.join(', '), true);
+      if (to === undefined) baseBack(); else baseReplace({ p: 'page', name: to });
+    });
+    const to = el('input', { value: a.name, 'aria-label': t('New name') });
+    out.push(el('div', { class: 'row' }, btn(t('Edit'), () => baseGo({ p: 'editpage', name: a.name }), { class: 'primary' }), btn(t('Delete the page'), move('delete'))));
+    if (a.can.wiki_new) out.push(el('div', { class: 'row' }, to, btn(t('Rename'), () => { const n = to.value.trim(); if (n && n !== a.name) move('rename', n)(); })));
+    return out;
+  },
+  editpage: (a, page) => {
+    const key = 'page/' + a.name, began = readDraft(baseKey(key + '/base')) || a.id;
+    const text = area(key + '/text', a.text, 18);
+    text.addEventListener('input', () => text.value === a.text ? forget(key + '/base') : writeDraft(baseKey(key + '/base'), began));
+    const drop = () => forget(key + '/text', key + '/base');
+    return [el('h3', {}, a.name), began !== a.id ? note(t('This page has changed since you started: your text is kept, but cannot be saved over the new version.')) : null, field(t('Text (Markdown)'), text),
+      el('div', { class: 'row' }, sendButton(t('Save'), 'wiki/save', () => ({ name: a.name, text: text.value, base: began }), () => { drop(); baseBack(); }), btn(t('Discard'), () => { drop(); baseBack(); }))];
+  },
+  forum: a => [base.can.forum_post ? btn(t('New thread'), () => baseGo({ p: 'newthread' }), { class: 'primary' }) : null,
+    rowList(a.threads.map(x => entryRow(x.title || x.id.slice(0, 10), [x.user, x.date && x.date + ' UTC', x.count && x.count + ' ' + t('posts'), x.waiting ? t('waiting for approval') : ''].filter(Boolean).join(' · '), () => baseGo({ p: 'thread', id: x.id }))))],
+  newthread: () => {
+    const title = line('forum/title'), text = area('forum/text', '', 8);
+    return [el('h3', {}, t('New thread')), field(t('Title'), title), field(t('Message'), text),
+      sendButton(t('Post'), 'forum/save', () => ({ title: title.value, text: text.value, reply: '' }), () => { forget('forum/title', 'forum/text'); baseBack(); })];
+  },
+  thread: (a, page) => {
+    const out = [el('h3', {}, a.title)];
+    for (const p of a.posts) {
+      const can = p.can || {};
+      const act = (action, label, question) => can[action] ? btn(t(label), guard(async () => {
+        if (question && !await sure(t(question), t(label))) return;
+        await baseAsk('forum/act', {}, { post: p.id, action });
+        // refusing the post that opens a thread takes the thread away
+        if (action === 'reject' && p.opening && p.waiting) baseBack(); else drawBase();
+      })) : null;
+      out.push(el('div', { class: 'post' }, note(`${p.user} · ${p.date} UTC${p.waiting ? ' · ' + t('waiting for approval') : ''}`),
+        p.deleted ? note(t('(deleted)')) : markdown(p.text, p.mimetype),
+        el('div', { class: 'row' }, can.edit ? btn(t('Edit'), () => baseGo({ p: 'editpost', thread: page.id, post: p.id })) : null,
+          act('delete', 'Delete', 'Delete this post?'), act('approve', 'Approve'), act('reject', 'Reject', 'Refuse this post?'))));
+    }
+    if (base.can.forum_post && a.posts.length) {
+      const text = area('thread/' + page.id);
+      out.push(field(t('Reply'), text), sendButton(t('Post'), 'forum/save', () => ({ title: '', text: text.value, reply: (a.posts.find(x => x.opening) || a.posts[0]).id }), () => { forget('thread/' + page.id); drawBase(); }));
+    }
+    return out;
+  },
+  editpost: (a, page) => {
+    const p = a.posts.find(x => x.id === page.post);
+    if (!p) return note(t('this post is no longer there'));
+    const title = p.opening ? line('post/' + p.id + '/title', a.title) : null, text = area('post/' + p.id, p.text, 10);
+    return [title && field(t('Title'), title), field(t('Message'), text),
+      sendButton(t('Save'), 'forum/act', () => ({ post: p.id, action: 'edit', title: title ? title.value : '', text: text.value }), () => { forget('post/' + p.id, 'post/' + p.id + '/title'); baseBack(); })];
+  },
+  chat: a => {
+    const list = el('div', { class: 'chatlist', 'aria-live': 'polite' });
+    let mark = '';
+    const fill = messages => {
+      const now = messages.length + ':' + (messages.length ? messages[messages.length - 1].id : 0);
+      if (now === mark) return;
+      const follow = !mark || list.scrollHeight - list.scrollTop - list.clientHeight < 40;
+      mark = now;
+      list.replaceChildren(...(messages.length ? messages.map(m => el('div', { class: 'post' }, note(`${m.user} · ${m.date} UTC`), m.text ? markdown(m.text, 'text/x-markdown') : null, m.file ? note('📎 ' + m.file) : null)) : [note(t('Nothing yet.'))]));
+      if (follow) requestAnimationFrame(() => { list.scrollTop = list.scrollHeight; });
+    };
+    const mine = base, seq = baseSeq;
+    const look = async () => {
+      if (mine !== base || seq !== baseSeq || !list.isConnected) { clearInterval(chatTimer); return; }
+      if (document.hidden || !list.offsetParent) return;
+      try { const out = await baseAsk('chat'); if (out.messages && seq === baseSeq) fill(out.messages); } catch {}
+    };
+    chatTimer = setInterval(look, 5000);
+    const text = area('chat', '', 2);
+    const send = sendButton(t('Send'), 'chat/send', () => ({ text: text.value }), async () => { forget('chat'); text.value = ''; mark = ''; await look(); });
+    text.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (text.value.trim() && !send.disabled) send.click(); } });
+    fill(a.messages);
+    return [list, field(t('Message'), text), send];
+  },
+};
 // the project view's tabs; the chosen one is kept while the same project is shown
-const TABS = ['changes', 'server', 'settings'];
+const TABS = ['changes', 'base', 'server', 'settings'];
 let tab = 'changes';
 function showTab(id, focus) {
   tab = id;
+  if (id === 'base' && cur) guard(loadBase)(cur);
   for (const k of TABS) {
     const b = $('tab-' + k), on = k === id;
     b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1;
@@ -701,7 +1002,8 @@ const select = guard(async name => {
   $('ptitle').textContent = name; $('ptitle').hidden = false;
   $('view').innerHTML = `
     <div class="tabs" role="tablist" aria-label="${t('Project')}">
-      <button role="tab" id="tab-changes" aria-controls="panel-changes"><span>Local</span></button>
+      <button role="tab" id="tab-changes" aria-controls="panel-changes"><span>Folder</span></button>
+      <button role="tab" id="tab-base" aria-controls="panel-base"><span>Base</span></button>
       <button role="tab" id="tab-server" aria-controls="panel-server"><span>Remote</span><b class="mark" id="mark-server"></b></button>
       <button role="tab" id="tab-settings" aria-controls="panel-settings"><span>Settings</span><b class="mark" id="mark-settings"></b></button>
     </div>
@@ -723,6 +1025,12 @@ const select = guard(async name => {
     <div class="row"><input id="ver" placeholder="version hash, tag or date"><button id="rb">Check out</button><button id="up">Back to latest</button></div>
     <h2>History</h2>
     <ul class="history" id="hist-local"><li class="muted">…</li></ul>
+    </div>
+    <div class="panel" role="tabpanel" id="panel-base" aria-labelledby="tab-base" tabindex="0" hidden>
+    <div class="lang where" role="group" aria-label="Where to read"><button type="button" id="w-local">Local</button><button type="button" id="w-remote">Remote</button></div>
+    <p class="muted" id="wherenote"></p>
+    <div class="row" id="basenav"></div>
+    <div id="bview"></div>
     </div>
     <div class="panel" role="tabpanel" id="panel-server" aria-labelledby="tab-server" tabindex="0" hidden>
     <section class="pane">
@@ -782,6 +1090,8 @@ const select = guard(async name => {
   api('syncmode', { group: name }).then(r => fillSyncModes($('autosync'), r.mode)).catch(() => {});
   showSyncState(name);
   showHistory(name, 'local'); showHistory(name, 'server'); showAccount(name);
+  $('w-local').onclick = () => baseWhere('local');
+  $('w-remote').onclick = () => baseWhere('remote');
   $('opchange').onclick = () => { showTab('settings'); $('opmode').scrollIntoView({ block: 'center' }); $('opmode').focus(); };
   $('setremote').onclick = guard(async () => { await api('remote', { group: name, url: $('remote').value.trim() }, true); toast('Remote saved'); showAccount(name); showHistory(name, 'server'); });
   $('sync').onclick = guard(async () => { toast('Syncing…'); try { const r = await api('sync', { group: name }, true); toast(r.text || 'Synced'); } catch (e) { showSyncState(name); throw e; } select(name); });

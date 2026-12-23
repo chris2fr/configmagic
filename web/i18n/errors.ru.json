@@ -116,5 +116,12 @@
  "which host?": "какой хост?",
  "working folder must be a full path (or start with ~)": "рабочая папка должна быть полным путём (или начинаться с ~)",
  "you and someone else changed the same lines (%s), so nothing was committed. Open the file, keep the right lines, remove the lines beginning with <<<<<<<, #######, |||||||, ======= and >>>>>>>, then commit again": "вы и кто-то другой изменили одни и те же строки (%s), поэтому ничего не сохранено. Откройте файл, оставьте нужные строки, удалите строки, начинающиеся с <<<<<<<, #######, |||||||, ======= и >>>>>>>, и сохраните снова",
-  "the example exists in English and French only": "пример есть только на английском и французском"
+  "the example exists in English and French only": "пример есть только на английском и французском",
+  "this kind of file can only be saved": "файл этого типа можно только сохранить",
+  "this folder is not a project": "эта папка не является проектом",
+  "this project's server has no ConfigMagic pages: it can be used in Local": "у сервера этого проекта нет страниц ConfigMagic: пользуйтесь локальной копией",
+  "the server does not list this project for your account": "сервер не показывает этот проект вашей учётной записи",
+  "the chat lives on the server: switch to Remote": "чат находится на сервере: переключитесь на «Сервер»",
+  "this project has no default user: set one with fossil user default": "у проекта нет пользователя по умолчанию: задайте его командой fossil user default",
+  "the server does not have this yet: it needs a newer ConfigMagic": "сервер этого ещё не умеет: нужна более новая версия ConfigMagic"
 }

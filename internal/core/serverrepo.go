@@ -1,0 +1,158 @@
+package core
+
+// The project's pages on its server (tickets, wiki, chat, forum, files…), for the desktop
+// app's "Base" views: the same requests the phone app makes, with the stored sign-in.
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"net/url"
+	"strings"
+	"sync"
+)
+
+// ServerRepo is a project on a server that has ConfigMagic's interface.
+type ServerRepo struct {
+	Site    string // the administration site, without a final slash
+	Project string // the project's name there
+}
+
+// NeedSignIn says where to sign in before anything can be asked of a server.
+type NeedSignIn struct{ Address string }
+
+func (e *NeedSignIn) Error() string { return "sign in to the server first" }
+
+var serverRepos sync.Map // the checkout's server address -> ServerRepo
+
+// RepositoryFile is the repository file behind a checkout.
+func RepositoryFile(dir string) (string, error) {
+	out, err := RunFossil(dir, "info")
+	if err != nil {
+		return "", err
+	}
+	for _, line := range strings.Split(out, "\n") {
+		if v, ok := strings.CutPrefix(line, "repository:"); ok {
+			return strings.TrimSpace(v), nil
+		}
+	}
+	return "", errors.New("this folder is not a project")
+}
+
+// adminSiteFor is the administration site of the server at address, never one of another server:
+// a sign-in is only ever sent where it belongs.
+func adminSiteFor(address *url.URL) string {
+	if def, err := url.Parse(DefaultServer); err == nil && strings.EqualFold(def.Host, address.Host) {
+		return strings.TrimRight(DefaultAdminSite, "/")
+	}
+	if info, err := Discover(address.Scheme + "://" + address.Host); err == nil && info.Admin != "" {
+		if a, err := AdminURL(info.Admin); err == nil {
+			return a
+		}
+	}
+	// the site set in Settings goes with the server set there
+	if hub, err := url.Parse(CloneBase()); err == nil && strings.EqualFold(hub.Host, address.Host) {
+		if a, err := AdminURL(LoadPrefs().AdminURL); err == nil {
+			return a
+		}
+	}
+	return ""
+}
+
+// FindServerRepo finds the checkout's project on its server.
+func FindServerRepo(dir string) (ServerRepo, error) {
+	web, err := RemoteUIURL(dir)
+	if err != nil {
+		return ServerRepo{}, err
+	}
+	if v, ok := serverRepos.Load(web); ok {
+		return v.(ServerRepo), nil
+	}
+	u, err := url.Parse(web)
+	if err != nil || (u.Scheme != "https" && !isLoopbackHost(u.Hostname())) {
+		return ServerRepo{}, errors.New("this project's server has no ConfigMagic pages: it can be used in Local")
+	}
+	site := adminSiteFor(u)
+	if site == "" {
+		return ServerRepo{}, errors.New("this project's server has no ConfigMagic pages: it can be used in Local")
+	}
+	status, _, data, err := serverRequest(site, "GET", "/api/projects", nil)
+	if err != nil {
+		return ServerRepo{}, err
+	}
+	var list struct {
+		Projects []struct {
+			Name     string `json:"name"`
+			CloneURL string `json:"clone_url"`
+		} `json:"projects"`
+	}
+	if status != http.StatusOK || json.Unmarshal(data, &list) != nil {
+		return ServerRepo{}, fmt.Errorf("%s did not send its list of projects (it answered %v)", site, status)
+	}
+	for _, p := range list.Projects {
+		if remoteKey(projectAddress(p.CloneURL, u.Scheme+"://"+u.Host+"/", p.Name)) == remoteKey(web) {
+			found := ServerRepo{Site: site, Project: p.Name}
+			serverRepos.Store(web, found)
+			return found, nil
+		}
+	}
+	return ServerRepo{}, errors.New("the server does not list this project for your account")
+}
+
+// Request asks one thing about the project: GET /api/repo/<what>?…, or POST with a JSON body.
+// The project's name is filled in.
+func (r ServerRepo) Request(what string, params url.Values, body map[string]any) (int, string, []byte, error) {
+	if body != nil {
+		body["project"] = r.Project
+		b, err := json.Marshal(body)
+		if err != nil {
+			return 0, "", nil, err
+		}
+		return serverRequest(r.Site, "POST", "/api/repo/"+what, b)
+	}
+	q := url.Values{}
+	for k, v := range params {
+		q[k] = v
+	}
+	q.Set("project", r.Project)
+	return serverRequest(r.Site, "GET", "/api/repo/"+what+"?"+q.Encode(), nil)
+}
+
+func serverRequest(site, method, path string, body []byte) (int, string, []byte, error) {
+	u, err := url.Parse(site)
+	if err != nil {
+		return 0, "", nil, err
+	}
+	signIn := &NeedSignIn{Address: site + "/"}
+	tok, _, err := TokenFor(context.Background(), u.Host)
+	if err != nil {
+		return 0, "", nil, signIn
+	}
+	req, err := http.NewRequest(method, site+path, bytes.NewReader(body))
+	if err != nil {
+		return 0, "", nil, err
+	}
+	req.Header.Set("Authorization", "Bearer "+tok)
+	if method == "POST" {
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("X-Requested-With", "configmagic")
+	}
+	resp, err := adminHTTP.Do(req)
+	if err != nil {
+		return 0, "", nil, fmt.Errorf("cannot reach %s: %v", u.Host, err)
+	}
+	defer resp.Body.Close()
+	data, err := io.ReadAll(io.LimitReader(resp.Body, 60<<20))
+	if err != nil {
+		return 0, "", nil, fmt.Errorf("cannot reach %s: %v", u.Host, err)
+	}
+	// the sign-in gate answers with a redirect or a page of its own
+	if resp.StatusCode >= 300 && resp.StatusCode < 400 || resp.StatusCode == http.StatusUnauthorized {
+		return 0, "", nil, signIn
+	}
+	return resp.StatusCode, resp.Header.Get("Content-Type"), data, nil
+}

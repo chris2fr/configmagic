@@ -162,6 +162,9 @@ func (s *Server) projectOfPath(p string) string {
 // mayReach says whether this person may be let through to the project: a global
 // administrator, or someone its allowed list names (or the wildcard).
 func (s *Server) mayReach(email, project string) bool {
+	if s.local != nil {
+		return true
+	}
 	if s.isGlobalAdmin(email) {
 		return true
 	}

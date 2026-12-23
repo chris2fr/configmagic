@@ -21,7 +21,7 @@ Les applications ne sont pas encore signées, d'où ces avertissements. Le tél�
 
 À gauche, vos projets, puis **Mon compte**, **Ouvrir un existant** (l’écran d’accueil), **Cloner depuis le serveur**, **Importer un fichier** et **Nouveau projet**, puis **Réglages de ConfigMagic** et **Ouvrir dans le navigateur**. **☰** masque et affiche cette colonne.
 
-Un projet a trois onglets : **Local** (votre copie : modifications, branches, historique), **Distant** (le serveur : adresse, connexion, synchronisation, son historique à la dernière synchronisation) et **Paramètres** (son aspect, les comptes, et **Ouvrir le dossier avec**, pour ouvrir le dossier de ce projet avec un autre programme).
+Un projet a quatre onglets : **Dossier** (votre dossier de travail : modifications, branches, historique), **Base** (ce que contient le projet, voir plus bas), **Distant** (le serveur : adresse, connexion, synchronisation, son historique à la dernière synchronisation) et **Paramètres** (son aspect, les comptes, et **Ouvrir le dossier avec**, pour ouvrir le dossier de ce projet avec un autre programme).
 
 ## 2. Copier un projet sur votre ordinateur
 
@@ -39,7 +39,7 @@ Si vous avez déjà un projet sur votre ordinateur, utilisez **Ouvrir un existan
 
 ## 3. Modifier des fichiers
 
-Dans l’onglet **Local** du projet, cliquez sur **Ouvrir le dossier** pour ouvrir le dossier de travail du projet dans votre gestionnaire de fichiers. Modifiez les fichiers comme d'habitude. De retour dans ConfigMagic, **Modifications en attente** liste ce que vous avez changé ; **Voir les différences** montre précisément quoi.
+Dans l’onglet **Dossier** du projet, cliquez sur **Ouvrir le dossier** pour ouvrir le dossier de travail du projet dans votre gestionnaire de fichiers. Modifiez les fichiers comme d'habitude. De retour dans ConfigMagic, **Modifications en attente** liste ce que vous avez changé ; **Voir les différences** montre précisément quoi.
 
 ## 4. Enregistrer une version (Valider)
 
@@ -57,7 +57,7 @@ La **Synchronisation automatique** se règle par projet, dans l’onglet **Dista
 
 ## 6. Regarder, annuler, revenir en arrière
 
-- **Historique**, au bas de l’onglet **Local**, liste les dernières validations, les tickets, les pages wiki et les messages du forum, chacun avec un lien. **Aller à une version** revient à une version antérieure ; **Revenir à la dernière** y retourne.
+- **Historique**, au bas de l’onglet **Dossier**, liste les dernières validations, les tickets, les pages wiki et les messages du forum, chacun avec un lien. **Aller à une version** revient à une version antérieure ; **Revenir à la dernière** y retourne.
 - Les **Branches** permettent d'essayer à part. **Fusionner** les ramène ; le résultat reste non enregistré pour que vous le vérifiiez, et **Annuler la dernière fusion** l'abandonne.
 - **Ouvrir l'interface Fossil** ouvre l'interface web complète de Fossil pour votre copie (chronologie, wiki, tickets, navigateur de fichiers).
 
@@ -90,3 +90,12 @@ L'interface existe en anglais, en français et en russe (EN | FR | RU en haut du
 **Gérer les personnes.** Si votre administrateur l'a mis en place, la section **Comptes** du projet liste qui a un compte, en crée un, change les droits, donne un nouveau mot de passe ou supprime, depuis l'application elle-même. Réglez d'abord l'adresse du site d'administration dans **Réglages** ([Site d'administration](../admin/site.md#depuis-lapplication-de-bureau-et-linterface-web)).
 
 **« Accès refusé » au clonage ou à la synchronisation.** Le serveur a répondu, mais pas en votre faveur. L'application montre qui il a vu (votre e-mail et votre compte Fossil, d'après votre connexion), ce qui a été refusé (lire, copier, envoyer des changements) et une demande toute prête. **Copiez la demande** et envoyez-la à la personne qui gère ce serveur ; elle vous ajoute dans le [site d'administration](../admin/site.md). Si c'est la connexion qui n'a pas été acceptée, utilisez à nouveau **Mon compte**, et vérifiez votre mot de passe Fossil si vous en gardez un.
+
+## L’onglet Base
+
+À partir de la version 0.2.11, **Base** montre dans l’application l’historique, les fichiers, les branches, les étiquettes, les tickets, le wiki, le forum et la discussion du projet, et permet d’écrire des tickets, des pages wiki, des messages du forum et de la discussion. Le commutateur en haut dit où :
+
+- **Distant** (par défaut quand le projet a un serveur) : le serveur, avec votre connexion et vos droits là-bas. Le serveur doit faire tourner `configmagic-server` v0.2.11 pour la discussion, v0.2.2 ou plus récent pour le reste.
+- **Local** : la copie de cet ordinateur, à la dernière synchronisation. C’est votre fichier, donc tout est permis ; ce que vous écrivez est enregistré au nom de l’utilisateur par défaut du projet et part au serveur à la prochaine synchronisation (tout de suite si la synchronisation automatique est activée). Le serveur peut refuser ce que vos droits là-bas ne permettent pas. Pas de discussion : Fossil ne la synchronise pas.
+
+La modification des fichiers reste dans l’onglet **Dossier**. Les pièces jointes et les rapports de tickets sont dans les pages de Fossil.

@@ -21,7 +21,7 @@ The apps are not code-signed yet, which is why the warnings appear. The download
 
 On the left are your projects, then **My account**, **Open Existing** (the opening screen), **Clone from Server**, **Import File** and **New Project**, then **ConfigMagic Settings** and **Open in browser**. **☰** hides and shows this column.
 
-A project has three tabs: **Local** (your copy: changes, branches, history), **Remote** (the server: address, sign-in, sync, its history as of the last sync) and **Settings** (its look, accounts, and **Open folder with**, to use another program for this project's folder).
+A project has four tabs: **Folder** (your working folder: changes, branches, history), **Base** (what the project holds, see below), **Remote** (the server: address, sign-in, sync, its history as of the last sync) and **Settings** (its look, accounts, and **Open folder with**, to use another program for this project's folder).
 
 ## 2. Copy a project to your computer
 
@@ -39,7 +39,7 @@ If you already have a project on your computer, use **Open Existing** for a fold
 
 ## 3. Change files
 
-On the project's **Local** tab, click **Open folder** to open the project's working folder in your file manager. Edit files as usual. Back in ConfigMagic, **Pending changes** lists what you changed; **Show diff** shows exactly what.
+On the project's **Folder** tab, click **Open folder** to open the project's working folder in your file manager. Edit files as usual. Back in ConfigMagic, **Pending changes** lists what you changed; **Show diff** shows exactly what.
 
 ## 4. Save a version (Commit)
 
@@ -57,7 +57,7 @@ If it says your copy is behind, press **Back to latest**, check the result, comm
 
 ## 6. Look around, undo, go back
 
-- **History**, at the bottom of the **Local** tab, lists the latest check-ins, tickets, wiki pages and forum posts, each with a link. **Go to version** returns to an earlier one; **Back to latest** returns.
+- **History**, at the bottom of the **Folder** tab, lists the latest check-ins, tickets, wiki pages and forum posts, each with a link. **Go to version** returns to an earlier one; **Back to latest** returns.
 - **Branches** let you try something separately. **Merge** brings it back; the result is left unsaved so you can check it, and **Undo last merge** abandons it.
 - **Open Fossil UI** opens the full Fossil web interface for your copy (timeline, wiki, tickets, file browser).
 
@@ -90,3 +90,12 @@ The interface is in English, French and Russian (EN | FR | RU at the top of the 
 **Managing people.** If your administrator has set it up, the project's **Accounts** section lists who has an account, creates one, changes rights, gives a new password or deletes it, from the app itself. Set the administration site's address in **Settings** first ([Administration site](../admin/site.md#from-the-desktop-app-and-the-browser-gui)).
 
 **"Access denied" when I clone or sync.** The server answered, but not for you. The app shows who it saw (your e-mail and Fossil account, from your sign-in), what was refused (read, copy, send changes) and a ready-made request. **Copy the request** and send it to the person who runs that server; they add you in the [administration site](../admin/site.md). If instead it says the sign-in was not accepted, use **My account** again, and check your Fossil password if you keep one.
+
+## The Base tab
+
+From version 0.2.11, **Base** shows the project’s history, files, branches, tags, tickets, wiki, forum and chat in the app itself, and lets you write tickets, wiki pages, forum posts and chat messages. The switch at the top says where:
+
+- **Remote** (the default when the project has a server): the server, with your sign-in and your rights there. The server must run `configmagic-server` v0.2.11 for the chat, v0.2.2 or later for the rest.
+- **Local**: the copy on this computer, as of the last sync. It is your file, so everything is allowed; what you write is recorded under the project’s default user and goes to the server with the next sync (at once if auto-sync is on). The server may refuse what your rights there do not allow. There is no chat: Fossil does not synchronise it.
+
+Editing files stays in the **Folder** tab. Attachments and ticket reports are in Fossil’s own pages.

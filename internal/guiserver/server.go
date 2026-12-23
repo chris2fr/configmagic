@@ -74,6 +74,7 @@ func (s *server) routes() http.Handler {
 	// only servers started with AutoStop act on this.
 	mux.HandleFunc("/api/ping", s.guard(func(w http.ResponseWriter, r *http.Request) { s.ping(); writeJSON(w, map[string]any{"ok": true}, nil) }))
 	mux.HandleFunc("/api/bye", s.guard(mustPost(func(w http.ResponseWriter, r *http.Request) { s.bye(); writeJSON(w, map[string]any{"ok": true}, nil) })))
+	s.baseRoutes(mux)
 	mux.HandleFunc("/api/groups", s.guard(s.groups))
 	mux.HandleFunc("/api/init", s.guard(s.initH))
 	mux.HandleFunc("/api/status", s.guard(s.withGroup(func(d string, _ *http.Request) (any, error) {

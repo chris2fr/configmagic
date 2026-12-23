@@ -43,7 +43,7 @@ Vous pouvez la changer, mais une habitude commune rend les projets lisibles par 
 
 1. Dans l'application : **Nouveau projet**, avec un nom court (lettres, chiffres, `.`, `_`, `-`). À partir de v0.2.7, **Commencer avec** peut le remplir : serveurs et services, un client, une association ou un petit bureau. Vous obtenez une page d'accueil, des pages à compléter là où vous voyez `…`, des fichiers d'exemple et des types de tickets adaptés. Tout peut être changé ou supprimé.
 
-À partir de v0.2.7, **Ajouter…**, dans l'onglet **Local** du projet, écrit un nouveau serveur, service ou accès à partir d'un court formulaire. Un serveur ou un service devient un fichier, à valider avec le reste ; un accès devient une ligne de la page Accès.
+À partir de v0.2.7, **Ajouter…**, dans l'onglet **Dossier** du projet, écrit un nouveau serveur, service ou accès à partir d'un court formulaire. Un serveur ou un service devient un fichier, à valider avec le reste ; un accès devient une ligne de la page Accès.
 
 2. Remplissez **Détails** (nom affiché et description) pour que les gens le reconnaissent.
 3. Écrivez la page d'accueil et les pages conseillées ci-dessus.
@@ -63,7 +63,7 @@ Vous pouvez la changer, mais une habitude commune rend les projets lisibles par 
 
 Pour vos ordinateurs, ceux d’une famille ou d’une petite organisation : commencez le projet avec **Ordinateurs et abonnements**, ou prenez n’importe quel projet.
 
-1. Onglet **Local**, **Ajouter…** : un ordinateur, un matériel, un abonnement, un gestionnaire de mots de passe ou un coffre, un serveur, un service ou un accès. Chaque réponse est une ligne d’un petit fichier texte, modifiable ensuite.
+1. Onglet **Dossier**, **Ajouter…** : un ordinateur, un matériel, un abonnement, un gestionnaire de mots de passe ou un coffre, un serveur, un service ou un accès. Chaque réponse est une ligne d’un petit fichier texte, modifiable ensuite.
 2. **Inventaire**, à côté, les liste tous, le renouvellement ou la fin de garantie la plus proche en premier. Les dates dépassées sont en rouge. Écrivez les dates ainsi : `2027-03-31`.
 3. Pour un tableur, dans le dossier du projet : `configmagic inventory --csv > inventaire.csv`.
 

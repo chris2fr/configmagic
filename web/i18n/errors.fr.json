@@ -116,5 +116,12 @@
  "which host?": "quel hôte ?",
  "working folder must be a full path (or start with ~)": "le dossier de travail doit être un chemin complet (ou commencer par ~)",
  "you and someone else changed the same lines (%s), so nothing was committed. Open the file, keep the right lines, remove the lines beginning with <<<<<<<, #######, |||||||, ======= and >>>>>>>, then commit again": "vous et quelqu’un d’autre avez changé les mêmes lignes (%s) : rien n’a été validé. Ouvrez le fichier, gardez les bonnes lignes, supprimez celles qui commencent par <<<<<<<, #######, |||||||, ======= et >>>>>>>, puis validez de nouveau",
-  "the example exists in English and French only": "l’exemple n’existe qu’en anglais et en français"
+  "the example exists in English and French only": "l’exemple n’existe qu’en anglais et en français",
+  "this kind of file can only be saved": "ce type de fichier ne peut qu’être enregistré",
+  "this folder is not a project": "ce dossier n’est pas un projet",
+  "this project's server has no ConfigMagic pages: it can be used in Local": "le serveur de ce projet n’a pas les pages de ConfigMagic : utilisez Local",
+  "the server does not list this project for your account": "le serveur ne liste pas ce projet pour votre compte",
+  "the chat lives on the server: switch to Remote": "la discussion est sur le serveur : passez à Distant",
+  "this project has no default user: set one with fossil user default": "ce projet n’a pas d’utilisateur par défaut : définissez-en un avec fossil user default",
+  "the server does not have this yet: it needs a newer ConfigMagic": "le serveur ne sait pas encore le faire : il lui faut un ConfigMagic plus récent"
 }

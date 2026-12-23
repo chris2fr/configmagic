@@ -66,6 +66,7 @@ type Server struct {
 
 	urlRules, consoleRules ProjectURLRules
 	front                  *frontState
+	local                  *localRepo     // set when serving one repository to the desktop app (local.go)
 	sends                  sendLog        // how often each person used the request page
 	mail                   sync.WaitGroup // e-mails on their way
 }
@@ -206,6 +207,9 @@ func (s *Server) projects() []string {
 }
 
 func (s *Server) repoFile(project string) (string, error) {
+	if s.local != nil {
+		return s.local.file, nil
+	}
 	if !validProject(project) {
 		return "", errors.New("unknown project")
 	}
@@ -227,6 +231,10 @@ func (s *Server) repoFile(project string) (string, error) {
 
 // users reads the project's Fossil accounts (never their passwords).
 func (s *Server) users(project string) ([]User, error) {
+	if s.local != nil {
+		// whoever has the file may do everything in it
+		return []User{{Login: s.local.login, Caps: "s"}}, nil
+	}
 	s.mu.Lock()
 	if c, ok := s.cache[project]; ok && time.Since(c.at) < 5*time.Second {
 		s.mu.Unlock()

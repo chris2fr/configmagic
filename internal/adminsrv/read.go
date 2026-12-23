@@ -473,6 +473,7 @@ type forumPost struct {
 
 	art    artifact
 	closed bool
+	first  string // when its first version was written
 }
 
 // posts are the newest version of each post the viewer may see, oldest first.
@@ -524,6 +525,14 @@ func (r *repoReader) posts() ([]forumPost, error) {
 			continue
 		}
 		p.closed = isClosed(p.RID, 0)
+		p.first = p.Date
+		for old, n := p.Prev, 0; old != 0 && n < 200; n++ {
+			v, ok := byRID[old]
+			if !ok {
+				break
+			}
+			p.first, old = v.Date, v.Prev
+		}
 		replaced[p.Prev] = true
 		shown = append(shown, p)
 	}
@@ -595,6 +604,8 @@ func (r *repoReader) thread(id string) (map[string]any, error) {
 	}
 	title := ""
 	posts := []map[string]any{}
+	// in the order they were first written: a correction does not move a post down
+	sort.SliceStable(list, func(i, j int) bool { return list[i].first < list[j].first })
 	for _, p := range list {
 		if p.Root != root || len(posts) >= forumThread {
 			continue
