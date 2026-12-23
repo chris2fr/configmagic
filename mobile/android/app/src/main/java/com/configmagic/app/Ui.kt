@@ -69,6 +69,27 @@ class Column(context: Context) : LinearLayout(context) {
         }
     }, 0)
 
+    /** A path as links, wrapping on a narrow phone; the last name is where one is. */
+    fun crumbs(names: List<String>, go: (Int) -> Unit) = put(TextView(context).apply {
+        val path = android.text.SpannableStringBuilder()
+        names.forEachIndexed { i, name ->
+            if (i > 0) path.append("  /  ")
+            val from = path.length
+            path.append(name)
+            val span: Any = if (i == names.lastIndex) android.text.style.StyleSpan(android.graphics.Typeface.BOLD)
+            else object : android.text.style.ClickableSpan() {
+                override fun onClick(widget: View) = go(i)
+            }
+            path.setSpan(span, from, path.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
+        text = path
+        movementMethod = android.text.method.LinkMovementMethod.getInstance()
+        // room for a finger between two lines of a long path
+        setLineSpacing(dp(10).toFloat(), 1f)
+        setPadding(dp(4), dp(8), dp(4), dp(8))
+    }, 0)
+
     fun mono(text: CharSequence) = text(text, true).apply { typeface = android.graphics.Typeface.MONOSPACE }
 
     fun button(text: Int, main: Boolean = false, action: () -> Unit) = button(context.getString(text), main, action)

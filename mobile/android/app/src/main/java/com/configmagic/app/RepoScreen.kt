@@ -116,7 +116,7 @@ class RepoScreen(
         Page.Home -> s(R.string.page_home)
         Page.History -> s(R.string.history)
         is Page.Checkin -> page.id.take(10)
-        is Page.Files -> (if (page.ref == "trunk") "" else page.ref + " · ") + page.folder.ifEmpty { s(R.string.files) }
+        is Page.Files -> (if (page.ref == "trunk") "" else page.ref + " · ") + s(R.string.files)
         is Page.FileText -> page.name.substringAfterLast('/')
         Page.Branches -> s(R.string.branches)
         Page.Tags -> s(R.string.tags)
@@ -517,6 +517,24 @@ class RepoScreen(
         said = text("")
     }
 
+    /** Where one is among the files: "Files / folder / here", each step before the last one a link. */
+    private fun crumbs(c: Column, ref: String, path: String) {
+        val parts = if (path.isEmpty()) emptyList() else path.split('/')
+        val names = listOf(s(R.string.files)) + parts
+        c.crumbs(names) { step ->
+            val target = Page.Files(ref, parts.take(step).joinToString("/"))
+            // back to that folder if one came through it, so that "back" does not return here
+            val at = stack.indexOf(target)
+            if (at >= 0) {
+                while (stack.lastIndex > at) stack.removeAt(stack.lastIndex)
+                show()
+            } else {
+                stack[stack.lastIndex] = target
+                show()
+            }
+        }
+    }
+
     private fun draw(c: Column, page: Page, a: JSONObject) {
         when (page) {
             Page.Home -> {
@@ -549,6 +567,7 @@ class RepoScreen(
             is Page.Files -> {
                 val prefix = if (page.folder.isEmpty()) "" else page.folder + "/"
                 val here = a.names("files").filter { it.startsWith(prefix) }.map { it.removePrefix(prefix) }
+                crumbs(c, page.ref, page.folder)
                 c.nothing(here)
                 here.filter { '/' in it }.map { it.substringBefore('/') }.distinct().forEach { folder ->
                     c.row("📁  $folder") { into(Page.Files(page.ref, prefix + folder)) }
@@ -558,7 +577,7 @@ class RepoScreen(
                 }
             }
             is Page.FileText -> {
-                c.text(page.name, true)
+                crumbs(c, page.ref, page.name)
                 c.download(page)
                 when {
                     a.optBoolean("binary") || isDocument(page.name) -> c.text(s(R.string.binary_file))
