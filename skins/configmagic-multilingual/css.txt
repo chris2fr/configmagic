@@ -166,6 +166,10 @@ input[type=text], input[type=password], input[type=search], select, textarea { m
   .capsumWrite { background-color: #3a3417; }
   .error, .warning, .fossil-toast-message.error, .fossil-toast-message.warning { background: #5a4a00; color: #fff3c4; }
   table.numbered-lines td.line-numbers span.selected-line { background-color: #2f3570; }
+  /* chat: Fossil colours each person's bubble lightly, so the text on it stays dark */
+  .message-widget-tab[style], .message-widget-content[style], .message-widget-content[style] a { color: #1b1f24; }
+  .message-widget-content[style] a { text-decoration: underline; }
+  .message-widget-content[style] pre, .message-widget-content[style] code { background: #fff; color: #1b1f24; }
 }
 
 /* the top of every ConfigMagic site: the same line as Bar in internal/pagestyle/pagestyle.go (a test compares them) */
