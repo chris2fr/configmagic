@@ -79,3 +79,10 @@ table { border-color: var(--bs-border-color); }
 .cm-code:hover .cm-code-copy, .cm-code-copy:focus-visible, .cm-copy:hover, .cm-copy:focus-visible { opacity: 1; }
 .cm-copy.cm-done, .cm-code-copy.cm-done { opacity: 1; color: #1a7f37; }
 .cm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* the Documentation menu has menus of its own: their arrows were white on white */
+.dropdown-submenu > a::after { border-left-color: currentColor !important; }
+.dropdown-item:hover, .dropdown-item:focus, .dropdown-submenu:hover > .dropdown-item, .dropdown-item.active, .dropdown-item:active { background-color: var(--bs-primary); color: #fff; }
+
+/* a long address wraps instead of widening a phone's page */
+[role="main"] a { overflow-wrap: anywhere; }

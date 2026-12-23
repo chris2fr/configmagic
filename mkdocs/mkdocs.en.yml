@@ -42,29 +42,31 @@ nav:
         - Hosting a project: start/hosting.md
         - What to write: start/writing.md
         - Ready-to-fill pages: start/templates.md
-    - CMDB:
-        - "Overview": cmdb/index.md
-        - "Set up a project": cmdb/setup.md
-        - "Inventory": cmdb/inventory.md
-        - "Changes, incidents, releases": cmdb/operations.md
-        - "Orders": cmdb/orders.md
-        - "Who can do what": cmdb/people.md
-        - "Every kind of record": cmdb/records.md
-    - Reference:
-        - What each part can do: features.md
-        - Why Fossil: fossil.md
-        - Fossil without ConfigMagic: without-configmagic.md
-        - CLI guide: cli.md
-        - Single sign-on: sso.md
-        - The ConfigMagic sites: sites.md
-        - Building and releasing: build.md
-    - Technical administration:
-        - Overview: admin/index.md
-        - Administration site: admin/site.md
-        - The server program: admin/server.md
-        - Skins: admin/skins.md
-        - Deploying: admin/deploy.md
-        - Operations: admin/operations.md
+    - Documentation:
+        - Overview: documentation.md
+        - Reference:
+            - What each part can do: features.md
+            - Why Fossil: fossil.md
+            - Fossil without ConfigMagic: without-configmagic.md
+            - CLI guide: cli.md
+            - Single sign-on: sso.md
+            - The ConfigMagic sites: sites.md
+            - Building and releasing: build.md
+        - Technical administration:
+            - Overview: admin/index.md
+            - Administration site: admin/site.md
+            - The server program: admin/server.md
+            - Skins: admin/skins.md
+            - Deploying: admin/deploy.md
+            - Operations: admin/operations.md
+        - CMDB (alpha):
+            - "Overview": cmdb/index.md
+            - "Set up a project": cmdb/setup.md
+            - "Inventory": cmdb/inventory.md
+            - "Changes, incidents, releases": cmdb/operations.md
+            - "Orders": cmdb/orders.md
+            - "Who can do what": cmdb/people.md
+            - "Every kind of record": cmdb/records.md
 
 hooks:
     - hooks.py

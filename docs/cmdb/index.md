@@ -1,5 +1,7 @@
 # Configuration management (CMDB)
 
+**Alpha.** A special feature, still being shaped: what it keeps and how may change.
+
 A CMDB answers four questions: **what do we have, who looks after it, how do things connect, and what is coming?** ConfigMagic answers them for individuals, professionals and small organisations, with plain text files kept in a project, with their history.
 
 You need version 0.2.8 or later.
