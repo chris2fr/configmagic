@@ -14,7 +14,7 @@ Chrome, Edge, Chromium: unzip `ConfigMagic-chrome.zip`, open `chrome://extension
 
 Firefox: open `about:debugging#/runtime/this-firefox`, **Load Temporary Add-on…**, choose
 `ConfigMagic-firefox.zip`. It stays until Firefox is closed: a lasting installation needs the
-package signed by Mozilla (addons.mozilla.org).
+package signed by Mozilla: `ConfigMagic-firefox.xpi` in releases made with signing set up (RELEASE.md).
 
 ## Develop
 

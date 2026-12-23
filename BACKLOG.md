@@ -5,7 +5,7 @@ Things noticed and not done yet. Newest first. Delete a line when it is done.
 ## Browser extension (added 2026-12-23)
 
 - **Untried** in the real Chrome and Firefox, on the real sites; the app link from the popup above all.
-- **Not in the stores** (Chrome Web Store, addons.mozilla.org): Firefox forgets it on closing until Mozilla signs it.
+- **Not in the stores** (Chrome Web Store, addons.mozilla.org): Firefox signing is in the release, untried until the keys are saved; then point the download button at the `.xpi`.
 
 ## Server, after v0.3.2 (added 2026-12-23)
 

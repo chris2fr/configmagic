@@ -16,7 +16,9 @@ Sur la page d’un projet ConfigMagic, il ouvre le projet dans l’application C
 2. Ouvrez `about:debugging#/runtime/this-firefox`.
 3. **Charger un module complémentaire temporaire…**, puis choisissez le fichier.
 
-Firefox le retire à sa fermeture : une installation durable attend la signature de Mozilla.
+Firefox le retire à sa fermeture.
+
+**Pour de bon :** quand une [version](https://github.com/chris2fr/configmagic/releases) propose `ConfigMagic-firefox.xpi`, signé par Mozilla, téléchargez-le, ouvrez la page **Modules complémentaires et thèmes** de Firefox, puis le menu en forme de roue dentée, **Installer un module depuis un fichier…**. Il ne se met pas à jour tout seul. Une version sans ce fichier ne peut être chargée que comme ci-dessus.
 
 ## Ce qu’elle peut voir
 
