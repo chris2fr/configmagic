@@ -66,6 +66,21 @@
         "icon": "$(sync)"
       },
       {
+        "command": "configmagic.push",
+        "title": "%cmd.push%",
+        "category": "ConfigMagic"
+      },
+      {
+        "command": "configmagic.pull",
+        "title": "%cmd.pull%",
+        "category": "ConfigMagic"
+      },
+      {
+        "command": "configmagic.autosync",
+        "title": "%cmd.autosync%",
+        "category": "ConfigMagic"
+      },
+      {
         "command": "configmagic.update",
         "title": "%cmd.update%",
         "category": "ConfigMagic",
@@ -147,38 +162,53 @@
           "when": "scmProvider == configmagic"
         },
         {
-          "command": "configmagic.update",
+          "command": "configmagic.push",
           "group": "1_more@0",
           "when": "scmProvider == configmagic"
         },
         {
-          "command": "configmagic.switchBranch",
+          "command": "configmagic.pull",
           "group": "1_more@1",
           "when": "scmProvider == configmagic"
         },
         {
-          "command": "configmagic.setRemote",
+          "command": "configmagic.autosync",
           "group": "1_more@2",
           "when": "scmProvider == configmagic"
         },
         {
-          "command": "configmagic.openInterface",
+          "command": "configmagic.update",
           "group": "1_more@3",
           "when": "scmProvider == configmagic"
         },
         {
-          "command": "configmagic.openFossil",
+          "command": "configmagic.switchBranch",
           "group": "1_more@4",
           "when": "scmProvider == configmagic"
         },
         {
-          "command": "configmagic.clone",
+          "command": "configmagic.setRemote",
           "group": "1_more@5",
           "when": "scmProvider == configmagic"
         },
         {
-          "command": "configmagic.init",
+          "command": "configmagic.openInterface",
           "group": "1_more@6",
+          "when": "scmProvider == configmagic"
+        },
+        {
+          "command": "configmagic.openFossil",
+          "group": "1_more@7",
+          "when": "scmProvider == configmagic"
+        },
+        {
+          "command": "configmagic.clone",
+          "group": "1_more@8",
+          "when": "scmProvider == configmagic"
+        },
+        {
+          "command": "configmagic.init",
+          "group": "1_more@9",
           "when": "scmProvider == configmagic"
         }
       ],

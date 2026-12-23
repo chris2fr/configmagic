@@ -44,5 +44,13 @@
   "Address of the project on the server": "Adresse du projet sur le serveur",
   "Cloning {0}": "Clonage de {0}",
   "Creating {0}": "Création de {0}",
-  "Updating": "Mise à jour"
+  "Updating": "Mise à jour",
+  "Pushing": "Envoi",
+  "Pulling": "Réception",
+  "On each commit": "À chaque validation",
+  "Off": "Désactivée",
+  "Check auto-sync": "Vérifier la synchronisation automatique",
+  "Auto-sync": "Synchronisation automatique",
+  "Auto-sync on each commit.": "Synchronisation automatique à chaque validation.",
+  "Auto-sync is off.": "Synchronisation automatique désactivée."
 }

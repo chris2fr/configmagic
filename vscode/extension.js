@@ -181,6 +181,28 @@ const sync = (source) => act(source, t('Synchronising'), ['sync'], (p, said) => 
   if (/not authorized/i.test(said)) vscode.window.showWarningMessage(t('The server refused: you are not authorised. Sign in with the ConfigMagic app, then try again.'));
 });
 
+/** Only send, or only receive. */
+const transfer = (source, verb) => act(source, verb === 'push' ? t('Pushing') : t('Pulling'), [verb], (p, said) => {
+  if (/not authorized/i.test(said)) vscode.window.showWarningMessage(t('The server refused: you are not authorised. Sign in with the ConfigMagic app, then try again.'));
+});
+
+/** Sync by itself on each commit, or not; the check says what stands in the way. */
+async function autosync(source) {
+  const project = await which(source);
+  if (!project) return;
+  const pick = await vscode.window.showQuickPick([
+    { label: t('On each commit'), mode: 'on' },
+    { label: t('Off'), mode: 'off' },
+    { label: t('Check auto-sync'), mode: 'check' },
+  ], { placeHolder: t('Auto-sync') });
+  if (!pick) return;
+  await act(project.source, t('Auto-sync'), ['autosync', pick.mode], (p, said) => {
+    output.appendLine('');
+    if (pick.mode === 'check') output.show();
+    else vscode.window.showInformationMessage(pick.mode === 'on' ? t('Auto-sync on each commit.') : t('Auto-sync is off.'));
+  });
+}
+
 async function switchBranch(source) {
   const project = await which(source);
   if (!project) return;
@@ -262,6 +284,9 @@ function activate(context) {
   command('init', init);
   command('commit', commit);
   command('sync', sync);
+  command('push', (s) => transfer(s, 'push'));
+  command('pull', (s) => transfer(s, 'pull'));
+  command('autosync', autosync);
   command('update', (s) => act(s, t('Updating'), ['update']));
   command('refresh', async (s) => { discover(); const p = await which(s); if (p) await p.refresh(false); });
   command('switchBranch', switchBranch);

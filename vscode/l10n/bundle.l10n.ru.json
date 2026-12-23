@@ -44,5 +44,13 @@
   "Address of the project on the server": "Адрес проекта на сервере",
   "Cloning {0}": "Клонирование {0}",
   "Creating {0}": "Создание {0}",
-  "Updating": "Обновление"
+  "Updating": "Обновление",
+  "Pushing": "Отправка",
+  "Pulling": "Получение",
+  "On each commit": "При каждом коммите",
+  "Off": "Выключена",
+  "Check auto-sync": "Проверить автосинхронизацию",
+  "Auto-sync": "Автосинхронизация",
+  "Auto-sync on each commit.": "Автосинхронизация при каждом коммите.",
+  "Auto-sync is off.": "Автосинхронизация выключена."
 }

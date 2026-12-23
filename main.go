@@ -43,6 +43,7 @@ const usage = `configmagic %s: configuration management on Fossil SCM
   ui                          Fossil's own web UI (history, wiki, tickets)
   remote [url]                show or set the remote server
   sync                        push/pull with the remote server
+  push | pull                 only send, or only receive
   autosync on|off|check       sync by itself on each commit, or check that it can
   skin                        see or change the look of a project's Fossil pages
   settings [name [value]]     show or change Fossil settings
@@ -223,6 +224,11 @@ func main() {
 			out = noRemote
 		}
 		show(out, err)
+	case "push", "pull":
+		if r, err := core.GetRemote("."); err == nil && strings.TrimSpace(r) == "off" {
+			die(errors.New(noRemote))
+		}
+		show(core.Transfer(".", cmd))
 	case "sync":
 		if r, err := core.GetRemote("."); err == nil && strings.TrimSpace(r) == "off" {
 			die(errors.New(noRemote))
