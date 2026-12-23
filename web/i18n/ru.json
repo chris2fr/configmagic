@@ -530,5 +530,6 @@
   "Changes the project on the server, for everyone who uses it.": "Изменяет проект на сервере для всех, кто им пользуется.",
   "Change the skin of this project on the server, for everyone?": "Изменить оформление этого проекта на сервере для всех?",
   "The server of this project is not one the administration site manages.": "Сервер этого проекта не управляется административным сайтом.",
-  "You do not administer this project on the administration site.": "Вы не администрируете этот проект на административном сайте."
+  "You do not administer this project on the administration site.": "Вы не администрируете этот проект на административном сайте.",
+  "This setting is for all your projects.": "Эта настройка действует для всех ваших проектов."
 }

@@ -53,6 +53,8 @@
     <string name="save_copy">Save a copy</string>
     <string name="no_viewer">No app on this phone opens this kind of file: you can save it.</string>
     <string name="file_saved">Saved.</string>
+    <string name="wiki_by_name">Sort by name</string>
+    <string name="wiki_newest">Newest first</string>
     <string name="new_page">New page</string>
     <string name="page_name">Page name</string>
     <string name="page_text">Text (Markdown)</string>
@@ -75,7 +77,7 @@
     <string name="save">Save</string>
     <string name="saved">Saved</string>
     <string name="update_check">Say when a new version is out</string>
-    <string name="newer">Version %s is out. Get it</string>
+    <string name="newer">Version %s is out. Install it</string>
     <string name="about">Version %s</string>
     <string name="ask_protected">Access to protected projects</string>
     <string name="access">Access</string>
@@ -217,4 +219,10 @@
     <string name="chat">Chat</string>
     <string name="chat_message">Message</string>
     <string name="chat_send">Send</string>
+    <string name="update_now">Check for updates</string>
+    <string name="update_downloading">Downloading %s…</string>
+    <string name="update_none">Version %s is the latest.</string>
+    <string name="update_unreachable">GitHub could not be reached.</string>
+    <string name="update_otherkey">The new version is signed with another key, so Android cannot install it over this one. Uninstall ConfigMagic, then install the new version from the release page. You will have to sign in again.</string>
+    <string name="update_page">Open the release page</string>
 </resources>

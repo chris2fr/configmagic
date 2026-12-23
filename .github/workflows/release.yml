@@ -141,8 +141,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.14.3" }
       - name: Build the APK
+        # The signing key is a secret of the repository (see mobile/README.md). Without it the
+        # APK gets a throwaway key, and cannot be installed over an earlier one.
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           v="${TAG#v}"; [ -n "$v" ] || v="0.0.0-dev"
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            export ANDROID_KEYSTORE="$RUNNER_TEMP/configmagic.keystore"
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$ANDROID_KEYSTORE"
+          else
+            echo "::warning::No ANDROID_KEYSTORE_BASE64 secret: this APK cannot update an installed one."
+          fi
           gradle -p mobile/android --no-daemon assembleRelease -PversionName="$v" -PversionCode="$GITHUB_RUN_NUMBER"
           mkdir -p dist
           cp mobile/android/app/build/outputs/apk/release/app-release.apk dist/ConfigMagic-android.apk

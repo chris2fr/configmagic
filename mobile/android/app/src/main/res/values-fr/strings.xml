@@ -53,6 +53,8 @@
     <string name="save_copy">Enregistrer une copie</string>
     <string name="no_viewer">Aucune application de ce téléphone n’ouvre ce type de fichier : vous pouvez l’enregistrer.</string>
     <string name="file_saved">Enregistré.</string>
+    <string name="wiki_by_name">Trier par nom</string>
+    <string name="wiki_newest">Les plus récentes d’abord</string>
     <string name="new_page">Nouvelle page</string>
     <string name="page_name">Nom de la page</string>
     <string name="page_text">Texte (Markdown)</string>
@@ -75,7 +77,7 @@
     <string name="save">Enregistrer</string>
     <string name="saved">Enregistré</string>
     <string name="update_check">Signaler les nouvelles versions</string>
-    <string name="newer">La version %s est sortie. La télécharger</string>
+    <string name="newer">La version %s est sortie. L’installer</string>
     <string name="about">Version %s</string>
     <string name="ask_protected">Accès aux projets protégés</string>
     <string name="access">Accès</string>
@@ -217,4 +219,10 @@
     <string name="chat">Discussion</string>
     <string name="chat_message">Message</string>
     <string name="chat_send">Envoyer</string>
+    <string name="update_now">Chercher une mise à jour</string>
+    <string name="update_downloading">Téléchargement de %s…</string>
+    <string name="update_none">La version %s est la plus récente.</string>
+    <string name="update_unreachable">GitHub est injoignable.</string>
+    <string name="update_otherkey">La nouvelle version est signée avec une autre clé : Android ne peut pas l’installer par-dessus celle-ci. Désinstallez ConfigMagic, puis installez la nouvelle version depuis la page de la version. Il faudra vous reconnecter.</string>
+    <string name="update_page">Ouvrir la page de la version</string>
 </resources>

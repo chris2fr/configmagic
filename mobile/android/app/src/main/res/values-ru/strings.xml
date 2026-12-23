@@ -53,6 +53,8 @@
     <string name="save_copy">Сохранить копию</string>
     <string name="no_viewer">Ни одно приложение на телефоне не открывает такой файл: его можно сохранить.</string>
     <string name="file_saved">Сохранено.</string>
+    <string name="wiki_by_name">Сортировать по названию</string>
+    <string name="wiki_newest">Сначала новые</string>
     <string name="new_page">Новая страница</string>
     <string name="page_name">Название страницы</string>
     <string name="page_text">Текст (Markdown)</string>
@@ -75,7 +77,7 @@
     <string name="save">Сохранить</string>
     <string name="saved">Сохранено</string>
     <string name="update_check">Сообщать о новых версиях</string>
-    <string name="newer">Вышла версия %s. Скачать</string>
+    <string name="newer">Вышла версия %s. Установить</string>
     <string name="about">Версия %s</string>
     <string name="ask_protected">Доступ к закрытым проектам</string>
     <string name="access">Доступ</string>
@@ -217,4 +219,10 @@
     <string name="chat">Чат</string>
     <string name="chat_message">Сообщение</string>
     <string name="chat_send">Отправить</string>
+    <string name="update_now">Проверить обновления</string>
+    <string name="update_downloading">Загрузка %s…</string>
+    <string name="update_none">Версия %s — самая новая.</string>
+    <string name="update_unreachable">GitHub недоступен.</string>
+    <string name="update_otherkey">Новая версия подписана другим ключом, поэтому Android не может установить её поверх этой. Удалите ConfigMagic, затем установите новую версию со страницы выпуска. Потребуется войти заново.</string>
+    <string name="update_page">Открыть страницу выпуска</string>
 </resources>

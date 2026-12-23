@@ -686,10 +686,19 @@ class RepoScreen(
                 changes(c, page.id, t, a)
             }
             Page.NewTicket -> newTicket(c, a)
-            Page.Wiki -> a.names("pages").let { list ->
+            Page.Wiki -> a.names("pages").let { names ->
                 if (a.optJSONObject("can")?.optBoolean("wiki_new") == true) c.button(R.string.new_page, true) { into(Page.NewPage) }
+                // newest first unless asked otherwise; an older server sends no dates, so by name then
+                val dates = a.optJSONObject("dates")?.takeIf { it.length() > 0 }
+                val prefs = c.context.getSharedPreferences("ui", 0)
+                val newest = dates != null && prefs.getString("wiki_order", "new") == "new"
+                if (dates != null && names.size > 1) c.button(if (newest) R.string.wiki_by_name else R.string.wiki_newest) {
+                    prefs.edit().putString("wiki_order", if (newest) "name" else "new").apply()
+                    show()
+                }
+                val list = if (newest) names.sortedByDescending { dates?.optString(it) } else names
                 c.nothing(list)
-                list.forEach { n -> c.row(n) { into(Page.WikiPage(n)) } }
+                list.forEach { n -> c.row(n, dates?.optString(n)?.takeIf { it.isNotEmpty() }?.let { "$it UTC" } ?: "") { into(Page.WikiPage(n)) } }
             }
             is Page.WikiPage -> {
                 val editable = a.optJSONObject("can")?.optBoolean("wiki_edit") == true && !a.optBoolean("too_big")

@@ -18,6 +18,13 @@
             app:navigationContentDescription="@string/menu"
             app:navigationIcon="@drawable/ic_menu" />
 
+        <!-- the thin green line every ConfigMagic site and app has under its title -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="3dp"
+            android:background="#2EA043"
+            android:importantForAccessibility="no" />
+
         <!-- the app's screens; pull down at the top to ask the server again -->
         <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
             android:id="@+id/pull"

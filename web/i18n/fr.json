@@ -530,5 +530,6 @@
   "Changes the project on the server, for everyone who uses it.": "Change le projet sur le serveur, pour tous ceux qui s’en servent.",
   "Change the skin of this project on the server, for everyone?": "Changer le thème de ce projet sur le serveur, pour tout le monde ?",
   "The server of this project is not one the administration site manages.": "Le serveur de ce projet n’est pas géré par le site d’administration.",
-  "You do not administer this project on the administration site.": "Vous n’administrez pas ce projet sur le site d’administration."
+  "You do not administer this project on the administration site.": "Vous n’administrez pas ce projet sur le site d’administration.",
+  "This setting is for all your projects.": "Ce réglage vaut pour tous vos projets."
 }

@@ -37,7 +37,7 @@ Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqu�
 
 | Fonction | Fossil natif | Bureau | Admin | Appli mobile |
 |---|---|---|---|---|
-| Lire et modifier le wiki | Oui | Oui (v0.2.11), avec la vérification qui refuse les mots de passe | Non | Oui, avec la même vérification |
+| Lire et modifier le wiki, par date ou par nom | En partie : par nom | Oui (v0.2.11), avec la vérification qui refuse les mots de passe | Non | Oui, avec la même vérification |
 | Renommer ou supprimer une page du wiki | Non | Oui (v0.2.11) | Non | Oui (v0.2.6) |
 | Créer et suivre des tickets | Oui | Oui (v0.2.11), avec la même vérification | Non | Oui, avec la même vérification |
 | Forum : lire, écrire, répondre, modifier, supprimer, approuver | Oui | Oui (v0.2.11), selon vos droits | Non | Oui (v0.2.9), selon vos droits |
@@ -70,7 +70,7 @@ Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqu�
 | Règles de sécurité (le dernier administrateur ne peut pas être retiré ; seuls les administrateurs globaux touchent aux comptes de configuration) | Non | Appliquées par le site d'administration | Oui | Appliquées par le site d'administration |
 | Journal d'audit de chaque changement | Non | Le site d'administration l'écrit | Oui | Le site d'administration l'écrit |
 
-**Bureau et comptes :** la section **Comptes** passe par le site d'administration, car les comptes sont sur le serveur. Dans les **Réglages**, indiquez l'adresse du site et connectez-vous-y une fois avec le bouton **Mon compte** (ou `configmagic login`). Cela ne marche que si la passerelle de connexion du site accepte le jeton de cette connexion ; sinon l'application le dit.
+**Bureau et comptes :** **Distant → Comptes** et **Distant → Demandes d’accès** passent par le site d’administration, car les comptes sont sur le serveur. C’est `https://admin.configmagic.com`, sauf si les **Réglages** en désignent un autre ; connectez-vous une fois avec le bouton **Mon compte** (ou `configmagic login`). Cela ne marche que si la passerelle de connexion du site accepte le jeton de cette connexion ; sinon l’application le dit.
 
 ## À l'usage
 
@@ -78,6 +78,8 @@ Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqu�
 |---|---|---|---|---|
 | Demande une installation | Non | Oui | Non | Oui |
 | Marche sans réseau | Non (seulement `configmagic ui` sur votre copie locale) | Oui, sauf synchronisation et comptes | Non | Non |
+| Se mettre à jour | Non | Dit qu’une nouvelle version est sortie | Non | Android : la télécharge et l’installe (v0.2.11) |
+| Se mettre à jour | Non | Dit qu’une nouvelle version est sortie | Non | Android : la télécharge et l’installe (v0.2.11) |
 | Anglais, français et russe | En partie : le thème ConfigMagic ajoute le français et l'arabe | Oui | Oui | Oui |
 | Clair et sombre | Oui, avec le thème ConfigMagic | Oui, suit le système ou votre choix | Oui | Oui, suit le système |
 | Clavier et lecteurs d'écran | Oui, avec le thème ConfigMagic (vérifié avec des outils automatiques) | Oui (vérifié avec des outils automatiques et l'arbre d'accessibilité de la fenêtre) | Pas encore vérifié | Pas encore vérifié |
@@ -87,7 +89,7 @@ Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqu�
 
 - Personne n’a encore essayé l’application iPhone.
 - Les écrans **Base** et **Local** de la v0.2.11 sur ordinateur sont testés dans un navigateur, pas encore dans la fenêtre de bureau sur chaque système.
-- La section **Comptes** de l’application de bureau marche contre une passerelle simulée dans les tests ; il faut que la vraie passerelle accepte les connexions de l’application ou de la ligne de commande.
+- Les écrans **Comptes**, **Demandes d’accès** et **Thème** (distant) de l’application de bureau marchent contre une passerelle simulée dans les tests ; il faut que la vraie passerelle accepte les connexions de l’application ou de la ligne de commande.
 - La version Windows sur Arm n’a pas tourné sur un vrai matériel Arm, et les versions macOS et Windows n’ont pas été testées par l’auteur sur ces systèmes.
 - Personne n’a utilisé de lecteur d’écran sur aucune d’elles.
 

@@ -6,7 +6,7 @@ There is a small ConfigMagic app for phones. It does not run Fossil on the phone
 
 **The Android app** (from v0.2.2) reads your projects on the server: nothing is copied to the phone, and only the sign-in is a web page. Sign in, choose a project, and everything in it is shown on Android screens: history, files, branches, tags, tickets, wiki and forum, as far as your account on that project may read them. Pull down to ask the server again. In a project, the ☰ menu can open Fossil’s own interface in the phone’s browser; it also has **ConfigMagic admin** (for its administrators) and **access to protected projects**, and the arrow in a circle at its top closes the project. On the opening screen, the menu has the language switch (EN, FR, RU), your projects, new project (in the phone’s browser), settings, sign in or out, and the ConfigMagic sites. The server must run `configmagic-server` v0.2.2 or later. You can also write tickets: create one, comment, and change its title, status or type, as far as your Fossil rights on the project allow (text that looks like a password is refused). From v0.2.4 you can also create and edit wiki pages, in Markdown, and open a project’s file with the phone’s own viewer or save a copy of it (up to 50 MB). If someone else changed a page while you were editing it, yours is not saved over theirs. From v0.2.6 the end of a wiki page has **Rename or move** and **Delete the page**. A folder is the beginning of a name (`Servers/web1`), so moving is renaming; the links in the project's other wiki pages are corrected after you have seen which (links in tickets, the forum and files are not). A deleted page leaves the wiki and its history stays in the project: its text can be taken back from Fossil's own pages. Renaming needs the right to create wiki pages. The page a project opens on cannot be renamed or deleted, and a page with attached files cannot be renamed. Editing files, commits and sync stay on a computer.
 
-- **Android:** download `ConfigMagic-android.apk` from the [releases page](https://github.com/chris2fr/configmagic/releases) and open it (Android asks you to allow installing from that source). It is signed with a debug key, not a Play Store key.
+- **Android:** download `ConfigMagic-android.apk` from the [releases page](https://github.com/chris2fr/configmagic/releases) and open it (Android asks you to allow installing from that source). It is not from the Play Store. From version 0.2.11 the app **updates itself**: when a new version is out, its home screen offers **Install it**, and **Settings → Check for updates** asks at any time. The app downloads it from GitHub, checks it against the release’s checksums, and Android asks you before installing. **Coming from 0.2.10 or earlier:** uninstall the old app once, then install the new one, and sign in again.
 - **iOS:** `ConfigMagic-ios-unsigned.ipa` is built only on request and is unsigned, so it cannot be installed as it is: re-sign it with your own Apple ID (for example with AltStore or Sideloadly) or build it from `mobile/ios` in Xcode. See `mobile/README.md` in the source.
 
 This is new and the author has checked the Android build but has not yet run either app on a real phone. Without the app, what works on a phone is the web:
@@ -37,6 +37,10 @@ The phone apps work with hosted sites only (view and edit wiki and tickets, admi
 **You spot a mistake in a page.** Edit it from the phone like on a computer: short text, a comment saying why, Save.
 
 **You need the files.** The phone is for reading, writing wiki pages and tickets, and administration. Files and syncing are done on a computer.
+
+## The wiki on Android
+
+Wiki pages are listed newest first, with the date of the last change; **Sort by name** puts them in alphabetical order. The server must be version 0.2.11 or later, else they are listed by name.
 
 ## The forum on Android
 

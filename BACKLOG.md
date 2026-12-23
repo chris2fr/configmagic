@@ -2,8 +2,14 @@
 
 Things noticed and not done yet. Newest first. Delete a line when it is done.
 
+## Android update (added 2026-12-23)
+
+- **Before the release**: the two signing secrets (mobile/README.md). Without them the APK cannot update an installed one.
+- **Untried** on a phone: the download and Android’s installer.
+
 ## Desktop Local and Base (added 2026-12-23)
 
+- **Skin on the server** (Remote → Skin): tried against stand-in replies only.
 - **Untried**: the v0.2.11 screens in the real desktop window, against the real server, and on Windows and macOS.
 - **History in Base** lacks what the old panes had: marks for "not sent yet" and links to open an entry in the browser.
 - **Files opened from Base** leave a temporary copy behind.

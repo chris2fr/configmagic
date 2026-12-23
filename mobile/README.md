@@ -49,3 +49,24 @@ Run on a simulator, or sign with your own team to install on a device. The relea
 - The chooser page: in a browser, all its rules (https only, no credentials, duplicates, escaping, automatic opening, error display, French and English, light and dark, the iOS storage hook).
 - Android: builds with the Android SDK 34 (APK created, signed, manifest has `usesCleartextTraffic=false`, chooser and icons packaged).
 - **Not checked:** running either app on a phone or emulator; the iOS app has never been compiled (no Xcode here), so its first CI run may need a small fix.
+
+## The Android signing key
+
+Android installs an app over an earlier one only when both are signed with the same key. The
+releases take that key from two secrets of the repository. Make it once, **outside the
+repository**, keep the file and its password somewhere safe (a lost key means everyone has to
+uninstall once more), and give both to GitHub; `keytool` and `gh` ask for the password, so it is
+not typed on a command line:
+
+```bash
+keytool -genkeypair -keystore ~/configmagic.keystore -alias configmagic -keyalg RSA -keysize 4096 -validity 10000
+```
+
+```bash
+base64 -w0 ~/configmagic.keystore | gh secret set ANDROID_KEYSTORE_BASE64 --repo chris2fr/configmagic
+```
+
+```bash
+gh secret set ANDROID_KEYSTORE_PASSWORD --repo chris2fr/configmagic
+```
+

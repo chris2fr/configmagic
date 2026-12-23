@@ -3,7 +3,7 @@
 <div class="cm-get" markdown="0">
 <a class="cm-dl" href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-windows-amd64-setup.exe"><strong>⬇ Windows installer</strong><span>ConfigMagic-windows-amd64-setup.exe (from v0.2.0)</span></a>
 <a class="cm-dl" href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-linux-amd64.tar.gz"><strong>⬇ Linux installer</strong><span>ConfigMagic-linux-amd64.tar.gz: unpack, then run ./install.sh</span></a>
-<a class="cm-dl" href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-android.apk"><strong>⬇ Android app</strong><span>ConfigMagic-android.apk: wiki, tickets, forum, chat, files to read and administration</span></a>
+<a class="cm-dl" href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-android.apk"><strong>⬇ Android app</strong><span>ConfigMagic-android.apk: wiki, tickets, forum, chat, files to read and administration; it updates itself</span></a>
 <a class="cm-dl" href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-vscode.vsix"><strong>⬇ VS Code extension</strong><span>ConfigMagic-vscode.vsix: your project’s changes, commit and sync inside VS Code</span></a>
 </div>
 <p class="cm-get-note">VS Code: <a href="../start/vscode/">how to install the extension</a>.</p>

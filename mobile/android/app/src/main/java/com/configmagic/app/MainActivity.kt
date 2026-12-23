@@ -29,6 +29,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.navigation.NavigationView
@@ -151,6 +152,59 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** Asks GitHub now, whatever the setting for looking at start says. */
+    private fun lookForUpdate() {
+        val current = version()
+        thread {
+            val latest = ServerApi.latest(current).optString("latest")
+            runOnUiThread {
+                when {
+                    latest.isEmpty() -> say(getString(R.string.update_unreachable))
+                    isNewer(latest, current) -> { newer = latest; update(latest) }
+                    else -> say(getString(R.string.update_none, current))
+                }
+            }
+        }
+    }
+
+    private var updating = false
+
+    /** Downloads the new version and hands it to Android, which asks before installing. */
+    private fun update(tag: String) {
+        if (updating) return
+        updating = true
+        say(getString(R.string.update_downloading, tag))
+        thread {
+            var file: File? = null
+            var problem = ""
+            try {
+                file = Update.fetch(tag, File(cacheDir, "files/update"))
+            } catch (e: IOException) {
+                problem = e.message.orEmpty()
+            }
+            val same = file?.let { Update.sameSigner(this, it) } ?: true
+            runOnUiThread {
+                updating = false
+                val ready = file
+                when {
+                    ready == null -> say(getString(R.string.adm_failed, problem))
+                    !same -> MaterialAlertDialogBuilder(this).setMessage(R.string.update_otherkey)
+                        .setPositiveButton(R.string.update_page) { _, _ -> openOutside(Uri.parse(RELEASES)) }
+                        .setNegativeButton(android.R.string.cancel, null).show()
+                    else -> try {
+                        startActivity(
+                            Intent(Intent.ACTION_VIEW)
+                                .setDataAndType(FileProvider.getUriForFile(this, "$packageName.files", ready), "application/vnd.android.package-archive")
+                                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
+                        )
+                    } catch (e: ActivityNotFoundException) {
+                        openOutside(Uri.parse(RELEASES))
+                    }
+                }
+            }
+        }
+    }
+
     private fun closeSignIn() {
         signingIn = null
         probe = null
@@ -208,7 +262,7 @@ class MainActivity : AppCompatActivity() {
         val c = column(getString(R.string.app_name))
         refresh = { home() }
         buildMenu()
-        if (newer.isNotEmpty()) c.button(getString(R.string.newer, newer)) { openOutside(Uri.parse(RELEASES)) }
+        if (newer.isNotEmpty()) c.button(getString(R.string.newer, newer)) { update(newer) }
         c.splash()
         val footer = { c.text("ConfigMagic " + version(), true).gravity = Gravity.CENTER_HORIZONTAL }
         linked?.let { address ->
@@ -313,6 +367,7 @@ class MainActivity : AppCompatActivity() {
             say(getString(R.string.saved))
             home()
         }
+        c.button(R.string.update_now) { lookForUpdate() }
         c.text(getString(R.string.about, version()), true).gravity = Gravity.CENTER_HORIZONTAL
     }
 

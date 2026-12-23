@@ -1,6 +1,6 @@
 # Inventaire : ajouter, lister, modifier
 
-Dans l’application, c’est une fonction **alpha**, désactivée au départ : activez **Gestion d’inventaire (alpha)** dans les **Réglages** (version 0.2.11), puis ouvrez le projet. Ce que vous tapez dans le formulaire est gardé en brouillon sur votre ordinateur jusqu’à **Enregistrer** ou **Effacer**.
+Dans l’application, c’est une fonction **alpha**, désactivée au départ : activez **Gestion d’inventaire (alpha)** dans les **Réglages** ou dans l’onglet **Réglages** d’un projet (version 0.2.11) ; cela vaut pour tous vos projets, puis ouvrez le projet. Ce que vous tapez dans le formulaire est gardé en brouillon sur votre ordinateur jusqu’à **Enregistrer** ou **Effacer**.
 
 ## Ajouter
 

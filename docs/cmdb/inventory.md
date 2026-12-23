@@ -1,6 +1,6 @@
 # Inventory: add, list, change
 
-In the app this is an **alpha** feature, off to begin with: turn on **Inventory management (alpha)** in **ConfigMagic Settings** (version 0.2.11), then open the project. What you type in the form is kept as a draft on your computer until you press **Save** or **Clear**.
+In the app this is an **alpha** feature, off to begin with: turn on **Inventory management (alpha)** in **ConfigMagic Settings** or on a project’s **Settings** tab (version 0.2.11); it applies to all your projects, then open the project. What you type in the form is kept as a draft on your computer until you press **Save** or **Clear**.
 
 ## Add
 

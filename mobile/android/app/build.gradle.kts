@@ -20,12 +20,21 @@ android {
     }
 
 
+    // the key every release is signed with, so that one installs over the last. It comes from the
+    // environment (CI's secrets), never from the repository; without it, this machine's debug key
+    val keystore = System.getenv("ANDROID_KEYSTORE").orEmpty()
+    if (keystore.isNotEmpty()) signingConfigs.create("release") {
+        storeFile = file(keystore)
+        storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+        keyAlias = "configmagic"
+        keyPassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Not signed with a store key: CI signs the APK with the debug key so it can be
-            // installed by hand. A Play Store build needs your own keystore.
-            signingConfig = signingConfigs.getByName("debug")
+            // Not signed for a store: it is installed by hand, or by the app's own update.
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 

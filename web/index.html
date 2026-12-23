@@ -61,7 +61,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   .step-ok .mk { color:var(--ok); } .step-fail .mk { color:var(--bad); }
   #msg { position:fixed; bottom:16px; right:16px; max-width:480px; padding:10px 14px; border-radius:8px; background:var(--card); border:1px solid var(--line); white-space:pre-wrap; display:none; }
   #msg.err { border-color:var(--bad); color:var(--bad); }
-  #menubar { display:flex; gap:2px; padding:3px 8px; background:var(--card); border-bottom:1px solid var(--line); position:relative; z-index:5; }
+  #menubar { display:flex; gap:2px; padding:3px 8px; background:var(--card); border-bottom:3px solid #2ea043; position:relative; z-index:5; } /* the green line of every ConfigMagic site */
   #menubar[hidden] { display:none; }
   #menubar > div { position:relative; }
   #menubar .top { border:0; background:none; padding:4px 10px; border-radius:5px; }
@@ -1252,6 +1252,10 @@ const select = guard(async name => {
     <div class="row"><select id="opmode" aria-label="Open folder with"><option value="">Default</option><option value="custom">Custom program</option></select>
       <input id="opcmd" aria-label="Program" placeholder="for example thunar or nautilus --new-window" hidden><button id="opsave">Save</button></div>
     <p class="muted" id="opdefault"></p>
+    <h2>Inventory</h2>
+    <label><input type="checkbox" id="invon"> Inventory management (alpha)</label>
+    <p class="muted">Adds "Add…" and "Inventory" to a project: computers, servers, changes, orders and more. Still being tried out.</p>
+    <p class="muted">${t('This setting is for all your projects.')}</p>
     </div>`;
   // the address is the hub's, then the project's name there; an address elsewhere is only said
   const hub = cloneBase.replace(/\/*$/, '/');
@@ -1325,6 +1329,12 @@ const select = guard(async name => {
   };
   api('opener', { group: name }).then(showOpener).catch(() => {});
   $('opmode').onchange = () => { $('opcmd').hidden = !$('opmode').value; if ($('opmode').value) $('opcmd').focus(); };
+  $('invon').checked = inventoryOn;
+  $('invon').onchange = guard(async () => {
+    const v = await api('prefs'), x = v.prefs || {};
+    await api('prefs', { opener: x.opener || '', work_root: x.work_root || '', fossil_path: x.fossil_path || '', admin_url: x.admin_url || '', clone_server: x.clone_server || '', sync_minutes: x.sync_minutes || 0, no_update_check: x.no_update_check ? '1' : '', inventory: $('invon').checked ? '1' : '' }, true);
+    await loadCloneBase(); toast('Saved'); select(name);
+  });
   $('opsave').onclick = guard(async () => {
     const command = $('opmode').value ? $('opcmd').value.trim() : '';
     showOpener(await api('opener', { group: name, command }, true)); toast('Saved');
