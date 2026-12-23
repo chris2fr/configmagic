@@ -1,2 +1,6 @@
 build/*
+# the version details of the Windows program: Wails writes its own when this is missing
+!build/windows/
+build/windows/*
+!build/windows/info.json
 !build/appicon.png
