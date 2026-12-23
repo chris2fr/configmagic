@@ -64,7 +64,7 @@ ConfigMagic checks for passwords and keys first. If it stops you, it names the f
 
 ## 5. Share (Sync)
 
-On the **Remote** tab, **Push** sends your versions to the server, **Pull** receives other people's, and **Sync** does both; **Sync Local <-> Remote now** on **Base** is the same as **Sync**. Without a server address the button reads **Configure remote**. With **Auto-sync** set to **On commit**, this happens at every commit; **Both ways** also fetches at the interval you choose, while ConfigMagic is open.
+Press **Sync**, at the top right beside the project’s name, to send your versions to the server and receive other people’s, from any tab; it shows when the project has a server. On the **Remote** tab, **Push** only sends and **Pull** only receives. Without a server address, **Base** has **Configure remote**. With **Auto-sync** set to **On commit**, this happens at every commit; **Both ways** also fetches at the interval you choose, while ConfigMagic is open.
 
 If it says your copy is behind, press **Back to latest**, check the result, commit if needed, and sync again.
 

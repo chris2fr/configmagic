@@ -64,7 +64,7 @@ ConfigMagic cherche d’abord les mots de passe et les clés. S’il vous arrêt
 
 ## 5. Partager (Synchroniser)
 
-Dans l’onglet **Distant**, **Envoyer (push)** envoie vos versions au serveur, **Recevoir (pull)** reçoit celles des autres et **Synchroniser** fait les deux ; **Synchroniser Local <-> Distant maintenant**, dans **Base**, revient à **Synchroniser**. Sans adresse de serveur, le bouton s’appelle **Configurer le serveur distant**. Avec **Synchronisation automatique** réglée sur **À la validation**, cela se fait à chaque validation ; **Dans les deux sens** reçoit aussi à l’intervalle choisi, tant que ConfigMagic est ouvert.
+Appuyez sur **Synchroniser**, en haut à droite à côté du nom du projet, pour envoyer vos versions au serveur et recevoir celles des autres, depuis n’importe quel onglet ; le bouton paraît quand le projet a un serveur. Dans l’onglet **Distant**, **Envoyer (push)** ne fait qu’envoyer et **Recevoir (pull)** que recevoir. Sans adresse de serveur, **Base** propose **Configurer le serveur distant**. Avec **Synchronisation automatique** réglée sur **À la validation**, cela se fait à chaque validation ; **Dans les deux sens** reçoit aussi à l’intervalle choisi, tant que ConfigMagic est ouvert.
 
 S'il dit que votre copie est en retard, appuyez sur **Revenir à la dernière**, vérifiez le résultat, validez si besoin, et synchronisez de nouveau.
 
