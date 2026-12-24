@@ -233,5 +233,14 @@ func AskOnServer(dir, name string) (string, error) {
 		return "", err
 	}
 	// the page may fill in its form from this
-	return page + "?project=" + url.QueryEscape(Slug(name)), nil
+	q := url.Values{"project": {Slug(name)}}
+	if p, err := GetProject(dir); err == nil {
+		if p.Name != "" && p.Name != name {
+			q.Set("title", p.Name)
+		}
+		if p.Description != "" && len(p.Description) <= 900 {
+			q.Set("description", p.Description)
+		}
+	}
+	return page + "?" + q.Encode(), nil
 }

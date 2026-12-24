@@ -378,7 +378,7 @@ if (embedToken) {
 }
 const desktopCalls = {
   groups: (A, p) => A.Groups(),
-  init: (A, p) => A.Init(p.group, p.dir || '', p.template || '', p.lang || ''),
+  init: (A, p) => A.Init(p.group, p.dir || '', p.template || '', p.lang || '', p.title || '', p.description || ''),
   templates: (A, p) => A.Templates(p.lang || ''),
   browser: (A, p) => A.OpenInBrowser(),
   fossilui: (A, p) => A.OpenFossilUI(p.group),
@@ -1761,7 +1761,9 @@ function showNewProject() {
   $('view').innerHTML = `
     <h1>New project</h1>
     <form id="newform" class="newform">
-      <label for="newname">Name</label><input class="key" id="newname" placeholder="name (e.g. acme)" autocapitalize="none" spellcheck="false" required>
+      <label for="newname">Project identifier</label><input class="key" id="newname" placeholder="lowercase letters, numbers, - _ . (e.g. acme)" autocapitalize="none" spellcheck="false" required>
+      <label for="newtitle">Project name</label><input id="newtitle" maxlength="128" placeholder="e.g. Acme: production servers">
+      <label for="newdesc">Project description</label><textarea id="newdesc" maxlength="300" rows="3"></textarea>
       <label for="newdir">Folder</label><div class="row"><input id="newdir" placeholder="folder (default ~/ConfigMagic/name)"><button type="button" id="browse" hidden>Browse…</button></div>
       <label for="newtpl">Start with</label><select id="newtpl"><option value="">Nothing: an empty project</option></select>
       <p class="hint" id="newtplabout" hidden></p>
@@ -1788,7 +1790,7 @@ function showNewProject() {
     const ask = $('newserverask').checked, w = ask && !bound ? window.open('', '_blank') : null;
     guard(async () => {
       const name = $('newname').value.trim();
-      try { await api('init', { group: name, dir: $('newdir').value.trim(), template: $('newtpl').value, lang: tplLang }, true); }
+      try { await api('init', { group: name, dir: $('newdir').value.trim(), template: $('newtpl').value, lang: tplLang, title: $('newtitle').value.trim(), description: $('newdesc').value.trim() }, true); }
       catch (err) { if (w) w.close(); throw err; }
       toast(t('Created') + ' ' + name); await loadGroups();
       if (ask) {

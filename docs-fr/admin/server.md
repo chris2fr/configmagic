@@ -267,7 +267,7 @@ Dans les applications, tout choix autre que Désactivée sous **Synchronisation 
 
 ## ConfigMagic Hub : une seule adresse
 
-`configmagic-hub` (ou `configmagic-server hub`) sert tout sur un seul hôte : la liste des projets à `/`, chaque projet à `/f/<nom>/` avec la connexion de la personne, l’administration à `/admin/` (un projet : `/admin/p/<nom>`), les demandes d’accès à `/admin/access` et les nouveaux projets à `/admin/access/new`. Il prend les options de `run`, plus :
+`configmagic-hub` (ou `configmagic-server hub`) sert tout sur un seul hôte : la liste des projets à `/`, chaque projet à `/f/<nom>/` avec la connexion de la personne, l’administration à `/admin/` (un projet : `/admin/p/<nom>`), les demandes d’accès à `/admin/access` et les nouveaux projets à `/admin/access/new` (un identifiant, un nom et une description ; le nouveau projet reçoit l’habillage actuel, une page de wiki `index` dans la langue de la personne et son URL canonique). Il prend les options de `run`, plus :
 
 | Option | Ce qu’elle fait |
 |---|---|

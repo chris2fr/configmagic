@@ -450,7 +450,7 @@ func (s *server) initH(w http.ResponseWriter, r *http.Request) {
 		dir = core.DefaultDir(r.URL.Query().Get("group"))
 	}
 	q := r.URL.Query()
-	d, err := core.InitFrom(q.Get("group"), dir, q.Get("template"), q.Get("lang"))
+	d, err := core.InitProject(q.Get("group"), dir, q.Get("template"), q.Get("lang"), q.Get("title"), q.Get("description"))
 	writeJSON(w, map[string]any{"dir": d}, err)
 }
 

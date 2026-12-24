@@ -267,7 +267,7 @@ In the apps, choosing anything but Off under **Auto-sync** (or `configmagic auto
 
 ## ConfigMagic Hub: one address
 
-`configmagic-hub` (or `configmagic-server hub`) serves everything at one host: the list of projects at `/`, each project at `/f/<name>/` with the person's sign-in, administration at `/admin/` (one project: `/admin/p/<name>`), with access requests at `/admin/access` and new projects at `/admin/access/new`, and, if you turn it on, the console at `/console/<name>`; without signing in, `/public/` shows the published projects read only, and `/www/` serves a built website (`--www-dir`). Someone who opens an administration page without administering anything there is taken to the request page. It takes the flags of `run`, plus:
+`configmagic-hub` (or `configmagic-server hub`) serves everything at one host: the list of projects at `/`, each project at `/f/<name>/` with the person's sign-in, administration at `/admin/` (one project: `/admin/p/<name>`), with access requests at `/admin/access` and new projects at `/admin/access/new` (an identifier, a name and a description; the new project gets the current skin, an `index` wiki page in the person’s language and its canonical URL), and, if you turn it on, the console at `/console/<name>`; without signing in, `/public/` shows the published projects read only, and `/www/` serves a built website (`--www-dir`). Someone who opens an administration page without administering anything there is taken to the request page. It takes the flags of `run`, plus:
 
 | Flag | What it does |
 |---|---|

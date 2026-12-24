@@ -239,7 +239,8 @@ func TestGUISkin(t *testing.T) {
 		h.ServeHTTP(w, r)
 		return w.Code, w.Body.String()
 	}
-	if c, b := do("GET", "/api/skin?group=demo", false); c != 200 || !strings.Contains(b, `"applied":false`) {
+	// a new project comes with the skin, and no index page chosen
+	if c, b := do("GET", "/api/skin?group=demo", false); c != 200 || !strings.Contains(b, `"applied":true`) {
 		t.Fatalf("status %d %s", c, b)
 	}
 	if c, _ := do("GET", "/api/skinapply?group=demo", false); c != 405 {
@@ -248,7 +249,7 @@ func TestGUISkin(t *testing.T) {
 	if c, b := do("POST", "/api/skinapply?group=demo&lang=en&wiki=1&dry=1", true); c != 200 || !strings.Contains(b, "dry run") {
 		t.Fatalf("preview %d %s", c, b)
 	}
-	if _, b := do("GET", "/api/skin?group=demo", false); !strings.Contains(b, `"applied":false`) {
+	if _, b := do("GET", "/api/skin?group=demo", false); !strings.Contains(b, `"index_page":""`) {
 		t.Errorf("preview wrote: %s", b)
 	}
 	if c, b := do("POST", "/api/skinapply?group=demo&lang=en&index_page=/wiki%3Fname%3Den/Index", true); c != 200 || !strings.Contains(b, "skin applied") {

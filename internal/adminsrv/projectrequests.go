@@ -22,7 +22,13 @@ import (
 // "attente" = waiting, "accepte" = to be created, "refuse", "cree" = made, "erreur" = it could
 // not be made (and why, in "erreur"), "efface" = such a failure an administrator has cleared.
 
-var projectNameRe = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{1,30}[a-z0-9]$`)
+var projectNameRe = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{1,30}[a-z0-9]$`)
+
+// validNewName says whether a new project may be called this: 3 to 32 of a-z, 0-9, ".", "_"
+// and "-", starting and ending with a letter or digit, and not looking like a path or a file.
+func validNewName(n string) bool {
+	return projectNameRe.MatchString(n) && !strings.Contains(n, "..") && !strings.HasSuffix(n, ".fossil")
+}
 
 type projectRequest struct {
 	ID          string `json:"id"`

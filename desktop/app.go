@@ -55,11 +55,11 @@ func (a *App) Groups() []core.Group { return core.Groups() }
 // Templates lists what a project can start from.
 func (a *App) Templates(lang string) []core.TemplateInfo { return core.Templates(lang) }
 
-func (a *App) Init(group, dir, template, lang string) (text, error) {
+func (a *App) Init(group, dir, template, lang, title, description string) (text, error) {
 	if dir == "" {
 		dir = core.DefaultDir(group)
 	}
-	d, err := core.InitFrom(group, dir, template, lang)
+	d, err := core.InitProject(group, dir, template, lang, title, description)
 	return text{"dir": d}, err
 }
 

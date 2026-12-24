@@ -30,7 +30,7 @@ const (
 
 var reservedProjectNames = map[string]bool{"admin": true, "access": true, "api": true, "auth": true, "oauth2": true, "ping": true,
 	"static": true, "doc": true, "index": true, "login": true, "logout": true, "xfer": true, "mes-depots": true,
-	"nouveau": true, "projets": true, "fossil": true, "robots": true, "favicon": true}
+	"nouveau": true, "projets": true, "fossil": true, "f": true, "public": true, "www": true, "console": true, "robots": true, "favicon": true}
 
 var templateIDRe = regexp.MustCompile(`^[a-z]{1,20}$`)
 
@@ -99,14 +99,14 @@ func (s *Server) newProjectRoutes(mux *http.ServeMux, signedIn func(func(http.Re
 			fail(http.StatusNotFound, "off")
 			return
 		}
-		var in struct{ Name, Description, Visibility, Template, Lang string }
+		var in struct{ Name, Title, Description, Visibility, Template, Lang string }
 		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxRequestBody)).Decode(&in); err != nil {
 			fail(http.StatusBadRequest, "bad request")
 			return
 		}
 		name := strings.ToLower(strings.TrimSpace(in.Name))
 		switch {
-		case !projectNameRe.MatchString(name):
+		case !validNewName(name):
 			fail(http.StatusBadRequest, "name")
 			return
 		case reservedProjectNames[name]:
@@ -125,6 +125,11 @@ func (s *Server) newProjectRoutes(mux *http.ServeMux, signedIn func(func(http.Re
 		desc := []rune(strings.Join(strings.Fields(cleanMessage(in.Description)), " "))
 		if len(desc) > maxDescriptionRunes {
 			desc = desc[:maxDescriptionRunes]
+		}
+		title := strings.Join(strings.Fields(cleanMessage(in.Title)), " ")
+		if len([]rune(title)) > core.MaxTitle {
+			fail(http.StatusBadRequest, "title")
+			return
 		}
 		writeMu.Lock()
 		defer writeMu.Unlock()
@@ -154,7 +159,7 @@ func (s *Server) newProjectRoutes(mux *http.ServeMux, signedIn func(func(http.Re
 		_, _ = rand.Read(rnd)
 		id := hex.EncodeToString(rnd)
 		now := time.Now().UTC()
-		body, _ := json.Marshal(map[string]string{"id": id, "date": now.Format("2006-01-02T15:04:05Z"), "courriel": email, "nom": name,
+		body, _ := json.Marshal(map[string]string{"id": id, "date": now.Format("2006-01-02T15:04:05Z"), "courriel": email, "nom": name, "titre": title,
 			"description": string(desc), "visibilite": in.Visibility, "modele": in.Template, "langue": in.Lang, "statut": status})
 		if err := writeSharedFile(filepath.Join(s.projectRequestsDir(), now.Format("2006-01-02T150405Z")+"-"+id+".json"), body); err != nil {
 			s.failed("", "write project request", err, "")
@@ -184,9 +189,10 @@ func (s *Server) CreateProjects() int {
 		if err != nil || json.Unmarshal(b, &raw) != nil {
 			continue
 		}
+		title, _ := raw["titre"].(string)
 		template, _ := raw["modele"].(string)
 		lang, _ := raw["langue"].(string)
-		problem := s.createProject(q, template, lang)
+		problem := s.createProject(q, title, template, lang)
 		raw["statut"], raw["traite_le"] = "cree", time.Now().UTC().Format("2006-01-02T15:04:05Z")
 		if problem != nil {
 			raw["statut"], raw["erreur"] = "erreur", problem.Error()
@@ -210,8 +216,8 @@ func (s *Server) CreateProjects() int {
 
 // createProject makes one repository. The request's file may be written by others of its
 // group: the name and the address are checked again.
-func (s *Server) createProject(q *projectRequest, template, lang string) error {
-	if !projectNameRe.MatchString(q.Name) || reservedProjectNames[q.Name] {
+func (s *Server) createProject(q *projectRequest, title, template, lang string) error {
+	if !validNewName(q.Name) || reservedProjectNames[q.Name] {
 		return errors.New("invalid name")
 	}
 	if !emailRe.MatchString(q.Email) {
@@ -244,6 +250,17 @@ func (s *Server) createProject(q *projectRequest, template, lang string) error {
 		if err := core.FillRepository(repo, q.Email, core.Project{Name: q.Name, Description: q.Description}, template, lang); err != nil {
 			s.failed(q.Name, "fill from template "+template, err, "")
 		}
+	}
+	if strings.TrimSpace(title) == "" {
+		title = q.Name
+	}
+	address := ""
+	if s.cfg.PublicURL != "" {
+		address = s.cfg.PublicURL + FossilPrefix + "/" + q.Name
+	}
+	if err := core.DressProject("", repo, core.NewProject{Title: title, Description: q.Description, Lang: lang, URL: address, User: q.Email,
+		Skin: core.SkinOptions{Lang: core.SkinLang(lang), SSOLogout: s.cfg.SkinSSOLogout}}); err != nil {
+		s.failed(q.Name, "name the project and apply the skin", err, "") // the project is there; the skin can be applied again
 	}
 	if s.cfg.FileeditGlob != "" {
 		if _, err := core.RunFossil(dir, "settings", "fileedit-glob", s.cfg.FileeditGlob, "-R", repo); err != nil {

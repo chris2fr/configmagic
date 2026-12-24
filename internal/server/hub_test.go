@@ -244,8 +244,20 @@ func TestHubRootFolderAndNewProject(t *testing.T) {
 	if b, err := os.ReadFile(filepath.Join(emails, "fossil~atelier.txt")); err != nil || string(b) != "boss@example.org\n*@*\n" {
 		t.Fatalf("list: %q %v", b, err)
 	}
+	// an identifier with dots and underscores, a name and a description: both go in the repository, with the skin
+	check(do("POST", ask, "boss@example.org", `{"name":"acme.prod_1","title":"`+strings.Repeat("x", 129)+`","visibility":"private"}`), 400, "title")
+	check(do("POST", ask, "boss@example.org", `{"name":"a..b","visibility":"private"}`), 400, "name")
+	check(do("POST", ask, "boss@example.org", `{"name":"acme.prod_1","title":"Acme: l'été","description":"Les serveurs","visibility":"private"}`), 200, `"accepted":true`)
+	if n := s.CreateProjects(); n != 1 {
+		t.Fatalf("made %d, wanted 1", n)
+	}
+	out, err := exec.Command(bin, "sql", "--readonly", "-R", filepath.Join(repos, "fossil", "acme.prod_1.fossil"),
+		"SELECT group_concat(name||'='||CASE name WHEN 'header' THEN instr(value,'cm-bar')>0 ELSE value END, ';') FROM (SELECT name,value FROM config WHERE name IN ('header','project-name','project-description','email-url','index-page') ORDER BY name)").CombinedOutput()
+	if err != nil || !strings.Contains(string(out), "header=1") || !strings.Contains(string(out), "email-url=https://hub.example.org/f/acme.prod_1") || !strings.Contains(string(out), "index-page=/wiki?name=index") || !strings.Contains(string(out), "project-description=Les serveurs") || !strings.Contains(string(out), "été") {
+		t.Errorf("repository: %v %s", err, out)
+	}
 	check(do("GET", "/", "boss@example.org", ""), 200, `href="/f/atelier/"`)
-	check(do("GET", "/f/atelier/home", "boss@example.org", ""), 200, `<base href="https://hub.example.org/f/atelier/home">`)
+	check(do("GET", "/f/atelier/wiki?name=index", "boss@example.org", ""), 200, `<base href="https://hub.example.org/f/atelier/wiki`)
 	check(do("GET", "/f/fossil/atelier/home", "stranger@example.org", ""), 403, "")
 	check(do("GET", "/admin/p/atelier", "boss@example.org", ""), 200, `<base href="/admin/">`)
 	for path, to := range map[string]string{"/admin/atelier": "/admin/p/atelier", "/admin/access/nouveau?project=abc": "/admin/access/new?project=abc"} {

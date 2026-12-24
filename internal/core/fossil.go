@@ -165,6 +165,12 @@ func InitGroup(name, dir string) (string, error) { return InitFrom(name, dir, ""
 
 // InitFrom starts a project from a template (its id, "" for an empty project) in a language.
 func InitFrom(name, dir, template, lang string) (string, error) {
+	return InitProject(name, dir, template, lang, "", "")
+}
+
+// InitProject is InitFrom with the project's name (title) and description. The new project
+// gets ConfigMagic's current skin.
+func InitProject(name, dir, template, lang, title, description string) (string, error) {
 	if !projectKeyRe.MatchString(name) {
 		return "", errKey
 	}
@@ -235,6 +241,11 @@ func InitFrom(name, dir, template, lang string) (string, error) {
 			return "", err
 		}
 	}
+	// best effort: the project is made either way, and the skin can be applied again
+	if strings.TrimSpace(title) == "" {
+		title = name
+	}
+	_ = DressProject(dir, "", NewProject{Title: title, Description: description, Lang: lang, URL: strings.TrimRight(CloneBase(), "/") + "/" + Slug(name), Skin: SkinOptions{Lang: SkinLang(lang)}})
 	reg[name] = dir
 	if err := saveRegistry(reg); err != nil {
 		return "", err
