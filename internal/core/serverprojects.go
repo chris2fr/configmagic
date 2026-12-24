@@ -202,7 +202,7 @@ func SetCloneServer(address string) error {
 }
 
 // defaultNewProjectPage is where ConfigMagic's hub takes requests for new projects.
-const defaultNewProjectPage = "https://hub.configmagic.com/access/new"
+const defaultNewProjectPage = "https://hub.configmagic.com/admin/access/new"
 
 // NewProjectPage is the page of the hub server where a new project is asked for.
 func NewProjectPage() (string, error) {

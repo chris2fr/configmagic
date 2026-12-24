@@ -4,7 +4,7 @@ import "testing"
 
 func TestServerDefaults(t *testing.T) {
 	d := Defaults()
-	if d.Server != "https://hub.configmagic.com/" || d.Issuer != "https://key.resdigita.org/realms/master" || d.ClientID != "configmagic-cli" {
+	if d.Server != "https://hub.configmagic.com/f/" || d.Issuer != "https://key.resdigita.org/realms/master" || d.ClientID != "configmagic-cli" {
 		t.Errorf("%+v", d)
 	}
 }

@@ -12,58 +12,118 @@ import (
 )
 
 // ConfigMagic Hub: every part of the server behind one address. The front door answers at the
-// root (the list of projects, and Fossil itself at /<project>/), the administration site under
-// /admin/ (one project: /admin/p/<project>) and "access" under /access/. One sign-in covers
-// them all. The console is not part of it: it stays a service of its own.
+// root (the list of projects) and Fossil itself at /f/<project>/; the administration site,
+// with the requests for access, is under /admin/ (one project: /admin/p/<project>, asking:
+// /admin/access); the console, where it is turned on, under /console/<project>. One sign-in
+// covers them all.
 
-// HubReserved are the names the hub answers itself: a project of the same name cannot be
-// reached through it.
-var HubReserved = []string{"admin", "access", "api", "auth", "logout"}
+// FossilPrefix is where the hub serves the projects themselves.
+const FossilPrefix = "/f"
 
-// Shadowed lists the projects the hub cannot serve because of their names.
+// HubReserved are first parts of a project's name that cannot be reached under the server's
+// old name, where "/<project>" is passed on to "/f/<project>".
+var HubReserved = []string{"f"}
+
+// Shadowed lists the projects whose old addresses would not lead to them.
 func (s *Server) Shadowed() []string {
 	var out []string
 	for _, p := range s.projects() {
-		if slices.Contains(HubReserved, firstSegment("/"+p)) {
+		if slices.Contains(HubReserved, firstSegment("/"+s.urlName(p))) {
 			out = append(out, p)
 		}
 	}
 	return out
 }
 
-// HubHandler serves the whole hub.
-func (s *Server) HubHandler() (http.Handler, error) {
-	s.hub = true
+// fossilPath is the part of a request's path that names a project and a page of it: on the hub,
+// what follows /f.
+func (s *Server) fossilPath(p string) (string, bool) {
+	if !s.hub {
+		return p, true
+	}
+	rest, ok := strings.CutPrefix(p, FossilPrefix+"/")
+	return "/" + rest, ok
+}
+
+// HubHandler serves the whole hub. console is the console's handler, or nil.
+func (s *Server) HubHandler(console http.Handler) (http.Handler, error) {
+	s.hub, s.console = true, console != nil
 	front, err := s.FrontHandler()
 	if err != nil {
 		return nil, err
 	}
 	mux := http.NewServeMux()
-	section := func(prefix string, inner http.Handler, isPage func(rest string) bool) {
-		mux.Handle(prefix+"/", s.hubSection(prefix, inner, isPage))
-		mux.HandleFunc(prefix, func(w http.ResponseWriter, r *http.Request) {
-			to := prefix + "/"
+	to := func(address string, code int) http.HandlerFunc {
+		return func(w http.ResponseWriter, r *http.Request) {
+			a := address
 			if r.URL.RawQuery != "" {
-				to += "?" + r.URL.RawQuery
+				a += "?" + r.URL.RawQuery
 			}
-			http.Redirect(w, r, to, http.StatusMovedPermanently)
-		})
-	}
-	admin := s.Handler()
-	section("/admin", s.adminByName(admin), func(rest string) bool {
-		return rest == "/" || (strings.HasPrefix(rest, "/p/") && projectPage(strings.TrimPrefix(rest, "/p")))
-	})
-	// the address the programs ask a new project at, with its name in "project"
-	mux.HandleFunc("/access/nouveau", func(w http.ResponseWriter, r *http.Request) {
-		to := "/access/new"
-		if r.URL.RawQuery != "" {
-			to += "?" + r.URL.RawQuery
+			http.Redirect(w, r, a, code)
 		}
-		http.Redirect(w, r, to, http.StatusFound)
+	}
+	admin, requests := s.adminByName(s.Handler()), s.RequestHandler()
+	// one handler for /admin/: it sees paths without the prefix
+	both := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch p := r.URL.Path; {
+		case p == "/access" || p == "/access/" || p == "/access/new":
+			s.hubRequestPage(w, r, requests)
+		case p == "/access/nouveau": // the address the programs ask a new project at
+			to("/admin/access/new", http.StatusFound)(w, r)
+		case p == "/api/request" || strings.HasPrefix(p, "/api/request/"):
+			requests.ServeHTTP(w, r)
+		case strings.HasPrefix(p, "/access/api/request"): // apps take the request page's address as their base
+			http.StripPrefix("/access", requests).ServeHTTP(w, r)
+		default:
+			admin.ServeHTTP(w, r)
+		}
 	})
-	section("/access", s.RequestHandler(), func(rest string) bool { return rest == "/" || (rest == "/new" && s.mayCreateProjects()) })
+	mux.Handle("/admin/", s.hubSection("/admin", both, func(rest string) bool {
+		return rest == "/" || (strings.HasPrefix(rest, "/p/") && projectPage(strings.TrimPrefix(rest, "/p")))
+	}, s.mayUseAdminPage))
+	mux.HandleFunc("/admin", to("/admin/", http.StatusMovedPermanently))
+	if console != nil {
+		mux.Handle("/console/", s.hubSection("/console", console, projectPageOrRoot, nil))
+		mux.HandleFunc("/console", to("/console/", http.StatusMovedPermanently))
+	}
+	// where access was asked before it became part of the administration site
+	for from, at := range map[string]string{"/access": "/admin/access", "/access/{$}": "/admin/access", "/access/new": "/admin/access/new", "/access/nouveau": "/admin/access/new"} {
+		mux.HandleFunc(from, to(at, http.StatusTemporaryRedirect))
+	}
+	mux.HandleFunc(FossilPrefix, to("/", http.StatusMovedPermanently))
+	mux.HandleFunc(FossilPrefix+"/{$}", to("/", http.StatusFound))
 	mux.Handle("/", front)
 	return mux, nil
+}
+
+func projectPageOrRoot(p string) bool { return p == "/" || projectPage(p) }
+
+// mayUseAdminPage sends a person who administers nothing there to where access is asked for.
+// It sees the path without /admin, and says whether it answered.
+func (s *Server) mayUseAdminPage(w http.ResponseWriter, r *http.Request, email, rest string) bool {
+	at := "/admin/access"
+	if name, ok := strings.CutPrefix(rest, "/p/"); ok {
+		if s.MayAdminister(email, s.fullName(strings.Trim(name, "/"))) {
+			return false
+		}
+		at += "?project=" + url.QueryEscape(strings.Trim(name, "/"))
+	} else if list, global := s.visible(email); global || len(list) > 0 {
+		return false
+	}
+	http.Redirect(w, r, at, http.StatusFound)
+	return true
+}
+
+// hubRequestPage is the page where access is asked for, under /admin/.
+func (s *Server) hubRequestPage(w http.ResponseWriter, r *http.Request, requests http.Handler) {
+	r2 := r.Clone(r.Context())
+	r2.URL.Path, r2.URL.RawPath = "/", ""
+	if r.URL.Path == "/access/new" {
+		r2.URL.Path = "/new"
+	}
+	page := &buffered{header: http.Header{}, code: http.StatusOK}
+	requests.ServeHTTP(page, r2)
+	page.send(w, "/admin/")
 }
 
 // adminByName sends /admin/<project>, the address clients make by adding a project's name to
@@ -83,35 +143,42 @@ func (s *Server) adminByName(inner http.Handler) http.Handler {
 
 // hubSection serves one part under prefix. Its own handler sees paths without the prefix; its
 // page is told where it is (<base>), and a visitor who is not signed in is sent to sign in and
-// back to the address that was asked for.
-func (s *Server) hubSection(prefix string, inner http.Handler, isPage func(string) bool) http.Handler {
+// back to the address that was asked for. instead may answer in the page's place.
+func (s *Server) hubSection(prefix string, inner http.Handler, isPage func(string) bool, instead func(w http.ResponseWriter, r *http.Request, email, rest string) bool) http.Handler {
 	stripped := http.StripPrefix(prefix, inner)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodGet || !isPage(strings.TrimPrefix(r.URL.Path, prefix)) {
+		rest := strings.TrimPrefix(r.URL.Path, prefix)
+		if r.Method != http.MethodGet || !isPage(rest) {
 			stripped.ServeHTTP(w, r)
 			return
 		}
-		if _, ok := s.identity(r); !ok {
+		email, ok := s.identity(r)
+		if !ok {
 			if ch, ok := s.cfg.Auth.(auth.Challenger); ok && ch.Challenge(w, r) {
 				return
 			}
 			http.Error(w, "sign in through the team's single sign-on", http.StatusUnauthorized)
 			return
 		}
+		if instead != nil && instead(w, r, email, rest) {
+			return
+		}
 		r2 := r.Clone(r.Context())
 		r2.URL.Path, r2.URL.RawPath = "/", ""
-		if rest := strings.TrimPrefix(r.URL.Path, prefix); rest == "/new" {
-			r2.URL.Path = rest
-		}
 		page := &buffered{header: http.Header{}, code: http.StatusOK}
 		inner.ServeHTTP(page, r2)
-		for k, v := range page.header {
-			w.Header()[k] = v
-		}
-		w.Header().Del("Content-Length")
-		w.WriteHeader(page.code)
-		_, _ = w.Write(bytes.Replace(page.body.Bytes(), []byte(`<base href="/">`), []byte(`<base href="`+html.EscapeString(prefix)+`/">`), 1))
+		page.send(w, prefix+"/")
 	})
+}
+
+// send passes a held page on, telling it that it is at base.
+func (b *buffered) send(w http.ResponseWriter, base string) {
+	for k, v := range b.header {
+		w.Header()[k] = v
+	}
+	w.Header().Del("Content-Length")
+	w.WriteHeader(b.code)
+	_, _ = w.Write(bytes.Replace(b.body.Bytes(), []byte(`<base href="/">`), []byte(`<base href="`+html.EscapeString(base)+`">`), 1))
 }
 
 // urlName is a project's path on the hub: without the root folder.
@@ -144,3 +211,9 @@ type buffered struct {
 func (b *buffered) Header() http.Header         { return b.header }
 func (b *buffered) WriteHeader(code int)        { b.code = code }
 func (b *buffered) Write(p []byte) (int, error) { return b.body.Write(p) }
+
+// Identity is the signed-in person of a request.
+func (s *Server) Identity(r *http.Request) (string, bool) { return s.identity(r) }
+
+// ProjectURL is the public address of a project, or "".
+func (s *Server) ProjectURL(project string) string { return s.projectURL(project) }

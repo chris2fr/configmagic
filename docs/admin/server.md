@@ -267,12 +267,13 @@ In the apps, choosing anything but Off under **Auto-sync** (or `configmagic auto
 
 ## ConfigMagic Hub: one address
 
-`configmagic-hub` (or `configmagic-server hub`) serves everything at one host: the list of projects at `/`, each project at `/<name>/` with the person's sign-in, administration at `/admin/` (one project: `/admin/p/<name>`), access requests at `/access/` and new projects at `/access/new`. It takes the flags of `run`, plus:
+`configmagic-hub` (or `configmagic-server hub`) serves everything at one host: the list of projects at `/`, each project at `/f/<name>/` with the person's sign-in, administration at `/admin/` (one project: `/admin/p/<name>`), with access requests at `/admin/access` and new projects at `/admin/access/new`, and, if you turn it on, the console at `/console/<name>`. Someone who opens an administration page without administering anything there is taken to the request page. It takes the flags of `run`, plus:
 
 | Flag | What it does |
 |---|---|
 | `--public-url` | The address people reach the hub at |
-| `--root-folder fossil` | Serves `<repos>/fossil/<name>.fossil` at `/<name>/` |
+| `--root-folder fossil` | Serves `<repos>/fossil/<name>.fossil` at `/f/<name>/` |
+| `--console-state-dir` | Turns the console on, keeping its working copies in this folder |
 | `--new-projects` | Lets people ask for a project, and creates the accepted ones (`--requests-dir` must be a folder named `demandes`) |
 | `--new-projects-fileedit-glob` | Files of a new project that may be edited in the browser |
 
@@ -280,7 +281,7 @@ In the apps, choosing anything but Off under **Auto-sync** (or `configmagic auto
 configmagic-hub --config hub.json --public-url https://hub.example.org --root-folder fossil --new-projects
 ```
 
-`admin`, `access`, `api`, `auth` and `logout` cannot be used as project names. The console is not part of the hub.
+The console can write to every repository, like the hub itself: here it is not a separate service with no network, as the `console` module makes it. A project named `f` would not be reachable under the server's old name.
 
 ### NixOS
 
@@ -334,20 +335,23 @@ services.configmagic.hub = {
     depots = ["fossil.example.org"];
     admin = ["admin.example.org"];
     acces = ["acces.example.org"];
+    console = ["console.example.org"];
   };
   reprendre = {
     # jetons = "/var/lib/configmagic-admin/jetons.json";   # without jetonsPartages
     demandes = "/var/lib/configmagic-acces/demandes";
+    console = "/var/lib/configmagic-console";   # uncommitted work
   };
+  console = true;
   comptes = "5m";   # the accounts from the lists, which the doors made until now
 };
 ```
 
-In the same change, turn off what served those names (the `admin` and `acces` modules and the `projects` entry of `doors`); the module refuses a name that another one still serves. Keep the folder of lists and the administrators' file where they are, or point `listes` and `administrateurs` at them.
+In the same change, turn off what served those names (the `admin`, `acces` and `console` modules and the `projects` entry of `doors`); the module refuses a name that another one still serves. Keep the folder of lists and the administrators' file where they are, or point `listes` and `administrateurs` at them.
 
-- **Projects** stay at the same paths: an existing clone has nothing to change.
+- **Projects:** `fossil.example.org/<name>` is answered as `/f/<name>`, so an existing clone has nothing to change.
 - **Browsers** are sent from the old addresses to the new ones, and sign in once.
 - **Programs** asking the old addresses are answered there, with their token.
-- **Tokens, keys and pending requests** are taken over once, when the hub first starts with `reprendre` set: set it for the switch, not before.
+- **Tokens, keys, pending requests and the console's copies** are taken over once, when the hub first starts with `reprendre` set: set it for the switch, not before.
 
 To go back, turn the old modules on again and take these lines out; the old state is left untouched. Tokens made on the hub meanwhile do not work on the old site.

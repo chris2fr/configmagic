@@ -224,11 +224,11 @@ LOGO = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC
 def barre(lang, ici="", accueil=False):
     l = "en" if lang == "en" else "fr"
     liens = (("www", f"https://www.configmagic.com/{l}/"), ("Public", "https://public.configmagic.com/"), ("Distant" if l == "fr" else "Remote", "https://hub.configmagic.com/"),
-             ("Accès" if l == "fr" else "Access", "https://hub.configmagic.com/access/"), ("Admin", "https://hub.configmagic.com/admin/"), ("Console", "https://console.configmagic.com/"), ("resdigita.org", "https://resdigita.org/"))
+             ("Admin", "https://hub.configmagic.com/admin/"), ("Console", "https://hub.configmagic.com/console/"), ("resdigita.org", "https://resdigita.org/"))
     items = []
     for nom, url in liens:
         a = f'<a href="{html.escape(url)}">{html.escape(nom)}</a>'
-        if nom == ici or (ici == "Accès" and nom == "Access") or (ici == "Remote" and nom == "Distant"):
+        if nom == ici or (ici == "Remote" and nom == "Distant"):
             a = f"<b>{html.escape(nom)}</b>" if accueil else f"<b>{a}</b>"
         items.append(a)
     return (f'<div class="cm-bar"><a class="cm-brand" href="https://www.configmagic.com/"><img src="{LOGO}" alt="" width="38" height="30">ConfigMagic</a>'
@@ -239,7 +239,7 @@ def barre(lang, ici="", accueil=False):
 VERSION = "0.4.0-rc2"
 
 
-def page(lang, courriel, corps, projet_choisi="", service="", titre=None, ici="Accès", accueil=True):
+def page(lang, courriel, corps, projet_choisi="", service="", titre=None, ici="Admin", accueil=True):
     t = T[lang]
     titre = titre or t["titre"]
     haut = [(t["mes"], MES_DEPOTS_URL)]

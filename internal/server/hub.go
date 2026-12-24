@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"net/http"
+	"net/url"
 	"os"
 	"os/signal"
 	"path/filepath"
@@ -16,15 +18,17 @@ import (
 
 	"github.com/chris2fr/configmagic/internal/adminsrv"
 	"github.com/chris2fr/configmagic/internal/auth"
+	"github.com/chris2fr/configmagic/internal/console"
 )
 
 // HubService is ConfigMagic Hub: the projects, the administration site and "access" behind one
 // address.
 type HubService struct {
-	cfg    adminsrv.Config
-	listen string
-	out    io.Writer
-	errOut io.Writer
+	cfg          adminsrv.Config
+	consoleState string // "" for no console
+	listen       string
+	out          io.Writer
+	errOut       io.Writer
 	// Started receives the address the hub is listening on once it is (tests use it).
 	Started chan string
 }
@@ -35,7 +39,17 @@ func (h *HubService) Name() string { return "hub" }
 // Run serves until ctx is cancelled.
 func (h *HubService) Run(ctx context.Context) error {
 	s := adminsrv.New(h.cfg)
-	handler, err := s.HubHandler()
+	var work *console.Console
+	var pages http.Handler
+	if h.consoleState != "" {
+		var err error
+		if work, err = newHubConsole(h.consoleState, h.cfg, s); err != nil {
+			return err
+		}
+		pages = work.Handler(s.Identity)
+		go tidy(ctx, work)
+	}
+	handler, err := s.HubHandler(pages)
 	if err != nil {
 		return err
 	}
@@ -73,12 +87,13 @@ func (h *HubService) Run(ctx context.Context) error {
 // NewHubService reads the flags of the hub: those of the administration site, plus
 // --public-url.
 func NewHubService(prog string, args []string, out, errOut io.Writer) (*HubService, error) {
-	var public, root, fileedit string
+	var public, root, fileedit, consoleState string
 	var newProjects bool
 	cfg, listen, err := adminFlags(prog, args, errOut, func(fs *flag.FlagSet) {
+		fs.StringVar(&consoleState, "console-state-dir", "", "turns the console on at /console/: the folder it keeps its working copies in")
 		fs.StringVar(&public, "public-url", "", "the address people reach the hub at, such as https://hub.example.org (told to the apps and used in refusals)")
-		fs.StringVar(&root, "root-folder", "", "a folder of --repos whose projects are served at /<name> (new projects are made there)")
-		fs.BoolVar(&newProjects, "new-projects", false, "let people ask for new projects at /access/new and make the accepted ones (needs --requests-dir, a folder named demandes)")
+		fs.StringVar(&root, "root-folder", "", "a folder of --repos whose projects are served at /f/<name> (new projects are made there)")
+		fs.BoolVar(&newProjects, "new-projects", false, "let people ask for new projects at /admin/access/new and make the accepted ones (needs --requests-dir, a folder named demandes)")
 		fs.StringVar(&fileedit, "new-projects-fileedit-glob", "", "files of a new project that may be edited in the browser, such as *.md,*.txt")
 	})
 	if err != nil {
@@ -116,11 +131,14 @@ func NewHubService(prog string, args []string, out, errOut io.Writer) (*HubServi
 			cfg.Discovery.AdminURL = public + "/admin/"
 		}
 		if cfg.Discovery.RequestURL == "" {
-			cfg.Discovery.RequestURL = public + "/access/"
+			cfg.Discovery.RequestURL = public + "/admin/access"
 		}
 		cfg.FrontHTTPS = cfg.FrontHTTPS || strings.HasPrefix(public, "https://")
+		if consoleState != "" && len(cfg.ConsoleURLs) == 0 {
+			cfg.ConsoleURLs = []string{"*=" + public + "/console/*"}
+		}
 	}
-	return &HubService{cfg: cfg, listen: listen, out: out, errOut: errOut}, nil
+	return &HubService{cfg: cfg, consoleState: consoleState, listen: listen, out: out, errOut: errOut}, nil
 }
 
 // RunHub runs the hub and its background services until ctx is cancelled.
@@ -139,12 +157,46 @@ func RunHub(ctx context.Context, prog string, args []string, out, errOut io.Writ
 	return RunServices(ctx, services...)
 }
 
+// newHubConsole is the console as part of the hub: it asks s who may write, and links to the
+// project's other views there.
+func newHubConsole(state string, cfg adminsrv.Config, s *adminsrv.Server) (*console.Console, error) {
+	c := console.Config{StateDir: state, Version: cfg.Version}
+	c.Defaults()
+	if cfg.AuditFile != "" {
+		c.Audit = cfg.AuditFile
+	}
+	c.Links = func(email, project string) console.Links {
+		name := strings.TrimPrefix(project, cfg.RootFolder+"/")
+		l := console.Links{Fossil: s.ProjectURL(project)}
+		if cfg.PublicURL != "" {
+			l.Access = cfg.PublicURL + "/admin/access?project=" + url.QueryEscape(name)
+			if s.MayAdminister(email, project) {
+				l.Admin = cfg.PublicURL + "/admin/p/" + (&url.URL{Path: name}).EscapedPath()
+			}
+		}
+		return l
+	}
+	return console.New(c, s)
+}
+
+// tidy removes working copies left unused, once a day.
+func tidy(ctx context.Context, c *console.Console) {
+	for {
+		c.Tidy()
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(24 * time.Hour):
+		}
+	}
+}
+
 // HubMain is the command line of configmagic-hub: it runs the hub, and knows the other
-// commands of configmagic-server (users, accounts, hostlist, check, template...), except the
-// console, which belongs to the configmagic program (configmagic serve-console).
+// commands of configmagic-server (users, accounts, hostlist, check, template...). Its console is
+// not a command: it is served at /console/ (--console-state-dir).
 func HubMain(version string, args []string, stdout, stderr io.Writer) int {
 	if len(args) > 0 && args[0] == "console" {
-		fmt.Fprintln(stderr, "configmagic-hub has no console: use configmagic serve-console")
+		fmt.Fprintln(stderr, "configmagic-hub serves the console itself: give it --console-state-dir")
 		return 2
 	}
 	if len(args) > 0 && !strings.HasPrefix(args[0], "-") && args[0] != "run" {

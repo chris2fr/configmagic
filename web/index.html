@@ -171,7 +171,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
     <button type="button" data-page="new" id="newbtn">New Project</button>
   </nav>
   <div class="actions browser"><button id="inbrowser" hidden>Open in browser</button></div>
-  <p class="muted sites-row side-sites"><a href="https://www.configmagic.com/" data-site="site-www">www</a> | <a href="https://public.configmagic.com/" data-site="site-public">Public</a> | <a href="https://hub.configmagic.com/" data-site="site-fossil">Remote</a> | <a href="https://hub.configmagic.com/access/" data-site="site-access">Access</a> | <a href="https://hub.configmagic.com/admin/" data-site="site-admin">Admin</a> | <a href="https://console.configmagic.com/" data-site="site-console">Console</a> | <a href="https://resdigita.org/" data-site="site-editor">resdigita.org</a></p>
+  <p class="muted sites-row side-sites"><a href="https://www.configmagic.com/" data-site="site-www">www</a> | <a href="https://public.configmagic.com/" data-site="site-public">Public</a> | <a href="https://hub.configmagic.com/" data-site="site-fossil">Remote</a> | <a href="https://hub.configmagic.com/admin/" data-site="site-admin">Admin</a> | <a href="https://hub.configmagic.com/console/" data-site="site-console">Console</a> | <a href="https://resdigita.org/" data-site="site-editor">resdigita.org</a></p>
   </aside>
 <main id="main" tabindex="-1">
   <div id="topbar"><button type="button" id="sidetoggle" aria-controls="side" aria-label="Show or hide the side bar" title="Show or hide the side bar">☰</button><h1 id="ptitle" hidden></h1><div id="headsync" hidden><button type="button" id="hsync" class="primary">Sync</button><button type="button" id="hauto" class="link"></button></div></div>
@@ -305,7 +305,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <p id="about-version" class="muted"></p>
   <p>Configuration management on top of Fossil: document where things are, never the secrets themselves.</p>
   <p><a href="https://www.configmagic.com/" id="about-site">www.configmagic.com</a> · <a href="https://www.configmagic.com/sites/" id="about-sites">The ConfigMagic sites</a></p>
-  <p class="muted sites-row"><a href="https://www.configmagic.com/" data-site="site-www">www</a> | <a href="https://public.configmagic.com/" data-site="site-public">Public</a> | <a href="https://hub.configmagic.com/" data-site="site-fossil">Remote</a> | <a href="https://hub.configmagic.com/access/" data-site="site-access">Access</a> | <a href="https://hub.configmagic.com/admin/" data-site="site-admin">Admin</a> | <a href="https://console.configmagic.com/" data-site="site-console">Console</a> | <a href="https://resdigita.org/" data-site="site-editor">resdigita.org</a></p>
+  <p class="muted sites-row"><a href="https://www.configmagic.com/" data-site="site-www">www</a> | <a href="https://public.configmagic.com/" data-site="site-public">Public</a> | <a href="https://hub.configmagic.com/" data-site="site-fossil">Remote</a> | <a href="https://hub.configmagic.com/admin/" data-site="site-admin">Admin</a> | <a href="https://hub.configmagic.com/console/" data-site="site-console">Console</a> | <a href="https://resdigita.org/" data-site="site-editor">resdigita.org</a></p>
   <div class="row end"><button class="primary" id="about-close">Close</button></div>
 </dialog>
 <div id="msg" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -1506,7 +1506,7 @@ const select = guard(async (name, keep) => {
   $('publishnew').onclick = guard(async () => {
     const address = ((await api('remote', { group: name })).text.match(/https?:\/\/\S+/) || [''])[0];
     const wanted = $('rname').value.trim() || slug(name);
-    if (address && !hubPrefix(address, hub)) { openURL('https://hub.configmagic.com/access/new?project=' + encodeURIComponent(nameOf(address))); return; }
+    if (address && !hubPrefix(address, hub)) { openURL('https://hub.configmagic.com/admin/access/new?project=' + encodeURIComponent(nameOf(address))); return; }
     const w = bound ? null : window.open('', '_blank');
     try {
       const r = await api('askcreate', { group: name, name: wanted }, true);
@@ -1657,7 +1657,7 @@ function wireSkin(x, on) {
   info();
 }
 // how address starts on the server at hub: with its name, or with the one it had ('' if neither)
-const hubPrefix = (address, hub) => [hub, ...(hub === 'https://hub.configmagic.com/' ? ['https://fossil.configmagic.com/'] : [])].find(p => address.startsWith(p)) || '';
+const hubPrefix = (address, hub) => [hub, ...(hub === 'https://hub.configmagic.com/f/' ? ['https://fossil.configmagic.com/'] : [])].find(p => address.startsWith(p)) || '';
 // the server's copy is reached through the administration site, for those who administer it
 async function remoteSkin(name, hub) {
   const say = text => { if (cur === name && $('rsmsg')) $('rsmsg').textContent = text; };
@@ -1824,7 +1824,7 @@ document.addEventListener('input', e => {
   x.value = v; x.setSelectionRange(at, at);
 }, true);
 // Clone: the name comes first; the address starts as server + slug(name) until typed over.
-let cloneBase = 'https://hub.configmagic.com/', urlTouched = false, nameTouched = false;
+let cloneBase = 'https://hub.configmagic.com/f/', urlTouched = false, nameTouched = false;
 const slug = (n) => n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9._]+/g, '-').replace(/^[-.]+|[-.]+$/g, '');
 function resetClone() { $('clonename').value = ''; $('cloneurl').value = cloneBase; urlTouched = nameTouched = false; }
 async function loadCloneBase() { try { const v = await api('prefs'); if (v.version) $('side-version').textContent = 'ConfigMagic ' + v.version; cloneBase = v.clone_base || cloneBase; inventoryOn = !!(v.prefs && v.prefs.inventory); ordersOn = !!v.prefs?.orders; if (!urlTouched && !$('clonename').value) $('cloneurl').value = cloneBase; } catch (e) {} }
@@ -1844,7 +1844,7 @@ $('clone').onclick = guard(async () => {
 });
 $('newserver').onclick = () => {
   const n = slug($('clonename').value);
-  openURL('https://hub.configmagic.com/access/new' + (n ? '?project=' + encodeURIComponent(n) : ''));
+  openURL('https://hub.configmagic.com/admin/access/new' + (n ? '?project=' + encodeURIComponent(n) : ''));
 };
 $('clone-listed').onclick = () => cloneListed('clone-remote');
 $('clone-reload').onclick = guard(async () => { toast('Loading…'); await loadServerProjects(); });
@@ -1917,7 +1917,7 @@ const ACTIONS = {
   'theme-system': () => setTheme('system'), 'theme-light': () => setTheme('light'), 'theme-dark': () => setTheme('dark'),
   docs: () => openURL(SITE + lang + '/'), sites: () => openURL(SITE + lang + '/sites/'),
   'site-admin': async () => { let u = ''; try { u = ((await api('prefs')).prefs || {}).admin_url || ''; } catch (e) {} openURL(/^https:\/\//.test(u) ? u : 'https://hub.configmagic.com/admin/'); },
-  'site-www': () => openURL('https://www.configmagic.com/'), 'site-public': () => openURL('https://public.configmagic.com/'), 'site-fossil': () => openURL('https://hub.configmagic.com/'), 'site-access': () => openURL('https://hub.configmagic.com/access/'), 'site-console': () => openURL('https://console.configmagic.com/'), 'site-editor': () => openURL('https://resdigita.org/'), 'site-new': () => openURL('https://hub.configmagic.com/access/new'), 'site-project': () => openURL('https://configmagic.configmagic.com/'), source: () => openURL(SRC),
+  'site-www': () => openURL('https://www.configmagic.com/'), 'site-public': () => openURL('https://public.configmagic.com/'), 'site-fossil': () => openURL('https://hub.configmagic.com/'),  'site-access': () => openURL('https://hub.configmagic.com/admin/access'), 'site-console': () => openURL('https://hub.configmagic.com/console/'), 'site-editor': () => openURL('https://resdigita.org/'), 'site-new': () => openURL('https://hub.configmagic.com/admin/access/new'), 'site-project': () => openURL('https://configmagic.configmagic.com/'), source: () => openURL(SRC),
 };
 const doAction = a => guard(async () => { if (ACTIONS[a]) await ACTIONS[a](); })();
 function setTheme(v) { localStorage.setItem('cm_theme', v); applyTheme(v); }
@@ -2148,7 +2148,7 @@ async function openSignin(address) {
   siDefaults = v.defaults || {};
   // asked to sign in somewhere else than one of the team's sites: show those fields
   let host = ''; try { host = new URL(address || cloneBase).host; } catch (e) {}
-  const team = [siDefaults.server, 'https://hub.configmagic.com/admin/', 'https://hub.configmagic.com/access/'].some(u => { try { return new URL(u).host === host; } catch (e) { return false; } });
+  const team = [siDefaults.server, 'https://hub.configmagic.com/admin/'].some(u => { try { return new URL(u).host === host; } catch (e) { return false; } });
   if (host && !team) { $('si-address').value = address || cloneBase; $('si-other').open = true; }
   else if (!$('si-address').value) $('si-address').value = siDefaults.server || '';
   siFillFor($('si-address').value);

@@ -43,19 +43,19 @@ const logo = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcv
 // The one the reader is on (host, path) is bold, and a link only away from its home page.
 func Sites(lang, host, path string) string {
 	www := "https://www.configmagic.com/en/"
-	public, remote, acces, console := "Public", "Remote", "Access", "Console"
+	public, remote, console := "Public", "Remote", "Console"
 	switch lang {
 	case "fr":
-		www, remote, acces = "https://www.configmagic.com/fr/", "Distant", "Accès"
+		www, remote = "https://www.configmagic.com/fr/", "Distant"
 	case "ru":
-		public, remote, acces, console = "Публичные", "Сервер", "Доступ", "Консоль"
+		public, remote, console = "Публичные", "Сервер", "Консоль"
 	}
 	host, _, _ = strings.Cut(host, ":")
 	home := path == "" || path == "/"
 	// on the hub the section is part of where we are
 	if host == "hub.configmagic.com" {
-		if sec, rest, _ := strings.Cut(strings.TrimPrefix(path, "/"), "/"); sec == "admin" || sec == "access" {
-			host, home = host+"/"+sec, rest == ""
+		if sec, rest, _ := strings.Cut(strings.TrimPrefix(path, "/"), "/"); sec == "admin" || sec == "console" {
+			host, home = host+"/"+sec, rest == "" || rest == "access"
 		}
 	}
 	var b strings.Builder
@@ -63,9 +63,8 @@ func Sites(lang, host, path string) string {
 		{"www", www, "www.configmagic.com"},
 		{public, "https://public.configmagic.com/", "public.configmagic.com"},
 		{remote, "https://hub.configmagic.com/", "hub.configmagic.com"},
-		{acces, "https://hub.configmagic.com/access/", "hub.configmagic.com/access"},
 		{"Admin", "https://hub.configmagic.com/admin/", "hub.configmagic.com/admin"},
-		{console, "https://console.configmagic.com/", "console.configmagic.com"},
+		{console, "https://hub.configmagic.com/console/", "hub.configmagic.com/console"},
 		{"resdigita.org", "https://resdigita.org/", ""},
 	} {
 		link := `<a href="` + s[1] + `">` + s[0] + `</a>`

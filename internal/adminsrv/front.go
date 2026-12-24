@@ -83,6 +83,11 @@ func (s *Server) FrontHandler() (http.Handler, error) {
 		}
 	})
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		path, fossil := s.fossilPath(r.URL.Path)
+		if r.URL.Path != "/" && !fossil {
+			http.NotFound(w, r)
+			return
+		}
 		// an access key (auth/keys.go) opens its one project, as the account it stands for
 		if _, key, basic := r.BasicAuth(); basic && strings.HasPrefix(key, auth.KeyPrefix) {
 			login, project, code := s.keyLogin(key, r.URL.EscapedPath())
@@ -134,7 +139,7 @@ func (s *Server) FrontHandler() (http.Handler, error) {
 			return
 		}
 		if project == "" || !s.mayReach(email, project) {
-			s.frontDenied(w, r, firstSegment(r.URL.Path))
+			s.frontDenied(w, r, firstSegment(path))
 			return
 		}
 		s.serveFossil(w, r, bin, project, email)
@@ -160,6 +165,10 @@ func firstSegment(p string) string {
 // projectOfPath finds the project a path belongs to: the longest prefix of up to three
 // parts that is a real repository.
 func (s *Server) projectOfPath(p string) string {
+	p, ok := s.fossilPath(p)
+	if !ok {
+		return ""
+	}
 	parts := strings.Split(strings.Trim(p, "/"), "/")
 	for n := min(len(parts), maxProjectDepth); n >= 1; n-- {
 		cand := strings.Join(parts[:n], "/")
@@ -250,7 +259,11 @@ func (s *Server) frontHomePage(w http.ResponseWriter, r *http.Request, email str
 	}
 	b.WriteString(`<p class="muted">` + who + `</p>`)
 	if s.hub && email != "" {
-		b.WriteString(`<p><a href="/admin/">Admin</a> · <a href="/access/">Access / Accès / Доступ</a></p>`)
+		console := ""
+		if s.console {
+			console = ` · <a href="/console/">Console</a>`
+		}
+		b.WriteString(`<p><a href="/admin/">Admin</a> · <a href="/admin/access">Access / Accès / Доступ</a>` + console + `</p>`)
 	}
 	b.WriteString(`<ul class="list">`)
 	for _, p := range list {
@@ -262,7 +275,7 @@ func (s *Server) frontHomePage(w http.ResponseWriter, r *http.Request, email str
 			label = "protected / protégé / защищённый"
 		}
 		name := s.urlName(p.Name)
-		b.WriteString(`<li><a href="/` + html.EscapeString(name) + `/">` + html.EscapeString(name) + `</a> <small>` + html.EscapeString(label) + `</small>`)
+		b.WriteString(`<li><a href="` + s.fossilHref(name) + `">` + html.EscapeString(name) + `</a> <small>` + html.EscapeString(label) + `</small>`)
 		if p.Description != "" {
 			b.WriteString(`<br><small>` + html.EscapeString(p.Description) + `</small>`)
 		}
@@ -281,6 +294,15 @@ func (s *Server) frontHomePage(w http.ResponseWriter, r *http.Request, email str
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
 	_, _ = w.Write([]byte(pagestyle.Page(r.Host, r.URL.Path, pagestyle.Lang(r.Header.Get("Accept-Language")), firstOr(s.cfg.Discovery.Name, "ConfigMagic"), b.String())))
+}
+
+// fossilHref is the link to a project from a page of this server.
+func (s *Server) fossilHref(name string) string {
+	prefix := ""
+	if s.hub {
+		prefix = FossilPrefix
+	}
+	return prefix + "/" + html.EscapeString(name) + "/"
 }
 
 // scriptFor writes (when it differs) the one-line CGI script Fossil reads and returns its path.
@@ -358,7 +380,11 @@ func (s *Server) serveFossil(w http.ResponseWriter, r *http.Request, bin, projec
 	if s.cfg.FrontHTTPS {
 		env = append(env, "HTTPS=on")
 	}
-	h := &cgi.Handler{Path: bin, Root: "/" + s.urlName(project), Args: []string{"cgi", script}, Dir: s.cfg.StateDir, Env: env}
+	root := "/" + s.urlName(project)
+	if s.hub {
+		root = FossilPrefix + root
+	}
+	h := &cgi.Handler{Path: bin, Root: root, Args: []string{"cgi", script}, Dir: s.cfg.StateDir, Env: env}
 	GuardSecrets(h).ServeHTTP(w, r2)
 }
 

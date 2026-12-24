@@ -44,7 +44,7 @@ func TestHubPaths(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	handler, err := adminsrv.New(h.cfg).HubHandler()
+	handler, err := adminsrv.New(h.cfg).HubHandler(nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -69,11 +69,18 @@ func TestHubPaths(t *testing.T) {
 		{"/admin/api/whoami", "boss@example.org", 200, `"essai"`},
 		{"/admin/icon.svg", "boss@example.org", 200, "<svg"},
 		{"/admin", "boss@example.org", 301, ""},
-		{"/access/", "new@example.org", 200, `<base href="/access/">`},
-		{"/access/api/request/projects", "new@example.org", 200, `"essai"`},
-		{"/", "boss@example.org", 200, `href="/admin/"`},
-		{"/essai/home", "boss@example.org", 200, "boss@example.org"},
-		{"/essai/home", "stranger@example.org", 403, "https://hub.example.org/access/?project=essai"},
+		{"/admin/access", "new@example.org", 200, `<base href="/admin/">`},
+		{"/admin/api/request/projects", "new@example.org", 200, `"essai"`},
+		{"/admin/access/api/request/projects", "new@example.org", 200, `"essai"`},
+		{"/admin/api/request/who", "new@example.org", 200, `"admin":false`},
+		{"/admin/api/request/who", "boss@example.org", 200, `"admin":true`},
+		{"/admin/", "new@example.org", 302, "/admin/access"},
+		{"/admin/p/essai", "new@example.org", 302, "/admin/access?project=essai"},
+		{"/access/?project=essai", "new@example.org", 307, "/admin/access?project=essai"},
+		{"/", "boss@example.org", 200, `href="/f/essai/"`},
+		{"/f/essai/home", "boss@example.org", 200, "boss@example.org"},
+		{"/f/essai/home", "stranger@example.org", 403, "https://hub.example.org/admin/access?project=essai"},
+		{"/essai/home", "boss@example.org", 404, ""},
 		{"/admin/", "", 401, ""},
 		{"/admin/api/whoami", "", 401, ""},
 	} {
@@ -84,7 +91,75 @@ func TestHubPaths(t *testing.T) {
 	}
 }
 
-// Projects in the root folder are at /<name>; a new one is asked for, made and then opened.
+// The console is part of the hub, at /console/, for those who may write to a project.
+func TestHubConsole(t *testing.T) {
+	bin, err := exec.LookPath("fossil")
+	if err != nil {
+		t.Skip("no fossil")
+	}
+	dir, err := os.MkdirTemp("", "hubconsole")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer os.RemoveAll(dir)
+	repos, state := filepath.Join(dir, "repos"), filepath.Join(dir, "state")
+	for _, d := range []string{repos, state} {
+		if err := os.MkdirAll(d, 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Setenv("HOME", dir)
+	t.Setenv("FOSSIL_HOME", dir)
+	t.Setenv("CONFIGMAGIC_FOSSIL", bin)
+	if out, err := exec.Command(bin, "new", "--admin-user", "boss@example.org", filepath.Join(repos, "essai.fossil")).CombinedOutput(); err != nil {
+		t.Fatalf("%v %s", err, out)
+	}
+	admins := filepath.Join(dir, "admins.txt")
+	if err := os.WriteFile(admins, []byte("boss@example.org\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	h, err := NewHubService("hub", []string{"--repos", repos, "--admins", admins, "--state-dir", state, "--public-url", "https://hub.example.org",
+		"--console-state-dir", filepath.Join(dir, "console")}, io.Discard, io.Discard)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := adminsrv.New(h.cfg)
+	work, err := newHubConsole(h.consoleState, h.cfg, s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	handler, err := s.HubHandler(work.Handler(s.Identity))
+	if err != nil {
+		t.Fatal(err)
+	}
+	do := func(method, path, who, body string) *httptest.ResponseRecorder {
+		r := httptest.NewRequest(method, "https://hub.example.org"+path, strings.NewReader(body))
+		r.RemoteAddr = "127.0.0.1:1234"
+		r.Header.Set("Accept", "text/html")
+		r.Header.Set("X-Requested-With", "configmagic")
+		r.Header.Set("X-Forwarded-Email", who)
+		w := httptest.NewRecorder()
+		handler.ServeHTTP(w, r)
+		return w
+	}
+	check := func(w *httptest.ResponseRecorder, code int, holds string) {
+		t.Helper()
+		if w.Code != code || !strings.Contains(w.Body.String(), holds) {
+			t.Fatalf("%d, wanted %d holding %q\n%.400s", w.Code, code, holds, w.Body.String())
+		}
+	}
+	check(do("GET", "/console/", "boss@example.org", ""), 200, `<base href="/console/">`)
+	check(do("GET", "/console/essai", "boss@example.org", ""), 200, `<base href="/console/">`)
+	check(do("GET", "/console/", "", ""), 401, "")
+	check(do("GET", "/console/api/projects", "boss@example.org", ""), 200, `"admin":"https://hub.example.org/admin/p/essai"`)
+	check(do("POST", "/console/api/open", "boss@example.org", `{"project":"essai","area":"shared"}`), 200, "")
+	check(do("POST", "/console/api/save", "boss@example.org", `{"project":"essai","area":"shared","path":"note.txt","text":"one","base":""}`), 200, "")
+	check(do("GET", "/console/api/files?project=essai&area=shared", "boss@example.org", ""), 200, "note.txt")
+	check(do("GET", "/admin/api/whoami", "boss@example.org", ""), 200, `"essai":"https://hub.example.org/console/essai"`)
+	check(do("GET", "/", "boss@example.org", ""), 200, `href="/console/"`)
+}
+
+// Projects in the root folder are at /f/<name>; a new one is asked for, made and then opened.
 func TestHubRootFolderAndNewProject(t *testing.T) {
 	bin, err := exec.LookPath("fossil")
 	if err != nil {
@@ -111,7 +186,7 @@ func TestHubRootFolderAndNewProject(t *testing.T) {
 		t.Fatal(err)
 	}
 	s := adminsrv.New(h.cfg)
-	handler, err := s.HubHandler()
+	handler, err := s.HubHandler(nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -131,8 +206,8 @@ func TestHubRootFolderAndNewProject(t *testing.T) {
 			t.Fatalf("%d, wanted %d holding %q\n%.400s", w.Code, code, holds, w.Body.String())
 		}
 	}
-	const ask = "/access/api/request/new-project"
-	check(do("GET", "/access/new", "new@example.org", ""), 200, `<base href="/access/">`)
+	const ask = "/admin/api/request/new-project"
+	check(do("GET", "/admin/access/new", "new@example.org", ""), 200, `<base href="/admin/">`)
 	check(do("POST", ask, "new@example.org", `{"name":"admin","visibility":"private"}`), 400, "reserved")
 	check(do("POST", ask, "new@example.org", `{"name":"garage","visibility":"private","template":"servers","lang":"fr"}`), 200, `"accepted":false`)
 	check(do("POST", ask, "other@example.org", `{"name":"garage","visibility":"private"}`), 409, "taken")
@@ -146,17 +221,17 @@ func TestHubRootFolderAndNewProject(t *testing.T) {
 	if b, err := os.ReadFile(filepath.Join(emails, "fossil~atelier.txt")); err != nil || string(b) != "boss@example.org\n*@*\n" {
 		t.Fatalf("list: %q %v", b, err)
 	}
-	check(do("GET", "/", "boss@example.org", ""), 200, `href="/atelier/"`)
-	check(do("GET", "/atelier/home", "boss@example.org", ""), 200, `<base href="https://hub.example.org/atelier/home">`)
-	check(do("GET", "/fossil/atelier/home", "stranger@example.org", ""), 403, "")
+	check(do("GET", "/", "boss@example.org", ""), 200, `href="/f/atelier/"`)
+	check(do("GET", "/f/atelier/home", "boss@example.org", ""), 200, `<base href="https://hub.example.org/f/atelier/home">`)
+	check(do("GET", "/f/fossil/atelier/home", "stranger@example.org", ""), 403, "")
 	check(do("GET", "/admin/p/atelier", "boss@example.org", ""), 200, `<base href="/admin/">`)
-	for path, to := range map[string]string{"/admin/atelier": "/admin/p/atelier", "/access/nouveau?project=abc": "/access/new?project=abc"} {
+	for path, to := range map[string]string{"/admin/atelier": "/admin/p/atelier", "/admin/access/nouveau?project=abc": "/admin/access/new?project=abc"} {
 		if w := do("GET", path, "boss@example.org", ""); w.Code != 302 || w.Header().Get("Location") != to {
 			t.Fatalf("%s: %d %s", path, w.Code, w.Header().Get("Location"))
 		}
 	}
-	check(do("GET", "/admin/api/projects", "boss@example.org", ""), 200, `"clone_url":"https://hub.example.org/atelier"`)
-	check(do("GET", "/access/api/request/projects", "boss@example.org", ""), 200, `"url":"/atelier/"`)
+	check(do("GET", "/admin/api/projects", "boss@example.org", ""), 200, `"clone_url":"https://hub.example.org/f/atelier"`)
+	check(do("GET", "/admin/api/request/projects", "boss@example.org", ""), 200, `"url":"/f/atelier/"`)
 }
 
 // An access key opens its one project at the hub, and nothing else.
@@ -200,7 +275,7 @@ func TestHubAccessKey(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	handler, err := adminsrv.New(h.cfg).HubHandler()
+	handler, err := adminsrv.New(h.cfg).HubHandler(nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -218,14 +293,14 @@ func TestHubAccessKey(t *testing.T) {
 	if err := json.Unmarshal(w.Body.Bytes(), &made); err != nil || made.Key == "" {
 		t.Fatalf("no key: %d %s", w.Code, w.Body.String())
 	}
-	for path, code := range map[string]int{"/essai/home": 200, "/autre/home": 403} {
+	for path, code := range map[string]int{"/f/essai/home": 200, "/f/autre/home": 403} {
 		r := httptest.NewRequest("GET", path, nil)
 		r.SetBasicAuth("key", made.Key)
 		if w := do(r); w.Code != code {
 			t.Errorf("%s: %d, wanted %d", path, w.Code, code)
 		}
 	}
-	r = httptest.NewRequest("GET", "/essai/home", nil)
+	r = httptest.NewRequest("GET", "/f/essai/home", nil)
 	r.SetBasicAuth("key", "cmk_wrong")
 	if w := do(r); w.Code != 401 {
 		t.Errorf("wrong key: %d", w.Code)

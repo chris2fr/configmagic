@@ -1,7 +1,7 @@
 // Addresses of a ConfigMagic project: which one a page belongs to, and where its other views are.
 'use strict';
 const ConfigMagic = (() => {
-  const DEFAULTS = { fossil: 'https://hub.configmagic.com/', admin: 'https://hub.configmagic.com/admin/', console: 'https://console.configmagic.com/' };
+  const DEFAULTS = { fossil: 'https://hub.configmagic.com/f/', admin: 'https://hub.configmagic.com/admin/', console: 'https://hub.configmagic.com/console/' };
   // Fossil's own pages, by the name of the button
   const PAGES = [['home', 'home'], ['tickets', 'reportlist'], ['wiki', 'wcontent'], ['forum', 'forum'], ['files', 'dir?ci=trunk'],
     ['history', 'timeline'], ['branches', 'brlist'], ['tags', 'taglist'], ['chat', 'chat']];
@@ -31,8 +31,7 @@ const ConfigMagic = (() => {
     const [site, b] = sites[0], parts = here.slice(b.length).split('/');
     if (site === 'admin' && parts[0] === 'p') parts.shift();
     const name = parts[0];
-    // the hub's own pages are not projects
-    if (site === 'fossil' && ['admin', 'access', 'api', 'auth', 'logout'].includes(name)) return '';
+    if (site === 'admin' && name === 'access') return ''; // where access is asked for, not a project
     return validName(name) ? name : '';
   }
 

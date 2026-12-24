@@ -41,10 +41,10 @@ class Services(unittest.TestCase):
 
     def test_row_of_links(self):
         page = self.get("/", {"X-Forwarded-Email": "a@example.org", "Accept-Language": "en"})
-        order = [page.index(">%s<" % n) for n in ("www", "Public", "Remote", "Access", "Admin", "Console", "resdigita.org")]
+        order = [page.index(">%s<" % n) for n in ("www", "Public", "Remote", "Admin", "Console", "resdigita.org")]
         self.assertEqual(order, sorted(order))
-        self.assertIn("<b>Access</b>", page)
-        self.assertIn("<b>Accès</b>", self.get("/", {"X-Forwarded-Email": "a@example.org"}))
+        self.assertIn("<b>Admin</b>", page)  # asking for access is part of the administration site
+        self.assertNotIn(">Access<", page)
 
     def test_administrator_sees_the_project_requests(self):
         saved = self.acces.NOUVEAUX, self.acces.est_admin

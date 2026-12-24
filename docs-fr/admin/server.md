@@ -267,12 +267,12 @@ Dans les applications, tout choix autre que Désactivée sous **Synchronisation 
 
 ## ConfigMagic Hub : une seule adresse
 
-`configmagic-hub` (ou `configmagic-server hub`) sert tout sur un seul hôte : la liste des projets à `/`, chaque projet à `/<nom>/` avec la connexion de la personne, l’administration à `/admin/` (un projet : `/admin/p/<nom>`), les demandes d’accès à `/access/` et les nouveaux projets à `/access/new`. Il prend les options de `run`, plus :
+`configmagic-hub` (ou `configmagic-server hub`) sert tout sur un seul hôte : la liste des projets à `/`, chaque projet à `/f/<nom>/` avec la connexion de la personne, l’administration à `/admin/` (un projet : `/admin/p/<nom>`), les demandes d’accès à `/admin/access` et les nouveaux projets à `/admin/access/new`. Il prend les options de `run`, plus :
 
 | Option | Ce qu’elle fait |
 |---|---|
 | `--public-url` | L’adresse à laquelle on joint le hub |
-| `--root-folder fossil` | Sert `<repos>/fossil/<nom>.fossil` à `/<nom>/` |
+| `--root-folder fossil` | Sert `<repos>/fossil/<nom>.fossil` à `/f/<nom>/` |
 | `--new-projects` | Permet de demander un projet, et crée ceux qui sont acceptés (`--requests-dir` doit être un dossier nommé `demandes`) |
 | `--new-projects-fileedit-glob` | Les fichiers d’un nouveau projet modifiables dans le navigateur |
 
@@ -280,7 +280,7 @@ Dans les applications, tout choix autre que Désactivée sous **Synchronisation 
 configmagic-hub --config hub.json --public-url https://hub.example.org --root-folder fossil --new-projects
 ```
 
-`admin`, `access`, `api`, `auth` et `logout` ne peuvent pas servir de noms de projet. La console ne fait pas partie du hub.
+La console, si on l’active (`--console-state-dir`), est à `/console/<nom>` ; elle peut écrire dans tous les dépôts, comme le hub lui-même. Une page d’administration ouverte par quelqu’un qui n’administre rien là mène à la demande d’accès. Un projet nommé `f` ne serait pas accessible sous l’ancien nom du serveur.
 
 ### NixOS
 
@@ -334,20 +334,23 @@ services.configmagic.hub = {
     depots = ["fossil.example.org"];
     admin = ["admin.example.org"];
     acces = ["acces.example.org"];
+    console = ["console.example.org"];
   };
   reprendre = {
     # jetons = "/var/lib/configmagic-admin/jetons.json";   # sans jetonsPartages
     demandes = "/var/lib/configmagic-acces/demandes";
+    console = "/var/lib/configmagic-console";   # le travail non validé
   };
+  console = true;
   comptes = "5m";   # les comptes d’après les listes, que les portes créaient jusqu’ici
 };
 ```
 
-Dans le même changement, désactiver ce qui servait ces noms (les modules `admin` et `acces`, l’entrée `projects` de `doors`) ; le module refuse un nom qu’un autre sert encore. Garder le dossier des listes et le fichier des administrateurs où ils sont, ou pointer `listes` et `administrateurs` dessus.
+Dans le même changement, désactiver ce qui servait ces noms (les modules `admin`, `acces` et `console`, l’entrée `projects` de `doors`) ; le module refuse un nom qu’un autre sert encore. Garder le dossier des listes et le fichier des administrateurs où ils sont, ou pointer `listes` et `administrateurs` dessus.
 
-- **Les projets** restent aux mêmes chemins : un clone existant n’a rien à changer.
+- **Les projets :** `fossil.example.org/<nom>` reçoit la réponse de `/f/<nom>`, si bien qu’un clone existant n’a rien à changer.
 - **Les navigateurs** sont envoyés des anciennes adresses vers les nouvelles, et se connectent une fois.
 - **Les programmes** qui interrogent les anciennes adresses reçoivent leur réponse là, avec leur jeton.
-- **Jetons, clés et demandes en attente** sont repris une fois, au premier démarrage du hub avec `reprendre` : le poser à la bascule, pas avant.
+- **Jetons, clés, demandes en attente et copies de la console** sont repris une fois, au premier démarrage du hub avec `reprendre` : le poser à la bascule, pas avant.
 
 Pour revenir en arrière, réactiver les anciens modules et retirer ces lignes ; l’ancien état n’a pas été touché. Les jetons faits entre-temps sur le hub ne valent pas sur l’ancien site.

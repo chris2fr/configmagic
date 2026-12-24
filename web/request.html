@@ -40,6 +40,7 @@ h2{font-size:1rem}#list{list-style:none;padding:0;max-height:20rem;overflow:auto
 <button class="primary" id="npgo" data-i="npsend">Request creation</button>
 </form>
 <p id="out" role="status"></p>
+<p id="goadmin" hidden><a href="./">Administration</a></p>
 <p id="back" hidden><a href="./" data-i="back">Back to access requests</a></p>
 <p id="newp" hidden><span data-i="newq">The project does not exist yet?</span> <a id="newa" href="#" data-i="newlink">Create a project</a></p>
 <p id="ver" class="muted" hidden></p>
@@ -53,6 +54,8 @@ function i18n(){document.documentElement.lang=lang;if(typeof sites=="function")s
 $("en").onclick=()=>{lang="en";localStorage.cmlang=lang;i18n()};$("fr").onclick=()=>{lang="fr";localStorage.cmlang=lang;i18n()};$("ru").onclick=()=>{lang="ru";localStorage.cmlang=lang;i18n()};
 let projects=[];
 const isNew=location.pathname.endsWith("/new");
+// on the hub this page is part of the administration site, at access
+if(/\/admin\/access(\/|$)/.test(location.pathname))document.querySelector('[data-i="back"]').href="access";
 if(isNew)document.getElementById("npn").value=(new URLSearchParams(location.search).get("project")||"").toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,32);
 function newProject(){document.title=t("newlink");document.querySelector('[data-i="title"]').textContent=t("newlink");$("f").hidden=$("all").hidden=$("newp").hidden=true;$("back").hidden=false;
  fetch("api/request/new-project?lang="+lang).then(r=>r.json()).then(d=>{if(!d.enabled){$("np").hidden=true;$("out").textContent=t("npoff");return}
@@ -71,13 +74,13 @@ function load(){fetch("api/request/projects").then(r=>r.json()).then(d=>{project
 // a project's name is typed in lowercase letters, digits, _ - and . (a folder may come before it)
 $("proj").oninput=()=>{const x=$("proj"),v=x.value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,"-").replace(/[^a-z0-9._\/-]/g,"");if(v!==x.value)x.value=v};
 const q=new URLSearchParams(location.search);$("proj").value=q.get("project")||"";
-fetch("api/request/who").then(r=>r.json()).then(d=>{email=d.email||"";if(d.version){$("ver").textContent="ConfigMagic "+d.version;$("ver").hidden=false}if(d.new_url&&!isNew){$("newa").href=d.new_url;$("newp").hidden=false}i18n()}).catch(()=>{});
+fetch("api/request/who").then(r=>r.json()).then(d=>{email=d.email||"";if(d.version){$("ver").textContent="ConfigMagic "+d.version;$("ver").hidden=false}if(d.admin)$("goadmin").hidden=false;if(d.new_url&&!isNew){$("newa").href=d.new_url;$("newp").hidden=false}i18n()}).catch(()=>{});
 $("f").onsubmit=async e=>{e.preventDefault();$("out").textContent="";$("go").disabled=true;
  try{const r=await fetch("api/request",{method:"POST",headers:{"Content-Type":"application/json","X-Requested-With":"configmagic"},body:JSON.stringify({project:$("proj").value.trim(),message:$("msg").value,service:q.get("service")||""})});
   const d=await r.json();if(!r.ok)throw new Error(d.error||r.status);$("out").className="ok";$("out").textContent=t("sent");$("f").hidden=true;load()}
  catch(x){$("out").className="err";$("out").textContent=t("fail")+" "+x.message;$("go").disabled=false}};
 i18n();load();
 </script>
-<script>function sites(){var dl=(document.documentElement.lang||"").slice(0,2),fr=dl=="fr",ru=dl=="ru",h=location.hostname,sec=location.pathname.split("/")[1],here=h==="hub.configmagic.com"&&(sec==="admin"||sec==="access")?h+"/"+sec:h,W="https://www.configmagic.com/"+(fr?"fr":"en")+"/",L=[["www.configmagic.com",W,"www"],["public.configmagic.com","https://public.configmagic.com/",ru?"Публичные":"Public"],["hub.configmagic.com","https://hub.configmagic.com/",fr?"Distant":ru?"Сервер":"Remote"],["hub.configmagic.com/access","https://hub.configmagic.com/access/",fr?"Accès":ru?"Доступ":"Access"],["hub.configmagic.com/admin","https://hub.configmagic.com/admin/","Admin"],["console.configmagic.com","https://console.configmagic.com/",ru?"Консоль":"Console"],["","https://resdigita.org/","resdigita.org"]];
+<script>function sites(){var dl=(document.documentElement.lang||"").slice(0,2),fr=dl=="fr",ru=dl=="ru",h=location.hostname,sec=location.pathname.split("/")[1],here=h==="hub.configmagic.com"&&(sec==="admin"||sec==="console")?h+"/"+sec:h,W="https://www.configmagic.com/"+(fr?"fr":"en")+"/",L=[["www.configmagic.com",W,"www"],["public.configmagic.com","https://public.configmagic.com/",ru?"Публичные":"Public"],["hub.configmagic.com","https://hub.configmagic.com/",fr?"Distant":ru?"Сервер":"Remote"],["hub.configmagic.com/admin","https://hub.configmagic.com/admin/","Admin"],["hub.configmagic.com/console","https://hub.configmagic.com/console/",ru?"Консоль":"Console"],["","https://resdigita.org/","resdigita.org"]];
 if(!/(^|\.)configmagic\.com$/.test(h))L=[L[0],L[L.length-1]];var n=document.getElementById("sites");n.textContent="";L.forEach(function(x){var a=document.createElement("a");a.href=x[1];a.textContent=x[2];if(x[0]!==here){n.appendChild(a);return}var b=document.createElement("b");if(location.pathname==="/"||(sec&&location.pathname==="/"+sec+"/")){b.textContent=x[2];b.setAttribute("aria-current","page")}else b.appendChild(a);n.appendChild(b)})}sites();</script>
 </main></body></html>

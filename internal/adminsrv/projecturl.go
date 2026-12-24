@@ -66,7 +66,7 @@ func (s *Server) projectURL(project string) string {
 		return u
 	}
 	if s.hub && s.cfg.PublicURL != "" { // the hub serves the project itself
-		return s.cfg.PublicURL + "/" + s.urlName(project)
+		return s.cfg.PublicURL + FossilPrefix + "/" + s.urlName(project)
 	}
 	return ""
 }

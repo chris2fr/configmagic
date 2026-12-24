@@ -1,4 +1,4 @@
-# ConfigMagic Hub (`configmagic-hub`) : projets, administration (/admin) et demandes d'accès (/access) à une seule adresse.
+# ConfigMagic Hub (`configmagic-hub`) : projets (/f/), administration et demandes d'accès (/admin) et console (/console) à une seule adresse.
 # Caddy (TLS) -> nginx dédié -> configmagic-hub sur 127.0.0.1 ; oauth2-proxy dédié. Trois manières d'être reconnu, toutes vérifiées avant que le hub ne croie quoi que ce soit :
 #   - navigateur : session oauth2-proxy ; nginx ÉCRASE X-Forwarded-Email avec l'adresse vérifiée ;
 #   - programmes (`configmagic login`) : jeton porteur, vérifié par oauth2-proxy (audiencesJetons) ;
@@ -24,12 +24,14 @@ self: {
   admin = config.services.configmagic.admin or {};
   public = config.services.configmagic.public or {};
   portes = config.services.configmagic.projects or {};
-  anciens = cfg.anciensNoms.depots ++ cfg.anciensNoms.admin ++ cfg.anciensNoms.acces;
+  anciens = cfg.anciensNoms.depots ++ cfg.anciensNoms.admin ++ cfg.anciensNoms.acces ++ cfg.anciensNoms.console;
+  console = config.services.configmagic.console or {};
   # les noms encore servis par un autre module : Caddy mêlerait les deux configurations
   occupes =
     lib.optional (admin.enable or false) admin.hostname
     ++ lib.optional (acces.enable or false) acces.hostname
     ++ lib.optional (public.enable or false) public.hostname
+    ++ lib.optional (console.enable or false) console.hostname
     ++ lib.mapAttrsToList (_: p: p.hostname) portes;
   # reprise, une seule fois, de l'état des services remplacés (lancé par root, avant le hub)
   reprise = pkgs.writeShellScript "configmagic-hub-reprise" (''
@@ -67,8 +69,21 @@ self: {
         copier ${lib.escapeShellArg "${builtins.dirOf (toString cfg.reprendre.demandes)}/projets"} ${lib.escapeShellArg "${builtins.dirOf cfg.demandes}/projets"}
         $cu/touch ${etat}/repris-demandes
       fi
+    ''
+    + lib.optionalString (cfg.reprendre.console != null) ''
+      # copies de travail de l'ancienne console : le travail non validé n'existe que là
+      if [ ! -e ${etat}/repris-console ] && [ -d ${lib.escapeShellArg cfg.reprendre.console}/copies ]; then
+        $cu/install -d -o configmagic-hub -g fossil -m 0700 ${etat}/console
+        if [ ! -e ${etat}/console/copies ]; then
+          $cu/cp -a ${lib.escapeShellArg cfg.reprendre.console}/copies ${etat}/console/copies
+          $cu/chown -R -h configmagic-hub:fossil ${etat}/console/copies
+          $cu/touch ${etat}/repris-console
+        else
+          echo "console : le hub a déjà ses copies, celles de ${lib.escapeShellArg cfg.reprendre.console} ne sont pas reprises" >&2
+        fi
+      fi
     '');
-  aReprendre = cfg.reprendre.jetons != null || cfg.reprendre.demandes != null;
+  aReprendre = cfg.reprendre.jetons != null || cfg.reprendre.demandes != null || cfg.reprendre.console != null;
   versFront = ''
     reverse_proxy 127.0.0.1:${toString cfg.portFront} {
       header_up X-Real-IP {remote_host}
@@ -80,14 +95,27 @@ self: {
     encode zstd gzip
     header Strict-Transport-Security "max-age=31536000"
     handle /api/* {
-      rewrite * /${section}{uri}
+      rewrite * /admin{uri}
       ${versFront}
     }
     handle /.well-known/configmagic {
       ${versFront}
     }
     handle {
-      redir https://${cfg.hostname}/${section}{uri} 307
+      redir https://${cfg.hostname}${section}{uri} 307
+    }
+  '';
+  # l'ancien nom des dépôts : /<projet> devient /f/<projet> sur place, sans que le programme le voie
+  ancienDepots = ''
+    encode zstd gzip
+    header Strict-Transport-Security "max-age=31536000"
+    @hub path / /f/* /logout /.well-known/configmagic /api/projects
+    handle @hub {
+      ${versFront}
+    }
+    handle {
+      rewrite * /f{uri}
+      ${versFront}
     }
   '';
   hotes = noms: site: lib.listToAttrs (lib.concatMap (n: [
@@ -254,7 +282,7 @@ in {
       type = lib.types.str;
       default = "";
       example = "fossil";
-      description = "Sous-dossier de `depots` dont les projets sont servis à /<nom>/ ; les nouveaux projets y naissent. Les listes gardent leur nom <dossier>~<nom>.txt.";
+      description = "Sous-dossier de `depots` dont les projets sont servis à /f/<nom>/ ; les nouveaux projets y naissent. Les listes gardent leur nom <dossier>~<nom>.txt.";
     };
     listes = lib.mkOption {
       type = lib.types.str;
@@ -287,10 +315,15 @@ in {
       defaultText = lib.literalExpression "selon services.configmagic.jetonsPartages";
       description = "Jetons de synchronisation du hub. Pour qu'ils valent aussi sur le site d'administration : services.configmagic.jetonsPartages.";
     };
+    console = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Servir la console à /console/ (copies de travail sur le serveur). Elle peut écrire dans tous les dépôts, comme le hub lui-même.";
+    };
     nouveauxProjets = lib.mkOption {
       type = lib.types.bool;
       default = false;
-      description = "Demander un projet sur /access/new et créer ceux qui sont acceptés (`--new-projects`).";
+      description = "Demander un projet sur /admin/access/new et créer ceux qui sont acceptés (`--new-projects`).";
     };
     fileeditGlob = lib.mkOption {
       type = lib.types.str;
@@ -327,7 +360,13 @@ in {
         type = lib.types.listOf lib.types.str;
         default = [];
         example = ["acces.example.org"];
-        description = "Anciens noms de la page des demandes d'accès : /api est servi sur place, le reste renvoie à /access.";
+        description = "Anciens noms de la page des demandes d'accès : /api est servi sur place, le reste renvoie à /admin/access.";
+      };
+      console = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [];
+        example = ["console.example.org"];
+        description = "Anciens noms de la console : renvoient à /console.";
       };
     };
     reprendre = {
@@ -342,6 +381,12 @@ in {
         default = null;
         example = "/var/lib/configmagic-acces/demandes";
         description = "Dossier « demandes » de l'ancienne page d'accès (« projets » à côté) : les demandes en attente sont copiées UNE fois.";
+      };
+      console = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        example = "/var/lib/configmagic-console";
+        description = "Dossier d'état de l'ancienne console : ses copies de travail sont reprises UNE fois, si le hub n'en a pas encore.";
       };
     };
     redirigerHttp = lib.mkOption {
@@ -455,6 +500,7 @@ in {
             "/logout"
           ]
           ++ lib.optionals (cfg.rootFolder != "") ["--root-folder" cfg.rootFolder]
+          ++ lib.optionals cfg.console ["--console-state-dir" "${etat}/console"]
           ++ lib.optional cfg.nouveauxProjets "--new-projects"
           ++ lib.optionals (cfg.fileeditGlob != "") ["--new-projects-fileedit-glob" cfg.fileeditGlob]
           ++ lib.optionals (cfg.comptes != null) ["--accounts-every" cfg.comptes]
@@ -558,15 +604,10 @@ in {
       }
     '';
       }
-      (hotes cfg.anciensNoms.depots ''
-        encode zstd gzip
-        header Strict-Transport-Security "max-age=31536000"
-        handle {
-          ${versFront}
-        }
-      '')
-      (hotes cfg.anciensNoms.admin (ancienSite "admin"))
-      (hotes cfg.anciensNoms.acces (ancienSite "access"))
+      (hotes cfg.anciensNoms.depots ancienDepots)
+      (hotes cfg.anciensNoms.admin (ancienSite "/admin"))
+      (hotes cfg.anciensNoms.acces (ancienSite "/admin/access"))
+      (hotes cfg.anciensNoms.console (ancienSite "/console"))
     ];
   };
 }

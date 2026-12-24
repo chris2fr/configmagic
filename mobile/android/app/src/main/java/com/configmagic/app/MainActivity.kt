@@ -307,7 +307,7 @@ class MainActivity : AppCompatActivity() {
         val told = data.optString("request")
         if (told.isNotEmpty()) return told
         val hub = prefs.getString("hub", "") ?: ""
-        return if (hub.isEmpty() || Uri.parse(hub).host?.endsWith(".configmagic.com") == true) "https://hub.configmagic.com/access/" else ""
+        return if (hub.isEmpty() || Uri.parse(hub).host?.endsWith(".configmagic.com") == true) "https://hub.configmagic.com/admin/access" else ""
     }
 
     private fun projects(): List<JSONObject> {
@@ -360,7 +360,7 @@ class MainActivity : AppCompatActivity() {
         val c = column(getString(R.string.settings))
         buildMenu()
         val server = c.field(R.string.server_address, prefs.getString("hub", "") ?: "", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
-        server.hint = "https://hub.configmagic.com/"
+        server.hint = "https://hub.configmagic.com/f/"
         val updates = c.check(R.string.update_check, prefs.getBoolean("updates", true))
         c.button(R.string.save, true) {
             val typed = server.text.toString().trim()
@@ -652,7 +652,7 @@ class MainActivity : AppCompatActivity() {
         const val PAGE = 100
         const val PROJECT = 1000
         const val SITE = 100000
-        const val DEFAULT_HUB = "https://hub.configmagic.com/"
+        const val DEFAULT_HUB = "https://hub.configmagic.com/f/"
         const val RELEASES = "https://github.com/chris2fr/configmagic/releases/latest"
         val SECTIONS get() = listOf(
             Page.Home, Page.History, Page.Files(), Page.Branches, Page.Tags, Page.Tickets, Page.Wiki, Page.Forum, Page.Chat, Page.Downloads,
@@ -661,9 +661,8 @@ class MainActivity : AppCompatActivity() {
             "www" to "https://www.configmagic.com/",
             "Public" to "https://public.configmagic.com/",
             "Remote" to "https://hub.configmagic.com/",
-            "Access" to "https://hub.configmagic.com/access/",
             "Admin" to "https://hub.configmagic.com/admin/",
-            "Console" to "https://console.configmagic.com/",
+            "Console" to "https://hub.configmagic.com/console/",
             "resdigita.org" to "https://resdigita.org/",
         )
     }

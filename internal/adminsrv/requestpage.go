@@ -107,7 +107,12 @@ func (s *Server) RequestHandler() http.Handler {
 		_, _ = w.Write(web.AdminIcon)
 	})
 	mux.HandleFunc("/api/request/who", signedIn(func(w http.ResponseWriter, r *http.Request, email string) {
-		writeJSON(w, http.StatusOK, map[string]any{"email": email, "new_url": s.newProjectURL(), "version": s.cfg.Version})
+		administers := false
+		if s.hub {
+			list, global := s.visible(email)
+			administers = global || len(list) > 0
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"email": email, "new_url": s.newProjectURL(), "version": s.cfg.Version, "admin": administers})
 	}))
 	mux.HandleFunc("/api/request/projects", signedIn(func(w http.ResponseWriter, r *http.Request, email string) {
 		writeJSON(w, http.StatusOK, map[string]any{"projects": s.requestable(email)})
@@ -246,7 +251,7 @@ func (s *Server) requestable(email string) []requestableProject {
 	for _, p := range s.projects() {
 		e := requestableProject{Name: p, Allowed: s.mayReach(email, p), Asked: asked[p]}
 		if s.hub && e.Allowed {
-			e.URL = "/" + s.urlName(p) + "/"
+			e.URL = FossilPrefix + "/" + s.urlName(p) + "/"
 		}
 		e.Refused = !e.Allowed && !e.Asked && strings.HasSuffix(last[p], " "+statRefused)
 		if e.Allowed || s.visibility(p) != Private {

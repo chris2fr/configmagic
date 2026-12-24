@@ -69,6 +69,7 @@ type Server struct {
 	descs  map[string]cachedText
 
 	urlRules, consoleRules ProjectURLRules
+	console                bool // hub: the console is part of it
 	front                  *frontState
 	hub                    bool           // served as ConfigMagic Hub (hub.go)
 	local                  *localRepo     // set when serving one repository to the desktop app (local.go)
@@ -407,7 +408,7 @@ func (s *Server) Handler() http.Handler {
 			}
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"email": email, "global": global, "projects": list, "urls": urls, "consoles": consoles,
-			"version": s.cfg.Version, "skin_version": core.BundledSkinVersion()})
+			"version": s.cfg.Version, "skin_version": core.BundledSkinVersion(), "hub": s.hub})
 	}))
 	mux.HandleFunc("/api/users", proj(func(w http.ResponseWriter, project string, us []User) {
 		writeJSON(w, http.StatusOK, map[string]any{"project": project, "users": us})

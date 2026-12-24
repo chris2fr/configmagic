@@ -13,20 +13,21 @@ func TestSites(t *testing.T) {
 	if !strings.Contains(home, `<b aria-current="page">Distant</b>`) || strings.Contains(home, `href="https://hub.configmagic.com/"`) {
 		t.Error(home)
 	}
-	if in := Sites("en", "hub.configmagic.com", "/essai/home"); !strings.Contains(in, `<b><a href="https://hub.configmagic.com/">Remote</a></b>`) {
+	if in := Sites("en", "hub.configmagic.com", "/f/essai/home"); !strings.Contains(in, `<b><a href="https://hub.configmagic.com/">Remote</a></b>`) {
 		t.Error(in)
 	}
 	for _, c := range []struct{ path, want string }{
 		{"/admin/", `<b aria-current="page">Admin</b>`},
 		{"/admin/p/essai", `<b><a href="https://hub.configmagic.com/admin/">Admin</a></b>`},
-		{"/access/", `<b aria-current="page">Access</b>`},
+		{"/admin/access", `<b aria-current="page">Admin</b>`},
+		{"/console/", `<b aria-current="page">Console</b>`},
 	} {
 		if got := Sites("en", "hub.configmagic.com", c.path); !strings.Contains(got, c.want) || strings.Count(got, "<b") != 1 {
 			t.Errorf("%s: %s", c.path, got)
 		}
 	}
 	last := -1
-	for _, name := range []string{">www<", ">Public<", ">Remote<", ">Access<", ">Admin<", ">Console<", ">resdigita.org<"} {
+	for _, name := range []string{">www<", ">Public<", ">Remote<", ">Admin<", ">Console<", ">resdigita.org<"} {
 		s := Sites("en", "example.org", "/")
 		i := strings.Index(s, name)
 		if i <= last || strings.Contains(s, "<b") {

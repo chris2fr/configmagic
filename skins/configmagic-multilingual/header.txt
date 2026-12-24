@@ -97,11 +97,9 @@
   # The links between the ConfigMagic sites (on another server, only those that concern it). The one we are on is bold.
   set cm_l "en"
   set cm_rem "Remote"
-  set cm_acc "Access"
   if {$lang eq "fr"} {
     set cm_l "fr"
     set cm_rem "Distant"
-    set cm_acc "Accès"
   }
   if {$lang eq "ar"} { set cm_rem "البعيد" }
   set cm_ours [string match "*.configmagic.com*" $baseurl]
@@ -118,9 +116,8 @@
   if {$cm_ours} { cmsite https://public.configmagic.com/ Public }
   cmsite https://hub.configmagic.com/ $cm_rem
   if {$cm_ours} {
-    cmsite https://hub.configmagic.com/access/ $cm_acc
     cmsite https://hub.configmagic.com/admin/ Admin
-    cmsite https://console.configmagic.com/ Console
+    cmsite https://hub.configmagic.com/console/ Console
   }
   cmsite https://resdigita.org/ resdigita.org
 </th1></nav></div>

@@ -42,9 +42,8 @@ def _sites_line(output, french, page):
     here = "www"
     items = [("www", "www", home), ("public", "Public", "https://public.configmagic.com/"),
              ("fossil", "Distant" if french else "Remote", "https://hub.configmagic.com/"),
-             ("acces", "Accès" if french else "Access", "https://hub.configmagic.com/access/"),
              ("admin", "Admin", "https://hub.configmagic.com/admin/"),
-             ("console", "Console", "https://console.configmagic.com/"),
+             ("console", "Console", "https://hub.configmagic.com/console/"),
              ("resdigita", "resdigita.org", "https://resdigita.org/")]
     links = []
     for key, name, url in items:
