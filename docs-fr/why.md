@@ -2,6 +2,23 @@
 
 ConfigMagic est un carnet web pour les projets informatiques : ce qui est déployé, comment c'est réglé, qui fait quoi et où chaque secret est rangé. Il est bâti sur [Fossil-SCM](https://fossil-scm.org), le système de gestion de versions et de projets fait par les auteurs de SQLite. Cette page dit pourquoi c'est une base sur laquelle compter.
 
+## Un carnet que vous tenez pour ceux avec qui vous travaillez
+
+*« Pourquoi devrais-je m'en servir ? »* Vous n'y êtes peut-être pas obligé. Un prestataire, un consultant ou la personne qui s'occupe des ordinateurs d'une équipe peut tenir le carnet, et ceux pour qui il travaille l'ont, tout simplement.
+
+**Ce qu'ils y trouvent :**
+
+- comment leurs systèmes, ordinateurs, services et serveurs sont configurés ;
+- quels comptes ils ont, et où trouver comment y accéder, les modifier et obtenir leurs identifiants (**les identifiants eux-mêmes n'y sont jamais écrits**) ;
+- comment se servir des choses ;
+- les scripts de construction et de déploiement (intégration et déploiement continus), avec leurs versions, dans le même projet.
+
+**Comment ils l'ont, sans qu'on le leur impose :**
+
+- **Rien à adopter.** Ils peuvent le lire sur le Hub, dans un navigateur, quand ils en ont besoin.
+- **Leur propre copie.** Ils peuvent aussi avoir le projet entier sur leur ordinateur, tenu à jour par la synchronisation, automatiquement s'ils le souhaitent.
+- **À eux de la garder.** Si vous cessez de travailler ensemble, leur copie s'ouvre toujours avec Fossil seul, avec son historique. Cela veut dire aussi que ce que vous partagez ne se reprend pas : écrivez-y ce qu'ils peuvent garder.
+
 ## Fossil seul suffit
 
 **Un projet ConfigMagic est un dépôt Fossil ordinaire, compatible à 100 %.** Il n'y a ni format ConfigMagic ni conversion. ConfigMagic pourrait un jour disparaître ; vous garderiez l'accès à tout avec deux choses :

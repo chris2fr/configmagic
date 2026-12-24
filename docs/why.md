@@ -2,6 +2,23 @@
 
 ConfigMagic is a web notebook for computer projects: what is deployed, how it is set up, who does what and where each secret is kept. It is built on [Fossil-SCM](https://fossil-scm.org), the version control and project system made by the authors of SQLite. This page says why that is a foundation to rely on.
 
+## A notebook you keep for the people you work for
+
+*"Why would I need to use it?"* You may not have to. A provider, a consultant or the person who looks after a team's computers can keep the notebook, and the people they work for simply have it.
+
+**What they find in it:**
+
+- how their systems, computers, services and servers are set up;
+- what accounts they have, and where to find how to reach them, change them and get their credentials (**the credentials themselves are never written there**);
+- how to use things;
+- the scripts that build and deploy (continuous integration and deployment), with their versions, in the same project.
+
+**How they get it, without it being imposed on them:**
+
+- **Nothing to adopt.** They can read it on the Hub, in a browser, when they need it.
+- **Their own copy.** They can also have the whole project on their computer, kept up to date by synchronization, automatically if they wish.
+- **Theirs to keep.** If you stop working together, their copy still opens with Fossil alone, with its history. It also means that what you share cannot be taken back: write in it what they may keep.
+
 ## Fossil alone is enough
 
 **A ConfigMagic project is an ordinary Fossil repository, 100% compatible.** There is no ConfigMagic format and no conversion. ConfigMagic might one day disappear; you would keep access to everything with two things:
