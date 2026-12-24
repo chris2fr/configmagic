@@ -1,6 +1,7 @@
 package core
 
 import (
+	"context"
 	"errors"
 	"net/url"
 	"path"
@@ -17,6 +18,8 @@ type AppLink struct {
 	URL    string `json:"url"`             // the repository address, plain https
 	Name   string `json:"name"`            // the project name to use, optional
 	Group  string `json:"group,omitempty"` // the project already here with that address
+	// a connect link to a server one is signed in to: the app only comes forward
+	SignedIn bool `json:"signed_in,omitempty"`
 }
 
 var appLinkNameRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$`)
@@ -130,6 +133,12 @@ func TakeStartLink() *AppLink {
 	startLink = nil
 	if l != nil && l.Action == "clone" {
 		l.Group = localProject(l.URL)
+	}
+	if l != nil && l.Action == "connect" {
+		if u, err := url.Parse(l.URL); err == nil {
+			_, _, err = TokenFor(context.Background(), u.Host)
+			l.SignedIn = err == nil
+		}
 	}
 	return l
 }

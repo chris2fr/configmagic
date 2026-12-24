@@ -1953,6 +1953,7 @@ function buildMenubar() {
 if (bound) {
   // native menu: the app sends what was chosen; tell it our language so it can re-label
   window.runtime.EventsOn('menu', doAction);
+  window.runtime.EventsOn('link', () => openStartLink()); // a configmagic:// link clicked while open
   window.go.main.App.SetLanguage(lang);
 } else buildMenubar();
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === ',') { e.preventDefault(); openSettings(); } });
@@ -2203,9 +2204,10 @@ homeHTML = $('view').innerHTML;
 wireStart(); showPage('open'); loadGroups(); loadCloneBase(); loadServerProjects();
 setTimeout(watchChat, 4000); setInterval(watchChat, 60000);
 // Opened from a configmagic:// link: open the project, or prefill the form; never clone by itself.
-(async () => { try {
+async function openStartLink() { try {
   const r = await api('startlink'); const l = r && r.link; if (!l) return;
   if (l.action === 'connect') { // never sign in by itself either
+    if (l.signed_in) return loadServerProjects(); // already signed in: coming forward is all
     const host = new URL(l.url).host;
     if (await sure(t('Connect to') + ' ' + host + '?', t('Connect'))) { await openSignin(l.url); $('si-address').value = l.url; await signInTo(l.url, '', ''); }
     return;
@@ -2213,7 +2215,8 @@ setTimeout(watchChat, 4000); setInterval(watchChat, 60000);
   if (l.group) return select(l.group); // already here: open it
   goPage('clone'); urlTouched = true; $('cloneurl').value = l.url || ''; $('clonename').value = slug(l.name || '');
   $('cloneurl').focus(); toast(t('Check the address, then press Clone'));
-} catch (e) {} })();
+} catch (e) {} }
+openStartLink();
 </script>
 </body>
 </html>

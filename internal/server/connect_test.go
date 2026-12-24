@@ -79,9 +79,9 @@ func TestAppConnect(t *testing.T) {
 	}
 	var code string
 	done := make(chan struct{})
-	old := core.OpenLoginPage
-	defer func() { core.OpenLoginPage = old }()
-	core.OpenLoginPage = func(page string) {
+	old := core.OpenSignInWindow
+	defer func() { core.OpenSignInWindow = old }()
+	core.OpenSignInWindow = func(page string) {
 		go func() {
 			defer close(done)
 			status, body, head := browse("GET", page, "")
@@ -105,7 +105,7 @@ func TestAppConnect(t *testing.T) {
 			code = a.Code
 			back, _ := url.Parse(page)
 			status, body, _ = browse("GET", "http://127.0.0.1:"+back.Query().Get("port")+"/callback?code="+a.Code+"&state="+d.State, "")
-			if status != 200 || !strings.Contains(body, "is connected") {
+			if status != 200 || !strings.Contains(body, "is connected") || !strings.Contains(body, "close this window") || !strings.Contains(body, `href="configmagic://connect?server=`) {
 				t.Errorf("callback: %d %s", status, body)
 			}
 		}()

@@ -13,6 +13,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"html"
 	"io"
 	"net"
 	"net/http"
@@ -37,6 +38,9 @@ var browserIsHere = func() bool {
 	}
 	return runtime.GOOS != "linux" || os.Getenv("DISPLAY") != "" || os.Getenv("WAYLAND_DISPLAY") != ""
 }
+
+// OpenSignInWindow shows the sign-in page; a variable so tests do not.
+var OpenSignInWindow = openInNewWindow
 
 // appSignInFor is where the server at address connects apps, or "".
 func appSignInFor(address string) string {
@@ -126,17 +130,17 @@ func startAppSignIn(host, endpoint string) (LoginView, error) {
 		default:
 		}
 		// the answer waits for the exchange, so that it says what happened
-		text := "ConfigMagic is connected. You can close this tab. / ConfigMagic est connecté. Vous pouvez fermer cet onglet."
+		ok := true
 		select {
 		case err := <-result:
-			if err != nil {
-				text = "ConfigMagic could not sign in: go back to the app. / Connexion impossible : revenez à l’application."
-			}
+			ok = err == nil
 		case <-time.After(20 * time.Second):
 		}
-		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-		w.Header().Set("Cache-Control", "no-store")
-		_, _ = io.WriteString(w, text)
+		h := w.Header()
+		h.Set("Content-Type", "text/html; charset=utf-8")
+		h.Set("Cache-Control", "no-store")
+		h.Set("Referrer-Policy", "no-referrer")
+		_, _ = io.WriteString(w, signedInPage(r.Header.Get("Accept-Language"), host, ok))
 	})}
 	go func() { _ = srv.Serve(ln) }()
 
@@ -183,7 +187,7 @@ func startAppSignIn(host, endpoint string) (LoginView, error) {
 		defer stop()
 		_ = srv.Shutdown(end) // the browser gets its answer first
 	}()
-	OpenLoginPage(page)
+	OpenSignInWindow(page)
 	return LoginProgress(), nil
 }
 
@@ -197,4 +201,35 @@ func revokeAppToken(host, token string) {
 		scheme = "http://"
 	}
 	_ = appPost(scheme+host+"/admin/api/connect/revoke", token, map[string]string{}, nil)
+}
+
+// appLinkTo is the link that brings the person back to the app.
+func appLinkTo(host string) string {
+	if d, err := url.Parse(DefaultServer); err == nil && strings.EqualFold(d.Host, host) {
+		return "configmagic://" + host
+	}
+	return "configmagic://connect?server=" + url.QueryEscape("https://"+host)
+}
+
+// signedInPage is what the browser shows once the code is back.
+func signedInPage(accept, host string, ok bool) string {
+	words := map[string][4]string{ // done, failed, close, back
+		"en": {"ConfigMagic is connected.", "ConfigMagic could not sign in: go back to the app and try again.", "You can close this window.", "Back to ConfigMagic"},
+		"fr": {"ConfigMagic est connecté.", "Connexion impossible : revenez à l’application et recommencez.", "Vous pouvez fermer cette fenêtre.", "Revenir à ConfigMagic"},
+		"ru": {"ConfigMagic подключён.", "Войти не удалось: вернитесь в приложение и попробуйте ещё раз.", "Это окно можно закрыть.", "Вернуться в ConfigMagic"},
+	}
+	lang := "en"
+	if first := strings.ToLower(strings.TrimSpace(accept)); len(first) >= 2 {
+		if _, known := words[first[:2]]; known {
+			lang = first[:2]
+		}
+	}
+	t := words[lang]
+	said := t[0]
+	if !ok {
+		said = t[1]
+	}
+	return `<!doctype html><html lang="` + lang + `"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ConfigMagic</title>
+<style>:root{color-scheme:light dark}body{font:1.1rem/1.6 system-ui,sans-serif;margin:0;min-height:100vh;display:grid;place-items:center;text-align:center;padding:1rem}a{display:inline-block;margin:1rem 0;padding:.6rem 1.2rem;border-radius:.5rem;background:#4a32b0;color:#fff;text-decoration:none}</style></head>
+<body><main><h1>` + said + `</h1><p><a href="` + html.EscapeString(appLinkTo(host)) + `">` + t[3] + `</a></p><p>` + t[2] + `</p></main></body></html>`
 }

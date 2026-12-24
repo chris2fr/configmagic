@@ -7,13 +7,13 @@ import (
 
 func TestParseAppLink(t *testing.T) {
 	ok := map[string]AppLink{
-		"configmagic://clone?url=https%3A%2F%2Ffossil.example.org%2Fessai&name=essai": {"clone", "https://fossil.example.org/essai", "essai", ""},
-		"configmagic:clone?url=https://fossil.example.org/essai":                      {"clone", "https://fossil.example.org/essai", "", ""},
-		"configmagic://clone/?url=https%3A%2F%2Fa.example.org%2F&name=a.b-c_d":        {"clone", "https://a.example.org/", "a.b-c_d", ""},
+		"configmagic://clone?url=https%3A%2F%2Ffossil.example.org%2Fessai&name=essai": {Action: "clone", URL: "https://fossil.example.org/essai", Name: "essai", Group: ""},
+		"configmagic:clone?url=https://fossil.example.org/essai":                      {Action: "clone", URL: "https://fossil.example.org/essai", Name: "", Group: ""},
+		"configmagic://clone/?url=https%3A%2F%2Fa.example.org%2F&name=a.b-c_d":        {Action: "clone", URL: "https://a.example.org/", Name: "a.b-c_d", Group: ""},
 	}
-	ok["configmagic://fossil.example.org/essai"] = AppLink{"clone", "https://fossil.example.org/essai", "essai", ""}
-	ok["configmagic://fossil.example.org/essai/"] = AppLink{"clone", "https://fossil.example.org/essai", "essai", ""}
-	ok["configmagic://essai.example.org"] = AppLink{"clone", "https://essai.example.org", "essai", ""}
+	ok["configmagic://fossil.example.org/essai"] = AppLink{Action: "clone", URL: "https://fossil.example.org/essai", Name: "essai", Group: ""}
+	ok["configmagic://fossil.example.org/essai/"] = AppLink{Action: "clone", URL: "https://fossil.example.org/essai", Name: "essai", Group: ""}
+	ok["configmagic://essai.example.org"] = AppLink{Action: "clone", URL: "https://essai.example.org", Name: "essai", Group: ""}
 	for in, want := range ok {
 		got, err := ParseAppLink(in)
 		if err != nil || got != want {
