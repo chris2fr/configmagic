@@ -35,9 +35,9 @@ Both the Configmagic client application and the Configmagic Hub can be run indep
 ConfigMagic runs a configmagic-server here:
 
 - hub.configmagic.com
-- hub.configmagic.com/access
+- hub.configmagic.com/admin/permissions
 - hub.configmagic.com/admin
-- console.configmagic.com
+- hub.configmagic.com/console
 
 You can run your own Configmagic Hub with the open-source software. By default, the ConfigMagic software we package points to our Configmagic Hub, but users can change that in their application parameters. 
 
@@ -82,7 +82,7 @@ A **project** (Fossil's own word) is a store of configuration with its history, 
 
 | You have… | Use |
 |---|---|
-| Only a browser | The project's own pages on [hub.configmagic.com](https://hub.configmagic.com/), or [the public projects](https://public.configmagic.com/), without signing in |
+| Only a browser | The project's own pages on [hub.configmagic.com](https://hub.configmagic.com/), or [the public projects](https://hub.configmagic.com/public/), without signing in |
 | A computer | The [desktop app](start/app.md), the [command line](cli.md), or the [VS Code extension](start/vscode.md) |
 | A phone | The [Android app](start/phone.md): wiki, tickets, forum, chat, files to read, and administration |
 | People to manage | The [administration site](admin/site.md) |

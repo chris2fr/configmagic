@@ -35,9 +35,9 @@ L'application cliente ConfigMagic et le Hub ConfigMagic peuvent fonctionner ind�
 ConfigMagic fait tourner un configmagic-server ici :
 
 - hub.configmagic.com
-- hub.configmagic.com/access
+- hub.configmagic.com/admin/permissions
 - hub.configmagic.com/admin
-- console.configmagic.com
+- hub.configmagic.com/console
 
 Vous pouvez faire tourner votre propre Hub ConfigMagic avec le logiciel open source. Par défaut, les logiciels ConfigMagic que nous distribuons pointent vers notre Hub, mais chacun peut le changer dans les paramètres de l'application.
 
@@ -82,7 +82,7 @@ Un **projet** (le mot de Fossil lui-même) est un magasin de configuration avec 
 
 | Vous avez… | Utilisez |
 |---|---|
-| Seulement un navigateur | Les pages du projet sur [hub.configmagic.com](https://hub.configmagic.com/), ou [les projets publics](https://public.configmagic.com/), sans connexion |
+| Seulement un navigateur | Les pages du projet sur [hub.configmagic.com](https://hub.configmagic.com/), ou [les projets publics](https://hub.configmagic.com/public/), sans connexion |
 | Un ordinateur | L'[application de bureau](start/app.md), la [ligne de commande](cli.md) ou l'[extension VS Code](start/vscode.md) |
 | Un téléphone | L'[application Android](start/phone.md) : wiki, tickets, forum, chat, lecture des fichiers et administration |
 | Des personnes à gérer | Le [site d'administration](admin/site.md) |

@@ -1,34 +1,30 @@
 # The ConfigMagic sites
 
-ConfigMagic runs a few sites under `configmagic.com`. This page says what each one is for and how they fit together.
+ConfigMagic runs one website and one server under `configmagic.com`. This page says what is where.
 
-`hub.configmagic.com` is one program, `configmagic-hub` ([the server program](admin/server.md)): the projects at `/<name>/`, administration at `/admin/` and access requests at `/access/`, with one sign-in.
+The server, `hub.configmagic.com`, is one program, `configmagic-hub` ([the server program](admin/server.md)), with one sign-in for everything on it.
 
-| Site | What it is | Who uses it |
+| Address | What it is | Who uses it |
 |---|---|---|
-| [www.configmagic.com](https://www.configmagic.com/) | This documentation, built with MkDocs | Everyone |
-| `configmagic.configmagic.com` | ConfigMagic's own configuration project: a Fossil project that holds how ConfigMagic itself is run (runbooks, where things are, no secrets). Its seed content is in `projects/configmagic/` in the source | The people who run ConfigMagic |
-| [public.configmagic.com](https://public.configmagic.com/) | The projects anyone may read, without signing in | Everyone |
-| `hub.configmagic.com/admin` | The [administration site](admin/site.md): accounts, allowed e-mails, access requests and skins, for each project | Project administrators |
-| `hub.configmagic.com` | A Fossil server for a whole folder of repositories: every repository placed in `/var/fossil/fossil` is served here | People with access to one of those repositories |
-| `hub.configmagic.com/access` | The request page: someone the gate refused asks for access (`configmagic-server` can serve it: see [the server program](admin/server.md)) | Anyone refused |
-| `console.configmagic.com` | Change a project's files in a browser, on a working copy its writers share (`configmagic-server console`) | People who may write to a project |
-| `terrafrik.configmagic.com` | A hosted project of its own, with its own allowed list | The TerrAfrik team |
+| [www.configmagic.com](https://www.configmagic.com/) | This documentation, built with MkDocs (the hub serves it too, at `/www/`) | Everyone |
+| [hub.configmagic.com](https://hub.configmagic.com/) | The list of your projects; each one is at `/f/<name>/` | People with access to a project |
+| [hub.configmagic.com/public/](https://hub.configmagic.com/public/) | The projects anyone may read, without signing in | Everyone |
+| `hub.configmagic.com/admin` | [Administration](admin/site.md): accounts, allowed e-mails, permission requests and skins, for each project | Project administrators |
+| `hub.configmagic.com/admin/permissions` | Ask for access to a project, or for a new one | Anyone signed in |
+| `hub.configmagic.com/console/` | Change a project's files in a browser, on a working copy its writers share | People who may write to a project |
 
-All of them start with the same bar: the links between the sites, with the one you are on in bold.
+All of them start with the same bar: the links between these places, with the one you are on in bold.
 
-## How a project is reached
+## Projects and permissions
 
-- A project on its own host, like `terrafrik.configmagic.com`, is a **flat project**: its name on the administration site is the plain name (`terrafrik`) and its allowed list is `terrafrik.txt`.
-- A repository in the shared folder served by `hub.configmagic.com` is a **project in a subfolder**: the administration site names it `fossil/<name>` and its allowed list is `fossil~<name>.txt` (the `/` is written `~`). See [Projects in subfolders](admin/site.md).
-- One administration site, `hub.configmagic.com/admin`, serves both kinds. A global administrator sees every project; a project administrator sees only their own.
+- A project is at `hub.configmagic.com/f/<name>/`. That is also the address to clone it from.
+- A person needs to be on the project's allowed list, which gives them a Fossil account in it. Its administrators manage both at `hub.configmagic.com/admin/p/<name>`.
+- Someone who is refused is offered to **ask for access**: the request shows up for the project's administrators, who accept or refuse it ([Access requests](admin/site.md)). Accepting sends no e-mail: tell the person.
 
-## Signing in and being refused
+## The earlier addresses
 
-Each host is behind the same single sign-on gate ([Single sign-on](sso.md)). The gate lets through the people on the host's list; for `hub.configmagic.com` that list is the file kept by `serve-admin --host-list`: the administrators plus the lists of the `fossil/<name>` projects. Being let through the gate does **not** give access to every repository: a person also needs a Fossil account in that repository, which an administrator creates under **Users**.
-
-When the gate refuses someone, the 403 page can show **Request access**. It leads to `hub.configmagic.com/access`, which writes a request file; the project administrators then see it under **Access requests** on the administration site and accept or refuse it ([Access requests](admin/site.md)). Accepting adds the e-mail to the list and sends no e-mail: tell the person. From v0.2.6 accepting also creates the Fossil account; before, create it under **Users**.
+Before v0.4.0 these were separate sites: `fossil.`, `admin.`, `acces.`, `public.` and `console.configmagic.com`. When a server moves to the hub it can answer those names, so that existing clones, links and applications keep working ([Moving from the separate sites](admin/server.md)).
 
 ## Where the pieces are set up
 
-The hosting of these sites (services, gate, folders, secrets) is kept outside this repository. This documentation describes what ConfigMagic does and what it expects from the host: see [Deploying](admin/deploy.md) and [Operations](admin/operations.md).
+The hosting of these sites (services, folders, secrets) is kept outside this repository. This documentation describes what ConfigMagic does and what it expects from the host: see [Deploying](admin/deploy.md) and [Operations](admin/operations.md).
