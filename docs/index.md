@@ -4,6 +4,14 @@
 
 [ConfigMagic.com](https://www.configmagic.com/) is a ubiquitous web notebook based on Fossil-SCM, an industrial self-replicating computer-project-oriented management system. 
 
+**Install on Linux**, in one line:
+
+```bash
+wget -qO- https://www.configmagic.com/install.sh | sh
+```
+
+[Other systems and details](download.md)
+
 **Industrial**: Configmagic is based on Fossil-SCM. Fossil-SCM uses SQLite and is developed for SQLite product development. SQLite is used by Airbus on the airplanes and basically everywhere on the web. The design choices are such that the notebooks are robust and accessible with basic fossil-scm. This gives some guarantee. You can always open a Configmagic notebook with basic Fossil. 
 
 **Practical**: Configmagic uses everything Fossil-SCM: tickets, wiki, forum, chat, unversioned files, and source-code management with tags and branches. Unlike Git that only replicates the source code, Fossil synchronizes all project artifacts as a base feature of the software. This means that if you have your notebook Fossil file, you have everything locally in that file.

@@ -4,6 +4,14 @@
 
 [ConfigMagic.com](https://www.configmagic.com/) est un carnet web ubiquitaire fondé sur Fossil-SCM, un système industriel et auto-réplicatif de gestion orientée projets informatiques.
 
+**Installer sous Linux**, en une ligne :
+
+```bash
+wget -qO- https://www.configmagic.com/install.sh | sh
+```
+
+[Autres systèmes et détails](download.md)
+
 **Industriel** : ConfigMagic est fondé sur Fossil-SCM. Fossil-SCM utilise SQLite et est développé pour le développement du produit SQLite. SQLite est utilisé par Airbus dans ses avions et à peu près partout sur le web. Les choix de conception font que les carnets sont robustes et accessibles avec le simple fossil-scm. Cela donne une certaine garantie : un carnet ConfigMagic peut toujours être ouvert avec Fossil seul.
 
 **Pratique** : ConfigMagic utilise tout Fossil-SCM : tickets, wiki, forum, chat, fichiers non versionnés et gestion du code source avec étiquettes et branches. Contrairement à Git, qui ne réplique que le code source, Fossil synchronise tous les éléments d'un projet : c'est une fonction de base du logiciel. Si vous avez le fichier Fossil de votre carnet, vous avez donc tout, en local, dans ce fichier.
