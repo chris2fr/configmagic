@@ -1974,6 +1974,7 @@ async function openRemoteUI(name) {
 const ACTIONS = {
   fossilui: () => openFossilUI(cur),
   remoteui: () => openRemoteUI(cur),
+  home: () => showHome(), signin: () => $('signin').click(),
   new: () => showNewProject(), clone: () => { goPage('clone', 'clonename'); loadServerProjects(); }, open: () => { showHome(); $('opendir').focus(); }, import: () => goPage('import', 'importfile'),
   browser: () => $('inbrowser').click(), settings: () => openSettings(), manage: () => openManage(), about: () => openAbout(),
   'lang-en': () => setLang('en'), 'lang-fr': () => setLang('fr'), 'lang-ru': () => setLang('ru'), 'lang-ar': () => setLang('ar'),
@@ -1987,9 +1988,9 @@ function setTheme(v) { localStorage.setItem('cm_theme', v); applyTheme(v); }
 
 // Same items as the native menu in the desktop app (desktop/menu.go).
 const MENU = [
-  ['File', [['New project…', 'new'], ['Clone…', 'clone'], ['Open existing…', 'open'], ['Import file…', 'import'], '-', ['Open Local Fossil UI', 'fossilui'], ['Open Remote Fossil UI', 'remoteui'], ['Manage projects…', 'manage'], ['Settings…', 'settings']]],
-  ['View', [['English', 'lang-en'], ['Français', 'lang-fr'], ['Русский', 'lang-ru'], ['العربية', 'lang-ar'], '-', ['System', 'theme-system'], ['Light', 'theme-light'], ['Dark', 'theme-dark']]],
-  ['Sites', [['Public projects', 'site-public'], ['Remote server', 'site-fossil'], ['Request access page', 'site-access'], ['Administration site', 'site-admin'], ['Console (edit files)', 'site-console'], ['Create a project on the server', 'site-new'], ["ConfigMagic's own project", 'site-project']]],
+  ['File', [['New project…', 'new'], ['Clone…', 'clone'], ['Open existing…', 'open'], ['Import file…', 'import'], '-', ['Open Local Fossil UI', 'fossilui'], ['Open Remote Fossil UI', 'remoteui'], ['Open in browser', 'browser'], '-', ['My account…', 'signin'], ['Manage projects…', 'manage'], ['Settings…', 'settings']]],
+  ['View', [['Start screen', 'home'], '-', ['English', 'lang-en'], ['Français', 'lang-fr'], ['Русский', 'lang-ru'], ['العربية', 'lang-ar'], '-', ['System', 'theme-system'], ['Light', 'theme-light'], ['Dark', 'theme-dark']]],
+  ['Sites', [['www', 'site-www'], ['Public projects', 'site-public'], ['Remote server', 'site-fossil'], ['Request access page', 'site-access'], ['Administration site', 'site-admin'], ['Console (edit files)', 'site-console'], ['Create a project on the server', 'site-new'], ["ConfigMagic's own project", 'site-project'], ['resdigita.org', 'site-editor']]],
   ['Help', [['Documentation', 'docs'], ['The ConfigMagic sites', 'sites'], ['Source code', 'source'], '-', ['About ConfigMagic', 'about']]],
 ];
 function buildMenubar() {
