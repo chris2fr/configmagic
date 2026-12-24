@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/chris2fr/configmagic/internal/auth"
 	"net/url"
 	"os"
 	"strings"
@@ -44,6 +45,10 @@ func SetAutosync(dir string, on bool) (string, error) {
 // giveFossilAToken makes a sync token on the server and hands it to Fossil for this checkout.
 func giveFossilAToken(dir, remote string) error {
 	route, _ := sharedRoute(remote)
+	// signed in with the hub's own token: it is the sync token (a token cannot make another)
+	if e, ok := SSOStore().Get(route.host); ok && strings.HasPrefix(e.AccessToken, auth.TokenPrefix) && e.Email != "" {
+		return syncWithToken(dir, route, e.Email, e.AccessToken)
+	}
 	base, err := AdminURL(LoadPrefs().AdminURL)
 	if err != nil {
 		return err
@@ -70,7 +75,12 @@ func giveFossilAToken(dir, remote string) error {
 	if json.Unmarshal(raw, &t) != nil || t.Token == "" || t.User == "" {
 		return errors.New("the administration site did not give a sync token (is the sync-token sign-in turned on there?)")
 	}
-	hide := func(s string) string { return strings.ReplaceAll(maskURL(s), t.Token, "****") }
+	return syncWithToken(dir, route, t.User, t.Token)
+}
+
+// syncWithToken hands Fossil a sync token for this checkout.
+func syncWithToken(dir string, route *ssoRoute, user, token string) error {
+	hide := func(s string) string { return strings.ReplaceAll(maskURL(s), token, "****") }
 	real := route.realURL()
 	if _, err := url.Parse(real); err != nil {
 		return err
@@ -80,7 +90,7 @@ func giveFossilAToken(dir, remote string) error {
 		return errors.New(hide(err.Error()))
 	}
 	// no --once: that is what makes Fossil remember the credentials for autosync
-	if out, err := RunFossil(dir, "sync", "--httpauth", t.User+":"+t.Token, real); err != nil {
+	if out, err := RunFossil(dir, "sync", "--httpauth", user+":"+token, real); err != nil {
 		msg := hide(firstNonEmpty(out, err.Error()))
 		return errors.New("the server did not accept the sync token over HTTP Basic: its sign-in gate has to let Basic through (" + strings.TrimSpace(msg) + ")")
 	}

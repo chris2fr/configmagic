@@ -28,7 +28,7 @@ const (
 	maxDescriptionRunes         = 300
 )
 
-var reservedProjectNames = map[string]bool{"admin": true, "access": true, "api": true, "auth": true, "oauth2": true, "ping": true,
+var reservedProjectNames = map[string]bool{"admin": true, "access": true, "permissions": true, "api": true, "auth": true, "oauth2": true, "ping": true,
 	"static": true, "doc": true, "index": true, "login": true, "logout": true, "xfer": true, "mes-depots": true,
 	"nouveau": true, "projets": true, "fossil": true, "f": true, "public": true, "www": true, "console": true, "robots": true, "favicon": true}
 

@@ -292,7 +292,7 @@ in {
     nouveauxProjets = lib.mkOption {
       type = lib.types.bool;
       default = false;
-      description = "Demander un projet sur /admin/access/new et créer ceux qui sont acceptés (`--new-projects`).";
+      description = "Demander un projet sur /admin/permissions/new et créer ceux qui sont acceptés (`--new-projects`).";
     };
     fileeditGlob = lib.mkOption {
       type = lib.types.str;
@@ -329,7 +329,7 @@ in {
         type = lib.types.listOf lib.types.str;
         default = [];
         example = ["acces.example.org"];
-        description = "Anciens noms de la page des demandes d'accès : /api est servi sur place, le reste renvoie à /admin/access.";
+        description = "Anciens noms de la page des demandes d'accès : /api est servi sur place, le reste renvoie à /admin/permissions.";
       };
       publics = lib.mkOption {
         type = lib.types.listOf lib.types.str;
@@ -523,7 +523,7 @@ in {
       }
       (hotes cfg.anciensNoms.depots ancienDepots)
       (hotes cfg.anciensNoms.admin (ancienSite "/admin"))
-      (hotes cfg.anciensNoms.acces (ancienSite "/admin/access"))
+      (hotes cfg.anciensNoms.acces (ancienSite "/admin/permissions"))
       (hotes cfg.anciensNoms.console (ancienSite "/console"))
       (hotes cfg.anciensNoms.publics (sousDossier "/public"))
       (hotes cfg.anciensNoms.site (sousDossier "/www"))

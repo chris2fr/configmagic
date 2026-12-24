@@ -267,7 +267,7 @@ Dans les applications, tout choix autre que Désactivée sous **Synchronisation 
 
 ## ConfigMagic Hub : une seule adresse
 
-`configmagic-hub` (ou `configmagic-server hub`) sert tout sur un seul hôte : la liste des projets à `/`, chaque projet à `/f/<nom>/` avec la connexion de la personne, l’administration à `/admin/` (un projet : `/admin/p/<nom>`), les demandes d’accès à `/admin/access` et les nouveaux projets à `/admin/access/new` (un identifiant, un nom et une description ; le nouveau projet reçoit l’habillage actuel, une page de wiki `index` dans la langue de la personne et son URL canonique). Il prend les options de `run`, plus :
+`configmagic-hub` (ou `configmagic-server hub`) sert tout sur un seul hôte : la liste des projets à `/`, chaque projet à `/f/<nom>/` avec la connexion de la personne, l’administration à `/admin/` (un projet : `/admin/p/<nom>`), les demandes d’accès à `/admin/permissions` et les nouveaux projets à `/admin/permissions/new` (un identifiant, un nom et une description ; le nouveau projet reçoit l’habillage actuel, une page de wiki `index` dans la langue de la personne et son URL canonique). Il prend les options de `run`, plus : Les permissions d’un projet sont à `/admin/p/<nom>/permissions` : ses administrateurs les y gèrent, les autres les y demandent.
 
 | Option | Ce qu’elle fait |
 |---|---|
@@ -284,6 +284,10 @@ configmagic-hub --config hub.json --public-url https://hub.example.org --root-fo
 Sans connexion, `/public/` montre les projets publiés en lecture seule, et `/www/` sert un site déjà construit (`--www-dir`). Un projet est **publié** quand `nobody` a exactement `gjhorz` et `anonymous` rien : un dépôt laissé aux réglages de Fossil n’y figure pas.
 
 La console, si on l’active (`--console-state-dir`), est à `/console/<nom>` ; elle peut écrire dans tous les dépôts, comme le hub lui-même. Une page d’administration ouverte par quelqu’un qui n’administre rien là mène à la demande d’accès. Un projet nommé `f` ne serait pas accessible sous l’ancien nom du serveur.
+
+### Connecter l’application en un clic
+
+Sur un hub qui a `--public-url` et des jetons de synchronisation, l’application de bureau (et `configmagic gui`) se connecte sans code : elle ouvre le hub dans le navigateur, la personne clique sur **Autoriser**, et l’application reçoit son propre jeton de synchronisation, valable 90 jours, listé avec les autres et supprimé quand l’application se déconnecte. La page d’accueil du hub, et un lien `configmagic://connect?server=https%3A%2F%2Fhub.example.org`, ouvrent l’application pour cela ; elle demande confirmation. Aucun client n’est à déclarer chez le service de connexion pour cela. Quand le navigateur n’est pas sur la même machine que l’application (en SSH, dans un conteneur, sans écran), l’application utilise à la place un code à saisir, qui demande le client public de `configmagic login`.
 
 ### NixOS
 

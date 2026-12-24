@@ -15,7 +15,7 @@ import (
 // ConfigMagic Hub: every part of the server behind one address. The front door answers at the
 // root (the list of projects) and Fossil itself at /f/<project>/; the administration site,
 // with the requests for access, is under /admin/ (one project: /admin/p/<project>, asking:
-// /admin/access); the console, where it is turned on, under /console/<project>. One sign-in
+// /admin/permissions); the console, where it is turned on, under /console/<project>. One sign-in
 // covers them all.
 
 // FossilPrefix is where the hub serves the projects themselves.
@@ -67,28 +67,29 @@ func (s *Server) HubHandler(console http.Handler) (http.Handler, error) {
 	// one handler for /admin/: it sees paths without the prefix
 	both := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch p := r.URL.Path; {
-		case p == "/access" || p == "/access/" || p == "/access/new":
+		case p == "/permissions" || p == "/permissions/" || p == "/permissions/new":
 			s.hubRequestPage(w, r, requests)
-		case p == "/access/nouveau": // the address the programs ask a new project at
-			to("/admin/access/new", http.StatusFound)(w, r)
+		case p == "/permissions/nouveau": // the address the programs ask a new project at
+			to("/admin/permissions/new", http.StatusFound)(w, r)
 		case p == "/api/request" || strings.HasPrefix(p, "/api/request/"):
 			requests.ServeHTTP(w, r)
-		case strings.HasPrefix(p, "/access/api/request"): // apps take the request page's address as their base
-			http.StripPrefix("/access", requests).ServeHTTP(w, r)
+		case strings.HasPrefix(p, "/permissions/api/request"): // apps take the request page's address as their base
+			http.StripPrefix("/permissions", requests).ServeHTTP(w, r)
 		default:
 			admin.ServeHTTP(w, r)
 		}
 	})
-	mux.Handle("/admin/", s.hubSection("/admin", both, func(rest string) bool {
-		return rest == "/" || (strings.HasPrefix(rest, "/p/") && projectPage(strings.TrimPrefix(rest, "/p")))
+	mux.Handle("/admin/", s.hubSection("/admin", s.projectPermissions(both), func(rest string) bool {
+		return rest == "/" || rest == "/connect" || (strings.HasPrefix(rest, "/p/") && !strings.HasSuffix(rest, "/permissions") && projectPage(strings.TrimPrefix(rest, "/p")))
 	}, s.mayUseAdminPage))
 	mux.HandleFunc("/admin", to("/admin/", http.StatusMovedPermanently))
 	if console != nil {
 		mux.Handle("/console/", s.hubSection("/console", console, projectPageOrRoot, nil))
 		mux.HandleFunc("/console", to("/console/", http.StatusMovedPermanently))
 	}
-	// where access was asked before it became part of the administration site
-	for from, at := range map[string]string{"/access": "/admin/access", "/access/{$}": "/admin/access", "/access/new": "/admin/access/new", "/access/nouveau": "/admin/access/new"} {
+	// shorter and earlier addresses of the same pages
+	for from, at := range map[string]string{"/access": "/admin/permissions", "/access/{$}": "/admin/permissions", "/access/new": "/admin/permissions/new", "/access/nouveau": "/admin/permissions/new",
+		"/permissions": "/admin/permissions", "/permissions/{$}": "/admin/permissions", "/admin/access": "/admin/permissions", "/admin/access/{$}": "/admin/permissions", "/admin/access/new": "/admin/permissions/new"} {
 		mux.HandleFunc(from, to(at, http.StatusTemporaryRedirect))
 	}
 	bin, err := core.FossilPath()
@@ -109,10 +110,48 @@ func (s *Server) HubHandler(console http.Handler) (http.Handler, error) {
 
 func projectPageOrRoot(p string) bool { return p == "/" || projectPage(p) }
 
+// projectPermissions answers /admin/p/<project>/permissions and /admin/<project>/permissions:
+// an administrator of the project manages them there, anyone else asks. It sees paths without
+// /admin.
+func (s *Server) projectPermissions(inner http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if rest, ok := strings.CutSuffix(strings.TrimRight(r.URL.Path, "/"), "/permissions"); ok && r.Method == http.MethodGet {
+			name := strings.Trim(strings.TrimPrefix(rest, "/p/"), "/")
+			if name != "" && projectPage("/"+name) {
+				if _, err := s.repoFile(s.fullName(name)); err == nil {
+					email, signed := s.identity(r)
+					if !signed {
+						if ch, ok := s.cfg.Auth.(auth.Challenger); ok {
+							r2 := r.Clone(r.Context())
+							r2.URL.Path, r2.URL.RawPath = "/admin"+r.URL.Path, ""
+							if ch.Challenge(w, r2) {
+								return
+							}
+						}
+						http.Error(w, "sign in through the team's single sign-on", http.StatusUnauthorized)
+						return
+					}
+					at := "/admin/permissions?project=" + url.QueryEscape(name)
+					if s.MayAdminister(email, s.fullName(name)) {
+						at = "/admin/p/" + (&url.URL{Path: name}).EscapedPath()
+					}
+					http.Redirect(w, r, at, http.StatusFound)
+					return
+				}
+			}
+		}
+		inner.ServeHTTP(w, r)
+	})
+}
+
 // mayUseAdminPage sends a person who administers nothing there to where access is asked for.
 // It sees the path without /admin, and says whether it answered.
 func (s *Server) mayUseAdminPage(w http.ResponseWriter, r *http.Request, email, rest string) bool {
-	at := "/admin/access"
+	if rest == "/connect" {
+		s.connectPage(w, r, email)
+		return true
+	}
+	at := "/admin/permissions"
 	if name, ok := strings.CutPrefix(rest, "/p/"); ok {
 		if s.MayAdminister(email, s.fullName(strings.Trim(name, "/"))) {
 			return false
@@ -129,7 +168,7 @@ func (s *Server) mayUseAdminPage(w http.ResponseWriter, r *http.Request, email, 
 func (s *Server) hubRequestPage(w http.ResponseWriter, r *http.Request, requests http.Handler) {
 	r2 := r.Clone(r.Context())
 	r2.URL.Path, r2.URL.RawPath = "/", ""
-	if r.URL.Path == "/access/new" {
+	if r.URL.Path == "/permissions/new" {
 		r2.URL.Path = "/new"
 	}
 	page := &buffered{header: http.Header{}, code: http.StatusOK}

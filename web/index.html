@@ -225,7 +225,8 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
     <p id="me-who" role="status" hidden></p>
     <div class="row"><button type="button" class="primary" id="me-signin" hidden>Sign in</button><button type="button" id="me-signout" hidden>Sign out</button></div>
     <div id="si-wait" hidden role="status" aria-live="polite">
-      <p>Your browser was asked to open the approval page. If it did not, open <b id="si-url"></b> and enter the code <b id="si-code"></b>.</p>
+      <p id="si-withcode">Your browser was asked to open the approval page. If it did not, open <b id="si-url"></b> and enter the code <b id="si-code"></b>.</p>
+      <p id="si-oneclick" hidden>Press Allow in your browser. If it did not open, use the button below.</p>
       <p class="muted"><span id="si-left"></span> <span id="si-hint"></span></p>
       <div class="row"><button id="si-open">Open the page again</button><button id="si-cancel">Cancel sign-in</button></div>
     </div>
@@ -1506,7 +1507,7 @@ const select = guard(async (name, keep) => {
   $('publishnew').onclick = guard(async () => {
     const address = ((await api('remote', { group: name })).text.match(/https?:\/\/\S+/) || [''])[0];
     const wanted = $('rname').value.trim() || slug(name);
-    if (address && !hubPrefix(address, hub)) { openURL('https://hub.configmagic.com/admin/access/new?project=' + encodeURIComponent(nameOf(address))); return; }
+    if (address && !hubPrefix(address, hub)) { openURL('https://hub.configmagic.com/admin/permissions/new?project=' + encodeURIComponent(nameOf(address))); return; }
     const w = bound ? null : window.open('', '_blank');
     try {
       const r = await api('askcreate', { group: name, name: wanted }, true);
@@ -1846,7 +1847,7 @@ $('clone').onclick = guard(async () => {
 });
 $('newserver').onclick = () => {
   const n = slug($('clonename').value);
-  openURL('https://hub.configmagic.com/admin/access/new' + (n ? '?project=' + encodeURIComponent(n) : ''));
+  openURL('https://hub.configmagic.com/admin/permissions/new' + (n ? '?project=' + encodeURIComponent(n) : ''));
 };
 $('clone-listed').onclick = () => cloneListed('clone-remote');
 $('clone-reload').onclick = guard(async () => { toast('Loading…'); await loadServerProjects(); });
@@ -1919,7 +1920,7 @@ const ACTIONS = {
   'theme-system': () => setTheme('system'), 'theme-light': () => setTheme('light'), 'theme-dark': () => setTheme('dark'),
   docs: () => openURL(SITE + lang + '/'), sites: () => openURL(SITE + lang + '/sites/'),
   'site-admin': async () => { let u = ''; try { u = ((await api('prefs')).prefs || {}).admin_url || ''; } catch (e) {} openURL(/^https:\/\//.test(u) ? u : 'https://hub.configmagic.com/admin/'); },
-  'site-www': () => openURL('https://www.configmagic.com/'), 'site-public': () => openURL('https://hub.configmagic.com/public/'), 'site-fossil': () => openURL('https://hub.configmagic.com/'),  'site-access': () => openURL('https://hub.configmagic.com/admin/access'), 'site-console': () => openURL('https://hub.configmagic.com/console/'), 'site-editor': () => openURL('https://resdigita.org/'), 'site-new': () => openURL('https://hub.configmagic.com/admin/access/new'), 'site-project': () => openURL('https://configmagic.configmagic.com/'), source: () => openURL(SRC),
+  'site-www': () => openURL('https://www.configmagic.com/'), 'site-public': () => openURL('https://hub.configmagic.com/public/'), 'site-fossil': () => openURL('https://hub.configmagic.com/'),  'site-access': () => openURL('https://hub.configmagic.com/admin/permissions'), 'site-console': () => openURL('https://hub.configmagic.com/console/'), 'site-editor': () => openURL('https://resdigita.org/'), 'site-new': () => openURL('https://hub.configmagic.com/admin/permissions/new'), 'site-project': () => openURL('https://configmagic.configmagic.com/'), source: () => openURL(SRC),
 };
 const doAction = a => guard(async () => { if (ACTIONS[a]) await ACTIONS[a](); })();
 function setTheme(v) { localStorage.setItem('cm_theme', v); applyTheme(v); }
@@ -2111,6 +2112,7 @@ function siShow(v) {
   $('si-go').disabled = !!v.active;
   if (v.active) {
     $('si-url').textContent = v.url || ''; $('si-code').textContent = v.code || '…';
+    $('si-oneclick').hidden = !v.one_click; $('si-withcode').hidden = !!v.one_click;
     const m = Math.floor((v.left || 0) / 60), s = String((v.left || 0) % 60).padStart(2, '0');
     $('si-left').textContent = t('Time left:') + ` ${m}:${s}.`; $('si-hint').textContent = v.hint ? t(v.hint) : '';
     err.hidden = true;
@@ -2203,6 +2205,11 @@ setTimeout(watchChat, 4000); setInterval(watchChat, 60000);
 // Opened from a configmagic:// link: open the project, or prefill the form; never clone by itself.
 (async () => { try {
   const r = await api('startlink'); const l = r && r.link; if (!l) return;
+  if (l.action === 'connect') { // never sign in by itself either
+    const host = new URL(l.url).host;
+    if (await sure(t('Connect to') + ' ' + host + '?', t('Connect'))) { await openSignin(l.url); $('si-address').value = l.url; await signInTo(l.url, '', ''); }
+    return;
+  }
   if (l.group) return select(l.group); // already here: open it
   goPage('clone'); urlTouched = true; $('cloneurl').value = l.url || ''; $('clonename').value = slug(l.name || '');
   $('cloneurl').focus(); toast(t('Check the address, then press Clone'));

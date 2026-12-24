@@ -94,7 +94,7 @@ func NewHubService(prog string, args []string, out, errOut io.Writer) (*HubServi
 		fs.StringVar(&consoleState, "console-state-dir", "", "turns the console on at /console/: the folder it keeps its working copies in")
 		fs.StringVar(&public, "public-url", "", "the address people reach the hub at, such as https://hub.example.org (told to the apps and used in refusals)")
 		fs.StringVar(&root, "root-folder", "", "a folder of --repos whose projects are served at /f/<name> (new projects are made there)")
-		fs.BoolVar(&newProjects, "new-projects", false, "let people ask for new projects at /admin/access/new and make the accepted ones (needs --requests-dir, a folder named demandes)")
+		fs.BoolVar(&newProjects, "new-projects", false, "let people ask for new projects at /admin/permissions/new and make the accepted ones (needs --requests-dir, a folder named demandes)")
 		fs.StringVar(&fileedit, "new-projects-fileedit-glob", "", "files of a new project that may be edited in the browser, such as *.md,*.txt")
 	})
 	if err != nil {
@@ -137,7 +137,7 @@ func NewHubService(prog string, args []string, out, errOut io.Writer) (*HubServi
 			cfg.Discovery.AdminURL = public + "/admin/"
 		}
 		if cfg.Discovery.RequestURL == "" {
-			cfg.Discovery.RequestURL = public + "/admin/access"
+			cfg.Discovery.RequestURL = public + "/admin/permissions"
 		}
 		cfg.FrontHTTPS = cfg.FrontHTTPS || strings.HasPrefix(public, "https://")
 		if consoleState != "" && len(cfg.ConsoleURLs) == 0 {
@@ -175,7 +175,7 @@ func newHubConsole(state string, cfg adminsrv.Config, s *adminsrv.Server) (*cons
 		name := strings.TrimPrefix(project, cfg.RootFolder+"/")
 		l := console.Links{Fossil: s.ProjectURL(project)}
 		if cfg.PublicURL != "" {
-			l.Access = cfg.PublicURL + "/admin/access?project=" + url.QueryEscape(name)
+			l.Access = cfg.PublicURL + "/admin/permissions?project=" + url.QueryEscape(name)
 			if s.MayAdminister(email, project) {
 				l.Admin = cfg.PublicURL + "/admin/p/" + (&url.URL{Path: name}).EscapedPath()
 			}

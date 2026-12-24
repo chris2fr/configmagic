@@ -11,6 +11,9 @@ import (
 // id token, or the access token. The token is not verified: this is for display
 // only, never for deciding what anyone may do.
 func Identity(e Entry) (email, username string) {
+	if e.Email != "" {
+		return e.Email, ""
+	}
 	for _, tok := range []string{e.IDToken, e.AccessToken} {
 		parts := strings.Split(tok, ".")
 		if len(parts) != 3 {

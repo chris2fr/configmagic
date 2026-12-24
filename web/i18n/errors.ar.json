@@ -142,5 +142,7 @@
  "this project's copy is all there": "نسخة هذا المشروع موجودة كاملة",
  "no free folder to put the project in": "لا يوجد مجلد خالٍ لوضع المشروع فيه",
  "the address of its server is not known: forget the project, then clone it again from the server": "عنوان خادمه غير معروف: انسَ المشروع ثم استنسخه من الخادم من جديد",
-  "the server did not allow it: exchanging downloads needs Fossil's right y to send": "لم يسمح الخادم بذلك: إرسال التنزيلات يتطلب الصلاحية y في Fossil"
+  "the server did not allow it: exchanging downloads needs Fossil's right y to send": "لم يسمح الخادم بذلك: إرسال التنزيلات يتطلب الصلاحية y في Fossil",
+  "the server answered %d": "أجاب الخادم بالرمز %d",
+  "the server did not give a token": "لم يعطِ الخادم رمزًا مميزًا"
 }

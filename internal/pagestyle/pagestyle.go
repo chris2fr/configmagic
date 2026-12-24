@@ -55,7 +55,7 @@ func Sites(lang, host, path string) string {
 	// on the hub the section is part of where we are
 	if host == "hub.configmagic.com" {
 		if sec, rest, _ := strings.Cut(strings.TrimPrefix(path, "/"), "/"); sec == "admin" || sec == "console" {
-			host, home = host+"/"+sec, rest == "" || rest == "access"
+			host, home = host+"/"+sec, rest == "" || rest == "permissions"
 		}
 	}
 	var b strings.Builder

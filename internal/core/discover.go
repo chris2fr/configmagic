@@ -20,7 +20,8 @@ type ServerInfo struct {
 	SignIn        SignIn   `json:"signin"`
 	Admin         string   `json:"admin,omitempty"`
 	RequestAccess string   `json:"request_access,omitempty"`
-	Projects      string   `json:"projects,omitempty"` // an absolute address once Discover has resolved it
+	Projects      string   `json:"projects,omitempty"`   // an absolute address once Discover has resolved it
+	AppSignIn     string   `json:"app_signin,omitempty"` // where the browser connects an app in one click
 }
 
 // SignIn says how to sign in: "oidc" or "bearer" (an issuer and the public client id of
@@ -58,6 +59,10 @@ func Discover(base string) (*ServerInfo, error) {
 	var si ServerInfo
 	if err := json.NewDecoder(io.LimitReader(resp.Body, 64<<10)).Decode(&si); err != nil || si.Server != "configmagic-server" {
 		return nil, fmt.Errorf("%s does not say it is a ConfigMagic server; it can still be used by its address", origin.Host)
+	}
+	// it must be on the server itself: the app gets its token from there
+	if a, err := url.Parse(si.AppSignIn); err != nil || a.Host != origin.Host || a.Scheme != origin.Scheme || a.RawQuery != "" || a.User != nil || !strings.HasSuffix(a.Path, "/connect") {
+		si.AppSignIn = ""
 	}
 	ok := false
 	for _, v := range si.API {

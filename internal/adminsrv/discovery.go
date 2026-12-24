@@ -51,6 +51,9 @@ func (s *Server) discoveryDoc() map[string]any {
 	if d.RequestURL != "" {
 		doc["request_access"] = d.RequestURL
 	}
+	if u := s.appSignIn(); u != "" {
+		doc["app_signin"] = u
+	}
 	return doc
 }
 

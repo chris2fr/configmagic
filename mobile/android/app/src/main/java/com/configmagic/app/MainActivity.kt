@@ -307,7 +307,7 @@ class MainActivity : AppCompatActivity() {
         val told = data.optString("request")
         if (told.isNotEmpty()) return told
         val hub = prefs.getString("hub", "") ?: ""
-        return if (hub.isEmpty() || Uri.parse(hub).host?.endsWith(".configmagic.com") == true) "https://hub.configmagic.com/admin/access" else ""
+        return if (hub.isEmpty() || Uri.parse(hub).host?.endsWith(".configmagic.com") == true) "https://hub.configmagic.com/admin/permissions" else ""
     }
 
     private fun projects(): List<JSONObject> {
@@ -509,7 +509,7 @@ class MainActivity : AppCompatActivity() {
             id == HOME -> home()
             id == SETTINGS -> settings()
             id == SIGNIN -> signIn(adminServer()) { home() }
-            id == NEW -> openOutside(Uri.parse(data.optString("request")).buildUpon().path("nouveau").build())
+            id == NEW -> openOutside(Uri.parse(data.optString("request").trimEnd('/')).buildUpon().appendPath("nouveau").build())
             id == ASK -> access()
             id == FOSSIL_UI -> repo?.let { openFossil(it.project) }
             id == CM_ADMIN -> repo?.let { administration(it.project) }

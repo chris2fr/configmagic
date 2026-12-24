@@ -1,0 +1,200 @@
+package core
+
+// Signing in to a hub in one click: the app listens on a port of this machine only, opens the
+// hub's page in the browser, and trades the one-time code the browser brings back (with a
+// secret that never left this program) for a token of its own.
+
+import (
+	"bytes"
+	"context"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"net/url"
+	"os"
+	"runtime"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/chris2fr/configmagic/internal/auth"
+)
+
+// browserIsHere says whether the browser this program opens runs on this machine, so that it
+// can reach a port here. Over SSH, in a container or without a display it does not: the code
+// to type works from anywhere. A variable so tests do not depend on where they run.
+var browserIsHere = func() bool {
+	for _, v := range []string{"SSH_CONNECTION", "CODESPACES", "REMOTE_CONTAINERS"} {
+		if os.Getenv(v) != "" {
+			return false
+		}
+	}
+	return runtime.GOOS != "linux" || os.Getenv("DISPLAY") != "" || os.Getenv("WAYLAND_DISPLAY") != ""
+}
+
+// appSignInFor is where the server at address connects apps, or "".
+func appSignInFor(address string) string {
+	if !browserIsHere() {
+		return ""
+	}
+	address = strings.TrimSpace(address)
+	if !strings.Contains(address, "://") {
+		address = "https://" + address
+	}
+	info, err := Discover(address)
+	if err != nil {
+		return ""
+	}
+	return info.AppSignIn
+}
+
+var appHTTP = &http.Client{Timeout: 15 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error {
+	return http.ErrUseLastResponse // the code and the token go nowhere else
+}}
+
+func appPost(address string, bearer string, in, out any) error {
+	b, _ := json.Marshal(in)
+	req, err := http.NewRequest("POST", address, bytes.NewReader(b))
+	if err != nil {
+		return err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("X-Requested-With", "configmagic")
+	if bearer != "" {
+		req.Header.Set("Authorization", "Bearer "+bearer)
+	}
+	resp, err := appHTTP.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("the server answered %d", resp.StatusCode)
+	}
+	if out == nil {
+		return nil
+	}
+	return json.NewDecoder(io.LimitReader(resp.Body, 8<<10)).Decode(out)
+}
+
+func startAppSignIn(host, endpoint string) (LoginView, error) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		return LoginView{}, err
+	}
+	secret := func() string {
+		b := make([]byte, 32)
+		if _, err := rand.Read(b); err != nil {
+			panic(err)
+		}
+		return base64.RawURLEncoding.EncodeToString(b)
+	}
+	state, verifier := secret(), secret()
+	sum := sha256.Sum256([]byte(verifier))
+	machine, _ := os.Hostname()
+	page := endpoint + "?" + url.Values{"port": {strconv.Itoa(ln.Addr().(*net.TCPAddr).Port)}, "state": {state},
+		"challenge": {base64.RawURLEncoding.EncodeToString(sum[:])}, "name": {machine}}.Encode()
+
+	loginMu.Lock()
+	if login != nil && login.view.Active {
+		loginMu.Unlock()
+		ln.Close()
+		return LoginView{}, errors.New("a sign-in is already waiting for approval; finish it or cancel it first")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), LoginTimeout)
+	run := &loginRun{cancel: cancel, deadline: time.Now().Add(LoginTimeout), done: make(chan struct{})}
+	run.view = LoginView{Active: true, Host: host, OneClick: true, URL: page, FullURL: page}
+	login = run
+	loginMu.Unlock()
+
+	result := make(chan error, 1)
+	codes := make(chan string, 1)
+	srv := &http.Server{ReadHeaderTimeout: 10 * time.Second, Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		q := r.URL.Query()
+		if r.URL.Path != "/callback" || q.Get("state") != state || q.Get("code") == "" {
+			http.NotFound(w, r)
+			return
+		}
+		select {
+		case codes <- q.Get("code"):
+		default:
+		}
+		// the answer waits for the exchange, so that it says what happened
+		text := "ConfigMagic is connected. You can close this tab. / ConfigMagic est connecté. Vous pouvez fermer cet onglet."
+		select {
+		case err := <-result:
+			if err != nil {
+				text = "ConfigMagic could not sign in: go back to the app. / Connexion impossible : revenez à l’application."
+			}
+		case <-time.After(20 * time.Second):
+		}
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-store")
+		_, _ = io.WriteString(w, text)
+	})}
+	go func() { _ = srv.Serve(ln) }()
+
+	go func() {
+		defer close(run.done)
+		defer cancel()
+		var err error
+		select {
+		case <-ctx.Done():
+			err = ctx.Err()
+		case code := <-codes:
+			var got struct {
+				Token   string `json:"token"`
+				User    string `json:"user"`
+				Expires int64  `json:"expires"`
+			}
+			err = appPost(strings.TrimSuffix(endpoint, "/connect")+"/api/connect/token", "", map[string]string{"code": code, "verifier": verifier}, &got)
+			if err == nil && (!strings.HasPrefix(got.Token, auth.TokenPrefix) || got.User == "") {
+				err = errors.New("the server did not give a token")
+			}
+			if err == nil {
+				st := SSOStore()
+				e, _ := st.Get(host)
+				e.Issuer, e.ClientID, e.Bearer, e.RefreshToken, e.IDToken = "", "", "", "", ""
+				e.AccessToken, e.Email, e.Expiry = got.Token, got.User, time.Unix(got.Expires, 0)
+				err = st.Put(host, e)
+			}
+			result <- err
+		}
+		loginMu.Lock()
+		run.view.Active = false
+		switch {
+		case err == nil:
+			run.view.Done = true
+		case errors.Is(err, context.Canceled):
+			run.view.Error = "cancelled"
+		case errors.Is(err, context.DeadlineExceeded):
+			run.view.Error = "the sign-in was not approved in time; start again"
+		default:
+			run.view.Error = err.Error()
+		}
+		loginMu.Unlock()
+		end, stop := context.WithTimeout(context.Background(), 25*time.Second)
+		defer stop()
+		_ = srv.Shutdown(end) // the browser gets its answer first
+	}()
+	OpenLoginPage(page)
+	return LoginProgress(), nil
+}
+
+// revokeAppToken ends a hub's own token on its server when the app signs out; best effort.
+func revokeAppToken(host, token string) {
+	if !strings.HasPrefix(token, auth.TokenPrefix) {
+		return
+	}
+	scheme := "https://"
+	if h, _, err := net.SplitHostPort(host); err == nil && isLoopbackHost(h) {
+		scheme = "http://"
+	}
+	_ = appPost(scheme+host+"/admin/api/connect/revoke", token, map[string]string{}, nil)
+}

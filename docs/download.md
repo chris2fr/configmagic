@@ -11,6 +11,7 @@
 <p class="cm-get-note">Chrome and Firefox: <a href="../start/browser/">how to install the extension</a>.</p>
 <p class="cm-get-note">VS Code: <a href="../start/vscode/">how to install the extension</a>.</p>
 <p class="cm-get-note">Android: installed by hand, from outside the Play Store (<a href="../start/phone/">how to install it</a>).</p>
+<p class="cm-get-note">Already installed? <a href="configmagic://hub.configmagic.com">Connect the app to hub.configmagic.com</a>.</p>
 <p class="cm-get-note">Linux, in one line: <code>wget -qO- https://www.configmagic.com/install.sh | sh</code> <button type="button" class="cm-copy"></button> (<a href="#linux">details</a>).</p>
 <p class="cm-get-note">Windows on ARM: <a href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-windows-arm64-setup.exe">arm64 installer</a>.</p>
 

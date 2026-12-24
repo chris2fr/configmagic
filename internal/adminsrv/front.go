@@ -258,12 +258,15 @@ func (s *Server) frontHomePage(w http.ResponseWriter, r *http.Request, email str
 		who = html.EscapeString(email) + ` · <a href="/logout">Sign out / Se déconnecter / Выйти</a>`
 	}
 	b.WriteString(`<p class="muted">` + who + `</p>`)
+	if s.appSignIn() != "" {
+		b.WriteString(`<p><a href="configmagic://connect?server=` + html.EscapeString(url.QueryEscape(s.cfg.PublicURL)) + `">Open in ConfigMagic / Ouvrir dans ConfigMagic / Открыть в ConfigMagic</a></p>`)
+	}
 	if s.hub && email != "" {
 		console := ""
 		if s.console {
 			console = ` · <a href="/console/">Console</a>`
 		}
-		b.WriteString(`<p><a href="/admin/">Admin</a> · <a href="/admin/access">Access / Accès / Доступ</a>` + console + `</p>`)
+		b.WriteString(`<p><a href="/admin/">Admin</a> · <a href="/admin/permissions">Access / Accès / Доступ</a>` + console + `</p>`)
 	}
 	b.WriteString(`<ul class="list">`)
 	for _, p := range list {

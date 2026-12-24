@@ -142,5 +142,7 @@
   "this project's copy is all there": "la copie de ce projet est complète",
   "no free folder to put the project in": "aucun dossier libre pour y placer le projet",
   "the address of its server is not known: forget the project, then clone it again from the server": "l’adresse de son serveur est inconnue : retirez le projet de la liste, puis clonez-le de nouveau depuis le serveur",
-  "the server did not allow it: exchanging downloads needs Fossil's right y to send": "le serveur ne l’a pas permis : envoyer des téléchargements demande le droit y de Fossil"
+  "the server did not allow it: exchanging downloads needs Fossil's right y to send": "le serveur ne l’a pas permis : envoyer des téléchargements demande le droit y de Fossil",
+  "the server answered %d": "le serveur a répondu %d",
+  "the server did not give a token": "le serveur n’a pas donné de jeton"
 }

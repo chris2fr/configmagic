@@ -15,7 +15,7 @@ import java.net.URL
 object ServerApi {
     private const val DEFAULT_HUB = "https://hub.configmagic.com/f/"
     private const val OWN_ADMIN = "https://hub.configmagic.com/admin"
-    private const val OWN_REQUEST = "https://hub.configmagic.com/admin/access"
+    private const val OWN_REQUEST = "https://hub.configmagic.com/admin/permissions"
     private const val LATEST = "https://api.github.com/repos/chris2fr/configmagic/releases/latest"
 
     private class Answer(val code: Int, val type: String, val body: String) {

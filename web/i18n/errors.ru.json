@@ -142,5 +142,7 @@
   "this project's copy is all there": "копия этого проекта на месте",
   "no free folder to put the project in": "нет свободной папки для проекта",
   "the address of its server is not known: forget the project, then clone it again from the server": "адрес сервера неизвестен: уберите проект из списка и клонируйте его заново с сервера",
-  "the server did not allow it: exchanging downloads needs Fossil's right y to send": "сервер не разрешил: для отправки загрузок нужно право y в Fossil"
+  "the server did not allow it: exchanging downloads needs Fossil's right y to send": "сервер не разрешил: для отправки загрузок нужно право y в Fossil",
+  "the server answered %d": "сервер ответил %d",
+  "the server did not give a token": "сервер не выдал токен"
 }

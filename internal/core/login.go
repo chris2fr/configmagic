@@ -26,9 +26,11 @@ type LoginView struct {
 	URL     string `json:"url,omitempty"`      // where to type the code
 	FullURL string `json:"full_url,omitempty"` // with the code in it, when the provider gives one
 	Left    int    `json:"left,omitempty"`     // seconds
-	Done    bool   `json:"done,omitempty"`     // signed in
-	Error   string `json:"error,omitempty"`
-	Hint    string `json:"hint,omitempty"`
+	// the browser only asks to allow it: there is no code
+	OneClick bool   `json:"one_click,omitempty"`
+	Done     bool   `json:"done,omitempty"` // signed in
+	Error    string `json:"error,omitempty"`
+	Hint     string `json:"hint,omitempty"`
 }
 
 // LoginTimeout is how long a sign-in waits for the person to approve.
@@ -131,6 +133,9 @@ func SSOLogout(host string) error {
 	if !SignedInFor(host) {
 		return errors.New("no login stored for " + host)
 	}
+	if e, ok := st.Get(host); ok {
+		revokeAppToken(host, e.AccessToken)
+	}
 	// one sign-in serves ConfigMagic's sites, so signing out leaves none of them
 	for _, h := range siblings(host) {
 		if err := st.Delete(h); err != nil {
@@ -166,6 +171,10 @@ func StartLogin(address, issuer, clientID, fossilUser, fossilPassword string) (L
 	host, err := LoginHost(address)
 	if err != nil {
 		return LoginView{}, err
+	}
+	// a server that connects apps itself needs no code to type, whatever was filled in
+	if endpoint := appSignInFor(address); endpoint != "" {
+		return startAppSignIn(host, endpoint)
 	}
 	loginMu.Lock()
 	if login != nil && login.view.Active {

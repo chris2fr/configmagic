@@ -39,6 +39,13 @@ func ParseAppLink(raw string) (AppLink, error) {
 	}
 	action, query, _ := strings.Cut(rest, "?")
 	action = strings.Trim(action, "/")
+	if action == "connect" {
+		q, err := url.ParseQuery(query)
+		if err != nil {
+			return AppLink{}, errors.New("unreadable link")
+		}
+		return connectLink(q.Get("server"))
+	}
 	if action != "clone" {
 		return AppLink{}, errors.New("unknown action in the link")
 	}
@@ -62,6 +69,10 @@ func shortAppLink(rest string) (AppLink, error) {
 	u, err := url.Parse("https://" + strings.TrimRight(rest, "/"))
 	if err != nil || u.Host == "" || u.User != nil || strings.ContainsAny(rest, "?#") {
 		return AppLink{}, errors.New("the link must name a plain https address")
+	}
+	// the hub's own address alone: connect to it
+	if d, err := url.Parse(DefaultServer); err == nil && u.Path == "" && u.Host == d.Host {
+		return connectLink(u.String())
 	}
 	name := strings.TrimSuffix(path.Base(u.Path), ".fossil")
 	if u.Path == "" {
@@ -117,8 +128,17 @@ func TakeStartLink() *AppLink {
 	defer startMu.Unlock()
 	l := startLink
 	startLink = nil
-	if l != nil {
+	if l != nil && l.Action == "clone" {
 		l.Group = localProject(l.URL)
 	}
 	return l
+}
+
+// connectLink asks the app to sign in to a server; the person confirms first.
+func connectLink(server string) (AppLink, error) {
+	u, err := url.Parse(server)
+	if err != nil || u.Scheme != "https" || u.Host == "" || u.User != nil || u.RawQuery != "" || len(server) > 300 {
+		return AppLink{}, errors.New("the link must name a plain https address")
+	}
+	return AppLink{Action: "connect", URL: "https://" + u.Host}, nil
 }

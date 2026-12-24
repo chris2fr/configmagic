@@ -16,6 +16,8 @@ fun appLinkAddress(raw: String): String? {
     val host = rest.substringBefore('/')
     if (slashes && '.' in host && '?' !in host && '#' !in host) {
         if ('?' in rest || '#' in rest) return null
+        // the hub's own address alone asks the desktop app to sign in: it names no project
+        if (rest.trimEnd('/') == "hub.configmagic.com") return null
         return plainHttps("https://" + rest.trimEnd('/'))
     }
     if (rest.substringBefore('?').trim('/') != "clone") return null

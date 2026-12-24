@@ -29,6 +29,8 @@ type Entry struct {
 	IDToken      string    `json:"id_token,omitempty"`
 	RefreshToken string    `json:"refresh_token,omitempty"`
 	Expiry       time.Time `json:"expiry,omitempty"`
+	// who is signed in, when the token does not say (a hub's own token)
+	Email string `json:"email,omitempty"`
 
 	// Fossil's own account on that host. Fossil authenticates inside its sync
 	// messages, and `fossil remote` never shows the password, so the wrapper

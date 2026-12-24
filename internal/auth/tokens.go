@@ -196,6 +196,29 @@ func (s *TokenStore) Check(email, token string) bool {
 	return ok
 }
 
+// Lookup gives the live token's record (without its hash).
+func (s *TokenStore) Lookup(token string) (TokenRecord, bool) {
+	if !strings.HasPrefix(token, TokenPrefix) {
+		return TokenRecord{}, false
+	}
+	want := hashToken(token)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	l, err := s.load()
+	if err != nil {
+		return TokenRecord{}, false
+	}
+	var found TokenRecord
+	ok := false
+	for _, r := range l { // no early exit, as in Check
+		if subtle.ConstantTimeCompare([]byte(r.Hash), []byte(want)) == 1 && r.Expires > s.now().Unix() {
+			found, ok = r, true
+		}
+	}
+	found.Hash = ""
+	return found, ok
+}
+
 // Tokens is the sign-in backend for plain programs: HTTP Basic with the e-mail address as the
 // user name and a sync token as the password. A Basic password that is not a token is not its
 // business ("nothing here"), so it can sit in front of the "password" backend; a wrong token is an error.
@@ -206,6 +229,14 @@ func (t *Tokens) Name() string { return "token" }
 
 // Identity implements Authenticator.
 func (t *Tokens) Identity(r *http.Request) (*Identity, error) {
+	// a connected app sends its token as a bearer token
+	if tok, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer "); ok && strings.HasPrefix(tok, TokenPrefix) {
+		rec, found := t.Store.Lookup(tok)
+		if !found {
+			return nil, errors.New("wrong, expired or revoked token")
+		}
+		return &Identity{Email: rec.Email, Subject: rec.Email, Source: "token"}, nil
+	}
 	email, pw, ok := r.BasicAuth()
 	if !ok || !strings.HasPrefix(pw, TokenPrefix) {
 		return nil, nil

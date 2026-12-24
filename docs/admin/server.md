@@ -267,7 +267,7 @@ In the apps, choosing anything but Off under **Auto-sync** (or `configmagic auto
 
 ## ConfigMagic Hub: one address
 
-`configmagic-hub` (or `configmagic-server hub`) serves everything at one host: the list of projects at `/`, each project at `/f/<name>/` with the person's sign-in, administration at `/admin/` (one project: `/admin/p/<name>`), with access requests at `/admin/access` and new projects at `/admin/access/new` (an identifier, a name and a description; the new project gets the current skin, an `index` wiki page in the person’s language and its canonical URL), and, if you turn it on, the console at `/console/<name>`; without signing in, `/public/` shows the published projects read only, and `/www/` serves a built website (`--www-dir`). Someone who opens an administration page without administering anything there is taken to the request page. It takes the flags of `run`, plus:
+`configmagic-hub` (or `configmagic-server hub`) serves everything at one host: the list of projects at `/`, each project at `/f/<name>/` with the person's sign-in, administration at `/admin/` (one project: `/admin/p/<name>`), with access requests at `/admin/permissions` and new projects at `/admin/permissions/new` (an identifier, a name and a description; the new project gets the current skin, an `index` wiki page in the person’s language and its canonical URL), and, if you turn it on, the console at `/console/<name>`; without signing in, `/public/` shows the published projects read only, and `/www/` serves a built website (`--www-dir`). Someone who opens an administration page without administering anything there is taken to the request page. It takes the flags of `run`, plus: One project’s permissions are at `/admin/p/<name>/permissions`: managed there by its administrators, asked for there by everyone else.
 
 | Flag | What it does |
 |---|---|
@@ -283,6 +283,10 @@ configmagic-hub --config hub.json --public-url https://hub.example.org --root-fo
 ```
 
 The console can write to every repository, like the hub itself: here it is not a separate service with no network, as the `console` module makes it. A project is **published** when `nobody` holds exactly `gjhorz` and `anonymous` nothing: a repository left at Fossil’s defaults is not listed. A project named `f` would not be reachable under the server's old name.
+
+### Connecting the app in one click
+
+On a hub with `--public-url` and sync tokens, the desktop app (and `configmagic gui`) signs in without a code: it opens the hub in the browser, the person presses **Allow**, and the app gets a sync token of its own, good for 90 days, listed with the others and ended when the app signs out. The hub’s home page, and a link `configmagic://connect?server=https%3A%2F%2Fhub.example.org`, open the app to do this; the app asks first. No client has to be registered with the login service for it. Where the browser is not on the same machine as the app (over SSH, in a container, without a display), the app uses a code to type instead, which needs the public client of `configmagic login`.
 
 ### NixOS
 

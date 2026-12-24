@@ -19,7 +19,7 @@ func TestSites(t *testing.T) {
 	for _, c := range []struct{ path, want string }{
 		{"/admin/", `<b aria-current="page">Admin</b>`},
 		{"/admin/p/essai", `<b><a href="https://hub.configmagic.com/admin/">Admin</a></b>`},
-		{"/admin/access", `<b aria-current="page">Admin</b>`},
+		{"/admin/permissions", `<b aria-current="page">Admin</b>`},
 		{"/console/", `<b aria-current="page">Console</b>`},
 	} {
 		if got := Sites("en", "hub.configmagic.com", c.path); !strings.Contains(got, c.want) || strings.Count(got, "<b") != 1 {

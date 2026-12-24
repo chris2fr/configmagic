@@ -70,18 +70,21 @@ func TestHubPaths(t *testing.T) {
 		{"/admin/api/whoami", "boss@example.org", 200, `"essai"`},
 		{"/admin/icon.svg", "boss@example.org", 200, "<svg"},
 		{"/admin", "boss@example.org", 301, ""},
-		{"/admin/access", "new@example.org", 200, `<base href="/admin/">`},
+		{"/admin/permissions", "new@example.org", 200, `<base href="/admin/">`},
 		{"/admin/api/request/projects", "new@example.org", 200, `"essai"`},
-		{"/admin/access/api/request/projects", "new@example.org", 200, `"essai"`},
+		{"/admin/permissions/api/request/projects", "new@example.org", 200, `"essai"`},
 		{"/admin/api/request/who", "new@example.org", 200, `"admin":false`},
 		{"/admin/api/request/who", "boss@example.org", 200, `"admin":true`},
-		{"/admin/", "new@example.org", 302, "/admin/access"},
-		{"/admin/p/essai", "new@example.org", 302, "/admin/access?project=essai"},
-		{"/access/?project=essai", "new@example.org", 307, "/admin/access?project=essai"},
+		{"/admin/", "new@example.org", 302, "/admin/permissions"},
+		{"/admin/p/essai", "new@example.org", 302, "/admin/permissions?project=essai"},
+		{"/access/?project=essai", "new@example.org", 307, "/admin/permissions?project=essai"},
 		{"/", "boss@example.org", 200, `href="/f/essai/"`},
 		{"/f/essai/home", "boss@example.org", 200, "boss@example.org"},
-		{"/f/essai/home", "stranger@example.org", 403, "https://hub.example.org/admin/access?project=essai"},
+		{"/f/essai/home", "stranger@example.org", 403, "https://hub.example.org/admin/permissions?project=essai"},
 		{"/essai/home", "boss@example.org", 404, ""},
+		{"/admin/p/essai/permissions", "boss@example.org", 302, "/admin/p/essai"},
+		{"/admin/essai/permissions", "new@example.org", 302, "/admin/permissions?project=essai"},
+		{"/admin/access", "new@example.org", 307, "/admin/permissions"},
 		{"/admin/", "", 401, ""},
 		{"/admin/api/whoami", "", 401, ""},
 	} {
@@ -230,7 +233,7 @@ func TestHubRootFolderAndNewProject(t *testing.T) {
 		}
 	}
 	const ask = "/admin/api/request/new-project"
-	check(do("GET", "/admin/access/new", "new@example.org", ""), 200, `<base href="/admin/">`)
+	check(do("GET", "/admin/permissions/new", "new@example.org", ""), 200, `<base href="/admin/">`)
 	check(do("POST", ask, "new@example.org", `{"name":"admin","visibility":"private"}`), 400, "reserved")
 	check(do("POST", ask, "new@example.org", `{"name":"garage","visibility":"private","template":"servers","lang":"fr"}`), 200, `"accepted":false`)
 	check(do("POST", ask, "other@example.org", `{"name":"garage","visibility":"private"}`), 409, "taken")
@@ -260,7 +263,7 @@ func TestHubRootFolderAndNewProject(t *testing.T) {
 	check(do("GET", "/f/atelier/wiki?name=index", "boss@example.org", ""), 200, `<base href="https://hub.example.org/f/atelier/wiki`)
 	check(do("GET", "/f/fossil/atelier/home", "stranger@example.org", ""), 403, "")
 	check(do("GET", "/admin/p/atelier", "boss@example.org", ""), 200, `<base href="/admin/">`)
-	for path, to := range map[string]string{"/admin/atelier": "/admin/p/atelier", "/admin/access/nouveau?project=abc": "/admin/access/new?project=abc"} {
+	for path, to := range map[string]string{"/admin/atelier": "/admin/p/atelier", "/admin/permissions/nouveau?project=abc": "/admin/permissions/new?project=abc"} {
 		if w := do("GET", path, "boss@example.org", ""); w.Code != 302 || w.Header().Get("Location") != to {
 			t.Fatalf("%s: %d %s", path, w.Code, w.Header().Get("Location"))
 		}
