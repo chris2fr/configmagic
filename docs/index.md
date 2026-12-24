@@ -21,6 +21,8 @@ wget -qO- https://www.configmagic.com/install.sh | sh
 - **Robust:** Fossil stores it in SQLite and is what SQLite itself is developed with.
 - **Free:** free and open-source software, with no paid version ([source](https://github.com/chris2fr/configmagic/)).
 
+**[Why ConfigMagic, built on Fossil](why.md)**: the advantages, the open standards underneath and how it is put together.
+
 ## Ways to use it
 
 | You have… | Use |
