@@ -5,6 +5,7 @@ LDFLAGS := -s -w -X main.version=$(VERSION)
 build:
 	CGO_ENABLED=0 go build -ldflags '$(LDFLAGS)' -o configmagic .
 	CGO_ENABLED=0 go build -ldflags '$(LDFLAGS)' -o configmagic-server ./cmd/configmagic-server
+	CGO_ENABLED=0 go build -ldflags '$(LDFLAGS)' -o configmagic-hub ./cmd/configmagic-hub
 test:
 	@if command -v python3 >/dev/null; then PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -q -s services; fi
 	go test -p 1 ./...

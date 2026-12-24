@@ -2,6 +2,7 @@ site
 /dist/
 /configmagic
 /configmagic-server
+/configmagic-hub
 /configmagic-server.exe
 /configmagic.exe
 /.venv/

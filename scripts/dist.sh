@@ -1,6 +1,6 @@
 #!/bin/sh
 # Cross-compile static binaries for every supported platform into dist/:
-# configmagic-<os>-<arch> (the program) and configmagic-server-<os>-<arch> (the server side).
+# configmagic-<os>-<arch> (the program) and configmagic-server-<os>-<arch> and configmagic-hub-<os>-<arch> (the server side).
 #   scripts/dist.sh "<ldflags>"            plain builds (need Fossil installed)
 #   BUNDLE=1 scripts/dist.sh "<ldflags>"   embed Fossil from fossil-bin/
 # fossil-bin/ holds one official Fossil executable per target, named
@@ -34,5 +34,6 @@ for t in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 windows
   CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build $tags -trimpath -ldflags "$LDFLAGS" -o "dist/configmagic-$os-$arch$ext" .
   # the server program (administration site, accounts, request page, front door)
   CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build $tags -trimpath -ldflags "$LDFLAGS" -o "dist/configmagic-server-$os-$arch$ext" ./cmd/configmagic-server
+  CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build $tags -trimpath -ldflags "$LDFLAGS" -o "dist/configmagic-hub-$os-$arch$ext" ./cmd/configmagic-hub
   rm -f "$BLOBS/$name"
 done
