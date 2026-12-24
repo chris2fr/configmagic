@@ -2,7 +2,46 @@
 
 <img src="img/logo.svg" alt="Le chat de ConfigMagic, coiffé d'un grand chapeau rayé, tenant un bâton lumineux" width="240" style="float:right;margin:0 0 1rem 1rem">
 
-[ConfigMagic.com](https://www.configmagic.com/) est un site de gestion de configuration en tout genre !
+[ConfigMagic.com](https://www.configmagic.com/) est un carnet web ubiquitaire fondé sur Fossil-SCM, un système industriel et auto-réplicatif de gestion orientée projets informatiques.
+
+**Industriel** : ConfigMagic est fondé sur Fossil-SCM. Fossil-SCM utilise SQLite et est développé pour le développement du produit SQLite. SQLite est utilisé par Airbus dans ses avions et à peu près partout sur le web. Les choix de conception font que les carnets sont robustes et accessibles avec le simple fossil-scm. Cela donne une certaine garantie : un carnet ConfigMagic peut toujours être ouvert avec Fossil seul.
+
+**Pratique** : ConfigMagic utilise tout Fossil-SCM : tickets, wiki, forum, chat, fichiers non versionnés et gestion du code source avec étiquettes et branches. Contrairement à Git, qui ne réplique que le code source, Fossil synchronise tous les éléments d'un projet : c'est une fonction de base du logiciel. Si vous avez le fichier Fossil de votre carnet, vous avez donc tout, en local, dans ce fichier.
+
+**Ubiquitaire** : ConfigMagic utilise le mécanisme de synchronisation de Fossil-SCM. Un fichier Fossil-SCM de ConfigMagic (.fossil) peut être sur le serveur (accessible de partout par le web) ET sur votre ordinateur, pour que vous l'ayez et le chérissiez. Il contient tout ce qu'il faut et s'ouvre avec l'application Fossil-SCM de base.
+
+**Logiciel libre et open source** : Fossil-SCM vient de SQLite et de sa propre gestion de projet industrielle, en logiciel entièrement libre et open source. Il n'y a pas de version payante. Il est utilisé par de grands acteurs qui respectent la philosophie du libre. Vous avez l'assurance d'un choix durable, sans dépendance à un fournisseur : Fossil-SCM sera toujours là, même si ConfigMagic devait s'arrêter.
+
+## Architecture de ConfigMagic et Fossil-SCM
+
+Au niveau le plus élémentaire, il suffit de télécharger Fossil-SCM pour avoir tout ce qu'il faut.
+
+```bash
+fossil ui -R /chemin/vers/mon_fichier.fossil
+```
+
+ConfigMagic est en fait une infrastructure plus robuste, pour manipuler commodément ce fichier Fossil-SCM, avec les composants suivants.
+
+1. configmagic (ou configmagic.exe) : un programme en ligne de commande qui encadre fossil (de fossil-scm.org)
+2. configmagic-server (ou .exe, mais un meilleur nom serait sans doute configmagic-hub) : un serveur pour plusieurs fichiers .fossil d'un dossier, servis par une interface web avec authentification unique et d'autres fonctions. Il contient les applications suivantes : fossil (« hub » ou « portail » serait peut-être un meilleur nom), qui liste les dépôts Fossil (carnets) accessibles à l'utilisateur ; admin, pour la configuration d'un projet ou de tout ConfigMagic ; acces, pour demander ou autoriser l'accès à des projets, voire créer un nouveau projet ; console, pour modifier des fichiers texte (mais c'est mieux dans ConfigMagic, je pense)
+3. ConfigMagic ou ConfigMagic.exe : une application graphique pour Linux, Windows (alpha) et (à l'avenir) Mac, pour travailler avec les projets .fossil.
+4. L'application mobile ConfigMagic pour Android (bêta) et (à l'avenir) iOS : essentiellement un accès distant, en lecture et écriture, depuis un téléphone, par le web
+5. Les extensions ConfigMagic pour VS Code, Firefox et Chrome : en bêta
+
+L'application cliente ConfigMagic et le Hub ConfigMagic peuvent fonctionner indépendamment l'un de l'autre. Ils vont cependant bien ensemble et garantissent une parfaite duplication.
+
+## Services fournis par ConfigMagic
+
+ConfigMagic fait tourner un configmagic-server ici :
+
+- fossil.configmagic.com
+- acces.configmagic.com
+- admin.configmagic.com
+- console.configmagic.com
+
+Vous pouvez faire tourner votre propre Hub ConfigMagic avec le logiciel open source. Par défaut, les logiciels ConfigMagic que nous distribuons pointent vers notre Hub, mais chacun peut le changer dans les paramètres de l'application.
+
+## À quoi sert ConfigMagic
 
 Où ai-je mis ça ? C'était quoi déjà ce mot de passe ? Est-ce que j'ai fait ça ? ConfigMagic essaie de répondre aux questions que nous nous posons, et que nous posons à nos prestataires, à nos collègues et à d'autres. Les ambitions du site :
 
