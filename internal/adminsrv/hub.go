@@ -51,7 +51,7 @@ func (s *Server) HubHandler() (http.Handler, error) {
 	section("/admin", s.Handler(), func(rest string) bool {
 		return rest == "/" || (strings.HasPrefix(rest, "/p/") && projectPage(strings.TrimPrefix(rest, "/p")))
 	})
-	section("/access", s.RequestHandler(), func(rest string) bool { return rest == "/" })
+	section("/access", s.RequestHandler(), func(rest string) bool { return rest == "/" || (rest == "/new" && s.mayCreateProjects()) })
 	mux.Handle("/", front)
 	return mux, nil
 }
@@ -75,6 +75,9 @@ func (s *Server) hubSection(prefix string, inner http.Handler, isPage func(strin
 		}
 		r2 := r.Clone(r.Context())
 		r2.URL.Path, r2.URL.RawPath = "/", ""
+		if rest := strings.TrimPrefix(r.URL.Path, prefix); rest == "/new" {
+			r2.URL.Path = rest
+		}
 		page := &buffered{header: http.Header{}, code: http.StatusOK}
 		inner.ServeHTTP(page, r2)
 		for k, v := range page.header {
@@ -84,6 +87,26 @@ func (s *Server) hubSection(prefix string, inner http.Handler, isPage func(strin
 		w.WriteHeader(page.code)
 		_, _ = w.Write(bytes.Replace(page.body.Bytes(), []byte(`<base href="/">`), []byte(`<base href="`+html.EscapeString(prefix)+`/">`), 1))
 	})
+}
+
+// urlName is a project's path on the hub: without the root folder.
+func (s *Server) urlName(project string) string {
+	if s.hub && s.cfg.RootFolder != "" {
+		return strings.TrimPrefix(project, s.cfg.RootFolder+"/")
+	}
+	return project
+}
+
+// fullName is the project a name typed or linked on the hub means.
+func (s *Server) fullName(name string) string {
+	if s.hub && s.cfg.RootFolder != "" && validProject(name) {
+		if full := s.cfg.RootFolder + "/" + name; validProject(full) {
+			if _, err := s.repoFile(full); err == nil {
+				return full
+			}
+		}
+	}
+	return name
 }
 
 // buffered holds an answer so that it can be changed before it is sent.

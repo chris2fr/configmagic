@@ -316,3 +316,29 @@ A person adds a server once; the app asks it who it is.
 - Backup, restore and upgrade of repositories (a `maintenance` service is the natural place, later).
 - Mobile apps talking to a server that uses `password` or `mtls`: they use the OIDC device flow today; other backends would need a client-side story first.
 
+
+## 13. ConfigMagic Hub: one address
+
+The server is reached at one host (`configmagic-hub`, or `configmagic-server hub`):
+
+| path | what |
+|------|------|
+| `/` | the projects a person may reach |
+| `/<project>/` | the project, served by Fossil with their identity (the front door, §5) |
+| `/admin/`, `/admin/p/<project>` | administration (global, or one project's) |
+| `/access/` | ask for access to a project |
+| `/access/new` | ask for a new project (`--new-projects`) |
+
+`admin`, `access`, `api`, `auth` and `logout` are therefore not usable as project names. One
+sign-in covers everything. `--root-folder fossil` serves `repos/fossil/<name>.fossil` at
+`/<name>/`, which keeps the existing names of projects and of their lists (`fossil~<name>.txt`).
+
+The split between the programs: `configmagic` is the client (the command line over Fossil, the
+graphical interface, and the console on working copies, `serve-console`); the hub is the server.
+The console is not part of the hub.
+
+    configmagic-hub --config hub.json --public-url https://hub.example.org \
+        --root-folder fossil --new-projects
+
+Not done yet: the public copies of public projects (`services/fossil-public.py`), TLS in the
+program, redirects from the former hosts, and the addresses built into the apps.

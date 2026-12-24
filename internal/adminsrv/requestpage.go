@@ -86,7 +86,7 @@ func (s *Server) RequestHandler() http.Handler {
 		}
 	}
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/" {
+		if r.URL.Path != "/" && !(r.URL.Path == "/new" && s.mayCreateProjects()) {
 			http.NotFound(w, r)
 			return
 		}
@@ -122,7 +122,7 @@ func (s *Server) RequestHandler() http.Handler {
 			writeJSON(w, http.StatusBadRequest, map[string]any{"error": "unreadable request"})
 			return
 		}
-		in.Project = strings.TrimSpace(in.Project)
+		in.Project = s.fullName(strings.TrimSpace(in.Project))
 		if !validProject(in.Project) || (in.Project != strings.ToLower(in.Project) && !slices.Contains(s.projects(), in.Project)) {
 			writeJSON(w, http.StatusBadRequest, map[string]any{"error": "the project name is not valid"})
 			return
@@ -137,6 +137,7 @@ func (s *Server) RequestHandler() http.Handler {
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"ok": true})
 	}))
+	s.newProjectRoutes(mux, signedIn)
 	return mux
 }
 
@@ -226,6 +227,7 @@ type requestableProject struct {
 	Allowed     bool   `json:"allowed"` // already on its list
 	Asked       bool   `json:"asked"`   // a request of theirs is waiting
 	Refused     bool   `json:"refused"` // their last request was answered no
+	URL         string `json:"url,omitempty"`
 }
 
 // requestable lists every project, with where this person stands.
@@ -243,6 +245,9 @@ func (s *Server) requestable(email string) []requestableProject {
 	out := []requestableProject{}
 	for _, p := range s.projects() {
 		e := requestableProject{Name: p, Allowed: s.mayReach(email, p), Asked: asked[p]}
+		if s.hub && e.Allowed {
+			e.URL = "/" + s.urlName(p) + "/"
+		}
 		e.Refused = !e.Allowed && !e.Asked && strings.HasSuffix(last[p], " "+statRefused)
 		if e.Allowed || s.visibility(p) != Private {
 			e.Description = s.projectDescription(p)

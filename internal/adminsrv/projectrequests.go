@@ -116,23 +116,8 @@ func (r *projectRequest) decide(status, by string) error {
 	if err != nil {
 		return err
 	}
-	// a new file renamed over the old one: the creation service watches the folder
-	tmp, err := os.CreateTemp(filepath.Dir(r.file), ".tmp-")
-	if err != nil {
-		return err
-	}
-	defer os.Remove(tmp.Name())
-	_, err = tmp.Write(out)
-	if err == nil {
-		err = tmp.Chmod(0o660)
-	}
-	if cerr := tmp.Close(); err == nil {
-		err = cerr
-	}
-	if err != nil {
-		return err
-	}
-	return os.Rename(tmp.Name(), r.file)
+	// the creation service watches the folder
+	return writeSharedFile(r.file, out)
 }
 
 func (s *Server) projectRequestRoutes(mux *http.ServeMux, who func(http.ResponseWriter, *http.Request) (string, bool)) {
@@ -147,7 +132,11 @@ func (s *Server) projectRequestRoutes(mux *http.ServeMux, who func(http.Response
 				list = append(list, q)
 			}
 		}
-		writeJSON(w, http.StatusOK, map[string]any{"requests": list, "configured": s.projectRequestsDir() != "", "access": s.cfg.Discovery.RequestURL})
+		access := s.cfg.Discovery.RequestURL
+		if s.hub {
+			access = "" // the hub has no separate page for these: they are answered here
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"requests": list, "configured": s.projectRequestsDir() != "", "access": access})
 	})
 	// from is the state the request must be in
 	decide := func(from, status, action string) http.HandlerFunc {

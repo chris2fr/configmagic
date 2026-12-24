@@ -150,10 +150,17 @@ func (s *Server) projectOfPath(p string) string {
 	parts := strings.Split(strings.Trim(p, "/"), "/")
 	for n := min(len(parts), maxProjectDepth); n >= 1; n-- {
 		cand := strings.Join(parts[:n], "/")
-		if validProject(cand) {
-			if _, err := s.repoFile(cand); err == nil {
-				return cand
-			}
+		if !validProject(cand) {
+			continue
+		}
+		if full := s.fullName(cand); full != cand {
+			return full
+		}
+		if s.hub && s.cfg.RootFolder != "" && strings.HasPrefix(cand, s.cfg.RootFolder+"/") {
+			continue // its address is the short one
+		}
+		if _, err := s.repoFile(cand); err == nil {
+			return cand
 		}
 	}
 	return ""
@@ -241,7 +248,8 @@ func (s *Server) frontHomePage(w http.ResponseWriter, r *http.Request, email str
 		case p.Role == "visitor":
 			label = "protected / protégé / защищённый"
 		}
-		b.WriteString(`<li><a href="/` + html.EscapeString(p.Name) + `/">` + html.EscapeString(p.Name) + `</a> <small>` + html.EscapeString(label) + `</small>`)
+		name := s.urlName(p.Name)
+		b.WriteString(`<li><a href="/` + html.EscapeString(name) + `/">` + html.EscapeString(name) + `</a> <small>` + html.EscapeString(label) + `</small>`)
 		if p.Description != "" {
 			b.WriteString(`<br><small>` + html.EscapeString(p.Description) + `</small>`)
 		}
@@ -337,7 +345,7 @@ func (s *Server) serveFossil(w http.ResponseWriter, r *http.Request, bin, projec
 	if s.cfg.FrontHTTPS {
 		env = append(env, "HTTPS=on")
 	}
-	h := &cgi.Handler{Path: bin, Root: "/" + project, Args: []string{"cgi", script}, Dir: s.cfg.StateDir, Env: env}
+	h := &cgi.Handler{Path: bin, Root: "/" + s.urlName(project), Args: []string{"cgi", script}, Dir: s.cfg.StateDir, Env: env}
 	GuardSecrets(h).ServeHTTP(w, r2)
 }
 
@@ -365,7 +373,10 @@ func withoutCookies(header string, names ...string) string {
 func (s *Server) newProjectURL() string {
 	base := s.cfg.Discovery.RequestURL
 	if s.hub {
-		return "" // the hub has no "new project" page yet (services/acces-demandes.py has)
+		if base == "" || !s.mayCreateProjects() {
+			return ""
+		}
+		return strings.TrimRight(base, "/") + "/new"
 	}
 	u, err := url.Parse(base)
 	if base == "" || err != nil || u.Host == "" {

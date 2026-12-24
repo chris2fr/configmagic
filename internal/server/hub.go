@@ -9,8 +9,10 @@ import (
 	"net"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"strings"
 	"syscall"
+	"time"
 
 	"github.com/chris2fr/configmagic/internal/adminsrv"
 	"github.com/chris2fr/configmagic/internal/auth"
@@ -51,15 +53,33 @@ func (h *HubService) Run(ctx context.Context) error {
 	if h.Started != nil {
 		h.Started <- ln.Addr().String()
 	}
+	if h.cfg.NewProjects {
+		go func() {
+			for {
+				if n := s.CreateProjects(); n > 0 {
+					fmt.Fprintln(h.out, "hub: projects created:", n)
+				}
+				select {
+				case <-ctx.Done():
+					return
+				case <-time.After(5 * time.Second):
+				}
+			}
+		}()
+	}
 	return serveHTTP(ctx, ln, handler)
 }
 
 // NewHubService reads the flags of the hub: those of the administration site, plus
 // --public-url.
 func NewHubService(prog string, args []string, out, errOut io.Writer) (*HubService, error) {
-	var public string
+	var public, root, fileedit string
+	var newProjects bool
 	cfg, listen, err := adminFlags(prog, args, errOut, func(fs *flag.FlagSet) {
 		fs.StringVar(&public, "public-url", "", "the address people reach the hub at, such as https://hub.example.org (told to the apps and used in refusals)")
+		fs.StringVar(&root, "root-folder", "", "a folder of --repos whose projects are served at /<name> (new projects are made there)")
+		fs.BoolVar(&newProjects, "new-projects", false, "let people ask for new projects at /access/new and make the accepted ones (needs --requests-dir, a folder named demandes)")
+		fs.StringVar(&fileedit, "new-projects-fileedit-glob", "", "files of a new project that may be edited in the browser, such as *.md,*.txt")
 	})
 	if err != nil {
 		return nil, err
@@ -70,11 +90,28 @@ func NewHubService(prog string, args []string, out, errOut io.Writer) (*HubServi
 	if cfg.FrontListen != "" || cfg.RequestPageListen != "" {
 		return nil, fmt.Errorf("%s: the hub serves everything at --listen: do not give --front-listen or --request-page-listen", prog)
 	}
+	if root != "" {
+		root = strings.Trim(root, "/")
+		if st, err := os.Lstat(filepath.Join(cfg.ReposDir, root)); err != nil || !st.IsDir() || strings.Contains(root, "/") || strings.HasPrefix(root, ".") {
+			return nil, fmt.Errorf("%s: --root-folder %q is not a folder directly in --repos", prog, root)
+		}
+	}
+	if newProjects {
+		if filepath.Base(cfg.RequestsDir) != "demandes" {
+			return nil, fmt.Errorf("%s: --new-projects needs --requests-dir, a folder named demandes", prog)
+		}
+		// the project requests are kept beside the access requests
+		if err := os.MkdirAll(filepath.Join(filepath.Dir(cfg.RequestsDir), "projets"), 0o770); err != nil {
+			return nil, fmt.Errorf("%s: %w", prog, err)
+		}
+	}
+	cfg.RootFolder, cfg.NewProjects, cfg.FileeditGlob = root, newProjects, fileedit
 	if public != "" {
 		if err := auth.CheckProviderURL(public); err != nil {
 			return nil, fmt.Errorf("%s: --public-url: %w", prog, err)
 		}
 		public = strings.TrimRight(public, "/")
+		cfg.PublicURL = public
 		if cfg.Discovery.AdminURL == "" {
 			cfg.Discovery.AdminURL = public + "/admin/"
 		}

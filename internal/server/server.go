@@ -149,7 +149,8 @@ const usage = `configmagic-server: the server side of ConfigMagic, one program (
   admin [flags]    the same, named after the service
   serve-admin      the same, for people used to "configmagic serve-admin"
   hub [flags]      ConfigMagic Hub: projects, /admin and /access at one address
-                   (the flags of run, plus --public-url)
+                   (the flags of run, plus --public-url, --root-folder, --new-projects,
+                   --new-projects-fileedit-glob)
   console [flags]  working copies on the server, in a browser (design/console.md)
   template [flags] fill a new repository with starting pages and files (--repo, --user, --template, --lang); alone, lists them
   accounts sync    one pass of the accounts service now (--dry-run, --revoke), for cron or CI

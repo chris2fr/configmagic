@@ -82,3 +82,72 @@ func TestHubPaths(t *testing.T) {
 		}
 	}
 }
+
+// Projects in the root folder are at /<name>; a new one is asked for, made and then opened.
+func TestHubRootFolderAndNewProject(t *testing.T) {
+	bin, err := exec.LookPath("fossil")
+	if err != nil {
+		t.Skip("no fossil")
+	}
+	dir := t.TempDir()
+	repos, state, emails := filepath.Join(dir, "repos"), filepath.Join(dir, "state"), filepath.Join(dir, "emails")
+	requests := filepath.Join(dir, "data", "demandes")
+	for _, d := range []string{filepath.Join(repos, "fossil"), state, emails, requests} {
+		if err := os.MkdirAll(d, 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Setenv("HOME", dir)
+	t.Setenv("FOSSIL_HOME", dir)
+	t.Setenv("CONFIGMAGIC_FOSSIL", bin)
+	admins := filepath.Join(dir, "admins.txt")
+	if err := os.WriteFile(admins, []byte("boss@example.org\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	h, err := NewHubService("hub", []string{"--repos", repos, "--admins", admins, "--emails-dir", emails, "--state-dir", state,
+		"--requests-dir", requests, "--root-folder", "fossil", "--new-projects", "--public-url", "https://hub.example.org"}, io.Discard, io.Discard)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := adminsrv.New(h.cfg)
+	handler, err := s.HubHandler()
+	if err != nil {
+		t.Fatal(err)
+	}
+	do := func(method, path, who, body string) *httptest.ResponseRecorder {
+		r := httptest.NewRequest(method, "https://hub.example.org"+path, strings.NewReader(body))
+		r.RemoteAddr = "127.0.0.1:1234"
+		r.Header.Set("Accept", "text/html")
+		r.Header.Set("X-Requested-With", "configmagic")
+		r.Header.Set("X-Forwarded-Email", who)
+		w := httptest.NewRecorder()
+		handler.ServeHTTP(w, r)
+		return w
+	}
+	check := func(w *httptest.ResponseRecorder, code int, holds string) {
+		t.Helper()
+		if w.Code != code || !strings.Contains(w.Body.String(), holds) {
+			t.Fatalf("%d, wanted %d holding %q\n%.400s", w.Code, code, holds, w.Body.String())
+		}
+	}
+	const ask = "/access/api/request/new-project"
+	check(do("GET", "/access/new", "new@example.org", ""), 200, `<base href="/access/">`)
+	check(do("POST", ask, "new@example.org", `{"name":"admin","visibility":"private"}`), 400, "reserved")
+	check(do("POST", ask, "new@example.org", `{"name":"garage","visibility":"private","template":"servers","lang":"fr"}`), 200, `"accepted":false`)
+	check(do("POST", ask, "other@example.org", `{"name":"garage","visibility":"private"}`), 409, "taken")
+	if n := s.CreateProjects(); n != 0 {
+		t.Fatalf("made %d before anyone accepted", n)
+	}
+	check(do("POST", ask, "boss@example.org", `{"name":"atelier","visibility":"protected"}`), 200, `"accepted":true`)
+	if n := s.CreateProjects(); n != 1 {
+		t.Fatalf("made %d, wanted 1", n)
+	}
+	if b, err := os.ReadFile(filepath.Join(emails, "fossil~atelier.txt")); err != nil || string(b) != "boss@example.org\n*@*\n" {
+		t.Fatalf("list: %q %v", b, err)
+	}
+	check(do("GET", "/", "boss@example.org", ""), 200, `href="/atelier/"`)
+	check(do("GET", "/atelier/home", "boss@example.org", ""), 200, `<base href="https://hub.example.org/atelier/home">`)
+	check(do("GET", "/fossil/atelier/home", "stranger@example.org", ""), 403, "")
+	check(do("GET", "/admin/p/atelier", "boss@example.org", ""), 200, `<base href="/admin/">`)
+	check(do("GET", "/access/api/request/projects", "boss@example.org", ""), 200, `"url":"/atelier/"`)
+}

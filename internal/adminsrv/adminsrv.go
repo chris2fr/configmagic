@@ -32,6 +32,10 @@ import (
 // Config says where things are on the server.
 type Config struct {
 	ReposDir          string             // folder holding <project>.fossil
+	RootFolder        string             // hub: the folder of ReposDir whose projects are at /<name>
+	PublicURL         string             // hub: the address people reach it at
+	NewProjects       bool               // projects may be asked for and are made here
+	FileeditGlob      string             // files of a new project that may be edited in the browser
 	EmailsDir         string             // folder holding <project>.txt, the allowed e-mails (one per line)
 	AdminsFile        string             // global administrators, one e-mail per line
 	RequestsDir       string             // optional: folder of access requests (one JSON file each) left by a request page
