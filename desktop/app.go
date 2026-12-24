@@ -530,6 +530,17 @@ func (a *App) AdminOp(op, project, email, caps string) (any, error) {
 	return v, nil
 }
 
+// RemoteDetails changes the name and description of a project on the server.
+func (a *App) RemoteDetails(project, name, description string) (any, error) {
+	out, err := core.AdminOp("details-set", map[string]string{"project": project, "name": name, "description": description})
+	if err != nil {
+		return nil, accessFail(err)
+	}
+	var v any
+	_ = json.Unmarshal(out, &v)
+	return v, nil
+}
+
 // RemoteSkin reads ("skin"), applies ("skin-apply") or restores ("skin-restore") the skin of a
 // project on the server, through the administration site.
 func (a *App) RemoteSkin(op, project, lang, wiki, dryRun, indexPage string) (any, error) {

@@ -220,18 +220,20 @@ func (s *Server) SyncHostList() error {
 }
 
 type change struct {
-	Project    string `json:"project"`
-	Email      string `json:"email"`
-	Caps       string `json:"caps"`
-	Lang       string `json:"lang"`
-	Wiki       bool   `json:"wiki"`
-	DryRun     bool   `json:"dry_run"`
-	IndexPage  string `json:"index_page"`
-	Visibility string `json:"visibility"`
-	ID         string `json:"id"`
-	Write      bool   `json:"write"` // access keys
-	Hours      int    `json:"hours"`
-	Label      string `json:"label"`
+	Project     string `json:"project"`
+	Name        string `json:"name"` // the project's details
+	Description string `json:"description"`
+	Email       string `json:"email"`
+	Caps        string `json:"caps"`
+	Lang        string `json:"lang"`
+	Wiki        bool   `json:"wiki"`
+	DryRun      bool   `json:"dry_run"`
+	IndexPage   string `json:"index_page"`
+	Visibility  string `json:"visibility"`
+	ID          string `json:"id"`
+	Write       bool   `json:"write"` // access keys
+	Hours       int    `json:"hours"`
+	Label       string `json:"label"`
 }
 
 // post wraps a state-changing endpoint: POST only, custom header (CSRF), a
@@ -248,7 +250,7 @@ func (s *Server) post(h func(c change, actor string, global bool, us []User) (an
 			return
 		}
 		var c change
-		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&c); err != nil {
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 32<<10)).Decode(&c); err != nil {
 			writeJSON(w, 400, map[string]any{"error": "bad request"})
 			return
 		}

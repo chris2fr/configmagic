@@ -50,7 +50,10 @@ func GetProject(dir string) (Project, error) {
 
 // SetProject stores them the way Fossil's own setup page does, timestamp included.
 // Values travel as hex so no quoting can go wrong.
-func SetProject(dir string, p Project) error {
+func SetProject(dir string, p Project) error { return SetProjectFile(dir, "", p) }
+
+// SetProjectFile is SetProject on the repository file repo, run from dir ("" for dir's own).
+func SetProjectFile(dir, repo string, p Project) error {
 	p.Name = strings.TrimSpace(p.Name)
 	p.Description = strings.TrimSpace(strings.ReplaceAll(p.Description, "\r\n", "\n"))
 	if strings.ContainsRune(p.Name+p.Description, 0) {
@@ -68,7 +71,11 @@ func SetProject(dir string, p Project) error {
 	set := func(key, val string) string {
 		return "REPLACE INTO config(name,value,mtime) VALUES('" + key + "', CAST(x'" + hex.EncodeToString([]byte(val)) + "' AS TEXT), strftime('%s','now'));"
 	}
-	_, err := RunFossil(dir, "sql", set("project-name", p.Name)+set("project-description", p.Description))
+	args := []string{"sql"}
+	if repo != "" {
+		args = append(args, "-R", repo)
+	}
+	_, err := RunFossil(dir, append(args, set("project-name", p.Name)+set("project-description", p.Description))...)
 	return err
 }
 

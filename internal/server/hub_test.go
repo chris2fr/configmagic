@@ -20,7 +20,12 @@ func TestHubPaths(t *testing.T) {
 	if err != nil {
 		t.Skip("no fossil")
 	}
-	dir := t.TempDir()
+	// Fossil may still be writing when the test ends: remove what can be, without failing for it
+	dir, err := os.MkdirTemp("", "hubpaths")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer os.RemoveAll(dir)
 	repos, state := filepath.Join(dir, "repos"), filepath.Join(dir, "state")
 	for _, d := range []string{repos, state} {
 		if err := os.MkdirAll(d, 0o700); err != nil {

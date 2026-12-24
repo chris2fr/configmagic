@@ -224,7 +224,8 @@ func (s *server) routes() http.Handler {
 			return
 		}
 		args := map[string]string{"project": q.Get("project"), "email": q.Get("email"), "caps": q.Get("caps"), "id": q.Get("id"),
-			"lang": q.Get("lang"), "wiki": q.Get("wiki"), "dry_run": q.Get("dry_run"), "index_page": q.Get("index_page")}
+			"lang": q.Get("lang"), "wiki": q.Get("wiki"), "dry_run": q.Get("dry_run"), "index_page": q.Get("index_page"),
+			"name": q.Get("name"), "description": q.Get("description")}
 		out, err := core.AdminOp(op, args)
 		var v any
 		if err == nil {

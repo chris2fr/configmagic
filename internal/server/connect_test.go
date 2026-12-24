@@ -137,6 +137,13 @@ func TestAppConnect(t *testing.T) {
 	if err != nil || !strings.Contains(string(raw), "boss@example.org") {
 		t.Errorf("admin api with the app's token: %v %s", err, raw)
 	}
+	// its administrator changes the project's name and description on the server
+	if _, err := core.AdminOpAt(ts.URL+"/admin", "details-set", map[string]string{"project": "essai", "name": "Essai d'été", "description": "Deux\nlignes"}); err != nil {
+		t.Errorf("details: %v", err)
+	}
+	if raw, err := core.AdminOpAt(ts.URL+"/admin", "details", map[string]string{"project": "essai"}); err != nil || !strings.Contains(string(raw), "d'été") || !strings.Contains(string(raw), `Deux\nlignes`) {
+		t.Errorf("details read back: %v %s", err, raw)
+	}
 	work := filepath.Join(dir, "work")
 	if _, err := core.CloneGroup("essai", ts.URL+"/f/essai", work); err != nil {
 		t.Fatalf("clone: %v", err)

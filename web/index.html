@@ -426,7 +426,7 @@ const desktopCalls = {
   ssoopen: (A, p) => A.SSOOpen(),
   ssocancel: (A, p) => A.SSOCancel(),
   ssologout: (A, p) => A.SSOLogout(p.host),
-  admin: (A, p) => p.op.startsWith('skin') ? A.RemoteSkin(p.op, p.project || '', p.lang || '', p.wiki || '', p.dry_run || '', p.index_page || '') : A.AdminOp(p.op, p.project || '', p.email || '', p.caps || ''),
+  admin: (A, p) => p.op === 'details-set' ? A.RemoteDetails(p.project || '', p.name || '', p.description || '') : p.op.startsWith('skin') ? A.RemoteSkin(p.op, p.project || '', p.lang || '', p.wiki || '', p.dry_run || '', p.index_page || '') : A.AdminOp(p.op, p.project || '', p.email || '', p.caps || ''),
   startlink: (A) => A.StartLink().then(l => ({ link: l })),
   openurl: (A, p) => A.OpenURL(p.url),
   requestopen: (A) => A.OpenRequestPage(),
@@ -605,7 +605,7 @@ function wireStart() {
 
 // ---- Base: the project's history, files, tickets, wiki, forum and chat, from this computer's
 // repository or from the server (the same requests the phone app makes) ----
-const BASE_PAGES = [['tickets', 'Tickets'], ['wiki', 'Wiki'], ['forum', 'Forum'], ['files', 'Files'], ['uv', 'Downloads'], ['cmdb', 'CMDB'], ['history', 'History'], ['branches', 'Branches'], ['tags', 'Tags'], ['chat', 'Chat']];
+const BASE_PAGES = [['tickets', 'Tickets'], ['wiki', 'Wiki'], ['forum', 'Forum'], ['uv', 'Downloads'], ['files', 'Files'], ['history', 'History'], ['branches', 'Branches'], ['tags', 'Tags'], ['chat', 'Chat'], ['cmdb', 'CMDB']];
 const BASE_RIGHT = { uv: 'files', files: 'files', branches: 'files', tags: 'files', tickets: 'tickets', wiki: 'wiki', forum: 'forum', chat: 'chat' };
 let base = null, baseSeq = 0, chatTimer = 0;
 const el = (tag, attrs = {}, ...kids) => {
@@ -738,7 +738,8 @@ async function baseWhere(where) {
   $('baseopen').replaceChildren(...(open ? [open] : []));
   const seq = ++baseSeq;
   clearInterval(chatTimer);
-  $('basenav').replaceChildren(...baseAside(mine, mine.stack[0] && mine.stack[0].p));
+  const shown = where === 'remote' && !!mine.remote; // no server, no row of its views
+  $('basenav').replaceChildren(...(shown ? baseButtons(mine, mine.stack[0] && mine.stack[0].p, false) : []), ...baseAside(mine, mine.stack[0] && mine.stack[0].p));
   const admin = where === 'remote' && !!$('remote-admin') && remoteView !== 'base';
   $('baseopen').hidden = $('wherenote').hidden = admin;
   if (admin) $('bview').replaceChildren();
@@ -775,6 +776,17 @@ function baseAside(mine, section) {
   if (n) b.append(el('b', { class: 'mark' }, n));
   return [b];
 }
+// The row of views. The server's copy always has all of them, greyed until it answers, and calls
+// its files the versioned ones; this computer's shows what its repository holds, and no chat.
+function baseButtons(mine, section, admin) {
+  const remote = mine.where === 'remote';
+  return BASE_PAGES.filter(([p]) => p === 'chat' ? remote : p === 'cmdb' ? !remote && inventoryOn && mine.ready : remote || (mine.ready && (p === 'history' || mine.can[BASE_RIGHT[p]])))
+    .map(([p, label]) => {
+      const b = btn(t(remote && p === 'files' ? 'Versioned Files' : label), () => { if (remote && $('remote-admin')) showRemoteView('base'); baseSection(p); }, { 'aria-current': p === section && !admin ? 'true' : null, 'data-page': p });
+      b.disabled = !mine.ready;
+      return b;
+    });
+}
 async function drawBase() {
   if (!$('basenav')) return;
   // Local opens on the files, with the working folder beside them
@@ -785,9 +797,7 @@ async function drawBase() {
   const mine = base, seq = ++baseSeq, page = mine.stack[mine.stack.length - 1];
   clearInterval(chatTimer);
   const section = mine.stack[0] && mine.stack[0].p;
-  $('basenav').replaceChildren(...BASE_PAGES.filter(([p]) => mine.ready && (p === 'chat' ? mine.where === 'remote' : p === 'cmdb' ? inventoryOn && mine.where === 'local' : p === 'history' || mine.can[BASE_RIGHT[p]]))
-    .map(([p, label]) => btn(t(label), () => { if (mine.where === 'remote' && $('remote-admin')) showRemoteView('base'); baseSection(p); }, { 'aria-current': p === section && !admin ? 'true' : null, 'data-page': p })),
-    ...baseAside(mine, section));
+  $('basenav').replaceChildren(...baseButtons(mine, section, admin), ...baseAside(mine, section));
   chatMarks();
   const view = $('bview');
   if (admin) { view.replaceChildren(); return; }
@@ -1380,14 +1390,9 @@ const select = guard(async (name, keep) => {
     </div>
     <div id="local-file">
     <p><code id="rf-path"></code> <span class="muted" id="rf-size"></span></p>
-    <h2>Details</h2>
-    <div class="row"><input id="pname" aria-label="Title" placeholder="display name"></div>
-    <div class="row"><textarea id="pdesc" rows="3" aria-label="Description" placeholder="description"></textarea></div>
-    <div class="row"><button id="psave">Save details</button></div>
     <div class="row"><label for="rf-user">Default user</label><select id="rf-user"></select></div>
     <label for="rf-ignore">Files to ignore</label>
     <div class="row"><input class="grow" id="rf-ignore" placeholder="*.tmp,*.log"><button type="button" id="rf-ignoresave">Save</button></div>
-    ${skinPane('local', t('Changes the repository file on this computer only: syncing does not carry the skin to the server.'))}
     <h2>Open folder with</h2>
     <div class="row"><select id="opmode" aria-label="Open folder with"><option value="">Default</option><option value="custom">Custom program</option></select>
       <input id="opcmd" aria-label="Program" placeholder="for example thunar or nautilus --new-window" hidden><button id="opsave">Save</button></div>
@@ -1406,7 +1411,7 @@ const select = guard(async (name, keep) => {
     <div class="panel" role="tabpanel" id="panel-server" aria-labelledby="tab-server" tabindex="0" hidden>
     <div id="remote-base"></div>
     <div id="remote-admin">
-    <div class="row subnav" role="group" aria-label="Remote"><button type="button" data-remote="address">Address</button><button type="button" data-remote="sync">Push-Pull</button><button type="button" data-remote="accounts">Accounts</button><button type="button" data-remote="skin">Skin</button><button type="button" data-remote="requests">${t('Access requests')}<b class="mark" id="mark-requests"></b></button><button type="button" id="adminui" title="This project on the administration site: people and access" hidden>Open in hub.configmagic.com/admin</button></div>
+    <div class="row subnav" role="group" aria-label="Remote"><button type="button" data-remote="address">Address</button><button type="button" data-remote="sync">Push-Pull</button><button type="button" data-remote="accounts">Accounts</button><button type="button" data-remote="requests">${t('Access requests')}<b class="mark" id="mark-requests"></b></button><button type="button" id="adminui" title="This project on the administration site: people and access" hidden>Open in hub.configmagic.com/admin</button></div>
     <div class="row" id="acrow" hidden><label for="acproj">Project on the administration site</label><select id="acproj"></select></div>
     <section class="pane" id="remote-address">
     <h2>Address</h2>
@@ -1426,10 +1431,6 @@ const select = guard(async (name, keep) => {
     <div class="row" id="transfer"><button id="push">Push</button><button id="pull">Pull</button></div>
     <p class="muted" id="syncstate" role="status"></p>
     </section>
-    <section class="pane" id="remote-skin">
-    <p class="muted" id="rsmsg" role="status"></p>
-    <div id="rsbox" hidden>${skinPane('remote', t('Changes the project on the server, for everyone who uses it.'))}</div>
-    </section>
     <section class="pane" id="remote-accounts">
     <h2>Accounts</h2>
     <p class="muted" id="acmsg">…</p>
@@ -1448,6 +1449,12 @@ const select = guard(async (name, keep) => {
     </div>
     </div>
     <div class="panel" role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" tabindex="0" hidden>
+    <h2>Project details</h2>
+    <div class="row"><input class="grow" id="pname" aria-label="Title" placeholder="display name"></div>
+    <div class="row"><textarea id="pdesc" rows="3" aria-label="Description" placeholder="description"></textarea></div>
+    <div class="row"><button id="psave">Save details</button></div>
+    <p class="muted" id="pmsg" role="status"></p>
+    ${skinPane('sk', t('One skin for this computer’s copy and the server’s: syncing does not carry it, so it is applied to both.'))}
     <h2>Auto-sync</h2>
     <div id="as-box" hidden>
     <div class="row"><label for="autosync">Auto-sync</label><select id="autosync"></select><button id="checksync">Check auto-sync</button></div>
@@ -1543,13 +1550,7 @@ const select = guard(async (name, keep) => {
     const command = $('opmode').value ? $('opcmd').value.trim() : '';
     showOpener(await api('opener', { group: name, command }, true)); toast('Saved');
   });
-  $('psave').onclick = guard(async () => { await api('project', { group: name, name: $('pname').value, description: $('pdesc').value }, true); toast('Details saved'); });
-  wireSkin('local', {
-    status: () => api('skin', { group: name }),
-    apply: (o, dry) => api('skinapply', { group: name, lang: o.lang, wiki: o.wiki, index_page: o.index_page, dry: dry ? '1' : '0' }, true).then(r => r.text),
-    restore: () => api('skinrestore', { group: name }, true),
-  });
-  remoteSkin(name, hub);
+  wireDetails(name, hub);
   const acct = async () => {
     const msg = $('acmsg'), box = $('acbox');
     let who;
@@ -1647,39 +1648,72 @@ const skinPane = (x, note) => `<h2>${t('Skin')}</h2>
     <pre id="${x}-skout" hidden></pre>`;
 function wireSkin(x, on) {
   const at = id => $(x + '-' + id);
-  const info = () => on.status().then(k => {
+  const said = k => !k.applied ? t('No ConfigMagic skin applied.')
+    : `${k.skin} v${k.version} · ` + (k.up_to_date ? t('up to date') : k.newer ? `${t('newer than this app')} (v${k.latest}): ${t('update the app')}` : `${t('update available')} (v${k.latest})`) + (k.edited ? ' · ' + t('edited by hand since') : '') + (k.index_page ? ' · ' + k.index_page : '');
+  const info = () => on.status().then(async k => {
     if (!at('skinstat')) return;
-    at('skinstat').textContent = !k.applied ? t('No ConfigMagic skin applied.')
-      : `${k.skin} v${k.version} · ` + (k.up_to_date ? t('up to date') : k.newer ? `${t('newer than this app')} (v${k.latest}): ${t('update the app')}` : `${t('update available')} (v${k.latest})`) + (k.edited ? ' · ' + t('edited by hand since') : '') + (k.index_page ? ' · ' + k.index_page : '');
+    at('skinstat').textContent = said(k);
     at('skrestore').disabled = !k.has_backup;
+    const there = await on.server().catch(() => null);
+    if (there && at('skinstat')) at('skinstat').textContent = t('This computer:') + ' ' + said(k) + ' — ' + t('Server:') + ' ' + said(there);
   }).catch(e => { if (at('skinstat')) { at('skinstat').textContent = t(e.message); at('skrestore').disabled = true; } });
   const chosen = () => ({ lang: at('skl').value, wiki: at('skw').checked ? '1' : '0', index_page: at('ski').value.trim() });
   at('skprev').onclick = guard(async () => { const o = at('skout'), text = await on.apply(chosen(), true); o.hidden = false; o.textContent = text.replace(/; /g, '\n').replace(/\. /g, '.\n'); });
-  at('skapply').onclick = guard(async () => { if (on.confirm && !await sure(on.confirm, t('Apply'))) return; await on.apply(chosen(), false); at('skout').hidden = true; toast(t('Skin applied.')); info(); });
-  at('skrestore').onclick = guard(async () => { if (on.confirm && !await sure(on.confirm, t('Restore'))) return; await on.restore(); at('skout').hidden = true; toast(t('Previous skin restored.')); info(); });
+  at('skapply').onclick = guard(async () => { const q = await on.ask(); if (q && !await sure(q, t('Apply'))) return; await on.apply(chosen(), false); at('skout').hidden = true; toast(t('Skin applied.')); info(); });
+  at('skrestore').onclick = guard(async () => { const q = await on.ask(); if (q && !await sure(q, t('Restore'))) return; await on.restore(); at('skout').hidden = true; toast(t('Previous skin restored.')); info(); });
   info();
 }
 // how address starts on the server at hub: with its name, or with the one it had ('' if neither)
 const hubPrefix = (address, hub) => [hub, ...(hub === 'https://hub.configmagic.com/f/' ? ['https://fossil.configmagic.com/'] : [])].find(p => address.startsWith(p)) || '';
-// the server's copy is reached through the administration site, for those who administer it
-async function remoteSkin(name, hub) {
-  const say = text => { if (cur === name && $('rsmsg')) $('rsmsg').textContent = text; };
-  let address, who;
+// The server's copy is reached through the administration site, for those who administer it:
+// {project}, or {why} not.
+async function serverProject(name, hub) {
   try {
-    address = ((await api('remote', { group: name })).text.match(/(https?|ssh|file):\/\/\S+/) || [''])[0];
-    if (!address) return say(t('This project has no server yet: ask for it to be created as a new project there.'));
-    if (!hubPrefix(address, hub)) return say(t('The server of this project is not one the administration site manages.'));
-    who = await api('admin', { op: 'whoami' });
-  } catch (e) { return say(t(e.message)); }
-  const project = address.slice(hubPrefix(address, hub).length).replace(/\/+$/, '');
-  if (cur !== name || !$('rsbox')) return;
-  if (!who.projects.includes(project)) return say(t('You do not administer this project on the administration site.'));
-  $('rsbox').hidden = false;
-  wireSkin('remote', {
-    confirm: t('Change the skin of this project on the server, for everyone?'),
-    status: () => api('admin', { op: 'skin', project }).then(r => r.skin),
-    apply: (o, dry) => api('admin', { op: 'skin-apply', project, ...o, dry_run: dry ? '1' : '0' }, true).then(r => r.message),
-    restore: () => api('admin', { op: 'skin-restore', project }, true),
+    const address = ((await api('remote', { group: name })).text.match(/(https?|ssh|file):\/\/\S+/) || [''])[0];
+    if (!address) return { why: t('This project has no server yet: ask for it to be created as a new project there.') };
+    if (!hubPrefix(address, hub)) return { why: t('The server of this project is not one the administration site manages.') };
+    const who = await api('admin', { op: 'whoami' });
+    const project = address.slice(hubPrefix(address, hub).length).replace(/\/+$/, '');
+    // the hub may name it by its folder there
+    const listed = who.projects.find(p => p === project || p === 'fossil/' + project);
+    return listed ? { project: listed } : { why: t('You do not administer this project on the administration site.') };
+  } catch (e) { return { why: t(e.message) }; }
+}
+// Settings: the project's name, description and skin, the same here and on the server.
+async function wireDetails(name, hub) {
+  const there = serverProject(name, hub);
+  const say = text => { if (cur === name && $('pmsg')) $('pmsg').textContent = text; };
+  // does on the server what was done here, and says how it went
+  const also = async (op, args) => {
+    const s = await there;
+    if (!s.project) return { text: t('The server was not changed:') + ' ' + s.why };
+    try { const r = await api('admin', { op, project: s.project, ...args }, true); return { ok: true, text: r.message || '' }; }
+    catch (e) { return { text: t('The server was not changed:') + ' ' + trErr(e.message) }; }
+  };
+  $('psave').onclick = guard(async () => {
+    const d = { name: $('pname').value, description: $('pdesc').value };
+    await api('project', { group: name, ...d }, true);
+    const s = await also('details-set', d);
+    say(s.ok ? t('Saved on this computer and on the server.') : s.text);
+    toast(t('Saved'));
+  });
+  there.then(s => s.project && api('admin', { op: 'details', project: s.project }).then(r => {
+    if (r.name !== $('pname').value || r.description !== $('pdesc').value) say(t('The server has:') + ' ' + [r.name, r.description].filter(Boolean).join(' — ') + '. ' + t('Save details makes it the same as here.'));
+  })).catch(() => {});
+  wireSkin('sk', {
+    status: () => api('skin', { group: name }),
+    server: () => there.then(s => s.project ? api('admin', { op: 'skin', project: s.project }).then(r => r.skin) : null),
+    ask: async () => (await there).project ? t('Change the skin here and on the server, for everyone?') : '',
+    apply: async (o, dry) => {
+      const r = await api('skinapply', { group: name, lang: o.lang, wiki: o.wiki, index_page: o.index_page, dry: dry ? '1' : '0' }, true);
+      const s = await also('skin-apply', { ...o, dry_run: dry ? '1' : '0' });
+      return t('This computer:') + ' ' + r.text + '\n' + t('Server:') + ' ' + s.text;
+    },
+    restore: async () => {
+      await api('skinrestore', { group: name }, true);
+      const s = await also('skin-restore', {});
+      if (!s.ok) throw new Error(s.text);
+    },
   });
 }
 
