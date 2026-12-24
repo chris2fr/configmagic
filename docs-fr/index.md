@@ -35,11 +35,9 @@ Où est-ce que j’ai mis ça ? C’était quoi, ce mot de passe ? C’est moi q
 | Des personnes à gérer | Les [pages d’administration](admin/site.md) |
 | Votre propre serveur | [ConfigMagic Hub](start/hosting.md) |
 
-## Projets sur notre Hub
+## Configurations hébergées
 
-- [LesGrandsVoisins](https://hub.configmagic.com/lesgrandsvoisins) et [Essai](https://hub.configmagic.com/essai)
-- [TerrAfrik](https://terrafrik.configmagic.com)
-- [Demander le vôtre](https://hub.configmagic.com/admin/permissions/new)
+Voyez les [projets publics](https://hub.configmagic.com/public/), ou connectez-vous à [hub.configmagic.com](https://hub.configmagic.com/) pour les vôtres.
 
 ## Qui est qui
 

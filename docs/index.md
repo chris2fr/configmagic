@@ -35,11 +35,9 @@ Now where did I put that? What was that password again? Did I do that? ConfigMag
 | People to manage | The [administration pages](admin/site.md) |
 | Your own server | [ConfigMagic Hub](start/hosting.md) |
 
-## Projects on our Hub
+## Hosted configurations
 
-- [LesGrandsVoisins](https://hub.configmagic.com/lesgrandsvoisins) and [Essai](https://hub.configmagic.com/essai)
-- [TerrAfrik](https://terrafrik.configmagic.com)
-- [Ask for your own](https://hub.configmagic.com/admin/permissions/new)
+See the [public projects](https://hub.configmagic.com/public/), or sign in to [hub.configmagic.com](https://hub.configmagic.com/) for yours.
 
 ## Who is who
 
