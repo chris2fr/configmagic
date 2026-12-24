@@ -1,5 +1,7 @@
 # Download and installation
 
+<p class="cm-get-note">Linux, in one line: <code>wget -qO- https://www.configmagic.com/install.sh | sh</code> <button type="button" class="cm-copy"></button> (<a href="#linux">details</a>).</p>
+
 <div class="cm-get" markdown="0">
 <a class="cm-dl" href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-windows-amd64-setup.exe"><strong>⬇ Windows installer</strong><span>ConfigMagic-windows-amd64-setup.exe (from v0.2.0)</span></a>
 <a class="cm-dl" href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-linux-amd64.tar.gz"><strong>⬇ Linux installer</strong><span>ConfigMagic-linux-amd64.tar.gz: unpack, then run ./install.sh</span></a>
@@ -12,7 +14,6 @@
 <p class="cm-get-note">VS Code: <a href="../start/vscode/">how to install the extension</a>.</p>
 <p class="cm-get-note">Android: installed by hand, from outside the Play Store (<a href="../start/phone/">how to install it</a>).</p>
 <p class="cm-get-note">Already installed? <a href="configmagic://hub.configmagic.com">Connect the app to hub.configmagic.com</a>.</p>
-<p class="cm-get-note">Linux, in one line: <code>wget -qO- https://www.configmagic.com/install.sh | sh</code> <button type="button" class="cm-copy"></button> (<a href="#linux">details</a>).</p>
 
 Everything is on the [releases page](https://github.com/chris2fr/configmagic/releases): pick the newest release and download the file for your system. **There is nothing else to install**: the downloads include [Fossil](https://fossil-scm.org) (see [Why Fossil](fossil.md#installing-fossil) for the few cases where you install it yourself).
 
