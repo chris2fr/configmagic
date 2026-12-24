@@ -4,7 +4,7 @@ ConfigMagic est un carnet web pour les projets informatiques : ce qui est déplo
 
 ## Un carnet que vous tenez pour ceux avec qui vous travaillez
 
-*« Pourquoi devrais-je m'en servir ? »* Vous n'y êtes peut-être pas obligé. Un prestataire, un consultant ou la personne qui s'occupe des ordinateurs d'une équipe peut tenir le carnet, et ceux pour qui il travaille l'ont, tout simplement.
+*« Pourquoi devrais-je m'en servir ? »* La vérité, c'est que personne n'en a besoin. Mais quand quelqu'un d'autre documente pour vous (un prestataire, un consultant, la personne qui s'occupe de vos ordinateurs), l'avoir ne vous coûte rien. Il est là si vous le voulez, et sinon, c'est comme s'il n'existait pas.
 
 **Ce qu'ils y trouvent :**
 

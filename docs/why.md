@@ -4,7 +4,7 @@ ConfigMagic is a web notebook for computer projects: what is deployed, how it is
 
 ## A notebook you keep for the people you work for
 
-*"Why would I need to use it?"* You may not have to. A provider, a consultant or the person who looks after a team's computers can keep the notebook, and the people they work for simply have it.
+*"Why would I need to use it?"* The truth is, nobody needs to. But when someone else does the documenting for you (a provider, a consultant, the person who looks after your computers), having it costs you nothing. It is there if you want it, and if you don't, it is as if it did not exist.
 
 **What they find in it:**
 
