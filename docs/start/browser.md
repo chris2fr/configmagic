@@ -16,7 +16,9 @@ On a ConfigMagic project page it opens the project in the ConfigMagic app, or go
 2. Open `about:debugging#/runtime/this-firefox`.
 3. **Load Temporary Add-on…**, and choose the file.
 
-Firefox removes it when it is closed: a lasting installation waits for Mozilla's signature.
+Firefox removes it when it is closed.
+
+**For good:** when a [release](https://github.com/chris2fr/configmagic/releases) has `ConfigMagic-firefox.xpi`, signed by Mozilla, download it, open Firefox's **Add-ons and themes** page, then the gear menu, **Install Add-on From File…**. It does not update by itself. A release without that file can only be loaded as above.
 
 ## What it can see
 

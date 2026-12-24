@@ -686,6 +686,9 @@ async function baseWhere(where) {
   $('w-remote').disabled = !mine.remote;
   $('w-local').disabled = !mine.local;
   $('wherenote').textContent = where === 'remote' ? mine.remote : mine.remote ? t('This computer\'s copy, as of the last sync. The chat is only on the server.') : t('This computer\'s copy. The project has no server yet.');
+  const open = where === 'remote' ? /^https?:\/\//.test(mine.remote || '') && btn(t('Open Remote Fossil UI'), guard(() => mine.group ? openRemoteUI(mine.group) : openURL(mine.remote)))
+    : mine.local && mine.group && btn(t('Open Local Fossil UI'), guard(() => openFossilUI(mine.group)));
+  $('baseopen').replaceChildren(...(open ? [open] : []));
   const seq = ++baseSeq;
   clearInterval(chatTimer);
   $('basenav').replaceChildren();
@@ -971,7 +974,7 @@ function wireTabs() {
   const here = TABS.filter(k => $('tab-' + k));
   if (!here.includes(tab)) tab = here[0];
   here.forEach((k, i) => {
-    $('tab-' + k).onclick = () => showTab(k);
+    $('tab-' + k).onclick = () => { showTab(k); if (k === 'changes' && cur && localView === 'work') rescan(cur); };
     $('tab-' + k).onkeydown = e => {
       const n = { ArrowRight: i + 1, ArrowLeft: i + here.length - 1, Home: 0, End: here.length - 1 }[e.key];
       if (n === undefined) return;
@@ -1140,6 +1143,7 @@ let curServer = '', localView = 'work', workView = 'files', workPath = '';
 const basePanel = () => `<div class="panel" role="tabpanel" id="panel-base" aria-labelledby="tab-base" tabindex="0" hidden>
     <div class="row"><button type="button" id="bsync" class="primary" hidden></button></div>
     <div class="lang where" role="group" aria-label="Where to read"><button type="button" id="w-local">Local</button><button type="button" id="w-remote">Remote</button></div>
+    <div class="row" id="baseopen"></div>
     <p class="muted" id="wherenote"></p>
     <div class="row" id="basenav"></div>
     <div id="bview"></div>
@@ -1172,7 +1176,7 @@ function showRemoteOnly({ title, remote, note: said, clone, label, needs }) {
     <div class="panel" role="tabpanel" id="panel-server" aria-labelledby="tab-server" tabindex="0" hidden>
     <p>${esc(said)}</p>
     ${remote ? `<p class="muted"><code>${esc(remote)}</code></p>` : ''}
-    <div class="row">${clone ? `<button type="button" class="primary" id="clonelocal">${t(label || 'Clone from server')}</button>` : ''}${remote ? `<button type="button" id="remoteui">${t('Open Remote')}</button>` : ''}<button type="button" id="managegone">${t('Manage projects…')}</button></div>
+    <div class="row">${clone ? `<button type="button" class="primary" id="clonelocal">${t(label || 'Clone from server')}</button>` : ''}${remote ? `<button type="button" id="remoteui">${t('Open Remote Fossil UI')}</button>` : ''}<button type="button" id="managegone">${t('Manage projects…')}</button></div>
     </div>
     <div class="panel" role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" tabindex="0" hidden>
     <h2>${t('Auto-sync')}</h2>
@@ -1214,7 +1218,15 @@ function showGone(name, st) {
   showRemoteOnly({ title: name, remote: st.remote, note: note + ' ' + how, label: st.has_file ? 'Restore from the file' : '', clone: back, needs });
 }
 
-const select = guard(async name => {
+// The folder changes behind the app's back: what it holds is read again when it is looked at.
+const rescan = name => select(name, true);
+// what is being typed or ticked on the Local tab, taken just before the view is drawn again
+function localState() {
+  const was = document.activeElement;
+  return { msg: $('cmsg') ? $('cmsg').value : '', ticked: [...document.querySelectorAll('#panel-changes .pick:checked')].map(x => x.value),
+    at: !was ? '' : was.id ? '#' + was.id : was.dataset.work ? `[data-work="${was.dataset.work}"]` : was.dataset.local ? `[data-local="${was.dataset.local}"]` : '' };
+}
+const select = guard(async (name, keep) => {
   showPage(null);
   if (name !== cur) { tab = 'base'; localView = 'work'; workView = 'files'; workPath = ''; remoteView = 'address'; syncFailed = false; asking = 0; }
   cur = name; curServer = ''; loadGroups();
@@ -1233,6 +1245,7 @@ const select = guard(async name => {
     <ul class="untracked">${st.extras.map(f => `<li><label><input type="checkbox" class="pick" value="${esc(f)}"> ${esc(f)}</label></li>`).join('')}</ul>
     <div class="row"><button type="button" id="track" disabled>${t('Add the chosen files')}</button><button type="button" class="link" id="pickall">${t('Choose all')}</button></div>` : '';
   $('ptitle').textContent = name; $('ptitle').hidden = false;
+  const kept = keep ? localState() : null;
   $('view').innerHTML = `
     <div class="tabs" role="tablist" aria-label="${t('Project')}">
       <button role="tab" id="tab-base" aria-controls="panel-base"><span>Base</span></button>
@@ -1275,7 +1288,7 @@ const select = guard(async name => {
     </div>
     <div id="local-file">
     <p><code id="rf-path"></code> <span class="muted" id="rf-size"></span></p>
-    <div class="row"><button id="fossilui">Open Fossil UI</button></div>
+    <div class="row"><button id="fossilui">Open Local Fossil UI</button></div>
     <h2>Details</h2>
     <div class="row"><input id="pname" aria-label="Title" placeholder="display name"></div>
     <div class="row"><textarea id="pdesc" rows="3" aria-label="Description" placeholder="description"></textarea></div>
@@ -1301,7 +1314,8 @@ const select = guard(async name => {
     <div class="row" id="acrow" hidden><label for="acproj">Project on the administration site</label><select id="acproj"></select></div>
     <section class="pane" id="remote-address">
     <h2>Address</h2>
-    <div class="row"><code class="muted" id="hubprefix"></code><input class="key grow" id="rname" aria-label="Name" placeholder="name" autocapitalize="none" spellcheck="false"><button id="setremote">Set remote</button><button id="remoteui" title="The Fossil of this project on its server">Open Remote</button></div>
+    <div class="row"><button id="remoteui" title="The Fossil of this project on its server" hidden>Open Remote Fossil UI</button></div>
+    <div class="row"><code class="muted" id="hubprefix"></code><input class="key grow" id="rname" aria-label="Name" placeholder="name" autocapitalize="none" spellcheck="false"><button id="setremote">Set remote</button></div>
     <p class="muted" id="rother" hidden></p>
     <p class="muted" id="notonserver" role="status" hidden></p>
     <div class="row"><button id="publishnew" class="primary" hidden>Create it on the server…</button></div>
@@ -1355,6 +1369,7 @@ const select = guard(async name => {
     const address = (r.text.match(/(https?|ssh|file):\/\/\S+/) || [''])[0];
     if (cur !== name || !$('rname')) return;
     const onHub = address.startsWith(hub);
+    $('remoteui').hidden = !/^https?:/.test(address);
     $('rname').value = onHub ? address.slice(hub.length).replace(/\/+$/, '') : slug(name);
     if (address && !onHub) { $('rother').hidden = false; $('rother').textContent = t('Now on another server:') + ' ' + address; }
   }).catch(() => {});
@@ -1378,6 +1393,11 @@ const select = guard(async name => {
     picks.forEach(x => x.onchange = choose);
     $('pickall').onclick = () => { const all = picked().length < picks.length; picks.forEach(x => { x.checked = all; }); choose(); };
     $('track').onclick = guard(async () => { await api('track', { group: name, body: { files: picked() } }, true); select(name); });
+  }
+  if (kept) {
+    if ($('cmsg')) $('cmsg').value = kept.msg;
+    picks.forEach(x => { x.checked = kept.ticked.includes(x.value); });
+    if (picks.length) choose();
   }
   document.querySelectorAll('.untrack').forEach(b => b.onclick = guard(async () => { await api('untrack', { group: name, file: b.dataset.file }, true); select(name); }));
   wireBase();
@@ -1418,6 +1438,7 @@ const select = guard(async name => {
   });
   applyI18n($('main'));
   wireTabs();
+  if (kept && kept.at && document.querySelector(kept.at)) document.querySelector(kept.at).focus(); // once its tab is shown
   api('project', { group: name }).then(r => { $('pname').value = r.name; $('pdesc').value = r.description; }).catch(() => {});
   // the program for this project's folder; "Default" is the one in Settings, else the system's
   const showOpener = r => {
@@ -1575,8 +1596,8 @@ function wireLocal(name) {
     for (const b of document.querySelectorAll('[data-local]')) { const on = b.dataset.local === localView; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); $('local-' + b.dataset.local).hidden = !on; }
     for (const b of document.querySelectorAll('[data-work]')) { const on = b.dataset.work === workView; if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); $('work-' + b.dataset.work).hidden = !on; }
   };
-  document.querySelectorAll('[data-local]').forEach(b => b.onclick = () => { localView = b.dataset.local; tabs(); if (localView === 'file') fileScreen(name); });
-  document.querySelectorAll('[data-work]').forEach(b => b.onclick = () => { workView = b.dataset.work; tabs(); });
+  document.querySelectorAll('[data-local]').forEach(b => b.onclick = () => { localView = b.dataset.local; tabs(); if (localView === 'file') fileScreen(name); else rescan(name); });
+  document.querySelectorAll('[data-work]').forEach(b => b.onclick = () => { workView = b.dataset.work; tabs(); if (workView !== 'branches') rescan(name); });
   tabs();
   if (localView === 'file') fileScreen(name);
 
@@ -1816,7 +1837,7 @@ function setTheme(v) { localStorage.setItem('cm_theme', v); applyTheme(v); }
 
 // Same items as the native menu in the desktop app (desktop/menu.go).
 const MENU = [
-  ['File', [['New project…', 'new'], ['Clone…', 'clone'], ['Open existing…', 'open'], ['Import file…', 'import'], '-', ['Open Fossil UI', 'fossilui'], ['Open on the server', 'remoteui'], ['Manage projects…', 'manage'], ['Settings…', 'settings']]],
+  ['File', [['New project…', 'new'], ['Clone…', 'clone'], ['Open existing…', 'open'], ['Import file…', 'import'], '-', ['Open Local Fossil UI', 'fossilui'], ['Open Remote Fossil UI', 'remoteui'], ['Manage projects…', 'manage'], ['Settings…', 'settings']]],
   ['View', [['English', 'lang-en'], ['Français', 'lang-fr'], ['Русский', 'lang-ru'], ['العربية', 'lang-ar'], '-', ['System', 'theme-system'], ['Light', 'theme-light'], ['Dark', 'theme-dark']]],
   ['Sites', [['Public projects', 'site-public'], ['Remote server', 'site-fossil'], ['Request access page', 'site-access'], ['Administration site', 'site-admin'], ['Console (edit files)', 'site-console'], ['Create a project on the server', 'site-new'], ["ConfigMagic's own project", 'site-project']]],
   ['Help', [['Documentation', 'docs'], ['The ConfigMagic sites', 'sites'], ['Source code', 'source'], '-', ['About ConfigMagic', 'about']]],

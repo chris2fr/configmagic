@@ -42,7 +42,7 @@ In the table, **Yes** means it does it, **Partly** is explained in the note, and
 | Create and follow tickets | Yes | Yes (v0.3.0), with the same check | No | Yes, with the same check |
 | Forum: read, post, reply, edit, delete, approve | Yes | Yes (v0.3.0), as your rights allow | No | Yes (v0.2.9), as your rights allow |
 | Chat | Yes | Yes (v0.3.0), on the server | No | Yes (v0.3.0) |
-| Search | Yes | No: use **Open Fossil UI** | No | No |
+| Search | Yes | No: use **Open Local Fossil UI** | No | No |
 
 ## Appearance (skins)
 

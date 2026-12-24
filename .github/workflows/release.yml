@@ -352,6 +352,8 @@ jobs:
   browser:
     runs-on: ubuntu-latest
     continue-on-error: true
+    env:
+      AMO_KEY: ${{ secrets.AMO_API_KEY }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -363,6 +365,20 @@ jobs:
         run: |
           v="${TAG#v}"; v="${v%%-*}"; [ -n "$v" ] || v="0.0.1"
           scripts/build-browser-ext.sh dist "$v"
+      # Firefox installs for good only what Mozilla signed (RELEASE.md). Releases only: Mozilla signs
+      # a version number once. A refusal leaves the release without the .xpi, not without the zips.
+      - name: Sign for Firefox
+        if: env.TAG != '' && env.AMO_KEY != ''
+        continue-on-error: true
+        timeout-minutes: 30
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_API_KEY }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_API_SECRET }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/ff" "$RUNNER_TEMP/signed"
+          unzip -q dist/ConfigMagic-firefox.zip -d "$RUNNER_TEMP/ff"
+          npx --yes web-ext@10.10.0 sign --channel=unlisted --source-dir "$RUNNER_TEMP/ff" --artifacts-dir "$RUNNER_TEMP/signed" --approval-timeout 1500000
+          cp "$RUNNER_TEMP"/signed/*.xpi dist/ConfigMagic-firefox.xpi
       - uses: actions/upload-artifact@v4
         with: { name: browser, path: dist/* }
 

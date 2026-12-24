@@ -56,7 +56,7 @@ L’onglet **Local** a deux côtés. **Répertoire de travail** est votre dossie
 - **Valider** liste ce que vous avez changé ; **Voir les différences** montre exactement quoi.
 - **Branches et étiquettes** change de branche, en crée, les fusionne, étiquette le dernier commit et revient à une version antérieure.
 
-**Fichier Fossil** est le fichier de dépôt derrière le dossier : **Open Fossil UI**, **Enregistrer sous** (une copie), **Déplacer**, **Utiliser un autre fichier** (une autre copie du même projet, par exemple une sauvegarde), et son titre, sa description, son utilisateur par défaut et les fichiers ignorés.
+**Fichier Fossil** est le fichier de dépôt derrière le dossier : **Open Local Fossil UI**, **Enregistrer sous** (une copie), **Déplacer**, **Utiliser un autre fichier** (une autre copie du même projet, par exemple une sauvegarde), et son titre, sa description, son utilisateur par défaut et les fichiers ignorés.
 
 ## 4. Enregistrer une version (Valider)
 
@@ -76,7 +76,7 @@ La **Synchronisation automatique** se règle par projet, dans son onglet **Régl
 
 - **Historique**, dans l’onglet **Base**, liste les dernières validations, les tickets, les pages wiki et les messages du forum. **Aller à une version** (sous **Local → Répertoire de travail → Branches et étiquettes**) revient à une version antérieure ; **Revenir à la dernière** y retourne.
 - Les **Branches** permettent d'essayer à part. **Fusionner** les ramène ; le résultat reste non enregistré pour que vous le vérifiiez, et **Annuler la dernière fusion** l'abandonne.
-- **Open Fossil UI** (sous **Local → Fichier Fossil**) ouvre l'interface web complète de Fossil pour votre copie (chronologie, wiki, tickets, navigateur de fichiers).
+- **Open Local Fossil UI** (sous **Local → Fichier Fossil**) ouvre l'interface web complète de Fossil pour votre copie (chronologie, wiki, tickets, navigateur de fichiers).
 
 ## Paramètres et menus
 

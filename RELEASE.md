@@ -7,6 +7,21 @@
 2. Merge into `master`, then tag `vX.Y.Z` on a commit without `[skip ci]` and push the tag.
 3. The `release` workflow tests, builds, signs (when set up, below) and publishes, with `SHA256SUMS.txt`.
 
+# Signing the Firefox extension
+
+Firefox installs for good only what Mozilla signed. Signing is free and does not list the extension
+in Mozilla's store (the "unlisted" channel). It is off until the two secrets exist.
+
+1. Sign in on [addons.mozilla.org](https://addons.mozilla.org) and create
+   [API credentials](https://addons.mozilla.org/developers/addon/api/key/).
+2. In GitHub (repository → Settings → Secrets and variables → Actions) save the *JWT issuer* as
+   `AMO_API_KEY` and the *JWT secret* as `AMO_API_SECRET`. Never anywhere else.
+
+The next release then also carries `ConfigMagic-firefox.xpi`. Mozilla signs each version number
+once: running a released tag again cannot sign it a second time. If Mozilla refuses or is slow, the
+release is published without the `.xpi`; the `browser` job's log says why. The extension keeps its
+identifier, `browser@configmagic.com`, for good. Firefox does not update it by itself.
+
 # Signing the Windows programs
 
 Windows 11 with **Smart App Control** on refuses unsigned programs, with no "Run anyway". Signing is

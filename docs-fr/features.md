@@ -42,7 +42,7 @@ Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqu�
 | Créer et suivre des tickets | Oui | Oui (v0.3.0), avec la même vérification | Non | Oui, avec la même vérification |
 | Forum : lire, écrire, répondre, modifier, supprimer, approuver | Oui | Oui (v0.3.0), selon vos droits | Non | Oui (v0.2.9), selon vos droits |
 | Chat en direct | Oui | Oui (v0.3.0), sur le serveur | Non | Oui (v0.3.0) |
-| Recherche | Oui | Non : utilisez **Open Fossil UI** | Non | Non |
+| Recherche | Oui | Non : utilisez **Open Local Fossil UI** | Non | Non |
 
 ## Apparence (thèmes)
 
