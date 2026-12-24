@@ -4,6 +4,11 @@
 
 [ConfigMagic.com](https://www.configmagic.com/) est un carnet web ubiquitaire fondé sur Fossil-SCM, un système industriel et auto-réplicatif de gestion orientée projets informatiques.
 
+<div class="cm-get" markdown="0">
+<a class="cm-dl" href="download/"><strong>⬇ Télécharger et installer</strong><span>Linux, macOS, Windows et votre téléphone</span></a>
+<a class="cm-dl" href="https://hub.configmagic.com/"><strong>Ouvrir le Hub : vos projets en ligne</strong><span>hub.configmagic.com : les lire, les écrire et les gérer dans un navigateur</span></a>
+</div>
+
 **Installer sous Linux**, en une ligne :
 
 ```bash
