@@ -281,3 +281,33 @@ configmagic-hub --config hub.json --public-url https://hub.example.org --root-fo
 ```
 
 `admin`, `access`, `api`, `auth` et `logout` ne peuvent pas servir de noms de projet. La console ne fait pas partie du hub.
+
+### NixOS
+
+Le flake a un module, `nixosModules.hub`, qui fait tourner le hub derrière son propre nginx et oauth2-proxy, avec un hôte virtuel Caddy. Il peut cohabiter avec les modules `admin`, `acces` et `doors`.
+
+```nix
+services.configmagic.hub = {
+  enable = true;
+  hostname = "hub.example.org";
+  issuerUrl = "https://id.example.org/realms/x";
+  issuerHote = "id.example.org";
+  clientId = "configmagic-hub";
+  audiencesJetons = ["configmagic-cli"];   # pour `configmagic login`
+  dossierConfig = "/etc/configmagic";
+  depots = "/srv/fossil";
+  rootFolder = "fossil";
+  nouveauxProjets = true;
+  portHub = 8301;
+  portFront = 8302;
+  portSso = 8303;
+};
+```
+
+Avant de l’activer :
+
+- chez le service de connexion, un client confidentiel avec l’adresse de retour `https://<hostname>/oauth2/callback` ;
+- `<dossierConfig>/oauth2-proxy-hub.env` (root, 0600) avec `OAUTH2_PROXY_CLIENT_SECRET` et `OAUTH2_PROXY_COOKIE_SECRET` ;
+- le fichier des administrateurs, et un groupe `fossil` qui peut écrire les dépôts.
+
+Les jetons de synchronisation et les clés d’accès faits sur un autre site d’administration ne sont pas repris : le hub a les siens.

@@ -1,6 +1,7 @@
 package server
 
 import (
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -156,4 +157,77 @@ func TestHubRootFolderAndNewProject(t *testing.T) {
 	}
 	check(do("GET", "/admin/api/projects", "boss@example.org", ""), 200, `"clone_url":"https://hub.example.org/atelier"`)
 	check(do("GET", "/access/api/request/projects", "boss@example.org", ""), 200, `"url":"/atelier/"`)
+}
+
+// An access key opens its one project at the hub, and nothing else.
+func TestHubAccessKey(t *testing.T) {
+	bin, err := exec.LookPath("fossil")
+	if err != nil {
+		t.Skip("no fossil")
+	}
+	dir, err := os.MkdirTemp("", "hubkey") // not t.TempDir: Fossil may still be writing behind a reply
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer os.RemoveAll(dir)
+	repos, state := filepath.Join(dir, "repos"), filepath.Join(dir, "state")
+	for _, d := range []string{repos, state} {
+		if err := os.MkdirAll(d, 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Setenv("HOME", dir)
+	t.Setenv("FOSSIL_HOME", dir)
+	t.Setenv("CONFIGMAGIC_FOSSIL", bin)
+	for _, n := range []string{"essai", "autre"} {
+		repo := filepath.Join(repos, n+".fossil")
+		for _, args := range [][]string{{"new", "--admin-user", "boss@example.org", repo}, {"user", "capabilities", "nobody", "", "-R", repo}, {"user", "capabilities", "anonymous", "", "-R", repo}} {
+			if out, err := exec.Command(bin, args...).CombinedOutput(); err != nil {
+				t.Fatalf("%v %s", err, out)
+			}
+		}
+	}
+	cfg := filepath.Join(dir, "cfg.json")
+	body := `{"auth":[{"type":"header","header":"X-Forwarded-Email","trusted_proxies":["127.0.0.1"]},{"type":"token","tokens_file":"` + filepath.ToSlash(filepath.Join(dir, "tokens.json")) + `"}]}`
+	if err := os.WriteFile(cfg, []byte(body), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	admins := filepath.Join(dir, "admins.txt")
+	if err := os.WriteFile(admins, []byte("boss@example.org\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	h, err := NewHubService("hub", []string{"--config", cfg, "--repos", repos, "--admins", admins, "--state-dir", state}, io.Discard, io.Discard)
+	if err != nil {
+		t.Fatal(err)
+	}
+	handler, err := adminsrv.New(h.cfg).HubHandler()
+	if err != nil {
+		t.Fatal(err)
+	}
+	do := func(r *http.Request) *httptest.ResponseRecorder {
+		r.RemoteAddr = "127.0.0.1:1234"
+		w := httptest.NewRecorder()
+		handler.ServeHTTP(w, r)
+		return w
+	}
+	r := httptest.NewRequest("POST", "/admin/api/keys/new", strings.NewReader(`{"project":"essai","write":false,"hours":1,"label":"k"}`))
+	r.Header.Set("X-Forwarded-Email", "boss@example.org")
+	r.Header.Set("X-Requested-With", "configmagic")
+	w := do(r)
+	var made struct{ Key string }
+	if err := json.Unmarshal(w.Body.Bytes(), &made); err != nil || made.Key == "" {
+		t.Fatalf("no key: %d %s", w.Code, w.Body.String())
+	}
+	for path, code := range map[string]int{"/essai/home": 200, "/autre/home": 403} {
+		r := httptest.NewRequest("GET", path, nil)
+		r.SetBasicAuth("key", made.Key)
+		if w := do(r); w.Code != code {
+			t.Errorf("%s: %d, wanted %d", path, w.Code, code)
+		}
+	}
+	r = httptest.NewRequest("GET", "/essai/home", nil)
+	r.SetBasicAuth("key", "cmk_wrong")
+	if w := do(r); w.Code != 401 {
+		t.Errorf("wrong key: %d", w.Code)
+	}
 }

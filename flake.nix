@@ -8,6 +8,8 @@
     nixosModules.doors = import ./nix/doors.nix self;
     # services.configmagic.admin: the administration site
     nixosModules.admin = import ./nix/admin.nix self;
+    # services.configmagic.hub: projects, administration and access requests at one address
+    nixosModules.hub = import ./nix/hub.nix self;
     # services.configmagic.console: working copies in the browser
     nixosModules.console = import ./nix/console.nix self;
     # services.configmagic.public: read-only copies of the public repositories

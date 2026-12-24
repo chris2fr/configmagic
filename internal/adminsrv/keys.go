@@ -61,45 +61,48 @@ func (s *Server) keyAccount(project string, write bool, us []User) error {
 
 // checkKey answers the gate for a request that carries an access key.
 func (s *Server) checkKey(w http.ResponseWriter, r *http.Request, key string) {
-	refuse := func(code int) {
+	login, _, code := s.keyLogin(key, r.Header.Get("X-Original-URI"))
+	if code != 0 {
 		if code == http.StatusUnauthorized {
 			w.Header().Set("WWW-Authenticate", `Basic realm="configmagic", charset="UTF-8"`)
 		}
 		w.WriteHeader(code)
+		return
 	}
+	w.Header().Set("X-Auth-Request-Email", login)
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// keyLogin says what a key may do at the address asked for: the account it acts as there and
+// its project, or the status to refuse with (401 unknown key, 403 elsewhere).
+func (s *Server) keyLogin(key, path string) (login, project string, refused int) {
 	store := s.keyStore()
 	if store == nil {
-		refuse(http.StatusUnauthorized)
-		return
+		return "", "", http.StatusUnauthorized
 	}
 	k, ok := store.Find(key)
 	if !ok {
-		refuse(http.StatusUnauthorized)
-		return
+		return "", "", http.StatusUnauthorized
 	}
 	// a path that says one project and could be read as another is refused outright
-	p := r.Header.Get("X-Original-URI")
+	p := path
 	if i := strings.IndexAny(p, "?#"); i >= 0 {
 		p = p[:i]
 	}
 	if p == "" || strings.ContainsAny(p, `%\`) || strings.Contains(p, "//") || strings.Contains(p+"/", "/../") || strings.Contains(p+"/", "/./") || s.projectOfPath(p) != k.Project {
-		refuse(http.StatusForbidden)
-		return
+		return "", "", http.StatusForbidden
 	}
 	// the key stops when the person who made it no longer administers the project
 	if !s.isGlobalAdmin(k.By) {
 		us, err := s.users(k.Project)
 		if err != nil || !isProjectAdmin(us, k.By) {
-			refuse(http.StatusForbidden)
-			return
+			return "", "", http.StatusForbidden
 		}
 	}
-	login := keyReader
 	if k.Write {
-		login = keyWriter
+		return keyWriter, k.Project, 0
 	}
-	w.Header().Set("X-Auth-Request-Email", login)
-	w.WriteHeader(http.StatusNoContent)
+	return keyReader, k.Project, 0
 }
 
 func (s *Server) keyRoutes(mux *http.ServeMux) {
