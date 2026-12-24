@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><base href="/"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ask for access</title>
 <meta name="theme-color" content="#5b3fd1">
-<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
 :root{--bg:#f6f7f9;--fg:#1b1f24;--muted:#667085;--card:#fff;--line:#dde1e7;--accent:#5b3fd1;--bad:#b42318;--ok:#067647;color-scheme:light dark;font:16px/1.45 system-ui,sans-serif}
 @media (prefers-color-scheme:dark){:root{--bg:#14161a;--fg:#e8eaed;--muted:#9aa3b2;--card:#1e2127;--line:#2f343c;--accent:#7357e4;--bad:#f97066;--on-bad:#14161a;--ok:#47cd89}}
@@ -40,7 +40,7 @@ const RU={refused:"Запрос отклонён",all:"Все проекты",as
 const EN={refused:"Request not accepted",all:"All projects",ask:"Ask",have:"You have access",asked:"Requested",newq:"The project does not exist yet?",newlink:"Create a project",title:"Ask for access",project:"Project",message:"Message for the administrators (optional)",send:"Send the request",signed:"Signed in:",sent:"Request sent. A person who administers the project will look at it and answer you themselves; you will get no e-mail from here.",fail:"The request could not be sent:"};
 const LG=["en","fr","ru"];let lang=LG.includes(localStorage.cmlang)?localStorage.cmlang:(l=>LG.includes(l)?l:"en")((navigator.language||"").slice(0,2).toLowerCase()),email="";
 const $=id=>document.getElementById(id),t=k=>({fr:FR,ru:RU,en:EN}[lang]||EN)[k];
-function i18n(){document.documentElement.lang=lang;if(window.sites)sites();document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));document.title=t("title");$("en").className=lang=="en"?"on":"";$("fr").className=lang=="fr"?"on":"";$("ru").className=lang=="ru"?"on":"";if(email)$("who").textContent=t("signed")+" "+email;draw()}
+function i18n(){document.documentElement.lang=lang;if(typeof sites=="function")sites();document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));document.title=t("title");$("en").className=lang=="en"?"on":"";$("fr").className=lang=="fr"?"on":"";$("ru").className=lang=="ru"?"on":"";if(email)$("who").textContent=t("signed")+" "+email;draw()}
 $("en").onclick=()=>{lang="en";localStorage.cmlang=lang;i18n()};$("fr").onclick=()=>{lang="fr";localStorage.cmlang=lang;i18n()};$("ru").onclick=()=>{lang="ru";localStorage.cmlang=lang;i18n()};
 let projects=[];
 function draw(){$("all").hidden=!projects.length;$("list").replaceChildren(...projects.map(p=>{const li=document.createElement("li"),d=document.createElement("div");d.textContent=p.name;
@@ -48,13 +48,13 @@ function draw(){$("all").hidden=!projects.length;$("list").replaceChildren(...pr
  if(p.allowed||p.asked){const s=document.createElement("span");s.className="muted";s.textContent=t(p.allowed?"have":"asked");li.appendChild(s)}
  else{const b=document.createElement("button");b.type="button";b.textContent=t("ask");b.setAttribute("aria-label",t("ask")+" "+p.name);b.onclick=()=>{$("f").hidden=false;$("go").disabled=false;$("out").textContent="";$("proj").value=p.name;$("msg").focus()};li.appendChild(b)}
  return li}))}
-function load(){fetch("/api/request/projects").then(r=>r.json()).then(d=>{projects=d.projects||[];draw()}).catch(()=>{})}
+function load(){fetch("api/request/projects").then(r=>r.json()).then(d=>{projects=d.projects||[];draw()}).catch(()=>{})}
 // a project's name is typed in lowercase letters, digits, _ - and . (a folder may come before it)
 $("proj").oninput=()=>{const x=$("proj"),v=x.value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,"-").replace(/[^a-z0-9._\/-]/g,"");if(v!==x.value)x.value=v};
 const q=new URLSearchParams(location.search);$("proj").value=q.get("project")||"";
-fetch("/api/request/who").then(r=>r.json()).then(d=>{email=d.email||"";if(d.version){$("ver").textContent="configmagic-server "+d.version;$("ver").hidden=false}if(d.new_url){$("newa").href=d.new_url;$("newp").hidden=false}i18n()}).catch(()=>{});
+fetch("api/request/who").then(r=>r.json()).then(d=>{email=d.email||"";if(d.version){$("ver").textContent="configmagic-server "+d.version;$("ver").hidden=false}if(d.new_url){$("newa").href=d.new_url;$("newp").hidden=false}i18n()}).catch(()=>{});
 $("f").onsubmit=async e=>{e.preventDefault();$("out").textContent="";$("go").disabled=true;
- try{const r=await fetch("/api/request",{method:"POST",headers:{"Content-Type":"application/json","X-Requested-With":"configmagic"},body:JSON.stringify({project:$("proj").value.trim(),message:$("msg").value,service:q.get("service")||""})});
+ try{const r=await fetch("api/request",{method:"POST",headers:{"Content-Type":"application/json","X-Requested-With":"configmagic"},body:JSON.stringify({project:$("proj").value.trim(),message:$("msg").value,service:q.get("service")||""})});
   const d=await r.json();if(!r.ok)throw new Error(d.error||r.status);$("out").className="ok";$("out").textContent=t("sent");$("f").hidden=true;load()}
  catch(x){$("out").className="err";$("out").textContent=t("fail")+" "+x.message;$("go").disabled=false}};
 i18n();load();

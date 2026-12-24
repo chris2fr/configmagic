@@ -85,7 +85,8 @@ func Main(version string, args []string, stdout, stderr io.Writer) int {
 			version = bi.Main.Version
 		}
 	}
-	Version, pagestyle.Version = version, version
+	Version = version
+	setPageVersion(version)
 	if len(args) == 0 {
 		fmt.Fprint(stderr, usage)
 		return 2
@@ -98,6 +99,8 @@ func Main(version string, args []string, stdout, stderr io.Writer) int {
 		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 		defer stop()
 		return ExitCode(RunAdmin(ctx, args[0], args[1:], stdout, stderr), stderr)
+	case "hub":
+		return HubMain(version, args[1:], stdout, stderr)
 	case "console":
 		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 		defer stop()
@@ -145,6 +148,8 @@ const usage = `configmagic-server: the server side of ConfigMagic, one program (
   run [flags]      start the server (today: the administration site)
   admin [flags]    the same, named after the service
   serve-admin      the same, for people used to "configmagic serve-admin"
+  hub [flags]      ConfigMagic Hub: projects, /admin and /access at one address
+                   (the flags of run, plus --public-url)
   console [flags]  working copies on the server, in a browser (design/console.md)
   template [flags] fill a new repository with starting pages and files (--repo, --user, --template, --lang); alone, lists them
   accounts sync    one pass of the accounts service now (--dry-run, --revoke), for cron or CI
@@ -160,3 +165,6 @@ Flags of run (see "configmagic-server run -h"): --config FILE, --repos DIR (requ
 --trusted-proxy, --project-url, --accounts-every, --accounts-revoke, --request-page-listen, --host-list-every, --front-listen, --front-https, --front-max-procs, --state-dir. The user header is believed only from this machine unless
 --trusted-proxy names the proxies; a flag wins over the configuration file.
 `
+
+// setPageVersion tells the pages the server writes which version this is.
+func setPageVersion(v string) { pagestyle.Version = v }

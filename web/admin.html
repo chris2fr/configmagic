@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><base href="/"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ConfigMagic administration</title>
 <meta name="theme-color" content="#5b3fd1">
-<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
-<link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/icon.svg">
+<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
 <style>
 :root{--bg:#f6f7f9;--fg:#1b1f24;--muted:#667085;--card:#fff;--line:#dde1e7;--accent:#5b3fd1;--bad:#b42318;color-scheme:light dark;font:16px/1.45 system-ui,sans-serif}
 @media (prefers-color-scheme:dark){:root{--bg:#14161a;--fg:#e8eaed;--muted:#9aa3b2;--card:#1e2127;--line:#2f343c;--accent:#7357e4;--bad:#f97066;--on-bad:#14161a}}
@@ -111,7 +111,7 @@ const t=k=>({fr:FR,ru:RU,en:EN}[lang]||EN)[k]||EN[k]||k;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let me=null;
 async function j(u){const r=await fetch(u);const d=await r.json();if(!r.ok)throw new Error(d.error||r.status);return d}
-function i18n(){document.documentElement.lang=lang;if(window.sites)sites();document.querySelectorAll("[data-i]").forEach(e=>{const k=e.dataset.i;if(lang=="fr"&&FR[k])e.textContent=FR[k];else if(lang=="ru"&&RU[k])e.textContent=RU[k];else if(lang=="en"){e.textContent=({title:"Administration",project:"Project",users:"Users",emails:"Allowed e-mails",create:"Create account",add:"Add",appearance:"Appearance",starterwiki:"Starter wiki pages",applyskin:"Apply the multilingual skin",homepage:"Home page (what / shows)",previewskin:"Preview the changes",restoreskin:"Restore the previous skin",cancel:"Cancel",ok:"OK"})[k]??EN[k]}});
+function i18n(){document.documentElement.lang=lang;if(typeof sites=="function")sites();document.querySelectorAll("[data-i]").forEach(e=>{const k=e.dataset.i;if(lang=="fr"&&FR[k])e.textContent=FR[k];else if(lang=="ru"&&RU[k])e.textContent=RU[k];else if(lang=="en"){e.textContent=({title:"Administration",project:"Project",users:"Users",emails:"Allowed e-mails",create:"Create account",add:"Add",appearance:"Appearance",starterwiki:"Starter wiki pages",applyskin:"Apply the multilingual skin",homepage:"Home page (what / shows)",previewskin:"Preview the changes",restoreskin:"Restore the previous skin",cancel:"Cancel",ok:"OK"})[k]??EN[k]}});
  if(window.homeHints)homeHints();en.className=lang=="en"?"on":"";fr.className=lang=="fr"?"on":"";ru.className=lang=="ru"?"on":"";
  launch();
  if(me&&me.version!==undefined)ver.textContent="configmagic-server "+(me.version||"dev")+" · "+t("skinbundled")+" v"+me.skin_version;if(me)who.textContent=t("signed")+" "+me.email+(me.global?" ("+t("global")+")":"")}
@@ -122,40 +122,40 @@ function ask(title,bodyHtml){return new Promise(res=>{dtitle.textContent=title;d
 async function rightsDialog(l){const have=new Set(l.caps.split(""));const known=new Set(CAPS.map(c=>c[0]));const other=[...have].filter(c=>!known.has(c)).join("");
  const shown=ask(t("rightsfor")+" "+l.login,"<label>"+t("caps")+" <select id=role>"+["anonymous","subscriber","developer","reader","moderator","admin",""].map(k=>"<option value=\""+(k?ROLES[k]:"")+"\""+(roleOf(l.caps)==k?" selected":"")+">"+esc(t({anonymous:"anonymous",subscriber:"subscriber",developer:"developer",reader:"reader",moderator:"moderator",admin:"adminrole"}[k]||"otherrole"))+"</option>").join("")+"</select></label><details><summary>"+t("details")+"</summary><div class=caps>"+CAPS.map(c=>"<label><input type=checkbox value='"+c[0]+"'"+(have.has(c[0])?" checked":"")+"> "+(lang=="fr"?c[2]:lang=="ru"?c[3]:c[1])+" <code class=muted>"+c[0]+"</code></label>").join("")+"</div><label>"+t("other")+" <input id=oth value='"+esc(other)+"' autocapitalize=none autocomplete=off size=8></label></details>");
  role.onchange=()=>{if(!role.value)return;dbody.querySelectorAll(".caps input").forEach(x=>x.checked=role.value.includes(x.value));oth.value=[...role.value].filter(c=>!known.has(c)).join("")};const ok=await shown;
- if(!ok)return;const c=[...dbody.querySelectorAll(".caps input:checked")].map(x=>x.value).join("")+oth.value.trim();act("/api/users/caps",{email:l.login,caps:c})}
+ if(!ok)return;const c=[...dbody.querySelectorAll(".caps input:checked")].map(x=>x.value).join("")+oth.value.trim();act("api/users/caps",{email:l.login,caps:c})}
 window.A=async(k,i)=>{const l=window._u[i];
  if(k=="caps")rightsDialog(l);
- else if(k=="pw"){if(await ask(t("reset"),"<p>"+esc(l.login)+"</p>"))act("/api/users/password",{email:l.login})}
- else if(k=="del"){if(await ask(t("del"),"<p>"+esc(l.login)+"</p>"))act("/api/users/delete",{email:l.login})}
- else if(k=="rm"){act("/api/emails/remove",{email:window._e[i]})}};
-sp.onclick=async()=>{if(await act("/api/skin/apply",{lang:sl.value,wiki:sw.checked,index_page:sx.value.trim(),dry_run:true})){dno.hidden=true;await ask(t("skinpreview"),"<p>"+esc(proj.value)+"</p><p>"+esc(window._last.message).replace(/; /g,"<br>").replace(/\. /g,".<br>")+"</p>");dno.hidden=false}};
-sr.onclick=async()=>{if(await ask(t("restoreskin"),"<p>"+esc(proj.value)+"</p>")){if(await act("/api/skin/restore",{}))toast2(t("skinrestored"))}};
+ else if(k=="pw"){if(await ask(t("reset"),"<p>"+esc(l.login)+"</p>"))act("api/users/password",{email:l.login})}
+ else if(k=="del"){if(await ask(t("del"),"<p>"+esc(l.login)+"</p>"))act("api/users/delete",{email:l.login})}
+ else if(k=="rm"){act("api/emails/remove",{email:window._e[i]})}};
+sp.onclick=async()=>{if(await act("api/skin/apply",{lang:sl.value,wiki:sw.checked,index_page:sx.value.trim(),dry_run:true})){dno.hidden=true;await ask(t("skinpreview"),"<p>"+esc(proj.value)+"</p><p>"+esc(window._last.message).replace(/; /g,"<br>").replace(/\. /g,".<br>")+"</p>");dno.hidden=false}};
+sr.onclick=async()=>{if(await ask(t("restoreskin"),"<p>"+esc(proj.value)+"</p>")){if(await act("api/skin/restore",{}))toast2(t("skinrestored"))}};
 // Every project this person administers whose ConfigMagic skin is older than the server's. Projects
 // without the skin, or with a newer one, are left alone; one edited by hand is replaced only if ticked.
 sa.onclick=async()=>{sa.disabled=true;errEl.textContent="";const old=[],bad=[];
  try{let n=0;for(const p of me.projects){sas.textContent=t("checking")+" "+(++n)+"/"+me.projects.length;
-   try{const k=(await j("/api/skin?project="+encodeURIComponent(p))).skin;if(k.applied&&k.skin=="configmagic-multilingual"&&!k.up_to_date&&!k.newer)old.push({p,k})}catch(x){bad.push(p+" : "+t("unreadable"))}}
+   try{const k=(await j("api/skin?project="+encodeURIComponent(p))).skin;if(k.applied&&k.skin=="configmagic-multilingual"&&!k.up_to_date&&!k.newer)old.push({p,k})}catch(x){bad.push(p+" : "+t("unreadable"))}}
   const unread=bad.map(esc).join("<br>");
   if(!old.length){dno.hidden=true;await ask(t("updateall").replace("…",""),"<p>"+esc(t("nothingold"))+"</p><p class=muted>"+unread+"</p>");return}
   const yes=await ask(t("updateall").replace("…",""),"<p>"+esc(t("updatepick"))+"</p><div class=caps style=\"grid-template-columns:1fr\">"+old.map((o,i)=>"<label><input type=checkbox value="+i+(o.k.edited?"":" checked")+"> "+esc(o.p)+" <code class=muted>v"+esc(o.k.version)+" → v"+esc(o.k.latest)+"</code>"+(o.k.edited?" <span class=muted>("+esc(t("editedkept"))+")</span>":"")+"</label>").join("")+"</div><p class=muted>"+unread+"</p>");
   if(!yes)return;
   const chosen=[...dbody.querySelectorAll(".caps input:checked")].map(x=>old[+x.value]),done=[];let m=0;
   for(const o of chosen){sas.textContent=t("updating")+" "+(++m)+"/"+chosen.length;
-   try{const r=await fetch("/api/skin/apply",{method:"POST",headers:{"Content-Type":"application/json","X-Requested-With":"configmagic"},body:JSON.stringify({project:o.p,lang:o.k.lang=="-"?"":o.k.lang,wiki:false})});const d=await r.json();if(!r.ok)throw new Error(d.error||r.status);done.push(o.p+" : "+t("updated"))}
+   try{const r=await fetch("api/skin/apply",{method:"POST",headers:{"Content-Type":"application/json","X-Requested-With":"configmagic"},body:JSON.stringify({project:o.p,lang:o.k.lang=="-"?"":o.k.lang,wiki:false})});const d=await r.json();if(!r.ok)throw new Error(d.error||r.status);done.push(o.p+" : "+t("updated"))}
    catch(x){done.push(o.p+" : "+t("notupdated")+" ("+x.message+")")}}
   if(done.length){dno.hidden=true;await ask(t("updateall").replace("…",""),"<p>"+done.map(esc).join("<br>")+"</p>")}}
  finally{dno.hidden=false;sa.disabled=false;sas.textContent="";await load()}};
 function homeHints(){sx.placeholder=t("homeleave");sxl.innerHTML=["/wiki?name="+sl.value+"/Index","/doc/trunk/README.md","/home"].map(v=>"<option value=\""+v+"\">").join("")}
 sl.onchange=homeHints;
-sk.onclick=async()=>{if(await ask(t("applyskin"),"<p>"+esc(proj.value)+"</p>")){if(await act("/api/skin/apply",{lang:sl.value,wiki:sw.checked,index_page:sx.value.trim()}))toast2(t("skindone"))}};
-mk.onclick=()=>act("/api/users/create",{email:nu.value,caps:nc.value}).then(()=>{nu.value=""});
-ev.onclick=async()=>{if(await ask(t("everyone"),"<p>"+esc(t("everyoneq"))+"</p>"))act("/api/emails/add",{email:"*@*"})};
-vis.onchange=async()=>{const to=vis.value;if(to=="public"&&!(me&&me.global)){vis.value=vis.dataset.cur;toast(t("vispubonly"));return}await act("/api/visibility/set",{visibility:to});load()};
-visclose.onclick=async()=>{await act("/api/visibility/set",{visibility:"private"});load()};
-viskeep.onclick=async()=>{await act("/api/visibility/set",{visibility:"public"});load()};
-srb.onclick=()=>act("/api/search/enable",{});
-ae.onclick=()=>act("/api/emails/add",{email:ne.value}).then(()=>{ne.value=""});
-async function loadProj(){try{const r=await j("/api/project-requests");window._p=r.requests;const base=r.access||(/(^|\.)configmagic\.com$/.test(location.hostname)?"https://acces.configmagic.com/":"");
+sk.onclick=async()=>{if(await ask(t("applyskin"),"<p>"+esc(proj.value)+"</p>")){if(await act("api/skin/apply",{lang:sl.value,wiki:sw.checked,index_page:sx.value.trim()}))toast2(t("skindone"))}};
+mk.onclick=()=>act("api/users/create",{email:nu.value,caps:nc.value}).then(()=>{nu.value=""});
+ev.onclick=async()=>{if(await ask(t("everyone"),"<p>"+esc(t("everyoneq"))+"</p>"))act("api/emails/add",{email:"*@*"})};
+vis.onchange=async()=>{const to=vis.value;if(to=="public"&&!(me&&me.global)){vis.value=vis.dataset.cur;toast(t("vispubonly"));return}await act("api/visibility/set",{visibility:to});load()};
+visclose.onclick=async()=>{await act("api/visibility/set",{visibility:"private"});load()};
+viskeep.onclick=async()=>{await act("api/visibility/set",{visibility:"public"});load()};
+srb.onclick=()=>act("api/search/enable",{});
+ae.onclick=()=>act("api/emails/add",{email:ne.value}).then(()=>{ne.value=""});
+async function loadProj(){try{const r=await j("api/project-requests");window._p=r.requests;const base=r.access||(/(^|\.)configmagic\.com$/.test(location.hostname)?"https://acces.configmagic.com/":"");
   if(base){prlink.href=new URL("/projets",base).href}prlink.hidden=!base;prsec.hidden=!r.configured&&!base;
   prs.textContent=r.requests.length||!r.configured?"":t("prnone");const nw=r.requests.filter(q=>q.status!="accepte").length;nwait.textContent=nw;nwait.hidden=!nw;
   prl.innerHTML=r.requests.map((q,i)=>"<div class=item><div class=main><b>"+esc(q.name)+"</b><div class=sub>"+esc(q.email)+(q.date?" · "+esc(q.date.slice(0,10)):"")+" · "+esc(t(q.visibility=="public"?"vispub":q.visibility=="protected"?"visprot":"vispriv"))+(q.template?" · "+esc(q.template):"")+"</div><div class=sub data-d=\""+i+"\" style=\"white-space:pre-wrap\"></div>"+(q.status=="accepte"?"<div class=sub>"+esc(t("prmaking"))+"</div>":q.status=="erreur"?"<div class=\"sub err\">"+esc(t("prfailed")+" "+q.problem)+"</div>":"")+"</div>"+(q.status=="attente"?"<div class=acts><button class=primary onclick=\"P(1,"+i+")\">"+t("accept")+"</button><button onclick=\"P(0,"+i+")\">"+t("refuse")+"</button></div>":q.status=="erreur"?"<div class=acts><button class=primary onclick=\"F('retry',"+i+")\">"+esc(t("prretry"))+"</button><button onclick=\"F('dismiss',"+i+")\">"+esc(t("prclear"))+"</button></div>":"")+"</div>").join("");
@@ -166,39 +166,39 @@ function showPane(to){pane=me&&me.global?to:"proj";for(const n of ["proj","site"
 document.getElementById("tab-proj").onclick=()=>showPane("proj");document.getElementById("tab-site").onclick=()=>showPane("site");
 // only an administrator of ConfigMagic itself has a second pane
 function panes(){if(!me.global)return;tabs.hidden=false;document.querySelector("#pane-proj .scope").hidden=false;showPane(pane)}
-window.F=async(what,i)=>{if(await act("/api/project-requests/"+what,{id:window._p[i].id}))loadProj()};
-window.P=async(ok,i)=>{if(await act(ok?"/api/project-requests/accept":"/api/project-requests/refuse",{id:window._p[i].id}))toast2(t(ok?"praccepted":"prrefused"));loadProj()};
+window.F=async(what,i)=>{if(await act("api/project-requests/"+what,{id:window._p[i].id}))loadProj()};
+window.P=async(ok,i)=>{if(await act(ok?"api/project-requests/accept":"api/project-requests/refuse",{id:window._p[i].id}))toast2(t(ok?"praccepted":"prrefused"));loadProj()};
 async function loadReq(){const p=proj.value;if(!p){rql.innerHTML=rqs.textContent="";return}
- try{const r=await j("/api/requests?project="+encodeURIComponent(p));window._r=r.requests;
+ try{const r=await j("api/requests?project="+encodeURIComponent(p));window._r=r.requests;
   rqs.textContent=!r.configured?t("rqoff"):r.requests.length?"":t("rqnone");
   rql.innerHTML=r.requests.map((q,i)=>"<div class=item><div class=main><b>"+esc(q.email)+"</b><div class=sub>"+esc(q.service||"")+(q.date?" · "+esc(q.date.slice(0,10)):"")+"</div><div class=sub data-m=\""+i+"\" style=\"white-space:pre-wrap\"></div></div><div class=acts><button class=primary onclick=\"R(1,"+i+")\">"+t("accept")+"</button><button onclick=\"R(0,"+i+")\">"+t("refuse")+"</button></div></div>").join("");
   rql.querySelectorAll("[data-m]").forEach(e=>{e.textContent=r.requests[+e.dataset.m].message||""})}catch(x){rqs.textContent=x.message}}
-window.R=async(ok,i)=>{if(await act(ok?"/api/requests/accept":"/api/requests/refuse",{id:window._r[i].id}))toast2(t(ok?"rqaccepted":"rqrefused"))};
+window.R=async(ok,i)=>{if(await act(ok?"api/requests/accept":"api/requests/refuse",{id:window._r[i].id}))toast2(t(ok?"rqaccepted":"rqrefused"))};
 async function loadUv(){const p=proj.value;uvsec.hidden=true;uvf.value=uvn.value="";if(!p)return;
- try{const r=await j("/api/repo/uv?project="+encodeURIComponent(p));if(p!==proj.value)return;window._uv=r.files;uvsec.hidden=false;uvadd.hidden=!r.can.uv_write;
-  uvl.innerHTML=r.files.map((f,i)=>"<div class=item><div class=main><b>"+esc(f.name)+"</b><div class=sub>"+(f.size<1024?f.size+" B":Math.ceil(f.size/1024)+" KB")+" · "+esc(f.date)+" UTC</div></div><div class=acts><a class=btn href=\"/api/repo/uv/file?"+esc(new URLSearchParams({project:p,name:f.name}).toString())+"\">"+esc(t("uvget"))+"</a>"+(r.can.uv_write?"<button data-u="+i+">"+esc(t("del"))+"</button>":"")+"</div></div>").join("");
-  uvl.querySelectorAll("[data-u]").forEach(b=>b.onclick=async()=>{const f=window._uv[b.dataset.u].name;if(await ask(t("uvdel"),"<p>"+esc(f)+"</p>")&&await act("/api/repo/uv/delete",{name:f}))loadUv()})}catch(x){}}
+ try{const r=await j("api/repo/uv?project="+encodeURIComponent(p));if(p!==proj.value)return;window._uv=r.files;uvsec.hidden=false;uvadd.hidden=!r.can.uv_write;
+  uvl.innerHTML=r.files.map((f,i)=>"<div class=item><div class=main><b>"+esc(f.name)+"</b><div class=sub>"+(f.size<1024?f.size+" B":Math.ceil(f.size/1024)+" KB")+" · "+esc(f.date)+" UTC</div></div><div class=acts><a class=btn href=\"api/repo/uv/file?"+esc(new URLSearchParams({project:p,name:f.name}).toString())+"\">"+esc(t("uvget"))+"</a>"+(r.can.uv_write?"<button data-u="+i+">"+esc(t("del"))+"</button>":"")+"</div></div>").join("");
+  uvl.querySelectorAll("[data-u]").forEach(b=>b.onclick=async()=>{const f=window._uv[b.dataset.u].name;if(await ask(t("uvdel"),"<p>"+esc(f)+"</p>")&&await act("api/repo/uv/delete",{name:f}))loadUv()})}catch(x){}}
 uvf.onchange=()=>{if(uvf.files[0])uvn.value=uvf.files[0].name};
 uvb.onclick=async()=>{const f=uvf.files[0];if(!f)return;if(f.size>20*1024*1024){toast(t("uvbig"));return}const name=uvn.value.trim()||f.name;
  if(window._uv.some(x=>x.name==name)&&!await ask(t("uvreplace"),"<p>"+esc(name)+"</p>"))return;uvb.disabled=true;
  try{const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.slice(r.result.indexOf(",")+1));r.onerror=()=>no(r.error);r.readAsDataURL(f)});
-  if(await act("/api/repo/uv/add",{name,data}))loadUv()}finally{uvb.disabled=false}};
+  if(await act("api/repo/uv/add",{name,data}))loadUv()}finally{uvb.disabled=false}};
 async function loadKeys(){const p=proj.value;keysec.hidden=true;kl.placeholder=t("keyfor");if(!p)return;
- try{const r=await j("/api/keys?project="+encodeURIComponent(p));if(!r.enabled||p!==proj.value)return;window._k=r.keys;keysec.hidden=false;
+ try{const r=await j("api/keys?project="+encodeURIComponent(p));if(!r.enabled||p!==proj.value)return;window._k=r.keys;keysec.hidden=false;
   keys.innerHTML=r.keys.length?r.keys.map((k,i)=>"<div class=item><div class=main><b>"+esc(k.label||k.id)+"</b><div class=sub>"+t(k.write?"keywrite":"keyread")+" · "+t("keyuntil")+" "+esc(new Date(k.expires*1000).toLocaleString(lang))+" · "+esc(k.by)+"</div></div><div class=acts><button onclick=\"K("+i+")\">"+t("keyrevoke")+"</button></div></div>").join(""):"<p class=muted>"+esc(t("keynone"))+"</p>"}catch(x){}}
-window.K=i=>act("/api/keys/revoke",{id:window._k[i].id});
-kn.onclick=async()=>{kn.disabled=true;try{if(await act("/api/keys/new",{write:kw.value=="1",hours:+kh.value,label:kl.value})){const d=window._last;kl.value="";
+window.K=i=>act("api/keys/revoke",{id:window._k[i].id});
+kn.onclick=async()=>{kn.disabled=true;try{if(await act("api/keys/new",{write:kw.value=="1",hours:+kh.value,label:kl.value})){const d=window._last;kl.value="";
    const cmd=d.url?"fossil clone --httpauth key:"+d.key+" "+d.url+" "+proj.value.split("/").pop()+".fossil":"";
    dno.hidden=true;await ask(t("keys"),"<p>"+esc(t("keyshown"))+"</p><p><code style=\"user-select:all;overflow-wrap:anywhere\">"+esc(d.key)+"</code></p>"+(cmd?"<p><code style=\"user-select:all;overflow-wrap:anywhere\">"+esc(cmd)+"</code></p>":""));dno.hidden=false;dbody.innerHTML="";window._last=null}}finally{kn.disabled=false}};
 async function load(){loadReq();loadKeys();loadUv();if(me&&me.global){loadAdmins();loadProj()}const p=proj.value;if(p||me&&me.projects.length)errEl.textContent="";if(!p){users.innerHTML=emails.innerHTML="";return}
- try{const u=await j("/api/users?project="+encodeURIComponent(p));
+ try{const u=await j("api/users?project="+encodeURIComponent(p));
  window._u=u.users;const row=(x,i)=>"<div class=item><div class=main><b>"+esc(x.login)+"</b><div class=sub>"+t("caps")+": "+esc(roleName(x.caps))+" <code class=muted>"+esc(x.caps)+"</code>"+(x.contact&&x.contact!=x.login?" · "+esc(x.contact):"")+"</div></div><div class=acts><button onclick=\"A('caps',"+i+")\">"+t("rights")+"</button><button onclick=\"A('pw',"+i+")\">"+t("reset")+"</button><button onclick=\"A('del',"+i+")\">"+t("del")+"</button></div></div>";const own=x=>["nobody","anonymous","developer","reader","cm-key-read","cm-key-write"].includes(x.login),rows=f=>u.users.map((x,i)=>f(x)?row(x,i):"").join("");
  users.innerHTML=rows(x=>!own(x))+(u.users.some(own)?"<details><summary class=muted style=\"padding:8px 0;cursor:pointer\">"+esc(t("builtin"))+"</summary>"+rows(own)+"</details>":"");
- try{const k=(await j("/api/skin?project="+encodeURIComponent(p))).skin;
+ try{const k=(await j("api/skin?project="+encodeURIComponent(p))).skin;
   ss.textContent=!k.applied?t("skinnone"):k.skin+" v"+k.version+" · "+(k.up_to_date?t("skinok"):k.newer?t("skinnewer")+" (v"+k.latest+")":t("skinold")+" (v"+k.latest+")")+(k.edited?" · "+t("skinedited"):"")+(k.index_page?" · / → "+k.index_page:"");sr.disabled=!k.has_backup}catch(x){ss.textContent=""}
- srs.textContent="";srb.hidden=true;try{const o=(await j("/api/search?project="+encodeURIComponent(p))).on;srs.textContent=t(o?"searchon":"searchoff");srb.hidden=o}catch(x){}
- viswarn.hidden=true;try{const vr=await j("/api/visibility?project="+encodeURIComponent(p)),v=vr.visibility;viswarn.hidden=!vr.by_default;viskeep.hidden=!(me&&me.global);vis.value=v;vis.dataset.cur=v;vishelp.textContent=t("vishelp_"+v)}catch(x){vishelp.textContent=""}
- const e=await j("/api/emails?project="+encodeURIComponent(p));
+ srs.textContent="";srb.hidden=true;try{const o=(await j("api/search?project="+encodeURIComponent(p))).on;srs.textContent=t(o?"searchon":"searchoff");srb.hidden=o}catch(x){}
+ viswarn.hidden=true;try{const vr=await j("api/visibility?project="+encodeURIComponent(p)),v=vr.visibility;viswarn.hidden=!vr.by_default;viskeep.hidden=!(me&&me.global);vis.value=v;vis.dataset.cur=v;vishelp.textContent=t("vishelp_"+v)}catch(x){vishelp.textContent=""}
+ const e=await j("api/emails?project="+encodeURIComponent(p));
  window._e=e.emails.map(x=>x.email);emails.innerHTML=e.emails.map((x,i)=>"<div class=item><div class=main>"+((x.everyone||x.pattern)?"<b>"+esc(x.everyone?t("everyonelab"):t("domainlab")+" "+x.email.slice(2))+"</b> <code>"+esc(x.email)+"</code>":esc(x.email)+"<div class=sub>"+t("account")+": "+t(x.has_account?"yes":"no")+"</div>")+"</div><div class=acts><button onclick=\"A('rm',"+i+")\">"+t("rm")+"</button></div></div>").join("")}
  catch(x){errEl.textContent=x.message}}
 const errEl=document.getElementById("err");
@@ -207,12 +207,12 @@ function launch(){const p=proj.value,u=me&&me.urls&&me.urls[p],c=me&&me.consoles
  document.getElementById("launch").innerHTML=!p?"":(u?'<a class="btn primary" href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(t("openfossil"))+'</a> <a class="btn" href="'+esc(appLink(u,p.split("/").pop()))+'">'+esc(t("openapp"))+'</a> ':"")+(c?'<a class="btn" href="'+esc(c)+'" target="_blank" rel="noopener">'+esc(t("openconsole"))+'</a>':"")}
 proj.onchange=()=>{launch();load()};
 // ConfigMagic's own administrators: every project, so apart from the one chosen above
-async function loadAdmins(){try{const a=await j("/api/admins"),rows=[...a.permanent.map(e=>[e,true]),...a.added.map(e=>[e,false])];sitesec.hidden=false;na.parentElement.hidden=!a.editable;
+async function loadAdmins(){try{const a=await j("api/admins"),rows=[...a.permanent.map(e=>[e,true]),...a.added.map(e=>[e,false])];sitesec.hidden=false;na.parentElement.hidden=!a.editable;
  admins.innerHTML=rows.map(([e,fixed],i)=>"<div class=item><div class=main>"+esc(e)+(fixed?"<div class=sub>"+esc(t("sitefixed"))+"</div>":"")+"</div>"+(fixed?"":"<div class=acts><button data-n="+i+">"+esc(t("rm"))+"</button></div>")+"</div>").join("");
- admins.querySelectorAll("button").forEach(b=>b.onclick=async()=>{const e=rows[b.dataset.n][0];if(!await ask(t("sure"),"<p>"+esc(t("rm")+" "+e)+"</p>"))return;await act("/api/admins/remove",{email:e});loadAdmins()})}catch(x){errEl.textContent=x.message}}
-aa.onclick=async()=>{const e=na.value.trim();if(!e||!await ask(t("sure"),"<p>"+esc(t("add")+" "+e)+"</p>"))return;await act("/api/admins/add",{email:e});na.value="";loadAdmins()};
-(async()=>{try{me=await j("/api/whoami");proj.innerHTML=me.projects.map(p=>"<option>"+esc(p)+"</option>").join("");
+ admins.querySelectorAll("button").forEach(b=>b.onclick=async()=>{const e=rows[b.dataset.n][0];if(!await ask(t("sure"),"<p>"+esc(t("rm")+" "+e)+"</p>"))return;await act("api/admins/remove",{email:e});loadAdmins()})}catch(x){errEl.textContent=x.message}}
+aa.onclick=async()=>{const e=na.value.trim();if(!e||!await ask(t("sure"),"<p>"+esc(t("add")+" "+e)+"</p>"))return;await act("api/admins/add",{email:e});na.value="";loadAdmins()};
+(async()=>{try{me=await j("api/whoami");proj.innerHTML=me.projects.map(p=>"<option>"+esc(p)+"</option>").join("");
  // /<name> opens on that project; a server may keep it in a folder, such as fossil/<name>
- const want=decodeURIComponent(location.pathname.replace(/^\/+|\/+$/g,""));let missing=false;
+ const want=decodeURIComponent(location.pathname.slice(new URL(document.baseURI).pathname.length).replace(/^p\/|\/+$/g,""));let missing=false;
  if(want){const m=me.projects.includes(want)?[want]:me.projects.filter(p=>p.endsWith("/"+want));if(m.length==1)proj.value=m[0];else{missing=true;proj.selectedIndex=-1}}panes();i18n();launch();homeHints();if(me.global){loadAdmins();loadProj()}if(!me.projects.length){document.querySelectorAll("#pane-proj>:not(.scope)").forEach(e=>e.hidden=true);who.after(errEl);errEl.className="";errEl.dataset.i="none";i18n();return}await load();if(missing&&me.projects.length)errEl.textContent=t("notyours")+" "+want}catch(x){errEl.textContent=x.message}})();
 </script></body></html>

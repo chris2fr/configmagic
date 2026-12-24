@@ -228,7 +228,11 @@ func (s *Server) frontHomePage(w http.ResponseWriter, r *http.Request, email str
 	if email != "" {
 		who = html.EscapeString(email) + ` · <a href="/logout">Sign out / Se déconnecter / Выйти</a>`
 	}
-	b.WriteString(`<p class="muted">` + who + `</p><ul class="list">`)
+	b.WriteString(`<p class="muted">` + who + `</p>`)
+	if s.hub && email != "" {
+		b.WriteString(`<p><a href="/admin/">Admin</a> · <a href="/access/">Access / Accès / Доступ</a></p>`)
+	}
+	b.WriteString(`<ul class="list">`)
 	for _, p := range list {
 		label := p.Role
 		switch {
@@ -360,6 +364,9 @@ func withoutCookies(header string, names ...string) string {
 // request page (<request address>/nouveau). Empty when no request address is configured.
 func (s *Server) newProjectURL() string {
 	base := s.cfg.Discovery.RequestURL
+	if s.hub {
+		return "" // the hub has no "new project" page yet (services/acces-demandes.py has)
+	}
 	u, err := url.Parse(base)
 	if base == "" || err != nil || u.Host == "" {
 		return ""
