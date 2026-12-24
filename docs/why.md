@@ -2,6 +2,21 @@
 
 ConfigMagic is a web notebook for computer projects: what is deployed, how it is set up, who does what and where each secret is kept. It is built on [Fossil-SCM](https://fossil-scm.org), the version control and project system made by the authors of SQLite. This page says why that is a foundation to rely on.
 
+## Fossil alone is enough
+
+**A ConfigMagic project is an ordinary Fossil repository, 100% compatible.** There is no ConfigMagic format and no conversion. ConfigMagic might one day disappear; you would keep access to everything with two things:
+
+- **one program**, `fossil`, a single executable file from [fossil-scm.org](https://fossil-scm.org);
+- **one file**, your project's `.fossil`.
+
+```bash
+fossil ui /path/to/my_project.fossil
+```
+
+That opens your files and their history, your wiki, tickets and forum in your browser, on your own computer, with no server and no account with anyone ([Fossil without ConfigMagic](without-configmagic.md)).
+
+**Keep them for decades.** Put a copy of the Fossil program beside your project files in your archives. Fossil is free software, so no company can withdraw it or start charging for the copy you hold, and SQLite, which stores the data, is planned to be supported until at least 2050.
+
 ## What you get
 
 - **Industrial.** Fossil is what [SQLite](https://sqlite.org) is developed with, and it keeps everything in SQLite, a database that runs in phones, browsers and aircraft.
@@ -27,14 +42,6 @@ There is no single place your project must be. Every copy is a whole project, wi
 Some things do not travel with the history: **chat** stays on the server, **downloads** (Fossil's unversioned files) are copied only when asked for and keep no history, and accounts and server settings belong to each server. So a clone does not replace a backup of the server.
 
 ## Why you can be reassured
-
-**Your project never depends on ConfigMagic.** You can always open a ConfigMagic notebook with plain Fossil:
-
-```bash
-fossil ui /path/to/my_project.fossil
-```
-
-If ConfigMagic stopped tomorrow, your files, pages, tickets and history would still be there ([Fossil without ConfigMagic](without-configmagic.md)).
 
 **It rests on open formats and standards.**
 

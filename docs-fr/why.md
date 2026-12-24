@@ -2,6 +2,21 @@
 
 ConfigMagic est un carnet web pour les projets informatiques : ce qui est déployé, comment c'est réglé, qui fait quoi et où chaque secret est rangé. Il est bâti sur [Fossil-SCM](https://fossil-scm.org), le système de gestion de versions et de projets fait par les auteurs de SQLite. Cette page dit pourquoi c'est une base sur laquelle compter.
 
+## Fossil seul suffit
+
+**Un projet ConfigMagic est un dépôt Fossil ordinaire, compatible à 100 %.** Il n'y a ni format ConfigMagic ni conversion. ConfigMagic pourrait un jour disparaître ; vous garderiez l'accès à tout avec deux choses :
+
+- **un programme**, `fossil`, un seul fichier exécutable de [fossil-scm.org](https://fossil-scm.org) ;
+- **un fichier**, le `.fossil` de votre projet.
+
+```bash
+fossil ui /chemin/vers/mon_projet.fossil
+```
+
+Cela ouvre vos fichiers et leur historique, votre wiki, vos tickets et votre forum dans votre navigateur, sur votre ordinateur, sans serveur ni compte chez qui que ce soit ([Fossil sans ConfigMagic](without-configmagic.md)).
+
+**Gardez-les des décennies.** Rangez une copie du programme Fossil à côté des fichiers de vos projets dans vos archives. Fossil est un logiciel libre : aucune société ne peut le retirer ni rendre payante la copie que vous détenez, et SQLite, qui stocke les données, est prévu pour être pris en charge au moins jusqu'en 2050.
+
 ## Ce que vous obtenez
 
 - **Industriel.** SQLite est développé avec [Fossil](https://fossil-scm.org), et Fossil range tout dans [SQLite](https://sqlite.org), une base de données présente dans les téléphones, les navigateurs et les avions.
@@ -27,14 +42,6 @@ Votre projet n'est tenu d'être à aucun endroit unique. Chaque copie est un pro
 Certaines choses ne voyagent pas avec l'historique : le **chat** reste sur le serveur, les **téléchargements** (les fichiers non versionnés de Fossil) ne sont copiés que sur demande et n'ont pas d'historique, et les comptes comme les réglages appartiennent à chaque serveur. Un clone ne remplace donc pas la sauvegarde du serveur.
 
 ## Pourquoi vous pouvez être rassuré
-
-**Votre projet ne dépend jamais de ConfigMagic.** Un carnet ConfigMagic s'ouvre toujours avec Fossil seul :
-
-```bash
-fossil ui /chemin/vers/mon_projet.fossil
-```
-
-Si ConfigMagic s'arrêtait demain, vos fichiers, pages, tickets et historique seraient toujours là ([Fossil sans ConfigMagic](without-configmagic.md)).
 
 **Il repose sur des formats et des standards ouverts.**
 
