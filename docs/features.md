@@ -17,7 +17,7 @@ In the table, **Yes** means it does it, **Partly** is explained in the note, and
 
 | Feature | Native Fossil | Desktop | Admin | Mobile app |
 |---|---|---|---|---|
-| Browse the files, history, branches and tags | Yes | Yes: **Base**, on your copy or on the server | No | Yes; files can be opened or saved, not changed |
+| Browse the files, history, branches and tags | Yes | Yes: **Local** (your copy) and **Remote** (the server) | No | Yes; files can be opened or saved, not changed |
 | See the working folder file by file, with what is changed or not yet added | No | Yes | No | No |
 | Copy a project to your computer (clone), or open one you already have | No | Yes; the server's projects you do not have yet are listed | No | No |
 | Bring back a project whose folder or file has gone | No | Yes | No | No |
@@ -70,7 +70,7 @@ In the table, **Yes** means it does it, **Partly** is explained in the note, and
 | Safety rules (the last administrator cannot be removed; only global administrators touch setup accounts) | No | Applied by the administration site | Yes | Applied by the administration site |
 | Audit log of every change | No | The administration site logs it | Yes | The administration site logs it |
 
-**Desktop and accounts:** **Remote → Accounts** and **Remote → Access requests** work through the administration site, because the accounts live on the server. It is `https://hub.configmagic.com/admin` unless **Settings** names another; sign in once with the **My account** button (or `configmagic login`). It only works when the site’s sign-in gate accepts that login’s token; otherwise the app says so.
+**Desktop and accounts:** **Remote → Remote Admin → Accounts** and **→ Access requests** work through the administration site, because the accounts live on the server. It is `https://hub.configmagic.com/admin` unless **Settings** names another; sign in once with the **My account** button (or `configmagic login`). It only works when the site’s sign-in gate accepts that login’s token; otherwise the app says so.
 
 ## Using it
 
@@ -87,14 +87,14 @@ In the table, **Yes** means it does it, **Partly** is explained in the note, and
 ## What has not been proven
 
 - The iPhone app has not been tried by anyone.
-- The desktop app's **Base** and **Local** screens of v0.3.0 are tested in a browser, not yet in the desktop window on each system.
+- The desktop app's project screens are tested in a browser, not yet in the desktop window on each system.
 - The desktop app's **Accounts**, **Access requests** and remote **Skin** screens work against a stand-in gate in tests; they need the real gate to accept logins from the app or the command line.
 - The Windows on Arm build has not run on real Arm hardware, and the macOS and Windows builds have not been tested by the author on those systems.
 - Nobody has used a screen reader on any of them.
 
 ## Which one should I use?
 
-- Read or write the wiki, tickets or forum: **Native Fossil** in a browser, the **Desktop** app's **Base** tab, or the **Mobile app**.
+- Read or write the wiki, tickets or forum: **Native Fossil** in a browser, the **Desktop** app's **Local** or **Remote** tab, or the **Mobile app**.
 - Work on files: **Desktop** (or the command line).
 - Give someone access, reset a password, change the look of a project: **Admin** (or the project's **Remote** tab in **Desktop**).
 - On your phone: **Mobile app** or the browser; use a computer for files.

@@ -120,7 +120,11 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   .lang button.on { background:var(--accent); color:#fff; cursor:default; }
   .muted { color:var(--muted); } ul { margin:0; padding-inline-start:18px; }
   ul.untracked { list-style:none; padding:0; } ul.untracked li { overflow-wrap:anywhere; } ul.untracked label { display:flex; gap:8px; align-items:center; }
-  .where { margin:12px 0 0; } #wherenote { margin:2px 0 8px; overflow-wrap:anywhere; }
+  #panel-changes.side:not([hidden]) { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0 18px; align-items:start; }
+  @media (max-width: 1000px) { #panel-changes.side:not([hidden]) { display:block; } }
+  #local-work { border:1px solid var(--line); border-radius:10px; padding:0 14px 8px; margin-top:14px; background:var(--card); }
+  #basenav .aside { margin-inline-start:auto; } #basenav .mark { margin-inline-start:6px; }
+  #wherenote { margin:2px 0 8px; overflow-wrap:anywhere; }
   #basenav button[aria-current] { border-color:var(--accent); box-shadow:inset 0 -3px var(--accent); font-weight:600; }
   #bview { margin-top:10px; } #bview pre { white-space:pre-wrap; overflow-wrap:anywhere; } #bview .bback { margin-bottom:6px; }
   #bview .field { display:block; margin:10px 0 6px; } #bview .field span { display:block; font-weight:600; margin-bottom:3px; }
@@ -265,7 +269,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <label><input type="checkbox" id="s-update"> Tell me when a new version is out</label>
   <p class="hint">Asks GitHub for the latest release at most once a day. Nothing about you or your projects is sent.</p>
   <label><input type="checkbox" id="s-inventory"> CMDB (alpha)</label>
-  <p class="hint">Adds a CMDB screen to Base, on this computer’s copy: computers, servers, changes and more. Still being tried out.</p>
+  <p class="hint">Adds a CMDB screen to Local, on this computer’s copy: computers, servers, changes and more. Still being tried out.</p>
   <label><input type="checkbox" id="s-orders"> Orders (alpha)</label>
   <p class="hint">Adds orders to the CMDB screen: what a client has approved. They may later move to a separate tool.</p>
   <label for="s-fossil">Fossil program</label>
@@ -631,16 +635,14 @@ function sendButton(label, what, body, done, attrs = { class: 'primary' }) {
 }
 
 // group is a project of the list; server, instead, one of the server's that has no copy here
-async function loadBase(group, server = '') {
+async function loadBase(group, server = '', where = '') {
   if (!base || base.group !== group || base.server !== server) base = { group, server, where: '', remote: '', local: false, can: {}, stack: [] };
   const mine = base;
   const info = await api('baseinfo', { group, server });
   if (mine !== base) return;
   mine.remote = info.remote; mine.local = info.local;
-  if (!mine.local) mine.where = 'remote';
-  else if (!mine.where || (mine.where === 'remote' && !mine.remote)) mine.where = mine.remote ? 'remote' : 'local';
   baseSync();
-  baseWhere(mine.where);
+  baseWhere(where || (mine.remote || !mine.local ? 'remote' : 'local'));
 }
 // above the views, only when the project has no server yet: where to say it
 function baseSync() {
@@ -648,7 +650,7 @@ function baseSync() {
   if (!b) return;
   b.hidden = !base.local || !!base.remote;
   b.textContent = t('Configure remote');
-  b.onclick = () => { showTab('server'); showRemoteView('address'); $('rname').focus(); };
+  b.onclick = () => { remoteView = 'address'; showRemoteView('address'); showTab('server'); $('rname').focus(); };
 }
 // how this project syncs by itself, said under the Sync button
 async function showAutosync(name) {
@@ -672,39 +674,39 @@ async function headSync(name) {
     catch (e) { showSyncState(name); throw e; }
     finally { b.disabled = false; }
     if (cur !== name) return;
-    if (tab === 'base') { base.stack = base.stack.slice(0, 1); drawBase(); showSyncState(name); }
+    if (baseShown() !== null) { base.stack = base.stack.slice(0, 1); drawBase(); showSyncState(name); }
     else select(name);
   });
 }
 async function baseWhere(where) {
   const mine = base;
   if (mine.where !== where) { mine.where = where; mine.stack = []; }
-  mine.can = {};
+  mine.can = {}; mine.ready = false;
   if (!$('basenav')) return;
-  $('w-local').classList.toggle('on', where === 'local'); $('w-local').setAttribute('aria-pressed', where === 'local');
-  $('w-remote').classList.toggle('on', where === 'remote'); $('w-remote').setAttribute('aria-pressed', where === 'remote');
-  $('w-remote').disabled = !mine.remote;
-  $('w-local').disabled = !mine.local;
   $('wherenote').textContent = where === 'remote' ? mine.remote : mine.remote ? t('This computer\'s copy, as of the last sync. The chat is only on the server.') : t('This computer\'s copy. The project has no server yet.');
   const open = where === 'remote' ? /^https?:\/\//.test(mine.remote || '') && btn(t('Open Remote Fossil UI'), guard(() => mine.group ? openRemoteUI(mine.group) : openURL(mine.remote)))
     : mine.local && mine.group && btn(t('Open Local Fossil UI'), guard(() => openFossilUI(mine.group)));
   $('baseopen').replaceChildren(...(open ? [open] : []));
   const seq = ++baseSeq;
   clearInterval(chatTimer);
-  $('basenav').replaceChildren();
+  $('basenav').replaceChildren(...baseAside(mine, mine.stack[0] && mine.stack[0].p));
+  const admin = where === 'remote' && !!$('remote-admin') && remoteView !== 'base';
+  $('baseopen').hidden = $('wherenote').hidden = admin;
+  if (admin) $('bview').replaceChildren();
+  if (where === 'remote' && !mine.remote && mine.local) { $('wherenote').textContent = ''; $('bview').replaceChildren(note(t('This computer\'s copy. The project has no server yet.'))); return; }
   if (!mine.local && !mine.remote) { $('wherenote').textContent = ''; $('bview').replaceChildren(note(t('No copy here and no known server: there is nothing to read.'))); return; }
-  $('bview').replaceChildren(note('…'));
+  if (!admin) $('bview').replaceChildren(note('…'));
   let home;
   try { home = await baseAsk('home'); }
-  catch (e) { if (seq === baseSeq && mine === base) $('bview').replaceChildren(note(trErr(e.message))); return; }
+  catch (e) { if (seq === baseSeq && mine === base && !admin) $('bview').replaceChildren(note(trErr(e.message))); return; }
   if (seq !== baseSeq || mine !== base) return;
-  if (home.signin) { $('bview').replaceChildren(note(t('Sign in to the server to see this project there.')), btn(t('Sign in…'), guard(async () => {
+  if (home.signin) { if (!admin) $('bview').replaceChildren(note(t('Sign in to the server to see this project there.')), btn(t('Sign in…'), guard(async () => {
     // the server refused what is stored (or nothing is): sign out first, then in again
     let keep = false;
     if (mine.group) { try { keep = !!(await api('account', { group: mine.group })).fossil_user; } catch (e) { console.warn('account:', e); } }
     await signInAgain(new URL(home.signin).host, keep);
   }), { class: 'primary' })); return; }
-  mine.can = home.can || {};
+  mine.can = home.can || {}; mine.ready = true;
   drawBase();
 }
 function baseGo(page) { base.stack.push(page); drawBase(); }
@@ -713,20 +715,39 @@ function baseSection(p) { base.stack = [{ p }]; drawBase(); }
 // a page is shown again in place of what led to it, after a change
 function baseReplace(page) { base.stack[base.stack.length - 1] = page; drawBase(); }
 
+// at the end of the row of views: the repository file of this computer's copy, or the
+// server's administration. They are there even when there is nothing to read.
+let adminPane = 'address';
+function baseAside(mine, section) {
+  if (mine.where === 'local' && $('local-file')) return [btn(t('Local Admin'), () => baseSection('repofile'), { 'aria-current': section === 'repofile' ? 'true' : null, 'data-page': 'repofile', class: 'aside' })];
+  if (mine.where !== 'remote' || !$('remote-admin')) return [];
+  const b = btn(t('Remote Admin'), () => { showRemoteView(adminPane); drawBase(); }, { 'aria-current': remoteView !== 'base' ? 'true' : null, 'data-page': 'admin', class: 'aside' });
+  const n = syncFailed ? '!' : asking ? String(asking) : '';
+  if (n) b.append(el('b', { class: 'mark' }, n));
+  return [b];
+}
 async function drawBase() {
   if (!$('basenav')) return;
+  // Local opens on the files, with the working folder beside them
+  if (base.where === 'local' && !base.stack.length && $('local-work') && tab === 'changes') base.stack = [{ p: 'files' }];
+  localSides();
+  const admin = base.where === 'remote' && !!$('remote-admin') && remoteView !== 'base';
+  $('baseopen').hidden = $('wherenote').hidden = admin;
   const mine = base, seq = ++baseSeq, page = mine.stack[mine.stack.length - 1];
   clearInterval(chatTimer);
   const section = mine.stack[0] && mine.stack[0].p;
-  $('basenav').replaceChildren(...BASE_PAGES.filter(([p]) => (p === 'chat' ? mine.where === 'remote' : p === 'cmdb' ? inventoryOn && mine.where === 'local' : p === 'history' || mine.can[BASE_RIGHT[p]]))
-    .map(([p, label]) => btn(t(label), () => baseSection(p), { 'aria-current': p === section ? 'true' : null, 'data-page': p })));
+  $('basenav').replaceChildren(...BASE_PAGES.filter(([p]) => mine.ready && (p === 'chat' ? mine.where === 'remote' : p === 'cmdb' ? inventoryOn && mine.where === 'local' : p === 'history' || mine.can[BASE_RIGHT[p]]))
+    .map(([p, label]) => btn(t(label), () => { if (mine.where === 'remote' && $('remote-admin')) showRemoteView('base'); baseSection(p); }, { 'aria-current': p === section && !admin ? 'true' : null, 'data-page': p })),
+    ...baseAside(mine, section));
   const view = $('bview');
+  if (admin) { view.replaceChildren(); return; }
   if (!page) { view.replaceChildren(note(t('Choose what to look at.'))); return; }
   if (page.p === 'chat' && !mine.can.chat) {
     view.replaceChildren(note('chat' in mine.can ? t('Your account does not have the chat on this project (Fossil’s right C).') : t('The server cannot show the chat here yet: it needs configmagic-server v0.3.0 or later.')),
       btn(t('Open the chat in the browser'), () => openURL(mine.remote.replace(/\/+$/, '') + '/chat')));
     return;
   }
+  if (page.p === 'repofile') { view.replaceChildren(); fileScreen(mine.group); return; }
   view.replaceChildren(note('…'));
   // the records are read from the working folder on this computer, not asked of a server
   if (page.p === 'cmdb') {
@@ -950,11 +971,10 @@ const BASE_VIEWS = {
   },
 };
 // the project view's tabs; the chosen one is kept while the same project is shown
-const TABS = ['base', 'changes', 'server', 'settings'];
-let tab = 'base';
+const TABS = ['changes', 'server', 'settings'];
+let tab = 'changes';
 function showTab(id, focus) {
   tab = id;
-  if (id === 'base' && (cur || curServer)) guard(loadBase)(cur || '', curServer);
   for (const k of TABS) {
     const b = $('tab-' + k), on = k === id;
     if (!b) continue;
@@ -962,6 +982,7 @@ function showTab(id, focus) {
     $('panel-' + k).hidden = !on;
     if (on && focus) b.focus();
   }
+  placeBase();
 }
 // a mark on a tab for something in it that needs a look: empty text removes it
 function markTab(id, text, label) {
@@ -974,7 +995,7 @@ function wireTabs() {
   const here = TABS.filter(k => $('tab-' + k));
   if (!here.includes(tab)) tab = here[0];
   here.forEach((k, i) => {
-    $('tab-' + k).onclick = () => { showTab(k); if (k === 'changes' && cur && localView === 'work') rescan(cur); };
+    $('tab-' + k).onclick = () => { showTab(k); if (k === 'changes' && cur && localSection() === 'files') rescan(cur); };
     $('tab-' + k).onkeydown = e => {
       const n = { ArrowRight: i + 1, ArrowLeft: i + here.length - 1, Home: 0, End: here.length - 1 }[e.key];
       if (n === undefined) return;
@@ -1131,6 +1152,7 @@ function editPage(group, item) {
 let remoteView = 'address', syncFailed = false, asking = 0;
 function showRemoteView(view) {
   remoteView = view;
+  if ($('remote-admin')) $('remote-admin').hidden = view === 'base';
   for (const b of document.querySelectorAll('[data-remote]')) { const on = b.dataset.remote === view; if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); $('remote-' + b.dataset.remote).hidden = !on; }
   if ($('acrow')) $('acrow').hidden = !((view === 'accounts' || view === 'requests') && $('acproj').options.length > 1);
 }
@@ -1139,18 +1161,37 @@ function markRemote() {
   markTab('server', syncFailed ? '!' : asking ? String(asking) : '', t(syncFailed ? 'Last attempt failed:' : 'Access requests'));
   if ($('mark-requests')) $('mark-requests').textContent = asking ? String(asking) : '';
 }
-let curServer = '', localView = 'work', workView = 'files', workPath = '';
-const basePanel = () => `<div class="panel" role="tabpanel" id="panel-base" aria-labelledby="tab-base" tabindex="0" hidden>
+let curServer = '', workView = 'files', workPath = '';
+// The Base views (what the project holds) are one block, moved into the Local tab (this
+// computer's copy) or the Remote one (the server), whichever is showing them.
+const basePanel = () => `<div id="basebox">
     <div class="row"><button type="button" id="bsync" class="primary" hidden></button></div>
-    <div class="lang where" role="group" aria-label="Where to read"><button type="button" id="w-local">Local</button><button type="button" id="w-remote">Remote</button></div>
     <div class="row" id="baseopen"></div>
     <p class="muted" id="wherenote"></p>
     <div class="row" id="basenav"></div>
     <div id="bview"></div>
     </div>`;
-function wireBase() {
-  $('w-local').onclick = () => baseWhere('local');
-  $('w-remote').onclick = () => baseWhere('remote');
+// Local's section: the working folder sits beside Files, the repository file has its own
+const localSection = () => base && base.group === cur && base.where !== 'remote' && base.stack[0] ? base.stack[0].p : 'files';
+function localSides() {
+  if (!$('local-work')) return;
+  const p = localSection();
+  $('local-work').hidden = p !== 'files'; $('local-file').hidden = p !== 'repofile';
+  $('panel-changes').classList.toggle('side', p === 'files');
+}
+// where the views are on screen now: 'local', 'remote', '' (a project with no copy: either), or null
+function baseShown() {
+  if (tab === 'changes' && $('local-base')) return 'local';
+  if (tab === 'server' && $('remote-base')) return $('remote-base').dataset.only ? '' : 'remote';
+  return null;
+}
+function placeBase() {
+  localSides();
+  const where = baseShown();
+  if (where === null || !$('basebox') || !(cur || curServer)) return;
+  const slot = $(where === 'local' ? 'local-base' : 'remote-base');
+  if ($('basebox').parentNode !== slot) slot.append($('basebox'));
+  guard(loadBase)(cur || '', curServer, where);
 }
 
 // A project with no copy on this computer (one of the server's, or one whose folder or file
@@ -1168,22 +1209,20 @@ function showRemoteOnly({ title, remote, note: said, clone, label, needs }) {
   $('ptitle').textContent = title; $('ptitle').hidden = false;
   $('view').innerHTML = `
     <div class="tabs" role="tablist" aria-label="${t('Project')}">
-      <button role="tab" id="tab-base" aria-controls="panel-base"><span>Base</span></button>
       <button role="tab" id="tab-server" aria-controls="panel-server"><span>Remote</span></button>
       <button role="tab" id="tab-settings" aria-controls="panel-settings"><span>Settings</span></button>
     </div>
-    ${basePanel()}
     <div class="panel" role="tabpanel" id="panel-server" aria-labelledby="tab-server" tabindex="0" hidden>
     <p>${esc(said)}</p>
     ${remote ? `<p class="muted"><code>${esc(remote)}</code></p>` : ''}
     <div class="row">${clone ? `<button type="button" class="primary" id="clonelocal">${t(label || 'Clone from server')}</button>` : ''}${remote ? `<button type="button" id="remoteui">${t('Open Remote Fossil UI')}</button>` : ''}<button type="button" id="managegone">${t('Manage projects…')}</button></div>
+    <div id="remote-base" data-only="1">${basePanel()}</div>
     </div>
     <div class="panel" role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" tabindex="0" hidden>
     <h2>${t('Auto-sync')}</h2>
     <div id="as-needs" hidden></div>
     </div>`;
   applyI18n($('main'));
-  wireBase();
   if (clone) $('clonelocal').onclick = guard(clone);
   if (remote) $('remoteui').onclick = () => openURL(remote);
   autosyncNeeds(needs || []);
@@ -1203,7 +1242,7 @@ const selectServer = path => {
     needs: [['No working copy on this computer.', 'Clone from server', get], ['No repository file on this computer.', 'Clone from server', get]] });
 };
 function showGone(name, st) {
-  if (tab !== 'base') tab = 'server'; // what is wrong, and the way back, come first
+  tab = 'server'; // what is wrong, and the way back, come first
   const can = st.has_file || st.remote;
   const note = st.missing === 'file' ? t('The repository file of this project is missing.') : t('The folder of this project is missing.');
   const how = st.has_file ? t('Its repository file is still there: the folder is opened again from it.') : st.remote ? t('It is cloned again from the server.') : t('The address of its server is not known: forget the project, then clone it again.');
@@ -1224,11 +1263,11 @@ const rescan = name => select(name, true);
 function localState() {
   const was = document.activeElement;
   return { msg: $('cmsg') ? $('cmsg').value : '', ticked: [...document.querySelectorAll('#panel-changes .pick:checked')].map(x => x.value),
-    at: !was ? '' : was.id ? '#' + was.id : was.dataset.work ? `[data-work="${was.dataset.work}"]` : was.dataset.local ? `[data-local="${was.dataset.local}"]` : '' };
+    at: !was ? '' : was.id ? '#' + was.id : was.dataset.work ? `[data-work="${was.dataset.work}"]` : was.dataset.page ? `#basenav [data-page="${was.dataset.page}"]` : '' };
 }
 const select = guard(async (name, keep) => {
   showPage(null);
-  if (name !== cur) { tab = 'base'; localView = 'work'; workView = 'files'; workPath = ''; remoteView = 'address'; syncFailed = false; asking = 0; }
+  if (name !== cur) { tab = 'changes'; if (base) base.stack = []; workView = 'files'; workPath = ''; remoteView = 'base'; syncFailed = false; asking = 0; }
   cur = name; curServer = ''; loadGroups();
   const state = await api('work', { group: name, op: 'state' }, true);
   if (cur !== name) return;
@@ -1248,13 +1287,12 @@ const select = guard(async (name, keep) => {
   const kept = keep ? localState() : null;
   $('view').innerHTML = `
     <div class="tabs" role="tablist" aria-label="${t('Project')}">
-      <button role="tab" id="tab-base" aria-controls="panel-base"><span>Base</span></button>
       <button role="tab" id="tab-changes" aria-controls="panel-changes"><span>Local</span></button>
       <button role="tab" id="tab-server" aria-controls="panel-server"><span>Remote</span><b class="mark" id="mark-server"></b></button>
       <button role="tab" id="tab-settings" aria-controls="panel-settings"><span>Settings</span><b class="mark" id="mark-settings"></b></button>
     </div>
     <div class="panel" role="tabpanel" id="panel-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
-    <div class="lang where" role="group" aria-label="${t('Local')}"><button type="button" data-local="work">Working Directory</button><button type="button" data-local="file">Fossil File</button></div>
+    <div id="local-base">${basePanel()}</div>
     <div id="local-work">
     <div class="row subnav" role="group" aria-label="Working Directory"><button type="button" data-work="files">Files</button><button type="button" data-work="add">${t('Add')}${st.extras.length ? ' (' + st.extras.length + ')' : ''}</button><button type="button" data-work="commit">${t('Commit')}${st.changes.length ? ' (' + st.changes.length + ')' : ''}</button><button type="button" data-work="branches">Branches &amp; tags</button></div>
     <section id="work-files">
@@ -1288,7 +1326,6 @@ const select = guard(async (name, keep) => {
     </div>
     <div id="local-file">
     <p><code id="rf-path"></code> <span class="muted" id="rf-size"></span></p>
-    <div class="row"><button id="fossilui">Open Local Fossil UI</button></div>
     <h2>Details</h2>
     <div class="row"><input id="pname" aria-label="Title" placeholder="display name"></div>
     <div class="row"><textarea id="pdesc" rows="3" aria-label="Description" placeholder="description"></textarea></div>
@@ -1297,6 +1334,10 @@ const select = guard(async (name, keep) => {
     <label for="rf-ignore">Files to ignore</label>
     <div class="row"><input class="grow" id="rf-ignore" placeholder="*.tmp,*.log"><button type="button" id="rf-ignoresave">Save</button></div>
     ${skinPane('local', t('Changes the repository file on this computer only: syncing does not carry the skin to the server.'))}
+    <h2>Open folder with</h2>
+    <div class="row"><select id="opmode" aria-label="Open folder with"><option value="">Default</option><option value="custom">Custom program</option></select>
+      <input id="opcmd" aria-label="Program" placeholder="for example thunar or nautilus --new-window" hidden><button id="opsave">Save</button></div>
+    <p class="muted" id="opdefault"></p>
     <h2>Save a copy</h2>
     <p class="muted">The project keeps using its own file.</p>
     <div class="row"><input class="keyfile grow" id="rf-saveas" aria-label="${t('Save a copy')}" placeholder="/…/name.fossil"><button type="button" class="pickto" data-to="rf-saveas" hidden>Browse…</button><button type="button" id="rf-save">Save as</button></div>
@@ -1308,8 +1349,9 @@ const select = guard(async (name, keep) => {
     <div class="row"><input class="grow" id="rf-other" aria-label="${t('Use another file')}" placeholder="/…/name.fossil"><button type="button" id="rf-browse" hidden>Browse…</button><button type="button" id="rf-use">Use this file</button></div>
     </div>
     </div>
-    ${basePanel()}
     <div class="panel" role="tabpanel" id="panel-server" aria-labelledby="tab-server" tabindex="0" hidden>
+    <div id="remote-base"></div>
+    <div id="remote-admin">
     <div class="row subnav" role="group" aria-label="Remote"><button type="button" data-remote="address">Address</button><button type="button" data-remote="sync">Push-Pull</button><button type="button" data-remote="accounts">Accounts</button><button type="button" data-remote="skin">Skin</button><button type="button" data-remote="requests">${t('Access requests')}<b class="mark" id="mark-requests"></b></button><button type="button" id="adminui" title="This project on the administration site: people and access" hidden>Open in hub.configmagic.com/admin</button></div>
     <div class="row" id="acrow" hidden><label for="acproj">Project on the administration site</label><select id="acproj"></select></div>
     <section class="pane" id="remote-address">
@@ -1350,6 +1392,7 @@ const select = guard(async (name, keep) => {
     <ul id="rqlist" class="plain"></ul>
     </section>
     </div>
+    </div>
     <div class="panel" role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" tabindex="0" hidden>
     <h2>Auto-sync</h2>
     <div id="as-box" hidden>
@@ -1357,10 +1400,6 @@ const select = guard(async (name, keep) => {
     <ul id="syncsteps" aria-live="polite"></ul>
     </div>
     <div id="as-needs" hidden></div>
-    <h2>Open folder with</h2>
-    <div class="row"><select id="opmode" aria-label="Open folder with"><option value="">Default</option><option value="custom">Custom program</option></select>
-      <input id="opcmd" aria-label="Program" placeholder="for example thunar or nautilus --new-window" hidden><button id="opsave">Save</button></div>
-    <p class="muted" id="opdefault"></p>
     </div>`;
   // the address is the hub's, then the project's name there; an address elsewhere is only said
   const hub = cloneBase.replace(/\/*$/, '/');
@@ -1379,9 +1418,9 @@ const select = guard(async (name, keep) => {
   api('remote', { group: name }).then(r => {
     if (cur !== name || !$('as-box')) return;
     if (/(https?|ssh|file):\/\//.test(r.text)) $('as-box').hidden = false;
-    else autosyncNeeds([['No server address for this project.', 'Set the server address', () => { showTab('server'); showRemoteView('address'); $('rname').focus(); }]]);
+    else autosyncNeeds([['No server address for this project.', 'Set the server address', () => { remoteView = 'address'; showRemoteView('address'); showTab('server'); $('rname').focus(); }]]);
   }).catch(() => {});
-  document.querySelectorAll('[data-remote]').forEach(b => b.onclick = () => showRemoteView(b.dataset.remote));
+  document.querySelectorAll('[data-remote]').forEach(b => b.onclick = () => { adminPane = b.dataset.remote; showRemoteView(adminPane); });
   showRemoteView(remoteView);
   showSyncState(name);
   showAccount(name);
@@ -1400,8 +1439,7 @@ const select = guard(async (name, keep) => {
     if (picks.length) choose();
   }
   document.querySelectorAll('.untrack').forEach(b => b.onclick = guard(async () => { await api('untrack', { group: name, file: b.dataset.file }, true); select(name); }));
-  wireBase();
-  $('opchange').onclick = () => { showTab('settings'); $('opmode').scrollIntoView({ block: 'center' }); $('opmode').focus(); };
+  $('opchange').onclick = () => { baseSection('repofile'); $('opmode').scrollIntoView({ block: 'center' }); $('opmode').focus(); };
   $('setremote').onclick = guard(async () => {
     const typed = $('rname').value.trim(); if (!typed) throw new Error(t('Type a project name first'));
     await api('remote', { group: name, url: hub + typed }, true); toast('Remote saved'); select(name);
@@ -1511,7 +1549,6 @@ const select = guard(async (name, keep) => {
     load(); loadReq();
   };
   acct();
-  $('fossilui').onclick = guard(() => openFossilUI(name));
   $('remoteui').onclick = guard(() => openRemoteUI(name));
   $('adminui').onclick = guard(async () => {
     const w = bound ? null : window.open('', '_blank');
@@ -1593,13 +1630,10 @@ async function remoteSkin(name, hub) {
 // The Local tab: the working folder, on one side, and the repository file, on the other.
 function wireLocal(name) {
   const tabs = () => {
-    for (const b of document.querySelectorAll('[data-local]')) { const on = b.dataset.local === localView; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); $('local-' + b.dataset.local).hidden = !on; }
     for (const b of document.querySelectorAll('[data-work]')) { const on = b.dataset.work === workView; if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); $('work-' + b.dataset.work).hidden = !on; }
   };
-  document.querySelectorAll('[data-local]').forEach(b => b.onclick = () => { localView = b.dataset.local; tabs(); if (localView === 'file') fileScreen(name); else rescan(name); });
   document.querySelectorAll('[data-work]').forEach(b => b.onclick = () => { workView = b.dataset.work; tabs(); if (workView !== 'branches') rescan(name); });
   tabs();
-  if (localView === 'file') fileScreen(name);
 
   // the folder, one level at a time
   let all = [];
@@ -1708,7 +1742,7 @@ function showNewProject() {
         try {
           const r = await api('askcreate', { group: name }, true);
           if (w) { w.opener = null; w.location = r.url; }
-          tab = 'server'; cur = name; // shows the address and the Publish button
+          tab = 'server'; remoteView = 'address'; cur = name; // shows the address and the Publish button
         } catch (err) { if (w) w.close(); await select(name); throw err; }
       }
       select(name);
@@ -2035,7 +2069,7 @@ async function siPoll() {
   if (v.active) { siSeen = true; siTimer = setTimeout(guard(siPoll), 1500); }
   else if (v.done && siSeen) {
     // approved in the browser: close the dialog and say so; the message stays, the person is still over there
-    siSeen = false; if (!$('page-signin').hidden) { if (returnTo) { tab = returnTab === 'base' ? 'base' : 'server'; cur = returnTo; select(returnTo); } else if (curServer) selectServer(curServer); else showHome(); }
+    siSeen = false; if (!$('page-signin').hidden) { if (returnTo) { tab = returnTab || 'changes'; cur = returnTo; select(returnTo); } else if (curServer) selectServer(curServer); else showHome(); }
     $('sd-host').textContent = v.host || ''; $('signed-dlg').showModal();
     loadServerProjects(); if (cur) showSyncState(cur);
   }

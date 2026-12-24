@@ -21,9 +21,9 @@ Les applications ne sont pas encore signées, d'où ces avertissements. Le tél�
 
 À gauche, vos projets, puis **Mon compte**, **Ouvrir un existant** (l’écran d’accueil), **Cloner depuis le serveur**, **Importer un fichier** et **Nouveau projet**, puis **Réglages de ConfigMagic** et **Ouvrir dans le navigateur**. **☰** masque et affiche cette colonne.
 
-Un projet a quatre onglets : **Base** (ce que contient le projet ; c’est sur lui qu’un projet s’ouvre), **Local** (votre dossier de travail et le fichier de dépôt, voir plus bas), **Distant** (le serveur : adresse, connexion, synchronisation) et **Réglages** (ce qui ne concerne que ce projet : la **synchronisation automatique**, et **Ouvrir le dossier avec**, pour un autre programme pour le dossier de ce projet). Les réglages de toute l’application sont sous **Réglages ConfigMagic**, sous **Mon compte**. La synchronisation automatique demande une copie de travail, son fichier de dépôt et un serveur ; l’onglet dit ce qui manque.
+Un projet a trois onglets : **Local** (la copie de cet ordinateur ; c’est sur lui qu’un projet s’ouvre), **Distant** (le projet sur le serveur) et **Réglages** (la **synchronisation automatique** de ce projet). Local et Distant montrent chacun ce que contient le projet (tickets, wiki, fichiers, historique, etc., [plus bas](#ce-que-montrent-local-et-distant)), avec **Administration locale** ou **Administration distante** au bout de la rangée (**Ouvrir le dossier avec**, pour un autre programme pour le dossier de ce projet, est dans **Administration locale**). Les réglages de toute l’application sont sous **Réglages ConfigMagic**, sous **Mon compte**. La synchronisation automatique demande une copie de travail, son fichier de dépôt et un serveur ; l’onglet dit ce qui manque.
 
-Sous vos projets, **Sur le serveur** liste ceux du serveur qui ne sont pas encore sur cet ordinateur. En ouvrir un montre **Base** (sur le serveur) et **Distant**, avec **Cloner depuis le serveur**.
+Sous vos projets, **Sur le serveur** liste ceux du serveur qui ne sont pas encore sur cet ordinateur. En ouvrir un montre **Distant**, avec **Cloner depuis le serveur** et ce que contient le serveur.
 
 **Les noms.** Le nom d’un projet est sa clé partout : dans la liste, comme nom de son fichier `.fossil`, sur le serveur et sur ses pages d’accès. Il ne contient que des minuscules, des chiffres, `_` `-` `.`, et commence par une lettre ou un chiffre ; les champs ne laissent rien taper d’autre. Son titre, sous **Fichier Fossil → Détails**, est libre.
 
@@ -39,17 +39,17 @@ Pour démarrer un projet qui n'existe pas encore sur le serveur, appuyez sur **C
 
 Si le dossier ou le fichier de dépôt d’un projet disparaît de votre ordinateur, ouvrez le projet et allez dans son onglet **Distant**. **Restaurer depuis le fichier** rouvre le dossier à partir du fichier de dépôt s’il est toujours là (avec ce qui n’était pas encore envoyé) ; sinon **Cloner depuis le serveur** va rechercher le projet.
 
-**Dans l'autre sens.** Pour un projet commencé sur votre poste, ouvrez-le, puis dans son onglet **Distant** appuyez sur **Le créer sur le serveur…**, et une fois créé sur **Envoyer (push)** : tout est envoyé. Le projet doit être neuf sur le serveur : Fossil refuse d’envoyer un projet vers un projet du serveur d’une autre identité. Pour travailler sur un projet qui y existe déjà, clonez-le.
+**Dans l'autre sens.** Pour un projet commencé sur votre poste, ouvrez-le, puis sous **Distant → Administration distante** appuyez sur **Le créer sur le serveur…**, et une fois créé sur **Envoyer (push)** : tout est envoyé. Le projet doit être neuf sur le serveur : Fossil refuse d’envoyer un projet vers un projet du serveur d’une autre identité. Pour travailler sur un projet qui y existe déjà, clonez-le.
 
-L’onglet **Distant** a un bouton par écran : **Adresse**, **Envoi-réception**, **Comptes**, **Demandes d’accès** et, pour les administrateurs, **Ouvrir dans hub.configmagic.com/admin**.
+**Administration distante** a un bouton par écran : **Adresse**, **Envoi-réception**, **Comptes**, **Demandes d’accès** et, pour les administrateurs, **Ouvrir dans hub.configmagic.com/admin**.
 
-**L’adresse du serveur.** L’onglet **Distant** ne demande que le nom du projet sur le serveur : l’adresse est celle du serveur (`https://hub.configmagic.com/`, ou celle de **Réglages → Serveur pour Cloner**) suivie de ce nom. Tapez un nom et appuyez sur **Définir le serveur**.
+**L’adresse du serveur.** **Administration distante** ne demande que le nom du projet sur le serveur : l’adresse est celle du serveur (`https://hub.configmagic.com/`, ou celle de **Réglages → Serveur pour Cloner**) suivie de ce nom. Tapez un nom et appuyez sur **Définir le serveur**.
 
 Si vous avez déjà un projet sur votre ordinateur, utilisez **Ouvrir un existant** pour un dossier, ou **Importer un fichier** pour un fichier `.fossil`.
 
 ## 3. Modifier des fichiers
 
-L’onglet **Local** a deux côtés. **Répertoire de travail** est votre dossier :
+**Local → Fichiers** montre votre répertoire de travail à côté des fichiers du projet :
 
 - **Fichiers** le montre, un dossier à la fois, en disant ce qui est modifié, ajouté ou hors du projet. **Ouvrir le dossier** l’ouvre dans votre gestionnaire de fichiers, pour modifier comme d’habitude.
 - **Ajouter** liste les fichiers qui ne font pas encore partie du projet. Une validation les laisse de côté tant que vous ne les avez pas ajoutés.
@@ -66,17 +66,17 @@ ConfigMagic cherche d’abord les mots de passe et les clés. S’il vous arrêt
 
 ## 5. Partager (Synchroniser)
 
-Appuyez sur **Synchroniser**, en haut à droite à côté du nom du projet, pour envoyer vos versions au serveur et recevoir celles des autres, depuis n’importe quel onglet ; le bouton paraît quand le projet a un serveur. Dessous, l’application dit comment le projet se synchronise tout seul (**désactivée**, **à la validation** ou **toutes les** tant de minutes) ; appuyez dessus pour changer. Dans l’onglet **Distant**, **Envoyer (push)** ne fait qu’envoyer et **Recevoir (pull)** que recevoir. Sans adresse de serveur, **Base** propose **Configurer le serveur distant**. Avec **Synchronisation automatique** réglée sur **À la validation**, cela se fait à chaque validation ; **Dans les deux sens** reçoit aussi à l’intervalle choisi, tant que ConfigMagic est ouvert.
+Appuyez sur **Synchroniser**, en haut à droite à côté du nom du projet, pour envoyer vos versions au serveur et recevoir celles des autres, depuis n’importe quel onglet ; le bouton paraît quand le projet a un serveur. Dessous, l’application dit comment le projet se synchronise tout seul (**désactivée**, **à la validation** ou **toutes les** tant de minutes) ; appuyez dessus pour changer. Sous **Distant → Administration distante**, **Envoyer (push)** ne fait qu’envoyer et **Recevoir (pull)** que recevoir. Sans adresse de serveur, **Local** propose **Configurer le serveur distant**. Avec **Synchronisation automatique** réglée sur **À la validation**, cela se fait à chaque validation ; **Dans les deux sens** reçoit aussi à l’intervalle choisi, tant que ConfigMagic est ouvert.
 
 S'il dit que votre copie est en retard, appuyez sur **Revenir à la dernière**, vérifiez le résultat, validez si besoin, et synchronisez de nouveau.
 
-La **Synchronisation automatique** se règle par projet, dans son onglet **Réglages** ou au clonage. Si elle ne marche pas, **Vérifier l’auto-sync**, au même endroit, essaie une à une les choses nécessaires et dit laquelle échoue. Si votre serveur demande un mot de passe Fossil à part, saisissez-le dans l’onglet **Distant** sous **Ce projet demande son propre mot de passe**.
+La **Synchronisation automatique** se règle par projet, dans son onglet **Réglages** ou au clonage. Si elle ne marche pas, **Vérifier l’auto-sync**, au même endroit, essaie une à une les choses nécessaires et dit laquelle échoue. Si votre serveur demande un mot de passe Fossil à part, saisissez-le sous **Distant → Administration distante**, dans **Ce projet demande son propre mot de passe**.
 
 ## 6. Regarder, annuler, revenir en arrière
 
-- **Historique**, dans l’onglet **Base**, liste les dernières validations, les tickets, les pages wiki et les messages du forum. **Aller à une version** (sous **Local → Répertoire de travail → Branches et étiquettes**) revient à une version antérieure ; **Revenir à la dernière** y retourne.
+- **Historique**, sur **Local** ou **Distant**, liste les dernières validations, les tickets, les pages wiki et les messages du forum. **Aller à une version** (sous **Local → Fichiers**, dans **Branches et étiquettes** du répertoire de travail) revient à une version antérieure ; **Revenir à la dernière** y retourne.
 - Les **Branches** permettent d'essayer à part. **Fusionner** les ramène ; le résultat reste non enregistré pour que vous le vérifiiez, et **Annuler la dernière fusion** l'abandonne.
-- **Open Local Fossil UI** (sous **Local → Fichier Fossil**) ouvre l'interface web complète de Fossil pour votre copie (chronologie, wiki, tickets, navigateur de fichiers).
+- **Open Local Fossil UI** (en haut de **Local**) ouvre l'interface web complète de Fossil pour votre copie (chronologie, wiki, tickets, navigateur de fichiers).
 
 ## Paramètres et menus
 
@@ -100,23 +100,23 @@ L'interface existe en anglais, en français, en russe et, à partir de la versio
 
 **Je veux essayer quelque chose de risqué.** Créez une **branche** (« essai-nouvelle-structure »), travaillez dessus ; si c'est bien, **Fusionnez** (le résultat est laissé non validé pour que vous le vérifiiez), sinon **Annuler la dernière fusion** ou revenez simplement.
 
-**J'ai besoin d'une version plus ancienne.** **Base**, puis **Historique**, montre les derniers changements ; **Aller à une version** y retourne ; **Revenir à la dernière** revient.
+**J'ai besoin d'une version plus ancienne.** **Historique** montre les derniers changements ; **Aller à une version** y retourne ; **Revenir à la dernière** revient.
 
 **L'aspect du projet.** La section **Thème** de l’onglet **Paramètres** applique le thème ConfigMagic à un projet (aperçu d'abord, rétablissement à tout moment) : voir [Thèmes](../admin/skins.md).
 
-**L’apparence du projet.** Le thème ConfigMagic s’applique à deux endroits (aperçu d’abord, restauration à tout moment) : **Local → Fichier Fossil → Thème** ne change que le fichier de dépôt de votre ordinateur, et **Distant → Thème**, pour les administrateurs, change le projet sur le serveur pour tout le monde. Voir [Thèmes](../admin/skins.md).
+**L’apparence du projet.** Le thème ConfigMagic s’applique à deux endroits (aperçu d’abord, restauration à tout moment) : **Local → Administration locale → Thème** ne change que le fichier de dépôt de votre ordinateur, et **Distant → Administration distante → Thème**, pour les administrateurs, change le projet sur le serveur pour tout le monde. Voir [Thèmes](../admin/skins.md).
 
-**Gérer les personnes.** Si votre administrateur l'a mis en place, **Distant → Comptes** liste qui a un compte, en crée un, change les droits, donne un nouveau mot de passe ou supprime, depuis l'application elle-même. Le site d'administration est `https://hub.configmagic.com/admin`, sauf si les **Paramètres** en désignent un autre ([Site d'administration](../admin/site.md#depuis-lapplication-de-bureau-et-linterface-web)). **Distant → Demandes d’accès** liste qui attend pour entrer, à accepter ou refuser. **Ouvrir dans hub.configmagic.com/admin** montre le projet sur ce site.
+**Gérer les personnes.** Si votre administrateur l'a mis en place, **Distant → Administration distante → Comptes** liste qui a un compte, en crée un, change les droits, donne un nouveau mot de passe ou supprime, depuis l'application elle-même. Le site d'administration est `https://hub.configmagic.com/admin`, sauf si les **Paramètres** en désignent un autre ([Site d'administration](../admin/site.md#depuis-lapplication-de-bureau-et-linterface-web)). **Distant → Administration distante → Demandes d’accès** liste qui attend pour entrer, à accepter ou refuser. **Ouvrir dans hub.configmagic.com/admin** montre le projet sur ce site.
 
 **« Accès refusé » au clonage ou à la synchronisation.** Le serveur a répondu, mais pas en votre faveur. L'application montre qui il a vu (votre e-mail et votre compte Fossil, d'après votre connexion), ce qui a été refusé (lire, copier, envoyer des changements) et une demande toute prête. **Copiez la demande** et envoyez-la à la personne qui gère ce serveur ; elle vous ajoute dans le [site d'administration](../admin/site.md). Si c'est la connexion qui n'a pas été acceptée, utilisez à nouveau **Mon compte**, et vérifiez votre mot de passe Fossil si vous en gardez un.
 
-## L’onglet Base
+## Ce que montrent Local et Distant
 
-À partir de la version 0.3.0, **Base** montre dans l’application l’historique, les fichiers, les branches, les étiquettes, les tickets, le wiki, le forum et le chat du projet, et permet d’écrire des tickets, des pages wiki, des messages du forum et de la discussion. Le commutateur en haut dit où :
+**Local** et **Distant** montrent dans l’application l’historique, les fichiers, les branches, les étiquettes, les tickets, le wiki, le forum et le chat du projet, et permet d’écrire des tickets, des pages wiki, des messages du forum et de la discussion. L’onglet dit où :
 
 Le wiki liste ses pages, les plus récentes d’abord ; choisissez **Par nom** pour l’ordre alphabétique. Le **Chat** n’est que du côté **Distant**.
 
 - **Distant** (par défaut quand le projet a un serveur) : le serveur, avec votre connexion et vos droits là-bas. Le serveur doit faire tourner `configmagic-server` v0.3.0 pour le chat, v0.2.2 ou plus récent pour le reste.
 - **Local** : la copie de cet ordinateur, à la dernière synchronisation. C’est votre fichier, donc tout est permis ; ce que vous écrivez est enregistré au nom de l’utilisateur par défaut du projet et part au serveur à la prochaine synchronisation (tout de suite si la synchronisation automatique est activée). Le serveur peut refuser ce que vos droits là-bas ne permettent pas. Pas de discussion : Fossil ne la synchronise pas.
 
-La modification des fichiers reste dans l’onglet **Local**. Les pièces jointes et les rapports de tickets sont dans les pages de Fossil.
+La modification des fichiers se fait dans le répertoire de travail, à côté de **Local → Fichiers**. Les pièces jointes et les rapports de tickets sont dans les pages de Fossil.

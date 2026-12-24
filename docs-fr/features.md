@@ -17,7 +17,7 @@ Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqu�
 
 | Fonction | Fossil natif | Bureau | Admin | Appli mobile |
 |---|---|---|---|---|
-| Parcourir les fichiers, l’historique, les branches et les étiquettes | Oui | Oui : **Base**, sur votre copie ou sur le serveur | Non | Oui ; les fichiers s’ouvrent ou s’enregistrent, sans être modifiés |
+| Parcourir les fichiers, l’historique, les branches et les étiquettes | Oui | Oui : **Local** (votre copie) et **Distant** (le serveur) | Non | Oui ; les fichiers s’ouvrent ou s’enregistrent, sans être modifiés |
 | Voir le dossier de travail fichier par fichier, avec ce qui est modifié ou pas encore ajouté | Non | Oui | Non | Non |
 | Copier un projet sur votre ordinateur (clone), ou ouvrir un projet que vous avez déjà | Non | Oui ; les projets du serveur que vous n’avez pas encore sont listés | Non | Non |
 | Retrouver un projet dont le dossier ou le fichier a disparu | Non | Oui | Non | Non |
@@ -70,7 +70,7 @@ Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqu�
 | Règles de sécurité (le dernier administrateur ne peut pas être retiré ; seuls les administrateurs globaux touchent aux comptes de configuration) | Non | Appliquées par le site d'administration | Oui | Appliquées par le site d'administration |
 | Journal d'audit de chaque changement | Non | Le site d'administration l'écrit | Oui | Le site d'administration l'écrit |
 
-**Bureau et comptes :** **Distant → Comptes** et **Distant → Demandes d’accès** passent par le site d’administration, car les comptes sont sur le serveur. C’est `https://hub.configmagic.com/admin`, sauf si les **Réglages** en désignent un autre ; connectez-vous une fois avec le bouton **Mon compte** (ou `configmagic login`). Cela ne marche que si la passerelle de connexion du site accepte le jeton de cette connexion ; sinon l’application le dit.
+**Bureau et comptes :** **Distant → Administration distante → Comptes** et **→ Demandes d’accès** passent par le site d’administration, car les comptes sont sur le serveur. C’est `https://hub.configmagic.com/admin`, sauf si les **Réglages** en désignent un autre ; connectez-vous une fois avec le bouton **Mon compte** (ou `configmagic login`). Cela ne marche que si la passerelle de connexion du site accepte le jeton de cette connexion ; sinon l’application le dit.
 
 ## À l'usage
 
@@ -88,14 +88,14 @@ Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqu�
 ## Ce qui n'est pas prouvé
 
 - Personne n’a encore essayé l’application iPhone.
-- Les écrans **Base** et **Local** de la v0.3.0 sur ordinateur sont testés dans un navigateur, pas encore dans la fenêtre de bureau sur chaque système.
+- Les écrans d’un projet sur ordinateur sont testés dans un navigateur, pas encore dans la fenêtre de bureau sur chaque système.
 - Les écrans **Comptes**, **Demandes d’accès** et **Thème** (distant) de l’application de bureau marchent contre une passerelle simulée dans les tests ; il faut que la vraie passerelle accepte les connexions de l’application ou de la ligne de commande.
 - La version Windows sur Arm n’a pas tourné sur un vrai matériel Arm, et les versions macOS et Windows n’ont pas été testées par l’auteur sur ces systèmes.
 - Personne n’a utilisé de lecteur d’écran sur aucune d’elles.
 
 ## Laquelle utiliser ?
 
-- Lire ou écrire le wiki, les tickets ou le forum : **Fossil natif** dans un navigateur, l’onglet **Base** de l’application de **Bureau**, ou l’**application mobile**.
+- Lire ou écrire le wiki, les tickets ou le forum : **Fossil natif** dans un navigateur, l’onglet **Local** ou **Distant** de l’application de **Bureau**, ou l’**application mobile**.
 - Travailler sur des fichiers : **Bureau** (ou la ligne de commande).
 - Donner un accès, réinitialiser un mot de passe, changer l’aspect d’un projet : **Admin** (ou l’onglet Réglages du projet dans **Bureau**).
 - Sur votre téléphone : l’**application mobile** ou le navigateur ; utilisez un ordinateur pour les fichiers.

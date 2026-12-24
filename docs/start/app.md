@@ -21,9 +21,9 @@ The apps are not code-signed yet, which is why the warnings appear. The download
 
 On the left are your projects, then **My account**, **Open Existing** (the opening screen), **Clone from Server**, **Import File** and **New Project**, then **ConfigMagic Settings** and **Open in browser**. **☰** hides and shows this column.
 
-A project has four tabs: **Base** (what the project holds; a project opens on it), **Local** (your working folder and the repository file, see below), **Remote** (the server: address, sign-in, sync) and **Settings** (what concerns this project only: **Auto-sync**, and **Open folder with**, to use another program for this project’s folder). Settings for the whole app are under **ConfigMagic Settings**, below **My account**.
+A project has three tabs: **Local** (the copy on this computer; a project opens on it), **Remote** (the project on the server) and **Settings** (this project’s **Auto-sync**). Local and Remote each show what the project holds (tickets, wiki, files, history and so on, [below](#what-local-and-remote-show)), with **Local Admin** or **Remote Admin** at the end of the row (**Open folder with**, to use another program for this project’s folder, is in **Local Admin**). Settings for the whole app are under **ConfigMagic Settings**, below **My account**.
 
-Below your projects, **On the server** lists those of the server that are not on this computer yet. Opening one shows **Base** (on the server) and **Remote**, with **Clone from server**.
+Below your projects, **On the server** lists those of the server that are not on this computer yet. Opening one shows **Remote**, with **Clone from server** and what the server holds.
 
 **Names.** A project’s name is its key everywhere: in the list, as the name of its `.fossil` file, on the server and on its access pages. It has only lowercase letters, digits, `_` `-` `.`, and begins with a letter or a digit; the fields let nothing else be typed. Its title, under **Fossil File → Details**, is free text.
 
@@ -39,17 +39,17 @@ To start a project that does not exist on the server yet, press **Create it on t
 
 **Managing the list.** *File → Manage projects…* shows every project the app knows (the list is kept in `~/.configmagic/groups.json`). You can rename a project, point it at another folder (after moving the folder by hand, for example) or forget it. Forgetting only removes it from the list; the folder and the repository stay on disk. A project whose folder has gone is flagged.
 
-**The other way round.** For a project you started on your machine, open it, then on its **Remote** tab press **Create it on the server…**, and once it exists press **Push**: everything is sent. The project must be new on the server: Fossil refuses to send a project to a server project that has a different identity. To work on a project that already exists there, clone it instead.
+**The other way round.** For a project you started on your machine, open it, then under **Remote → Remote Admin** press **Create it on the server…**, and once it exists press **Push**: everything is sent. The project must be new on the server: Fossil refuses to send a project to a server project that has a different identity. To work on a project that already exists there, clone it instead.
 
-The **Remote** tab has one button per screen: **Address**, **Push-Pull**, **Accounts**, **Access requests** and, for administrators, **Open in hub.configmagic.com/admin**.
+**Remote Admin** has one button per screen: **Address**, **Push-Pull**, **Accounts**, **Access requests** and, for administrators, **Open in hub.configmagic.com/admin**.
 
-**The server address.** The **Remote** tab asks only for the project’s name on the server: the address is the server’s (`https://hub.configmagic.com/`, or the one in **Settings → Server for Clone**) followed by that name. Type a name and press **Set remote**.
+**The server address.** **Remote Admin** asks only for the project’s name on the server: the address is the server’s (`https://hub.configmagic.com/`, or the one in **Settings → Server for Clone**) followed by that name. Type a name and press **Set remote**.
 
 If you already have a project on your computer, use **Open Existing** for a folder, or **Import File** for a `.fossil` file.
 
 ## 3. Change files
 
-The **Local** tab has two sides. **Working Directory** is your folder:
+**Local → Files** shows your working folder beside the project’s files:
 
 - **Files** shows it, one folder at a time, saying what is changed, added or not part of the project. **Open folder** opens it in your file manager, to edit as usual.
 - **Add** lists the files that are not part of the project yet. A commit leaves them out until you add them.
@@ -66,18 +66,18 @@ ConfigMagic checks for passwords and keys first. If it stops you, it names the f
 
 ## 5. Share (Sync)
 
-Press **Sync**, at the top right beside the project’s name, to send your versions to the server and receive other people’s, from any tab; it shows when the project has a server. Under it, the app says how the project syncs by itself (**Auto-sync off**, **on commit** or **every** so many minutes); press that to change it. On the **Remote** tab, **Push** only sends and **Pull** only receives. Without a server address, **Base** has **Configure remote**. With **Auto-sync** set to **On commit**, this happens at every commit; **Both ways** also fetches at the interval you choose, while ConfigMagic is open.
+Press **Sync**, at the top right beside the project’s name, to send your versions to the server and receive other people’s, from any tab; it shows when the project has a server. Under it, the app says how the project syncs by itself (**Auto-sync off**, **on commit** or **every** so many minutes); press that to change it. Under **Remote → Remote Admin**, **Push** only sends and **Pull** only receives. Without a server address, **Local** has **Configure remote**. With **Auto-sync** set to **On commit**, this happens at every commit; **Both ways** also fetches at the interval you choose, while ConfigMagic is open.
 
 If it says your copy is behind, press **Back to latest**, check the result, commit if needed, and sync again.
 
-**Auto-sync** is set per project, on its **Settings** tab or when cloning; it needs a working copy, its repository file and a server, and the tab says which is missing. If it does not work, **Check auto-sync** there tries each thing it needs and says which one fails. If your server asks for a Fossil password of its own, enter it on the **Remote** tab under **This project needs its own password**.
+**Auto-sync** is set per project, on its **Settings** tab or when cloning; it needs a working copy, its repository file and a server, and the tab says which is missing. If it does not work, **Check auto-sync** there tries each thing it needs and says which one fails. If your server asks for a Fossil password of its own, enter it under **Remote → Remote Admin**, in **This project needs its own password**.
 
 ## 6. Look around, undo, go back
 
-- The **Base** tab’s **History** lists the latest check-ins, tickets, wiki pages and forum posts.
-- **Go to version** (under **Local → Working Directory → Branches & tags**) returns to an earlier one; **Back to latest** returns.
+- **History**, on **Local** or **Remote**, lists the latest check-ins, tickets, wiki pages and forum posts.
+- **Go to version** (under **Local → Files**, in the working folder’s **Branches & tags**) returns to an earlier one; **Back to latest** returns.
 - A branch lets you try something separately. **Merge** brings it back; the result is left unsaved so you can check it, and **Undo last merge** abandons it.
-- **Open Local Fossil UI** (under **Local → Fossil File**) opens the full Fossil web interface for your copy.
+- **Open Local Fossil UI** (at the top of **Local**) opens the full Fossil web interface for your copy.
 
 ## Settings and menus
 
@@ -101,21 +101,21 @@ The interface is in English, French, Russian and, from version 0.3.0 on the desk
 
 **I want to try something risky.** Make a **branch** ("try-new-layout"), work there; if it is good, **Merge** it (the result is left unsaved so you can check it), if not, **Undo last merge** or just switch back.
 
-**I need an older version.** **Base**, then **History**, shows the latest changes. Under **Local → Working Directory → Branches & tags**, **Go to version** returns to one; **Back to latest** returns.
+**I need an older version.** **History** shows the latest changes. Under **Local → Files**, in the working folder’s **Branches & tags**, **Go to version** returns to one; **Back to latest** returns.
 
-**The project's look.** The ConfigMagic skin is applied from two places (preview first, restore any time): **Local → Fossil File → Skin** changes the repository file on your computer only, and **Remote → Skin**, for administrators, changes the project on the server for everyone. See [Skins](../admin/skins.md).
+**The project's look.** The ConfigMagic skin is applied from two places (preview first, restore any time): **Local → Local Admin → Skin** changes the repository file on your computer only, and **Remote → Remote Admin → Skin**, for administrators, changes the project on the server for everyone. See [Skins](../admin/skins.md).
 
-**Managing people.** If your administrator has set it up, **Remote → Accounts** lists who has an account, creates one, changes rights, gives a new password or deletes it, from the app itself. The administration site is `https://hub.configmagic.com/admin` unless **Settings** names another ([Administration site](../admin/site.md#from-the-desktop-app-and-the-browser-gui)). **Remote → Access requests** lists who is waiting to get in, to accept or refuse. **Open in hub.configmagic.com/admin** shows the project on that site.
+**Managing people.** If your administrator has set it up, **Remote → Remote Admin → Accounts** lists who has an account, creates one, changes rights, gives a new password or deletes it, from the app itself. The administration site is `https://hub.configmagic.com/admin` unless **Settings** names another ([Administration site](../admin/site.md#from-the-desktop-app-and-the-browser-gui)). **Remote → Remote Admin → Access requests** lists who is waiting to get in, to accept or refuse. **Open in hub.configmagic.com/admin** shows the project on that site.
 
 **"Access denied" when I clone or sync.** The server answered, but not for you. The app shows who it saw (your e-mail and Fossil account, from your sign-in), what was refused (read, copy, send changes) and a ready-made request. **Copy the request** and send it to the person who runs that server; they add you in the [administration site](../admin/site.md). If instead it says the sign-in was not accepted, use **My account** again, and check your Fossil password if you keep one.
 
-## The Base tab
+## What Local and Remote show
 
-From version 0.3.0, **Base** shows the project’s history, files, branches, tags, tickets, wiki, forum and chat in the app itself, and lets you write tickets, wiki pages, forum posts and chat messages. The switch at the top says where:
+**Local** and **Remote** show the project’s history, files, branches, tags, tickets, wiki, forum and chat in the app itself, and lets you write tickets, wiki pages, forum posts and chat messages. The tab says where:
 
 The wiki lists its pages newest first; choose **By name** to have them in alphabetical order. **Chat** is on the **Remote** side only.
 
 - **Remote** (the default when the project has a server): the server, with your sign-in and your rights there. The server must run `configmagic-server` v0.3.0 for the chat, v0.2.2 or later for the rest.
 - **Local**: the copy on this computer, as of the last sync. It is your file, so everything is allowed; what you write is recorded under the project’s default user and goes to the server with the next sync (at once if auto-sync is on). The server may refuse what your rights there do not allow. There is no chat: Fossil does not synchronise it.
 
-Editing files stays in the **Local** tab. Attachments and ticket reports are in Fossil’s own pages.
+Editing files is done in the working folder, beside **Local → Files**. Attachments and ticket reports are in Fossil’s own pages.
