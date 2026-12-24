@@ -87,8 +87,6 @@ A **project** (Fossil's own word) is a store of configuration with its history, 
 | A phone | The [Android app](start/phone.md): wiki, tickets, forum, chat, files to read, and administration |
 | People to manage | The [administration site](admin/site.md) |
 
-## Download
-
 Get the program for Linux, macOS or Windows, and the app for your phone: see [Download and installation](download.md).
 
 ## Hosted Configurations

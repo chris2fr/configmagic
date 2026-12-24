@@ -87,8 +87,6 @@ Un **projet** (le mot de Fossil lui-même) est un magasin de configuration avec 
 | Un téléphone | L'[application Android](start/phone.md) : wiki, tickets, forum, chat, lecture des fichiers et administration |
 | Des personnes à gérer | Le [site d'administration](admin/site.md) |
 
-## Télécharger
-
 Récupérez le programme pour Linux, macOS ou Windows, et l'application pour votre téléphone : voir [Télécharger et installer](download.md).
 
 ## Configurations hébergées
