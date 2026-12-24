@@ -29,23 +29,49 @@ Everything is on the [releases page](https://github.com/chris2fr/configmagic/rel
 | A server | `configmagic-server-<system>-<arch>` (see [configmagic-server](admin/server.md)) |
 | To check a download | `SHA256SUMS.txt` |
 
-The builds are not code-signed ([what that means for each download](#signatures)): on macOS right-click the app and choose Open the first time; Windows shows a SmartScreen warning, and [Smart App Control](#smart-app-control) blocks them.
+The builds are not code-signed ([what that means for each download](#signatures)): macOS refuses them the first time; Windows shows a SmartScreen warning, and [Smart App Control](#smart-app-control) blocks them.
 
-## Digital signatures and installing { #signatures }
+## Installing the unsigned apps { #signatures }
 
-A digital signature tells your computer who made a program. ConfigMagic’s downloads are not all signed yet, so your system may warn you or refuse:
+A digital signature tells your computer who made a program. ConfigMagic’s downloads are not all signed yet, so your system warns you or refuses. **Download only from the [releases page](https://github.com/chris2fr/configmagic/releases)**, [check the file](#check-your-download), then:
 
-| Download | Signed? | What you see, and how to install |
-|---|---|---|
-| Windows (`.exe`, installer) | Not yet | A SmartScreen warning (**More info**, **Run anyway**); [Smart App Control](#smart-app-control) refuses it |
-| macOS | Not yet | macOS refuses the first time: right-click, **Open** ([macOS](#macos)) |
-| Linux | Not needed to install | Check the download against `SHA256SUMS.txt` |
-| Android (`.apk`) | Yes, with ConfigMagic’s own key, not the Play Store’s | Android asks you to allow installing from that source ([On your phone](start/phone.md)) |
-| Firefox extension | By Mozilla, only when the release has a `.xpi` | Otherwise a temporary add-on ([In your browser](start/browser.md)) |
-| Chrome extension | Not yet (not in the Chrome Web Store) | Developer mode, **Load unpacked** ([In your browser](start/browser.md)) |
-| VS Code extension | Not in the marketplace | **Install from VSIX…** ([VS Code](start/vscode.md)) |
+### Windows installer or zip
 
-`SHA256SUMS.txt` shows that a file arrived as it was published. It does not say who made it, which is what a signature adds. Only download from the [releases page](https://github.com/chris2fr/configmagic/releases).
+1. If the browser holds the download back, open its downloads list, then **…** → **Keep** (in Edge, then **Show more** → **Keep anyway**).
+2. Run `ConfigMagic-windows-amd64-setup.exe`.
+3. On **Windows protected your PC**, choose **More info**, then **Run anyway**.
+4. For the zip: before unzipping, right-click it → **Properties** → tick **Unblock** → **OK**.
+
+No **Run anyway** button means [Smart App Control](#smart-app-control) is on.
+
+### macOS
+
+1. Open the program once; macOS refuses.
+2. Open **System Settings → Privacy & Security**, scroll down, and choose **Open Anyway** (macOS 14 and earlier: right-click the program → **Open**).
+
+For the command line, this does the same: `xattr -d com.apple.quarantine ~/.local/bin/configmagic`.
+
+### Android
+
+1. Open `ConfigMagic-android.apk` on the phone.
+2. Allow your browser or file manager to **install unknown apps** when Android asks, then go back and install.
+3. If Play Protect warns, choose **More details** → **Install anyway**.
+
+The app is signed with ConfigMagic’s own key, not the Play Store’s ([On your phone](start/phone.md)).
+
+### Linux
+
+Nothing to allow: use the line at the top of this page, which checks the download for you.
+
+### Browser and VS Code extensions
+
+- **Chrome, Edge, Chromium:** unzip, then `chrome://extensions` → **Developer mode** → **Load unpacked**.
+- **Firefox:** `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…**; it is removed when Firefox closes, unless the release has a Mozilla-signed `.xpi`.
+- **VS Code:** Extensions → **⋯** → **Install from VSIX…**.
+
+Details: [In your browser](start/browser.md), [VS Code](start/vscode.md).
+
+`SHA256SUMS.txt` shows that a file arrived as it was published. It does not say who made it, which is what a signature adds.
 
 ## Linux
 
@@ -115,7 +141,7 @@ mkdir -p ~/.local/bin && mv configmagic-darwin-arm64 ~/.local/bin/configmagic
 configmagic gui
 ```
 
-The first time, macOS may refuse an unsigned program: right-click it in Finder and choose Open, or run `xattr -d com.apple.quarantine ~/.local/bin/configmagic`.
+The first time, macOS may refuse an unsigned program: allow it as described [above](#signatures), or run `xattr -d com.apple.quarantine ~/.local/bin/configmagic`.
 
 ## Check your download
 

@@ -29,23 +29,49 @@ Tout est sur la [page des versions](https://github.com/chris2fr/configmagic/rele
 | Un serveur | `configmagic-server-<système>-<arch>` (voir [configmagic-server](admin/server.md)) |
 | Vérifier un téléchargement | `SHA256SUMS.txt` |
 
-Les applications ne sont pas signées : sous macOS, faites un clic droit puis Ouvrir la première fois ; Windows affiche un avertissement SmartScreen, et le [Contrôle intelligent des applications](#controle-intelligent) les bloque.
+Les applications ne sont pas signées : macOS les refuse la première fois ([que faire](#signatures)) ; Windows affiche un avertissement SmartScreen, et le [Contrôle intelligent des applications](#controle-intelligent) les bloque.
 
-## Signatures numériques et installation { #signatures }
+## Installer les applications non signées { #signatures }
 
-Une signature numérique dit à votre ordinateur qui a fait un programme. Les téléchargements de ConfigMagic ne sont pas encore tous signés : votre système peut donc vous avertir ou refuser.
+Une signature numérique dit à votre ordinateur qui a fait un programme. Les téléchargements de ConfigMagic ne sont pas encore tous signés : votre système vous avertit ou refuse. **Ne téléchargez que depuis la [page des versions](https://github.com/chris2fr/configmagic/releases)**, [vérifiez le fichier](#verifier), puis :
 
-| Téléchargement | Signé ? | Ce que vous voyez, et comment installer |
-|---|---|---|
-| Windows (`.exe`, installateur) | Pas encore | Un avertissement SmartScreen (**Informations complémentaires**, **Exécuter quand même**) ; le [Contrôle intelligent des applications](#controle-intelligent) le refuse |
-| macOS | Pas encore | macOS refuse la première fois : clic droit, **Ouvrir** ([macOS](#macos)) |
-| Linux | Pas nécessaire pour installer | Vérifiez le téléchargement avec `SHA256SUMS.txt` |
-| Android (`.apk`) | Oui, avec la clé de ConfigMagic, pas celle du Play Store | Android demande d’autoriser l’installation depuis cette source ([Sur votre téléphone](start/phone.md)) |
-| Extension Firefox | Par Mozilla, seulement quand la version propose un `.xpi` | Sinon, un module temporaire ([Dans votre navigateur](start/browser.md)) |
-| Extension Chrome | Pas encore (absente du Chrome Web Store) | Mode développeur, **Charger l’extension non empaquetée** ([Dans votre navigateur](start/browser.md)) |
-| Extension VS Code | Absente du Marketplace | **Installer à partir d’un VSIX…** ([VS Code](start/vscode.md)) |
+### Installateur ou zip Windows
 
-`SHA256SUMS.txt` montre qu’un fichier vous est arrivé tel qu’il a été publié. Il ne dit pas qui l’a fait : c’est ce qu’ajoute une signature. Ne téléchargez que depuis la [page des versions](https://github.com/chris2fr/configmagic/releases).
+1. Si le navigateur retient le téléchargement, ouvrez la liste des téléchargements, puis **…** → **Conserver** (dans Edge, puis **Afficher plus** → **Conserver quand même**).
+2. Lancez `ConfigMagic-windows-amd64-setup.exe`.
+3. Sur **Windows a protégé votre ordinateur**, choisissez **Informations complémentaires**, puis **Exécuter quand même**.
+4. Pour le zip : avant de l’extraire, clic droit → **Propriétés** → cochez **Débloquer** → **OK**.
+
+S’il n’y a pas de bouton **Exécuter quand même**, c’est que [Smart App Control](#smart-app-control) est activé.
+
+### macOS
+
+1. Ouvrez le programme une fois ; macOS refuse.
+2. Ouvrez **Réglages Système → Confidentialité et sécurité**, descendez, et choisissez **Ouvrir quand même** (macOS 14 et antérieurs : clic droit sur le programme → **Ouvrir**).
+
+Pour la ligne de commande, ceci fait de même : `xattr -d com.apple.quarantine ~/.local/bin/configmagic`.
+
+### Android
+
+1. Ouvrez `ConfigMagic-android.apk` sur le téléphone.
+2. Autorisez votre navigateur ou gestionnaire de fichiers à **installer des applications inconnues** quand Android le demande, puis revenez et installez.
+3. Si Play Protect avertit, choisissez **Plus de détails** → **Installer quand même**.
+
+L’application est signée avec la clé de ConfigMagic, pas celle du Play Store ([Sur votre téléphone](start/phone.md)).
+
+### Linux
+
+Rien à autoriser : utilisez la ligne en haut de cette page, qui vérifie le téléchargement pour vous.
+
+### Extensions de navigateur et VS Code
+
+- **Chrome, Edge, Chromium :** décompressez, puis `chrome://extensions` → **Mode développeur** → **Charger l’extension non empaquetée**.
+- **Firefox :** `about:debugging#/runtime/this-firefox` → **Charger un module complémentaire temporaire…** ; il est retiré à la fermeture de Firefox, sauf si la version contient un `.xpi` signé par Mozilla.
+- **VS Code :** Extensions → **⋯** → **Installer à partir d’un VSIX…**.
+
+Détails : [Dans votre navigateur](start/browser.md), [VS Code](start/vscode.md).
+
+`SHA256SUMS.txt` montre qu’un fichier est arrivé tel qu’il a été publié. Il ne dit pas qui l’a fait : c’est ce qu’ajoute une signature.
 
 ## Linux
 
@@ -115,9 +141,9 @@ mkdir -p ~/.local/bin && mv configmagic-darwin-arm64 ~/.local/bin/configmagic
 configmagic gui
 ```
 
-La première fois, macOS peut refuser un programme non signé : faites un clic droit dessus dans le Finder puis Ouvrir, ou lancez `xattr -d com.apple.quarantine ~/.local/bin/configmagic`.
+La première fois, macOS peut refuser un programme non signé : autorisez-le comme décrit [plus haut](#signatures), ou lancez `xattr -d com.apple.quarantine ~/.local/bin/configmagic`.
 
-## Vérifier votre téléchargement
+## Vérifier votre téléchargement { #verifier }
 
 Téléchargez `SHA256SUMS.txt` à côté du fichier et lancez, dans le même dossier :
 
