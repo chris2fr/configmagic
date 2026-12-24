@@ -31,7 +31,7 @@ Under **My account** in the menu, one list opens the projects cloned on this com
 
 If the project is behind the team's sign-in, **sign in once first**: **My account**, the first button on the left, then **Sign in**, and approve in the browser. One sign-in serves all of ConfigMagic's sites. For another server, open **Another server** there.
 
-Press **Clone from Server** on the left. Your projects on the server are listed there once you have signed in. To clone by address instead, type the project's name first: the address below is filled in for you (`https://hub.configmagic.com/` followed by the name, for instance `https://hub.configmagic.com/sviatlana`). Names become plain lower-case file names (letters, digits, `.` `_` `-`). To clone from another server, edit the address, or change the starting server in **Settings → Server for Clone**. Then **Clone**; the project appears in the list.
+Press **Clone from Server** on the left. Your projects on the server are listed there once you have signed in. To clone by address instead, type the project's name first: the address below is filled in for you (`https://hub.configmagic.com/f/` followed by the name, for instance `https://hub.configmagic.com/f/sviatlana`). Names become plain lower-case file names (letters, digits, `.` `_` `-`). To clone from another server, edit the address, or change the starting server in **Settings → Server for Clone**. Then **Clone**; the project appears in the list.
 
 If a project’s folder or repository file disappears from your computer, open the project and go to its **Remote** tab. **Restore from the file** opens the folder again from the repository file when that is still there (with what you had not sent yet); else **Clone from server** fetches the project again.
 
@@ -43,7 +43,7 @@ To start a project that does not exist on the server yet, press **Create it on t
 
 **Remote Admin** has one button per screen: **Address**, **Push-Pull**, **Accounts**, **Access requests** and, for administrators, **Open in hub.configmagic.com/admin**.
 
-**The server address.** **Remote Admin** asks only for the project’s name on the server: the address is the server’s (`https://hub.configmagic.com/`, or the one in **Settings → Server for Clone**) followed by that name. Type a name and press **Set remote**.
+**The server address.** **Remote Admin** asks only for the project’s name on the server: the address is the server’s (`https://hub.configmagic.com/f/`, or the one in **Settings → Server for Clone**) followed by that name. Type a name and press **Set remote**.
 
 If you already have a project on your computer, use **Open Existing** for a folder, or **Import File** for a `.fossil` file.
 

@@ -7,7 +7,7 @@ For technical team members and administrators. Everything the app does is also a
 ## Cheat sheet
 
 ```bash
-configmagic clone https://hub.configmagic.com/sviatlana sviatlana   # copy a project here
+configmagic clone https://hub.configmagic.com/f/sviatlana sviatlana   # copy a project here
 cd sviatlana
 configmagic status                  # what changed
 configmagic diff                    # show the changes

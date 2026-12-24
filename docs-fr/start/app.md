@@ -31,7 +31,7 @@ Sous **Mon compte** dans le menu, une liste ouvre les projets clonés sur cet or
 
 Si le projet est derrière la connexion de l'équipe, **connectez-vous d'abord une fois** : **Mon compte**, le premier bouton à gauche, puis **Se connecter**, et approuvez dans le navigateur. Une seule connexion vaut pour tous les sites de ConfigMagic. Pour un autre serveur, ouvrez-y **Un autre serveur**.
 
-Appuyez sur **Cloner depuis le serveur**, à gauche. Vos projets sur le serveur y sont listés une fois connecté. Pour cloner par son adresse, saisissez d'abord le nom du projet : l'adresse en dessous se remplit seule (`https://hub.configmagic.com/` suivi du nom, par exemple `https://hub.configmagic.com/sviatlana`). Les noms deviennent de simples noms de fichier en minuscules (lettres, chiffres, `.` `_` `-`). Pour cloner depuis un autre serveur, modifiez l'adresse, ou changez le serveur de départ dans **Réglages → Serveur pour Cloner**. Puis **Cloner** ; le projet apparaît dans la liste.
+Appuyez sur **Cloner depuis le serveur**, à gauche. Vos projets sur le serveur y sont listés une fois connecté. Pour cloner par son adresse, saisissez d'abord le nom du projet : l'adresse en dessous se remplit seule (`https://hub.configmagic.com/f/` suivi du nom, par exemple `https://hub.configmagic.com/f/sviatlana`). Les noms deviennent de simples noms de fichier en minuscules (lettres, chiffres, `.` `_` `-`). Pour cloner depuis un autre serveur, modifiez l'adresse, ou changez le serveur de départ dans **Réglages → Serveur pour Cloner**. Puis **Cloner** ; le projet apparaît dans la liste.
 
 Pour démarrer un projet qui n'existe pas encore sur le serveur, appuyez sur **Créer sur le serveur…** (aussi *Sites → Créer un projet sur le serveur*). La page de création du serveur s'ouvre dans votre navigateur ; une fois le projet créé, revenez le cloner par son nom.
 
@@ -43,7 +43,7 @@ Si le dossier ou le fichier de dépôt d’un projet disparaît de votre ordinat
 
 **Administration distante** a un bouton par écran : **Adresse**, **Envoi-réception**, **Comptes**, **Demandes d’accès** et, pour les administrateurs, **Ouvrir dans hub.configmagic.com/admin**.
 
-**L’adresse du serveur.** **Administration distante** ne demande que le nom du projet sur le serveur : l’adresse est celle du serveur (`https://hub.configmagic.com/`, ou celle de **Réglages → Serveur pour Cloner**) suivie de ce nom. Tapez un nom et appuyez sur **Définir le serveur**.
+**L’adresse du serveur.** **Administration distante** ne demande que le nom du projet sur le serveur : l’adresse est celle du serveur (`https://hub.configmagic.com/f/`, ou celle de **Réglages → Serveur pour Cloner**) suivie de ce nom. Tapez un nom et appuyez sur **Définir le serveur**.
 
 Si vous avez déjà un projet sur votre ordinateur, utilisez **Ouvrir un existant** pour un dossier, ou **Importer un fichier** pour un fichier `.fossil`.
 
