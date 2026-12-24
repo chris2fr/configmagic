@@ -114,7 +114,7 @@ func helpFor(cmd string) string {
 func main() {
 	args := os.Args[1:]
 	if len(args) == 0 {
-		fmt.Printf(usage, version)
+		noArguments(func() { fmt.Printf(usage, version); fmt.Print(startHint) })
 		return
 	}
 	cmd, rest := args[0], args[1:]

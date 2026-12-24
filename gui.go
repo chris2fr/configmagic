@@ -18,6 +18,7 @@ func runGUI(args []string) {
 	noOpen := fs.Bool("no-open", false, "do not open a browser")
 	port := fs.Int("port", 0, "port to listen on (default: random)")
 	embed := fs.Bool("embed", false, "for an editor that shows the interface in a frame (with --no-open)")
+	autoStop := fs.Bool("auto-stop", false, "stop once the page is closed")
 	_ = fs.Parse(args)
 	if l, found, err := core.LinkFromArgs(fs.Args()); found {
 		if err != nil {
@@ -27,7 +28,7 @@ func runGUI(args []string) {
 	}
 
 	guiserver.Version = version
-	r, err := guiserver.StartWith(guiserver.Options{Port: *port, Embed: *embed})
+	r, err := guiserver.StartWith(guiserver.Options{Port: *port, Embed: *embed, AutoStop: *autoStop})
 	if err != nil {
 		die(err)
 	}
@@ -39,7 +40,10 @@ func runGUI(args []string) {
 	if !*noOpen {
 		openBrowser(r.URL)
 	}
-	die(r.Wait())
+	if err := r.Wait(); err != nil {
+		die(err)
+	}
+	core.StopFossilUIs()
 }
 
 func openBrowser(url string) {

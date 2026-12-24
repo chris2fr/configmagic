@@ -4,6 +4,8 @@
 
 ## Graphical interface
 
+Running `configmagic` with no arguments depends on how it was started. Double-clicked (on Windows, or from a Linux desktop), it opens this interface and stops once you close the page. Typed in a terminal, it prints the help; so does `configmagic help`. On macOS a double-click opens a Terminal, so it shows the help there: type `configmagic gui`, or use the ConfigMagic application.
+
 ```bash
 configmagic gui
 ```
