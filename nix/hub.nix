@@ -447,9 +447,10 @@ in {
         "z ${etc}/hub-oidc-secret 0600 root root -"
       ]
       # le dossier des listes et celui de configuration ne sont déclarés ici que si le module admin ne le fait pas
+      # dossiers à root (le hub écrit par le groupe) : sinon systemd-tmpfiles refuse les « z » sur les fichiers d'un ancien propriétaire
       ++ lib.optionals (!((admin.enable or false) && admin.dossierConfig == etc)) [
         "d ${etc} 0750 root fossil -"
-        "d ${cfg.listes} 2770 configmagic-hub fossil -"
+        "d ${cfg.listes} 2770 root fossil -"
         "z ${cfg.administrateurs} 0640 root fossil -"
         # les listes écrites par l'ancien site d'administration reviennent au hub (son utilisateur disparaît)
         "z ${cfg.listes}/*.txt 0640 configmagic-hub fossil -"
@@ -460,7 +461,7 @@ in {
       ]
       # droits des dépôts, quand plus aucune porte active (module doors) ne les pose
       ++ lib.optionals (lib.filterAttrs (_: p: p.enable or true) portes == {}) [
-        "d ${cfg.depots} 2770 configmagic-hub fossil -"
+        "d ${cfg.depots} 2770 root fossil -"
         "z ${cfg.depots}/*.fossil 0660 - fossil -"
         "z ${cfg.depots}/*/*.fossil 0660 - fossil -"
         "z ${cfg.depots}/*/*/*.fossil 0660 - fossil -"
