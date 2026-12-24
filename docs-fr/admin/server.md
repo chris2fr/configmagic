@@ -312,6 +312,17 @@ Avant de l’activer :
 
 Les jetons de synchronisation et les clés d’accès faits sur un autre site d’administration ne sont pas repris : le hub a les siens.
 
+### Faire tourner les deux un temps
+
+Le hub peut tourner à côté des sites séparés, sur les mêmes dépôts, listes et fichier des administrateurs, sous son seul nom (sans `anciensNoms` ni `reprendre`).
+
+```nix
+services.configmagic.jetonsPartages = true;   # les mêmes jetons de synchronisation et clés temporaires
+services.configmagic.hub.demandes = "/var/lib/configmagic-acces/demandes";   # la même liste de demandes en attente
+```
+
+Avec `jetonsPartages`, un jeton ou une clé faits sur l’un valent sur les deux : ils sont gardés dans `/var/lib/configmagic-jetons`, et ce que chacun avait fait est réuni une fois. Les deux doivent être construits avec une version qui a l’option. Ne laisser qu’un des deux créer les comptes d’après les listes (`comptes` vide tant que les portes le font) et les nouveaux projets. Garder l’option après la bascule.
+
 ### Passer des sites séparés au hub
 
 Les personnes gardent ce qu’elles ont : leurs clones, leurs jetons de synchronisation et clés temporaires, les applications installées. Cela se fait en une bascule, une fois le hub essayé :
@@ -325,7 +336,7 @@ services.configmagic.hub = {
     acces = ["acces.example.org"];
   };
   reprendre = {
-    jetons = "/var/lib/configmagic-admin/jetons.json";
+    # jetons = "/var/lib/configmagic-admin/jetons.json";   # sans jetonsPartages
     demandes = "/var/lib/configmagic-acces/demandes";
   };
   comptes = "5m";   # les comptes d’après les listes, que les portes créaient jusqu’ici

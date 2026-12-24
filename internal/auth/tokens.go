@@ -75,11 +75,7 @@ func (s *TokenStore) save(l []TokenRecord) error {
 	if err != nil {
 		return err
 	}
-	tmp := s.Path + ".tmp"
-	if err := os.WriteFile(tmp, b, 0o600); err != nil {
-		return err
-	}
-	return os.Rename(tmp, s.Path)
+	return writeShared(s.Path, b)
 }
 
 // MaxTokenDays is the longest a token may live.
@@ -110,6 +106,11 @@ func (s *TokenStore) Mint(email, label string, days int) (string, TokenRecord, e
 	rec := TokenRecord{ID: hex.EncodeToString(id), Email: email, Label: label, Hash: hashToken(tok), Created: now.Unix(), Expires: now.Add(time.Duration(days) * 24 * time.Hour).Unix()}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	unlock, err := lockFile(s.Path)
+	if err != nil {
+		return "", TokenRecord{}, err
+	}
+	defer unlock()
 	l, err := s.load()
 	if err != nil {
 		return "", TokenRecord{}, err
@@ -152,6 +153,11 @@ func (s *TokenStore) Revoke(email, id string) (bool, error) {
 	email = strings.ToLower(strings.TrimSpace(email))
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	unlock, err := lockFile(s.Path)
+	if err != nil {
+		return false, err
+	}
+	defer unlock()
 	l, err := s.load()
 	if err != nil {
 		return false, err

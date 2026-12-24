@@ -10,6 +10,7 @@ self: {
   lib,
   ...
 }: let
+  partages = config.services.configmagic.jetonsPartages;
   cfg = config.services.configmagic.admin;
   etc = cfg.dossierConfig;
   acces = "${etc}/acces.txt";
@@ -24,7 +25,7 @@ self: {
   configAuth = pkgs.writeText "configmagic-admin.json" (builtins.toJSON {
     auth = [
       {type = "header"; header = "X-Forwarded-Email"; trusted_proxies = ["127.0.0.1"];}
-      {type = "token"; tokens_file = "/var/lib/configmagic-admin/jetons.json";}
+      {type = "token"; tokens_file = "/var/lib/configmagic-${if config.services.configmagic.jetonsPartages then "jetons" else "admin"}/jetons.json";}
     ];
   });
   conf = pkgs.writeText "configmagic-admin-nginx.conf" ''
@@ -76,6 +77,8 @@ self: {
     }
   '';
 in {
+  imports = [./jetons.nix];
+
   options.services.configmagic.admin = {
     enable = lib.mkEnableOption "site d'administration ConfigMagic (configmagic serve-admin)";
     adressesProjets = lib.mkOption {
@@ -187,7 +190,8 @@ in {
 
     systemd.services.configmagic-admin = {
       description = "Site d'administration ConfigMagic (127.0.0.1:${toString cfg.portAdmin})";
-      after = ["network.target"];
+      after = ["network.target"] ++ lib.optional partages "configmagic-jetons.service";
+      requires = lib.optional partages "configmagic-jetons.service";
       wantedBy = ["multi-user.target"];
       environment.CONFIGMAGIC_FOSSIL = "${pkgs.fossil}/bin/fossil";
       # Fossil écrit sa configuration globale (~/.fossil) dans le dossier personnel: l'utilisateur du service a /var/empty (en lecture seule) -> « home directory "/var/empty" must be writeable ».
@@ -195,6 +199,7 @@ in {
       serviceConfig = {
         User = "configmagic-admin";
         Group = "fossil";
+        SupplementaryGroups = lib.mkIf partages ["configmagic-jetons"];
         UMask = "0002"; # journal SQLite inscriptible par le groupe fossil: le service Fossil de chaque projet continue d'écrire
         ExecStart = lib.concatStringsSep " " ([
           "${configmagic}/bin/configmagic serve-admin"
@@ -218,7 +223,7 @@ in {
         ProtectSystem = "strict";
         ProtectHome = true;
         PrivateTmp = true;
-        ReadWritePaths = [cfg.depots "${etc}/emails" "/var/log/configmagic-admin.log"] ++ lib.optionals (cfg.demandes != null) [cfg.demandes "-${builtins.dirOf cfg.demandes}/projets"] ++ lib.optional (cfg.fichierHote != null) (builtins.dirOf cfg.fichierHote);
+        ReadWritePaths = [cfg.depots "${etc}/emails" "/var/log/configmagic-admin.log"] ++ lib.optional partages "/var/lib/configmagic-jetons" ++ lib.optionals (cfg.demandes != null) [cfg.demandes "-${builtins.dirOf cfg.demandes}/projets"] ++ lib.optional (cfg.fichierHote != null) (builtins.dirOf cfg.fichierHote);
       };
     };
 

@@ -11,7 +11,7 @@ $p = Start-Process -FilePath $setup -ArgumentList '/S' -Wait -PassThru
 Check ($p.ExitCode -eq 0) 'installs silently'
 Check (Test-Path "$dir\ConfigMagic.exe") 'the app is there'
 # Windows shows the file's own version: it has to be the release's
-$version = if ($env:TAG -match '^v(\d+\.\d+\.\d+)$') { $Matches[1] } else { '0.0.0' }
+$version = if ($env:TAG -match '^v(\d+\.\d+\.\d+)(-[0-9A-Za-z.]+)?$') { $Matches[1] } else { '0.0.0' }
 foreach ($f in $setup, "$dir\ConfigMagic.exe") {
     $info = (Get-Item $f).VersionInfo
     Check ($info.ProductVersion -like "$version*") "$(Split-Path $f -Leaf) says version $version, not '$($info.ProductVersion)'"

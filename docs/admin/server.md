@@ -312,6 +312,17 @@ Before switching it on:
 
 Sync tokens and access keys made on another administration site are not taken over: the hub keeps its own.
 
+### Running both for a while
+
+The hub can run beside the separate sites, on the same repositories, lists and administrators' file, under its own name only (leave `anciensNoms` and `reprendre` unset).
+
+```nix
+services.configmagic.jetonsPartages = true;   # one set of sync tokens and temporary keys
+services.configmagic.hub.demandes = "/var/lib/configmagic-acces/demandes";   # one list of pending requests
+```
+
+With `jetonsPartages`, a token or key made on either site works on both: they are kept in `/var/lib/configmagic-jetons`, and what each had made is brought together once. Both must be built from a version that has the option. Let only one of the two make accounts from the lists (`comptes` unset while the doors do) and create new projects. Keep the option after the switch.
+
 ### Moving from the separate sites
 
 People keep what they have: their clones, their sync tokens and temporary keys, the applications they installed. That takes one switch, when the hub has been tried:
@@ -325,7 +336,7 @@ services.configmagic.hub = {
     acces = ["acces.example.org"];
   };
   reprendre = {
-    jetons = "/var/lib/configmagic-admin/jetons.json";
+    # jetons = "/var/lib/configmagic-admin/jetons.json";   # without jetonsPartages
     demandes = "/var/lib/configmagic-acces/demandes";
   };
   comptes = "5m";   # the accounts from the lists, which the doors made until now

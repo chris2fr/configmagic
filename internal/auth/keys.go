@@ -85,11 +85,7 @@ func (s *KeyStore) save(l []AccessKey) error {
 	if err != nil {
 		return err
 	}
-	tmp := s.Path + ".tmp"
-	if err := os.WriteFile(tmp, b, 0o600); err != nil {
-		return err
-	}
-	return os.Rename(tmp, s.Path)
+	return writeShared(s.Path, b)
 }
 
 // Mint makes a key for one project, valid for hours (1 to MaxKeyHours). It is returned once.
@@ -117,6 +113,11 @@ func (s *KeyStore) Mint(project string, write bool, hours int, label, by string)
 		Hash: hashToken(key), Created: now.Unix(), Expires: now.Add(time.Duration(hours) * time.Hour).Unix()}
 	keysMu.Lock()
 	defer keysMu.Unlock()
+	unlock, err := lockFile(s.Path)
+	if err != nil {
+		return "", AccessKey{}, err
+	}
+	defer unlock()
 	l, err := s.live()
 	if err != nil {
 		return "", AccessKey{}, err
@@ -150,6 +151,11 @@ func (s *KeyStore) List(project string) ([]AccessKey, error) {
 func (s *KeyStore) Revoke(project, id string) (bool, error) {
 	keysMu.Lock()
 	defer keysMu.Unlock()
+	unlock, err := lockFile(s.Path)
+	if err != nil {
+		return false, err
+	}
+	defer unlock()
 	l, err := s.live()
 	if err != nil {
 		return false, err

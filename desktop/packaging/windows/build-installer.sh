@@ -15,6 +15,7 @@ fi
 
 version=${TAG:-${GITHUB_REF_NAME:-}}
 version=${version#v}
+version=${version%%-*} # a pre-release (v1.2.3-rc1) carries the number of the release it prepares
 [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || version=0.0.0
 
 # makensis on Windows wants Windows paths

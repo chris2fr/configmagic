@@ -19,6 +19,7 @@ self: {
   cfg = config.services.configmagic.hub;
   etc = cfg.dossierConfig;
   etat = "/var/lib/configmagic-hub";
+  partages = config.services.configmagic.jetonsPartages;
   acces = config.services.configmagic.access or {};
   admin = config.services.configmagic.admin or {};
   public = config.services.configmagic.public or {};
@@ -203,6 +204,8 @@ self: {
     }
   '';
 in {
+  imports = [./jetons.nix];
+
   options.services.configmagic.hub = {
     enable = lib.mkEnableOption "ConfigMagic Hub (projets, administration et demandes d'accès à une seule adresse)";
     hostname = lib.mkOption {
@@ -277,8 +280,12 @@ in {
     };
     fichierJetons = lib.mkOption {
       type = lib.types.str;
-      default = "${etat}/jetons.json";
-      description = "Jetons de synchronisation du hub. Ceux du site d'administration actuel ne sont pas repris d'office (fichier à lui, 0600).";
+      default =
+        if partages
+        then "/var/lib/configmagic-jetons/jetons.json"
+        else "${etat}/jetons.json";
+      defaultText = lib.literalExpression "selon services.configmagic.jetonsPartages";
+      description = "Jetons de synchronisation du hub. Pour qu'ils valent aussi sur le site d'administration : services.configmagic.jetonsPartages.";
     };
     nouveauxProjets = lib.mkOption {
       type = lib.types.bool;
@@ -363,6 +370,10 @@ in {
         message = "services.configmagic.hub.anciensNoms : ${toString (lib.intersectLists anciens (occupes ++ [cfg.hostname]))} est encore servi ailleurs ; désactiver ce service au moment de la bascule.";
       }
       {
+        assertion = !(partages && cfg.reprendre.jetons != null);
+        message = "services.configmagic : avec jetonsPartages, les jetons sont déjà repris : retirer hub.reprendre.jetons.";
+      }
+      {
         assertion = baseNameOf cfg.demandes == "demandes";
         message = "services.configmagic.hub.demandes doit être un dossier nommé « demandes ».";
       }
@@ -407,7 +418,8 @@ in {
 
     systemd.services.configmagic-hub = {
       description = "ConfigMagic Hub (127.0.0.1:${toString cfg.portHub})";
-      after = ["network.target"];
+      after = ["network.target"] ++ lib.optional partages "configmagic-jetons.service";
+      requires = lib.optional partages "configmagic-jetons.service";
       wantedBy = ["multi-user.target"];
       environment = {
         CONFIGMAGIC_FOSSIL = "${pkgs.fossil}/bin/fossil";
@@ -416,6 +428,7 @@ in {
       serviceConfig = {
         User = "configmagic-hub";
         Group = "fossil";
+        SupplementaryGroups = lib.mkIf partages ["configmagic-jetons"];
         UMask = "0002";
         ExecStartPre = lib.mkIf aReprendre "+${reprise}";
         ExecStart = lib.escapeShellArgs ([
@@ -457,6 +470,7 @@ in {
         PrivateTmp = true;
         ReadWritePaths =
           [cfg.depots cfg.listes "/var/log/configmagic-hub.log" (builtins.dirOf cfg.demandes)]
+          ++ lib.optional partages "/var/lib/configmagic-jetons"
           ++ lib.optional (cfg.fichierHote != null) (builtins.dirOf cfg.fichierHote);
       };
     };
