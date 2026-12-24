@@ -7,6 +7,14 @@
 2. Merge into `master`, then tag `vX.Y.Z` on a commit without `[skip ci]` and push the tag.
 3. The `release` workflow tests, builds, signs (when set up, below) and publishes, with `SHA256SUMS.txt`.
 
+## A pre-release
+
+For trying a release on a server or a few machines, without offering it to anyone: set the number to
+`X.Y.Z-rc1` (the same files as above) and tag `vX.Y.Z-rc1` on the working branch, without merging. GitHub
+marks it as a pre-release, so the website's downloads and the update notices keep to the last release.
+Firefox is not signed for it. A program built from it looks for no update: install the release by hand
+afterwards.
+
 # Signing the Firefox extension
 
 Firefox installs for good only what Mozilla signed. Signing is free and does not list the extension

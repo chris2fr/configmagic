@@ -153,7 +153,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: bash
         run: |
-          v="${TAG#v}"; [[ $v =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || v=0.0.0
+          v="${TAG#v}"; v="${v%%-*}"; [[ $v =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || v=0.0.0
           jq --arg v "$v" '.info.productVersion = $v' desktop/wails.json > wails.json.new && mv wails.json.new desktop/wails.json
       - name: Build
         shell: bash
@@ -298,7 +298,7 @@ jobs:
       - name: Build the unsigned app
         working-directory: mobile/ios
         run: |
-          v="${TAG#v}"; [ -n "$v" ] || v="0.0.0"
+          v="${TAG#v}"; v="${v%%-*}"; [ -n "$v" ] || v="0.0.0"
           xcodegen generate
           xcodebuild -project ConfigMagic.xcodeproj -scheme ConfigMagic -configuration Release -sdk iphoneos \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
@@ -342,7 +342,7 @@ jobs:
       - name: Package
         working-directory: vscode
         run: |
-          v="${TAG#v}"; [ -n "$v" ] || v="0.0.0"
+          v="${TAG#v}"; v="${v%%-*}"; [ -n "$v" ] || v="0.0.0"
           mkdir -p ../dist
           npx --yes @vscode/vsce@4.1.1 package "$v" --no-git-tag-version --skip-license --no-dependencies -o ../dist/ConfigMagic-vscode.vsix
       - uses: actions/upload-artifact@v4
@@ -368,7 +368,8 @@ jobs:
       # Firefox installs for good only what Mozilla signed (RELEASE.md). Releases only: Mozilla signs
       # a version number once. A refusal leaves the release without the .xpi, not without the zips.
       - name: Sign for Firefox
-        if: env.TAG != '' && env.AMO_KEY != ''
+        # not for a pre-release: its number, without the suffix, is the one the release will need
+        if: env.TAG != '' && !contains(env.TAG, '-') && env.AMO_KEY != ''
         continue-on-error: true
         timeout-minutes: 30
         env:
@@ -412,6 +413,8 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.TAG }}
+          # a tag with a suffix (v1.2.3-rc1) is a pre-release: never "latest", so no program offers it
+          prerelease: ${{ contains(env.TAG, '-') }}
           files: out/*
           body_path: ${{ env.NOTES }}
           generate_release_notes: ${{ env.NOTES == '' }}
