@@ -5,8 +5,8 @@
 [ConfigMagic.com](https://www.configmagic.com/) is a ubiquitous web notebook based on Fossil-SCM, an industrial self-replicating computer-project-oriented management system. 
 
 <div class="cm-get" markdown="0">
-<a class="cm-dl" href="download/"><strong>⬇ Download and install</strong><span>Linux, macOS, Windows and your phone</span></a>
 <a class="cm-dl" href="https://hub.configmagic.com/"><strong>Open the Hub: your projects online</strong><span>hub.configmagic.com: read, write and manage them in a browser</span></a>
+<a class="cm-dl" href="download/"><strong>⬇ Download and install</strong><span>Linux, macOS, Windows and your phone</span></a>
 </div>
 
 **Install on Linux**, in one line:
