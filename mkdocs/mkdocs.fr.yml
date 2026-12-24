@@ -36,6 +36,7 @@ nav:
     - Télécharger et installer: download.md
     - Par où commencer:
         - Choisir son parcours: start/index.md
+        - Un exemple: start/example.md
         - Je viens d'arriver: start/joined.md
         - Travailler avec les fichiers: start/app.md
         - Ligne de commande et connexion: start/admin.md

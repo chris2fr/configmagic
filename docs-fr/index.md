@@ -15,11 +15,7 @@
 wget -qO- https://www.configmagic.com/install.sh | sh
 ```
 
-[Autres systèmes et détails](download.md) · **Nouveau ?** [Par où commencer](start/index.md)
-
-## Pourquoi
-
-Où est-ce que j’ai mis ça ? C’était quoi, ce mot de passe ? C’est moi qui ai fait ça ? ConfigMagic aide à répondre : notez comment vos systèmes sont configurés, et où sont les mots de passe (jamais les mots de passe eux-mêmes), projet par projet.
+[Autres systèmes et détails](download.md) · **Nouveau ?** [Par où commencer](start/index.md) · [Un exemple d’utilisation](start/example.md)
 
 - **À vous :** un projet est un fichier `.fossil`, sur le serveur et sur votre ordinateur, tenus à jour. Fossil seul l’ouvre, avec ou sans ConfigMagic.
 - **Robuste :** Fossil le range dans SQLite, et c’est avec lui que SQLite lui-même est développé.
@@ -38,13 +34,3 @@ Où est-ce que j’ai mis ça ? C’était quoi, ce mot de passe ? C’est moi q
 ## Configurations hébergées
 
 Voyez les [projets publics](https://hub.configmagic.com/public/), ou connectez-vous à [hub.configmagic.com](https://hub.configmagic.com/) pour les vôtres.
-
-## Qui est qui
-
-<table><tr>
-<td style="text-align:center"><img src="img/cat.svg" alt="Le chat" width="80"><br><b>Le chat</b><br>est un guide dont le rôle change d'une image à l'autre. Ici, il garde le projet et tout son historique.</td>
-<td style="text-align:center"><img src="img/dog.svg" alt="Le chien" width="80"><br><b>Le chien</b><br>c'est vous, l'utilisateur, et aussi ConfigMagic : le programme et le site qui gardent tout en ordre, avec une souris d'ordinateur.</td>
-<td style="text-align:center"><img src="img/ladybug.svg" alt="La coccinelle" width="80"><br><b>La coccinelle</b><br>c'est un changement, comme la correction d'un bug : une nouvelle version de quelque chose.</td>
-</tr></table>
-
-![L'utilisateur (chien, avec ConfigMagic) travaille sur un changement (coccinelle), gardé dans un projet Fossil que les autres peuvent lire](img/diagram-overview.fr.svg)

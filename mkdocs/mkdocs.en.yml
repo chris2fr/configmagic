@@ -35,6 +35,7 @@ nav:
     - Download and installation: download.md
     - Start here:
         - Pick your path: start/index.md
+        - An example: start/example.md
         - I just joined: start/joined.md
         - Work with files (app): start/app.md
         - Command line and sign-in: start/admin.md
