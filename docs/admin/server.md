@@ -311,3 +311,32 @@ Before switching it on:
 - the administrators' file, and a `fossil` group that can write the repositories.
 
 Sync tokens and access keys made on another administration site are not taken over: the hub keeps its own.
+
+### Moving from the separate sites
+
+People keep what they have: their clones, their sync tokens and temporary keys, the applications they installed. That takes one switch, when the hub has been tried:
+
+```nix
+services.configmagic.hub = {
+  # …
+  anciensNoms = {
+    depots = ["fossil.example.org"];
+    admin = ["admin.example.org"];
+    acces = ["acces.example.org"];
+  };
+  reprendre = {
+    jetons = "/var/lib/configmagic-admin/jetons.json";
+    demandes = "/var/lib/configmagic-acces/demandes";
+  };
+  comptes = "5m";   # the accounts from the lists, which the doors made until now
+};
+```
+
+In the same change, turn off what served those names (the `admin` and `acces` modules and the `projects` entry of `doors`); the module refuses a name that another one still serves. Keep the folder of lists and the administrators' file where they are, or point `listes` and `administrateurs` at them.
+
+- **Projects** stay at the same paths: an existing clone has nothing to change.
+- **Browsers** are sent from the old addresses to the new ones, and sign in once.
+- **Programs** asking the old addresses are answered there, with their token.
+- **Tokens, keys and pending requests** are taken over once, when the hub first starts with `reprendre` set: set it for the switch, not before.
+
+To go back, turn the old modules on again and take these lines out; the old state is left untouched. Tokens made on the hub meanwhile do not work on the old site.

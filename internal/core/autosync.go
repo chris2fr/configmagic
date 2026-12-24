@@ -49,11 +49,8 @@ func giveFossilAToken(dir, remote string) error {
 		return err
 	}
 	if base == "" {
-		// the server may say where its administration site is
-		o := route.target.Scheme + "://" + route.target.Host
-		if info, derr := Discover(o); derr == nil && info.Admin != "" {
-			base, _ = AdminURL(info.Admin)
-		}
+		// the default server's, or the one the server says
+		base = adminSiteFor(route.target)
 	}
 	if base == "" {
 		return errors.New("auto-sync through a sign-in gate needs the administration site: set its address in Settings")

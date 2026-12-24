@@ -311,3 +311,32 @@ Avant de l’activer :
 - le fichier des administrateurs, et un groupe `fossil` qui peut écrire les dépôts.
 
 Les jetons de synchronisation et les clés d’accès faits sur un autre site d’administration ne sont pas repris : le hub a les siens.
+
+### Passer des sites séparés au hub
+
+Les personnes gardent ce qu’elles ont : leurs clones, leurs jetons de synchronisation et clés temporaires, les applications installées. Cela se fait en une bascule, une fois le hub essayé :
+
+```nix
+services.configmagic.hub = {
+  # …
+  anciensNoms = {
+    depots = ["fossil.example.org"];
+    admin = ["admin.example.org"];
+    acces = ["acces.example.org"];
+  };
+  reprendre = {
+    jetons = "/var/lib/configmagic-admin/jetons.json";
+    demandes = "/var/lib/configmagic-acces/demandes";
+  };
+  comptes = "5m";   # les comptes d’après les listes, que les portes créaient jusqu’ici
+};
+```
+
+Dans le même changement, désactiver ce qui servait ces noms (les modules `admin` et `acces`, l’entrée `projects` de `doors`) ; le module refuse un nom qu’un autre sert encore. Garder le dossier des listes et le fichier des administrateurs où ils sont, ou pointer `listes` et `administrateurs` dessus.
+
+- **Les projets** restent aux mêmes chemins : un clone existant n’a rien à changer.
+- **Les navigateurs** sont envoyés des anciennes adresses vers les nouvelles, et se connectent une fois.
+- **Les programmes** qui interrogent les anciennes adresses reçoivent leur réponse là, avec leur jeton.
+- **Jetons, clés et demandes en attente** sont repris une fois, au premier démarrage du hub avec `reprendre` : le poser à la bascule, pas avant.
+
+Pour revenir en arrière, réactiver les anciens modules et retirer ces lignes ; l’ancien état n’a pas été touché. Les jetons faits entre-temps sur le hub ne valent pas sur l’ancien site.

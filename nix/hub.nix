@@ -21,6 +21,84 @@ self: {
   etat = "/var/lib/configmagic-hub";
   acces = config.services.configmagic.access or {};
   admin = config.services.configmagic.admin or {};
+  public = config.services.configmagic.public or {};
+  portes = config.services.configmagic.projects or {};
+  anciens = cfg.anciensNoms.depots ++ cfg.anciensNoms.admin ++ cfg.anciensNoms.acces;
+  # les noms encore servis par un autre module : Caddy mêlerait les deux configurations
+  occupes =
+    lib.optional (admin.enable or false) admin.hostname
+    ++ lib.optional (acces.enable or false) acces.hostname
+    ++ lib.optional (public.enable or false) public.hostname
+    ++ lib.mapAttrsToList (_: p: p.hostname) portes;
+  # reprise, une seule fois, de l'état des services remplacés (lancé par root, avant le hub)
+  reprise = pkgs.writeShellScript "configmagic-hub-reprise" (''
+      set -eu
+      umask 077
+      jq=${pkgs.jq}/bin/jq
+      cu=${pkgs.coreutils}/bin
+    ''
+    + lib.optionalString (cfg.reprendre.jetons != null) ''
+      # jetons de synchronisation et clés temporaires : réunis avec ceux du hub, par identifiant
+      if [ ! -e ${etat}/repris-jetons ] && [ -r ${lib.escapeShellArg cfg.reprendre.jetons} ]; then
+        reunir() {
+          [ -s "$1" ] || return 0
+          if [ -s "$2" ]; then $jq -s 'map(. // []) | add | unique_by(.id)' "$1" "$2" > "$2.neuf"; else $jq '. // []' "$1" > "$2.neuf"; fi
+          $cu/chown configmagic-hub:fossil "$2.neuf"; $cu/chmod 0600 "$2.neuf"; $cu/mv "$2.neuf" "$2"
+        }
+        reunir ${lib.escapeShellArg cfg.reprendre.jetons} ${lib.escapeShellArg cfg.fichierJetons}
+        reunir ${lib.escapeShellArg "${builtins.dirOf (toString cfg.reprendre.jetons)}/access-keys.json"} ${lib.escapeShellArg "${builtins.dirOf cfg.fichierJetons}/access-keys.json"}
+        $cu/touch ${etat}/repris-jetons
+      fi
+    ''
+    + lib.optionalString (cfg.reprendre.demandes != null) ''
+      # demandes d'accès et de projet en attente : copiées, sans écraser
+      if [ ! -e ${etat}/repris-demandes ] && [ -d ${lib.escapeShellArg cfg.reprendre.demandes} ]; then
+        copier() {
+          [ -d "$1" ] || return 0
+          $cu/install -d -o configmagic-hub -g fossil -m 2770 "$2"
+          for f in "$1"/*; do
+            [ -f "$f" ] && [ ! -L "$f" ] || continue
+            d="$2/$($cu/basename "$f")"
+            [ -e "$d" ] || $cu/install -o configmagic-hub -g fossil -m 0660 "$f" "$d"
+          done
+        }
+        copier ${lib.escapeShellArg cfg.reprendre.demandes} ${lib.escapeShellArg cfg.demandes}
+        copier ${lib.escapeShellArg "${builtins.dirOf (toString cfg.reprendre.demandes)}/projets"} ${lib.escapeShellArg "${builtins.dirOf cfg.demandes}/projets"}
+        $cu/touch ${etat}/repris-demandes
+      fi
+    '');
+  aReprendre = cfg.reprendre.jetons != null || cfg.reprendre.demandes != null;
+  versFront = ''
+    reverse_proxy 127.0.0.1:${toString cfg.portFront} {
+      header_up X-Real-IP {remote_host}
+    }
+  '';
+  # un ancien nom : ce que les programmes demandent est servi sur place (une redirection vers un autre hôte
+  # leur ferait perdre leur jeton) ; les navigateurs sont envoyés à la nouvelle adresse (307 : réversible)
+  ancienSite = section: ''
+    encode zstd gzip
+    header Strict-Transport-Security "max-age=31536000"
+    handle /api/* {
+      rewrite * /${section}{uri}
+      ${versFront}
+    }
+    handle /.well-known/configmagic {
+      ${versFront}
+    }
+    handle {
+      redir https://${cfg.hostname}/${section}{uri} 307
+    }
+  '';
+  hotes = noms: site: lib.listToAttrs (lib.concatMap (n: [
+      (lib.nameValuePair n {extraConfig = site;})
+      (lib.nameValuePair "http://${n}" {
+        extraConfig =
+          if cfg.redirigerHttp
+          then "redir https://{host}{uri} permanent"
+          else "abort";
+      })
+    ])
+    noms);
   configmagic = pkgs.callPackage ./package.nix {
     src = cfg.source;
     inherit (cfg) version;
@@ -225,6 +303,40 @@ in {
       example = ["*=https://console.example.org/*"];
       description = "Page de chaque projet dans la console (`--console-url`).";
     };
+    anciensNoms = {
+      depots = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [];
+        example = ["fossil.example.org"];
+        description = "Anciens noms des dépôts : servis comme le hub, mêmes chemins, pour que les clones existants continuent sans rien changer. Un navigateur non connecté est envoyé au hub.";
+      };
+      admin = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [];
+        example = ["admin.example.org"];
+        description = "Anciens noms du site d'administration : /api est servi sur place, le reste renvoie à /admin.";
+      };
+      acces = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [];
+        example = ["acces.example.org"];
+        description = "Anciens noms de la page des demandes d'accès : /api est servi sur place, le reste renvoie à /access.";
+      };
+    };
+    reprendre = {
+      jetons = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        example = "/var/lib/configmagic-admin/jetons.json";
+        description = "Fichier des jetons de synchronisation de l'ancien site d'administration ; les clés temporaires (access-keys.json à côté) suivent. Repris UNE fois : à poser au moment de la bascule.";
+      };
+      demandes = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        example = "/var/lib/configmagic-acces/demandes";
+        description = "Dossier « demandes » de l'ancienne page d'accès (« projets » à côté) : les demandes en attente sont copiées UNE fois.";
+      };
+    };
     redirigerHttp = lib.mkOption {
       type = lib.types.bool;
       default = true;
@@ -247,8 +359,8 @@ in {
   config = lib.mkIf cfg.enable {
     assertions = [
       {
-        assertion = config.users.groups ? fossil;
-        message = "services.configmagic.hub a besoin du groupe fossil (users.groups.fossil).";
+        assertion = lib.intersectLists anciens (occupes ++ [cfg.hostname]) == [];
+        message = "services.configmagic.hub.anciensNoms : ${toString (lib.intersectLists anciens (occupes ++ [cfg.hostname]))} est encore servi ailleurs ; désactiver ce service au moment de la bascule.";
       }
       {
         assertion = baseNameOf cfg.demandes == "demandes";
@@ -260,6 +372,8 @@ in {
       }
     ];
 
+    # reste là quand les anciens services sont retirés
+    users.groups.fossil = {};
     users.users.configmagic-hub = {
       isSystemUser = true;
       group = "fossil"; # ce qu'il crée reste lisible et modifiable par les services Fossil existants
@@ -282,6 +396,13 @@ in {
         "d ${etat} 0750 configmagic-hub fossil -"
         "d ${cfg.demandes} 2770 configmagic-hub fossil -"
       ]
+      # droits des dépôts, quand plus aucune porte (module doors) ne les pose
+      ++ lib.optionals (portes == {}) [
+        "d ${cfg.depots} 2770 configmagic-hub fossil -"
+        "z ${cfg.depots}/*.fossil 0660 - fossil -"
+        "z ${cfg.depots}/*/*.fossil 0660 - fossil -"
+        "z ${cfg.depots}/*/*/*.fossil 0660 - fossil -"
+      ]
       ++ lib.optional (cfg.fichierHote != null && !(admin.enable or false)) "d ${builtins.dirOf cfg.fichierHote} 2770 configmagic-hub fossil -";
 
     systemd.services.configmagic-hub = {
@@ -296,6 +417,7 @@ in {
         User = "configmagic-hub";
         Group = "fossil";
         UMask = "0002";
+        ExecStartPre = lib.mkIf aReprendre "+${reprise}";
         ExecStart = lib.escapeShellArgs ([
             "${configmagic}/bin/configmagic-hub"
             "--config"
@@ -398,11 +520,15 @@ in {
       };
     };
 
-    services.caddy.virtualHosts."http://${cfg.hostname}".extraConfig =
-      if cfg.redirigerHttp
-      then "redir https://{host}{uri} permanent"
-      else "abort";
-    services.caddy.virtualHosts.${cfg.hostname}.extraConfig = ''
+    services.caddy.virtualHosts = lib.mkMerge [
+      {
+        "http://${cfg.hostname}".extraConfig =
+          if cfg.redirigerHttp
+          then "redir https://{host}{uri} permanent"
+          else "abort";
+      }
+      {
+        ${cfg.hostname}.extraConfig = ''
       encode zstd gzip
       header Strict-Transport-Security "max-age=31536000"
       handle /oauth2/* {
@@ -417,5 +543,16 @@ in {
         }
       }
     '';
+      }
+      (hotes cfg.anciensNoms.depots ''
+        encode zstd gzip
+        header Strict-Transport-Security "max-age=31536000"
+        handle {
+          ${versFront}
+        }
+      '')
+      (hotes cfg.anciensNoms.admin (ancienSite "admin"))
+      (hotes cfg.anciensNoms.acces (ancienSite "access"))
+    ];
   };
 }

@@ -43,10 +43,20 @@ func RepositoryFile(dir string) (string, error) {
 	return "", errors.New("this folder is not a project")
 }
 
+// oldServers are names ConfigMagic's server had, which it still answers: existing working
+// copies have them as their remote.
+var oldServers = map[string]string{"fossil.configmagic.com": "hub.configmagic.com"}
+
+// isDefaultServer says whether host is the default server, under its name or an old one.
+func isDefaultServer(host string) bool {
+	def, err := url.Parse(DefaultServer)
+	return err == nil && (strings.EqualFold(def.Host, host) || strings.EqualFold(def.Host, oldServers[strings.ToLower(host)]))
+}
+
 // adminSiteFor is the administration site of the server at address, never one of another server:
 // a sign-in is only ever sent where it belongs.
 func adminSiteFor(address *url.URL) string {
-	if def, err := url.Parse(DefaultServer); err == nil && strings.EqualFold(def.Host, address.Host) {
+	if isDefaultServer(address.Host) {
 		return strings.TrimRight(DefaultAdminSite, "/")
 	}
 	if info, err := Discover(address.Scheme + "://" + address.Host); err == nil && info.Admin != "" {

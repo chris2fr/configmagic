@@ -1458,9 +1458,9 @@ const select = guard(async (name, keep) => {
   api('remote', { group: name }).then(r => {
     const address = (r.text.match(/(https?|ssh|file):\/\/\S+/) || [''])[0];
     if (cur !== name || !$('rname')) return;
-    const onHub = address.startsWith(hub);
+    const under = hubPrefix(address, hub), onHub = !!under;
     $('remoteui').hidden = !/^https?:/.test(address);
-    $('rname').value = onHub ? address.slice(hub.length).replace(/\/+$/, '') : slug(name);
+    $('rname').value = onHub ? address.slice(under.length).replace(/\/+$/, '') : slug(name);
     if (address && !onHub) { $('rother').hidden = false; $('rother').textContent = t('Now on another server:') + ' ' + address; }
   }).catch(() => {});
   fillSyncModes($('autosync'));
@@ -1506,7 +1506,7 @@ const select = guard(async (name, keep) => {
   $('publishnew').onclick = guard(async () => {
     const address = ((await api('remote', { group: name })).text.match(/https?:\/\/\S+/) || [''])[0];
     const wanted = $('rname').value.trim() || slug(name);
-    if (address && !address.startsWith(hub)) { openURL('https://hub.configmagic.com/access/new?project=' + encodeURIComponent(nameOf(address))); return; }
+    if (address && !hubPrefix(address, hub)) { openURL('https://hub.configmagic.com/access/new?project=' + encodeURIComponent(nameOf(address))); return; }
     const w = bound ? null : window.open('', '_blank');
     try {
       const r = await api('askcreate', { group: name, name: wanted }, true);
@@ -1656,6 +1656,8 @@ function wireSkin(x, on) {
   at('skrestore').onclick = guard(async () => { if (on.confirm && !await sure(on.confirm, t('Restore'))) return; await on.restore(); at('skout').hidden = true; toast(t('Previous skin restored.')); info(); });
   info();
 }
+// how address starts on the server at hub: with its name, or with the one it had ('' if neither)
+const hubPrefix = (address, hub) => [hub, ...(hub === 'https://hub.configmagic.com/' ? ['https://fossil.configmagic.com/'] : [])].find(p => address.startsWith(p)) || '';
 // the server's copy is reached through the administration site, for those who administer it
 async function remoteSkin(name, hub) {
   const say = text => { if (cur === name && $('rsmsg')) $('rsmsg').textContent = text; };
@@ -1663,10 +1665,10 @@ async function remoteSkin(name, hub) {
   try {
     address = ((await api('remote', { group: name })).text.match(/(https?|ssh|file):\/\/\S+/) || [''])[0];
     if (!address) return say(t('This project has no server yet: ask for it to be created as a new project there.'));
-    if (!address.startsWith(hub)) return say(t('The server of this project is not one the administration site manages.'));
+    if (!hubPrefix(address, hub)) return say(t('The server of this project is not one the administration site manages.'));
     who = await api('admin', { op: 'whoami' });
   } catch (e) { return say(t(e.message)); }
-  const project = address.slice(hub.length).replace(/\/+$/, '');
+  const project = address.slice(hubPrefix(address, hub).length).replace(/\/+$/, '');
   if (cur !== name || !$('rsbox')) return;
   if (!who.projects.includes(project)) return say(t('You do not administer this project on the administration site.'));
   $('rsbox').hidden = false;
