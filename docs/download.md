@@ -10,26 +10,8 @@
 <a class="cm-dl" href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-chrome.zip"><strong>⬇ Chrome extension</strong><span>ConfigMagic-chrome.zip (from v0.3.3): from a project page to its tickets, wiki, files, or into the app</span></a>
 <a class="cm-dl" href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-firefox.zip"><strong>⬇ Firefox extension</strong><span>ConfigMagic-firefox.zip (from v0.3.3): the same, for Firefox</span></a>
 </div>
-<p class="cm-get-note">Chrome and Firefox: <a href="../start/browser/">how to install the extension</a>.</p>
-<p class="cm-get-note">VS Code: <a href="../start/vscode/">how to install the extension</a>.</p>
-<p class="cm-get-note">Android: installed by hand, from outside the Play Store (<a href="../start/phone/">how to install it</a>).</p>
-<p class="cm-get-note">Already installed? <a href="configmagic://hub.configmagic.com">Connect the app to hub.configmagic.com</a>.</p>
 
-Everything is on the [releases page](https://github.com/chris2fr/configmagic/releases): pick the newest release and download the file for your system. **There is nothing else to install**: the downloads include [Fossil](https://fossil-scm.org) (see [Why Fossil](fossil.md#installing-fossil) for the few cases where you install it yourself).
-
-| You want | Download |
-|---|---|
-| The desktop app on Linux | `ConfigMagic-linux-amd64.tar.gz` (contains the app, the `configmagic` command and an installer) |
-| The desktop app on Windows | `ConfigMagic-windows-amd64-setup.exe` (installer), or `ConfigMagic-windows-amd64.zip` (or `-arm64` for both) |
-| The app on macOS | Use the command line program below, then run `configmagic gui` (it has the same interface); an app zip is published when the macOS build is made |
-| The command line, anywhere | `configmagic-<system>-<amd64 or arm64>` (`.exe` on Windows), saved as `configmagic` on your `PATH` |
-| The app on your phone | `ConfigMagic-android.apk` (Android, installed by hand; see [On your phone](start/phone.md)) |
-| ConfigMagic in Visual Studio Code | [`ConfigMagic-vscode.vsix`](https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-vscode.vsix) (in VS Code: Extensions, **⋯**, **Install from VSIX…**; needs the `configmagic` command line) |
-| ConfigMagic in your browser | [`ConfigMagic-chrome.zip`](https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-chrome.zip) or [`ConfigMagic-firefox.zip`](https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-firefox.zip) (from v0.3.3; see [In your browser](start/browser.md)) |
-| A server | `configmagic-server-<system>-<arch>` (see [configmagic-server](admin/server.md)) |
-| To check a download | `SHA256SUMS.txt` |
-
-The builds are not code-signed ([what that means for each download](#signatures)): macOS refuses them the first time; Windows shows a SmartScreen warning, and [Smart App Control](#smart-app-control) blocks them.
+The downloads are **not signed yet**: here is [how to install them](#signatures). They include [Fossil](https://fossil-scm.org), so there is nothing else to install. The command line, the server and the checksums are on the [releases page](https://github.com/chris2fr/configmagic/releases). Extensions: [browser](start/browser.md), [VS Code](start/vscode.md); [phone](start/phone.md). Already installed? [Connect the app to hub.configmagic.com](configmagic://hub.configmagic.com).
 
 ## Installing the unsigned apps { #signatures }
 
@@ -118,8 +100,6 @@ The Linux app needs WebKitGTK 4.1 (Ubuntu 24.04 or later, Fedora, Arch). To buil
 **Installer** (from v0.2.0): run `ConfigMagic-windows-amd64-setup.exe`. It installs for your account only (no administrator rights), adds ConfigMagic to the Start menu (and the desktop if you keep that box ticked), opens `configmagic://` links in the app, and can be removed from *Settings → Apps*; your projects and settings stay. It also installs the command line program and, if you keep that box ticked, adds it to your `PATH`: open a new terminal and type `configmagic`.
 
 **Without installing:** unzip `ConfigMagic-windows-amd64.zip` and run `ConfigMagic.exe`.
-
-**The Windows warning.** The builds are not code-signed, so SmartScreen may say *Windows protected your PC* the first time. Choose **More info**, then **Run anyway**, after checking the download against `SHA256SUMS.txt`. **arm64:** the Windows arm64 builds are made automatically but have never been run on an arm64 machine; please tell us how they go.
 
 ### Smart App Control
 

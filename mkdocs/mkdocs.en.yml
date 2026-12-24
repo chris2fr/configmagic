@@ -2,6 +2,7 @@ site_name: ConfigMagic.com
 repo_url: https://github.com/chris2fr/configmagic
 edit_uri: edit/master/docs/
 markdown_extensions:
+    - attr_list
     - pymdownx.tasklist
     - toc:
         permalink: True
