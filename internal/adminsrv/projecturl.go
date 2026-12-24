@@ -61,7 +61,15 @@ func safeProjectURL(raw string) bool {
 }
 
 // projectURL is the public address of a project, or "" when no rule matches.
-func (s *Server) projectURL(project string) string { return s.urlRules.For(project) }
+func (s *Server) projectURL(project string) string {
+	if u := s.urlRules.For(project); u != "" {
+		return u
+	}
+	if s.hub && s.cfg.PublicURL != "" { // the hub serves the project itself
+		return s.cfg.PublicURL + "/" + s.urlName(project)
+	}
+	return ""
+}
 
 // ProjectURLRules are checked rules, in order.
 type ProjectURLRules []projectURLRule

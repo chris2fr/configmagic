@@ -7,7 +7,7 @@ Pour les membres techniques de l'équipe et les administrateurs. Tout ce que fai
 ## Aide-mémoire
 
 ```bash
-configmagic clone https://fossil.configmagic.com/sviatlana sviatlana   # copier un projet ici
+configmagic clone https://hub.configmagic.com/sviatlana sviatlana   # copier un projet ici
 cd sviatlana
 configmagic status                  # ce qui a changé
 configmagic diff                    # voir les changements

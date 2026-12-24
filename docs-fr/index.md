@@ -34,9 +34,9 @@ L'application cliente ConfigMagic et le Hub ConfigMagic peuvent fonctionner ind�
 
 ConfigMagic fait tourner un configmagic-server ici :
 
-- fossil.configmagic.com
-- acces.configmagic.com
-- admin.configmagic.com
+- hub.configmagic.com
+- hub.configmagic.com/access
+- hub.configmagic.com/admin
 - console.configmagic.com
 
 Vous pouvez faire tourner votre propre Hub ConfigMagic avec le logiciel open source. Par défaut, les logiciels ConfigMagic que nous distribuons pointent vers notre Hub, mais chacun peut le changer dans les paramètres de l'application.
@@ -82,7 +82,7 @@ Un **projet** (le mot de Fossil lui-même) est un magasin de configuration avec 
 
 | Vous avez… | Utilisez |
 |---|---|
-| Seulement un navigateur | Les pages du projet sur [fossil.configmagic.com](https://fossil.configmagic.com/), ou [les projets publics](https://public.configmagic.com/), sans connexion |
+| Seulement un navigateur | Les pages du projet sur [hub.configmagic.com](https://hub.configmagic.com/), ou [les projets publics](https://public.configmagic.com/), sans connexion |
 | Un ordinateur | L'[application de bureau](start/app.md), la [ligne de commande](cli.md) ou l'[extension VS Code](start/vscode.md) |
 | Un téléphone | L'[application Android](start/phone.md) : wiki, tickets, forum, chat, lecture des fichiers et administration |
 | Des personnes à gérer | Le [site d'administration](admin/site.md) |
@@ -97,10 +97,10 @@ Les sites qui composent ConfigMagic (ce site, le site d'administration, le serve
 
 Ce sont des configurations gérées d'une manière ou d'une autre.
 
-- Principaux sous le dossier Fossil : <https://fossil.configmagic.com>
-  - LesGrandsVoisins : <https://fossil.configmagic.com/lesgrandsvoisins>
-  - Essai : <https://fossil.configmagic.com/essai>
-  - **Pour créer le vôtre** : <https://acces.configmagic.com/nouveau>
+- Principaux sous le dossier Fossil : <https://hub.configmagic.com>
+  - LesGrandsVoisins : <https://hub.configmagic.com/lesgrandsvoisins>
+  - Essai : <https://hub.configmagic.com/essai>
+  - **Pour créer le vôtre** : <https://hub.configmagic.com/access/new>
 - ConfigMagic : <https://configmagic.configmagic.com>
 - TerrAfrik : <https://terrafrik.configmagic.com>
 - Chris : <https://chris.configmagic.com>

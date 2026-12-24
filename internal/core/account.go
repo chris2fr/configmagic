@@ -10,7 +10,7 @@ import (
 )
 
 // adminSite is where ConfigMagic's projects are administered.
-const adminSite = "https://admin.configmagic.com/"
+const adminSite = "https://hub.configmagic.com/admin/"
 
 // adminPage is the administration page of the project served at remote, or "" when it is not
 // on one of ConfigMagic's sites.

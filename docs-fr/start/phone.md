@@ -13,7 +13,7 @@ C'est nouveau : l'auteur a vérifié la construction Android mais n'a pas encore
 
 ## Lire et modifier le wiki et les tickets
 
-Ouvrez l'adresse de votre projet (par exemple `https://fossil.configmagic.com/sviatlana`) dans le navigateur du téléphone et connectez-vous. Les pages de Fossil fonctionnent sur petit écran : chronologie, wiki, tickets, fichiers. Ajoutez la page à l'écran d'accueil depuis le menu du navigateur pour y accéder d'un geste.
+Ouvrez l'adresse de votre projet (par exemple `https://hub.configmagic.com/sviatlana`) dans le navigateur du téléphone et connectez-vous. Les pages de Fossil fonctionnent sur petit écran : chronologie, wiki, tickets, fichiers. Ajoutez la page à l'écran d'accueil depuis le menu du navigateur pour y accéder d'un geste.
 
 ## Administrer un serveur
 

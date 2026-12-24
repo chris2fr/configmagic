@@ -31,7 +31,7 @@ Sous vos projets, **Sur le serveur** liste ceux du serveur qui ne sont pas encor
 
 Si le projet est derrière la connexion de l'équipe, **connectez-vous d'abord une fois** : **Mon compte**, le premier bouton à gauche, puis **Se connecter**, et approuvez dans le navigateur. Une seule connexion vaut pour tous les sites de ConfigMagic. Pour un autre serveur, ouvrez-y **Un autre serveur**.
 
-Appuyez sur **Cloner depuis le serveur**, à gauche. Vos projets sur le serveur y sont listés une fois connecté. Pour cloner par son adresse, saisissez d'abord le nom du projet : l'adresse en dessous se remplit seule (`https://fossil.configmagic.com/` suivi du nom, par exemple `https://fossil.configmagic.com/sviatlana`). Les noms deviennent de simples noms de fichier en minuscules (lettres, chiffres, `.` `_` `-`). Pour cloner depuis un autre serveur, modifiez l'adresse, ou changez le serveur de départ dans **Réglages → Serveur pour Cloner**. Puis **Cloner** ; le projet apparaît dans la liste.
+Appuyez sur **Cloner depuis le serveur**, à gauche. Vos projets sur le serveur y sont listés une fois connecté. Pour cloner par son adresse, saisissez d'abord le nom du projet : l'adresse en dessous se remplit seule (`https://hub.configmagic.com/` suivi du nom, par exemple `https://hub.configmagic.com/sviatlana`). Les noms deviennent de simples noms de fichier en minuscules (lettres, chiffres, `.` `_` `-`). Pour cloner depuis un autre serveur, modifiez l'adresse, ou changez le serveur de départ dans **Réglages → Serveur pour Cloner**. Puis **Cloner** ; le projet apparaît dans la liste.
 
 Pour démarrer un projet qui n'existe pas encore sur le serveur, appuyez sur **Créer sur le serveur…** (aussi *Sites → Créer un projet sur le serveur*). La page de création du serveur s'ouvre dans votre navigateur ; une fois le projet créé, revenez le cloner par son nom.
 
@@ -41,9 +41,9 @@ Si le dossier ou le fichier de dépôt d’un projet disparaît de votre ordinat
 
 **Dans l'autre sens.** Pour un projet commencé sur votre poste, ouvrez-le, puis dans son onglet **Distant** appuyez sur **Le créer sur le serveur…**, et une fois créé sur **Envoyer (push)** : tout est envoyé. Le projet doit être neuf sur le serveur : Fossil refuse d’envoyer un projet vers un projet du serveur d’une autre identité. Pour travailler sur un projet qui y existe déjà, clonez-le.
 
-L’onglet **Distant** a un bouton par écran : **Adresse**, **Envoi-réception**, **Comptes**, **Demandes d’accès** et, pour les administrateurs, **Ouvrir dans admin.configmagic.com**.
+L’onglet **Distant** a un bouton par écran : **Adresse**, **Envoi-réception**, **Comptes**, **Demandes d’accès** et, pour les administrateurs, **Ouvrir dans hub.configmagic.com/admin**.
 
-**L’adresse du serveur.** L’onglet **Distant** ne demande que le nom du projet sur le serveur : l’adresse est celle du serveur (`https://fossil.configmagic.com/`, ou celle de **Réglages → Serveur pour Cloner**) suivie de ce nom. Tapez un nom et appuyez sur **Définir le serveur**.
+**L’adresse du serveur.** L’onglet **Distant** ne demande que le nom du projet sur le serveur : l’adresse est celle du serveur (`https://hub.configmagic.com/`, ou celle de **Réglages → Serveur pour Cloner**) suivie de ce nom. Tapez un nom et appuyez sur **Définir le serveur**.
 
 Si vous avez déjà un projet sur votre ordinateur, utilisez **Ouvrir un existant** pour un dossier, ou **Importer un fichier** pour un fichier `.fossil`.
 
@@ -106,7 +106,7 @@ L'interface existe en anglais, en français, en russe et, à partir de la versio
 
 **L’apparence du projet.** Le thème ConfigMagic s’applique à deux endroits (aperçu d’abord, restauration à tout moment) : **Local → Fichier Fossil → Thème** ne change que le fichier de dépôt de votre ordinateur, et **Distant → Thème**, pour les administrateurs, change le projet sur le serveur pour tout le monde. Voir [Thèmes](../admin/skins.md).
 
-**Gérer les personnes.** Si votre administrateur l'a mis en place, **Distant → Comptes** liste qui a un compte, en crée un, change les droits, donne un nouveau mot de passe ou supprime, depuis l'application elle-même. Le site d'administration est `https://admin.configmagic.com`, sauf si les **Paramètres** en désignent un autre ([Site d'administration](../admin/site.md#depuis-lapplication-de-bureau-et-linterface-web)). **Distant → Demandes d’accès** liste qui attend pour entrer, à accepter ou refuser. **Ouvrir dans admin.configmagic.com** montre le projet sur ce site.
+**Gérer les personnes.** Si votre administrateur l'a mis en place, **Distant → Comptes** liste qui a un compte, en crée un, change les droits, donne un nouveau mot de passe ou supprime, depuis l'application elle-même. Le site d'administration est `https://hub.configmagic.com/admin`, sauf si les **Paramètres** en désignent un autre ([Site d'administration](../admin/site.md#depuis-lapplication-de-bureau-et-linterface-web)). **Distant → Demandes d’accès** liste qui attend pour entrer, à accepter ou refuser. **Ouvrir dans hub.configmagic.com/admin** montre le projet sur ce site.
 
 **« Accès refusé » au clonage ou à la synchronisation.** Le serveur a répondu, mais pas en votre faveur. L'application montre qui il a vu (votre e-mail et votre compte Fossil, d'après votre connexion), ce qui a été refusé (lire, copier, envoyer des changements) et une demande toute prête. **Copiez la demande** et envoyez-la à la personne qui gère ce serveur ; elle vous ajoute dans le [site d'administration](../admin/site.md). Si c'est la connexion qui n'a pas été acceptée, utilisez à nouveau **Mon compte**, et vérifiez votre mot de passe Fossil si vous en gardez un.
 

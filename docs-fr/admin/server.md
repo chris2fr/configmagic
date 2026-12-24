@@ -81,7 +81,7 @@ Les durées comme `5m` doivent être d'au moins une minute. Une configuration qu
   "emails_dir": "/etc/configmagic/emails",
   "admins": "/etc/configmagic/admins.txt",
   "audit": "/var/log/configmagic/audit.log",
-  "project_urls": ["fossil/*=https://fossil.configmagic.com/*"],
+  "project_urls": ["fossil/*=https://hub.configmagic.com/*"],
   "auth": [
     { "type": "header", "header": "X-Forwarded-Email", "trusted_proxies": ["127.0.0.1"] }
   ],
@@ -264,3 +264,20 @@ Seule une empreinte de chaque jeton est conservée, dans un fichier lisible par 
 Dans les applications, tout choix autre que Désactivée sous **Synchronisation automatique** (ou `configmagic autosync on` dans un dossier de projet) demande un jeton, le donne à Fossil (`fossil remote scrub`, puis `fossil sync --httpauth e-mail:jeton`, qui le retient pour ce dossier) et active l'auto-sync. La désactiver ne supprime pas le jeton : révoquez-le avec `/api/tokens/revoke`. Pour remplacer un jeton, réactivez l'auto-sync.
 
 **La porte doit laisser passer Basic.** Une porte comme oauth2-proxy accepte un jeton porteur ou une session de navigateur, pas Basic. Quand Fossil est derrière l'une d'elles, ajoutez un second chemin à côté : les requêtes qui portent `Authorization: Basic` sont vérifiées avec `GET /auth/check` sur ce serveur, tout le reste passe par la porte existante. C'est un changement de la configuration du proxy, pas de ConfigMagic, et il n'a été essayé ici qu'avec un Fossil servi par la porte d'entrée du serveur lui-même.
+
+## ConfigMagic Hub : une seule adresse
+
+`configmagic-hub` (ou `configmagic-server hub`) sert tout sur un seul hôte : la liste des projets à `/`, chaque projet à `/<nom>/` avec la connexion de la personne, l’administration à `/admin/` (un projet : `/admin/p/<nom>`), les demandes d’accès à `/access/` et les nouveaux projets à `/access/new`. Il prend les options de `run`, plus :
+
+| Option | Ce qu’elle fait |
+|---|---|
+| `--public-url` | L’adresse à laquelle on joint le hub |
+| `--root-folder fossil` | Sert `<repos>/fossil/<nom>.fossil` à `/<nom>/` |
+| `--new-projects` | Permet de demander un projet, et crée ceux qui sont acceptés (`--requests-dir` doit être un dossier nommé `demandes`) |
+| `--new-projects-fileedit-glob` | Les fichiers d’un nouveau projet modifiables dans le navigateur |
+
+```bash
+configmagic-hub --config hub.json --public-url https://hub.example.org --root-folder fossil --new-projects
+```
+
+`admin`, `access`, `api`, `auth` et `logout` ne peuvent pas servir de noms de projet. La console ne fait pas partie du hub.

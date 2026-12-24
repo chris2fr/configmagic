@@ -340,5 +340,16 @@ The console is not part of the hub.
     configmagic-hub --config hub.json --public-url https://hub.example.org \
         --root-folder fossil --new-projects
 
-Not done yet: the public copies of public projects (`services/fossil-public.py`), TLS in the
-program, redirects from the former hosts, and the addresses built into the apps.
+The programs, pages, skin and documentation point to `hub.configmagic.com`. `console.` and
+`public.configmagic.com` keep their own hosts. `/admin/<project>` goes to `/admin/p/<project>`
+and `/access/nouveau` to `/access/new`, so programs may keep appending to these addresses.
+
+On the server, before a release that points at the hub:
+
+- run the hub at `hub.configmagic.com`, with a sign-in that lets the programs' Bearer and
+  sync tokens through, and add its return address to the login service;
+- keep `fossil.configmagic.com` answering (the hub can serve it as it is): existing clones have
+  it as their remote; `admin.` and `acces.` may redirect to `/admin` and `/access`.
+
+Not done yet: the public copies of public projects (`services/fossil-public.py`) and TLS in the
+program.

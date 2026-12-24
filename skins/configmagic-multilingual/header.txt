@@ -116,10 +116,10 @@
   }
   cmsite https://www.configmagic.com/$cm_l/ www
   if {$cm_ours} { cmsite https://public.configmagic.com/ Public }
-  cmsite https://fossil.configmagic.com/ $cm_rem
+  cmsite https://hub.configmagic.com/ $cm_rem
   if {$cm_ours} {
-    cmsite https://acces.configmagic.com/ $cm_acc
-    cmsite https://admin.configmagic.com/ Admin
+    cmsite https://hub.configmagic.com/access/ $cm_acc
+    cmsite https://hub.configmagic.com/admin/ Admin
     cmsite https://console.configmagic.com/ Console
   }
   cmsite https://resdigita.org/ resdigita.org

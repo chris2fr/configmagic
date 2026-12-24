@@ -81,7 +81,7 @@ Durations such as `5m` must be at least a minute. A configuration the program do
   "emails_dir": "/etc/configmagic/emails",
   "admins": "/etc/configmagic/admins.txt",
   "audit": "/var/log/configmagic/audit.log",
-  "project_urls": ["fossil/*=https://fossil.configmagic.com/*"],
+  "project_urls": ["fossil/*=https://hub.configmagic.com/*"],
   "auth": [
     { "type": "header", "header": "X-Forwarded-Email", "trusted_proxies": ["127.0.0.1"] }
   ],
@@ -264,3 +264,20 @@ Only a hash of each token is stored, in a file readable by the server alone. The
 In the apps, choosing anything but Off under **Auto-sync** (or `configmagic autosync on` in a project folder) asks for a token, gives it to Fossil (`fossil remote scrub`, then `fossil sync --httpauth e-mail:token`, which remembers it for the checkout) and turns auto-sync on. Turning it off does not delete the token: revoke it with `/api/tokens/revoke`. To replace a token, turn auto-sync on again.
 
 **The gate has to let Basic through.** A gate such as oauth2-proxy accepts a bearer token or a browser session, not Basic. Where Fossil sits behind one, add a second path next to it: requests that carry `Authorization: Basic` are checked with `GET /auth/check` on this server, everything else goes through the existing gate. This is a change to the proxy's configuration, not to ConfigMagic, and it has been tried here only against a Fossil served by the server's own front door.
+
+## ConfigMagic Hub: one address
+
+`configmagic-hub` (or `configmagic-server hub`) serves everything at one host: the list of projects at `/`, each project at `/<name>/` with the person's sign-in, administration at `/admin/` (one project: `/admin/p/<name>`), access requests at `/access/` and new projects at `/access/new`. It takes the flags of `run`, plus:
+
+| Flag | What it does |
+|---|---|
+| `--public-url` | The address people reach the hub at |
+| `--root-folder fossil` | Serves `<repos>/fossil/<name>.fossil` at `/<name>/` |
+| `--new-projects` | Lets people ask for a project, and creates the accepted ones (`--requests-dir` must be a folder named `demandes`) |
+| `--new-projects-fileedit-glob` | Files of a new project that may be edited in the browser |
+
+```bash
+configmagic-hub --config hub.json --public-url https://hub.example.org --root-folder fossil --new-projects
+```
+
+`admin`, `access`, `api`, `auth` and `logout` cannot be used as project names. The console is not part of the hub.

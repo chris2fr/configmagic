@@ -65,8 +65,8 @@ func TestSetFossilAccount(t *testing.T) {
 
 func TestAdminPage(t *testing.T) {
 	for remote, want := range map[string]string{
-		"https://fossil.configmagic.com/essai":  "https://admin.configmagic.com/essai",
-		"https://fossil.configmagic.com/essai/": "https://admin.configmagic.com/essai",
+		"https://fossil.configmagic.com/essai":  "https://hub.configmagic.com/admin/essai",
+		"https://fossil.configmagic.com/essai/": "https://hub.configmagic.com/admin/essai",
 		"https://fossil.configmagic.com/":       "",
 		"https://fossil.example.org/essai":      "",
 	} {

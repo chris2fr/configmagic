@@ -1,7 +1,7 @@
 // Addresses of a ConfigMagic project: which one a page belongs to, and where its other views are.
 'use strict';
 const ConfigMagic = (() => {
-  const DEFAULTS = { fossil: 'https://fossil.configmagic.com/', admin: 'https://admin.configmagic.com/', console: 'https://console.configmagic.com/' };
+  const DEFAULTS = { fossil: 'https://hub.configmagic.com/', admin: 'https://hub.configmagic.com/admin/', console: 'https://console.configmagic.com/' };
   // Fossil's own pages, by the name of the button
   const PAGES = [['home', 'home'], ['tickets', 'reportlist'], ['wiki', 'wcontent'], ['forum', 'forum'], ['files', 'dir?ci=trunk'],
     ['history', 'timeline'], ['branches', 'brlist'], ['tags', 'taglist'], ['chat', 'chat']];
@@ -24,13 +24,16 @@ const ConfigMagic = (() => {
     let u;
     try { u = new URL(address); } catch (e) { return ''; }
     const here = u.origin + u.pathname;
-    for (const site of ['fossil', 'admin', 'console']) {
-      const b = base(settings[site]);
-      if (!b || !here.startsWith(b)) continue;
-      const name = here.slice(b.length).split('/')[0];
-      if (validName(name)) return name;
-    }
-    return '';
+    // the longest site first: on the hub, /admin/ is also under the projects' address
+    const sites = ['fossil', 'admin', 'console'].map(site => [site, base(settings[site])])
+      .filter(([, b]) => b && here.startsWith(b)).sort((x, y) => y[1].length - x[1].length);
+    if (!sites.length) return '';
+    const [site, b] = sites[0], parts = here.slice(b.length).split('/');
+    if (site === 'admin' && parts[0] === 'p') parts.shift();
+    const name = parts[0];
+    // the hub's own pages are not projects
+    if (site === 'fossil' && ['admin', 'access', 'api', 'auth', 'logout'].includes(name)) return '';
+    return validName(name) ? name : '';
   }
 
   function page(name, path, settings) {

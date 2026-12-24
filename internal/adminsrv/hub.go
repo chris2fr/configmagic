@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"html"
 	"net/http"
+	"net/url"
 	"slices"
 	"strings"
 
@@ -48,12 +49,36 @@ func (s *Server) HubHandler() (http.Handler, error) {
 			http.Redirect(w, r, to, http.StatusMovedPermanently)
 		})
 	}
-	section("/admin", s.Handler(), func(rest string) bool {
+	admin := s.Handler()
+	section("/admin", s.adminByName(admin), func(rest string) bool {
 		return rest == "/" || (strings.HasPrefix(rest, "/p/") && projectPage(strings.TrimPrefix(rest, "/p")))
+	})
+	// the address the programs ask a new project at, with its name in "project"
+	mux.HandleFunc("/access/nouveau", func(w http.ResponseWriter, r *http.Request) {
+		to := "/access/new"
+		if r.URL.RawQuery != "" {
+			to += "?" + r.URL.RawQuery
+		}
+		http.Redirect(w, r, to, http.StatusFound)
 	})
 	section("/access", s.RequestHandler(), func(rest string) bool { return rest == "/" || (rest == "/new" && s.mayCreateProjects()) })
 	mux.Handle("/", front)
 	return mux, nil
+}
+
+// adminByName sends /admin/<project>, the address clients make by adding a project's name to
+// the administration site's, to that project's page. It sees paths without /admin.
+func (s *Server) adminByName(inner http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		name := strings.Trim(r.URL.Path, "/")
+		if r.Method == http.MethodGet && name != "" && projectPage("/"+name) {
+			if _, err := s.repoFile(s.fullName(name)); err == nil {
+				http.Redirect(w, r, "/admin/p/"+(&url.URL{Path: name}).EscapedPath(), http.StatusFound)
+				return
+			}
+		}
+		inner.ServeHTTP(w, r)
+	})
 }
 
 // hubSection serves one part under prefix. Its own handler sees paths without the prefix; its

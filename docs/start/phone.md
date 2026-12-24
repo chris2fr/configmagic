@@ -13,7 +13,7 @@ This is new and the author has checked the Android build but has not yet run eit
 
 ## Read and edit wiki and tickets
 
-Open your project's address (for example `https://fossil.configmagic.com/sviatlana`) in the phone's browser and sign in. Fossil's own pages work on a small screen: timeline, wiki, tickets, files. Add the page to your home screen from the browser menu for one-tap access.
+Open your project's address (for example `https://hub.configmagic.com/sviatlana`) in the phone's browser and sign in. Fossil's own pages work on a small screen: timeline, wiki, tickets, files. Add the page to your home screen from the browser menu for one-tap access.
 
 ## Administering a server
 

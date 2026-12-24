@@ -14,12 +14,12 @@ import (
 )
 
 func TestAdminURL(t *testing.T) {
-	for in, want := range map[string]string{"": "", " https://admin.example.org/ ": "https://admin.example.org", "http://127.0.0.1:8080": "http://127.0.0.1:8080"} {
+	for in, want := range map[string]string{"": "", " https://admin.example.org/ ": "https://admin.example.org", "http://127.0.0.1:8080": "http://127.0.0.1:8080", "https://hub.example.org/admin/": "https://hub.example.org/admin"} {
 		if got, err := AdminURL(in); err != nil || got != want {
 			t.Errorf("%q -> %q, %v", in, got, err)
 		}
 	}
-	for _, bad := range []string{"http://admin.example.org", "ftp://x", "https://u:p@x.org", "https://x.org/a", "https://x.org/?a=1", "admin.example.org", "javascript:alert(1)"} {
+	for _, bad := range []string{"http://admin.example.org", "ftp://x", "https://u:p@x.org", "https://x.org/index.html", "https://x.org/?a=1", "admin.example.org", "javascript:alert(1)"} {
 		if _, err := AdminURL(bad); err == nil {
 			t.Errorf("accepted %q", bad)
 		}
@@ -53,7 +53,7 @@ func TestAdminOp(t *testing.T) {
 	u, _ := url.Parse(srv.URL)
 
 	// ConfigMagic's own site is the default, with ConfigMagic's server
-	if a, err := AdminSite(); err != nil || a != "https://admin.configmagic.com" {
+	if a, err := AdminSite(); err != nil || a != "https://hub.configmagic.com/admin" {
 		t.Fatalf("default: %q %v", a, err)
 	}
 	// another server and nothing set: there is none

@@ -37,7 +37,7 @@
  "fossil %s: %s": "fossil %s: %s",
  "fossil sql: %s": "fossil sql: %s",
  "give it a name, of 80 characters at most": "أعطه اسمًا من 80 حرفًا على الأكثر",
- "give only the address of the site, with no path": "أعطِ عنوان الموقع فقط دون مسار",
+ "give only the address of the site, with no page or query": "أدخل عنوان الموقع فقط، دون صفحة أو استعلام",
  "give the address of the server, for example https://admin.example.org/": "أعطِ عنوان الخادم، مثل https://admin.example.org/",
  "invalid version": "نسخة غير صالحة",
  "issuer and client id are required": "المُصدِر ومعرّف العميل مطلوبان",

@@ -37,7 +37,7 @@
  "fossil %s: %s": "Fossil (%s) : %s",
  "fossil sql: %s": "Fossil (sql) : %s",
  "give it a name, of 80 characters at most": "donnez-lui un nom, de 80 caractères au plus",
- "give only the address of the site, with no path": "donnez seulement l’adresse du site, sans chemin",
+ "give only the address of the site, with no page or query": "indiquez seulement l’adresse du site, sans page ni requête",
  "give the address of the server, for example https://admin.example.org/": "donnez l’adresse du serveur, par exemple https://admin.example.org/",
  "invalid version": "version non valide",
  "issuer and client id are required": "l’émetteur et l’identifiant client sont nécessaires",

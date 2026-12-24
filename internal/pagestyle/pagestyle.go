@@ -51,13 +51,20 @@ func Sites(lang, host, path string) string {
 		public, remote, acces, console = "Публичные", "Сервер", "Доступ", "Консоль"
 	}
 	host, _, _ = strings.Cut(host, ":")
+	home := path == "" || path == "/"
+	// on the hub the section is part of where we are
+	if host == "hub.configmagic.com" {
+		if sec, rest, _ := strings.Cut(strings.TrimPrefix(path, "/"), "/"); sec == "admin" || sec == "access" {
+			host, home = host+"/"+sec, rest == ""
+		}
+	}
 	var b strings.Builder
 	for _, s := range [][3]string{
 		{"www", www, "www.configmagic.com"},
 		{public, "https://public.configmagic.com/", "public.configmagic.com"},
-		{remote, "https://fossil.configmagic.com/", "fossil.configmagic.com"},
-		{acces, "https://acces.configmagic.com/", "acces.configmagic.com"},
-		{"Admin", "https://admin.configmagic.com/", "admin.configmagic.com"},
+		{remote, "https://hub.configmagic.com/", "hub.configmagic.com"},
+		{acces, "https://hub.configmagic.com/access/", "hub.configmagic.com/access"},
+		{"Admin", "https://hub.configmagic.com/admin/", "hub.configmagic.com/admin"},
 		{console, "https://console.configmagic.com/", "console.configmagic.com"},
 		{"resdigita.org", "https://resdigita.org/", ""},
 	} {
@@ -65,7 +72,7 @@ func Sites(lang, host, path string) string {
 		switch {
 		case s[2] == "" || s[2] != host:
 			b.WriteString(link)
-		case path == "" || path == "/":
+		case home:
 			b.WriteString(`<b aria-current="page">` + s[0] + `</b>`)
 		default:
 			b.WriteString(`<b>` + link + `</b>`)

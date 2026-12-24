@@ -10,6 +10,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -19,6 +20,8 @@ import (
 // project on the server. These functions let the desktop app and the browser GUI
 // use it, with the same single sign-on login as clone and sync: they send the
 // stored bearer token and never follow a redirect to a login page.
+
+var adminPathRe = regexp.MustCompile(`^(/[a-z0-9][a-z0-9_-]{0,30}){1,3}$`)
 
 // AdminURL checks and cleans the address of the administration site.
 func AdminURL(raw string) (string, error) {
@@ -42,10 +45,12 @@ func AdminURL(raw string) (string, error) {
 	if u.User != nil {
 		return "", errors.New("do not put a user name or password in the address")
 	}
-	if u.RawQuery != "" || u.Fragment != "" || (u.Path != "" && u.Path != "/") {
-		return "", errors.New("give only the address of the site, with no path")
+	// the site may be a path of a server, as /admin on ConfigMagic Hub
+	path := strings.TrimRight(u.EscapedPath(), "/")
+	if u.RawQuery != "" || u.Fragment != "" || (path != "" && !adminPathRe.MatchString(path)) {
+		return "", errors.New("give only the address of the site, with no page or query")
 	}
-	return u.Scheme + "://" + u.Host, nil
+	return u.Scheme + "://" + u.Host + path, nil
 }
 
 // adminHTTP never follows redirects: a redirect means the gate did not accept the token.

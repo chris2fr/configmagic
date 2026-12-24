@@ -149,5 +149,11 @@ func TestHubRootFolderAndNewProject(t *testing.T) {
 	check(do("GET", "/atelier/home", "boss@example.org", ""), 200, `<base href="https://hub.example.org/atelier/home">`)
 	check(do("GET", "/fossil/atelier/home", "stranger@example.org", ""), 403, "")
 	check(do("GET", "/admin/p/atelier", "boss@example.org", ""), 200, `<base href="/admin/">`)
+	for path, to := range map[string]string{"/admin/atelier": "/admin/p/atelier", "/access/nouveau?project=abc": "/access/new?project=abc"} {
+		if w := do("GET", path, "boss@example.org", ""); w.Code != 302 || w.Header().Get("Location") != to {
+			t.Fatalf("%s: %d %s", path, w.Code, w.Header().Get("Location"))
+		}
+	}
+	check(do("GET", "/admin/api/projects", "boss@example.org", ""), 200, `"clone_url":"https://hub.example.org/atelier"`)
 	check(do("GET", "/access/api/request/projects", "boss@example.org", ""), 200, `"url":"/atelier/"`)
 }

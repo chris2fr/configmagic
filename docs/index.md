@@ -34,9 +34,9 @@ Both the Configmagic client application and the Configmagic Hub can be run indep
 
 ConfigMagic runs a configmagic-server here:
 
-- fossil.configmagic.com
-- acces.configmagic.com
-- admin.configmagic.com
+- hub.configmagic.com
+- hub.configmagic.com/access
+- hub.configmagic.com/admin
 - console.configmagic.com
 
 You can run your own Configmagic Hub with the open-source software. By default, the ConfigMagic software we package points to our Configmagic Hub, but users can change that in their application parameters. 
@@ -82,7 +82,7 @@ A **project** (Fossil's own word) is a store of configuration with its history, 
 
 | You have… | Use |
 |---|---|
-| Only a browser | The project's own pages on [fossil.configmagic.com](https://fossil.configmagic.com/), or [the public projects](https://public.configmagic.com/), without signing in |
+| Only a browser | The project's own pages on [hub.configmagic.com](https://hub.configmagic.com/), or [the public projects](https://public.configmagic.com/), without signing in |
 | A computer | The [desktop app](start/app.md), the [command line](cli.md), or the [VS Code extension](start/vscode.md) |
 | A phone | The [Android app](start/phone.md): wiki, tickets, forum, chat, files to read, and administration |
 | People to manage | The [administration site](admin/site.md) |
@@ -97,8 +97,8 @@ The sites that make up ConfigMagic (this site, the administration site, the Foss
 
 These are configurations managed in some way.
 
-- In the Fossil folder: <https://fossil.configmagic.com>
-    - LesGrandsVoisins: <https://fossil.configmagic.com/lesgrandsvoisins>
-    - Essai: <https://fossil.configmagic.com/essai>
-    - **To create yours**: <https://acces.configmagic.com/nouveau>
+- In the Fossil folder: <https://hub.configmagic.com>
+    - LesGrandsVoisins: <https://hub.configmagic.com/lesgrandsvoisins>
+    - Essai: <https://hub.configmagic.com/essai>
+    - **To create yours**: <https://hub.configmagic.com/access/new>
 - TerrAfrik: <https://terrafrik.configmagic.com>

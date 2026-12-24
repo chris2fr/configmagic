@@ -13,7 +13,7 @@ import (
 )
 
 // DefaultAdminSite answers for DefaultServer, which may not say so itself (it can be plain Fossil).
-const DefaultAdminSite = "https://admin.configmagic.com/"
+const DefaultAdminSite = "https://hub.configmagic.com/admin/"
 
 // ServerProject is a project on the hub server that this person may clone.
 type ServerProject struct {
@@ -202,7 +202,7 @@ func SetCloneServer(address string) error {
 }
 
 // defaultNewProjectPage is where ConfigMagic's hub takes requests for new projects.
-const defaultNewProjectPage = "https://acces.configmagic.com/nouveau"
+const defaultNewProjectPage = "https://hub.configmagic.com/access/new"
 
 // NewProjectPage is the page of the hub server where a new project is asked for.
 func NewProjectPage() (string, error) {

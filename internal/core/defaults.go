@@ -12,7 +12,7 @@ package core
 // (the desktop app is built the same way: wails build -ldflags "…"). They are public
 // addresses and a public client name, never secrets.
 var (
-	DefaultServer   = "https://fossil.configmagic.com/"
+	DefaultServer   = "https://hub.configmagic.com/"
 	DefaultIssuer   = "https://key.resdigita.org/realms/master"
 	DefaultClientID = "configmagic-cli"
 )

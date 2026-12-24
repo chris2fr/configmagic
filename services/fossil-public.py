@@ -6,7 +6,7 @@ Public = dans le dépôt Fossil, l'utilisateur `nobody` a EXACTEMENT « gjhorz �
 Ce script ne fait que (1) copier les dépôts publics dans le dossier servi par la seconde instance Fossil (qui ne voit jamais les vrais dépôts) et (2) écrire la page d'accueil
 statique avec, pour chaque dépôt, le lien de lecture ici et le lien vers la source (écriture, avec connexion).
 Une copie de dépôt devenu privé disparaît au passage suivant (et Fossil, qui relit les droits de la copie, la sert encore jusque-là).
-Environnement: PUBLIC_SRC (dossier des dépôts, lecture seule), PUBLIC_DEST (dossier servi), PUBLIC_WWW (page d'accueil), PUBLIC_ECRITURE (https://fossil.configmagic.com)."""
+Environnement: PUBLIC_SRC (dossier des dépôts, lecture seule), PUBLIC_DEST (dossier servi), PUBLIC_WWW (page d'accueil), PUBLIC_ECRITURE (https://hub.configmagic.com)."""
 import html, os, re, sqlite3, sys, tempfile
 from urllib.parse import quote
 
@@ -29,8 +29,8 @@ LOGO = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC
 # Barre de liens commune à tous les sites de la famille (même ordre partout): le site courant est en gras, avec un lien seulement hors de son accueil.
 def barre(lang, ici="", accueil=False):
     l = "en" if lang == "en" else "fr"
-    liens = (("www", f"https://www.configmagic.com/{l}/"), ("Public", "https://public.configmagic.com/"), ("Distant" if l == "fr" else "Remote", "https://fossil.configmagic.com/"),
-             ("Accès" if l == "fr" else "Access", "https://acces.configmagic.com/"), ("Admin", "https://admin.configmagic.com/"), ("Console", "https://console.configmagic.com/"), ("resdigita.org", "https://resdigita.org/"))
+    liens = (("www", f"https://www.configmagic.com/{l}/"), ("Public", "https://public.configmagic.com/"), ("Distant" if l == "fr" else "Remote", "https://hub.configmagic.com/"),
+             ("Accès" if l == "fr" else "Access", "https://hub.configmagic.com/access/"), ("Admin", "https://hub.configmagic.com/admin/"), ("Console", "https://console.configmagic.com/"), ("resdigita.org", "https://resdigita.org/"))
     items = []
     for nom, url in liens:
         a = f'<a href="{html.escape(url)}">{html.escape(nom)}</a>'

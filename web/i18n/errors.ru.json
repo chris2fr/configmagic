@@ -37,7 +37,7 @@
  "fossil %s: %s": "Fossil (%s): %s",
  "fossil sql: %s": "Fossil (sql): %s",
  "give it a name, of 80 characters at most": "дайте название, не длиннее 80 знаков",
- "give only the address of the site, with no path": "укажите только адрес сайта, без пути",
+ "give only the address of the site, with no page or query": "укажите только адрес сайта, без страницы и параметров",
  "give the address of the server, for example https://admin.example.org/": "укажите адрес сервера, например https://admin.example.org/",
  "invalid version": "недопустимая версия",
  "issuer and client id are required": "нужны issuer и client id",

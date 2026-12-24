@@ -13,9 +13,9 @@ import java.net.URL
  * "sign in first". Called off the main thread.
  */
 object ServerApi {
-    private const val DEFAULT_HUB = "https://fossil.configmagic.com/"
-    private const val OWN_ADMIN = "https://admin.configmagic.com"
-    private const val OWN_REQUEST = "https://acces.configmagic.com/"
+    private const val DEFAULT_HUB = "https://hub.configmagic.com/"
+    private const val OWN_ADMIN = "https://hub.configmagic.com/admin"
+    private const val OWN_REQUEST = "https://hub.configmagic.com/access/"
     private const val LATEST = "https://api.github.com/repos/chris2fr/configmagic/releases/latest"
 
     private class Answer(val code: Int, val type: String, val body: String) {
@@ -64,7 +64,7 @@ object ServerApi {
         var request = if (ownSite(hub)) OWN_REQUEST else ""
         try {
             get(origin(hub) + "/.well-known/configmagic").json()?.let { d ->
-                plainHttps(d.optString("admin"))?.let { admin = origin(it) }
+                plainHttps(d.optString("admin"))?.let { admin = it.trimEnd('/') }
                 plainHttps(d.optString("request_access"))?.let { request = it }
             }
         } catch (e: IOException) {

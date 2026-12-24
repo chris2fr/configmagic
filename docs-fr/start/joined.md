@@ -1,6 +1,6 @@
 # Je viens d'arriver
 
-Il n'y a rien à installer pour lire et améliorer un projet. Il suffit d'un navigateur et de l'adresse du projet, que vous donne la personne qui le gère (par exemple `https://fossil.configmagic.com/sviatlana`).
+Il n'y a rien à installer pour lire et améliorer un projet. Il suffit d'un navigateur et de l'adresse du projet, que vous donne la personne qui le gère (par exemple `https://hub.configmagic.com/sviatlana`).
 
 ![Quatre étapes avec un navigateur : se connecter, lire, modifier le wiki, ouvrir un ticket](../img/diagram-join.fr.svg)
 
