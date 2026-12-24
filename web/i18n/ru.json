@@ -492,6 +492,8 @@
   "untracked": "не отслеживается",
   "Working Directory": "Рабочий каталог",
   "Local Admin": "Управление на компьютере",
+  "New chat message": "Новое сообщение в чате",
+  "new chat messages": "новых сообщений в чате",
   "Remote Admin": "Управление на сервере",
   "Fossil File": "Файл Fossil",
   "Branches & tags": "Ветки и метки",

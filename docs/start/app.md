@@ -115,6 +115,8 @@ The interface is in English, French, Russian and, from version 0.3.0 on the desk
 
 The wiki lists its pages newest first; choose **By name** to have them in alphabetical order. **Chat** is on the **Remote** side only.
 
+While ConfigMagic is open, it asks each project’s server once a minute for new chat messages, and says so with a message, a 💬 count beside the project and a mark on **Remote** and **Chat**. It does not notify you once the app is closed.
+
 - **Remote** (the default when the project has a server): the server, with your sign-in and your rights there. The server must run `configmagic-server` v0.3.0 for the chat, v0.2.2 or later for the rest.
 - **Local**: the copy on this computer, as of the last sync. It is your file, so everything is allowed; what you write is recorded under the project’s default user and goes to the server with the next sync (at once if auto-sync is on). The server may refuse what your rights there do not allow. There is no chat: Fossil does not synchronise it.
 

@@ -464,6 +464,53 @@ async function api(path, params = {}, post = false) {
 function toast(msg, err) { const m = $('msg'); m.textContent = err ? trErr(t(msg)) : t(msg); m.className = err ? 'err' : ''; m.setAttribute('role', err ? 'alert' : 'status'); m.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => m.style.display = 'none', err ? 8000 : 3500); }
 const guard = f => async (...a) => { try { await f(...a); } catch (e) { if (e.access) showAccess(e.access); else toast(e.message, true); } };
 
+// New messages in a server's chat. What has been read is remembered by the last message's
+// number, per project, on this computer; a project seen for the first time starts as read.
+const chatNew = {}, chatTold = {}, chatRest = {};
+let chatBusy = false;
+const chatSeenKey = name => 'cm_chatseen:' + name;
+function chatRead(name, messages) {
+  if (!name) return;
+  localStorage.setItem(chatSeenKey(name), messages.length ? messages[messages.length - 1].id : 0);
+  if (chatNew[name]) { delete chatNew[name]; chatMarks(); }
+}
+function chatMarks() {
+  for (const b of document.querySelectorAll('#groups .group')) {
+    let m = b.querySelector('.chatbadge');
+    const n = chatNew[b.dataset.g];
+    if (!n) { if (m) m.remove(); continue; }
+    if (!m) { m = document.createElement('span'); m.className = 'badge chatbadge'; b.append(m); }
+    m.textContent = '💬 ' + n; m.setAttribute('aria-label', n + ' ' + t('new chat messages'));
+  }
+  markRemote();
+  const b = document.querySelector('#basenav [data-page=chat]');
+  if (b) { const m = b.querySelector('.mark'); if (m) m.remove(); if (cur && chatNew[cur]) b.append(el('b', { class: 'mark' }, String(chatNew[cur]))); }
+}
+// asks each project's server in turn. One that has no chat for us (no server, no right, not
+// signed in, too old) is left alone for ten minutes.
+async function watchChat() {
+  if (chatBusy) return;
+  chatBusy = true;
+  try {
+    for (const g of await api('groups')) {
+      const name = g.name;
+      if (g.missing || (chatRest[name] || 0) > Date.now()) continue;
+      let out = null;
+      try { out = await api('base', { group: name, server: '', body: { where: 'remote', what: 'chat', params: {}, body: null } }, true); } catch (e) { /* said nowhere: this is in the background */ }
+      if (!out || !out.messages) { chatRest[name] = Date.now() + 600000; continue; }
+      const seen = localStorage.getItem(chatSeenKey(name));
+      // the chat on screen is being read
+      const watching = cur === name && !document.hidden && $('basenav') && $('basenav').offsetParent && base && base.where === 'remote' && base.stack[0] && base.stack[0].p === 'chat';
+      if (seen === null || watching) { chatRead(name, out.messages); continue; }
+      const fresh = out.messages.filter(m => m.id > +seen && m.user !== out.me);
+      if (!fresh.length) continue;
+      chatNew[name] = fresh.length;
+      const last = fresh[fresh.length - 1];
+      if (chatTold[name] !== last.id) { chatTold[name] = last.id; toast(`${t('New chat message')} · ${name} · ${last.user}`); }
+      chatMarks();
+    }
+  } catch (e) { console.warn('chat:', e); } finally { chatBusy = false; }
+}
 const loadGroups = guard(async () => {
   const gs = await api('groups');
   $('groups').innerHTML = gs.map(g => `<button type="button" class="group ${g.name === cur ? 'sel' : ''}" data-g="${esc(g.name)}" title="${esc(g.dir)}"${g.name === cur ? ' aria-current="true"' : ''}><span>${esc(g.name)}</span>${g.changed ? `<span class="badge" aria-label="${g.changed} ${t('pending changes')}">${g.changed}</span>` : ''}</button>`).join('') || '<p class="muted">' + t('No projects yet.') + '</p>';
@@ -472,6 +519,7 @@ const loadGroups = guard(async () => {
     document.querySelectorAll('.remoteonly').forEach(e => e.onclick = () => selectServer(e.dataset.s));
   }
   document.querySelectorAll('.group').forEach(e => e.onclick = () => select(e.dataset.g));
+  chatMarks();
   // the open screen's list of projects already here (gone once a project is shown)
   if ($('start-project')) {
     const here = gs.filter(g => !g.missing);
@@ -739,6 +787,7 @@ async function drawBase() {
   $('basenav').replaceChildren(...BASE_PAGES.filter(([p]) => mine.ready && (p === 'chat' ? mine.where === 'remote' : p === 'cmdb' ? inventoryOn && mine.where === 'local' : p === 'history' || mine.can[BASE_RIGHT[p]]))
     .map(([p, label]) => btn(t(label), () => { if (mine.where === 'remote' && $('remote-admin')) showRemoteView('base'); baseSection(p); }, { 'aria-current': p === section && !admin ? 'true' : null, 'data-page': p })),
     ...baseAside(mine, section));
+  chatMarks();
   const view = $('bview');
   if (admin) { view.replaceChildren(); return; }
   if (!page) { view.replaceChildren(note(t('Choose what to look at.'))); return; }
@@ -949,6 +998,7 @@ const BASE_VIEWS = {
     const list = el('div', { class: 'chatlist', 'aria-live': 'polite' });
     let mark = '';
     const fill = messages => {
+      chatRead(base.group, messages);
       const now = messages.length + ':' + (messages.length ? messages[messages.length - 1].id : 0);
       if (now === mark) return;
       const follow = !mark || list.scrollHeight - list.scrollTop - list.clientHeight < 40;
@@ -1158,7 +1208,8 @@ function showRemoteView(view) {
 }
 // the Remote tab's mark: a failed sync first, else how many people are waiting
 function markRemote() {
-  markTab('server', syncFailed ? '!' : asking ? String(asking) : '', t(syncFailed ? 'Last attempt failed:' : 'Access requests'));
+  const chat = cur && chatNew[cur] ? '💬' : '';
+  markTab('server', syncFailed ? '!' : chat || (asking ? String(asking) : ''), t(syncFailed ? 'Last attempt failed:' : chat ? 'New chat message' : 'Access requests'));
   if ($('mark-requests')) $('mark-requests').textContent = asking ? String(asking) : '';
 }
 let curServer = '', workView = 'files', workPath = '';
@@ -2144,6 +2195,7 @@ applyI18n(document.body); // skip link, menu names
 fillSyncModes($('clone-sync'));
 homeHTML = $('view').innerHTML;
 wireStart(); showPage('open'); loadGroups(); loadCloneBase(); loadServerProjects();
+setTimeout(watchChat, 4000); setInterval(watchChat, 60000);
 // Opened from a configmagic:// link: open the project, or prefill the form; never clone by itself.
 (async () => { try {
   const r = await api('startlink'); const l = r && r.link; if (!l) return;

@@ -492,6 +492,8 @@
   "untracked": "non suivi",
   "Working Directory": "Répertoire de travail",
   "Local Admin": "Administration locale",
+  "New chat message": "Nouveau message sur le chat",
+  "new chat messages": "nouveaux messages sur le chat",
   "Remote Admin": "Administration distante",
   "Fossil File": "Fichier Fossil",
   "Branches & tags": "Branches et étiquettes",

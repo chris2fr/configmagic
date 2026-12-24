@@ -116,6 +116,8 @@ L'interface existe en anglais, en français, en russe et, à partir de la versio
 
 Le wiki liste ses pages, les plus récentes d’abord ; choisissez **Par nom** pour l’ordre alphabétique. Le **Chat** n’est que du côté **Distant**.
 
+Tant que ConfigMagic est ouvert, il demande une fois par minute au serveur de chaque projet s’il y a de nouveaux messages sur le chat, et le signale par un message, un compteur 💬 à côté du projet et une marque sur **Distant** et **Chat**. Il ne prévient pas quand l’application est fermée.
+
 - **Distant** (par défaut quand le projet a un serveur) : le serveur, avec votre connexion et vos droits là-bas. Le serveur doit faire tourner `configmagic-server` v0.3.0 pour le chat, v0.2.2 ou plus récent pour le reste.
 - **Local** : la copie de cet ordinateur, à la dernière synchronisation. C’est votre fichier, donc tout est permis ; ce que vous écrivez est enregistré au nom de l’utilisateur par défaut du projet et part au serveur à la prochaine synchronisation (tout de suite si la synchronisation automatique est activée). Le serveur peut refuser ce que vos droits là-bas ne permettent pas. Pas de discussion : Fossil ne la synchronise pas.
 
