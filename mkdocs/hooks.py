@@ -40,7 +40,7 @@ def _sites_line(output, french, page):
     """The ConfigMagic sites in the bar at the top of every page; the one we are on is bold, and a link only away from its own page."""
     home = "https://www.configmagic.com/%s/" % ("fr" if french else "en")
     here = "www"
-    items = [("www", "www", home), ("public", "Public", "https://public.configmagic.com/"),
+    items = [("www", "www", home), ("public", "Public", "https://hub.configmagic.com/public/"),
              ("fossil", "Distant" if french else "Remote", "https://hub.configmagic.com/"),
              ("admin", "Admin", "https://hub.configmagic.com/admin/"),
              ("console", "Console", "https://hub.configmagic.com/console/"),

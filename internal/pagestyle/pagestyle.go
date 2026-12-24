@@ -61,7 +61,7 @@ func Sites(lang, host, path string) string {
 	var b strings.Builder
 	for _, s := range [][3]string{
 		{"www", www, "www.configmagic.com"},
-		{public, "https://public.configmagic.com/", "public.configmagic.com"},
+		{public, "https://hub.configmagic.com/public/", "hub.configmagic.com/public"},
 		{remote, "https://hub.configmagic.com/", "hub.configmagic.com"},
 		{"Admin", "https://hub.configmagic.com/admin/", "hub.configmagic.com/admin"},
 		{console, "https://hub.configmagic.com/console/", "hub.configmagic.com/console"},

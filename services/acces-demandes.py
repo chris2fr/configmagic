@@ -223,7 +223,7 @@ LOGO = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC
 # Barre de liens commune à tous les sites de la famille (même ordre partout): le site courant est en gras, avec un lien seulement hors de son accueil.
 def barre(lang, ici="", accueil=False):
     l = "en" if lang == "en" else "fr"
-    liens = (("www", f"https://www.configmagic.com/{l}/"), ("Public", "https://public.configmagic.com/"), ("Distant" if l == "fr" else "Remote", "https://hub.configmagic.com/"),
+    liens = (("www", f"https://www.configmagic.com/{l}/"), ("Public", "https://hub.configmagic.com/public/"), ("Distant" if l == "fr" else "Remote", "https://hub.configmagic.com/"),
              ("Admin", "https://hub.configmagic.com/admin/"), ("Console", "https://hub.configmagic.com/console/"), ("resdigita.org", "https://resdigita.org/"))
     items = []
     for nom, url in liens:

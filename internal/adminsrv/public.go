@@ -1,0 +1,130 @@
+package adminsrv
+
+// The hub's /public/ and /www/: what anyone may read without signing in.
+
+import (
+	"bytes"
+	"html"
+	"io/fs"
+	"net/http"
+	"net/url"
+	"os"
+	"path"
+	"regexp"
+	"strings"
+
+	"github.com/chris2fr/configmagic/internal/pagestyle"
+)
+
+// PublicPrefix is where the hub shows the published projects, read only.
+const PublicPrefix = "/public"
+
+// publicRefused are Fossil's pages that sign in or administer: none has a place here.
+var publicRefused = regexp.MustCompile(`/(login|logout|register|forgot|resetpw|reqpwreset|ckout|setup[a-z_]*|admin_[a-z_]*|user_[a-z_]*|sqlr?|test[a-z_-]*)$`)
+
+// published says whether somebody decided everyone may read the project: "nobody" holds
+// exactly the read rights and "anonymous" none. Plain Fossil's defaults do not count.
+func (s *Server) published(project string) bool {
+	us, err := s.users(project)
+	if err != nil {
+		return false
+	}
+	nobody := false
+	for _, u := range us {
+		switch u.Login {
+		case "nobody":
+			nobody = u.Caps == publicCaps
+		case "anonymous":
+			if u.Caps != "" {
+				return false
+			}
+		}
+	}
+	return nobody
+}
+
+// publicHandler serves /public/: the list, and Fossil as "nobody" for each published project,
+// whoever asks. It sees the whole path.
+func (s *Server) publicHandler(bin string) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet && r.Method != http.MethodHead && r.Method != http.MethodPost {
+			http.Error(w, "Read only.", http.StatusMethodNotAllowed)
+			return
+		}
+		rest := strings.TrimPrefix(r.URL.Path, PublicPrefix)
+		if rest == "/" {
+			s.publicPage(w, r)
+			return
+		}
+		project := s.projectOfPath(FossilPrefix + rest)
+		if project == "" || !s.published(project) {
+			http.NotFound(w, r) // the same for a project that is private and one that is not there
+			return
+		}
+		if publicRefused.MatchString(path.Clean(rest)) {
+			http.Error(w, "Read only.", http.StatusForbidden)
+			return
+		}
+		r2 := r.Clone(r.Context())
+		r2.Header.Del("Cookie")
+		s.serveFossilAt(w, r2, bin, project, "", PublicPrefix+"/"+s.urlName(project))
+	})
+}
+
+func (s *Server) publicPage(w http.ResponseWriter, r *http.Request) {
+	var b strings.Builder
+	b.WriteString(`<p class="muted">Read only, without signing in. / Lecture seule, sans connexion. / Только чтение, без входа.</p><ul class="list">`)
+	n := 0
+	for _, p := range s.projects() {
+		if !s.published(p) {
+			continue
+		}
+		n++
+		name := s.urlName(p)
+		href := (&url.URL{Path: name}).EscapedPath()
+		b.WriteString(`<li><a href="` + PublicPrefix + "/" + href + `/">` + html.EscapeString(name) + `</a> <small><a href="` + FossilPrefix + "/" + href + `/">sign in to write / se connecter pour écrire / войти, чтобы писать</a></small></li>`)
+	}
+	if n == 0 {
+		b.WriteString(`<li>No public project yet. / Aucun projet public pour l’instant. / Публичных проектов пока нет.</li>`)
+	}
+	b.WriteString(`</ul>`)
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	_, _ = w.Write([]byte(pagestyle.Page(r.Host, r.URL.Path, pagestyle.Lang(r.Header.Get("Accept-Language")), "Public", b.String())))
+}
+
+// wwwHandler serves a built static site: files only, no folder listings, its own 404 page.
+// It sees paths without /www.
+func wwwHandler(dir string) http.Handler {
+	site := os.DirFS(dir)
+	files := http.FileServerFS(site)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet && r.Method != http.MethodHead {
+			http.Error(w, "Read only.", http.StatusMethodNotAllowed)
+			return
+		}
+		name := strings.TrimPrefix(path.Clean("/"+r.URL.Path), "/")
+		if name == "" {
+			name = "."
+		}
+		st, err := fs.Stat(site, name)
+		if err == nil && st.IsDir() {
+			_, err = fs.Stat(site, path.Join(name, "index.html"))
+		}
+		if err != nil {
+			if page, e := fs.ReadFile(site, "404.html"); e == nil {
+				// it is shown at any depth, so it names its files from the root of the site's host
+				for _, lang := range []string{"en", "fr"} {
+					page = bytes.ReplaceAll(page, []byte(`="/`+lang+`/`), []byte(`="/www/`+lang+`/`))
+				}
+				w.Header().Set("Content-Type", "text/html; charset=utf-8")
+				w.WriteHeader(http.StatusNotFound)
+				_, _ = w.Write(page)
+				return
+			}
+			http.NotFound(w, r)
+			return
+		}
+		files.ServeHTTP(w, r)
+	})
+}

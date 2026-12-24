@@ -87,9 +87,10 @@ func (h *HubService) Run(ctx context.Context) error {
 // NewHubService reads the flags of the hub: those of the administration site, plus
 // --public-url.
 func NewHubService(prog string, args []string, out, errOut io.Writer) (*HubService, error) {
-	var public, root, fileedit, consoleState string
+	var public, root, fileedit, consoleState, www string
 	var newProjects bool
 	cfg, listen, err := adminFlags(prog, args, errOut, func(fs *flag.FlagSet) {
+		fs.StringVar(&www, "www-dir", "", "a built static site to serve at /www/, without signing in")
 		fs.StringVar(&consoleState, "console-state-dir", "", "turns the console on at /console/: the folder it keeps its working copies in")
 		fs.StringVar(&public, "public-url", "", "the address people reach the hub at, such as https://hub.example.org (told to the apps and used in refusals)")
 		fs.StringVar(&root, "root-folder", "", "a folder of --repos whose projects are served at /f/<name> (new projects are made there)")
@@ -120,7 +121,12 @@ func NewHubService(prog string, args []string, out, errOut io.Writer) (*HubServi
 			return nil, fmt.Errorf("%s: %w", prog, err)
 		}
 	}
-	cfg.RootFolder, cfg.NewProjects, cfg.FileeditGlob = root, newProjects, fileedit
+	if www != "" {
+		if st, err := os.Stat(www); err != nil || !st.IsDir() {
+			return nil, fmt.Errorf("%s: --www-dir %q is not a folder", prog, www)
+		}
+	}
+	cfg.RootFolder, cfg.NewProjects, cfg.FileeditGlob, cfg.WWWDir = root, newProjects, fileedit, www
 	if public != "" {
 		if err := auth.CheckProviderURL(public); err != nil {
 			return nil, fmt.Errorf("%s: --public-url: %w", prog, err)

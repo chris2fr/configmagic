@@ -341,6 +341,15 @@ func (s *Server) enableRemoteUser(project, repo string) error {
 }
 
 func (s *Server) serveFossil(w http.ResponseWriter, r *http.Request, bin, project, email string) {
+	root := "/" + s.urlName(project)
+	if s.hub {
+		root = FossilPrefix + root
+	}
+	s.serveFossilAt(w, r, bin, project, email, root)
+}
+
+// serveFossilAt is serveFossil for a project reached at root.
+func (s *Server) serveFossilAt(w http.ResponseWriter, r *http.Request, bin, project, email, root string) {
 	repo, err := s.repoFile(project)
 	if err != nil {
 		s.frontDenied(w, r, project)
@@ -379,10 +388,6 @@ func (s *Server) serveFossil(w http.ResponseWriter, r *http.Request, bin, projec
 	}
 	if s.cfg.FrontHTTPS {
 		env = append(env, "HTTPS=on")
-	}
-	root := "/" + s.urlName(project)
-	if s.hub {
-		root = FossilPrefix + root
 	}
 	h := &cgi.Handler{Path: bin, Root: root, Args: []string{"cgi", script}, Dir: s.cfg.StateDir, Env: env}
 	GuardSecrets(h).ServeHTTP(w, r2)

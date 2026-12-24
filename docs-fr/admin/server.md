@@ -273,12 +273,15 @@ Dans les applications, tout choix autre que Désactivée sous **Synchronisation 
 |---|---|
 | `--public-url` | L’adresse à laquelle on joint le hub |
 | `--root-folder fossil` | Sert `<repos>/fossil/<nom>.fossil` à `/f/<nom>/` |
+| `--www-dir` | Sert ce dossier, un site déjà construit, à `/www/` |
 | `--new-projects` | Permet de demander un projet, et crée ceux qui sont acceptés (`--requests-dir` doit être un dossier nommé `demandes`) |
 | `--new-projects-fileedit-glob` | Les fichiers d’un nouveau projet modifiables dans le navigateur |
 
 ```bash
 configmagic-hub --config hub.json --public-url https://hub.example.org --root-folder fossil --new-projects
 ```
+
+Sans connexion, `/public/` montre les projets publiés en lecture seule, et `/www/` sert un site déjà construit (`--www-dir`). Un projet est **publié** quand `nobody` a exactement `gjhorz` et `anonymous` rien : un dépôt laissé aux réglages de Fossil n’y figure pas.
 
 La console, si on l’active (`--console-state-dir`), est à `/console/<nom>` ; elle peut écrire dans tous les dépôts, comme le hub lui-même. Une page d’administration ouverte par quelqu’un qui n’administre rien là mène à la demande d’accès. Un projet nommé `f` ne serait pas accessible sous l’ancien nom du serveur.
 
@@ -297,6 +300,7 @@ services.configmagic.hub = {
   depots = "/srv/fossil";
   rootFolder = "fossil";
   nouveauxProjets = true;
+  www = "/var/www/site";   # le site construit, pour /www/
   portHub = 8301;
 };
 ```
@@ -332,6 +336,7 @@ services.configmagic.hub = {
     admin = ["admin.example.org"];
     acces = ["acces.example.org"];
     console = ["console.example.org"];
+    publics = ["public.example.org"];
   };
   reprendre = {
     # jetons = "/var/lib/configmagic-admin/jetons.json";   # sans jetonsPartages
@@ -343,7 +348,7 @@ services.configmagic.hub = {
 };
 ```
 
-Dans le même changement, désactiver ce qui servait ces noms (les modules `admin`, `acces` et `console`, l’entrée `projects` de `doors`) ; le module refuse un nom qu’un autre sert encore. Garder le dossier des listes et le fichier des administrateurs où ils sont, ou pointer `listes` et `administrateurs` dessus.
+Dans le même changement, désactiver ce qui servait ces noms (les modules `admin`, `acces`, `console` et `public`, l’entrée `projects` de `doors`) ; le module refuse un nom qu’un autre sert encore. Garder le dossier des listes et le fichier des administrateurs où ils sont, ou pointer `listes` et `administrateurs` dessus.
 
 - **Les projets :** `fossil.example.org/<nom>` reçoit la réponse de `/f/<nom>`, si bien qu’un clone existant n’a rien à changer.
 - **Les navigateurs** sont envoyés des anciennes adresses vers les nouvelles, et se connectent une fois.

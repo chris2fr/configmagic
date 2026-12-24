@@ -267,12 +267,13 @@ In the apps, choosing anything but Off under **Auto-sync** (or `configmagic auto
 
 ## ConfigMagic Hub: one address
 
-`configmagic-hub` (or `configmagic-server hub`) serves everything at one host: the list of projects at `/`, each project at `/f/<name>/` with the person's sign-in, administration at `/admin/` (one project: `/admin/p/<name>`), with access requests at `/admin/access` and new projects at `/admin/access/new`, and, if you turn it on, the console at `/console/<name>`. Someone who opens an administration page without administering anything there is taken to the request page. It takes the flags of `run`, plus:
+`configmagic-hub` (or `configmagic-server hub`) serves everything at one host: the list of projects at `/`, each project at `/f/<name>/` with the person's sign-in, administration at `/admin/` (one project: `/admin/p/<name>`), with access requests at `/admin/access` and new projects at `/admin/access/new`, and, if you turn it on, the console at `/console/<name>`; without signing in, `/public/` shows the published projects read only, and `/www/` serves a built website (`--www-dir`). Someone who opens an administration page without administering anything there is taken to the request page. It takes the flags of `run`, plus:
 
 | Flag | What it does |
 |---|---|
 | `--public-url` | The address people reach the hub at |
 | `--root-folder fossil` | Serves `<repos>/fossil/<name>.fossil` at `/f/<name>/` |
+| `--www-dir` | Serves that folder, a built website, at `/www/` |
 | `--console-state-dir` | Turns the console on, keeping its working copies in this folder |
 | `--new-projects` | Lets people ask for a project, and creates the accepted ones (`--requests-dir` must be a folder named `demandes`) |
 | `--new-projects-fileedit-glob` | Files of a new project that may be edited in the browser |
@@ -281,7 +282,7 @@ In the apps, choosing anything but Off under **Auto-sync** (or `configmagic auto
 configmagic-hub --config hub.json --public-url https://hub.example.org --root-folder fossil --new-projects
 ```
 
-The console can write to every repository, like the hub itself: here it is not a separate service with no network, as the `console` module makes it. A project named `f` would not be reachable under the server's old name.
+The console can write to every repository, like the hub itself: here it is not a separate service with no network, as the `console` module makes it. A project is **published** when `nobody` holds exactly `gjhorz` and `anonymous` nothing: a repository left at Fossil’s defaults is not listed. A project named `f` would not be reachable under the server's old name.
 
 ### NixOS
 
@@ -298,6 +299,7 @@ services.configmagic.hub = {
   depots = "/srv/fossil";
   rootFolder = "fossil";
   nouveauxProjets = true;
+  www = "/var/www/site";   # the built website, for /www/
   portHub = 8301;
 };
 ```
@@ -333,6 +335,7 @@ services.configmagic.hub = {
     admin = ["admin.example.org"];
     acces = ["acces.example.org"];
     console = ["console.example.org"];
+    publics = ["public.example.org"];
   };
   reprendre = {
     # jetons = "/var/lib/configmagic-admin/jetons.json";   # without jetonsPartages
@@ -344,7 +347,7 @@ services.configmagic.hub = {
 };
 ```
 
-In the same change, turn off what served those names (the `admin`, `acces` and `console` modules and the `projects` entry of `doors`); the module refuses a name that another one still serves. Keep the folder of lists and the administrators' file where they are, or point `listes` and `administrateurs` at them.
+In the same change, turn off what served those names (the `admin`, `acces`, `console` and `public` modules and the `projects` entry of `doors`); the module refuses a name that another one still serves. Keep the folder of lists and the administrators' file where they are, or point `listes` and `administrateurs` at them.
 
 - **Projects:** `fossil.example.org/<name>` is answered as `/f/<name>`, so an existing clone has nothing to change.
 - **Browsers** are sent from the old addresses to the new ones, and sign in once.

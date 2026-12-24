@@ -1,4 +1,4 @@
-# ConfigMagic Hub (`configmagic-hub`) : projets (/f/), administration et demandes d'accès (/admin) et console (/console) à une seule adresse.
+# ConfigMagic Hub (`configmagic-hub`) : projets (/f/), administration et demandes d'accès (/admin), console (/console), projets publics (/public) et site (/www) à une seule adresse.
 # Caddy (TLS) -> configmagic-hub sur 127.0.0.1 : le hub connecte les personnes lui-même, sans relais d'authentification devant lui.
 # Trois manières d'être reconnu, toutes vérifiées par le hub ; aucun en-tête d'identité n'est cru :
 #   - navigateur : connexion OpenID Connect du hub (/auth/...), session dans un cookie signé ;
@@ -25,14 +25,16 @@ self: {
   admin = config.services.configmagic.admin or {};
   public = config.services.configmagic.public or {};
   portes = config.services.configmagic.projects or {};
-  anciens = cfg.anciensNoms.depots ++ cfg.anciensNoms.admin ++ cfg.anciensNoms.acces ++ cfg.anciensNoms.console;
+  anciens = cfg.anciensNoms.depots ++ cfg.anciensNoms.admin ++ cfg.anciensNoms.acces ++ cfg.anciensNoms.console ++ cfg.anciensNoms.publics ++ cfg.anciensNoms.site;
   console = config.services.configmagic.console or {};
+  vitrine = config.services.configmagic.site or {};
   # les noms encore servis par un autre module : Caddy mêlerait les deux configurations
   occupes =
     lib.optional (admin.enable or false) admin.hostname
     ++ lib.optional (acces.enable or false) acces.hostname
     ++ lib.optional (public.enable or false) public.hostname
     ++ lib.optional (console.enable or false) console.hostname
+    ++ lib.optionals (vitrine.enable or false) [vitrine.apex vitrine.www]
     ++ lib.mapAttrsToList (_: p: p.hostname) portes;
   # reprise, une seule fois, de l'état des services remplacés (lancé par root, avant le hub)
   reprise = pkgs.writeShellScript "configmagic-hub-reprise" (''
@@ -127,6 +129,19 @@ self: {
     }
     handle {
       rewrite * /f{uri}
+      ${versHub}
+    }
+  '';
+  # ancien site public et site statique : servis sous leur dossier du hub, sans changer l'adresse
+  sousDossier = dossier: ''
+    encode zstd gzip
+    header Strict-Transport-Security "max-age=31536000"
+    @deja path ${dossier}/*
+    handle @deja {
+      ${versHub}
+    }
+    handle {
+      rewrite * ${dossier}{uri}
       ${versHub}
     }
   '';
@@ -268,6 +283,12 @@ in {
       default = false;
       description = "Servir la console à /console/ (copies de travail sur le serveur). Elle peut écrire dans tous les dépôts, comme le hub lui-même.";
     };
+    www = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      example = "/var/www/site";
+      description = "Site statique déjà construit (scripts/build-site.sh), servi à /www/ sans connexion.";
+    };
     nouveauxProjets = lib.mkOption {
       type = lib.types.bool;
       default = false;
@@ -310,6 +331,18 @@ in {
         example = ["acces.example.org"];
         description = "Anciens noms de la page des demandes d'accès : /api est servi sur place, le reste renvoie à /admin/access.";
       };
+      publics = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [];
+        example = ["public.example.org"];
+        description = "Anciens noms du site des dépôts publics : /<projet> est servi comme /public/<projet>.";
+      };
+      site = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [];
+        example = ["www.example.org"];
+        description = "Noms du site statique à servir par le hub (avec `www`) : l'adresse ne change pas dans le navigateur.";
+      };
       console = lib.mkOption {
         type = lib.types.listOf lib.types.str;
         default = [];
@@ -350,6 +383,10 @@ in {
 
   config = lib.mkIf cfg.enable {
     assertions = [
+      {
+        assertion = cfg.anciensNoms.site == [] || cfg.www != null;
+        message = "services.configmagic.hub.anciensNoms.site demande services.configmagic.hub.www.";
+      }
       {
         assertion = lib.intersectLists anciens (occupes ++ [cfg.hostname]) == [];
         message = "services.configmagic.hub.anciensNoms : ${toString (lib.intersectLists anciens (occupes ++ [cfg.hostname]))} est encore servi ailleurs ; désactiver ce service au moment de la bascule.";
@@ -445,6 +482,7 @@ in {
             "/logout"
           ]
           ++ lib.optionals (cfg.rootFolder != "") ["--root-folder" cfg.rootFolder]
+          ++ lib.optionals (cfg.www != null) ["--www-dir" cfg.www]
           ++ lib.optionals cfg.console ["--console-state-dir" "${etat}/console"]
           ++ lib.optional cfg.nouveauxProjets "--new-projects"
           ++ lib.optionals (cfg.fileeditGlob != "") ["--new-projects-fileedit-glob" cfg.fileeditGlob]
@@ -487,6 +525,8 @@ in {
       (hotes cfg.anciensNoms.admin (ancienSite "/admin"))
       (hotes cfg.anciensNoms.acces (ancienSite "/admin/access"))
       (hotes cfg.anciensNoms.console (ancienSite "/console"))
+      (hotes cfg.anciensNoms.publics (sousDossier "/public"))
+      (hotes cfg.anciensNoms.site (sousDossier "/www"))
     ];
   };
 }

@@ -113,7 +113,7 @@
     }
   }
   cmsite https://www.configmagic.com/$cm_l/ www
-  if {$cm_ours} { cmsite https://public.configmagic.com/ Public }
+  if {$cm_ours} { cmsite https://hub.configmagic.com/public/ Public }
   cmsite https://hub.configmagic.com/ $cm_rem
   if {$cm_ours} {
     cmsite https://hub.configmagic.com/admin/ Admin

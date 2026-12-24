@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/chris2fr/configmagic/internal/auth"
+	"github.com/chris2fr/configmagic/internal/core"
 )
 
 // ConfigMagic Hub: every part of the server behind one address. The front door answers at the
@@ -89,6 +90,16 @@ func (s *Server) HubHandler(console http.Handler) (http.Handler, error) {
 	// where access was asked before it became part of the administration site
 	for from, at := range map[string]string{"/access": "/admin/access", "/access/{$}": "/admin/access", "/access/new": "/admin/access/new", "/access/nouveau": "/admin/access/new"} {
 		mux.HandleFunc(from, to(at, http.StatusTemporaryRedirect))
+	}
+	bin, err := core.FossilPath()
+	if err != nil {
+		return nil, err
+	}
+	mux.Handle(PublicPrefix+"/", s.publicHandler(bin))
+	mux.HandleFunc(PublicPrefix, to(PublicPrefix+"/", http.StatusMovedPermanently))
+	if s.cfg.WWWDir != "" {
+		mux.Handle("/www/", http.StripPrefix("/www", wwwHandler(s.cfg.WWWDir)))
+		mux.HandleFunc("/www", to("/www/", http.StatusMovedPermanently))
 	}
 	mux.HandleFunc(FossilPrefix, to("/", http.StatusMovedPermanently))
 	mux.HandleFunc(FossilPrefix+"/{$}", to("/", http.StatusFound))

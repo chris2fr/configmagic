@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/chris2fr/configmagic/internal/adminsrv"
 )
@@ -87,6 +88,28 @@ func TestHubPaths(t *testing.T) {
 		w := get(c.path, c.who)
 		if w.Code != c.code || !strings.Contains(w.Body.String(), c.holds) {
 			t.Errorf("%s as %q: %d, wanted %d holding %q\n%.300s", c.path, c.who, w.Code, c.code, c.holds, w.Body.String())
+		}
+	}
+	// /public/: only what somebody published, read only
+	if w := get("/public/", ""); w.Code != 200 || strings.Contains(w.Body.String(), "essai") {
+		t.Errorf("private project listed: %d %.300s", w.Code, w.Body.String())
+	}
+	if w := get("/public/essai/home", "boss@example.org"); w.Code != 404 {
+		t.Errorf("private project read through /public/: %d", w.Code)
+	}
+	if out, err := exec.Command(bin, "user", "capabilities", "nobody", "gjhorz", "-R", filepath.Join(repos, "essai.fossil")).CombinedOutput(); err != nil {
+		t.Fatalf("%v %s", err, out)
+	}
+	time.Sleep(5100 * time.Millisecond) // rights are remembered that long
+	if w := get("/public/", ""); w.Code != 200 || !strings.Contains(w.Body.String(), `href="/public/essai/"`) {
+		t.Errorf("published project not listed: %d %.300s", w.Code, w.Body.String())
+	}
+	if w := get("/public/essai/home", "boss@example.org"); w.Code != 200 || strings.Contains(w.Body.String(), "boss@example.org") {
+		t.Errorf("/public/ must read as nobody: %d %.300s", w.Code, w.Body.String())
+	}
+	for _, p := range []string{"/public/essai/login", "/public/essai/setup"} {
+		if w := get(p, ""); w.Code != 403 {
+			t.Errorf("%s: %d, want 403", p, w.Code)
 		}
 	}
 }
