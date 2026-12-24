@@ -89,7 +89,7 @@ In the table, **Yes** means it does it, **Partly** is explained in the note, and
 - The iPhone app has not been tried by anyone.
 - The desktop app's project screens are tested in a browser, not yet in the desktop window on each system.
 - The desktop app's **Accounts**, **Access requests** and remote **Skin** screens work against a stand-in gate in tests; they need the real gate to accept logins from the app or the command line.
-- The Windows on Arm build has not run on real Arm hardware, and the macOS and Windows builds have not been tested by the author on those systems.
+- The programs for Windows on Arm have not run on real Arm hardware, and the macOS and Windows builds have not been tested by the author on those systems.
 - Nobody has used a screen reader on any of them.
 
 ## Which one should I use?

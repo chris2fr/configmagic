@@ -90,7 +90,7 @@ Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqu�
 - Personne n’a encore essayé l’application iPhone.
 - Les écrans d’un projet sur ordinateur sont testés dans un navigateur, pas encore dans la fenêtre de bureau sur chaque système.
 - Les écrans **Comptes**, **Demandes d’accès** et **Thème** (distant) de l’application de bureau marchent contre une passerelle simulée dans les tests ; il faut que la vraie passerelle accepte les connexions de l’application ou de la ligne de commande.
-- La version Windows sur Arm n’a pas tourné sur un vrai matériel Arm, et les versions macOS et Windows n’ont pas été testées par l’auteur sur ces systèmes.
+- Les programmes pour Windows sur Arm n’ont pas tourné sur un vrai matériel Arm, et les versions macOS et Windows n’ont pas été testées par l’auteur sur ces systèmes.
 - Personne n’a utilisé de lecteur d’écran sur aucune d’elles.
 
 ## Laquelle utiliser ?

@@ -11,7 +11,7 @@ Téléchargez depuis la [page des versions](https://github.com/chris2fr/configma
 | Système | Téléchargement | Ensuite |
 |---|---|---|
 | Windows | `ConfigMagic-windows-amd64-setup.exe` (installateur), ou `ConfigMagic-windows-amd64.zip` | Lancez l’installateur ; ou décompressez et ouvrez `ConfigMagic.exe`. Windows peut signaler un éditeur inconnu : *Informations complémentaires → Exécuter quand même*. |
-| Windows sur Arm (PC Snapdragon, Windows sur Mac avec Parallels) | `ConfigMagic-windows-arm64-setup.exe`, ou `ConfigMagic-windows-arm64.zip` | Mêmes étapes. Version native avec Fossil inclus ; l'auteur ne l'a pas encore lancée sur du vrai matériel Arm. La version amd64 fonctionne aussi, par l'émulation de Windows. |
+| Windows sur Arm (PC Snapdragon, Windows sur Mac avec Parallels) | `ConfigMagic-windows-amd64-setup.exe` | Mêmes étapes. Windows 11 l’exécute par émulation ; il n’y a pas de version native de l’application pour Arm. La ligne de commande en a une (`configmagic-windows-arm64.exe`) |
 | macOS | `ConfigMagic-macos-universal.zip` | Décompressez, puis **clic droit sur l'application → Ouvrir** la première fois. |
 | Linux | `ConfigMagic-linux-amd64.tar.gz` | Décompressez et lancez `./install.sh`. ConfigMagic apparaît dans votre menu. Sous Manjaro/Arch, faites d'abord `sudo pacman -S webkit2gtk-4.1`. |
 
