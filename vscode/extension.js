@@ -332,6 +332,13 @@ function activate(context) {
   command('revert', revert);
   command('setRemote', setRemote);
   command('openInterface', openInterface);
+  // one button, always there, for the whole interface: with or without a project open
+  const button = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 5);
+  button.command = 'configmagic.openInterface';
+  button.text = '$(layout) ConfigMagic';
+  button.tooltip = t('Open the ConfigMagic Interface');
+  button.show();
+  context.subscriptions.push(button);
   command('openInterfaceInBrowser', (s) => terminal(s, 'ConfigMagic', ['gui']));
   command('openFossil', (s) => terminal(s, 'Fossil', ['ui']));
 

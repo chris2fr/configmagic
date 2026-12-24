@@ -54,5 +54,6 @@
   "Auto-sync on each commit.": "Synchronisation automatique à chaque validation.",
   "Auto-sync is off.": "Synchronisation automatique désactivée.",
   "This needs a newer configmagic program (v0.3.1 or later).": "Il faut un programme configmagic plus récent (v0.3.1 ou plus).",
-  "The interface did not start.": "L’interface n’a pas démarré."
+  "The interface did not start.": "L’interface n’a pas démarré.",
+  "Open the ConfigMagic Interface": "Ouvrir l’interface ConfigMagic"
 }
