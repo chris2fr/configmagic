@@ -105,6 +105,8 @@ type oidcDiscovery struct {
 	TokenURL string `json:"token_endpoint"`
 	JWKSURI  string `json:"jwks_uri"`
 	Issuer   string `json:"issuer"`
+	// where the provider ends its own session, if it says
+	LogoutURL string `json:"end_session_endpoint"`
 }
 
 const (
@@ -391,5 +393,18 @@ func (o *OIDC) callback(w http.ResponseWriter, r *http.Request) {
 func (o *OIDC) logout(w http.ResponseWriter, r *http.Request) {
 	o.setCookie(w, o.cookieName(), "", "/", 0)
 	w.Header().Set("Cache-Control", "no-store")
+	// the provider's session too, or the next page would sign the person in again without asking
+	if d, err := o.discover(); err == nil && d.LogoutURL != "" && CheckProviderURL(d.LogoutURL) == nil {
+		if u, err := url.Parse(d.LogoutURL); err == nil {
+			q := u.Query()
+			q.Set("client_id", o.ClientID)
+			if back, err := url.Parse(o.RedirectURL); err == nil {
+				q.Set("post_logout_redirect_uri", back.Scheme+"://"+back.Host+"/")
+			}
+			u.RawQuery = q.Encode()
+			http.Redirect(w, r, u.String(), http.StatusFound)
+			return
+		}
+	}
 	http.Redirect(w, r, "/", http.StatusFound)
 }

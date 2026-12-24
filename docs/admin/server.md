@@ -109,7 +109,7 @@ The server fetches the provider's discovery document and signing keys (or `jwks_
   "session_hours": 8, "require_email_verified": true }
 ```
 
-Register `redirect_url` (it must end in `/auth/callback`) with the provider. The flow is the authorization code with PKCE (S256), a random `state` and a `nonce`; the ID token is checked like a bearer token (signature, issuer, audience = `client_id`, dates) and its nonce must match. `client_secret_file` (or `client_secret_env`) is optional: leave it out for a public client. `session_key_file` (or `session_key_env`) is required, at least 32 bytes that only the server knows, for example `openssl rand -base64 48 > session-key` with mode 0600; changing it signs everyone out. The session is a cookie holding only the e-mail and a few facts, signed with that key, `HttpOnly`, `SameSite=Lax`, `Secure` (and `__Host-` prefixed) on https, valid for `session_hours` (default 8). A person whose session is missing, altered or expired is simply sent to sign in again; API calls get 401 instead of a redirect. `/auth/logout` ends the ConfigMagic session only: the provider's own session stays, so signing in again is silent until it ends. Behind a proxy that terminates TLS, `redirect_url` is still the public https address. Only one `oidc` backend is supported.
+Register `redirect_url` (it must end in `/auth/callback`) with the provider. The flow is the authorization code with PKCE (S256), a random `state` and a `nonce`; the ID token is checked like a bearer token (signature, issuer, audience = `client_id`, dates) and its nonce must match. `client_secret_file` (or `client_secret_env`) is optional: leave it out for a public client. `session_key_file` (or `session_key_env`) is required, at least 32 bytes that only the server knows, for example `openssl rand -base64 48 > session-key` with mode 0600; changing it signs everyone out. The session is a cookie holding only the e-mail and a few facts, signed with that key, `HttpOnly`, `SameSite=Lax`, `Secure` (and `__Host-` prefixed) on https, valid for `session_hours` (default 8). A person whose session is missing, altered or expired is simply sent to sign in again; API calls get 401 instead of a redirect. `/auth/logout` ends the ConfigMagic session, then the provider’s, if the provider says where (`end_session_endpoint`); register `https://<hostname>/` there as an address to come back to after signing out. Behind a proxy that terminates TLS, `redirect_url` is still the public https address. Only one `oidc` backend is supported.
 
 **Behaviour change.** The user header used to be believed from anyone who could reach the port. It is now believed only from the addresses in `trusted_proxies` (`--trusted-proxy`), by default this machine (`127.0.0.1`, `::1`). A proxy on the same host needs nothing; a proxy elsewhere or in a container must be named, or every request gets 401.
 
@@ -285,14 +285,13 @@ The console can write to every repository, like the hub itself: here it is not a
 
 ### NixOS
 
-The flake has a module, `nixosModules.hub`, that runs the hub behind its own nginx and oauth2-proxy, with a Caddy virtual host. It can run beside the `admin`, `acces` and `doors` modules.
+The flake has a module, `nixosModules.hub`, that runs the hub with a Caddy virtual host in front for HTTPS. The hub signs people in itself (the `oidc` backend above): no sign-in proxy. It can run beside the `admin`, `acces` and `doors` modules.
 
 ```nix
 services.configmagic.hub = {
   enable = true;
   hostname = "hub.example.org";
   issuerUrl = "https://id.example.org/realms/x";
-  issuerHote = "id.example.org";
   clientId = "configmagic-hub";
   audiencesJetons = ["configmagic-cli"];   # for `configmagic login`
   dossierConfig = "/etc/configmagic";
@@ -300,15 +299,13 @@ services.configmagic.hub = {
   rootFolder = "fossil";
   nouveauxProjets = true;
   portHub = 8301;
-  portFront = 8302;
-  portSso = 8303;
 };
 ```
 
 Before switching it on:
 
-- at the login service, a confidential client with the return address `https://<hostname>/oauth2/callback`;
-- `<dossierConfig>/oauth2-proxy-hub.env` (root, 0600) with `OAUTH2_PROXY_CLIENT_SECRET` and `OAUTH2_PROXY_COOKIE_SECRET`;
+- at the login service, a confidential client with the return address `https://<hostname>/auth/callback`, and `https://<hostname>/` as the address after signing out;
+- `<dossierConfig>/hub-oidc-secret` (root, 0600): that client’s secret (one line). The key that signs sessions is made on the first start;
 - the administrators' file, and a `fossil` group that can write the repositories.
 
 Sync tokens and access keys made on another administration site are not taken over: the hub keeps its own.

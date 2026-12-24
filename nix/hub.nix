@@ -1,15 +1,16 @@
 # ConfigMagic Hub (`configmagic-hub`) : projets (/f/), administration et demandes d'accès (/admin) et console (/console) à une seule adresse.
-# Caddy (TLS) -> nginx dédié -> configmagic-hub sur 127.0.0.1 ; oauth2-proxy dédié. Trois manières d'être reconnu, toutes vérifiées avant que le hub ne croie quoi que ce soit :
-#   - navigateur : session oauth2-proxy ; nginx ÉCRASE X-Forwarded-Email avec l'adresse vérifiée ;
-#   - programmes (`configmagic login`) : jeton porteur, vérifié par oauth2-proxy (audiencesJetons) ;
-#   - Fossil (autosync, clone) : `Authorization: Basic` (jeton de synchronisation ou clé temporaire), en https SEULEMENT, transmis au hub qui le vérifie lui-même.
+# Caddy (TLS) -> configmagic-hub sur 127.0.0.1 : le hub connecte les personnes lui-même, sans relais d'authentification devant lui.
+# Trois manières d'être reconnu, toutes vérifiées par le hub ; aucun en-tête d'identité n'est cru :
+#   - navigateur : connexion OpenID Connect du hub (/auth/...), session dans un cookie signé ;
+#   - programmes (`configmagic login`) : jeton porteur (audiencesJetons) ;
+#   - Fossil (autosync, clone) : `Authorization: Basic` (jeton de synchronisation ou clé temporaire). Caddy ne sert rien en clair.
 # TOUT compte du service de connexion peut se connecter (il faut pouvoir demander un accès) : ce qu'il atteint est décidé par le hub, d'après la liste de chaque projet.
 # La recherche de secrets sur les modifications web (/fileedit) est faite par le hub lui-même : pas de service « garde » en plus.
 # Peut tourner à côté des modules admin, acces et doors : activer celui-ci ne coupe rien. Ne pas faire créer les projets par deux services (voir l'assertion).
 # Aucune valeur d'un serveur n'est écrite ici.
-# Mise en route (hors dépôt) : client confidentiel chez le fournisseur d'identité, adresse de retour https://<hostname>/oauth2/callback ;
-# <dossierConfig>/oauth2-proxy-hub.env (root, 0600 : OAUTH2_PROXY_CLIENT_SECRET, OAUTH2_PROXY_COOKIE_SECRET) ; le fichier des administrateurs. Le groupe `fossil` doit exister.
-# État à conserver : /var/lib/configmagic-hub (jetons, clés, demandes) et /var/log/configmagic-hub.log.
+# Mise en route (hors dépôt) : client confidentiel chez le fournisseur d'identité, adresse de retour https://<hostname>/auth/callback ;
+# son secret dans <dossierConfig>/hub-oidc-secret (root, 0600) ; le fichier des administrateurs. Le groupe `fossil` doit exister.
+# État à conserver : /var/lib/configmagic-hub (jetons, clés, demandes, clé des sessions, copies de la console) et /var/log/configmagic-hub.log.
 self: {
   config,
   pkgs,
@@ -84,9 +85,15 @@ self: {
       fi
     '');
   aReprendre = cfg.reprendre.jetons != null || cfg.reprendre.demandes != null || cfg.reprendre.console != null;
-  versFront = ''
-    reverse_proxy 127.0.0.1:${toString cfg.portFront} {
+  versHub = ''
+    reverse_proxy 127.0.0.1:${toString cfg.portHub} {
       header_up X-Real-IP {remote_host}
+    }
+  '';
+  # la connexion se fait au nom du hub : ses cookies et l'adresse de retour enregistrée chez le fournisseur sont les siens
+  connexion = ''
+    handle /auth/* {
+      redir https://${cfg.hostname}{uri} 307
     }
   '';
   # un ancien nom : ce que les programmes demandent est servi sur place (une redirection vers un autre hôte
@@ -94,12 +101,13 @@ self: {
   ancienSite = section: ''
     encode zstd gzip
     header Strict-Transport-Security "max-age=31536000"
+    ${connexion}
     handle /api/* {
       rewrite * /admin{uri}
-      ${versFront}
+      ${versHub}
     }
     handle /.well-known/configmagic {
-      ${versFront}
+      ${versHub}
     }
     handle {
       redir https://${cfg.hostname}${section}{uri} 307
@@ -109,13 +117,17 @@ self: {
   ancienDepots = ''
     encode zstd gzip
     header Strict-Transport-Security "max-age=31536000"
+    request_body {
+      max_size 200MB
+    }
+    ${connexion}
     @hub path / /f/* /logout /.well-known/configmagic /api/projects
     handle @hub {
-      ${versFront}
+      ${versHub}
     }
     handle {
       rewrite * /f{uri}
-      ${versFront}
+      ${versHub}
     }
   '';
   hotes = noms: site: lib.listToAttrs (lib.concatMap (n: [
@@ -134,102 +146,42 @@ self: {
     pname = "configmagic-hub";
     subPackage = "cmd/configmagic-hub";
   };
+  # le hub connecte les personnes lui-même (OpenID Connect) : aucun relais d'authentification devant lui
+  identifiants = "/run/credentials/configmagic-hub.service";
   configAuth = pkgs.writeText "configmagic-hub.json" (builtins.toJSON ({
-    auth = [
-      {
-        type = "header";
-        header = "X-Forwarded-Email";
-        trusted_proxies = ["127.0.0.1"];
-      }
-      {
-        type = "token";
-        tokens_file = cfg.fichierJetons;
-      }
-    ]
-    # pour l'annonce faite à `configmagic login` (/.well-known/configmagic) : les jetons porteurs, eux, sont vérifiés par oauth2-proxy et n'atteignent pas le hub
-    ++ lib.optional (cfg.audiencesJetons != []) {
-      type = "bearer";
-      issuer = cfg.issuerUrl;
-      audience = lib.head cfg.audiencesJetons;
-    };
+    auth =
+      [
+        {
+          type = "oidc";
+          issuer = cfg.issuerUrl;
+          client_id = cfg.clientId;
+          client_secret_file = "${identifiants}/oidc";
+          redirect_url = "https://${cfg.hostname}/auth/callback";
+          session_key_file = "${etat}/cle-session";
+          require_email_verified = true;
+        }
+        {
+          type = "token";
+          tokens_file = cfg.fichierJetons;
+        }
+      ]
+      # les jetons porteurs de `configmagic login`
+      ++ map (a: {
+        type = "bearer";
+        issuer = cfg.issuerUrl;
+        audience = a;
+        require_email_verified = true;
+      })
+      cfg.audiencesJetons;
   }
   // lib.optionalAttrs (cfg.audiencesJetons != []) {
     discovery.client_id = lib.head cfg.audiencesJetons;
   }));
-  amont = "http://127.0.0.1:${toString cfg.portHub}";
-  # tout en-tête d'identité venu du client est effacé
-  effacer = ''
-    proxy_set_header X-Auth-Request-Email "";
-    proxy_set_header X-Auth-Request-User "";
-    proxy_set_header X-Forwarded-User "";
-  '';
-  conf = pkgs.writeText "configmagic-hub-nginx.conf" ''
-    daemon off;
-    pid /run/configmagic-hub-front/nginx.pid;
-    error_log stderr;
-    events { worker_connections 256; }
-    http {
-      access_log off;
-      client_body_temp_path /run/configmagic-hub-front/body;
-      proxy_temp_path /run/configmagic-hub-front/proxy;
-      fastcgi_temp_path /run/configmagic-hub-front/fcgi;
-      uwsgi_temp_path /run/configmagic-hub-front/uwsgi;
-      scgi_temp_path /run/configmagic-hub-front/scgi;
-      client_max_body_size 200m;
-      # Basic n'est honoré qu'arrivé en https (X-Forwarded-Proto posé par Caddy)
-      map "$http_x_forwarded_proto:$http_authorization" $sync_basic { default 0; "~*^https:Basic " 1; }
-      map $sync_basic $basic_transmis { default ""; 1 $http_authorization; }
-      # limite de débit du seul chemin à jeton, par adresse cliente (clé vide : pas de limite)
-      map $sync_basic $cle_jeton { default ""; 1 $http_x_real_ip; }
-      limit_req_zone $cle_jeton zone=jeton:10m rate=10r/s;
-      limit_req_status 429;
-      # Cookies du SSO (jeton découpé en morceaux) + cookies de Fossil
-      client_header_buffer_size 16k;
-      large_client_header_buffers 4 32k;
-      server {
-        listen 127.0.0.1:${toString cfg.portFront};
-        limit_req zone=jeton burst=60 delay=30;
-        location = /_auth {
-          internal;
-          # un Basic (en https) ne passe pas par oauth2-proxy : le hub le vérifie, et ne reçoit alors aucune adresse
-          if ($sync_basic) { return 204; }
-          proxy_pass http://127.0.0.1:${toString cfg.portSso}/oauth2/auth;
-          proxy_pass_request_body off;
-          proxy_set_header Content-Length "";
-          proxy_set_header Host $http_host;
-          proxy_set_header X-Real-IP $remote_addr;
-          proxy_set_header X-Forwarded-Uri $request_uri;
-        }
-        location = /logout {
-          return 302 https://${cfg.hostname}/oauth2/sign_out?rd=${lib.escapeURL "${cfg.issuerUrl}/protocol/openid-connect/logout"};
-        }
-        # ce que le serveur dit de lui aux programmes, avant toute connexion (valeurs publiques)
-        location ~ ^(/admin)?/\.well-known/configmagic$ {
-          proxy_set_header Host $host;
-          proxy_set_header X-Forwarded-Email "";
-          proxy_set_header Authorization "";
-          proxy_set_header Cookie "";
-          ${effacer}
-          proxy_pass ${amont};
-        }
-        location @connexion {
-          if ($http_authorization != "") { return 401; }
-          return 302 https://${cfg.hostname}/oauth2/start?rd=https://${cfg.hostname}$request_uri;
-        }
-        location / {
-          auth_request /_auth;
-          error_page 401 = @connexion;
-          auth_request_set $courriel $upstream_http_x_auth_request_email;
-          # SEULE source de l'en-tête de confiance (vide : nginx ne l'envoie pas)
-          proxy_set_header X-Forwarded-Email $courriel;
-          proxy_set_header Authorization $basic_transmis;
-          proxy_set_header Host $host;
-          ${effacer}
-          proxy_read_timeout 300s;
-          proxy_pass ${amont};
-        }
-      }
-    }
+  # la clé des sessions est faite au premier démarrage ; la remplacer déconnecte tout le monde
+  cleSession = pkgs.writeShellScript "configmagic-hub-cle" ''
+    set -eu
+    umask 077
+    [ -s ${etat}/cle-session ] || ${pkgs.coreutils}/bin/head -c 48 /dev/urandom | ${pkgs.coreutils}/bin/base64 -w0 > ${etat}/cle-session
   '';
 in {
   imports = [./jetons.nix];
@@ -244,19 +196,15 @@ in {
       type = lib.types.str;
       description = "Émetteur OIDC (Keycloak).";
     };
-    issuerHote = lib.mkOption {
-      type = lib.types.str;
-      description = "Nom d'hôte de l'émetteur.";
-    };
     clientId = lib.mkOption {
       type = lib.types.str;
-      description = "Client Keycloak propre au hub ; adresse de retour : https://<hostname>/oauth2/callback.";
+      description = "Client Keycloak confidentiel propre au hub ; adresse de retour : https://<hostname>/auth/callback. Son secret est dans <dossierConfig>/hub-oidc-secret (root, 0600).";
     };
     audiencesJetons = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [];
       example = ["mon-client-cli"];
-      description = "Clients Keycloak dont les jetons porteurs (`configmagic login`) sont acceptés, en plus de clientId ; le premier est celui annoncé au programme (client public). Vide : jetons porteurs refusés, les programmes ne peuvent pas administrer.";
+      description = "Client Keycloak public dont les jetons porteurs (`configmagic login`) sont acceptés, et qui est annoncé aux programmes (un seul). Vide : jetons porteurs refusés, les programmes ne peuvent pas administrer.";
     };
     source = lib.mkOption {
       type = lib.types.either lib.types.path lib.types.package;
@@ -398,14 +346,6 @@ in {
       type = lib.types.port;
       description = "Port local du hub (127.0.0.1), à fournir.";
     };
-    portFront = lib.mkOption {
-      type = lib.types.port;
-      description = "Port local de l'nginx dédié, à fournir.";
-    };
-    portSso = lib.mkOption {
-      type = lib.types.port;
-      description = "Port local de l'oauth2-proxy dédié, à fournir.";
-    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -417,6 +357,10 @@ in {
       {
         assertion = !(partages && cfg.reprendre.jetons != null);
         message = "services.configmagic : avec jetonsPartages, les jetons sont déjà repris : retirer hub.reprendre.jetons.";
+      }
+      {
+        assertion = lib.length cfg.audiencesJetons <= 1;
+        message = "services.configmagic.hub.audiencesJetons : un seul client public.";
       }
       {
         assertion = baseNameOf cfg.demandes == "demandes";
@@ -440,7 +384,7 @@ in {
     systemd.tmpfiles.rules =
       [
         "f /var/log/configmagic-hub.log 0640 configmagic-hub fossil -"
-        "z ${etc}/oauth2-proxy-hub.env 0600 root root -"
+        "z ${etc}/hub-oidc-secret 0600 root root -"
       ]
       # le dossier des listes et celui de configuration ne sont déclarés ici que si le module admin ne le fait pas
       ++ lib.optionals (!((admin.enable or false) && admin.dossierConfig == etc)) [
@@ -475,7 +419,8 @@ in {
         Group = "fossil";
         SupplementaryGroups = lib.mkIf partages ["configmagic-jetons"];
         UMask = "0002";
-        ExecStartPre = lib.mkIf aReprendre "+${reprise}";
+        ExecStartPre = lib.optional aReprendre "+${reprise}" ++ ["${cleSession}"];
+        LoadCredential = "oidc:${etc}/hub-oidc-secret";
         ExecStart = lib.escapeShellArgs ([
             "${configmagic}/bin/configmagic-hub"
             "--config"
@@ -521,65 +466,6 @@ in {
       };
     };
 
-    systemd.services.configmagic-hub-front = {
-      description = "nginx devant ConfigMagic Hub (${cfg.hostname})";
-      after = ["configmagic-hub.service" "configmagic-hub-sso.service"];
-      wantedBy = ["multi-user.target"];
-      serviceConfig = {
-        ExecStartPre = "${pkgs.nginx}/bin/nginx -t -c ${conf} -e /dev/null";
-        ExecStart = "${pkgs.nginx}/bin/nginx -c ${conf} -e /dev/stderr";
-        RuntimeDirectory = "configmagic-hub-front";
-        DynamicUser = true;
-        Restart = "on-failure";
-        NoNewPrivileges = true;
-        ProtectSystem = "strict";
-        ProtectHome = true;
-        PrivateTmp = true;
-      };
-    };
-
-    systemd.services.configmagic-hub-sso = {
-      description = "oauth2-proxy (connexion Keycloak) devant ConfigMagic Hub ${cfg.hostname}";
-      after = ["network-online.target" "caddy.service"];
-      wants = ["network-online.target"];
-      wantedBy = ["multi-user.target"];
-      unitConfig.ConditionPathExists = ["${etc}/oauth2-proxy-hub.env"];
-      startLimitIntervalSec = 0;
-      serviceConfig = {
-        DynamicUser = true;
-        EnvironmentFile = "${etc}/oauth2-proxy-hub.env";
-        ExecStart = lib.concatStringsSep " " ([
-            "${pkgs.oauth2-proxy}/bin/oauth2-proxy"
-            "--provider=keycloak-oidc"
-            "--oidc-issuer-url=${cfg.issuerUrl}"
-            "--client-id=${cfg.clientId}"
-            "--redirect-url=https://${cfg.hostname}/oauth2/callback"
-            "--http-address=127.0.0.1:${toString cfg.portSso}"
-            "--upstream=static://202"
-            "--reverse-proxy=true"
-            "--email-domain=*" # tout compte : les droits sont décidés par le hub
-            "--user-id-claim=email"
-            "--code-challenge-method=S256"
-            "--cookie-name=_oauth2_proxy_hub"
-            "--cookie-secure=true"
-            "--cookie-httponly=true"
-            "--cookie-samesite=lax"
-            "--cookie-expire=8h"
-            "--skip-provider-button=true"
-            "--whitelist-domain=${cfg.issuerHote}"
-            "--whitelist-domain=${cfg.hostname}"
-            "--set-xauthrequest=true"
-          ]
-          ++ lib.optionals (cfg.audiencesJetons != []) (["--skip-jwt-bearer-tokens=true"] ++ map (a: "--oidc-extra-audience=${a}") cfg.audiencesJetons));
-        Restart = "on-failure";
-        RestartSec = "15s";
-        NoNewPrivileges = true;
-        ProtectSystem = "strict";
-        ProtectHome = true;
-        PrivateTmp = true;
-      };
-    };
-
     services.caddy.virtualHosts = lib.mkMerge [
       {
         "http://${cfg.hostname}".extraConfig =
@@ -589,20 +475,13 @@ in {
       }
       {
         ${cfg.hostname}.extraConfig = ''
-      encode zstd gzip
-      header Strict-Transport-Security "max-age=31536000"
-      handle /oauth2/* {
-        reverse_proxy 127.0.0.1:${toString cfg.portSso} {
-          header_up X-Real-IP {remote_host}
-          header_up X-Forwarded-Uri {uri}
-        }
-      }
-      handle {
-        reverse_proxy 127.0.0.1:${toString cfg.portFront} {
-          header_up X-Real-IP {remote_host}
-        }
-      }
-    '';
+          encode zstd gzip
+          header Strict-Transport-Security "max-age=31536000"
+          request_body {
+            max_size 200MB
+          }
+          ${versHub}
+        '';
       }
       (hotes cfg.anciensNoms.depots ancienDepots)
       (hotes cfg.anciensNoms.admin (ancienSite "/admin"))

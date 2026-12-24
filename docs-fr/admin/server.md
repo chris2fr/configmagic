@@ -109,7 +109,7 @@ Le serveur va chercher le document de découverte du fournisseur et ses clés de
   "session_hours": 8, "require_email_verified": true }
 ```
 
-Déclarez `redirect_url` (elle doit finir par `/auth/callback`) chez le fournisseur. Le déroulement est le code d'autorisation avec PKCE (S256), un `state` aléatoire et un `nonce` ; le jeton d'identité est vérifié comme un jeton bearer (signature, émetteur, audience = `client_id`, dates) et son nonce doit correspondre. `client_secret_file` (ou `client_secret_env`) est facultatif : omettez-le pour un client public. `session_key_file` (ou `session_key_env`) est obligatoire : au moins 32 octets que seul le serveur connaît, par exemple `openssl rand -base64 48 > session-key` en mode 0600 ; le changer déconnecte tout le monde. La session est un cookie qui ne contient que l'e-mail et quelques faits, signé avec cette clé, `HttpOnly`, `SameSite=Lax`, `Secure` (et préfixé `__Host-`) en https, valable `session_hours` (8 par défaut). Une personne dont la session manque, est altérée ou a expiré est simplement renvoyée se connecter ; les appels d'API reçoivent 401 au lieu d'une redirection. `/auth/logout` ne termine que la session de ConfigMagic : celle du fournisseur reste, donc se reconnecter est silencieux jusqu'à sa fin. Derrière un proxy qui termine le TLS, `redirect_url` reste l'adresse https publique. Un seul moyen `oidc` est accepté.
+Déclarez `redirect_url` (elle doit finir par `/auth/callback`) chez le fournisseur. Le déroulement est le code d'autorisation avec PKCE (S256), un `state` aléatoire et un `nonce` ; le jeton d'identité est vérifié comme un jeton bearer (signature, émetteur, audience = `client_id`, dates) et son nonce doit correspondre. `client_secret_file` (ou `client_secret_env`) est facultatif : omettez-le pour un client public. `session_key_file` (ou `session_key_env`) est obligatoire : au moins 32 octets que seul le serveur connaît, par exemple `openssl rand -base64 48 > session-key` en mode 0600 ; le changer déconnecte tout le monde. La session est un cookie qui ne contient que l'e-mail et quelques faits, signé avec cette clé, `HttpOnly`, `SameSite=Lax`, `Secure` (et préfixé `__Host-`) en https, valable `session_hours` (8 par défaut). Une personne dont la session manque, est altérée ou a expiré est simplement renvoyée se connecter ; les appels d'API reçoivent 401 au lieu d'une redirection. `/auth/logout` met fin à la session ConfigMagic, puis à celle du fournisseur s’il dit où (`end_session_endpoint`) ; déclarez-y `https://<hostname>/` comme adresse de retour après déconnexion. Derrière un proxy qui termine le TLS, `redirect_url` reste l'adresse https publique. Un seul moyen `oidc` est accepté.
 
 **Changement de comportement.** L'en-tête d'identité était cru de quiconque atteignait le port. Il n'est plus cru que des adresses de `trusted_proxies` (`--trusted-proxy`), par défaut cette machine (`127.0.0.1`, `::1`). Un proxy sur la même machine n'a rien à faire ; un proxy ailleurs ou dans un conteneur doit être nommé, sinon toutes les requêtes reçoivent 401.
 
@@ -284,14 +284,13 @@ La console, si on l’active (`--console-state-dir`), est à `/console/<nom>` ; 
 
 ### NixOS
 
-Le flake a un module, `nixosModules.hub`, qui fait tourner le hub derrière son propre nginx et oauth2-proxy, avec un hôte virtuel Caddy. Il peut cohabiter avec les modules `admin`, `acces` et `doors`.
+Le flake a un module, `nixosModules.hub`, qui fait tourner le hub, avec devant lui un hôte virtuel Caddy pour le HTTPS. Le hub connecte les personnes lui-même (le backend `oidc` plus haut) : pas de relais de connexion. Il peut cohabiter avec les modules `admin`, `acces` et `doors`.
 
 ```nix
 services.configmagic.hub = {
   enable = true;
   hostname = "hub.example.org";
   issuerUrl = "https://id.example.org/realms/x";
-  issuerHote = "id.example.org";
   clientId = "configmagic-hub";
   audiencesJetons = ["configmagic-cli"];   # pour `configmagic login`
   dossierConfig = "/etc/configmagic";
@@ -299,15 +298,13 @@ services.configmagic.hub = {
   rootFolder = "fossil";
   nouveauxProjets = true;
   portHub = 8301;
-  portFront = 8302;
-  portSso = 8303;
 };
 ```
 
 Avant de l’activer :
 
-- chez le service de connexion, un client confidentiel avec l’adresse de retour `https://<hostname>/oauth2/callback` ;
-- `<dossierConfig>/oauth2-proxy-hub.env` (root, 0600) avec `OAUTH2_PROXY_CLIENT_SECRET` et `OAUTH2_PROXY_COOKIE_SECRET` ;
+- chez le service de connexion, un client confidentiel avec l’adresse de retour `https://<hostname>/auth/callback`, et `https://<hostname>/` comme adresse après déconnexion ;
+- `<dossierConfig>/hub-oidc-secret` (root, 0600) : le secret de ce client. La clé qui signe les sessions est faite au premier démarrage ;
 - le fichier des administrateurs, et un groupe `fossil` qui peut écrire les dépôts.
 
 Les jetons de synchronisation et les clés d’accès faits sur un autre site d’administration ne sont pas repris : le hub a les siens.
