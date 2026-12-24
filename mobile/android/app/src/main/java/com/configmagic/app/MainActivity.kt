@@ -462,14 +462,15 @@ class MainActivity : AppCompatActivity() {
                 if (right == null || can.optBoolean(right, true)) m.add(1, id, Menu.NONE, title)
             }
             section(PAGE + 0, R.string.page_home)
-            section(PAGE + 1, R.string.history)
-            section(PAGE + 2, R.string.files, "files")
-            section(PAGE + 9, R.string.downloads, "files")
-            section(PAGE + 3, R.string.branches, "files")
-            section(PAGE + 4, R.string.tags, "files")
+            // the order of the desktop app's buttons
             section(PAGE + 5, R.string.tickets, "tickets")
             section(PAGE + 6, R.string.wiki, "wiki")
             section(PAGE + 7, R.string.forum, "forum")
+            section(PAGE + 9, R.string.downloads, "files")
+            section(PAGE + 2, R.string.files, "files")
+            section(PAGE + 1, R.string.history)
+            section(PAGE + 3, R.string.branches, "files")
+            section(PAGE + 4, R.string.tags, "files")
             // only where the server says so: an older one knows no chat
             if (can.optBoolean("chat")) section(PAGE + 8, R.string.chat)
             m.add(2, FOSSIL_UI, Menu.NONE, R.string.open_fossil)

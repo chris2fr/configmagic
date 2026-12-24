@@ -670,14 +670,19 @@ class RepoScreen(
                 if (a.optString("description").isNotEmpty()) c.text(a.optString("description"))
                 a.optJSONObject("can")?.let { can ->
                     rights(can)
-                    if (can.optBoolean("files")) c.row(s(R.string.files)) { into(Page.Files()) }
-                    if (can.optBoolean("files")) c.row(s(R.string.downloads)) { into(Page.Downloads) }
-                    if (can.optBoolean("wiki")) c.row(s(R.string.wiki)) { into(Page.Wiki) }
+                    // the order of the desktop app's buttons
                     if (can.optBoolean("tickets")) c.row(s(R.string.tickets)) { into(Page.Tickets) }
+                    if (can.optBoolean("wiki")) c.row(s(R.string.wiki)) { into(Page.Wiki) }
                     if (can.optBoolean("forum")) c.row(s(R.string.forum)) { into(Page.Forum) }
-                    if (can.optBoolean("chat")) c.row(s(R.string.chat)) { into(Page.Chat) }
+                    if (can.optBoolean("files")) c.row(s(R.string.downloads)) { into(Page.Downloads) }
+                    if (can.optBoolean("files")) c.row(s(R.string.files)) { into(Page.Files()) }
                 }
                 c.row(s(R.string.history)) { into(Page.History) }
+                a.optJSONObject("can")?.let { can ->
+                    if (can.optBoolean("files")) c.row(s(R.string.branches)) { into(Page.Branches) }
+                    if (can.optBoolean("files")) c.row(s(R.string.tags)) { into(Page.Tags) }
+                    if (can.optBoolean("chat")) c.row(s(R.string.chat)) { into(Page.Chat) }
+                }
             }
             Page.History -> a.list("entries").let { list -> c.nothing(list); list.forEach { c.entry(it) } }
             is Page.Checkin -> {
