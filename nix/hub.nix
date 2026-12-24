@@ -451,13 +451,15 @@ in {
         "d ${etc} 0750 root fossil -"
         "d ${cfg.listes} 2770 configmagic-hub fossil -"
         "z ${cfg.administrateurs} 0640 root fossil -"
+        # les listes écrites par l'ancien site d'administration reviennent au hub (son utilisateur disparaît)
+        "z ${cfg.listes}/*.txt 0640 configmagic-hub fossil -"
       ]
       ++ lib.optionals (lib.hasPrefix "${etat}/" cfg.demandes) [
         "d ${etat} 0750 configmagic-hub fossil -"
         "d ${cfg.demandes} 2770 configmagic-hub fossil -"
       ]
-      # droits des dépôts, quand plus aucune porte (module doors) ne les pose
-      ++ lib.optionals (portes == {}) [
+      # droits des dépôts, quand plus aucune porte active (module doors) ne les pose
+      ++ lib.optionals (lib.filterAttrs (_: p: p.enable or true) portes == {}) [
         "d ${cfg.depots} 2770 configmagic-hub fossil -"
         "z ${cfg.depots}/*.fossil 0660 - fossil -"
         "z ${cfg.depots}/*/*.fossil 0660 - fossil -"
