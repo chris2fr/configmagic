@@ -2,7 +2,46 @@
 
 <img src="img/logo.svg" alt="The ConfigMagic cat, in a tall striped hat, holding a glowing staff" width="240" style="float:right;margin:0 0 1rem 1rem">
 
-[ConfigMagic.com](https://www.configmagic.com/) is a website for configuration management of all kinds!
+[ConfigMagic.com](https://www.configmagic.com/) is a ubiquiteous web notebook based on Fossil-SCM, an in**dustrial self-replicating computer-project-oriented management system. 
+
+**Industrial**: Configmagic is based on Fossil-SCM. Fossil-SCM is uses SQLite and is developped for SQLite product development. SQLite is used by Airbus on the airplanes and basically everywhere on the web. The design choices are such that the notebooks are robust and accessible with basic fossil-scm. This gives some garantee. You can always open a Configmagic notebook with basic Fossil. 
+
+**Practical**: Configmagic uses everything Fossil-SCM: tickets, wiki, forum, chat, unversioned files, and source-code management with tags and branches. Unlike Git that only replicates the source code, Fossil synchronizes all project artifacts as a base feature of the software. This means that if you have your notebook Fossil file, you have everything locally in that file.
+
+**Ubiquietous**: Configmagic uses the internal Fossil-SCM synchronisation mechanism. A Configmagic Fossil-SCM (.fossil) file can be on the server (for remote access from anywhere though the web) AND on your local computer for you to have and cherish. The .fossil file used by Configmagic has all you need and can be opened with the base Fossil-SCM application.
+
+**Open-Source Free and Libre Software**: Fossil-SCM comes from SQLite and its own industrial project management in full free-and-libre open-source. There is no paid version. It is used by top actors who respect the open-source free-and-libre philosophy. You get the reassurance of being future-proof and not linked to any one vendor. Fossil-SCM will always be there even if Configmagic should not be continued.
+
+## Architecture of Configmagic Fossil-SCM
+
+At a most basic level, you could just download Fossil-SCM and you have everything you need. 
+
+```bash
+fossil ui -R /path/to/my_fossil_file.fossil
+```
+
+ConfigMagic is actually a more robust infrastructure for convenience of manipulating that Fossil-SCM file with the following components.
+
+1. configmagic (or configmagic.exe): a command-line program that wraps fossil (from fossil-scm.org)
+2. configmagic-server (or .exe, but probably a better name would be configmagic-hub): a server for multiple .fossil files on in a folder served through a web interface with single sign-on and other features. It contains the following applications : fossil (hub or portal may be a better name) for listing all the fossil repositories (notebooks) available to the user ; admin for per-project or configmagic-wide configuration ; access to ask for or allow access to projects or even create a new project ; console for editing text files (but better in ConfigMagic, I think)
+3. ConfigMagic or ConfigMagic.exe : A GUI application for Linux, Windows (alpha), and (in the future) Mac allowing users to interact with the .fossil projects.
+4. ConfigMagic mobile application for Android (beta) and (in the future) iOS: Mostly distant only read-write access from a smartphone through-the-web
+5. Configmagic plugins for VS-Code, Firefox and Chrome: These plugins are in beta
+
+Both the Configmagic client application and the Configmagic Hub can be run independantly without needing the other. They work together well though, and garantee perfect duplication.
+
+## Services provided by ConfigMagic
+
+ConfigMagic runs a configmagic-server (to rename configmagic-hub, note to self) here:
+
+- fossil.configmagic.com
+- access.configmagic.com
+- admin.configmagic.com
+- console.configmagic.com
+
+You can run you own Configmagic Hub with the opensource software. By default, the ConfigMagic software we package points to our Configmagic Hub, but users can change that in their application parameters. 
+
+## Uses for Configmagic Fossil-SCM
 
 Now where did I put that? What was that password again? Did I do that? ConfigMagic tries to answer these questions we ask ourselves, our providers, our coworkers and more. Ambitions of this website are to :
 
