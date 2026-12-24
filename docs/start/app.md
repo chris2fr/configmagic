@@ -23,7 +23,7 @@ On the left are your projects, then **My account**, **Open Existing** (the openi
 
 A project has three tabs: **Local** (the copy on this computer; a project opens on it), **Remote** (the project on the server) and **Settings** (this project’s **Auto-sync**). Local and Remote each show what the project holds (tickets, wiki, files, history and so on, [below](#what-local-and-remote-show)), with **Local Admin** or **Remote Admin** at the end of the row (**Open folder with**, to use another program for this project’s folder, is in **Local Admin**). Settings for the whole app are under **ConfigMagic Settings**, below **My account**.
 
-Below your projects, **On the server** lists those of the server that are not on this computer yet. Opening one shows **Remote**, with **Clone from server** and what the server holds.
+Under **My account** in the menu, one list opens the projects cloned on this computer; a second, **Available on the server**, lists those of the server that are not here yet. Choosing one there shows **Remote**, with **Clone from server** and what the server holds.
 
 **Names.** A project’s name is its key everywhere: in the list, as the name of its `.fossil` file, on the server and on its access pages. It has only lowercase letters, digits, `_` `-` `.`, and begins with a letter or a digit; the fields let nothing else be typed. Its title, under **Fossil File → Details**, is free text.
 

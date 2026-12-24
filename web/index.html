@@ -79,6 +79,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   .art { display:flex; align-items:flex-end; justify-content:center; gap:2%; margin:8vh auto 0; max-width:560px; }
   .art-dog { width:40%; min-width:0; } .art-cat { width:36%; min-width:0; } .art-mouse { width:13%; min-width:0; } .art-bug { width:7%; min-width:0; }
   .actions { display:flex; flex-direction:column; gap:8px; margin:20px 0 8px; }
+  .actions select { width:100%; margin:0; min-width:0; }
   .actions button { width:100%; text-align:start; margin:0; } .actions.browser { margin-top:0; } .actions button[hidden] { display:none; } .actions button[aria-current] { border-color:var(--accent); box-shadow:inset 3px 0 var(--accent); font-weight:600; }
   .badge { font-size:11px; border:1px solid var(--line); border-radius:999px; padding:0 8px; align-self:center; color:var(--muted); }
   /* Save and Clear stay in reach at the bottom of a long form */
@@ -163,9 +164,10 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <div class="lang" role="group" aria-label="Language"><button id="lang-en" onclick="setLang('en')">EN</button><button id="lang-fr" onclick="setLang('fr')">FR</button><button id="lang-ru" onclick="setLang('ru')">RU</button><button id="lang-ar" onclick="setLang('ar')">AR</button></div>
   <p class="muted side-sites" id="side-version"></p>
   <button id="newver" hidden></button>
-  <div id="groups" role="group" aria-label="Projects"></div>
   <nav class="actions" aria-label="Actions">
     <button type="button" data-page="signin" id="signin">My account</button>
+    <select id="pick-local" aria-label="Cloned projects"></select>
+    <select id="pick-server" aria-label="Available on the server" hidden></select>
     <button type="button" id="prefs">ConfigMagic Settings</button>
     <button type="button" data-page="open">Open Existing</button>
     <button type="button" data-page="clone">Clone from Server</button>
@@ -485,13 +487,7 @@ function chatRead(name, messages) {
   if (chatNew[name]) { delete chatNew[name]; chatMarks(); }
 }
 function chatMarks() {
-  for (const b of document.querySelectorAll('#groups .group')) {
-    let m = b.querySelector('.chatbadge');
-    const n = chatNew[b.dataset.g];
-    if (!n) { if (m) m.remove(); continue; }
-    if (!m) { m = document.createElement('span'); m.className = 'badge chatbadge'; b.append(m); }
-    m.textContent = '💬 ' + n; m.setAttribute('aria-label', n + ' ' + t('new chat messages'));
-  }
+  fillPicks();
   markRemote();
   const b = document.querySelector('#basenav [data-page=chat]');
   if (b) { const m = b.querySelector('.mark'); if (m) m.remove(); if (cur && chatNew[cur]) b.append(el('b', { class: 'mark' }, String(chatNew[cur]))); }
@@ -523,12 +519,8 @@ async function watchChat() {
 }
 const loadGroups = guard(async () => {
   const gs = await api('groups');
-  $('groups').innerHTML = gs.map(g => `<button type="button" class="group ${g.name === cur ? 'sel' : ''}" data-g="${esc(g.name)}" title="${esc(g.dir)}"${g.name === cur ? ' aria-current="true"' : ''}><span>${esc(g.name)}</span>${g.changed ? `<span class="badge" aria-label="${g.changed} ${t('pending changes')}">${g.changed}</span>` : ''}</button>`).join('') || '<p class="muted">' + t('No projects yet.') + '</p>';
-  if (serverList.length) {
-    $('groups').insertAdjacentHTML('beforeend', `<p class="muted side-head">${t('On the server')}</p>` + serverList.map(p => `<button type="button" class="remoteonly ${p.path === curServer ? 'sel' : ''}" data-s="${esc(p.path)}" title="${esc(p.url)}"${p.path === curServer ? ' aria-current="true"' : ''}>${esc(p.name)}</button>`).join(''));
-    document.querySelectorAll('.remoteonly').forEach(e => e.onclick = () => selectServer(e.dataset.s));
-  }
-  document.querySelectorAll('.group').forEach(e => e.onclick = () => select(e.dataset.g));
+  localList = gs;
+  fillPicks();
   chatMarks();
   // the open screen's list of projects already here (gone once a project is shown)
   if ($('start-project')) {
@@ -538,6 +530,18 @@ const loadGroups = guard(async () => {
   }
 });
 
+// The menu's two lists: the projects cloned here, and those the server offers.
+let localList = [];
+function fillPicks() {
+  const mark = g => (g.changed ? ` · ${g.changed} ${t('pending changes')}` : '') + (chatNew[g.name] ? ` · 💬 ${chatNew[g.name]}` : '');
+  const fill = (sel, head, items, value) => {
+    sel.innerHTML = `<option value="">${esc(head)}</option>` + items.map(([v, label, tip]) => `<option value="${esc(v)}" title="${esc(tip)}">${esc(label)}</option>`).join('');
+    sel.value = items.some(i => i[0] === value) ? value : '';
+  };
+  fill($('pick-local'), localList.length ? `${t('Cloned projects')} (${localList.length})` : t('No projects yet.'), localList.map(g => [g.name, g.name + mark(g), g.dir]), cur);
+  fill($('pick-server'), `${t('Available on the server')} (${serverList.length})`, serverList.map(p => [p.path, p.name, p.url]), curServer);
+  $('pick-server').hidden = !serverList.length;
+}
 // the open screen's list of projects that can be cloned from the hub server
 let serverList = [], signinAt = '';
 async function loadServerProjects() {
@@ -587,6 +591,8 @@ function showPage(id) {
   $('headsync').hidden = true;
   $('view').hidden = PAGES.includes(id);
   for (const p of PAGES) $('page-' + p).hidden = p !== id;
+  // on another page, choosing the same project again must still open it
+  if (id !== 'open') $('pick-local').value = $('pick-server').value = '';
   document.querySelectorAll('aside [data-page]').forEach(b => { if (b.dataset.page === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
 }
 function goPage(id, field) {
@@ -1905,6 +1911,8 @@ $('clone-reload').onclick = guard(async () => { toast('Loading…'); await loadS
 $('clone-signin-go').onclick = guard(() => openSignin(signinAt));
 $('prefs').onclick = () => openSettings();
 $('gohome').onclick = () => showHome();
+$('pick-local').onchange = e => { if (e.target.value) select(e.target.value); };
+$('pick-server').onchange = e => { if (e.target.value) selectServer(e.target.value); };
 // the side bar stays as the person left it
 const phone = matchMedia('(max-width: 720px)');
 function showSide(on) { $('app').classList.toggle('noside', !on); $('sidetoggle').setAttribute('aria-expanded', on); }

@@ -23,7 +23,7 @@ Les applications ne sont pas encore signées, d'où ces avertissements. Le tél�
 
 Un projet a trois onglets : **Local** (la copie de cet ordinateur ; c’est sur lui qu’un projet s’ouvre), **Distant** (le projet sur le serveur) et **Réglages** (la **synchronisation automatique** de ce projet). Local et Distant montrent chacun ce que contient le projet (tickets, wiki, fichiers, historique, etc., [plus bas](#ce-que-montrent-local-et-distant)), avec **Administration locale** ou **Administration distante** au bout de la rangée (**Ouvrir le dossier avec**, pour un autre programme pour le dossier de ce projet, est dans **Administration locale**). Les réglages de toute l’application sont sous **Réglages ConfigMagic**, sous **Mon compte**. La synchronisation automatique demande une copie de travail, son fichier de dépôt et un serveur ; l’onglet dit ce qui manque.
 
-Sous vos projets, **Sur le serveur** liste ceux du serveur qui ne sont pas encore sur cet ordinateur. En ouvrir un montre **Distant**, avec **Cloner depuis le serveur** et ce que contient le serveur.
+Sous **Mon compte** dans le menu, une liste ouvre les projets clonés sur cet ordinateur ; une seconde, **Disponibles sur le serveur**, liste ceux du serveur qui n’y sont pas encore. En choisir un montre **Distant**, avec **Cloner depuis le serveur** et ce que contient le serveur.
 
 **Les noms.** Le nom d’un projet est sa clé partout : dans la liste, comme nom de son fichier `.fossil`, sur le serveur et sur ses pages d’accès. Il ne contient que des minuscules, des chiffres, `_` `-` `.`, et commence par une lettre ou un chiffre ; les champs ne laissent rien taper d’autre. Son titre, sous **Fichier Fossil → Détails**, est libre.
 
