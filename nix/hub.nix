@@ -25,7 +25,7 @@ self: {
   admin = config.services.configmagic.admin or {};
   public = config.services.configmagic.public or {};
   portes = config.services.configmagic.projects or {};
-  anciens = cfg.anciensNoms.depots ++ cfg.anciensNoms.admin ++ cfg.anciensNoms.acces ++ cfg.anciensNoms.console ++ cfg.anciensNoms.publics ++ cfg.anciensNoms.site;
+  anciens = cfg.anciensNoms.depots ++ cfg.anciensNoms.admin ++ cfg.anciensNoms.acces ++ cfg.anciensNoms.console ++ cfg.anciensNoms.publics ++ cfg.anciensNoms.site ++ lib.attrNames cfg.anciensNoms.projets;
   console = config.services.configmagic.console or {};
   vitrine = config.services.configmagic.site or {};
   # les noms encore servis par un autre module : Caddy mêlerait les deux configurations
@@ -35,7 +35,7 @@ self: {
     ++ lib.optional (public.enable or false) public.hostname
     ++ lib.optional (console.enable or false) console.hostname
     ++ lib.optionals (vitrine.enable or false) [vitrine.apex vitrine.www]
-    ++ lib.mapAttrsToList (_: p: p.hostname) portes;
+    ++ lib.mapAttrsToList (_: p: p.hostname) (lib.filterAttrs (_: p: p.enable or true) portes);
   # reprise, une seule fois, de l'état des services remplacés (lancé par root, avant le hub)
   reprise = pkgs.writeShellScript "configmagic-hub-reprise" (''
       set -eu
@@ -129,6 +129,23 @@ self: {
     }
     handle {
       rewrite * /f{uri}
+      ${versHub}
+    }
+  '';
+  # l'ancien nom d'un seul projet (porte) : ses clones parlent à la racine, qui est le projet
+  ancienProjet = projet: ''
+    encode zstd gzip
+    header Strict-Transport-Security "max-age=31536000"
+    request_body {
+      max_size 200MB
+    }
+    ${connexion}
+    @hub path /f/* /logout /.well-known/configmagic /api/projects
+    handle @hub {
+      ${versHub}
+    }
+    handle {
+      rewrite * /f/${projet}{uri}
       ${versHub}
     }
   '';
@@ -331,6 +348,12 @@ in {
         example = ["acces.example.org"];
         description = "Anciens noms de la page des demandes d'accès : /api est servi sur place, le reste renvoie à /admin/permissions.";
       };
+      projets = lib.mkOption {
+        type = lib.types.attrsOf (lib.types.strMatching "[a-z0-9][a-z0-9._-]*");
+        default = {};
+        example = {"essai.example.org" = "essai";};
+        description = "Anciens noms d'un seul projet (porte) : nom d'hôte -> projet, servi ensuite comme /f/<projet>. Désactiver la porte correspondante.";
+      };
       publics = lib.mkOption {
         type = lib.types.listOf lib.types.str;
         default = [];
@@ -522,6 +545,7 @@ in {
         '';
       }
       (hotes cfg.anciensNoms.depots ancienDepots)
+      (lib.mkMerge (lib.mapAttrsToList (nom: projet: hotes [nom] (ancienProjet projet)) cfg.anciensNoms.projets))
       (hotes cfg.anciensNoms.admin (ancienSite "/admin"))
       (hotes cfg.anciensNoms.acces (ancienSite "/admin/permissions"))
       (hotes cfg.anciensNoms.console (ancienSite "/console"))

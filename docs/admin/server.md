@@ -340,6 +340,8 @@ services.configmagic.hub = {
     acces = ["acces.example.org"];
     console = ["console.example.org"];
     publics = ["public.example.org"];
+    # the address of one project alone (its gate turned off)
+    projets."essai.example.org" = "essai";
   };
   reprendre = {
     # jetons = "/var/lib/configmagic-admin/jetons.json";   # without jetonsPartages

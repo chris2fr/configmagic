@@ -341,6 +341,8 @@ services.configmagic.hub = {
     acces = ["acces.example.org"];
     console = ["console.example.org"];
     publics = ["public.example.org"];
+    # l’adresse d’un seul projet (sa porte désactivée)
+    projets."essai.example.org" = "essai";
   };
   reprendre = {
     # jetons = "/var/lib/configmagic-admin/jetons.json";   # sans jetonsPartages
