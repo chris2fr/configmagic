@@ -153,11 +153,21 @@ func ListServerProjects() ServerProjects {
 func keyFromServer(name, hub string) string {
 	name = strings.ReplaceAll(name, "~", "/")
 	if u, err := url.Parse(hub); err == nil {
-		if folder, _, _ := strings.Cut(u.Hostname(), "."); folder != "" {
+		if folder := serverFolder(u); folder != "" {
 			name = strings.TrimPrefix(name, folder+"/")
 		}
 	}
 	return Slug(strings.ReplaceAll(name, "/", "-"))
+}
+
+// serverFolder is the folder of projects that is not part of their names: the one named like
+// the server's own host, and on ConfigMagic's hub the folder it had as fossil.configmagic.com.
+func serverFolder(u *url.URL) string {
+	if isDefaultServer(u.Host) {
+		return "fossil"
+	}
+	folder, _, _ := strings.Cut(u.Hostname(), ".")
+	return folder
 }
 
 // projectAddress is where a listed project is served. The administration server lists a
@@ -172,10 +182,12 @@ func projectAddress(cloneURL, hub, name string) string {
 	if err != nil {
 		return address
 	}
-	folder, _, _ := strings.Cut(u.Hostname(), ".")
-	if strings.HasPrefix(name, folder+"/") && strings.HasPrefix(u.Path, "/"+folder+"/") {
-		u.Path, u.RawPath = strings.TrimPrefix(u.Path, "/"+folder), ""
-		return u.String()
+	folder := serverFolder(u)
+	for _, under := range []string{"/", "/f/"} { // the hub serves projects under /f/
+		if strings.HasPrefix(name, folder+"/") && strings.HasPrefix(u.Path, under+folder+"/") {
+			u.Path, u.RawPath = under+strings.TrimPrefix(u.Path, under+folder+"/"), ""
+			return u.String()
+		}
 	}
 	return address
 }
@@ -187,7 +199,14 @@ func remoteKey(address string) string {
 	if err != nil || u.Host == "" {
 		return ""
 	}
-	return strings.ToLower(u.Host) + "/" + strings.TrimSuffix(strings.Trim(u.Path, "/"), ".fossil")
+	host, path := strings.ToLower(u.Host), strings.TrimSuffix(strings.Trim(u.Path, "/"), ".fossil")
+	// ConfigMagic's server had another name, and another path, for the same projects
+	if isDefaultServer(host) {
+		if d, err := url.Parse(DefaultServer); err == nil {
+			host, path = d.Host, strings.TrimPrefix(strings.TrimPrefix(path, "f/"), "fossil/")
+		}
+	}
+	return host + "/" + path
 }
 
 // SetCloneServer makes address the hub server, keeping the other settings.

@@ -798,6 +798,8 @@ async function drawBase() {
     return;
   }
   if (page.p === 'repofile') { view.replaceChildren(); fileScreen(mine.group); return; }
+  // on this computer, Files is the working folder alone: one list, not a second one of the committed copy
+  if (page.p === 'files' && !page.ref && mine.where === 'local' && $('local-work')) { view.replaceChildren(); return; }
   view.replaceChildren(note('…'));
   // the records are read from the working folder on this computer, not asked of a server
   if (page.p === 'cmdb') {
@@ -1229,7 +1231,7 @@ function localSides() {
   if (!$('local-work')) return;
   const p = localSection();
   $('local-work').hidden = p !== 'files'; $('local-file').hidden = p !== 'repofile';
-  $('panel-changes').classList.toggle('side', p === 'files');
+  $('panel-changes').classList.toggle('side', p === 'files' && !!base && base.stack.length > 1); // a file is open beside the folder
 }
 // where the views are on screen now: 'local', 'remote', '' (a project with no copy: either), or null
 function baseShown() {
@@ -1711,7 +1713,11 @@ function wireLocal(name) {
       b.onclick = () => { workPath += d + '/'; draw(); };
       return el('li', {}, b, n.changed ? badge(n.changed + ' ' + t('changed')) : '', n.untracked ? badge(n.untracked + ' ' + t('untracked')) : '');
     }).concat(here.map(([file, f]) => {
-      const li = el('li', {}, el('span', {}, '📄 ' + file), f.state ? badge(t(f.state)) : '');
+      // a file the project holds opens as last committed
+      const known = f.state !== 'untracked' && f.state !== 'added' && f.state !== 'missing';
+      const label = known ? el('button', { type: 'button', class: 'link' }, '📄 ' + file) : el('span', {}, '📄 ' + file);
+      if (known) label.onclick = () => { if (base && base.where === 'local') { base.stack = [{ p: 'files' }]; baseGo({ p: 'file', ref: '', name: f.path }); } };
+      const li = el('li', {}, label, f.state ? badge(t(f.state)) : '');
       if (f.state === 'untracked') { const b = el('button', { type: 'button', class: 'link' }, t('Add')); b.setAttribute('aria-label', t('Add') + ' ' + file); b.onclick = guard(async () => { await api('track', { group: name, body: { files: [f.path] } }, true); select(name); }); li.append(' ', b); }
       return li;
     }));
