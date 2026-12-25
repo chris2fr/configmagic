@@ -5,9 +5,9 @@ Every screen of the desktop app, and the tabs inside each. The same screens open
 ```text
 ConfigMagic
 │
-├── Left column
+├── Start screen (buttons)
 │   ├── Start screen ............... click the logo, recent projects
-│   ├── My account ................. sign in, sign out, another server
+│   ├── Your login, or Sign in to Hub .. sign in, sign out, another server
 │   ├── Projects cloned here ....... opens a project            ↻ rereads both lists
 │   ├── Available on the server .... opens a project not here yet
 │   ├── ConfigMagic Settings
@@ -24,7 +24,7 @@ ConfigMagic
 │
 ├── An open project
 │   │
-│   ├── Left column (replaces ConfigMagic’s)
+│   ├── Project start screen, top bar
 │   │   ├── ← ConfigMagic
 │   │   ├── Tickets · Wiki · Forum · Downloads · Files · History · Branches · Tags
 │   │   ├── Chat (Remote only) · CMDB (Local only, alpha)

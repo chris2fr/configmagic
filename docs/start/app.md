@@ -19,9 +19,9 @@ The apps are not code-signed yet, which is why the warnings appear. The download
 
 ## The window
 
-On the left are your projects, then **My account**, **ConfigMagic Settings**, **Projects** (tabs: **Remote**, **Local**, **Open Folder**, **Import File**) and **Open in browser**. **☰** hides and shows this column.
+The start screen holds your cloned and available projects, your account button (your login, or **Sign in to Hub**; behind it your projects and useful links), **ConfigMagic Settings**, **Projects** (tabs: **Remote**, **Local**, **Open Folder**, **Import File**), the language and **Open in browser**. Pointing at a button says what it does in the bar at the bottom.
 
-Opening a project changes the left column: it holds that project’s views (tickets, wiki, files, history and so on, [below](#what-local-and-remote-show)), **Local Admin** or **Hub Admin**, **Project Settings**, and **← ConfigMagic** to go back. At the top, **Remote** is the project on the server and **Local** the copy on this computer (a project with a copy opens on it). A project that is only on the server has **Clone** on its **Local** tab; one that has no server has **Link with Hub** on its **Remote** tab. **Open folder with**, to use another program for this project’s folder, is in **Local Admin**. **Project Settings** and **Hub Admin** open a window with the two as tabs.
+A project has a start screen too: its views (tickets, wiki, files, history and so on, [below](#what-local-and-remote-show)) with **Local Admin** or **Hub Admin**; the project’s name leads back to it. **Project Settings** is at the top right and **← ConfigMagic** at the top left. At the top, **Remote** is the project on the server and **Local** the copy on this computer (a project opens on **Remote**). A project that is only on the server has **Clone** on its **Local** tab; one that has no server has **Link with Hub** on its **Remote** tab. **Open folder with**, to use another program for this project’s folder, is in **Local Admin**. **Project Settings** and **Hub Admin** open a window with the two as tabs.
 
 Under **My account** in the menu, one list opens the projects cloned on this computer; a second, **Available on the server**, lists those of the server that are not here yet. Choosing one there shows **Remote**, with **Clone from server** and what the server holds.
 

@@ -30,18 +30,59 @@ func AskHub(dir string) (HubAnswer, error) {
 	if err != nil || len(code) != 1 {
 		return out, errors.New("this folder is not a project")
 	}
+	call, err := hubRequests()
+	if err != nil {
+		return out, err
+	}
+	var found struct {
+		Match *struct {
+			Name     string `json:"name"`
+			CloneURL string `json:"clone_url"`
+			Access   bool   `json:"access"`
+		} `json:"match"`
+	}
+	status, err := call("GET", "/match?code="+url.QueryEscape(code[0]), "", &found)
+	switch {
+	case status == http.StatusNotFound:
+		return HubAnswer{State: "unsupported"}, nil
+	case status == http.StatusUnauthorized || status == http.StatusForbidden:
+		return out, errors.New("sign in to the Hub first (My account)")
+	case err != nil || status != http.StatusOK:
+		return out, errors.New("the Hub could not be asked")
+	case found.Match == nil:
+		return HubAnswer{State: "new"}, nil
+	}
+	m := found.Match
+	out.Name = m.Name
+	if !m.Access {
+		body, _ := json.Marshal(map[string]string{"project": m.Name, "message": "Asked from ConfigMagic by a holder of a copy."})
+		if status, err := call("POST", "", string(body), nil); err != nil || status != http.StatusOK {
+			return out, errors.New("the Hub could not be asked")
+		}
+		out.State = "requested"
+		return out, nil
+	}
+	if _, err := SetRemote(dir, projectAddress(m.CloneURL, CloneBase(), m.Name)); err != nil {
+		return out, err
+	}
+	out.State = "linked"
+	return out, nil
+}
+
+// hubRequests asks the Hub's request pages as the person signed in; at is what follows api/request.
+func hubRequests() (func(method, at, body string, into any) (int, error), error) {
 	admin, _ := AdminSite()
 	a, err := url.Parse(admin)
 	if err != nil || a.Host == "" || (a.Scheme != "https" && !(a.Scheme == "http" && isLoopbackHost(a.Hostname()))) {
-		return out, errors.New("no Hub is set: set one in ConfigMagic Settings")
+		return nil, errors.New("no Hub is set: set one in ConfigMagic Settings")
 	}
 	tok, _, err := TokenFor(context.Background(), a.Host)
 	if err != nil {
-		return out, errors.New("sign in to the Hub first (My account)")
+		return nil, errors.New("sign in to the Hub first (My account)")
 	}
 	base := strings.TrimRight(admin, "/") + "/api/request"
-	call := func(method, at, body string, into any) (int, error) {
-		req, err := http.NewRequest(method, at, strings.NewReader(body))
+	return func(method, at, body string, into any) (int, error) {
+		req, err := http.NewRequest(method, base+at, strings.NewReader(body))
 		if err != nil {
 			return 0, err
 		}
@@ -60,38 +101,19 @@ func AskHub(dir string) (HubAnswer, error) {
 			err = json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(into)
 		}
 		return resp.StatusCode, err
+	}, nil
+}
+
+// HubAdmin tells whether the person signed in administers the Hub or one of its projects, so
+// that administration is only offered to them. Unknown counts as no.
+func HubAdmin() bool {
+	call, err := hubRequests()
+	if err != nil {
+		return false
 	}
-	var found struct {
-		Match *struct {
-			Name     string `json:"name"`
-			CloneURL string `json:"clone_url"`
-			Access   bool   `json:"access"`
-		} `json:"match"`
+	var who struct {
+		Admin bool `json:"admin"`
 	}
-	status, err := call("GET", base+"/match?code="+url.QueryEscape(code[0]), "", &found)
-	switch {
-	case status == http.StatusNotFound:
-		return HubAnswer{State: "unsupported"}, nil
-	case status == http.StatusUnauthorized || status == http.StatusForbidden:
-		return out, errors.New("sign in to the Hub first (My account)")
-	case err != nil || status != http.StatusOK:
-		return out, errors.New("the Hub could not be asked")
-	case found.Match == nil:
-		return HubAnswer{State: "new"}, nil
-	}
-	m := found.Match
-	out.Name = m.Name
-	if !m.Access {
-		body, _ := json.Marshal(map[string]string{"project": m.Name, "message": "Asked from ConfigMagic by a holder of a copy."})
-		if status, err := call("POST", base, string(body), nil); err != nil || status != http.StatusOK {
-			return out, errors.New("the Hub could not be asked")
-		}
-		out.State = "requested"
-		return out, nil
-	}
-	if _, err := SetRemote(dir, projectAddress(m.CloneURL, CloneBase(), m.Name)); err != nil {
-		return out, err
-	}
-	out.State = "linked"
-	return out, nil
+	status, err := call("GET", "/who", "", &who)
+	return err == nil && status == http.StatusOK && who.Admin
 }

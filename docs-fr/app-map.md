@@ -5,9 +5,9 @@ Tous les écrans de l’application de bureau, et les onglets de chacun. Les mê
 ```text
 ConfigMagic
 │
-├── Colonne de gauche
+├── Écran d’accueil (boutons)
 │   ├── Écran d’accueil ............ cliquer sur le logo, projets récents
-│   ├── Mon compte ................. se connecter, se déconnecter, autre serveur
+│   ├── Identifiant, ou Se connecter au Hub .. se connecter, se déconnecter, autre serveur
 │   ├── Projets clonés ici ......... ouvre un projet            ↻ relit les deux listes
 │   ├── Disponibles sur le serveur . ouvre un projet pas encore ici
 │   ├── Réglages de ConfigMagic
@@ -26,7 +26,7 @@ ConfigMagic
 │
 ├── Un projet ouvert
 │   │
-│   ├── Colonne de gauche (remplace celle de ConfigMagic)
+│   ├── Accueil du projet et barre du haut
 │   │   ├── ← ConfigMagic
 │   │   ├── Tickets · Wiki · Forum · Téléchargements · Fichiers · Historique · Branches · Étiquettes
 │   │   ├── Chat (Distant seulement) · CMDB (Local seulement, alpha)

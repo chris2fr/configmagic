@@ -24,6 +24,8 @@ func Work(group, op string, args map[string]string) (any, error) {
 	switch op {
 	case "recent":
 		return RecentProjects(Recent{Name: group, Server: args["server"]})
+	case "hubadmin":
+		return map[string]any{"admin": HubAdmin()}, nil
 	case "delete-check":
 		return CheckLocalDelete(group)
 	case "delete":
