@@ -23,6 +23,8 @@ wget -qO- https://www.configmagic.com/install.sh | sh
 
 **[Why ConfigMagic, built on Fossil](why.md)**: the advantages, the open standards underneath, and [the architecture](architecture.md).
 
+<img src="img/scene.svg" alt="A dog with a paw on a computer mouse, the ConfigMagic cat with its glowing staff, a mouse and a ladybug in a meadow" width="560" style="display:block;max-width:100%;height:auto;margin:1.5rem auto;padding:0;border:0;background:none;box-shadow:none">
+
 ## Ways to use it
 
 | You have… | Use |
