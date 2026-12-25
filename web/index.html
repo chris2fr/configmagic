@@ -267,10 +267,10 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <p class="hint">Used by Open folder, for example thunar or nautilus --new-window. Empty uses the system's.</p>
   <label for="s-admin">Administration site</label>
   <input id="s-admin" placeholder="https://hub.configmagic.com/admin/">
-  <p class="hint">Where accounts are managed. You must be logged in to it (configmagic login). Leave empty to hide the Accounts section. For ConfigMagic's own projects: https://hub.configmagic.com/admin/</p>
+  <p class="hint">Where accounts are managed; sign in to it first (My account). With ConfigMagic's server, leave empty to use its own: https://hub.configmagic.com/admin/</p>
   <label for="s-clone">Server for Clone</label>
-  <input id="s-clone" placeholder="https://hub.configmagic.com/">
-  <p class="hint">Address the Clone window starts from; the project name is added after it. Empty uses ConfigMagic's.</p>
+  <input id="s-clone" placeholder="https://hub.configmagic.com/f/">
+  <p class="hint">Address the Clone window starts from; the project name is added after it (on a ConfigMagic Hub it ends in /f/). Empty uses ConfigMagic's.</p>
   <label for="s-sync">Sync with the server at an interval</label>
   <select id="s-sync"><option value="0">Off</option><option value="5">Every 5 minutes</option><option value="15">Every 15 minutes</option><option value="30">Every 30 minutes</option><option value="60">Every hour</option></select>
   <p class="hint">For projects with auto-sync on, while ConfigMagic is open. Also sends wiki pages, tickets and forum posts.</p>
