@@ -2,7 +2,7 @@
 
 A button in Chrome's or Firefox's toolbar, from v0.3.3. **A first version**, not yet in the browsers' stores.
 
-On a ConfigMagic project page it opens the project in the ConfigMagic app, or goes to its tickets, wiki, forum, files, history, branches, tags or chat, or to its console and administration pages. Elsewhere, type a project's name. In English, French, Russian and Arabic, following the browser's language.
+On a ConfigMagic project page it opens the project in the ConfigMagic app, or goes to its tickets, wiki, forum, files, history, branches, tags or chat, or to its console and administration pages. Elsewhere, type a project's name. In English, French, Russian and Arabic, following the browser's language. **Public projects** opens the server’s read-only list, without signing in (from v0.4.4).
 
 ## Chrome, Edge, Chromium
 

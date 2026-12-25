@@ -2,7 +2,7 @@
 
 Un bouton dans la barre d’outils de Chrome ou de Firefox, à partir de v0.3.3. **Une première version**, pas encore dans les boutiques des navigateurs.
 
-Sur la page d’un projet ConfigMagic, il ouvre le projet dans l’application ConfigMagic, ou va à ses tickets, son wiki, son forum, ses fichiers, son historique, ses branches, ses étiquettes ou son chat, ou à ses pages de console et d’administration. Ailleurs, tapez le nom d’un projet. En français, anglais, russe et arabe, selon la langue du navigateur.
+Sur la page d’un projet ConfigMagic, il ouvre le projet dans l’application ConfigMagic, ou va à ses tickets, son wiki, son forum, ses fichiers, son historique, ses branches, ses étiquettes ou son chat, ou à ses pages de console et d’administration. Ailleurs, tapez le nom d’un projet. En français, anglais, russe et arabe, selon la langue du navigateur. **Projets publics** ouvre la liste en lecture seule du serveur, sans connexion (à partir de la v0.4.4).
 
 ## Chrome, Edge, Chromium
 

@@ -10,7 +10,7 @@ ConfigMagic
 │   ├── Projects, in folder tabs
 │   │   ├── [Local]          this computer’s · New project · Open Folder · Import File · folder root
 │   │   ├── [Public]         the Hub’s · Clone by address
-│   │   ├── [Protected]          once signed in · Ask for a new project · Clone by address
+│   │   ├── [Protected]      once signed in · Ask for a new project · Clone by address
 │   │   └── [Private]        once signed in · Ask for a new project · Clone by address
 │   ├── Log in to Hub ................ only while not signed in
 │   ├── ⚙ (top right) ConfigMagic Settings
@@ -27,9 +27,9 @@ ConfigMagic
 │   │   ├── ← ConfigMagic
 │   │   ├── Tickets · Wiki · Forum · Downloads · Files · History · Branches · Tags
 │   │   ├── Chat (Remote only) · CMDB (Local only, alpha)
-│   │   └── Top right: gear, Sync icon
-│   ├── [Remote] ..................... the project on the server (Link with Hub, if none)
-│   ├── [Local] ...................... the copy on this computer (Clone, if not here)
+│   │   └── Top right: gear, Sync icon (then asks about auto-sync)
+│   ├── [Remote] ..................... the project on the server (Link with Hub, if none) · Fossil UI
+│   ├── [Local] ...................... the copy on this computer (Clone, if not here) · Fossil UI
 │   │   └── Files → Working folder: Files · Add · Commit · Branches & tags
 │   └── The gear’s window
 │       ├── [Project Settings] ....... details, skin, auto-sync, this computer
