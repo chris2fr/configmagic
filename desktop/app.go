@@ -273,7 +273,9 @@ func (a *App) OpenFolder(group string) (text, error) {
 }
 
 // SocketOffered says whether the server offers the alpha WebSocket.
-func (a *App) SocketOffered() map[string]bool { return map[string]bool{"offered": core.SocketOffered()} }
+func (a *App) SocketOffered() map[string]bool {
+	return map[string]bool{"offered": core.SocketOffered()}
+}
 
 // Prefs returns the settings window's data (see guiserver.PrefsView).
 func (a *App) Prefs() (map[string]any, error) {
