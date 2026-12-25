@@ -527,10 +527,18 @@ class MainActivity : AppCompatActivity() {
                 },
                 LinearLayout.LayoutParams(dp(48), dp(48)),
             )
-            addView(TextView(context).apply {
-                text = name
+            // where the arrow leads, and under it the project that is open
+            addView(LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
                 setPadding(dp(16), 0, 0, 0)
-                setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_TitleMedium)
+                addView(TextView(context).apply {
+                    text = getString(R.string.app_name)
+                    setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_TitleMedium)
+                })
+                addView(TextView(context).apply {
+                    text = name
+                    setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyMedium)
+                })
             })
         }
     }
