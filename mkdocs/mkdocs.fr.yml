@@ -45,6 +45,7 @@ nav:
         - Un exemple: start/example.md
         - Je viens d'arriver: start/joined.md
         - Travailler avec les fichiers: start/app.md
+        - Carte de l’application de bureau: app-map.md
         - Ligne de commande et connexion: start/admin.md
         - Sur votre téléphone: start/phone.md
         - VS Code: start/vscode.md
