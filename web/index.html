@@ -226,7 +226,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
     <input id="cloneurl" placeholder="https://host/repo">
     <label for="clone-sync">Auto-sync</label>
     <select id="clone-sync"></select>
-    <p class="hint">"On commit" sends each commit. The other choices also sync both ways at that interval while ConfigMagic is open.</p>
+    <p class="hint">"Sync on each commit" sends each commit. The other choices also sync both ways at that interval while ConfigMagic is open.</p>
     <div class="row"><button class="primary" id="clone">Clone</button></div>
   </section>
   <section class="page" id="page-local" aria-labelledby="pl-title" hidden>
@@ -668,8 +668,8 @@ async function loadServerProjects() {
 
 // the choices of synchronisation, on the Clone page and in a project's Server tab
 function fillSyncModes(sel, value = sel.value || 'off') {
-  const modes = [['off', t('Off')], ['commit', t('On commit')], ['5', t('Both ways, every 5 minutes')], ['15', t('Both ways, every 15 minutes')], ['30', t('Both ways, every 30 minutes')], ['60', t('Both ways, every hour')]];
-  if (!modes.some(m => m[0] === value)) modes.push([value, `${t('Both ways, minutes:')} ${value}`]);
+  const modes = [['off', t('Automatic sync off')], ['commit', t('Sync on each commit')], ['5', t('Sync both ways, every 5 minutes (and on each commit)')], ['15', t('Sync both ways, every 15 minutes (and on each commit)')], ['30', t('Sync both ways, every 30 minutes (and on each commit)')], ['60', t('Sync both ways, every hour (and on each commit)')]];
+  if (!modes.some(m => m[0] === value)) modes.push([value, `${t('Sync both ways and on each commit, minutes:')} ${value}`]);
   sel.innerHTML = modes.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
   sel.value = value;
 }
@@ -1647,7 +1647,7 @@ const select = guard(async (name, keep) => {
     <p class="muted">${t('Neither button touches anything on the server.')}</p>
     <div class="row"><button type="button" id="droplist">${t('Remove from the list')}</button><button type="button" id="delcopy">${t('Delete the local copy…')}</button></div>
 `, `    <div id="remote-admin">
-    <div class="row subnav" role="group" aria-label="Remote"><select id="rsync" aria-label="Auto-sync"></select><button type="button" data-remote="address">Address</button><button type="button" data-remote="sync">Push-Pull</button><button type="button" data-remote="accounts">Accounts</button><button type="button" data-remote="requests">${t('Access requests')}<b class="mark" id="mark-requests"></b></button><button type="button" id="adminui" title="This project on the administration site: people and access" hidden>Open in hub.configmagic.com/admin</button></div>
+    <div class="row subnav" role="group" aria-label="Remote"><select aria-label="Auto-sync" id="rsync" aria-label="Auto-sync"></select><button type="button" data-remote="address">Address</button><button type="button" data-remote="sync">Push-Pull</button><button type="button" data-remote="accounts">Accounts</button><button type="button" data-remote="requests">${t('Access requests')}<b class="mark" id="mark-requests"></b></button><button type="button" id="adminui" title="This project on the administration site: people and access" hidden>Open in hub.configmagic.com/admin</button></div>
     <div class="row" id="acrow" hidden><label for="acproj">Project on the administration site</label><select id="acproj"></select></div>
     <section class="pane" id="remote-address">
     <h2>Address</h2>
