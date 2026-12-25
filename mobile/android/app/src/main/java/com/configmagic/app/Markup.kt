@@ -51,11 +51,52 @@ fun markup(text: String, mimetype: String): CharSequence {
 private fun stripTags(line: String) = line.replace(Regex("</?[A-Za-z][^>]*>"), "")
     .replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&nbsp;", " ").replace("&amp;", "&")
 
+/** A stretch of a page: words, or a table with its rows of cells (the first row its head, or empty). */
+sealed class Block {
+    data class Words(val text: String) : Block()
+    data class Table(val rows: List<List<String>>) : Block()
+}
+
+/** The tables of a Markdown text, set apart from the words around them; in code they stay as typed. */
+fun blocks(text: String, mimetype: String): List<Block> {
+    if (mimetype != "text/x-markdown" && mimetype != "text/markdown") return listOf(Block.Words(text))
+    val lines = text.replace("\r\n", "\n").split('\n')
+    val rule = Regex("^\\|(\\s*:?-+:?\\s*\\|)+(\\s*:?-+:?)?\\s*$")
+    fun cells(line: String) = line.trim().removePrefix("|").replace(Regex("(?<!\\\\)\\|\\s*$"), "")
+        .split(Regex("(?<!\\\\)\\|")).map { it.replace("\\|", "|").trim() }
+    val out = mutableListOf<Block>()
+    val words = mutableListOf<String>()
+    var code = false
+    var i = 0
+    fun flush() {
+        if (words.any { it.isNotBlank() }) out.add(Block.Words(words.joinToString("\n").trim('\n')))
+        words.clear()
+    }
+    while (i < lines.size) {
+        val line = lines[i].trim()
+        if (line.startsWith("```")) code = !code
+        if (!code && line.startsWith("|") && i + 1 < lines.size && rule.matches(lines[i + 1].trim())) {
+            flush()
+            val head = cells(line)
+            val rows = mutableListOf(if (head.all { it.isEmpty() }) emptyList() else head)
+            i += 2
+            while (i < lines.size && lines[i].trim().startsWith("|")) rows.add(cells(lines[i++]))
+            out.add(Block.Table(rows))
+            continue
+        }
+        words.add(lines[i])
+        i++
+    }
+    flush()
+    return out
+}
+
 /** Links keep their words and address; **bold** and `code` are shown as such. */
 private fun inline(line: String): CharSequence {
     val linked = line.replace(Regex("\\[([^\\]]*)]\\(([^)]*)\\)")) { m ->
         val (words, address) = m.destructured
-        if (words.isEmpty() || words == address) address else "$words ($address)"
+        // an address inside the server means nothing as words
+        if (words.isEmpty() || words == address) address else if (address.startsWith("/") || address.startsWith("#")) words else "$words ($address)"
     }
     val out = SpannableStringBuilder()
     var at = 0

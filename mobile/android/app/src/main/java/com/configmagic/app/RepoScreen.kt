@@ -702,7 +702,7 @@ class RepoScreen(
             list.nothing(messages)
             messages.forEach { m ->
                 list.text("${m.optString("user")} · ${m.optString("date")} UTC", true)
-                if (m.optString("text").isNotEmpty()) list.text(markup(m.optString("text"), "text/x-markdown"))
+                if (m.optString("text").isNotEmpty()) list.rich(m.optString("text"), "text/x-markdown")
                 if (m.optString("file").isNotEmpty()) list.text("📎 " + m.optString("file"), true)
             }
             if (follow) toEnd()
@@ -760,7 +760,7 @@ class RepoScreen(
             }
             activity.runOnUiThread {
                 if (mine != drawn || shown !== c || page.optBoolean("too_big")) return@runOnUiThread
-                c.text(markup(page.optString("text"), page.optString("mimetype")))
+                c.rich(page.optString("text"), page.optString("mimetype"))
             }
         }
     }
@@ -841,7 +841,7 @@ class RepoScreen(
                 when {
                     a.optBoolean("binary") || isDocument(page.name) -> c.text(s(R.string.binary_file))
                     a.optBoolean("too_big") -> c.text(s(R.string.too_big))
-                    page.name.endsWith(".md") -> c.text(markup(a.optString("text"), "text/x-markdown"))
+                    page.name.endsWith(".md") -> c.rich(a.optString("text"), "text/x-markdown")
                     else -> c.mono(a.optString("text"))
                 }
             }
@@ -893,7 +893,7 @@ class RepoScreen(
             is Page.WikiPage -> {
                 val editable = a.optJSONObject("can")?.optBoolean("wiki_edit") == true && !a.optBoolean("too_big")
                 if (editable) c.button(R.string.edit_page) { into(Page.EditPage(page.name)) }
-                if (a.optBoolean("too_big")) c.text(s(R.string.too_big)) else c.text(markup(a.optString("text"), a.optString("mimetype")))
+                if (a.optBoolean("too_big")) c.text(s(R.string.too_big)) else c.rich(a.optString("text"), a.optString("mimetype"))
                 tidy(c, page.name, a)
             }
             is Page.EditPage, Page.NewPage -> editor(c, page, a)
@@ -914,7 +914,7 @@ class RepoScreen(
                     c.title("${p.optString("user")} · ${p.optString("date").take(16)}")
                     if (p.optBoolean("waiting")) c.text(s(R.string.post_waiting), true)
                     if (p.optBoolean("deleted")) c.text(s(R.string.post_deleted), true)
-                    else c.text(markup(p.optString("text"), p.optString("mimetype")))
+                    else c.rich(p.optString("text"), p.optString("mimetype"))
                     moderate(c, page.id, p)
                 }
                 reply(c, page.id, a)

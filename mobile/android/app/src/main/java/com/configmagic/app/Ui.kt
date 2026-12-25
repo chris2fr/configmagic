@@ -45,6 +45,40 @@ class Column(context: Context) : LinearLayout(context) {
         if (small) setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodySmall)
     })
 
+    /** A wiki page or a post: its words, and its tables as tables. */
+    fun rich(source: String, mimetype: String) {
+        for (block in blocks(source, mimetype)) when (block) {
+            is Block.Words -> text(markup(block.text, mimetype))
+            is Block.Table -> table(block.rows)
+        }
+    }
+
+    /** As wide as the phone: each column has a share by what it holds, and its cells wrap. */
+    private fun table(rows: List<List<String>>) {
+        val columns = rows.maxOf { it.size }
+        val share = (0 until columns).map { c ->
+            Math.sqrt(rows.maxOf { it.getOrNull(c)?.length ?: 0 }.toDouble()).toFloat().coerceIn(2f, 6f)
+        }
+        val grid = LinearLayout(context).apply { orientation = VERTICAL }
+        fun line() = grid.addView(View(context).apply { setBackgroundColor(0x40808080) }, LayoutParams(MATCH_PARENT, dp(1)))
+        line()
+        rows.forEachIndexed { r, row ->
+            if (row.isEmpty()) return@forEachIndexed // a table without a head
+            val across = LinearLayout(context).apply { orientation = HORIZONTAL }
+            for (c in 0 until columns) {
+                across.addView(TextView(context).apply {
+                    text = markup(row.getOrNull(c).orEmpty(), "text/x-markdown")
+                    setTextIsSelectable(true)
+                    if (r == 0) setTypeface(typeface, android.graphics.Typeface.BOLD)
+                    setPadding(dp(4), dp(6), dp(4), dp(6))
+                }, LayoutParams(0, WRAP_CONTENT, share[c]))
+            }
+            grid.addView(across, LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+            line()
+        }
+        put(grid)
+    }
+
     /** A line of a list: a title, what is known about it, and what tapping it does. */
     fun row(title: CharSequence, about: CharSequence = "", action: (() -> Unit)? = null) = put(LinearLayout(context).apply {
         orientation = VERTICAL
