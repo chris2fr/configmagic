@@ -150,6 +150,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   .tabs [role=tab] { margin:0 0 -1px; border:1px solid var(--line); border-top:3px solid var(--line); border-radius:10px 10px 0 0; background:color-mix(in srgb, var(--line) 55%, var(--bg)); color:var(--muted); }
   .tabs [role=tab]:hover { color:var(--fg); }
   .tabs [role=tab][aria-selected=true] { border-top-color:var(--accent); border-bottom-color:var(--bg); background:var(--bg); color:var(--fg); font-weight:600; }
+  .tabs #tab-chat { margin-inline-start:auto; } #basebox.chatonly #basenav, #basebox.chatonly #baserow { display:none; }
   .tabs .mark { display:inline-block; min-width:1.4em; margin-inline-start:.4em; border-radius:1em; background:var(--bad, #b42318); color:#fff; font-size:.8em; text-align:center; } .tabs .mark:empty { display:none; }
   h1 .brand { vertical-align:-12px; margin-inline-end:4px; }
   #gohome { font:inherit; color:inherit; background:none; border:0; padding:0; margin:0; cursor:pointer; }
@@ -596,8 +597,7 @@ function chatRead(name, messages) {
 function chatMarks() {
   fillPicks();
   markRemote();
-  const b = document.querySelector('#basenav [data-page=chat]');
-  if (b) { const m = b.querySelector('.mark'); if (m) m.remove(); if (cur && chatNew[cur]) b.append(el('b', { class: 'mark' }, String(chatNew[cur]))); }
+  markTab('chat', cur && chatNew[cur] ? String(chatNew[cur]) : '', t('New chat message'));
 }
 // asks each project's server in turn. One that has no chat for us (no server, no right, not
 // signed in, too old) is left alone for ten minutes.
@@ -746,7 +746,7 @@ function wireStart() {
 
 // ---- Base: the project's history, files, tickets, wiki, forum and chat, from this computer's
 // repository or from the server (the same requests the phone app makes) ----
-const BASE_PAGES = [['home', 'Home'], ['tickets', 'Tickets'], ['wiki', 'Wiki'], ['forum', 'Forum'], ['chat', 'Chat'], ['uv', 'Downloads'], ['files', 'Files'], ['history', 'History'], ['branches', 'Branches'], ['tags', 'Tags'], ['cmdb', 'CMDB']];
+const BASE_PAGES = [['home', 'Home'], ['tickets', 'Tickets'], ['wiki', 'Wiki'], ['forum', 'Forum'], ['uv', 'Downloads'], ['files', 'Files'], ['history', 'History'], ['branches', 'Branches'], ['tags', 'Tags'], ['cmdb', 'CMDB']];
 const BASE_RIGHT = { uv: 'files', files: 'files', branches: 'files', tags: 'files', tickets: 'tickets', wiki: 'wiki', forum: 'forum', chat: 'chat' };
 let base = null, baseSeq = 0, chatTimer = 0, liveSeq = 0, liveOk = false, chatLook = null;
 const el = (tag, attrs = {}, ...kids) => {
@@ -881,6 +881,9 @@ async function loadBase(group, server = '', where = '') {
   const info = await api('baseinfo', { group, server });
   if (mine !== base) return;
   mine.remote = info.remote; mine.local = info.local;
+  // the chat is the server's: its tab is there only with a server
+  if ($('tab-chat')) $('tab-chat').hidden = !mine.remote;
+  if (!mine.remote && tab === 'chat') { showTab('server'); return; }
   baseSync();
   baseWhere(where || (mine.remote || !mine.local ? 'remote' : 'local'));
 }
@@ -947,7 +950,20 @@ async function headSync(name) {
 }
 async function baseWhere(where) {
   const mine = base;
-  if (mine.where !== where) { mine.where = where; mine.stack = []; }
+  // the Chat tab is the server's chat alone; leaving it gives back the view that was open
+  const chat = where === 'chat';
+  if (chat) where = 'remote';
+  const had = mine.chat ? mine.before : mine.where && mine.stack[0] && mine.stack[0].p;
+  if (chat) {
+    if (!mine.chat) mine.before = had;
+    mine.chat = true; mine.where = where; mine.stack = [{ p: 'chat' }];
+  } else if (mine.chat || mine.where !== where) {
+    // the other side opens on the same view; CMDB (this computer only) gives Home
+    mine.chat = false; mine.where = where;
+    mine.stack = had ? [{ p: had === 'cmdb' && where === 'remote' ? 'home' : had }] : [];
+    if (where === 'local' && had === 'files' && mine.group) rescan(mine.group);
+  }
+  $('basebox').classList.toggle('chatonly', chat);
   mine.can = {}; mine.ready = false;
   if (!$('basebox')) return;
   $('wherenote').textContent = where === 'remote' ? mine.remote : mine.remote ? t('This computer\'s copy, as of the last sync. The chat is only on the server.') : t('This computer\'s copy. The project has no server yet.');
@@ -976,6 +992,8 @@ async function baseWhere(where) {
     await signInAgain(new URL(home.signin).host, keep);
   }), { class: 'primary' })); return; }
   mine.can = home.can || {}; mine.ready = true;
+  // a view this side does not offer (no right, nothing of that kind): Home
+  if (!mine.chat && mine.stack[0] && !baseButtons(mine, '', false).some(b => b.dataset.page === mine.stack[0].p)) mine.stack = [{ p: 'home' }];
   const named = full => { if (full && seq === baseSeq && mine === base && $('ptitle') && $('ptitle').dataset.id) setTitle($('ptitle').dataset.id, full); };
   if (home.title) named(home.title);
   // a server not yet updated does not say the long name: this computer's copy does
@@ -996,7 +1014,7 @@ let adminPane = 'address';
 // its files the versioned ones; this computer's shows what its repository holds, and no chat.
 function baseButtons(mine, section, admin) {
   const remote = mine.where === 'remote';
-  return BASE_PAGES.filter(([p]) => p === 'chat' ? remote : p === 'cmdb' ? !remote && inventoryOn && mine.ready : remote || (mine.ready && (p === 'home' || p === 'history' || mine.can[BASE_RIGHT[p]])))
+  return BASE_PAGES.filter(([p]) => p === 'cmdb' ? !remote && inventoryOn && mine.ready : remote || (mine.ready && (p === 'home' || p === 'history' || mine.can[BASE_RIGHT[p]])))
     .map(([p, label]) => {
       const name = ($('ptitle') && !$('ptitle').hidden && $('ptitle').dataset.id) || '';
       const home = p === 'home', said = home && (name ? t('%s Home').replace('%s', name) : t('Home'));
@@ -1266,7 +1284,7 @@ const BASE_VIEWS = {
   },
 };
 // the project view's tabs; the chosen one is kept while the same project is shown
-const TABS = ['server', 'changes'];
+const TABS = ['server', 'changes', 'chat'];
 let tab = 'changes';
 function showTab(id, focus) {
   tab = id;
@@ -1292,9 +1310,11 @@ function wireTabs() {
   here.forEach((k, i) => {
     $('tab-' + k).onclick = () => { showTab(k); if (k === 'changes' && cur && localSection() === 'files') rescan(cur); };
     $('tab-' + k).onkeydown = e => {
-      const n = { ArrowRight: i + 1, ArrowLeft: i + here.length - 1, Home: 0, End: here.length - 1 }[e.key];
+      const n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: here.length - 1 }[e.key];
       if (n === undefined) return;
-      e.preventDefault(); showTab(here[n % here.length], true);
+      e.preventDefault();
+      const seen = here.filter(x => !$('tab-' + x).hidden), at = seen.indexOf(k);
+      showTab(seen[(at + (n - i) + seen.length) % seen.length], true);
     };
   });
   showTab(tab);
@@ -1452,8 +1472,7 @@ function showRemoteView(view) {
 }
 // the Remote tab's mark: a failed sync first, else how many people are waiting
 function markRemote() {
-  const chat = cur && chatNew[cur] ? '💬' : '';
-  markTab('server', syncFailed ? '!' : chat || (asking ? String(asking) : ''), t(syncFailed ? 'Last attempt failed:' : chat ? 'New chat message' : 'Access requests'));
+  markTab('server', syncFailed ? '!' : asking ? String(asking) : '', t(syncFailed ? 'Last attempt failed:' : 'Access requests'));
   if ($('mark-requests')) $('mark-requests').textContent = asking ? String(asking) : '';
   $('mark-settings').textContent = cur && syncFailed ? '!' : cur && asking ? String(asking) : '';
 }
@@ -1477,6 +1496,7 @@ function localSides() {
 }
 // where the views are on screen now: 'local', 'remote', '' (a project with no copy: either), or null
 function baseShown() {
+  if (tab === 'chat' && $('chat-base')) return 'chat';
   if (tab === 'changes' && $('local-base')) return 'local';
   if (tab === 'server' && $('remote-base')) return $('remote-base').dataset.only ? '' : 'remote';
   return null;
@@ -1485,7 +1505,7 @@ function placeBase() {
   localSides();
   const where = baseShown();
   if (where === null || !$('basebox') || !(cur || curServer)) return;
-  const slot = $(where === 'local' ? 'local-base' : 'remote-base');
+  const slot = $(where === 'chat' ? 'chat-base' : where === 'local' ? 'local-base' : 'remote-base');
   if ($('basebox').parentNode !== slot) slot.append($('basebox'));
   guard(loadBase)(cur || '', curServer, where);
 }
@@ -1543,7 +1563,9 @@ function showRemoteOnly({ title, remote, note: said, clone, label, needs, file }
     <div class="tabs" role="tablist" aria-label="${t('Project')}">
       <button role="tab" id="tab-server" aria-controls="panel-server"><span>Remote</span></button>
       <button role="tab" id="tab-changes" aria-controls="panel-changes"><span>Local</span></button>
+      <button role="tab" id="tab-chat" aria-controls="panel-chat" hidden><span>Chat</span><b class="mark" id="mark-chat"></b></button>
     </div>
+    <div class="panel" role="tabpanel" id="panel-chat" aria-labelledby="tab-chat" tabindex="0" hidden><div id="chat-base"></div></div>
     <div class="panel" role="tabpanel" id="panel-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
     <p>${esc(said)}</p>
     <div class="row">${clone ? `<button type="button" class="primary" id="clonelocal">${t(label || 'Clone from server')}</button>` : ''}${file ? `<button type="button" id="usefile">${t('Open existing .fossil file')}</button>` : ''}</div>
@@ -1666,7 +1688,9 @@ const select = guard(async (name, keep) => {
     <div class="tabs" role="tablist" aria-label="${t('Project')}">
       <button role="tab" id="tab-server" aria-controls="panel-server"><span>Remote</span><b class="mark" id="mark-server"></b></button>
       <button role="tab" id="tab-changes" aria-controls="panel-changes"><span>Local</span></button>
+      <button role="tab" id="tab-chat" aria-controls="panel-chat" hidden><span>Chat</span><b class="mark" id="mark-chat"></b></button>
     </div>
+    <div class="panel" role="tabpanel" id="panel-chat" aria-labelledby="tab-chat" tabindex="0" hidden><div id="chat-base"></div></div>
     <div class="panel" role="tabpanel" id="panel-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
     <div id="local-base">${basePanel()}</div>
     <div id="local-work">
@@ -2212,7 +2236,10 @@ $('clone-signin-go').onclick = guard(() => openSignin(signinAt));
 $('prefs').onclick = () => openSettings();
 $('gohome').onclick = $('backapp').onclick = () => showHome();
 // the project's name leads back to its start screen
-$('ptitle').onclick = () => { if (base && $('basebox')) { base.stack = []; drawBase(); } };
+$('ptitle').onclick = () => {
+  if (!base || !$('basebox')) return;
+  if (base.chat) { base.before = null; showTab('server'); } else { base.stack = []; drawBase(); }
+};
 $('tab-settings').onclick = () => projectSettings('project');
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('psettings') && $('psettings').open && !document.querySelector('dialog:modal')) projectSettings(null); });
 $('adopt').onclick = guard(() => adopt('opendir', 'openname', 'Choose a checkout folder first', 'open'));
@@ -2239,7 +2266,7 @@ const HINTS = {
   '[data-add="local"]': 'Projects on this computer.',
   '[data-add="import"]': 'Start from a .fossil file you have', '[data-page="add"]': 'Start, copy, open or import a project', '#inbrowser': 'The same screens, in your web browser',
   '#blink': 'Find this project on your Hub, or ask for it to be created there', '#hsync': 'Send your versions to the server and receive the others’', '#hauto': 'How this project synchronizes by itself',
-  '#tab-changes': 'The copy on this computer', '#tab-server': 'The project on the server', '#tab-settings': 'Project Settings, Hub Admin and Local Admin', '#backapp': 'Back to ConfigMagic’s own screens',
+  '#tab-changes': 'The copy on this computer', '#tab-chat': 'Chat with the others on this project, on the server', '#tab-server': 'The project on the server', '#tab-settings': 'Project Settings, Hub Admin and Local Admin', '#backapp': 'Back to ConfigMagic’s own screens',
   '[data-page="tickets"]': 'Tasks, problems and requests', '[data-page="wiki"]': 'The project’s pages', '[data-page="forum"]': 'Discussions',
   '[data-page="uv"]': 'Files to download, kept without history', '[data-page="files"]': 'The files and their versions', '[data-page="history"]': 'What changed, when and by whom',
   '[data-page="branches"]': 'Separate lines of work', '[data-page="tags"]': 'Names given to versions', '[data-page="chat"]': 'Talk with the others on the server',

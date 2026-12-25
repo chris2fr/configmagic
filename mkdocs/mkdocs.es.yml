@@ -1,0 +1,90 @@
+site_name: ConfigMagic.com
+repo_url: https://github.com/chris2fr/configmagic
+edit_uri: edit/master/docs-es/
+markdown_extensions:
+    - pymdownx.superfences:
+        custom_fences:
+          - name: mermaid
+            class: mermaid
+            format: !!python/name:pymdownx.superfences.fence_div_format
+    - pymdownx.tasklist
+    - attr_list
+    - toc:
+        permalink: True
+        toc_depth: 3
+    #- smarty
+    #- sane_lists
+    
+copyright: !ENV [SITE_VERSION_LINE, '']
+
+theme:
+    name: mkdocs
+    locale: es
+    #name: readthedocs
+    #name: material
+    navigation_depth: 3
+    #nav_style: dark
+    #custom_dir: mannmkdocstheme/
+    prev_next_buttons_location: both
+    collapse_navigation: true
+    #features:
+    #    - tabs
+
+extra_css:
+    - css/custom.css
+
+extra_javascript:
+    - js/copy.js
+
+nav:
+    - Inicio: index.md
+    - Descargar e instalar: download.md
+    - Por dónde empezar:
+        - Elija su camino: start/index.md
+        - Un ejemplo: start/example.md
+        - Acabo de llegar: start/joined.md
+        - Trabajar con los archivos: start/app.md
+        - Mapa de la aplicación de escritorio: app-map.md
+        - Línea de órdenes e inicio de sesión: start/admin.md
+        - En su teléfono: start/phone.md
+        - VS Code: start/vscode.md
+        - Extensión del navegador: start/browser.md
+        - Asistentes de IA y scripts: start/agents.md
+        - Alojar un proyecto: start/hosting.md
+        - Qué escribir: start/writing.md
+        - Páginas listas para rellenar: start/templates.md
+    - Documentación:
+        - Visión general: documentation.md
+        - Por qué ConfigMagic: why.md
+        - Local, Público, Protegido, Privado: projects.md
+        - Arquitectura: architecture.md
+        - Referencia:
+            - Lo que hace cada parte: features.md
+            - Por qué Fossil: fossil.md
+            - Fossil sin ConfigMagic: without-configmagic.md
+            - Línea de órdenes: cli.md
+            - Inicio de sesión único: sso.md
+            - Los sitios de ConfigMagic: sites.md
+            - Compilar y publicar: build.md
+        - Administración técnica:
+            - Visión general: admin/index.md
+            - Sitio de administración: admin/site.md
+            - El programa servidor: admin/server.md
+            - Temas: admin/skins.md
+            - Despliegue: admin/deploy.md
+            - Explotación: admin/operations.md
+        - CMDB (alpha):
+            - "Visión general": cmdb/index.md
+            - "Crear un proyecto": cmdb/setup.md
+            - "Inventario": cmdb/inventory.md
+            - "Cambios, incidentes, versiones": cmdb/operations.md
+            - "Pedidos": cmdb/orders.md
+            - "Quién puede qué": cmdb/people.md
+            - "Todos los tipos de fichas": cmdb/records.md
+
+hooks:
+    - hooks.py
+
+site_url: https://www.configmagic.com/es/
+docs_dir: ../docs-es
+site_dir: ../site/es

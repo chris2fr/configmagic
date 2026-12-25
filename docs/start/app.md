@@ -123,11 +123,13 @@ The interface is in English, French, Russian and, from version 0.3.0 on the desk
 
 ## What Local and Remote show
 
+Switching between **Local** and **Remote** keeps the view you are on (from v0.4.6); **Chat** is a tab of its own at the far right, there when the project has a server; leaving it brings back the view you were on.
+
 **Local** and **Remote** show the project’s history, files, branches, tags, tickets, wiki, forum and chat in the app itself, and lets you write tickets, wiki pages, forum posts and chat messages. The tab says where:
 
-The wiki lists its pages newest first; choose **By name** to have them in alphabetical order. **Chat** is on the **Remote** side only.
+The wiki lists its pages newest first; choose **By name** to have them in alphabetical order. **Chat** is its own tab, for the server’s chat.
 
-While ConfigMagic is open, it asks each project’s server once a minute for new chat messages, and says so with a message, a 💬 count beside the project and a mark on **Remote** and **Chat**. It does not notify you once the app is closed.
+While ConfigMagic is open, it asks each project’s server once a minute for new chat messages, and says so with a message, a 💬 count beside the project and a mark on **Chat**. It does not notify you once the app is closed.
 
 - **Remote** (the default when the project has a server): the server, with your sign-in and your rights there. The server must run `configmagic-server` v0.3.0 for the chat, v0.2.2 or later for the rest.
 - **Local**: the copy on this computer, as of the last sync. It is your file, so everything is allowed; what you write is recorded under the project’s default user and goes to the server with the next sync (at once if auto-sync is on). The server may refuse what your rights there do not allow. There is no chat: Fossil does not synchronise it.

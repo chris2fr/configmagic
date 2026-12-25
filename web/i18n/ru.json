@@ -773,5 +773,6 @@
   "The server set here does not offer this.": "Указанный здесь сервер этого не предлагает.",
   "Home": "Главная",
   "%s Home": "Главная: %s",
-  "This project has no front page yet: a wiki page named “index” is shown here.": "У этого проекта пока нет главной страницы: здесь показывается вики-страница с именем «index»."
+  "This project has no front page yet: a wiki page named “index” is shown here.": "У этого проекта пока нет главной страницы: здесь показывается вики-страница с именем «index».",
+  "Chat with the others on this project, on the server": "Чат с другими участниками этого проекта, на сервере"
 }

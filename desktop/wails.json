@@ -6,7 +6,7 @@
   "info": {
     "companyName": "ConfigMagic",
     "productName": "ConfigMagic",
-    "productVersion": "0.4.5",
+    "productVersion": "0.4.6",
     "copyright": "resdigita.com",
     "comments": "Configuration management on Fossil SCM"
   }

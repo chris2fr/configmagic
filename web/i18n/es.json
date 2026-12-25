@@ -773,5 +773,6 @@
   "The server set here does not offer this.": "El servidor indicado aquí no lo ofrece.",
   "Home": "Inicio",
   "%s Home": "Inicio de %s",
-  "This project has no front page yet: a wiki page named “index” is shown here.": "Este proyecto aún no tiene página de inicio: aquí se muestra una página wiki llamada «index»."
+  "This project has no front page yet: a wiki page named “index” is shown here.": "Este proyecto aún no tiene página de inicio: aquí se muestra una página wiki llamada «index».",
+  "Chat with the others on this project, on the server": "Charlar con los demás de este proyecto, en el servidor"
 }
