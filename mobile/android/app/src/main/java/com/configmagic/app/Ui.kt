@@ -181,6 +181,7 @@ class Column(context: Context) : LinearLayout(context) {
         animals()
         put(TextView(context).apply {
             setText(R.string.pitch)
+            setTypeface(typeface, android.graphics.Typeface.ITALIC)
             gravity = Gravity.CENTER_HORIZONTAL
             setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_HeadlineSmall)
             setTextColor(context.getColor(R.color.accent))

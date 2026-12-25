@@ -278,6 +278,11 @@ class MainActivity : AppCompatActivity() {
             Unit
         }
         val state = answer.optString("state")
+        c.addView(languageRow().apply { setPadding(0, 0, 0, 0) }, android.widget.LinearLayout.LayoutParams(-2, -2).apply {
+            gravity = android.view.Gravity.CENTER_HORIZONTAL
+            topMargin = c.dp(12)
+        })
+        if (state == "ok") recent(c)
         if (state == "signin") c.button(getString(R.string.log_in_hub), true) { logIn() }.apply {
             textSize = 22f
             minHeight = (72 * resources.displayMetrics.density).toInt()
@@ -290,10 +295,7 @@ class MainActivity : AppCompatActivity() {
         }
         when (state) {
             "loading" -> c.text(getString(R.string.loading))
-            "signin", "ok" -> {
-                recent(c)
-                panes(c, answer)
-            }
+            "signin", "ok" -> panes(c, answer)
             else -> {
                 c.text(getString(R.string.problem, answer.optString("problem")))
                 c.button(R.string.reload) { home() }
@@ -433,7 +435,17 @@ class MainActivity : AppCompatActivity() {
         repo = screen
         refresh = { screen.show() }
         buildMenu()
+        gear(name)
         screen.show()
+    }
+
+    private fun gear(name: String) {
+        bar.menu.clear()
+        val sub = bar.menu.addSubMenu(R.string.settings)
+        sub.item.setIcon(R.drawable.ic_settings).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+        if (admin) sub.add(R.string.cm_admin).setOnMenuItemClickListener { administration(name); true }
+        sub.add(R.string.open_fossil).setOnMenuItemClickListener { openFossil(name); true }
+        if (requestPage().isNotEmpty()) sub.add(R.string.ask_protected).setOnMenuItemClickListener { access(); true }
     }
 
     private fun baseOf(p: JSONObject) =
@@ -474,7 +486,9 @@ class MainActivity : AppCompatActivity() {
     // ---- menus ----
 
     /** EN FR RU at the top of the application's drawer, as in the desktop app's side bar. */
-    private val languages: View by lazy {
+    private val languages: View by lazy { languageRow() }
+
+    private fun languageRow(): MaterialButtonToggleGroup {
         val row = MaterialButtonToggleGroup(this).apply {
             isSingleSelection = true
             isSelectionRequired = true
@@ -494,7 +508,7 @@ class MainActivity : AppCompatActivity() {
                 AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
             }
         }
-        row
+        return row
     }
 
     /** With a header, the side menu leaves it to the header to keep clear of the status bar. */
