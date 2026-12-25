@@ -35,4 +35,6 @@ wget -qO- https://www.configmagic.com/install.sh | sh
 
 ## Hosted configurations
 
+A project is **Local** (on your computer), or on the Hub as **Public**, **Protected** or **Private**: [what each means](projects.md).
+
 See the [public projects](https://hub.configmagic.com/public/), or sign in to [hub.configmagic.com](https://hub.configmagic.com/) for yours.
