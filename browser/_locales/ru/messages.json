@@ -50,9 +50,6 @@
  "open": {
   "message": "Открыть"
  },
- "server": {
-  "message": "Сервер"
- },
  "options": {
   "message": "Настройки"
  },
@@ -76,8 +73,5 @@
  },
  "badAddress": {
   "message": "Непригодный адрес (только https):"
- },
- "publicProjects": {
-  "message": "Открытые проекты"
  }
 }

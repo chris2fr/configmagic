@@ -50,9 +50,6 @@
  "open": {
   "message": "Abrir"
  },
- "server": {
-  "message": "Servidor"
- },
  "options": {
   "message": "Ajustes"
  },
@@ -76,8 +73,5 @@
  },
  "badAddress": {
   "message": "No es una dirección utilizable (solo https):"
- },
- "publicProjects": {
-  "message": "Proyectos públicos"
  }
 }

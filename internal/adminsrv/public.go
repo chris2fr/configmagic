@@ -73,7 +73,7 @@ func (s *Server) publicHandler(bin string) http.Handler {
 
 func (s *Server) publicPage(w http.ResponseWriter, r *http.Request) {
 	var b strings.Builder
-	b.WriteString(`<p class="muted">Read only, without signing in. / Lecture seule, sans connexion. / Только чтение, без входа.</p><ul class="list">`)
+	b.WriteString(`<p class="muted">Read only, without signing in. / Lecture seule, sans connexion. / Только чтение, без входа. / Solo lectura, sin iniciar sesión.</p><ul class="list">`)
 	n := 0
 	for _, p := range s.projects() {
 		if !s.published(p) {
@@ -82,10 +82,10 @@ func (s *Server) publicPage(w http.ResponseWriter, r *http.Request) {
 		n++
 		name := s.urlName(p)
 		href := (&url.URL{Path: name}).EscapedPath()
-		b.WriteString(`<li><a href="` + PublicPrefix + "/" + href + `/">` + html.EscapeString(name) + `</a> <small><a href="` + FossilPrefix + "/" + href + `/">sign in to write / se connecter pour écrire / войти, чтобы писать</a></small></li>`)
+		b.WriteString(`<li><a href="` + PublicPrefix + "/" + href + `/">` + html.EscapeString(name) + `</a> <small><a href="` + FossilPrefix + "/" + href + `/">sign in to write / se connecter pour écrire / войти, чтобы писать / iniciar sesión para escribir</a></small></li>`)
 	}
 	if n == 0 {
-		b.WriteString(`<li>No public project yet. / Aucun projet public pour l’instant. / Публичных проектов пока нет.</li>`)
+		b.WriteString(`<li>No public project yet. / Aucun projet public pour l’instant. / Публичных проектов пока нет. / Todavía no hay proyectos públicos.</li>`)
 	}
 	b.WriteString(`</ul>`)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")

@@ -33,6 +33,6 @@ test('server addresses', () => {
 
 test('the public list sits beside the hub’s projects', () => {
   const c = require('../links');
-  assert.strictEqual(c.publicList(c.DEFAULTS), 'https://hub.configmagic.com/public/');
-  assert.strictEqual(c.publicList({ fossil: 'https://own.example/' }), '');
+  assert.strictEqual(c.hub(c.DEFAULTS), 'https://hub.configmagic.com/');
+  assert.strictEqual(c.hub({ fossil: 'https://own.example/' }), 'https://own.example/');
 });

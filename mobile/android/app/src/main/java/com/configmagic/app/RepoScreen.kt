@@ -745,6 +745,26 @@ class RepoScreen(
         list.postDelayed(every, 5000)
     }
 
+    /** Under Home's buttons, the project's own front page, chosen as the desktop app chooses it. */
+    private fun frontPage(c: Column, short: String) {
+        val mine = drawn
+        val language = activity.resources.configuration.locales[0].language
+        thread {
+            val page = try {
+                val names = api.repo("wiki", project).names("pages")
+                val found = listOf("$language/index", "index", "en/index", short)
+                    .firstNotNullOfOrNull { w -> names.firstOrNull { it.equals(w, ignoreCase = true) } } ?: return@thread
+                api.repo("page", project, "name" to found)
+            } catch (e: IOException) {
+                return@thread // Home stands without it
+            }
+            activity.runOnUiThread {
+                if (mine != drawn || shown !== c || page.optBoolean("too_big")) return@runOnUiThread
+                c.text(markup(page.optString("text"), page.optString("mimetype")))
+            }
+        }
+    }
+
     private fun draw(c: Column, page: Page, a: JSONObject) {
         when (page) {
             Page.Home -> {
@@ -765,7 +785,6 @@ class RepoScreen(
                     if (can.optBoolean("tickets")) c.row(s(R.string.tickets)) { into(Page.Tickets) }
                     if (can.optBoolean("wiki")) c.row(s(R.string.wiki)) { into(Page.Wiki) }
                     if (can.optBoolean("forum")) c.row(s(R.string.forum)) { into(Page.Forum) }
-                    if (can.optBoolean("chat")) c.row(s(R.string.chat)) { into(Page.Chat) }
                     if (can.optBoolean("files")) c.row(s(R.string.downloads)) { into(Page.Downloads) }
                     if (can.optBoolean("files")) c.row(s(R.string.files)) { into(Page.Files()) }
                 }
@@ -774,6 +793,7 @@ class RepoScreen(
                     if (can.optBoolean("files")) c.row(s(R.string.branches)) { into(Page.Branches) }
                     if (can.optBoolean("files")) c.row(s(R.string.tags)) { into(Page.Tags) }
                 }
+                if (a.optJSONObject("can")?.optBoolean("wiki") == true) frontPage(c, short)
             }
             Page.History -> a.list("entries").let { list -> c.nothing(list); list.forEach { c.entry(it) } }
             is Page.Checkin -> {

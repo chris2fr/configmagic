@@ -37,9 +37,7 @@
     const name = $('other').value.trim();
     if (ConfigMagic.validName(name)) show(name); else $('other').select();
   };
-  $('server').hidden = !ConfigMagic.base(s.fossil);
-  $('server').onclick = () => go(ConfigMagic.base(s.fossil));
-  $('public').hidden = !ConfigMagic.publicList(s);
-  $('public').onclick = () => go(ConfigMagic.publicList(s));
+  $('server').hidden = !ConfigMagic.hub(s);
+  $('server').onclick = () => go(ConfigMagic.hub(s));
   $('options').onclick = () => api.runtime.openOptionsPage();
 })();

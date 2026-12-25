@@ -253,7 +253,7 @@ func (s *Server) frontDenied(w http.ResponseWriter, r *http.Request, guess strin
 			link += `<p><a href="` + html.EscapeString(u) + `">Create a project / Créer un projet / Создать проект</a></p>`
 		}
 	}
-	fmt.Fprint(w, pagestyle.Page(r.Host, r.URL.Path, pagestyle.Lang(r.Header.Get("Accept-Language")), "No access", `<p>You are signed in, but you are not allowed to open this page.</p><p lang="fr">Vous êtes connecté·e, mais vous n’avez pas le droit d’ouvrir cette page.</p><p lang="ru">Вы вошли, но у вас нет права открыть эту страницу.</p>`+link))
+	fmt.Fprint(w, pagestyle.Page(r.Host, r.URL.Path, pagestyle.Lang(r.Header.Get("Accept-Language")), "No access", `<p>You are signed in, but you are not allowed to open this page.</p><p lang="fr">Vous êtes connecté·e, mais vous n’avez pas le droit d’ouvrir cette page.</p><p lang="ru">Вы вошли, но у вас нет права открыть эту страницу.</p><p lang="es">Ha iniciado sesión, pero no tiene permiso para abrir esta página.</p>`+link))
 }
 
 // frontHome lists the projects the person may reach, and those that are protected or public.
@@ -287,9 +287,6 @@ a.big{display:inline-block;min-height:44px;padding:10px 20px;border-radius:8px;b
 // tab, and a group tab only when a protected project is listed.
 func (s *Server) frontHomePage(w http.ResponseWriter, r *http.Request, email string, list []DirectoryEntry) {
 	lang := pagestyle.Lang(r.Header.Get("Accept-Language"))
-	if strings.HasPrefix(strings.ToLower(r.Header.Get("Accept-Language")), "es") {
-		lang = "es"
-	}
 	words := homeWords[lang]
 	of := map[string][]DirectoryEntry{}
 	for _, p := range list {

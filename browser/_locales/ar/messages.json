@@ -50,9 +50,6 @@
  "open": {
   "message": "افتح"
  },
- "server": {
-  "message": "الخادم"
- },
  "options": {
   "message": "الإعدادات"
  },
@@ -76,8 +73,5 @@
  },
  "badAddress": {
   "message": "عنوان غير صالح (https فقط):"
- },
- "publicProjects": {
-  "message": "المشاريع العامة"
  }
 }

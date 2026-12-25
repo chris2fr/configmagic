@@ -87,7 +87,7 @@ var Version string
 // Lang picks the page's language from the browser's Accept-Language header.
 func Lang(accept string) string {
 	accept = strings.ToLower(accept)
-	for _, l := range []string{"fr", "ru"} {
+	for _, l := range []string{"fr", "ru", "es"} {
 		if strings.HasPrefix(accept, l) {
 			return l
 		}
@@ -95,7 +95,7 @@ func Lang(accept string) string {
 	return "en"
 }
 
-// Page wraps body (already safe HTML) in a complete page. lang is "en", "fr" or "ru"; the title,
+// Page wraps body (already safe HTML) in a complete page. lang is "en", "fr", "ru" or "es"; the title,
 // shown in the band at the top, is escaped.
 func Page(host, path, lang, title, body string) string {
 	if lang != "fr" && lang != "ru" && lang != "es" {

@@ -435,7 +435,7 @@ class MainActivity : AppCompatActivity() {
         val screen = RepoScreen(
             this, scroll, adminApi(adminServer()), name,
             signIn = { signIn(adminServer()) { repo?.show() } },
-            rights = { can = it; buildMenu() },
+            rights = { can = it; buildMenu(); gear(name) },
             heading = { bar.title = named(name); bar.subtitle = it },
             done = { pull.isRefreshing = false },
             hand = ::hand,
@@ -452,6 +452,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun gear(name: String) {
         bar.menu.clear()
+        // the chat has a button of its own at the top, as in the desktop app, where the server offers it
+        if (can.optBoolean("chat")) {
+            bar.menu.add(R.string.chat).setIcon(R.drawable.ic_chat).setOnMenuItemClickListener { repo?.open(Page.Chat); true }
+                .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+        }
         val sub = bar.menu.addSubMenu(R.string.settings)
         sub.item.setIcon(R.drawable.ic_settings).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
         if (admin) sub.add(R.string.cm_admin).setOnMenuItemClickListener { administration(name); true }
@@ -574,8 +579,6 @@ class MainActivity : AppCompatActivity() {
             section(PAGE + 5, R.string.tickets, "tickets")
             section(PAGE + 6, R.string.wiki, "wiki")
             section(PAGE + 7, R.string.forum, "forum")
-            // only where the server says so: an older one knows no chat
-            if (can.optBoolean("chat")) section(PAGE + 8, R.string.chat)
             section(PAGE + 9, R.string.downloads, "files")
             section(PAGE + 2, R.string.files, "files")
             section(PAGE + 1, R.string.history)

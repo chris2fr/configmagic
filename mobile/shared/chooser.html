@@ -82,7 +82,8 @@ details input[type=url]{width:100%}
 "use strict";
 const L={en:{intro:"Open your ConfigMagic projects hosted on a server. Add the address your administrator gave you, then sign in as usual.",servers:"Servers",none:"No server yet.",name:"Name (optional)",url:"Address (https://admin.example.org)",add:"Add",drop:"Remove",bad:"The address must start with https:// and be a plain web address (no user name or password).",fail:"Could not open ",dup:"This server is already in the list.",sug:"Suggestions (tap to fill in):",s1:"ConfigMagic’s own project",s2:"Fossil folder"},
 fr:{intro:"Ouvrez vos projets ConfigMagic hébergés sur un serveur. Ajoutez l’adresse que votre administrateur vous a donnée, puis connectez-vous comme d’habitude.",servers:"Serveurs",none:"Aucun serveur pour l’instant.",name:"Nom (facultatif)",url:"Adresse (https://admin.exemple.org)",add:"Ajouter",drop:"Retirer",bad:"L’adresse doit commencer par https:// et être une simple adresse web (sans nom d’utilisateur ni mot de passe).",fail:"Impossible d’ouvrir ",dup:"Ce serveur est déjà dans la liste.",sug:"Suggestions (touchez pour remplir) :",s1:"Projet de ConfigMagic",s2:"Dossier Fossil"},
-ru:{intro:"Открывайте проекты ConfigMagic, размещённые на сервере. Добавьте адрес, который дал вам администратор, и войдите как обычно.",servers:"Серверы",none:"Пока нет серверов.",name:"Название (необязательно)",url:"Адрес (https://admin.example.org)",add:"Добавить",drop:"Удалить",bad:"Адрес должен начинаться с https:// и быть обычным веб-адресом (без имени пользователя и пароля).",fail:"Не удалось открыть ",dup:"Этот сервер уже в списке.",sug:"Подсказки (коснитесь, чтобы заполнить):",s1:"Проект самого ConfigMagic",s2:"Папка Fossil"}};
+ru:{intro:"Открывайте проекты ConfigMagic, размещённые на сервере. Добавьте адрес, который дал вам администратор, и войдите как обычно.",servers:"Серверы",none:"Пока нет серверов.",name:"Название (необязательно)",url:"Адрес (https://admin.example.org)",add:"Добавить",drop:"Удалить",bad:"Адрес должен начинаться с https:// и быть обычным веб-адресом (без имени пользователя и пароля).",fail:"Не удалось открыть ",dup:"Этот сервер уже в списке.",sug:"Подсказки (коснитесь, чтобы заполнить):",s1:"Проект самого ConfigMagic",s2:"Папка Fossil"},
+es:{intro:"Abra sus proyectos ConfigMagic alojados en un servidor. Añada la dirección que le dio su administrador e inicie sesión como de costumbre.",servers:"Servidores",none:"Todavía no hay ningún servidor.",name:"Nombre (opcional)",url:"Dirección (https://admin.example.org)",add:"Añadir",drop:"Quitar",bad:"La dirección debe empezar por https:// y ser una dirección web simple (sin usuario ni contraseña).",fail:"No se pudo abrir ",dup:"Este servidor ya está en la lista.",sug:"Sugerencias (toque para rellenar):",s1:"Proyecto del propio ConfigMagic",s2:"Carpeta Fossil"}};
 // The Android app answers /api/ questions (the person's projects); elsewhere this is only a chooser.
 const ANDROID=location.hostname==="appassets.androidplatform.net";
 let chosen=null;try{chosen=localStorage.getItem("configmagic.lang")}catch(e){}
@@ -115,8 +116,8 @@ f.onsubmit=e=>{e.preventDefault();msg.textContent="";const url=clean(u.value);if
 sg.append(T.sug+" ");[[T.s1,"https://configmagic.configmagic.com/"],[T.s2,"https://hub.configmagic.com/"]].forEach(([k,v])=>{const b=document.createElement("button");b.type="button";b.className="sug";b.textContent=k;b.onclick=()=>{n.value=k;u.value=v};sg.append(b," ")});
 draw();
 // the ConfigMagic sites; we are in the app
-{const W="https://www.configmagic.com/"+(lang==="fr"?"fr":"en")+"/";
-[["www",W],["Hub","https://hub.configmagic.com/"],["Admin","https://hub.configmagic.com/admin/"],[lang==="ru"?"Консоль":"Console","https://hub.configmagic.com/console/"],["resdigita.com","https://resdigita.com/"]].forEach(([k,v])=>{const e=document.createElement(v?"a":"b");e.textContent=k;if(v)e.href=v;else e.setAttribute("aria-current","page");sites.append(e)})}
+{const W="https://www.configmagic.com/"+(lang==="fr"||lang==="es"?lang:"en")+"/";
+[["www",W],["Hub","https://hub.configmagic.com/"],["Admin","https://hub.configmagic.com/admin/"],[lang==="ru"?"Консоль":lang==="es"?"Consola":"Console","https://hub.configmagic.com/console/"],["resdigita.com","https://resdigita.com/"]].forEach(([k,v])=>{const e=document.createElement(v?"a":"b");e.textContent=k;if(v)e.href=v;else e.setAttribute("aria-current","page");sites.append(e)})}
 // options come as ?auto=0&error=... (Android) or #auto=0&error=... (iOS)
 const q=new URLSearchParams(location.search||location.hash.replace(/^#/,""));
 if(q.get("v"))appver.textContent="ConfigMagic "+String(q.get("v")).slice(0,30);
@@ -136,7 +137,11 @@ fr:{account:"Mon compte",signin:"Se connecter",as:"Connecté en tant que ",signe
 ru:{account:"Моя учётная запись",signin:"Войти",as:"Вы вошли как ",signed:"Вы вошли.",out:"Войдите, чтобы увидеть свои проекты.",projects:"Мои проекты",loading:"Загрузка…",empty:"Для вас пока нет проектов.",problem:"Не удалось получить список: ",filter:"Найти проект",
  refresh:"Обновить список",newp:"Новый проект",ask:"Запросить доступ",admin:"Администрирование",open:"Открыть",wiki:"Вики",tickets:"Тикеты",forum:"Форум",timeline:"Лента",files:"Файлы",branches:"Ветки",search:"Поиск",history:"История",manage:"Люди и доступ",
  ci:"Коммиты",t:"Тикеты",w:"Вики",f:"Форум",nothing:"Пока ничего.",nofeed:"Откройте проект один раз, чтобы войти, и повторите.",nohist:"Не удалось прочитать историю.",settings:"Настройки",hub:"Сервер",save:"Сохранить",saved:"Сохранено.",updates:"Сообщать о новых версиях",newer:"Вышла новая версия: ",get:"Скачать",linked:"По ссылке",
- roles:{administrator:"администратор",contributor:"участник",reader:"чтение",visitor:"пока без доступа"},vis:{private:"частный",protected:"защищённый",public:"публичный"}}}[lang];
+ roles:{administrator:"администратор",contributor:"участник",reader:"чтение",visitor:"пока без доступа"},vis:{private:"частный",protected:"защищённый",public:"публичный"}},
+es:{account:"Mi cuenta",signin:"Iniciar sesión",as:"Conectado como ",signed:"Conectado.",out:"Inicie sesión para ver sus proyectos.",projects:"Mis proyectos",loading:"Cargando…",empty:"Todavía no tiene ningún proyecto.",problem:"No se pudo obtener la lista: ",filter:"Buscar un proyecto",
+ refresh:"Recargar la lista",newp:"Nuevo proyecto",ask:"Solicitar acceso",admin:"Administración",open:"Abrir",wiki:"Wiki",tickets:"Tickets",forum:"Foro",timeline:"Cronología",files:"Archivos",branches:"Ramas",search:"Buscar",history:"Historial",manage:"Personas y acceso",
+ ci:"Confirmaciones",t:"Tickets",w:"Wiki",f:"Foro",nothing:"Nada todavía.",nofeed:"Abra el proyecto una vez para iniciar sesión y vuelva a probar.",nohist:"No se pudo leer el historial.",settings:"Ajustes",hub:"Servidor",save:"Guardar",saved:"Guardado.",updates:"Avisarme de las versiones nuevas",newer:"Hay una versión más reciente: ",get:"Descargar",linked:"Desde un enlace",
+ roles:{administrator:"administración",contributor:"contribución",reader:"lectura",visitor:"todavía sin acceso"},vis:{private:"privado",protected:"protegido",public:"público"}}}[lang];
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
 const btn=(text,fn,cls)=>{const b=el("button",text,cls);b.type="button";b.onclick=fn;return b};
@@ -147,7 +152,7 @@ const ask=async(path,params)=>(await fetch("/api/"+path+"?"+new URLSearchParams(
 let data={};
 
 $("app").hidden=false;$("settings").hidden=false;$("lang").hidden=false;
-["en","fr","ru"].forEach(c=>{const b=btn(c.toUpperCase(),()=>{localStorage.setItem("configmagic.lang",c);location.replace(location.pathname+"?auto=0")});b.setAttribute("aria-pressed",String(c===lang));b.lang=c;$("lang").append(b)});
+["en","fr","ru","es"].forEach(c=>{const b=btn(c.toUpperCase(),()=>{localStorage.setItem("configmagic.lang",c);location.replace(location.pathname+"?auto=0")});b.setAttribute("aria-pressed",String(c===lang));b.lang=c;$("lang").append(b)});
 $("ha").textContent=A.account;$("hp").textContent=A.projects;$("signin").textContent=A.signin;$("filter").placeholder=A.filter;$("filter").setAttribute("aria-label",A.filter);
 $("refresh").textContent=A.refresh;$("newp").textContent=A.newp;$("ask").textContent=A.ask;$("admin").textContent=A.admin;
 $("hset").textContent=A.settings;$("hublab").textContent=A.hub;$("savehub").textContent=A.save;$("updlab").textContent=A.updates;

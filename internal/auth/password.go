@@ -465,6 +465,17 @@ func (p *Password) form(w http.ResponseWriter, r *http.Request, next, msg string
 			msg = "La connexion n'est pas disponible."
 		}
 	}
+	if lang == "es" {
+		t = map[string]string{"title": "Iniciar sesión", "email": "Dirección de correo", "pw": "Contraseña", "go": "Entrar"}
+		switch msg {
+		case "Wrong e-mail address or password.":
+			msg = "Dirección de correo o contraseña incorrecta."
+		case "Too many failed attempts. Try again in a few minutes.":
+			msg = "Demasiados intentos fallidos. Vuelva a probar dentro de unos minutos."
+		case "The sign-in is not available.":
+			msg = "El inicio de sesión no está disponible."
+		}
+	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	e := html.EscapeString
 	var body strings.Builder
