@@ -7,21 +7,22 @@ ConfigMagic
 │
 ├── Écran d’accueil (boutons)
 │   ├── Écran d’accueil ............ cliquer sur le logo, projets récents
-│   ├── Identifiant, ou Se connecter au Hub .. se connecter, se déconnecter, autre serveur
-│   ├── Projets clonés ici ......... ouvre un projet            ↻ relit les deux listes
-│   ├── Disponibles sur le serveur . ouvre un projet pas encore ici
-│   ├── Réglages de ConfigMagic
-│   │   ├── [Réglages locaux]          langue, thème, dossiers, gestionnaire de fichiers,
-│   │   │                              intervalle de synchronisation, mises à jour,
-│   │   │                              CMDB, Commandes, Fossil
-│   │   └── [Réglages de tout le Hub]  ouvrir l’administration du Hub,
-│   │                                  site d’administration, serveur pour cloner
 │   ├── Projets
 │   │   ├── [Distant]        les projets du Hub, avec ou sans copie ici : une liste ; cloner par adresse
 │   │   ├── [Local]          ceux de cet ordinateur : Nouveau · Choisir le Hub · dossier par défaut ·
 │   │   │                    Ouvrir · Importer
 │   │   ├── [Ouvrir un dossier]     adresse serveur et demande au Hub facultatives
 │   │   └── [Importer un fichier]   les deux mêmes options
+│   ├── Projets clonés ici ......... ouvre un projet            ↻ relit les deux listes
+│   ├── Disponibles sur le serveur . ouvre un projet pas encore ici
+│   ├── Se connecter au Hub ......... seulement tant qu’on n’est pas connecté
+│   ├── ⚙ (en haut à droite) Réglages de ConfigMagic
+│   │   ├── [Réglages locaux]          langue, thème, dossiers, gestionnaire de fichiers,
+│   │   │                              intervalle de synchronisation, mises à jour,
+│   │   │                              CMDB, Commandes, Fossil
+│   │   └── [Réglages de tout le Hub]  ouvrir l’administration du Hub,
+│   │                                  site d’administration, serveur pour cloner
+│   ├── 👤 (en haut à droite) Mon compte .... vos projets, liens utiles, se connecter, se déconnecter
 │   └── Ouvrir dans le navigateur
 │
 ├── Un projet ouvert

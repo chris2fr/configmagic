@@ -7,19 +7,20 @@ ConfigMagic
 │
 ├── Start screen (buttons)
 │   ├── Start screen ............... click the logo, recent projects
-│   ├── Your login, or Sign in to Hub .. sign in, sign out, another server
-│   ├── Projects cloned here ....... opens a project            ↻ rereads both lists
-│   ├── Available on the server .... opens a project not here yet
-│   ├── ConfigMagic Settings
-│   │   ├── [Local System-Wide Settings]  language, theme, folders, file manager,
-│   │   │                                 sync interval, updates, CMDB, Orders, Fossil
-│   │   └── [Hub-Wide Settings]           open the Hub’s administration,
-│   │                                     administration site, server for clone
 │   ├── Projects
 │   │   ├── [Remote]         the Hub’s projects, each with or without a copy here: a list; clone by address
 │   │   ├── [Local]          this computer’s: New · Set Hub · folder root · Open · Import
 │   │   ├── [Open Folder]    server address and “Also ask to create on Hub” are optional
 │   │   └── [Import File]    the same two options
+│   ├── Projects cloned here ....... opens a project            ↻ rereads both lists
+│   ├── Available on the server .... opens a project not here yet
+│   ├── Log in to Hub ................ only while not signed in
+│   ├── ⚙ (top right) ConfigMagic Settings
+│   │   ├── [Local System-Wide Settings]  language, theme, folders, file manager,
+│   │   │                                 sync interval, updates, CMDB, Orders, Fossil
+│   │   └── [Hub-Wide Settings]           open the Hub’s administration,
+│   │                                     administration site, server for clone
+│   ├── 👤 (top right) My account .... your projects, useful links, sign in and out
 │   └── Open in browser
 │
 ├── An open project

@@ -34,10 +34,13 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   @media (hover: none) { #statusbar { display:none; } }
   main { display:flex; flex-direction:column; } main > * { flex:none; } #sitelinks { margin-block:auto 0; padding-top:28px; text-align:center; }
   .subnav #rsync { width:auto; margin:0; }
+  #apptools { grid-column:3; justify-self:end; display:flex; gap:6px; } #apptools[hidden] { display:none; } #apptools button { display:flex; align-items:center; gap:6px; margin:0; padding:6px 9px; } #signin-name[hidden] { display:none; }
+  #biglogin { display:block; margin:18px auto 0; padding:18px 44px; font-size:1.45rem; font-weight:700; } #biglogin[hidden] { display:none; } #side #biglogin { order:1; }
+  #hubline { text-align:center; margin:10px 0 0; } #hubline button { margin:0; padding:0 4px; } #side #hubline { order:1; }
   #me-lists h2 { font-size:1rem; margin:18px 0 6px; } #me-lists ul.plain { list-style:none; padding:0; margin:0; } #me-lists li { margin:4px 0; } #me-lists .me-open { margin:0; } #me-links { flex-wrap:wrap; }
   #side:not([hidden]) { display:flex; flex-direction:column; } #side h1 { display:none; } #side .lang { order:2; align-self:center; margin-top:14px; } #side #side-version { order:3; } #side #newver { order:4; }
   #side { width:100%; max-width:36rem; margin:12px auto 0; text-align:center; } #side[hidden] { display:none; }
-  #side .actions { display:flex; flex-direction:row; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; } #side .actions > button { width:auto; margin:0; } #side .picks { order:-1; flex:0 0 100%; flex-direction:row; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; margin:0; } #side .picks select { width:auto; min-width:16em; margin:0; } #side h1, #side .lang { justify-content:center; }
+  #side .actions { display:flex; flex-direction:row; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; } #side .actions > button { width:auto; margin:0; } #side .picks { order:0; flex:0 0 100%; flex-direction:row; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; margin:0; } #side .picks select { width:auto; min-width:16em; margin:0; } #side h1, #side .lang { justify-content:center; }
   main { flex:1; padding:20px; min-width:0; }
   #topbar { display:grid; grid-template-columns:1fr auto 1fr; column-gap:8px; align-items:center; margin:-10px -10px 8px; }
   #backapp { justify-self:start; margin:0; } #topbar #tab-settings { margin:0; justify-self:end; } #tab-settings[hidden], #backapp[hidden] { display:none; }
@@ -179,7 +182,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
 <nav id="menubar" aria-label="Menu" hidden></nav>
 <div id="app">
 <main id="main" tabindex="-1">
-  <div id="topbar"><button type="button" id="backapp" hidden>← ConfigMagic</button><h1 id="ptitle" hidden></h1><div id="headsync" hidden><button type="button" id="hsync" class="primary">Sync</button><button type="button" id="hauto" class="link"></button></div><button type="button" id="tab-settings" hidden>Project Settings <b class="mark" id="mark-settings"></b></button></div>
+  <div id="topbar"><button type="button" id="backapp" hidden>← ConfigMagic</button><h1 id="ptitle" hidden></h1><div id="headsync" hidden><button type="button" id="hsync" class="primary">Sync</button><button type="button" id="hauto" class="link"></button></div><button type="button" id="tab-settings" hidden>Project Settings <b class="mark" id="mark-settings"></b></button><div id="apptools"><button type="button" id="prefs" class="icon" title="ConfigMagic Settings" aria-label="ConfigMagic Settings"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.600 14H3.500a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.700l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 10 3.6V3.500a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.700 1.100l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.700h.1a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.200.900z"/></svg></button><button type="button" data-page="signin" id="signin" class="icon" title="My account" aria-label="My account"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span id="signin-name" hidden></span></button></div></div>
   <div id="addtabs" class="tabs" role="tablist" aria-label="Projects" hidden>
     <button type="button" role="tab" data-add="clone">Remote</button>
     <button type="button" role="tab" data-add="local">Local</button>
@@ -193,7 +196,6 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
     <p class="pitch-big">Where was that setting again?</p>
     <p>Write it down once: servers, settings, who does what. Note where each secret is kept, never the secret. Every change is remembered, so you can always go back.</p>
     <section id="recent-box" hidden><h2>Recent projects</h2><ul class="plain projlist" id="recent"></ul></section>
-    <p class="muted" id="start-signin" hidden><span>Sign in to see your projects on the server.</span> <button type="button" id="start-signin-go">Sign in…</button></p>
   </div>
   </div>
   <section class="page" id="page-clone" aria-labelledby="pc-title" hidden>
@@ -290,14 +292,16 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <p class="muted side-sites" id="side-version"></p>
   <button id="newver" hidden></button>
   <nav class="actions" id="appnav" aria-label="Actions">
-    <button type="button" data-page="signin" id="signin">Sign in to Hub</button>
+    <button type="button" data-page="add" id="newbtn" class="primary">Projects</button>
+    
     <div class="picks"><div>
       <select id="pick-local" aria-label="Cloned projects"></select>
       <select id="pick-server" aria-label="Available on the server" hidden></select>
     </div><button type="button" id="refresh" title="Refresh the lists of projects" aria-label="Refresh the lists of projects">↻</button></div>
-    <button type="button" id="prefs">ConfigMagic Settings</button>
-    <button type="button" data-page="add" id="newbtn">Projects</button>
+    
   </nav>
+  <p class="muted" id="hubline"><span>Hub:</span> <b id="hubname" dir="ltr"></b> <button type="button" id="hubchange" class="link">Change</button></p>
+  <button type="button" id="biglogin" class="primary" hidden>Log in to Hub</button>
   <div class="actions browser"><button id="inbrowser" hidden>Open in browser</button></div>
   </div>
   <p id="sitelinks" class="muted sites-row side-sites"><a href="https://www.configmagic.com/" data-site="site-www">www</a> | <a href="https://hub.configmagic.com/public/" data-site="site-public">Public</a> | <a href="https://hub.configmagic.com/" data-site="site-fossil">Remote</a> | <a href="https://hub.configmagic.com/admin/" data-site="site-admin">Admin</a> | <a href="https://hub.configmagic.com/console/" data-site="site-console">Console</a> | <a href="https://resdigita.org/" data-site="site-editor">resdigita.org</a></p>
@@ -611,7 +615,6 @@ async function loadServerProjects() {
   const options = serverList.map((p, i) => p.local ? '' : `<option value="${i}" title="${esc(p.description || '')}">${esc(p.path)}</option>`).join('');
   const away = serverList.some(p => !p.local);
   // on the open screen (not there once a project is shown) what is not here yet
-  if ($('start-signin')) $('start-signin').hidden = !r.sign_in;
   if ($('start-remote')) {
     $('start-remote').innerHTML = options;
     $('start-server').hidden = !away;
@@ -651,7 +654,7 @@ function showPage(id) {
   // two interfaces: ConfigMagic's, and an open project's (id null)
   const inProject = id === null;
   $('side').hidden = id !== 'open'; // the start screen holds what a side column would
-  $('backapp').hidden = id === 'open'; $('tab-settings').hidden = !inProject;
+  $('backapp').hidden = id === 'open'; $('tab-settings').hidden = !inProject; $('apptools').hidden = inProject;
   if (!inProject) psOpen = null;
   $('ptitle').hidden = true; // only a project's view puts its name there
   $('headsync').hidden = true;
@@ -664,7 +667,7 @@ function showPage(id) {
   const adding = !!tab || id === 'new';
   $('addtabs').hidden = !adding;
   for (const b of $('addtabs').children) b.setAttribute('aria-selected', String(b.dataset.add === projTab));
-  document.querySelectorAll('#side [data-page]').forEach(b => { if (b.dataset.page === (adding ? 'add' : id)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  document.querySelectorAll('#side [data-page], #apptools [data-page]').forEach(b => { if (b.dataset.page === (adding ? 'add' : id)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
 }
 function goPage(id, field) {
   cur = null; loadGroups(); showPage(id);
@@ -689,8 +692,6 @@ function wireStart() {
   recentProjects();
   // the start screen's buttons do what the menu's do
   document.querySelectorAll('#view [data-go]').forEach(b => b.onclick = () => document.querySelector(b.dataset.go === 'prefs' ? '#prefs' : `#side [data-page="${b.dataset.go}"]`).click());
-  // sign in where the list is, not at the dialog's usual address
-  $('start-signin-go').onclick = guard(() => openSignin(signinAt));
 }
 
 // ---- Base: the project's history, files, tickets, wiki, forum and chat, from this computer's
@@ -2048,7 +2049,9 @@ document.addEventListener('input', e => {
 let cloneBase = 'https://hub.configmagic.com/f/', urlTouched = false, nameTouched = false;
 const slug = (n) => n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9._]+/g, '-').replace(/^[-.]+|[-.]+$/g, '');
 function resetClone() { $('clonename').value = ''; $('cloneurl').value = cloneBase; urlTouched = nameTouched = false; }
-async function loadCloneBase() { try { const v = await api('prefs'); if (v.version) $('side-version').textContent = 'ConfigMagic ' + v.version; cloneBase = v.clone_base || cloneBase; inventoryOn = !!(v.prefs && v.prefs.inventory); ordersOn = !!v.prefs?.orders; if (!urlTouched && !$('clonename').value) $('cloneurl').value = cloneBase; } catch (e) {} }
+// which Hub the app works with, said on the start screen
+function showHub() { let h = cloneBase; try { h = new URL(cloneBase).host || cloneBase; } catch (e) {} $('hubname').textContent = h; }
+async function loadCloneBase() { try { const v = await api('prefs'); if (v.version) $('side-version').textContent = 'ConfigMagic ' + v.version; cloneBase = v.clone_base || cloneBase; showHub(); inventoryOn = !!(v.prefs && v.prefs.inventory); ordersOn = !!v.prefs?.orders; if (!urlTouched && !$('clonename').value) $('cloneurl').value = cloneBase; } catch (e) {} }
 // the last part of an address, without the server's folder prefix (fossil~name)
 const nameOf = url => keyType(url.replace(/\/+$/, '').split('/').pop().replace(/\.fossil$/, '').split('~').pop());
 $('clonename').addEventListener('input', () => { nameTouched = !!$('clonename').value; if (!urlTouched) $('cloneurl').value = cloneBase + slug($('clonename').value); });
@@ -2163,10 +2166,10 @@ const HINTS = {
   '#s-cancel': 'Close without changing anything',
   '#psave': 'Save the title and description',
   '#autosync': 'When this project synchronizes by itself',
-  '#start-signin-go': 'Sign in, and see your projects on the server',
   '.me-open': 'Open this project', '[data-me="add"]': 'Start, copy, open or import a project', '[data-me="hubnew"]': 'Ask the Hub for a new project, in your browser',
   '[data-me="site-fossil"]': 'The projects on the server', '[data-me="site-public"]': 'Projects anyone may read', '[data-me="site-admin"]': 'Accounts, rights and requests', '[data-me="docs"]': 'How to use ConfigMagic',
   '#rsync': 'How this project synchronizes by itself',
+  '#biglogin': 'Sign in, and see your projects on the server', '#hubchange': 'Choose which Hub the app works with',
   '#droplist': 'Forget the project here; its files stay', '#delcopy': 'Delete its files from this computer, after checking what would be lost',
 };
 function hint(e) {
@@ -2176,9 +2179,11 @@ function hint(e) {
 }
 document.addEventListener('mouseover', hint);
 document.addEventListener('focusin', hint);
+showHub();
+signinLabel();
 $('pick-local').onchange = e => { if (e.target.value) select(e.target.value); };
 $('pick-server').onchange = e => { if (e.target.value) selectServer(e.target.value); };
-document.querySelectorAll('#side [data-page]').forEach(b => b.onclick = () => ({
+document.querySelectorAll('#side [data-page], #apptools [data-page]').forEach(b => b.onclick = () => ({
   add: () => ACTIONS.clone(), signin: guard(() => openSignin()),
 })[b.dataset.page]());
 // a checkout folder and a repository file are taken in the same way, each from its page
@@ -2390,7 +2395,7 @@ $('s-save').onclick = guard(async () => {
   await api('prefs', { opener: $('s-opener').value, work_root: $('s-root').value, fossil_path: $('s-fossil').value, admin_url: $('s-admin').value, clone_server: $('s-clone').value, sync_minutes: $('s-sync').value, no_update_check: $('s-update').checked ? '' : '1', inventory: $('s-inventory').checked ? '1' : '', orders: $('s-orders').checked ? '1' : '' }, true);
   checkNewVersion();
   setTheme($('s-theme').value);
-  $('settings').close(); toast('Saved'); await loadCloneBase();
+  $('settings').close(); toast('Saved'); await loadCloneBase(); loadServerProjects();
   if ($('s-lang').value !== lang) setLang($('s-lang').value);
   else if (cur && !$('view').hidden) select(cur); // the project shows or hides the inventory at once
 });
@@ -2462,7 +2467,8 @@ async function signinLabel(hosts) {
   try { hosts = hosts || await api('ssohosts'); } catch (e) { console.warn('ssohosts:', e); return; }
   const mine = hosts.filter(h => h.team && (h.state === 'signed-in' || h.state === 'refreshable'));
   const me = mine.find(h => h.who) || mine[0];
-  $('signin').textContent = me ? me.who || t('My account') : t('Sign in to Hub');
+  $('signin-name').textContent = me ? me.who || '' : ''; $('signin-name').hidden = !(me && me.who);
+  $('biglogin').hidden = !!me;
 }
 async function siHosts() {
   const hs = await api('ssohosts');
@@ -2568,6 +2574,9 @@ async function signInTo(address, issuer, client_id) {
   siSeen = true; siShow(v); await siPoll();
 }
 $('si-go').onclick = guard(() => signInTo($('si-address').value, $('si-issuer').value, $('si-client').value));
+// one press from the start screen: the account page, and the approval in the browser
+$('biglogin').onclick = guard(async () => { await openSignin(signinAt); if ($('si-other').open) return; await signInTo(siDefaults.server, siDefaults.issuer, siDefaults.client_id); });
+$('hubchange').onclick = guard(() => PROJ.sethub());
 $('me-signin').onclick = guard(() => signInTo(siDefaults.server, siDefaults.issuer, siDefaults.client_id));
 $('me-signout').onclick = guard(async () => { await api('ssologout', { host: myHost }, true); toast('Signed out'); await siHosts(); });
 $('si-open').onclick = guard(async () => { await api('ssoopen', {}, true); });

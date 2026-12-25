@@ -747,6 +747,8 @@
  "Administration": "Администрирование",
  "Open this project": "Открыть этот проект",
  "How to use ConfigMagic": "Как пользоваться ConfigMagic",
- "Sign in to Hub": "Войти в Hub",
- "Your account on the Hub": "Ваша учётная запись на Hub"
+ "Your account on the Hub": "Ваша учётная запись на Hub",
+ "Log in to Hub": "Войти в Hub",
+ "Hub:": "Hub:",
+ "Change": "Изменить"
 }

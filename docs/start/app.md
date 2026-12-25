@@ -19,17 +19,17 @@ The apps are not code-signed yet, which is why the warnings appear. The download
 
 ## The window
 
-The start screen holds your cloned and available projects, your account button (your login, or **Sign in to Hub**; behind it your projects and useful links), **ConfigMagic Settings**, **Projects** (tabs: **Remote**, **Local**, **Open Folder**, **Import File**), the language and **Open in browser**. Pointing at a button says what it does in the bar at the bottom.
+The start screen holds **Projects** (tabs: **Remote**, **Local**, **Open Folder**, **Import File**), then your cloned and available projects, the Hub the app works with (hub.configmagic.com unless you change it), the language and **Open in browser**. At the top right, the gear is **ConfigMagic Settings** and the person is **My account** (your projects and useful links). Until you sign in to the Hub, a large **Log in to Hub** button is shown; the app works without it, better with it. Pointing at a button says what it does in the bar at the bottom.
 
 A project has a start screen too: its views (tickets, wiki, files, history and so on, [below](#what-local-and-remote-show)) with **Local Admin** or **Hub Admin**; the project’s name leads back to it. **Project Settings** is at the top right and **← ConfigMagic** at the top left. At the top, **Remote** is the project on the server and **Local** the copy on this computer (a project opens on **Remote**). A project that is only on the server has **Clone** on its **Local** tab; one that has no server has **Link with Hub** on its **Remote** tab. **Open folder with**, to use another program for this project’s folder, is in **Local Admin**. **Project Settings** and **Hub Admin** open a window with the two as tabs.
 
-Under **My account** in the menu, one list opens the projects cloned on this computer; a second, **Available on the server**, lists those of the server that are not here yet. Choosing one there shows **Remote**, with **Clone from server** and what the server holds.
+On the start screen, one list opens the projects cloned on this computer; a second, **Available on the server**, lists those of the server that are not here yet. Choosing one there shows **Remote**, with **Clone from server** and what the server holds.
 
 **Names.** A project’s name is its key everywhere: in the list, as the name of its `.fossil` file, on the server and on its access pages. It has only lowercase letters, digits, `_` `-` `.`, and begins with a letter or a digit; the fields let nothing else be typed. Its title, under **Fossil File → Details**, is free text.
 
 ## 2. Copy a project to your computer
 
-If the project is behind the team's sign-in, **sign in once first**: **My account**, the first button on the left, then **Sign in**, and approve in the browser. One sign-in serves all of ConfigMagic's sites. For another server, open **Another server** there.
+If the project is behind the team's sign-in, **sign in once first**: the large **Log in to Hub** button on the start screen, and approve in the browser. One sign-in serves all of ConfigMagic's sites. For another server, open **Another server** there.
 
 Press **Projects**; the **Remote** tab comes first. Your projects on the server are listed there once you have signed in. A project that is only on the server offers, on its **Local** tab, **Clone** and **Open existing .fossil file**, for a copy of it you already have; a file that turns out to be another project is added without a server address. To clone by address instead, type the project's name first: the address below is filled in for you (`https://hub.configmagic.com/f/` followed by the name, for instance `https://hub.configmagic.com/f/sviatlana`). Names become plain lower-case file names (letters, digits, `.` `_` `-`). To clone from another server, edit the address, or change the starting server in **Settings → Server for Clone**. Then **Clone**; the project appears in the list.
 
@@ -95,7 +95,7 @@ The **↻** button beside the project lists reads them again. The bar at the bot
 
 ## Language
 
-The interface is in English, French, Russian and, from version 0.3.0 on the desktop, Arabic, laid out right to left (EN | FR | RU | AR at the top of the sidebar).
+The interface is in English, French, Russian and, from version 0.3.0 on the desktop, Arabic, laid out right to left (EN | FR | RU | AR on the start screen).
 
 ## Scenarios
 

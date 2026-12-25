@@ -19,7 +19,7 @@ Les applications ne sont pas encore signées, d'où ces avertissements. Le tél�
 
 ## La fenêtre
 
-L’écran d’accueil porte vos projets clonés et disponibles, le bouton de votre compte (votre identifiant, ou **Se connecter au Hub** ; derrière lui vos projets et des liens utiles), **Réglages de ConfigMagic**, **Projets** (onglets : **Distant**, **Local**, **Ouvrir un dossier**, **Importer un fichier**), la langue et **Ouvrir dans le navigateur**. Le survol d’un bouton dit, dans la barre du bas, ce qu’il fait.
+L’écran d’accueil porte **Projets** (onglets : **Distant**, **Local**, **Ouvrir un dossier**, **Importer un fichier**), puis vos projets clonés et disponibles, le Hub avec lequel l’application travaille (hub.configmagic.com, sauf si vous le changez), la langue et **Ouvrir dans le navigateur**. En haut à droite, la roue est **Réglages de ConfigMagic** et la silhouette **Mon compte** (vos projets et des liens utiles). Tant que vous n’êtes pas connecté au Hub, un grand bouton **Se connecter au Hub** est affiché ; l’application fonctionne sans, mieux avec. Le survol d’un bouton dit, dans la barre du bas, ce qu’il fait.
 
 Un projet a lui aussi son écran d’accueil : ses vues (tickets, wiki, fichiers, historique, etc., [plus bas](#ce-que-montrent-local-et-distant)) avec **Administration locale** ou **Administration du Hub** ; le nom du projet y ramène. **Réglages du projet** est en haut à droite et **← ConfigMagic** en haut à gauche. En haut, **Distant** est le projet sur le serveur et **Local** la copie de cet ordinateur (un projet s’ouvre sur **Distant**). Un projet qui n’est que sur le serveur a **Cloner** dans son onglet **Local** ; un projet sans serveur a **Relier au Hub** dans son onglet **Distant**. **Ouvrir le dossier avec**, pour employer un autre programme sur le dossier de ce projet, est dans **Administration locale**. **Réglages du projet** et **Administration du Hub** ouvrent une fenêtre avec les deux en onglets.
 
@@ -29,7 +29,7 @@ Sous **Mon compte** dans le menu, une liste ouvre les projets clonés sur cet or
 
 ## 2. Copier un projet sur votre ordinateur
 
-Si le projet est derrière la connexion de l'équipe, **connectez-vous d'abord une fois** : **Mon compte**, le premier bouton à gauche, puis **Se connecter**, et approuvez dans le navigateur. Une seule connexion vaut pour tous les sites de ConfigMagic. Pour un autre serveur, ouvrez-y **Un autre serveur**.
+Si le projet est derrière la connexion de l'équipe, **connectez-vous d'abord une fois** : le grand bouton **Se connecter au Hub** de l’écran d’accueil, et approuvez dans le navigateur. Une seule connexion vaut pour tous les sites de ConfigMagic. Pour un autre serveur, ouvrez-y **Un autre serveur**.
 
 Appuyez sur **Projets** ; l’onglet **Distant** vient en premier. Vos projets sur le serveur y sont listés une fois connecté. Un projet qui n’est que sur le serveur propose, dans son onglet **Local**, **Cloner** et **Ouvrir un fichier .fossil existant**, pour une copie que vous avez déjà ; un fichier qui s’avère être un autre projet est ajouté sans adresse de serveur. Pour cloner par son adresse, saisissez d'abord le nom du projet : l'adresse en dessous se remplit seule (`https://hub.configmagic.com/f/` suivi du nom, par exemple `https://hub.configmagic.com/f/sviatlana`). Les noms deviennent de simples noms de fichier en minuscules (lettres, chiffres, `.` `_` `-`). Pour cloner depuis un autre serveur, modifiez l'adresse, ou changez le serveur de départ dans **Réglages → Serveur pour Cloner**. Puis **Cloner** ; le projet apparaît dans la liste.
 
@@ -94,7 +94,7 @@ Le bouton **↻**, à côté des listes de projets, les relit. La barre du bas d
 
 ## Langue
 
-L'interface existe en anglais, en français, en russe et, à partir de la version 0.3.0 sur ordinateur, en arabe, disposée de droite à gauche (EN | FR | RU | AR en haut du menu latéral).
+L'interface existe en anglais, en français, en russe et, à partir de la version 0.3.0 sur ordinateur, en arabe, disposée de droite à gauche (EN | FR | RU | AR sur l’écran d’accueil latéral).
 
 ## Scénarios
 
