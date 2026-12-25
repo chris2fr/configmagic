@@ -57,6 +57,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   #ptitle { grid-column:2; justify-self:center; margin:0; max-width:100%; overflow-wrap:anywhere; text-align:center; font-size:22px; padding:3px 22px; border-radius:999px; border:1px solid var(--accent); background:color-mix(in srgb, var(--accent) 14%, var(--bg)); }
   #headsync { grid-column:3; grid-row:1; display:flex; flex-direction:column; align-items:flex-end; gap:2px; } #headsync[hidden] { display:none; }
   #hsync { margin:0; padding:4px 14px; } #hauto { margin:0; padding:0; font-size:12px; text-align:end; }
+  #ptitle[data-vis]::after { content:attr(data-vis); display:inline-block; vertical-align:middle; margin-inline-start:.8em; padding:1px 9px; border-radius:999px; background:var(--card); border:1px solid var(--line); color:var(--muted); font-size:12px; font-weight:600; }
   #ptitle[hidden] { display:none; }
   h1 { font-size:18px; margin:0 0 12px; } h2 { font-size:14px; margin:20px 0 8px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
   .group { display:flex; justify-content:space-between; padding:8px 10px; border-radius:6px; cursor:pointer; }
@@ -607,6 +608,7 @@ async function watchChat() {
 const loadGroups = guard(async () => {
   const gs = await api('groups');
   localList = gs;
+  if ($('ptitle') && !$('ptitle').hidden) showVisibility();
   fillPicks();
   chatMarks();
 });
@@ -633,6 +635,7 @@ async function loadServerProjects() {
   let r;
   try { r = await api('serverprojects'); } catch { return false; }
   serverList = r.projects || []; askList = r.ask || [];
+  if (!$('ptitle').hidden) showVisibility();
   showHubProjects();
   signinLabel();
   loadGroups().then(fillAccount);
@@ -1423,7 +1426,7 @@ function autosyncNeeds(needs) {
 }
 function showRemoteOnly({ title, remote, note: said, clone, label, needs, file }) {
   showPage(null);
-  $('ptitle').textContent = title; $('ptitle').hidden = false;
+  $('ptitle').textContent = title; $('ptitle').hidden = false; showVisibility();
   $('view').innerHTML = `
     <div class="tabs" role="tablist" aria-label="${t('Project')}">
       <button role="tab" id="tab-server" aria-controls="panel-server"><span>Remote</span></button>
@@ -1545,7 +1548,7 @@ const select = guard(async (name, keep) => {
   const untracked = st.extras.length ? `<h2>${t('Untracked files')}</h2><p class="muted">${t('Not part of the project yet: a commit leaves them out until you add them.')}</p>
     <ul class="untracked">${st.extras.map(f => `<li><label><input type="checkbox" class="pick" value="${esc(f)}"> ${esc(f)}</label></li>`).join('')}</ul>
     <div class="row"><button type="button" id="track" disabled>${t('Add the chosen files')}</button><button type="button" class="link" id="pickall">${t('Choose all')}</button></div>` : '';
-  $('ptitle').textContent = name; $('ptitle').hidden = false;
+  $('ptitle').textContent = name; $('ptitle').hidden = false; showVisibility();
   const kept = keep ? localState() : null;
   $('view').innerHTML = `
     <div class="tabs" role="tablist" aria-label="${t('Project')}">
@@ -2513,6 +2516,15 @@ function hubProject(p, ask) {
   // signed out, a public project can still be copied here
   const copy = !signedIn && !ask ? btn(t('Clone'), guard(async () => { $('newbtn').click(); $('cloneurl').value = p.url; $('clonename').value = p.name; urlTouched = nameTouched = true; }), { class: 'hub-clone' }) : null;
   return el('li', {}, btn(p.path, guard(open), { class: ask ? 'hub-ask' : 'hub-open' }), copy || '', ask ? el('span', { class: 'muted' }, ' ' + t('ask for access')) : '', about ? el('span', { class: 'muted' }, ' ' + about) : '');
+}
+// beside an open project's name: who may read it, as the Hub says; "Local" without a server
+function showVisibility() {
+  const h = $('ptitle');
+  delete h.dataset.vis;
+  const listed = serverList.find(p => curServer ? p.path === curServer : p.local === cur);
+  const local = !curServer && localList.find(g => g.name === cur);
+  const word = { public: 'Public', protected: 'Group', private: 'Private' }[listed && listed.visibility] || (local && !local.remote ? 'Local' : '');
+  if (word) h.dataset.vis = t(word);
 }
 // a copy on this computer: whether it follows a Hub project, and how closely
 function localProject(g) {
