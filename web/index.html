@@ -332,7 +332,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   </div>
   <div class="actions browser"><button id="inbrowser" hidden>Open in browser</button></div>
   </div>
-  <p id="sitelinks" class="muted sites-row side-sites"><a href="https://www.configmagic.com/" data-site="site-www">www</a> | <a href="https://hub.configmagic.com/public/" data-site="site-public">Public</a> | <a href="https://hub.configmagic.com/" data-site="site-fossil">Remote</a> | <a href="https://hub.configmagic.com/admin/" data-site="site-admin">Admin</a> | <a href="https://hub.configmagic.com/console/" data-site="site-console">Console</a> | <a href="https://resdigita.org/" data-site="site-editor">resdigita.org</a></p>
+  <p id="sitelinks" class="muted sites-row side-sites"><a href="https://www.configmagic.com/" data-site="site-www">www</a> | <a href="https://hub.configmagic.com/public/" data-site="site-public">Public</a> | <a href="https://hub.configmagic.com/" data-site="site-fossil">Remote</a> | <a href="https://hub.configmagic.com/admin/" data-site="site-admin">Admin</a> | <a href="https://hub.configmagic.com/console/" data-site="site-console">Console</a> | <a href="https://resdigita.com/" data-site="site-editor">resdigita.com</a></p>
 </main>
 </div>
 <div id="statusbar" aria-hidden="true"></div>
@@ -412,7 +412,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <p id="about-version" class="muted"></p>
   <p>Configuration management on top of Fossil: document where things are, never the secrets themselves.</p>
   <p><a href="https://www.configmagic.com/" id="about-site">www.configmagic.com</a> · <a href="https://www.configmagic.com/sites/" id="about-sites">The ConfigMagic sites</a></p>
-  <p class="muted sites-row"><a href="https://www.configmagic.com/" data-site="site-www">www</a> | <a href="https://hub.configmagic.com/public/" data-site="site-public">Public</a> | <a href="https://hub.configmagic.com/" data-site="site-fossil">Remote</a> | <a href="https://hub.configmagic.com/admin/" data-site="site-admin">Admin</a> | <a href="https://hub.configmagic.com/console/" data-site="site-console">Console</a> | <a href="https://resdigita.org/" data-site="site-editor">resdigita.org</a></p>
+  <p class="muted sites-row"><a href="https://www.configmagic.com/" data-site="site-www">www</a> | <a href="https://hub.configmagic.com/public/" data-site="site-public">Public</a> | <a href="https://hub.configmagic.com/" data-site="site-fossil">Remote</a> | <a href="https://hub.configmagic.com/admin/" data-site="site-admin">Admin</a> | <a href="https://hub.configmagic.com/console/" data-site="site-console">Console</a> | <a href="https://resdigita.com/" data-site="site-editor">resdigita.com</a></p>
   <div class="row end"><button class="primary" id="about-close">Close</button></div>
 </dialog>
 <div id="msg" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -2337,7 +2337,7 @@ const ACTIONS = {
   'theme-system': () => setTheme('system'), 'theme-light': () => setTheme('light'), 'theme-dark': () => setTheme('dark'),
   docs: () => openURL(SITE + lang + '/'), sites: () => openURL(SITE + lang + '/sites/'),
   'site-admin': async () => { let u = ''; try { u = ((await api('prefs')).prefs || {}).admin_url || ''; } catch (e) {} openURL(/^https:\/\//.test(u) ? u : 'https://hub.configmagic.com/admin/'); },
-  'site-www': () => openURL('https://www.configmagic.com/'), 'site-public': () => openURL('https://hub.configmagic.com/public/'), 'site-fossil': () => openURL('https://hub.configmagic.com/'),  'site-access': () => openURL('https://hub.configmagic.com/admin/permissions'), 'site-console': () => openURL('https://hub.configmagic.com/console/'), 'site-editor': () => openURL('https://resdigita.org/'), 'site-new': () => openURL('https://hub.configmagic.com/admin/permissions/new'), 'site-project': () => openURL('https://configmagic.configmagic.com/'), source: () => openURL(SRC),
+  'site-www': () => openURL('https://www.configmagic.com/'), 'site-public': () => openURL('https://hub.configmagic.com/public/'), 'site-fossil': () => openURL('https://hub.configmagic.com/'),  'site-access': () => openURL('https://hub.configmagic.com/admin/permissions'), 'site-console': () => openURL('https://hub.configmagic.com/console/'), 'site-editor': () => openURL('https://resdigita.com/'), 'site-new': () => openURL('https://hub.configmagic.com/admin/permissions/new'), 'site-project': () => openURL('https://configmagic.configmagic.com/'), source: () => openURL(SRC),
 };
 const doAction = a => guard(async () => { if (ACTIONS[a]) await ACTIONS[a](); })();
 function setTheme(v) { localStorage.setItem('cm_theme', v); applyTheme(v); }
@@ -2346,7 +2346,7 @@ function setTheme(v) { localStorage.setItem('cm_theme', v); applyTheme(v); }
 const MENU = [
   ['File', [['New Local Project…', 'new'], ['Remote Projects…', 'clone'], ['Open Folder…', 'open'], ['Import file…', 'import'], '-', ['Open Local Fossil UI', 'fossilui'], ['Open Remote Fossil UI', 'remoteui'], ['Open in browser', 'browser'], '-', ['My account…', 'signin'], ['Manage projects…', 'manage'], ['Settings…', 'settings']]],
   ['View', [['Start screen', 'home'], '-', ['English', 'lang-en'], ['Français', 'lang-fr'], ['Русский', 'lang-ru'], ['العربية', 'lang-ar'], '-', ['System', 'theme-system'], ['Light', 'theme-light'], ['Dark', 'theme-dark']]],
-  ['Sites', [['www', 'site-www'], ['Public projects', 'site-public'], ['Remote server', 'site-fossil'], ['Request access page', 'site-access'], ['Administration site', 'site-admin'], ['Console (edit files)', 'site-console'], ['Create a project on the server', 'site-new'], ["ConfigMagic's own project", 'site-project'], ['resdigita.org', 'site-editor']]],
+  ['Sites', [['www', 'site-www'], ['Public projects', 'site-public'], ['Remote server', 'site-fossil'], ['Request access page', 'site-access'], ['Administration site', 'site-admin'], ['Console (edit files)', 'site-console'], ['Create a project on the server', 'site-new'], ["ConfigMagic's own project", 'site-project'], ['resdigita.com', 'site-editor']]],
   ['Help', [['Documentation', 'docs'], ['The ConfigMagic sites', 'sites'], ['Source code', 'source'], '-', ['About ConfigMagic', 'about']]],
 ];
 function buildMenubar() {

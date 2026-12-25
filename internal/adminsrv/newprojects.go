@@ -275,9 +275,6 @@ func (s *Server) createProject(q *projectRequest, title, template, lang string) 
 		list := s.emailsFile(name)
 		if _, err := os.Lstat(list); errors.Is(err, os.ErrNotExist) {
 			text := q.Email + "\n"
-			if q.Visibility == Protected {
-				text += "*@*\n"
-			}
 			if err := writeSharedFile(list, []byte(text)); err != nil {
 				return errors.New("the list of allowed addresses could not be written")
 			}

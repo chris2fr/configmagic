@@ -79,7 +79,7 @@
     <string name="update_check">Signaler les nouvelles versions</string>
     <string name="newer">La version %s est sortie. L’installer</string>
     <string name="about">Version %s</string>
-    <string name="ask_protected">Accès aux projets protégés</string>
+    <string name="ask_protected">Accès aux projets de groupe</string>
     <string name="access">Accès</string>
     <string name="load_failed">Impossible d’ouvrir cette page.</string>
     <string name="adm_title">Administration</string>
@@ -114,7 +114,7 @@
     <string name="adm_domainlab">Toute personne connectée avec une adresse en</string>
     <string name="adm_visibility">Qui peut voir ce projet</string>
     <string name="adm_vispriv">Privé</string>
-    <string name="adm_visprot">Protégé</string>
+    <string name="adm_visprot">Groupe</string>
     <string name="adm_vispub">Public</string>
     <string name="adm_vishelp_private">Seules les personnes de la liste le voient ; il n’apparaît dans aucune liste.</string>
     <string name="adm_vishelp_protected">Tout le monde voit qu’il existe (nom et description) ; seules les personnes de la liste l’ouvrent.</string>

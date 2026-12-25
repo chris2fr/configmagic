@@ -28,12 +28,12 @@ InstallDirRegKey HKCU "Software\ConfigMagic" "InstallDir"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 VIProductVersion "${VERSION}.0"
-VIAddVersionKey "CompanyName" "resdigita.org"
+VIAddVersionKey "CompanyName" "resdigita.com"
 VIAddVersionKey "ProductName" "ConfigMagic"
 VIAddVersionKey "FileDescription" "ConfigMagic installer"
 VIAddVersionKey "FileVersion" "${VERSION}"
 VIAddVersionKey "ProductVersion" "${VERSION}"
-VIAddVersionKey "LegalCopyright" "resdigita.org"
+VIAddVersionKey "LegalCopyright" "resdigita.com"
 
 !define MUI_ICON "..\..\build\windows\icon.ico"
 !define MUI_UNICON "..\..\build\windows\icon.ico"
@@ -79,7 +79,7 @@ Section "$(SecApp)" S1
   WriteRegStr HKCU "Software\Classes\configmagic\shell\open\command" "" '"$INSTDIR\ConfigMagic.exe" "%1"'
   WriteRegStr HKCU "${UNKEY}" "DisplayName" "ConfigMagic"
   WriteRegStr HKCU "${UNKEY}" "DisplayVersion" "${VERSION}"
-  WriteRegStr HKCU "${UNKEY}" "Publisher" "resdigita.org"
+  WriteRegStr HKCU "${UNKEY}" "Publisher" "resdigita.com"
   WriteRegStr HKCU "${UNKEY}" "URLInfoAbout" "https://www.configmagic.com/"
   WriteRegStr HKCU "${UNKEY}" "DisplayIcon" "$INSTDIR\ConfigMagic.exe"
   WriteRegStr HKCU "${UNKEY}" "InstallLocation" "$INSTDIR"

@@ -30,7 +30,7 @@ LOGO = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC
 def barre(lang, ici="", accueil=False):
     l = "en" if lang == "en" else "fr"
     liens = (("www", f"https://www.configmagic.com/{l}/"), ("Public", "https://hub.configmagic.com/public/"), ("Distant" if l == "fr" else "Remote", "https://hub.configmagic.com/"),
-             ("Admin", "https://hub.configmagic.com/admin/"), ("Console", "https://hub.configmagic.com/console/"), ("resdigita.org", "https://resdigita.org/"))
+             ("Admin", "https://hub.configmagic.com/admin/"), ("Console", "https://hub.configmagic.com/console/"), ("resdigita.com", "https://resdigita.com/"))
     items = []
     for nom, url in liens:
         a = f'<a href="{html.escape(url)}">{html.escape(nom)}</a>'

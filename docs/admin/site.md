@@ -101,21 +101,27 @@ Put only the service host and the project name in the address, never a token or 
 
 The request page also lists **every project's name** to anyone signed in, with an **Ask** button beside those they are not on. A private project's name therefore shows there; its description and content do not.
 
-## Private, protected or public
+## Private, Group or public { #private-protected-or-public }
 
-Each project has one of three settings, "Who can see this project" on the administration page (and `POST /api/visibility/set`, `GET /api/visibility`):
+Each project has one of three settings, "Who can see this project" on the administration page (and `POST /api/visibility/set`, `GET /api/visibility`). The hub’s pages, the desktop app and the Android app use the same three words. **Group** was called *Protected* before v0.4.4, and the API and the repository still say `protected`.
 
 | Setting | Listed on the front door | Who opens it |
 |---|---|---|
 | **Private** (the default) | Only to the people on its list | The people on its list |
-| **Protected** | To everyone: name and description, even before signing in | The people on its list; anyone else is told where to ask for access |
+| **Group** | To everyone: name and description, even before signing in | The people on its list; anyone else is told where to ask for access |
 | **Public** | To everyone | Everyone, signed in or not: clone, browse, wiki, tickets. Only the people on the list can change anything |
 
-The repository itself holds the setting, so it follows the file: *public* is Fossil's own `nobody` user holding the read rights (`gjhorz`), *protected* is the repository setting `configmagic-listed`, and *private* is neither (with `nobody` and `anonymous` holding no rights). A project administrator may switch between private and protected; **making a project public, or taking one back from public, needs a global administrator**. The change is written to the audit log.
+The repository itself holds the setting, so it follows the file: *public* is Fossil's own `nobody` user holding the read rights (`gjhorz`), *Group* is the repository setting `configmagic-listed`, and *private* is neither (with `nobody` and `anonymous` holding no rights). A project administrator may switch between private and Group; **making a project public, or taking one back from public, needs a global administrator**. The change is written to the audit log.
 
 A repository made with plain Fossil is readable by everyone although nobody chose it. The page then shows a warning: the project's administrator can press **Make it private**, and a global administrator can also press **Keep it public**, which ends the warning.
 
-On the front door, `/` lists what the visitor may see: for someone who is not signed in, the protected and public projects, with a "Sign in" link (when there are none, the visitor is sent to sign in as before). `/api/projects` adds the protected and public projects a person has no place in, with `"role": "visitor"` and a `"visibility"` field.
+On the front door, `/` lists what the visitor may see: for someone who is not signed in, the Group and public projects, with a "Sign in" link (when there are none, the visitor is sent to sign in as before). `/api/projects` adds the Group and public projects a person has no place in, with `"role": "visitor"` and a `"visibility"` field.
+
+**Creating a project** with one of the three gives the same thing as setting it later: a Group project starts with its creator alone on the list. (Before v0.4.4 it also got `*@*`, which let every signed-in person open it: remove that line from its list to close it.)
+
+**Where each shows in the apps.** The desktop start screen has the tabs **Public**, **Group** and **Private** (the last two once signed in), the Android app the same without **Local**, and an open project says which it is under its name. A Group project you are not on appears in **Group** with a button to ask to join.
+
+**Read without signing in.** `/public/` and `/api/public` list the projects somebody *published*: `nobody` holds exactly `gjhorz` and `anonymous` nothing. A repository that is readable only because plain Fossil made it so is not listed there, though Fossil itself lets anyone read it until it is made private or kept public on the administration page.
 
 ## A repository open to everyone
 
@@ -125,7 +131,7 @@ Two things to know. First, the wildcard is only the list's wish: a gate that rea
 
 ### A whole domain, or several
 
-A list may also hold **domain patterns**: `*@resdigita.org` lets in whoever the sign-in admits with an address at exactly that domain (not its subdomains). Put one pattern per line, for as many domains as the same people use: if everyone at resdigita.org also has a gv.je address, list both `*@resdigita.org` and `*@gv.je`. Like `*@*`, only a **global administrator** can add one (type it in the "Allowed e-mails" box, in the form `*@domain`). A pattern makes no Fossil account (the person still needs one, made when they ask or by an administrator), and the front door, the project directory and the access-request page all honour it. It is also written to the `--host-list` file, with the same caveat as `*@*`: a gate that reads exact addresses does not understand patterns.
+A list may also hold **domain patterns**: `*@resdigita.org` lets in whoever the sign-in admits with an address at exactly that domain (not its subdomains). Put one pattern per line, for as many domains as the same people use: if everyone at resdigita.com also has a gv.je address, list both `*@resdigita.org` and `*@gv.je`. Like `*@*`, only a **global administrator** can add one (type it in the "Allowed e-mails" box, in the form `*@domain`). A pattern makes no Fossil account (the person still needs one, made when they ask or by an administrator), and the front door, the project directory and the access-request page all honour it. It is also written to the `--host-list` file, with the same caveat as `*@*`: a gate that reads exact addresses does not understand patterns.
 
 ## Access requests
 

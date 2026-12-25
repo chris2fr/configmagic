@@ -759,7 +759,7 @@ class MainActivity : AppCompatActivity() {
             "Remote" to "https://hub.configmagic.com/",
             "Admin" to "https://hub.configmagic.com/admin/",
             "Console" to "https://hub.configmagic.com/console/",
-            "resdigita.org" to "https://resdigita.org/",
+            "resdigita.com" to "https://resdigita.com/",
         )
     }
 }

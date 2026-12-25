@@ -249,7 +249,7 @@ func TestHubRootFolderAndNewProject(t *testing.T) {
 	if n := s.CreateProjects(); n != 1 {
 		t.Fatalf("made %d, wanted 1", n)
 	}
-	if b, err := os.ReadFile(filepath.Join(emails, "fossil~atelier.txt")); err != nil || string(b) != "boss@example.org\n*@*\n" {
+	if b, err := os.ReadFile(filepath.Join(emails, "fossil~atelier.txt")); err != nil || string(b) != "boss@example.org\n" { // a Group project opens to its list only
 		t.Fatalf("list: %q %v", b, err)
 	}
 	// an identifier with dots and underscores, a name and a description: both go in the repository, with the skin

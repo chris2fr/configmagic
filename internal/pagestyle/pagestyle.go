@@ -65,7 +65,7 @@ func Sites(lang, host, path string) string {
 		{remote, "https://hub.configmagic.com/", "hub.configmagic.com"},
 		{"Admin", "https://hub.configmagic.com/admin/", "hub.configmagic.com/admin"},
 		{console, "https://hub.configmagic.com/console/", "hub.configmagic.com/console"},
-		{"resdigita.org", "https://resdigita.org/", ""},
+		{"resdigita.com", "https://resdigita.com/", ""},
 	} {
 		link := `<a href="` + s[1] + `">` + s[0] + `</a>`
 		switch {

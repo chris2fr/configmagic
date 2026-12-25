@@ -44,7 +44,7 @@ def _sites_line(output, french, page):
              ("fossil", "Distant" if french else "Remote", "https://hub.configmagic.com/"),
              ("admin", "Admin", "https://hub.configmagic.com/admin/"),
              ("console", "Console", "https://hub.configmagic.com/console/"),
-             ("resdigita", "resdigita.org", "https://resdigita.org/")]
+             ("resdigita", "resdigita.com", "https://resdigita.com/")]
     links = []
     for key, name, url in items:
         link = '<a href="%s">%s</a>' % (url, name)

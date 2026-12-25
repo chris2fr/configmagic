@@ -288,7 +288,7 @@ func (a *App) SetPrefs(opener, workRoot, fossilPath, adminURL, cloneServer strin
 // OpenURL opens a link in the default browser. Only ConfigMagic's own sites, its
 // repository and the administration site set in Settings are allowed; the page cannot open arbitrary addresses.
 func (a *App) OpenURL(u string) error {
-	allowed := []string{"https://www.configmagic.com/", "https://resdigita.org/", "https://github.com/chris2fr/configmagic",
+	allowed := []string{"https://www.configmagic.com/", "https://resdigita.com/", "https://github.com/chris2fr/configmagic",
 		"https://hub.configmagic.com/public/", "https://hub.configmagic.com/", "https://hub.configmagic.com/admin/", "https://admin.configmagic.com/", "https://fossil.configmagic.com/", "https://acces.configmagic.com/", "https://console.configmagic.com/", "https://configmagic.configmagic.com/"}
 	// the administration site the person set in Settings (plain https only)
 	if u := core.LoadPrefs().AdminURL; strings.HasPrefix(u, "https://") {

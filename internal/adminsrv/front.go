@@ -76,7 +76,7 @@ func (s *Server) FrontHandler() (http.Handler, error) {
 	mux.HandleFunc("/api/public", func(w http.ResponseWriter, r *http.Request) {
 		list := []DirectoryEntry{}
 		for _, e := range s.Directory("") {
-			if e.Visibility == Public {
+			if e.Visibility == Public && s.published(e.Name) {
 				list = append(list, e)
 			}
 		}
@@ -285,7 +285,7 @@ func (s *Server) frontHomePage(w http.ResponseWriter, r *http.Request, email str
 		case p.Role == "visitor" && p.Visibility == Public:
 			label = "public"
 		case p.Role == "visitor":
-			label = "protected / protégé / защищённый"
+			label = "group / groupe / группа"
 		}
 		name := s.urlName(p.Name)
 		b.WriteString(`<li><a href="` + s.fossilHref(name) + `">` + html.EscapeString(name) + `</a> <small>` + html.EscapeString(label) + `</small>`)

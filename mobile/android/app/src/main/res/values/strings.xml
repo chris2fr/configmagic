@@ -79,7 +79,7 @@
     <string name="update_check">Say when a new version is out</string>
     <string name="newer">Version %s is out. Install it</string>
     <string name="about">Version %s</string>
-    <string name="ask_protected">Access to protected projects</string>
+    <string name="ask_protected">Access to group projects</string>
     <string name="access">Access</string>
     <string name="load_failed">This page could not be opened.</string>
     <string name="adm_title">Administration</string>
@@ -114,7 +114,7 @@
     <string name="adm_domainlab">Everyone signed in with an address at</string>
     <string name="adm_visibility">Who can see this project</string>
     <string name="adm_vispriv">Private</string>
-    <string name="adm_visprot">Protected</string>
+    <string name="adm_visprot">Group</string>
     <string name="adm_vispub">Public</string>
     <string name="adm_vishelp_private">Only the people on the list see it; it appears in no listing.</string>
     <string name="adm_vishelp_protected">Everyone sees that it exists (name and description); only the people on the list open it.</string>

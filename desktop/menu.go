@@ -87,7 +87,7 @@ func (a *App) menu(lang string) *menu.Menu {
 	si.AddText(tr("Console (edit files)"), nil, send("site-console"))
 	si.AddText(tr("Create a project on the server"), nil, send("site-new"))
 	si.AddText(tr("ConfigMagic's own project"), nil, send("site-project"))
-	si.AddText("resdigita.org", nil, send("site-editor"))
+	si.AddText("resdigita.com", nil, send("site-editor"))
 
 	h := m.AddSubmenu(tr("Help"))
 	h.AddText(tr("Documentation"), nil, send("docs"))

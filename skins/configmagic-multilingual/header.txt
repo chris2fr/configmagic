@@ -119,7 +119,7 @@
     cmsite https://hub.configmagic.com/admin/ Admin
     cmsite https://hub.configmagic.com/console/ Console
   }
-  cmsite https://resdigita.org/ resdigita.org
+  cmsite https://resdigita.com/ resdigita.com
 </th1></nav></div>
 <header class="header">
   <div class="title">

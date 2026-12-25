@@ -65,7 +65,7 @@ def creer(rec):
         return "fossil new a échoué (code %s): %s" % (r.returncode, detail)
     os.chmod(depot, 0o660)  # SQLite crée le fichier en 0644 quelle que soit l'umask: le serveur Fossil (utilisateur fossil, même groupe) doit pouvoir y écrire
     # visibilité (même modèle que la session ConfigMagic, internal/adminsrv/visibility.go): « private » = ni nobody ni anonymous n'ont de droits (un nouveau dépôt leur donne
-    # la lecture par défaut); « protected » = idem + la liste est ouverte à toute personne identifiée (`*@*`); « public » = nobody lit (gjhorz), anonymous sans droits.
+    # la lecture par défaut); « protected » (Groupe) = comme private, mais son nom et sa description sont visibles de tous; « public » = nobody lit (gjhorz), anonymous sans droits.
     vis = str(rec.get("visibilite", "private"))
     if vis not in ("private", "protected", "public"):
         vis = "private"
@@ -91,7 +91,7 @@ def creer(rec):
             return "fileedit-glob: échec (code %s)" % r3.returncode
     liste = os.path.join(EMAILS, PREFIXE + nom + ".txt")
     if not os.path.lexists(liste):
-        ecrire(liste, courriel + "\n" + ("*@*\n" if vis == "protected" else ""))
+        ecrire(liste, courriel + "\n")
     ajouter_a_la_porte(courriel)
     return None
 

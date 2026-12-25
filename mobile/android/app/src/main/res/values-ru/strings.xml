@@ -79,7 +79,7 @@
     <string name="update_check">Сообщать о новых версиях</string>
     <string name="newer">Вышла версия %s. Установить</string>
     <string name="about">Версия %s</string>
-    <string name="ask_protected">Доступ к закрытым проектам</string>
+    <string name="ask_protected">Доступ к проектам группы</string>
     <string name="access">Доступ</string>
     <string name="load_failed">Не удалось открыть страницу.</string>
     <string name="adm_title">Администрирование</string>
@@ -114,7 +114,7 @@
     <string name="adm_domainlab">Все, кто вошёл с адресом на</string>
     <string name="adm_visibility">Кто может видеть этот проект</string>
     <string name="adm_vispriv">Частный</string>
-    <string name="adm_visprot">Защищённый</string>
+    <string name="adm_visprot">Группа</string>
     <string name="adm_vispub">Публичный</string>
     <string name="adm_vishelp_private">Видят только люди из списка; в списках проект не появляется.</string>
     <string name="adm_vishelp_protected">Все видят, что проект существует (имя и описание); открывают его только люди из списка.</string>
