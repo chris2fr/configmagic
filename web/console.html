@@ -126,6 +126,18 @@ pick.onchange=()=>act(async()=>{for(const file of pick.files){const there=status
 $("commit").onclick=()=>act(async()=>{if(!await leave())return;await call("api/commit",{message:msg.value});msg.value="";hide();await load();out.textContent=t("committed");out.hidden=false});
 update.onclick=()=>act(async()=>{if(!await leave())return;const d=await call("api/update",{});hide();await load();out.textContent=d.output;out.hidden=false});
 drop.onclick=()=>act(async()=>{gdlg.close();if(!await ask(t("sure_drop")))return;try{await call("api/close",{})}catch(e){if(e.code!=409||!await ask(t("sure_drop2")))return;await call("api/close",{force:true})}gdlg.close();hide();status=null;work.hidden=true;(all.find(p=>p.name==proj.value)||{}).opened=false;proj.value="";history.replaceState(null,"",document.baseURI);views();screen()});
+// live: the list, and the file that is open but untouched, follow what changes in the shared copy
+(async()=>{let since="",of="";const rest=ms=>new Promise(d=>setTimeout(d,ms));
+ for(;;){if(!status||work.hidden||document.hidden){since="";await rest(2000);continue}
+  if(of!==proj.value){of=proj.value;since=""}
+  try{const asked=Date.now(),d=await call("api/wait?"+q({since}));
+   if(of!==proj.value||!status||work.hidden)continue;
+   if(since&&d.stamp!==since){
+    if(busy||dirty()||document.querySelector("dialog[open]")){await rest(3000);continue}
+    await act(async()=>{await load();if(cur){const x=status.files.find(f=>f.path==cur.path);if(!x&&!cur.binary){const now=await call("api/file?"+q({path:cur.path})).catch(()=>null);if(!now)hide();else if(now.base!==cur.base)await show(cur.path)}else if(x)await show(cur.path)}});
+    since=(await call("api/wait?"+q({since:""}))).stamp;continue} // what reading it wrote is not news
+   since=d.stamp;if(Date.now()-asked<1000)await rest(3000)
+  }catch(e){if(e.code==404)return;await rest(30000)}}})();
 // the server updates a copy that is 15 minutes old when its files are asked for
 setInterval(()=>{if(status&&!work.hidden&&!cur)act(load)},15*60000+5000);
 $("back").onclick=()=>act(async()=>{if(!await leave())return;hide();status=null;work.hidden=true;proj.value="";$("err").textContent="";history.replaceState(null,"",document.baseURI);views();screen()});

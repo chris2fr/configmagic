@@ -226,6 +226,26 @@ body.chat.chat-only-mode > .cm-bar { display: none; }
   .skincontent table.label-value th { text-align: start; padding-top: .5rem; }
   .skincontent table.label-value td { padding-inline-start: 0; }
   .skincontent .content > form > table input[type=text], .skincontent .content > form > table input[type=password] { width: 100%; }
+  /* a ticket as Fossil shows it (tables without a class): each label above its value */
+  .skincontent table:has(td.tktDspLabel), .skincontent table:has(td.tktDspLabel) > tbody, .skincontent table:has(td.tktDspLabel) > tbody > tr,
+  .skincontent table:has(td.tktDspLabel) > tbody > tr > td { display: block; width: auto; text-align: start; }
+  .skincontent table:has(td.tktDspLabel) > tbody > tr > td.tktDspLabel { padding: .5rem 0 .1rem; font-size: .85rem; }
+  .skincontent td.tktDspValue { overflow-wrap: anywhere; min-height: 1.4rem; }
+  .skincontent td.tktDspValue .nobr { white-space: normal; }
+  .skincontent button.copy-button { min-height: 0; padding-inline: 0; }
+  .skincontent td.tktDspValue pre, .skincontent .tktCommentValue { white-space: pre-wrap; overflow-wrap: anywhere; }
+  /* long addresses, names and hashes break instead of pushing the page */
+  .skincontent .content { overflow-wrap: break-word; }
+  .skincontent .nobr, .skincontent label { white-space: normal; overflow-wrap: anywhere; }
+  /* history (timeline, check-in, diff, file): the text column takes what the graph leaves */
+  .skincontent table.timelineTable { width: 100%; }
+  .skincontent table.timelineTable td { overflow-wrap: anywhere; }
+  .skincontent table.timelineTable td.timelineTime { font-size: .8rem; }
+  .skincontent table.timelineTable .timelineModernDetail, .skincontent table.timelineTable .timelineColumnarDetail, .skincontent table.timelineTable .timelineCompactDetail { white-space: normal; }
+  /* administration's wide tables slide inside themselves; drawings shrink */
+  .skincontent #capabilitySummary, .skincontent .content > table:not([class]):not(:has(td.tktDspLabel)) { display: block; max-width: 100%; overflow-x: auto; }
+  .skincontent .content form table { max-width: 100%; }
+  .skincontent .content svg, .skincontent .content img { max-width: 100%; height: auto; }
   /* the timeline and annotated files keep their shape and slide */
   .skincontent .content > pre, .skincontent table.numbered-lines { max-width: 100%; overflow-x: auto; }
 }

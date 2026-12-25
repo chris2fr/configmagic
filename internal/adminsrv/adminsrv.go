@@ -36,6 +36,7 @@ type Config struct {
 	WWWDir            string             // hub: a built static site served at /www/
 	PublicURL         string             // hub: the address people reach it at
 	NewProjects       bool               // projects may be asked for and are made here
+	AlphaSocket       bool               // hub, alpha: live updates and the chat over a WebSocket
 	FileeditGlob      string             // files of a new project that may be edited in the browser
 	EmailsDir         string             // folder holding <project>.txt, the allowed e-mails (one per line)
 	AdminsFile        string             // global administrators, one e-mail per line

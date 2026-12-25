@@ -89,6 +89,9 @@ type Console struct {
 	mu    sync.Mutex
 	locks map[string]*sync.Mutex // one change at a time in a copy
 	disk  sync.Mutex             // one size check and write at a time
+
+	seq     map[string]int // changes made to each copy, for those who wait (wait.go)
+	waiting int
 }
 
 // New prepares the state folder.

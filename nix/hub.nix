@@ -311,6 +311,11 @@ in {
       default = false;
       description = "Demander un projet sur /admin/permissions/new et créer ceux qui sont acceptés (`--new-projects`).";
     };
+    alphaWebSocket = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Alpha : mises à jour en direct et chat par WebSocket (`--alpha-websocket`).";
+    };
     fileeditGlob = lib.mkOption {
       type = lib.types.str;
       default = "";
@@ -511,6 +516,7 @@ in {
           ++ lib.optionals (cfg.www != null) ["--www-dir" cfg.www]
           ++ lib.optionals cfg.console ["--console-state-dir" "${etat}/console"]
           ++ lib.optional cfg.nouveauxProjets "--new-projects"
+          ++ lib.optional cfg.alphaWebSocket "--alpha-websocket"
           ++ lib.optionals (cfg.fileeditGlob != "") ["--new-projects-fileedit-glob" cfg.fileeditGlob]
           ++ lib.optionals (cfg.comptes != null) ["--accounts-every" cfg.comptes]
           ++ lib.optionals (cfg.fichierHote != null) ["--host-list" cfg.fichierHote]

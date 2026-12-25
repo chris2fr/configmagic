@@ -673,11 +673,11 @@ func (s *Server) readRoutes(mux *http.ServeMux) {
 		may := rightsOf(us, email, s.isGlobalAdmin(email))
 		what := strings.TrimPrefix(req.URL.Path, "/api/repo/")
 		allowed, known := map[string]bool{
-			"home": true, "wait": true, "history": true, "checkin": may.Code, "files": may.Code, "file": may.Code,
+			"home": true, "wait": true, "socket": s.cfg.AlphaSocket, "history": true, "checkin": may.Code, "files": may.Code, "file": may.Code,
 			"download": may.Code, "branches": may.Code, "tags": may.Code, "tickets": may.Tickets, "ticket": may.Tickets,
 			"uv": may.Code, "uv/file": may.Code, "wiki": may.Wiki, "page": may.Wiki, "forum": may.Forum, "thread": may.Forum, "chat": may.Chat,
 		}[what]
-		if !known {
+		if !known || (what == "socket" && !s.cfg.AlphaSocket) {
 			writeJSON(w, http.StatusNotFound, map[string]any{"error": "unknown request"})
 			return
 		}
@@ -687,6 +687,10 @@ func (s *Server) readRoutes(mux *http.ServeMux) {
 		}
 		if what == "wait" {
 			s.serveWait(w, req, email, project, q.Get("since"))
+			return
+		}
+		if what == "socket" {
+			s.serveSocket(w, req, email, project)
 			return
 		}
 		r, err := s.reader(project)

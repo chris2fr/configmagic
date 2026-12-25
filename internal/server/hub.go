@@ -88,13 +88,14 @@ func (h *HubService) Run(ctx context.Context) error {
 // --public-url.
 func NewHubService(prog string, args []string, out, errOut io.Writer) (*HubService, error) {
 	var public, root, fileedit, consoleState, www string
-	var newProjects bool
+	var newProjects, alphaSocket bool
 	cfg, listen, err := adminFlags(prog, args, errOut, func(fs *flag.FlagSet) {
 		fs.StringVar(&www, "www-dir", "", "a built static site to serve at /www/, without signing in")
 		fs.StringVar(&consoleState, "console-state-dir", "", "turns the console on at /console/: the folder it keeps its working copies in")
 		fs.StringVar(&public, "public-url", "", "the address people reach the hub at, such as https://hub.example.org (told to the apps and used in refusals)")
 		fs.StringVar(&root, "root-folder", "", "a folder of --repos whose projects are served at /f/<name> (new projects are made there)")
 		fs.BoolVar(&newProjects, "new-projects", false, "let people ask for new projects at /admin/permissions/new and make the accepted ones (needs --requests-dir, a folder named demandes)")
+		fs.BoolVar(&alphaSocket, "alpha-websocket", false, "alpha: offer the apps a WebSocket for live updates and the chat (a web server in front must let the upgrade through)")
 		fs.StringVar(&fileedit, "new-projects-fileedit-glob", "", "files of a new project that may be edited in the browser, such as *.md,*.txt")
 	})
 	if err != nil {
@@ -126,6 +127,7 @@ func NewHubService(prog string, args []string, out, errOut io.Writer) (*HubServi
 			return nil, fmt.Errorf("%s: --www-dir %q is not a folder", prog, www)
 		}
 	}
+	cfg.AlphaSocket = alphaSocket
 	cfg.RootFolder, cfg.NewProjects, cfg.FileeditGlob, cfg.WWWDir = root, newProjects, fileedit, www
 	if public != "" {
 		if err := auth.CheckProviderURL(public); err != nil {

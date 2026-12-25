@@ -150,5 +150,6 @@
  "wrong project: the server's project at this address is another one": "не тот проект: по этому адресу на сервере другой проект",
  "no Hub is set: set one in ConfigMagic Settings": "Hub не задан: укажите его в настройках ConfigMagic",
  "sign in to the Hub first (My account)": "сначала войдите в Hub (Моя учётная запись)",
- "the Hub could not be asked": "не удалось обратиться к Hub"
+ "the Hub could not be asked": "не удалось обратиться к Hub",
+ "the server did not say whether the message arrived: look before sending it again": "сервер не сообщил, дошло ли сообщение: проверьте, прежде чем отправлять снова"
 }

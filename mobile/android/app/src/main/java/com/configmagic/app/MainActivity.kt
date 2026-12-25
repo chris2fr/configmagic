@@ -564,13 +564,13 @@ class MainActivity : AppCompatActivity() {
             section(PAGE + 5, R.string.tickets, "tickets")
             section(PAGE + 6, R.string.wiki, "wiki")
             section(PAGE + 7, R.string.forum, "forum")
+            // only where the server says so: an older one knows no chat
+            if (can.optBoolean("chat")) section(PAGE + 8, R.string.chat)
             section(PAGE + 9, R.string.downloads, "files")
             section(PAGE + 2, R.string.files, "files")
             section(PAGE + 1, R.string.history)
             section(PAGE + 3, R.string.branches, "files")
             section(PAGE + 4, R.string.tags, "files")
-            // only where the server says so: an older one knows no chat
-            if (can.optBoolean("chat")) section(PAGE + 8, R.string.chat)
             m.add(2, FOSSIL_UI, Menu.NONE, R.string.open_fossil)
             if (admin) m.add(2, CM_ADMIN, Menu.NONE, R.string.cm_admin)
             if (requestPage().isNotEmpty()) m.add(2, ASK, Menu.NONE, R.string.ask_protected)

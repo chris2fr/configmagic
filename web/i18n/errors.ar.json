@@ -150,5 +150,6 @@
  "wrong project: the server's project at this address is another one": "مشروع غير مطابق: المشروع على الخادم في هذا العنوان مشروع آخر",
  "no Hub is set: set one in ConfigMagic Settings": "لم يُعيَّن Hub: عيّنه في إعدادات ConfigMagic",
  "sign in to the Hub first (My account)": "سجّل الدخول إلى Hub أولًا (حسابي)",
- "the Hub could not be asked": "تعذر سؤال Hub"
+ "the Hub could not be asked": "تعذر سؤال Hub",
+ "the server did not say whether the message arrived: look before sending it again": "لم يُفد الخادم بوصول الرسالة: تحقّق قبل إرسالها مرة أخرى"
 }

@@ -150,5 +150,6 @@
  "wrong project: the server's project at this address is another one": "mauvais projet : le projet du serveur à cette adresse en est un autre",
  "no Hub is set: set one in ConfigMagic Settings": "aucun Hub n’est choisi : choisissez-en un dans les réglages de ConfigMagic",
  "sign in to the Hub first (My account)": "connectez-vous d’abord au Hub (Mon compte)",
- "the Hub could not be asked": "impossible d’interroger le Hub"
+ "the Hub could not be asked": "impossible d’interroger le Hub",
+ "the server did not say whether the message arrived: look before sending it again": "le serveur n’a pas dit si le message est arrivé : vérifiez avant de le renvoyer"
 }

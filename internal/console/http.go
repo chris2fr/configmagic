@@ -107,6 +107,7 @@ func (c *Console) Handler(who func(*http.Request) (string, bool)) http.Handler {
 				}
 			}
 			v, err := h(ref, q)
+			c.changed(ref)
 			if err != nil {
 				fail(w, err)
 				return
@@ -135,6 +136,15 @@ func (c *Console) Handler(who func(*http.Request) (string, bool)) http.Handler {
 		reply(w, 200, map[string]any{"email": email, "projects": c.projects(email), "version": c.cfg.Version})
 	}))
 	mux.HandleFunc("/api/open", post(false, func(ref copyRef, _ request) (any, error) { return nil, c.open(ref) }))
+	mux.HandleFunc("/api/wait", signed(func(w http.ResponseWriter, r *http.Request, email string) {
+		q := r.URL.Query()
+		ref, err := c.ref(email, q.Get("project"), q.Get("area"))
+		if err != nil {
+			fail(w, err)
+			return
+		}
+		reply(w, 200, map[string]any{"stamp": c.wait(r.Context(), ref, q.Get("since"))})
+	}))
 	mux.HandleFunc("/api/files", get(func(_ http.ResponseWriter, _ *http.Request, ref copyRef) (any, error) {
 		c.refresh(ref)
 		return c.status(ref)

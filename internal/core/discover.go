@@ -22,6 +22,7 @@ type ServerInfo struct {
 	RequestAccess string   `json:"request_access,omitempty"`
 	Projects      string   `json:"projects,omitempty"`   // an absolute address once Discover has resolved it
 	AppSignIn     string   `json:"app_signin,omitempty"` // where the browser connects an app in one click
+	WebSocket     bool     `json:"websocket,omitempty"`  // alpha: the server offers a WebSocket
 }
 
 // SignIn says how to sign in: "oidc" or "bearer" (an issuer and the public client id of

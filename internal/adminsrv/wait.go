@@ -92,5 +92,9 @@ func (s *Server) serveWait(w http.ResponseWriter, req *http.Request, email, proj
 			}
 		}
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"stamp": now, "busy": busy})
+	out := map[string]any{"stamp": now, "busy": busy}
+	if s.cfg.AlphaSocket {
+		out["socket"] = true // alpha: the app may connect instead of asking again
+	}
+	writeJSON(w, http.StatusOK, out)
 }

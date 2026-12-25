@@ -155,6 +155,8 @@ class RepoScreen(
         val mine = ++drawn
         heading(title(page))
         val loading = blank()
+        shown = loading
+        chatLook = null
         loading.text(s(R.string.loading))
         thread {
             val (what, params) = request(page)
@@ -172,7 +174,82 @@ class RepoScreen(
                 val c = blank()
                 scroll.scrollTo(0, 0)
                 val a = answer
-                if (a == null) failed(c, failure) else draw(c, page, a)
+                shown = c
+                if (a == null) failed(c, failure) else {
+                    draw(c, page, a)
+                    if (!watching) watch()
+                }
+            }
+        }
+    }
+
+    /*
+     * Live updates: the server holds the question "has this project changed?" until it has.
+     * One thread per screen of the project, for as long as something of it is on the phone's
+     * screen. A server that cannot say leaves the chat to its own clock.
+     */
+    @Volatile private var shown: View? = null
+    @Volatile private var live = false
+    private var watching = false
+    private var chatLook: (() -> Unit)? = null
+
+    private fun watch() {
+        watching = true
+        thread {
+            var since = ""
+            while (shown?.isAttachedToWindow == true) {
+                if (!activity.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+                    Thread.sleep(3000)
+                    continue
+                }
+                val asked = System.currentTimeMillis()
+                val answer = try {
+                    api.repo("wait", project, "since" to since)
+                } catch (e: IOException) {
+                    live = false
+                    val refused = e as? AdminApi.Refused
+                    if (refused != null && (refused.missing || refused.signIn || e.message == "unknown request")) break
+                    Thread.sleep(30000)
+                    continue
+                }
+                val stamp = answer.optString("stamp")
+                if (stamp.isEmpty()) break
+                val busy = answer.optBoolean("busy")
+                live = !busy
+                val changed = stamp != since
+                if (changed) {
+                    val first = since.isEmpty()
+                    activity.runOnUiThread { refreshShown(first) }
+                }
+                since = stamp
+                if (busy || (!changed && System.currentTimeMillis() - asked < 1000)) Thread.sleep(5000)
+            }
+            live = false
+            activity.runOnUiThread { watching = false }
+        }
+    }
+
+    /** What is on the screen, read again; never under someone's hands. */
+    private fun refreshShown(chatOnly: Boolean) {
+        val page = stack.last()
+        if (page == Page.Chat) {
+            chatLook?.invoke()
+            return
+        }
+        val writing = page == Page.NewTicket || page == Page.NewPage || page == Page.NewThread ||
+            page is Page.EditPage || page is Page.EditPost || page is Page.Download
+        if (chatOnly || writing || activity.currentFocus is EditText || drafts.isNotEmpty() || !activity.hasWindowFocus()) return
+        val mine = drawn
+        thread {
+            val (what, params) = request(page)
+            val answer = try { api.repo(what, project, *params) } catch (e: IOException) { return@thread }
+            activity.runOnUiThread {
+                if (mine != drawn || shown?.isAttachedToWindow != true || activity.currentFocus is EditText) return@runOnUiThread
+                val y = scroll.scrollY
+                val c = blank()
+                shown = c
+                draw(c, page, answer)
+                scroll.post { scroll.scrollTo(0, y) }
             }
         }
     }
@@ -645,7 +722,7 @@ class RepoScreen(
         val every = object : Runnable {
             override fun run() {
                 if (mine != drawn || !list.isAttachedToWindow) return
-                if (activity.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) look()
+                if (!live && activity.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) look()
                 list.postDelayed(this, 5000)
             }
         }
@@ -662,6 +739,7 @@ class RepoScreen(
             }
         }
         said = c.text("")
+        chatLook = ::look
         fill(a)
         list.postDelayed(every, 5000)
     }
@@ -678,6 +756,7 @@ class RepoScreen(
                     if (can.optBoolean("tickets")) c.row(s(R.string.tickets)) { into(Page.Tickets) }
                     if (can.optBoolean("wiki")) c.row(s(R.string.wiki)) { into(Page.Wiki) }
                     if (can.optBoolean("forum")) c.row(s(R.string.forum)) { into(Page.Forum) }
+                    if (can.optBoolean("chat")) c.row(s(R.string.chat)) { into(Page.Chat) }
                     if (can.optBoolean("files")) c.row(s(R.string.downloads)) { into(Page.Downloads) }
                     if (can.optBoolean("files")) c.row(s(R.string.files)) { into(Page.Files()) }
                 }
@@ -685,7 +764,6 @@ class RepoScreen(
                 a.optJSONObject("can")?.let { can ->
                     if (can.optBoolean("files")) c.row(s(R.string.branches)) { into(Page.Branches) }
                     if (can.optBoolean("files")) c.row(s(R.string.tags)) { into(Page.Tags) }
-                    if (can.optBoolean("chat")) c.row(s(R.string.chat)) { into(Page.Chat) }
                 }
             }
             Page.History -> a.list("entries").let { list -> c.nothing(list); list.forEach { c.entry(it) } }

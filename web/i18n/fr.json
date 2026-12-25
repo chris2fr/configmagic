@@ -770,5 +770,7 @@
  "Sync both ways, every 15 minutes (and on each commit)": "Synchroniser dans les deux sens, toutes les 15 minutes (et à chaque validation)",
  "Sync both ways, every 30 minutes (and on each commit)": "Synchroniser dans les deux sens, toutes les 30 minutes (et à chaque validation)",
  "Sync both ways, every hour (and on each commit)": "Synchroniser dans les deux sens, toutes les heures (et à chaque validation)",
- "Sync both ways and on each commit, minutes:": "Synchroniser dans les deux sens et à chaque validation, minutes :"
+ "Sync both ways and on each commit, minutes:": "Synchroniser dans les deux sens et à chaque validation, minutes :",
+  "Live updates over WebSocket (alpha)": "Mises à jour en direct par WebSocket (alpha)",
+  "The server set here does not offer this.": "Le serveur indiqué ici ne le propose pas."
 }

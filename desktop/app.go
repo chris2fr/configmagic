@@ -272,6 +272,9 @@ func (a *App) OpenFolder(group string) (text, error) {
 	return a.run(group, func(d string) (string, error) { return "Opened " + d, core.OpenFolder(d) })
 }
 
+// SocketOffered says whether the server offers the alpha WebSocket.
+func (a *App) SocketOffered() map[string]bool { return map[string]bool{"offered": core.SocketOffered()} }
+
 // Prefs returns the settings window's data (see guiserver.PrefsView).
 func (a *App) Prefs() (map[string]any, error) {
 	guiserver.Version = appVersion()
@@ -280,8 +283,8 @@ func (a *App) Prefs() (map[string]any, error) {
 
 // SetPrefs stores the settings: file manager, working-folder root, Fossil program and
 // the address of the administration site.
-func (a *App) SetPrefs(opener, workRoot, fossilPath, adminURL, cloneServer string, syncMinutes int, noUpdateCheck, inventory, orders bool) (map[string]any, error) {
-	err := core.SetPrefs(core.Prefs{SyncMinutes: syncMinutes, NoUpdateCheck: noUpdateCheck, Inventory: inventory, Orders: orders, Opener: opener, WorkRoot: workRoot, FossilPath: fossilPath, AdminURL: adminURL, CloneServer: cloneServer})
+func (a *App) SetPrefs(opener, workRoot, fossilPath, adminURL, cloneServer string, syncMinutes int, noUpdateCheck, inventory, orders, webSocket bool) (map[string]any, error) {
+	err := core.SetPrefs(core.Prefs{SyncMinutes: syncMinutes, NoUpdateCheck: noUpdateCheck, Inventory: inventory, Orders: orders, WebSocket: webSocket, Opener: opener, WorkRoot: workRoot, FossilPath: fossilPath, AdminURL: adminURL, CloneServer: cloneServer})
 	return guiserver.PrefsView(), err
 }
 

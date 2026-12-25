@@ -93,38 +93,43 @@ func (s *Server) chatRoutes(mux *http.ServeMux) {
 		if !ok {
 			return
 		}
-		c.Text = strings.TrimSpace(strings.ReplaceAll(c.Text, "\r\n", "\n"))
-		switch {
-		case !who.may.Chat:
-			fail(http.StatusForbidden, "your account on this project may not use the chat")
-			return
-		case c.Text == "" || len(c.Text) > maxMessage || strings.ContainsRune(c.Text, 0):
-			fail(http.StatusBadRequest, "write a message, of 4000 characters at most")
-			return
-		}
-		if hits := core.ScanText("text", c.Text); len(hits) > 0 {
-			fail(http.StatusForbidden, "Not saved: this looks like a password or key ("+hits[0]+"). Write where the secret is kept, not the secret itself. If it is not a secret, add "+core.AllowMark+" on that line.")
-			return
-		}
-		writeMu.Lock()
-		defer writeMu.Unlock()
-		r, err := s.reader(c.Project)
-		before := 0
-		if err == nil {
-			before = r.lastMessage()
-			err = s.allowRemoteUser(r, who, c.Project)
-		}
-		if err == nil {
-			err = s.sendChat(req.Context(), who.repo, who.login, c.Text)
-		}
-		if err == nil && r.lastMessage() == before {
-			err = errors.New("Fossil did not take the message")
-		}
-		if err != nil {
-			s.failed(c.Project, "send chat message", err, "", c.Text)
-			fail(http.StatusInternalServerError, "could not send the message (details in the server log)")
+		if code, msg := s.postChat(req.Context(), who, c.Project, c.Text); code != http.StatusOK {
+			fail(code, msg)
 			return
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"ok": true})
 	})
+}
+
+// postChat says something in the project's chat for who; it answers 200, or why it was not said.
+func (s *Server) postChat(ctx context.Context, who author, project, text string) (int, string) {
+	text = strings.TrimSpace(strings.ReplaceAll(text, "\r\n", "\n"))
+	switch {
+	case !who.may.Chat:
+		return http.StatusForbidden, "your account on this project may not use the chat"
+	case text == "" || len(text) > maxMessage || strings.ContainsRune(text, 0):
+		return http.StatusBadRequest, "write a message, of 4000 characters at most"
+	}
+	if hits := core.ScanText("text", text); len(hits) > 0 {
+		return http.StatusForbidden, "Not saved: this looks like a password or key (" + hits[0] + "). Write where the secret is kept, not the secret itself. If it is not a secret, add " + core.AllowMark + " on that line."
+	}
+	writeMu.Lock()
+	defer writeMu.Unlock()
+	r, err := s.reader(project)
+	before := 0
+	if err == nil {
+		before = r.lastMessage()
+		err = s.allowRemoteUser(r, who, project)
+	}
+	if err == nil {
+		err = s.sendChat(ctx, who.repo, who.login, text)
+	}
+	if err == nil && r.lastMessage() == before {
+		err = errors.New("Fossil did not take the message")
+	}
+	if err != nil {
+		s.failed(project, "send chat message", err, "", text)
+		return http.StatusInternalServerError, "could not send the message (details in the server log)"
+	}
+	return http.StatusOK, ""
 }

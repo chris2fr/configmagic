@@ -378,12 +378,15 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("/api/openfolder", s.guard(mustPost(s.withGroup(func(d string, _ *http.Request) (any, error) {
 		return map[string]any{"text": "Opened " + d}, core.OpenFolder(d)
 	}))))
+	mux.HandleFunc("/api/socketoffer", s.guard(func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, map[string]bool{"offered": core.SocketOffered()}, nil)
+	}))
 	mux.HandleFunc("/api/prefs", s.guard(func(w http.ResponseWriter, r *http.Request) {
 		var err error
 		if r.Method == http.MethodPost {
 			q := r.URL.Query()
 			minutes, _ := strconv.Atoi(q.Get("sync_minutes"))
-			err = core.SetPrefs(core.Prefs{SyncMinutes: minutes, NoUpdateCheck: q.Get("no_update_check") == "1", Inventory: q.Get("inventory") == "1", Orders: q.Get("orders") == "1", Opener: q.Get("opener"), WorkRoot: q.Get("work_root"), FossilPath: q.Get("fossil_path"), AdminURL: q.Get("admin_url"), CloneServer: q.Get("clone_server")})
+			err = core.SetPrefs(core.Prefs{SyncMinutes: minutes, NoUpdateCheck: q.Get("no_update_check") == "1", Inventory: q.Get("inventory") == "1", Orders: q.Get("orders") == "1", WebSocket: q.Get("websocket") == "1", Opener: q.Get("opener"), WorkRoot: q.Get("work_root"), FossilPath: q.Get("fossil_path"), AdminURL: q.Get("admin_url"), CloneServer: q.Get("clone_server")})
 		}
 		writeJSON(w, PrefsView(), err)
 	}))

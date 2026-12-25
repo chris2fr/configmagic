@@ -25,7 +25,7 @@ ConfigMagic
 │   │
 │   ├── Project start screen, top bar
 │   │   ├── ← ConfigMagic
-│   │   ├── Tickets · Wiki · Forum · Downloads · Files · History · Branches · Tags
+│   │   ├── Tickets · Wiki · Forum · Chat · Downloads · Files · History · Branches · Tags
 │   │   ├── Chat (Remote only) · CMDB (Local only, alpha)
 │   │   └── Top right: gear, Sync icon (then asks about auto-sync)
 │   ├── [Remote] ..................... the project on the server (Link with Hub, if none) · Fossil UI

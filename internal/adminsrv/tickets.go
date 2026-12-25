@@ -41,15 +41,25 @@ func (s *Server) writerUpTo(w http.ResponseWriter, req *http.Request, c any, pro
 	if err := json.NewDecoder(http.MaxBytesReader(w, req.Body, limit)).Decode(c); err != nil {
 		return fail(http.StatusBadRequest, "bad request")
 	}
-	repo, err := s.repoFile(project())
+	out, code, msg := s.author(email, project())
+	if code != 0 {
+		return fail(code, msg)
+	}
+	return out, true
+}
+
+// author is the person as they may write in the project; code is 0, or says why they may not.
+func (s *Server) author(email, project string) (author, int, string) {
+	no := func(code int, msg string) (author, int, string) { return author{}, code, msg }
+	repo, err := s.repoFile(project)
 	// writing is for the people on the project's list, and in a published project for signed-in
 	// visitors, whose own few rights (tickets, forum) then decide
-	if err != nil || (!s.mayReach(email, project()) && s.visitor(project(), email) == "") {
-		return fail(http.StatusForbidden, "no access to this project")
+	if err != nil || (!s.mayReach(email, project) && s.visitor(project, email) == "") {
+		return no(http.StatusForbidden, "no access to this project")
 	}
-	us, err := s.users(project())
+	us, err := s.users(project)
 	if err != nil {
-		return fail(http.StatusForbidden, "no access to this project")
+		return no(http.StatusForbidden, "no access to this project")
 	}
 	out := author{email: email, repo: repo, may: rightsOf(us, email, s.isGlobalAdmin(email))}
 	for _, u := range us {
@@ -58,9 +68,9 @@ func (s *Server) writerUpTo(w http.ResponseWriter, req *http.Request, c any, pro
 		}
 	}
 	if out.login == "" {
-		return fail(http.StatusForbidden, "you have no Fossil account on this project: an administrator can create it")
+		return no(http.StatusForbidden, "you have no Fossil account on this project: an administrator can create it")
 	}
-	return out, true
+	return out, 0, ""
 }
 
 // Writing tickets for someone who has no copy of the project: create one, comment on it,

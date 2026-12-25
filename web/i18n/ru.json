@@ -770,5 +770,7 @@
  "Sync both ways, every 15 minutes (and on each commit)": "Синхронизировать в обе стороны каждые 15 минут (и при каждой фиксации)",
  "Sync both ways, every 30 minutes (and on each commit)": "Синхронизировать в обе стороны каждые 30 минут (и при каждой фиксации)",
  "Sync both ways, every hour (and on each commit)": "Синхронизировать в обе стороны каждый час (и при каждой фиксации)",
- "Sync both ways and on each commit, minutes:": "Синхронизировать в обе стороны и при каждой фиксации, минут:"
+ "Sync both ways and on each commit, minutes:": "Синхронизировать в обе стороны и при каждой фиксации, минут:",
+  "Live updates over WebSocket (alpha)": "Обновления в реальном времени по WebSocket (альфа)",
+  "The server set here does not offer this.": "Указанный здесь сервер этого не предлагает."
 }

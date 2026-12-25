@@ -121,6 +121,9 @@ func FindServerRepoAt(web string) (ServerRepo, error) {
 // Request asks one thing about the project: GET /api/repo/<what>?…, or POST with a JSON body.
 // The project's name is filled in.
 func (r ServerRepo) Request(what string, params url.Values, body map[string]any) (int, string, []byte, error) {
+	if status, data, done, err := r.live(what, params, body); done {
+		return status, "application/json", data, err
+	}
 	if body != nil {
 		body["project"] = r.Project
 		b, err := json.Marshal(body)
@@ -134,7 +137,16 @@ func (r ServerRepo) Request(what string, params url.Values, body map[string]any)
 		q[k] = v
 	}
 	q.Set("project", r.Project)
-	return serverRequest(r.Site, "GET", "/api/repo/"+what+"?"+q.Encode(), nil)
+	status, kind, data, err := serverRequest(r.Site, "GET", "/api/repo/"+what+"?"+q.Encode(), nil)
+	if what == "wait" && err == nil && status == http.StatusOK {
+		var offer struct {
+			Socket bool `json:"socket"`
+		}
+		if json.Unmarshal(data, &offer) == nil && offer.Socket {
+			_ = r.openSocket(context.Background()) // if it fails, the plain requests go on
+		}
+	}
+	return status, kind, data, err
 }
 
 func serverRequest(site, method, path string, body []byte) (int, string, []byte, error) {

@@ -25,6 +25,7 @@ type Prefs struct {
 	NoUpdateCheck bool `json:"no_update_check,omitempty"` // do not say when a newer release is out
 	Inventory     bool `json:"inventory,omitempty"`       // alpha: show "Add…" and the inventory in the app
 	Orders        bool `json:"orders,omitempty"`          // alpha: offer orders among what the inventory keeps
+	WebSocket     bool `json:"websocket,omitempty"`       // alpha, off by default: use the server's WebSocket when it offers one
 }
 
 var prefsMu sync.Mutex

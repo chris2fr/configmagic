@@ -770,5 +770,7 @@
  "Sync both ways, every 15 minutes (and on each commit)": "المزامنة في الاتجاهين كل 15 دقيقة (وعند كل إيداع)",
  "Sync both ways, every 30 minutes (and on each commit)": "المزامنة في الاتجاهين كل 30 دقيقة (وعند كل إيداع)",
  "Sync both ways, every hour (and on each commit)": "المزامنة في الاتجاهين كل ساعة (وعند كل إيداع)",
- "Sync both ways and on each commit, minutes:": "المزامنة في الاتجاهين وعند كل إيداع، بالدقائق:"
+ "Sync both ways and on each commit, minutes:": "المزامنة في الاتجاهين وعند كل إيداع، بالدقائق:",
+  "Live updates over WebSocket (alpha)": "التحديثات المباشرة عبر WebSocket (ألفا)",
+  "The server set here does not offer this.": "الخادم المحدد هنا لا يوفّر ذلك."
 }
