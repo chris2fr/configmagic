@@ -507,8 +507,8 @@ class MainActivity : AppCompatActivity() {
             }.show()
     }
 
-    /** At the top of a repository's menu: an arrow in a circle that closes it, and its name. */
-    private fun closer(name: String): View {
+    /** At the top of a repository's menu: an arrow in a circle that closes it, back to ConfigMagic. */
+    private fun closer(): View {
         val d = resources.displayMetrics.density
         fun dp(n: Int) = (n * d).toInt()
         val top = ViewCompat.getRootWindowInsets(drawer)?.getInsets(WindowInsetsCompat.Type.statusBars())?.top ?: 0
@@ -527,18 +527,11 @@ class MainActivity : AppCompatActivity() {
                 },
                 LinearLayout.LayoutParams(dp(48), dp(48)),
             )
-            // where the arrow leads, and under it the project that is open
-            addView(LinearLayout(context).apply {
-                orientation = LinearLayout.VERTICAL
+            // where the arrow leads; the project's own name heads the menu below
+            addView(TextView(context).apply {
+                text = getString(R.string.app_name)
                 setPadding(dp(16), 0, 0, 0)
-                addView(TextView(context).apply {
-                    text = getString(R.string.app_name)
-                    setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_TitleMedium)
-                })
-                addView(TextView(context).apply {
-                    text = name
-                    setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyMedium)
-                })
+                setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_TitleMedium)
             })
         }
     }
@@ -551,11 +544,12 @@ class MainActivity : AppCompatActivity() {
         if (menu.headerCount > 0) menu.removeHeaderView(menu.getHeaderView(0))
         val open = repo
         if (open != null) {
-            closing = closer(open.project.substringAfterLast('/')).also { menu.addHeaderView(it) }
+            val name = open.project.substringAfterLast('/')
+            closing = closer().also { menu.addHeaderView(it) }
             fun section(id: Int, title: Int, right: String? = null) {
                 if (right == null || can.optBoolean(right, true)) m.add(1, id, Menu.NONE, title)
             }
-            section(PAGE + 0, R.string.page_home)
+            m.add(1, PAGE + 0, Menu.NONE, name) // the project's home, by its name
             // the order of the desktop app's buttons
             section(PAGE + 5, R.string.tickets, "tickets")
             section(PAGE + 6, R.string.wiki, "wiki")
