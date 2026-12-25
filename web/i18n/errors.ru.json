@@ -147,5 +147,8 @@
   "the server did not give a token": "сервер не выдал токен",
  "there is no working copy here: remove the project from the list instead": "здесь нет рабочей копии: вместо этого уберите проект из списка",
  "this copy holds work that would be lost: check it again": "в этой копии есть работа, которая пропадёт: проверьте ещё раз",
- "wrong project: the server's project at this address is another one": "не тот проект: по этому адресу на сервере другой проект"
+ "wrong project: the server's project at this address is another one": "не тот проект: по этому адресу на сервере другой проект",
+ "no Hub is set: set one in ConfigMagic Settings": "Hub не задан: укажите его в настройках ConfigMagic",
+ "sign in to the Hub first (My account)": "сначала войдите в Hub (Моя учётная запись)",
+ "the Hub could not be asked": "не удалось обратиться к Hub"
 }

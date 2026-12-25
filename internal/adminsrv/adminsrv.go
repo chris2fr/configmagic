@@ -68,6 +68,7 @@ type Server struct {
 	hostMu sync.Mutex // one rewrite of the host list at a time
 	cache  map[string]cachedUsers
 	descs  map[string]cachedText
+	codes  sync.Map // repository file: its project code
 
 	urlRules, consoleRules ProjectURLRules
 	console                bool // hub: the console is part of it

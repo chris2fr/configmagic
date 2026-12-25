@@ -17,9 +17,9 @@ ConfigMagic
 │   │   └── [Réglages de tout le Hub]  ouvrir l’administration du Hub,
 │   │                                  site d’administration, serveur pour cloner
 │   ├── Projets
-│   │   ├── [Sur le Hub seulement]  Nouveau · Choisir le Hub · Ouvrir · Cloner · par adresse
-│   │   ├── [Ici et sur le serveur] Nouveau · Choisir le Hub · dossier par défaut · Ouvrir · Importer
-│   │   ├── [Ici seulement]         Nouveau · dossier par défaut · Ouvrir · Importer
+│   │   ├── [Distant]        les projets du Hub, avec ou sans copie ici : une liste ; cloner par adresse
+│   │   ├── [Local]          ceux de cet ordinateur : Nouveau · Choisir le Hub · dossier par défaut ·
+│   │   │                    Ouvrir · Importer
 │   │   ├── [Ouvrir un dossier]     adresse serveur et demande au Hub facultatives
 │   │   └── [Importer un fichier]   les deux mêmes options
 │   └── Ouvrir dans le navigateur
@@ -33,11 +33,11 @@ ConfigMagic
 │   │   ├── Administration locale (Local) ou Administration du Hub (Distant)
 │   │   └── Réglages du projet
 │   ├── Bouton Synchroniser et mode automatique (en haut à droite)
-│   ├── [Local] ...................... la copie de cet ordinateur
+│   ├── [Local] ...................... la copie de cet ordinateur (Relier au Hub, sans serveur)
 │   │   ├── Fichiers → Répertoire de travail : Fichiers · Ajouter · Valider · Branches et étiquettes
 │   │   └── Administration locale → fichier de dépôt, utilisateur par défaut, fichiers
 │   │                               ignorés, ouvrir le dossier avec, copier, déplacer
-│   ├── [Distant] .................... le projet sur le serveur
+│   ├── [Distant] .................... le projet sur le serveur (Cloner, s’il n’est pas ici)
 │   └── Fenêtre du projet
 │       ├── [Réglages du projet] ..... détails, thème, synchronisation, cet ordinateur
 │       └── [Administration du Hub] .. Adresse · Envoi-réception · Comptes ·

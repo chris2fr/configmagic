@@ -49,7 +49,7 @@ func (a *App) menu(lang string) *menu.Menu {
 	m := menu.NewMenu()
 	f := m.AddSubmenu(tr("File"))
 	f.AddText(tr("New Local Project…"), keys.CmdOrCtrl("n"), send("new"))
-	f.AddText(tr("Remote-Only Projects…"), nil, send("clone"))
+	f.AddText(tr("Remote Projects…"), nil, send("clone"))
 	f.AddText(tr("Open Folder…"), keys.CmdOrCtrl("o"), send("open"))
 	f.AddText(tr("Import file…"), nil, send("import"))
 	f.AddSeparator()

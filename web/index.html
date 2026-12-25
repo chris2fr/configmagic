@@ -196,9 +196,8 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
 <main id="main" tabindex="-1">
   <div id="topbar"><button type="button" id="sidetoggle" aria-controls="side" aria-label="Show or hide the side bar" title="Show or hide the side bar">☰</button><h1 id="ptitle" hidden></h1><div id="headsync" hidden><button type="button" id="hsync" class="primary">Sync</button><button type="button" id="hauto" class="link"></button></div></div>
   <div id="addtabs" class="tabs" role="tablist" aria-label="Projects" hidden>
-    <button type="button" role="tab" data-add="clone">Remote-Only</button>
-    <button type="button" role="tab" data-add="both">Local-Remote</button>
-    <button type="button" role="tab" data-add="only">Local-Only</button>
+    <button type="button" role="tab" data-add="clone">Remote</button>
+    <button type="button" role="tab" data-add="local">Local</button>
     <button type="button" role="tab" data-add="open">Open Folder</button>
     <button type="button" role="tab" data-add="import">Import File</button>
   </div>
@@ -218,13 +217,10 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   </div>
   </div>
   <section class="page" id="page-clone" aria-labelledby="pc-title" hidden>
-    <h1 id="pc-title" class="vh">Remote-Only</h1>
-    <p class="hint">Projects on your Hub that are not on this computer.</p>
+    <h1 id="pc-title" class="vh">Remote</h1>
+    <p class="hint">Projects on your Hub, with or without a copy on this computer.</p>
     <div class="row"><button type="button" class="primary" data-proj="hubnew">New</button><button type="button" data-proj="sethub">Set Hub</button></div>
-    <label for="clone-sync">Auto-sync</label>
-    <select id="clone-sync"></select>
-    <p class="hint">"On commit" sends each commit. The other choices also sync both ways at that interval while ConfigMagic is open.</p>
-    <div class="row" id="clone-server" hidden><select id="clone-remote" aria-label="Your projects on the server"></select><button type="button" id="clone-view">Open</button><button type="button" id="clone-listed">Clone to Local-Remote</button></div>
+    <ul class="plain projlist" id="list-remote"></ul>
     <p class="muted" id="clone-note" hidden></p>
     <p class="muted" id="clone-signin" hidden><span>Sign in to see your projects on the server.</span> <button type="button" id="clone-signin-go">Sign in…</button></p>
     <div class="row"><button type="button" id="clone-reload">Reload the server's projects</button></div>
@@ -233,19 +229,16 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
     <input class="key" id="clonename" placeholder="project name (e.g. acme)" autocapitalize="none" spellcheck="false">
     <label for="cloneurl">Address</label>
     <input id="cloneurl" placeholder="https://host/repo">
+    <label for="clone-sync">Auto-sync</label>
+    <select id="clone-sync"></select>
+    <p class="hint">"On commit" sends each commit. The other choices also sync both ways at that interval while ConfigMagic is open.</p>
     <div class="row"><button class="primary" id="clone">Clone</button></div>
   </section>
-  <section class="page" id="page-both" aria-labelledby="pboth-title" hidden>
-    <h1 id="pboth-title" class="vh">Local-Remote</h1>
-    <p class="hint">Projects on this computer that sync with a server.</p>
-    <div class="row"><button type="button" class="primary" data-proj="bothnew">New</button><button type="button" data-proj="sethub">Set Hub</button><button type="button" data-proj="setroot">Set local default folder root</button><button type="button" data-proj="open">Open</button><button type="button" data-proj="import">Import from File</button></div>
-    <ul class="plain projlist" id="list-both"></ul>
-  </section>
-  <section class="page" id="page-only" aria-labelledby="ponly-title" hidden>
-    <h1 id="ponly-title" class="vh">Local-Only</h1>
-    <p class="hint">Projects that exist only on this computer.</p>
-    <div class="row"><button type="button" class="primary" data-proj="onlynew">New</button><button type="button" data-proj="setroot">Set local default folder root</button><button type="button" data-proj="open">Open</button><button type="button" data-proj="import">Import from File</button></div>
-    <ul class="plain projlist" id="list-only"></ul>
+  <section class="page" id="page-local" aria-labelledby="pl-title" hidden>
+    <h1 id="pl-title" class="vh">Local</h1>
+    <p class="hint">Projects on this computer.</p>
+    <div class="row"><button type="button" class="primary" data-proj="localnew">New</button><button type="button" data-proj="sethub">Set Hub</button><button type="button" data-proj="setroot">Set local default folder root</button><button type="button" data-proj="open">Open</button><button type="button" data-proj="import">Import from File</button></div>
+    <ul class="plain projlist" id="list-local"></ul>
   </section>
   <section class="page" id="page-folder" aria-labelledby="pf-title" hidden>
     <h1 id="pf-title" class="vh">Open Folder</h1>
@@ -586,14 +579,12 @@ function fillPicks() {
     sel.innerHTML = `<option value="">${esc(head)}</option>` + items.map(([v, label, tip]) => `<option value="${esc(v)}" title="${esc(tip)}">${esc(label)}</option>`).join('');
     sel.value = items.some(i => i[0] === value) ? value : '';
   };
-  for (const [id, remote, none] of [['list-both', true, 'No project here syncs with a server yet.'], ['list-only', false, 'No local-only project.']]) {
-    const mine = localList.filter(g => !!(g.remote || g.missing) === remote);
-    $(id).innerHTML = mine.length ? mine.map(g => `<li><button type="button" data-name="${esc(g.name)}" title="${esc(g.dir)}">${esc(g.name)}</button> <span class="muted">${esc(g.missing ? t('folder missing') : (g.remote || g.dir) + mark(g))}</span></li>`).join('') : `<li class="muted">${esc(t(none))}</li>`;
-    $(id).querySelectorAll('[data-name]').forEach(b => b.onclick = () => select(b.dataset.name));
-  }
+  $('list-local').innerHTML = localList.length ? localList.map(g => `<li><button type="button" data-name="${esc(g.name)}" title="${esc(g.dir)}">${esc(g.name)}</button> <span class="muted">${esc(g.missing ? t('folder missing') : (g.remote ? t('on a server:') + ' ' + g.remote : t('no server copy')) + mark(g))}</span></li>`).join('') : `<li class="muted">${esc(t('No projects yet.'))}</li>`;
+  $('list-local').querySelectorAll('[data-name]').forEach(b => b.onclick = () => select(b.dataset.name));
   fill($('pick-local'), localList.length ? `${t('Cloned projects')} (${localList.length})` : t('No projects yet.'), localList.map(g => [g.name, g.name + mark(g), g.dir]), cur);
-  fill($('pick-server'), `${t('Available on the server')} (${serverList.length})`, serverList.map(p => [p.path, p.name, p.url]), curServer);
-  $('pick-server').hidden = !serverList.length;
+  const away = serverList.filter(p => !p.local);
+  fill($('pick-server'), `${t('Available on the server')} (${away.length})`, away.map(p => [p.path, p.name, p.url]), curServer);
+  $('pick-server').hidden = !away.length;
 }
 // the open screen's list of projects that can be cloned from the hub server
 let serverList = [], signinAt = '';
@@ -605,17 +596,23 @@ async function loadServerProjects() {
   signinAt = r.address || '';
   const host = r.server.replace(/^https?:\/\//, '').replace(/\/+$/, '');
   const note = r.problem ? trErr(r.problem) : !r.sign_in && !serverList.length ? t('No other project to clone from') + ' ' + host : '';
-  const options = serverList.map((p, i) => `<option value="${i}" title="${esc(p.description || '')}">${esc(p.path)}</option>`).join('');
-  // the same list on the open screen (not there once a project is shown) and on the Clone page
-  for (const at of ['start', 'clone']) {
-    if (!$(at + '-signin')) continue;
-    $(at + '-signin').hidden = !r.sign_in;
-    if (!$(at + '-remote')) continue;
-    $(at + '-remote').innerHTML = options;
-    $(at + '-server').hidden = !serverList.length;
-    $(at + '-note').textContent = note; $(at + '-note').hidden = !note;
+  const options = serverList.map((p, i) => p.local ? '' : `<option value="${i}" title="${esc(p.description || '')}">${esc(p.path)}</option>`).join('');
+  const away = serverList.some(p => !p.local);
+  // on the open screen (not there once a project is shown) what is not here yet
+  if ($('start-signin')) $('start-signin').hidden = !r.sign_in;
+  if ($('start-remote')) {
+    $('start-remote').innerHTML = options;
+    $('start-server').hidden = !away;
+    $('start-note').textContent = note; $('start-note').hidden = !note;
   }
+  // on the Remote tab, all of them
+  $('clone-signin').hidden = !r.sign_in;
+  $('clone-note').textContent = note; $('clone-note').hidden = !note;
+  $('list-remote').innerHTML = serverList.map((p, i) => `<li><button type="button" data-view="${i}" title="${esc(p.description || '')}">${esc(p.path)}</button> <span class="muted">${esc(p.local ? t('local copy:') + ' ' + p.local : t('no local copy'))}</span></li>`).join('');
+  $('list-remote').querySelectorAll('[data-view]').forEach(b => b.onclick = guard(async () => { const p = serverList[+b.dataset.view]; if (p.local) await select(p.local); else await selectServer(p.path); }));
+
 }
+
 // the choices of synchronisation, on the Clone page and in a project's Server tab
 function fillSyncModes(sel, value = sel.value || 'off') {
   const modes = [['off', t('Off')], ['commit', t('On commit')], ['5', t('Both ways, every 5 minutes')], ['15', t('Both ways, every 15 minutes')], ['30', t('Both ways, every 30 minutes')], ['60', t('Both ways, every hour')]];
@@ -631,18 +628,12 @@ async function syncAfterClone(group, mode) {
   try { await api('syncmode', { group, mode }, true); }
   catch (e) { if (offline(e.message)) toast('Offline: it will sync when the server can be reached.'); else toast(e.message, true); }
 }
-const cloneListed = guard(async select_ => {
-  const p = serverList[+$(select_).value]; if (!p) return;
-  const mode = select_ === 'clone-remote' ? $('clone-sync').value : '15';
-  toast('Cloning…'); await api('clone', { group: p.name, url: p.url }, true);
-  toast(t('Cloned') + ' ' + p.name); await syncAfterClone(p.name, mode); await loadGroups(); loadServerProjects(); select(p.name);
-});
 
 // The left column's buttons each open a page on the right.
 // "Open Existing" is the open screen itself; the others are pages beside it.
-const PAGES = ['clone', 'both', 'only', 'folder', 'import', 'signin', 'entry'];
+const PAGES = ['clone', 'local', 'folder', 'import', 'signin', 'entry'];
 // the tabs of "Projects": the page each one shows; the new-project form keeps the tab it came from
-const ADD = { clone: 'clone', both: 'both', only: 'only', open: 'folder', import: 'import' };
+const ADD = { clone: 'clone', local: 'local', open: 'folder', import: 'import' };
 let projTab = 'clone';
 function showPage(id) {
   // two interfaces: ConfigMagic's, and an open project's (id null)
@@ -786,6 +777,10 @@ function baseSync() {
   b.hidden = !base.local || !!base.remote;
   b.textContent = t('Configure remote');
   b.onclick = () => { adminPane = 'address'; projectSettings('hub'); $('rname').focus(); };
+  const link = $('blink'), name = base.group;
+  link.hidden = b.hidden;
+  link.textContent = t('Link to Hub');
+  link.onclick = guard(async () => { await askHub(name); if (cur === name) select(name); });
 }
 // how this project syncs by itself, said under the Sync button
 async function showAutosync(name) {
@@ -1314,7 +1309,7 @@ let curServer = '', workView = 'files', workPath = '';
 // The Base views (what the project holds) are one block, moved into the Local tab (this
 // computer's copy) or the Remote one (the server), whichever is showing them.
 const basePanel = () => `<div id="basebox">
-    <div class="row"><button type="button" id="bsync" class="primary" hidden></button></div>
+    <div class="row"><button type="button" id="blink" class="primary" hidden></button><button type="button" id="bsync" hidden></button></div>
     <div class="row" id="baseopen"></div>
     <p class="muted" id="wherenote"></p>
     <div id="bview"></div>
@@ -1424,7 +1419,7 @@ const selectServer = path => {
     ACTIONS.import(); $('importname').value = slug(p.name); $('importurl').value = p.url; $('importask').checked = false;
     if (bound) $('browse3').click();
   };
-  showRemoteOnly({ title: p.name, remote: p.url, note: t('This project is on the server and not yet on this computer.'), clone: get, label: 'Clone to Local-Remote', file: fromFile,
+  showRemoteOnly({ title: p.name, remote: p.url, note: t('This project is on the server and not yet on this computer.'), clone: get, label: 'Clone', file: fromFile,
     needs: [['No working copy on this computer.', 'Clone from server', get], ['No repository file on this computer.', 'Clone from server', get]] });
 };
 function showGone(name, st) {
@@ -2048,7 +2043,6 @@ $('clone').onclick = guard(async () => {
   toast('Cloning…'); await api('clone', { group: name, url }, true);
   resetClone(); toast(t('Cloned') + ' ' + name); await syncAfterClone(name, $('clone-sync').value); await loadGroups(); select(name);
 });
-$('clone-listed').onclick = () => cloneListed('clone-remote');
 $('clone-reload').onclick = guard(async () => { toast('Loading…'); await loadServerProjects(); });
 $('clone-signin-go').onclick = guard(() => openSignin(signinAt));
 $('prefs').onclick = () => openSettings();
@@ -2063,23 +2057,22 @@ if (bound) {
 for (const b of $('addtabs').children) b.onclick = () => ACTIONS[b.dataset.add]();
 const PROJ = {
   hubnew: () => openURL('https://hub.configmagic.com/admin/permissions/new'), // nothing is made here
-  bothnew: () => showNewProject(true), onlynew: () => showNewProject(false),
+  localnew: () => showNewProject(),
   sethub: async () => { await openSettings(); settingsTab('hub'); $('s-clone').focus(); },
   setroot: async () => { await openSettings(); $('s-root').focus(); },
   open: () => ACTIONS.open(), import: () => ACTIONS.import(),
 };
 document.querySelectorAll('[data-proj]').forEach(b => b.onclick = guard(async () => { await PROJ[b.dataset.proj](); }));
-$('clone-view').onclick = guard(async () => { const p = serverList[+$('clone-remote').value]; if (p) await selectServer(p.path); });
 // both lists again: what is cloned here (another program may have changed it) and the server's
 $('refresh').onclick = guard(async () => { await loadGroups(); toast(await loadServerProjects() === false ? 'The list of the server could not be read' : 'Lists refreshed'); });
 // The bar at the bottom says what the thing under the pointer (or with the keyboard) does.
 const HINTS = {
   '#gohome': 'Go back to the start screen', '#signin': 'Sign in to the server, and see who you are', '#prefs': 'Language, theme, folders and servers',
   '#pick-local': 'Open a project cloned on this computer', '#pick-server': 'See a project of the server that is not here yet',
-  '[data-add="open"]': 'Open a project folder already on this computer', '[data-add="clone"]': 'Projects on your Hub that are not on this computer.',
-  '[data-add="both"]': 'Projects on this computer that sync with a server.', '[data-add="only"]': 'Projects that exist only on this computer.',
+  '[data-add="open"]': 'Open a project folder already on this computer', '[data-add="clone"]': 'Projects on your Hub, with or without a copy on this computer.',
+  '[data-add="local"]': 'Projects on this computer.',
   '[data-add="import"]': 'Start from a .fossil file you have', '[data-page="add"]': 'Start, copy, open or import a project', '#inbrowser': 'The same screens, in your web browser',
-  '#sidetoggle': 'Show or hide the left column', '#hsync': 'Send your versions to the server and receive the others’', '#hauto': 'How this project synchronizes by itself',
+  '#sidetoggle': 'Show or hide the left column', '#blink': 'Find this project on your Hub, or ask for it to be created there', '#hsync': 'Send your versions to the server and receive the others’', '#hauto': 'How this project synchronizes by itself',
   '#tab-changes': 'The copy on this computer', '#tab-server': 'The project on the server', '#tab-settings': 'Settings of this project', '#backapp': 'Back to ConfigMagic’s own screens',
   '[data-page="tickets"]': 'Tasks, problems and requests', '[data-page="wiki"]': 'The project’s pages', '[data-page="forum"]': 'Discussions',
   '[data-page="uv"]': 'Files to download, kept without history', '[data-page="files"]': 'The files and their versions', '[data-page="history"]': 'What changed, when and by whom',
@@ -2112,6 +2105,22 @@ document.querySelectorAll('aside [data-page]').forEach(b => b.onclick = () => ({
   add: () => ACTIONS.clone(), signin: guard(() => openSignin()),
 })[b.dataset.page]());
 // a checkout folder and a repository file are taken in the same way, each from its page
+// a project of this computer without a server: does the Hub have it already?
+async function askHub(name) {
+  const w = bound ? null : window.open('', '_blank'); // before any wait, or it is blocked
+  let keep = false;
+  try {
+    const a = await api('work', { group: name, op: 'askhub' }, true);
+    if (a.state === 'linked') { toast(t('Found on the Hub and linked:') + ' ' + a.name); await api('sync', { group: name, verb: 'sync' }, true); }
+    else if (a.state === 'requested') toast(t('The Hub has this project: access was asked for. Ask again once it is granted:') + ' ' + a.name);
+    else {
+      const r = await api('askcreate', { group: name, name: slug(name) }, true);
+      keep = true;
+      if (w) { w.opener = null; w.location = r.url; } else openURL(r.url);
+      if (a.state === 'unsupported') toast('This Hub cannot compare signatures yet: check that the project is not there already.', true);
+    }
+  } finally { if (w && !keep) w.close(); await loadGroups(); loadServerProjects(); }
+}
 async function adopt(path, name, missing, server) {
   const dir = $(path).value.trim(); if (!dir) throw new Error(t(missing));
   const url = $(server + 'url').value.trim(), ask = !url && $(server + 'ask').checked;
@@ -2182,7 +2191,7 @@ const ACTIONS = {
   fossilui: () => openFossilUI(cur),
   remoteui: () => openRemoteUI(cur),
   home: () => showHome(), signin: () => $('signin').click(),
-  new: () => showNewProject(projTab === 'both'), both: () => { goPage('both'); }, only: () => { goPage('only'); }, clone: () => { goPage('clone', 'clonename'); loadServerProjects(); }, open: () => openExisting(), import: () => goPage('import', 'importfile'),
+  new: () => showNewProject(), local: () => { goPage('local'); }, clone: () => { goPage('clone', 'clonename'); loadServerProjects(); }, open: () => openExisting(), import: () => goPage('import', 'importfile'),
   browser: () => $('inbrowser').click(), settings: () => openSettings(), manage: () => openManage(), about: () => openAbout(),
   'lang-en': () => setLang('en'), 'lang-fr': () => setLang('fr'), 'lang-ru': () => setLang('ru'), 'lang-ar': () => setLang('ar'),
   'theme-system': () => setTheme('system'), 'theme-light': () => setTheme('light'), 'theme-dark': () => setTheme('dark'),
@@ -2195,7 +2204,7 @@ function setTheme(v) { localStorage.setItem('cm_theme', v); applyTheme(v); }
 
 // Same items as the native menu in the desktop app (desktop/menu.go).
 const MENU = [
-  ['File', [['New Local Project…', 'new'], ['Remote-Only Projects…', 'clone'], ['Open Folder…', 'open'], ['Import file…', 'import'], '-', ['Open Local Fossil UI', 'fossilui'], ['Open Remote Fossil UI', 'remoteui'], ['Open in browser', 'browser'], '-', ['My account…', 'signin'], ['Manage projects…', 'manage'], ['Settings…', 'settings']]],
+  ['File', [['New Local Project…', 'new'], ['Remote Projects…', 'clone'], ['Open Folder…', 'open'], ['Import file…', 'import'], '-', ['Open Local Fossil UI', 'fossilui'], ['Open Remote Fossil UI', 'remoteui'], ['Open in browser', 'browser'], '-', ['My account…', 'signin'], ['Manage projects…', 'manage'], ['Settings…', 'settings']]],
   ['View', [['Start screen', 'home'], '-', ['English', 'lang-en'], ['Français', 'lang-fr'], ['Русский', 'lang-ru'], ['العربية', 'lang-ar'], '-', ['System', 'theme-system'], ['Light', 'theme-light'], ['Dark', 'theme-dark']]],
   ['Sites', [['www', 'site-www'], ['Public projects', 'site-public'], ['Remote server', 'site-fossil'], ['Request access page', 'site-access'], ['Administration site', 'site-admin'], ['Console (edit files)', 'site-console'], ['Create a project on the server', 'site-new'], ["ConfigMagic's own project", 'site-project'], ['resdigita.org', 'site-editor']]],
   ['Help', [['Documentation', 'docs'], ['The ConfigMagic sites', 'sites'], ['Source code', 'source'], '-', ['About ConfigMagic', 'about']]],

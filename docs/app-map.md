@@ -16,9 +16,8 @@ ConfigMagic
 │   │   └── [Hub-Wide Settings]           open the Hub’s administration,
 │   │                                     administration site, server for clone
 │   ├── Projects
-│   │   ├── [Remote-Only]    on the Hub, not here: New · Set Hub · Open · Clone · by address
-│   │   ├── [Local-Remote]   here, syncing: New · Set Hub · folder root · Open · Import
-│   │   ├── [Local-Only]     here only: New · folder root · Open · Import
+│   │   ├── [Remote]         the Hub’s projects, each with or without a copy here: a list; clone by address
+│   │   ├── [Local]          this computer’s: New · Set Hub · folder root · Open · Import
 │   │   ├── [Open Folder]    server address and “Also ask to create on Hub” are optional
 │   │   └── [Import File]    the same two options
 │   └── Open in browser
@@ -32,11 +31,11 @@ ConfigMagic
 │   │   ├── Local Admin (Local) or Hub Admin (Remote)
 │   │   └── Project Settings
 │   ├── Sync button and how it syncs by itself (top right)
-│   ├── [Local] ...................... the copy on this computer
+│   ├── [Local] ...................... the copy on this computer (Link to Hub, if no server)
 │   │   ├── Files → Working folder: Files · Add · Commit · Branches & tags
 │   │   └── Local Admin → repository file, default user, ignored files,
 │   │                     open folder with, save a copy, move, use another
-│   ├── [Remote] ..................... the project on the server
+│   ├── [Remote] ..................... the project on the server (Clone, if not here)
 │   └── Window of the project
 │       ├── [Project Settings] ....... details, skin, auto-sync, this computer
 │       └── [Hub Admin] .............. Address · Push-Pull · Accounts ·

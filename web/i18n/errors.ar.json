@@ -147,5 +147,8 @@
   "the server did not give a token": "لم يعطِ الخادم رمزًا مميزًا",
  "there is no working copy here: remove the project from the list instead": "لا توجد نسخة عمل هنا: أزل المشروع من القائمة بدلًا من ذلك",
  "this copy holds work that would be lost: check it again": "في هذه النسخة عمل سيضيع: تحقّق من جديد",
- "wrong project: the server's project at this address is another one": "مشروع غير مطابق: المشروع على الخادم في هذا العنوان مشروع آخر"
+ "wrong project: the server's project at this address is another one": "مشروع غير مطابق: المشروع على الخادم في هذا العنوان مشروع آخر",
+ "no Hub is set: set one in ConfigMagic Settings": "لم يُعيَّن Hub: عيّنه في إعدادات ConfigMagic",
+ "sign in to the Hub first (My account)": "سجّل الدخول إلى Hub أولًا (حسابي)",
+ "the Hub could not be asked": "تعذر سؤال Hub"
 }

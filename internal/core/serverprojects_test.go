@@ -46,7 +46,7 @@ func TestListServerProjects(t *testing.T) {
 		if err := saveRegistry(map[string]string{"mine": t.TempDir(), "renamed": co}); err != nil {
 			t.Fatal(err)
 		}
-		if got := ListServerProjects(); len(got.Projects) != 1 || got.Projects[0].Name != "team-beta" {
+		if got := ListServerProjects(); len(got.Projects) != 2 || got.Projects[0].Local != "" || got.Projects[1].Local != "renamed" {
 			t.Errorf("cloned under another name: %+v", got.Projects)
 		}
 		if err := saveRegistry(map[string]string{"mine": t.TempDir()}); err != nil {

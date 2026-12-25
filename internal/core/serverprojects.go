@@ -21,6 +21,7 @@ type ServerProject struct {
 	Path        string `json:"path"` // its name on the server
 	Description string `json:"description,omitempty"`
 	URL         string `json:"url"`
+	Local       string `json:"local,omitempty"` // the name of its copy on this computer, "" for none
 }
 
 // ServerProjects is the answer of the hub server.
@@ -45,7 +46,7 @@ func ListedProject(path string) (ServerProject, bool) {
 }
 
 // ListServerProjects lists the projects of the hub server (Settings, else ConfigMagic's) that the
-// person may clone and does not have yet. Nothing is asked of any server unless they have signed
+// person may use, saying which of them have a copy here. Nothing is asked of any server unless they have signed
 // in to it: without a sign-in the answer only says so.
 func ListServerProjects() ServerProjects {
 	hub := CloneBase()
@@ -81,11 +82,11 @@ func ListServerProjects() ServerProjects {
 	out.Problem = errors.New("this server gives no list of projects").Error()
 	have := LoadRegistry()
 	// a project already here may go by another name: its server address tells
-	cloned := map[string]bool{}
-	for _, dir := range have {
+	cloned := map[string]string{} // its address: the name of the copy here
+	for name, dir := range have {
 		if r, err := GetRemote(dir); err == nil {
 			if k := remoteKey(r); k != "" {
-				cloned[k] = true
+				cloned[k] = name
 			}
 		}
 	}
@@ -130,14 +131,18 @@ func ListServerProjects() ServerProjects {
 				name = Slug(strings.ReplaceAll(p.Name, "/", "-"))
 			}
 			taken[name] = true
-			if name == "" || have[name] != "" || (p.Role == "visitor" && p.Visibility != "public") {
-				continue // already here, or listed only so that access can be asked for
+			if name == "" || (p.Role == "visitor" && p.Visibility != "public") {
+				continue // listed only so that access can be asked for
 			}
 			address := projectAddress(p.CloneURL, hub, p.Name)
-			if checkURL(address) != nil || cloned[remoteKey(address)] {
+			if checkURL(address) != nil {
 				continue
 			}
-			found := ServerProject{Name: name, Path: p.Name, Description: p.Description, URL: address}
+			local := cloned[remoteKey(address)]
+			if local == "" && have[name] != "" {
+				continue // another project of that name is here: it is under "Local", to be linked
+			}
+			found := ServerProject{Name: name, Path: p.Name, Description: p.Description, URL: address, Local: local}
 			listed.Store(found.Path, found)
 			out.Projects = append(out.Projects, found)
 		}
