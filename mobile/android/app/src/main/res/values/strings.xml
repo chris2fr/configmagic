@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ConfigMagic</string>
-    <string name="pitch">Where was that setting again?</string>
+    <string name="pitch">A notebook for cat herding</string>
     <string name="pitch_text">Write it down once: servers, settings, who does what. Note where each secret is kept, never the secret. Every change is remembered, so you can always go back.</string>
     <string name="menu">Menu</string>
     <string name="home">Home</string>

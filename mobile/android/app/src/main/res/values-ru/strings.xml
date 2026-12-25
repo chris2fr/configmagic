@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ConfigMagic</string>
-    <string name="pitch">Где же была эта настройка?</string>
+    <string name="pitch">Блокнот пастуха кошек</string>
     <string name="pitch_text">Запишите один раз: серверы, настройки, кто за что отвечает. Отмечайте, где хранится каждый секрет, но не сам секрет. Каждое изменение сохраняется, и всегда можно вернуться назад.</string>
     <string name="menu">Меню</string>
     <string name="home">Главная</string>
