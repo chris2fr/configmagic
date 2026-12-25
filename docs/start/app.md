@@ -12,10 +12,10 @@ Download from the [releases page](https://github.com/chris2fr/configmagic/releas
 |---|---|---|
 | Windows | `ConfigMagic-windows-amd64-setup.exe` (installer), or `ConfigMagic-windows-amd64.zip` | Run the installer; or unzip and open `ConfigMagic.exe`. Windows may warn about an unknown publisher: *More info → Run anyway*. |
 | Windows on Arm (Snapdragon PCs, Windows on a Mac with Parallels) | `ConfigMagic-windows-amd64-setup.exe` | Same steps. Windows 11 runs it by emulation; there is no native desktop build for Arm. The command line has one (`configmagic-windows-arm64.exe`) |
-| macOS | `ConfigMagic-macos-universal.zip` | Unzip, then **right-click the app → Open** the first time. |
+| macOS | `configmagic-darwin-arm64` (Apple silicon) or `configmagic-darwin-amd64` (Intel) | No Mac window app in the releases for now: run `configmagic gui`, the same interface in your browser ([how](../download.md#macos)). |
 | Linux | `ConfigMagic-linux-amd64.tar.gz` | Unpack and run `./install.sh`. ConfigMagic appears in your menu. On Manjaro/Arch first run `sudo pacman -S webkit2gtk-4.1`. |
 
-The apps are not code-signed yet, which is why the warnings appear. The download includes the Fossil program it needs on Linux, Windows and macOS.
+The apps are not code-signed yet, which is why the warnings appear. The download includes the Fossil program it needs on Linux, Windows and macOS (the command line too).
 
 ## The window
 

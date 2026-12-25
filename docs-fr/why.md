@@ -95,7 +95,7 @@ Mettez tout au même endroit, avec une démarche commune partagée par au moins 
 Au plus simple, Fossil seul donne tout. ConfigMagic ajoute du confort autour du même fichier :
 
 1. **`configmagic`**, une ligne de commande qui enveloppe Fossil ([guide](cli.md)).
-2. **L'application ConfigMagic**, pour Linux, Windows et macOS ([travailler avec les fichiers](start/app.md)).
+2. **L'application ConfigMagic**, pour Linux et Windows ; sous macOS, la même interface s'ouvre dans votre navigateur ([travailler avec les fichiers](start/app.md)).
 3. **ConfigMagic Hub** (`configmagic-hub`), un serveur pour un dossier de projets, avec l'authentification unique, la liste de vos projets, l'administration, les demandes d'accès et une console pour modifier les fichiers ([les sites](sites.md)).
 4. **L'application Android**, pour lire et écrire sur le serveur depuis un téléphone ([sur votre téléphone](start/phone.md)).
 5. **Des extensions** pour [VS Code](start/vscode.md), et pour [Chrome et Firefox](start/browser.md) (premières versions).
