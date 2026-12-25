@@ -2,6 +2,11 @@ site_name: ConfigMagic.com
 repo_url: https://github.com/chris2fr/configmagic
 edit_uri: edit/master/docs-fr/
 markdown_extensions:
+    - pymdownx.superfences:
+        custom_fences:
+          - name: mermaid
+            class: mermaid
+            format: !!python/name:pymdownx.superfences.fence_div_format
     - pymdownx.tasklist
     - attr_list
     - toc:
@@ -49,6 +54,7 @@ nav:
         - Pages prêtes à remplir: start/templates.md
     - Documentation:
         - Vue d'ensemble: documentation.md
+        - Architecture: architecture.md
         - Référence:
             - Ce que fait chaque partie: features.md
             - Pourquoi Fossil: fossil.md
