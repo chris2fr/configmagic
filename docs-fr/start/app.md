@@ -82,6 +82,12 @@ La **Synchronisation automatique** se règle par projet, dans son onglet **Régl
 
 **Réglages de ConfigMagic** (ou **Fichier → Paramètres**, Ctrl+,) règle la langue, le thème, le dossier où les nouveaux projets sont copiés, votre gestionnaire de fichiers et le Fossil à utiliser. **Ouvrir dans le navigateur** montre la même interface dans un onglet. **Ctrl+W** (Cmd+W) ferme la fenêtre. L’application signale la sortie d’une nouvelle version ; on peut le désactiver.
 
+## Retirer un projet de cet ordinateur
+
+Dans l’onglet **Réglages** d’un projet, sous **Cet ordinateur** : **Retirer de la liste** l’oublie et laisse ses fichiers ; **Supprimer la copie locale** supprime ses fichiers et son fichier de dépôt. L’application dit d’abord ce qui serait perdu (travail non validé, travail jamais envoyé au serveur) et redemande. Les fichiers qui ne font pas partie du projet restent. Rien n’est touché sur le serveur.
+
+Le bouton **↻**, à côté des listes de projets, les relit. La barre du bas dit ce que fait le bouton sous le pointeur.
+
 ## Langue
 
 L'interface existe en anglais, en français, en russe et, à partir de la version 0.3.0 sur ordinateur, en arabe, disposée de droite à gauche (EN | FR | RU | AR en haut du menu latéral).

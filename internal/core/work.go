@@ -21,6 +21,12 @@ func Work(group, op string, args map[string]string) (any, error) {
 		dir, err := RestoreCopy(group)
 		return map[string]any{"dir": dir}, err
 	}
+	switch op {
+	case "delete-check":
+		return CheckLocalDelete(group)
+	case "delete":
+		return DeleteLocal(group, args["discard"] == "1", args["unsent"] == "1")
+	}
 	dir, err := GroupDir(group)
 	if err != nil {
 		return nil, err

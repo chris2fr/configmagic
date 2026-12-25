@@ -52,6 +52,12 @@ func texts(t *testing.T) map[string]string {
 			add(m[1], "menu bar")
 		}
 	}
+	// what the status bar says, looked up by the thing pointed at
+	if i := strings.Index(script, "const HINTS = {"); i >= 0 {
+		for _, m := range regexp.MustCompile(`: '((?:[^'\\\n]|\\.)*)'`).FindAllStringSubmatch(script[i:i+strings.Index(script[i:], "};")], -1) {
+			add(m[1], "status bar")
+		}
+	}
 	// the desktop's native menu
 	if b, err := os.ReadFile("../desktop/menu.go"); err == nil {
 		for _, m := range regexp.MustCompile(`\btr\("((?:[^"\\]|\\.)+)"\)`).FindAllStringSubmatch(string(b), -1) {

@@ -144,5 +144,7 @@
  "the address of its server is not known: forget the project, then clone it again from the server": "عنوان خادمه غير معروف: انسَ المشروع ثم استنسخه من الخادم من جديد",
   "the server did not allow it: exchanging downloads needs Fossil's right y to send": "لم يسمح الخادم بذلك: إرسال التنزيلات يتطلب الصلاحية y في Fossil",
   "the server answered %d": "أجاب الخادم بالرمز %d",
-  "the server did not give a token": "لم يعطِ الخادم رمزًا مميزًا"
+  "the server did not give a token": "لم يعطِ الخادم رمزًا مميزًا",
+ "there is no working copy here: remove the project from the list instead": "لا توجد نسخة عمل هنا: أزل المشروع من القائمة بدلًا من ذلك",
+ "this copy holds work that would be lost: check it again": "في هذه النسخة عمل سيضيع: تحقّق من جديد"
 }

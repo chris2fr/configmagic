@@ -83,6 +83,12 @@ If it says your copy is behind, press **Back to latest**, check the result, comm
 
 **ConfigMagic Settings** (or **File → Settings**, Ctrl+,) sets the language, theme, the folder where new projects are copied, your file manager, and which Fossil to use. **Open in browser** shows the same interface in a browser tab. **Ctrl+W** (Cmd+W) closes the window. The app says when a newer release is out; this can be turned off.
 
+## Take a project off this computer
+
+On a project’s **Settings** tab, under **This computer**: **Remove from the list** forgets it and leaves its files; **Delete the local copy** deletes its files and repository file. It first says what would be lost (work not committed, work never sent to the server) and asks again. Files that are not part of the project stay. Nothing on the server is touched.
+
+The **↻** button beside the project lists reads them again. The bar at the bottom says what the button under the pointer does.
+
 ## Language
 
 The interface is in English, French, Russian and, from version 0.3.0 on the desktop, Arabic, laid out right to left (EN | FR | RU | AR at the top of the sidebar).

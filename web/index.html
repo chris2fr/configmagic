@@ -21,6 +21,11 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   @media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; scroll-behavior:auto !important; } }
   body { margin:0; font:15px/1.45 system-ui,sans-serif; background:var(--bg); color:var(--fg); display:flex; flex-direction:column; min-height:100vh; }
   #app { display:flex; flex:1; min-height:0; }
+  .picks { display:flex; gap:6px; align-items:stretch; }
+  .picks > div { flex:1; min-width:0; display:flex; flex-direction:column; gap:inherit; }
+  .picks select { width:100%; } .actions .picks > button { width:auto; padding-inline:10px; text-align:center; }
+  #statusbar { position:sticky; bottom:0; z-index:5; padding:3px 12px; min-height:1.45em; font-size:13px; color:var(--fg); background:var(--card); border-top:1px solid var(--line); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  @media (hover: none) { #statusbar { display:none; } }
   aside { width:260px; padding:16px; border-inline-end:1px solid var(--line); background:var(--card); }
   main { flex:1; padding:20px; min-width:0; }
   #topbar { display:grid; grid-template-columns:1fr auto 1fr; column-gap:8px; align-items:center; margin:-10px -10px 8px; }
@@ -165,8 +170,10 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <button id="newver" hidden></button>
   <nav class="actions" aria-label="Actions">
     <button type="button" data-page="signin" id="signin">My account</button>
-    <select id="pick-local" aria-label="Cloned projects"></select>
-    <select id="pick-server" aria-label="Available on the server" hidden></select>
+    <div class="picks"><div>
+      <select id="pick-local" aria-label="Cloned projects"></select>
+      <select id="pick-server" aria-label="Available on the server" hidden></select>
+    </div><button type="button" id="refresh" title="Refresh the lists of projects" aria-label="Refresh the lists of projects">↻</button></div>
     <button type="button" id="prefs">ConfigMagic Settings</button>
     <button type="button" data-page="open">Open Existing</button>
     <button type="button" data-page="clone">Clone from Server</button>
@@ -253,6 +260,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   </section>
 </main>
 </div>
+<div id="statusbar" aria-hidden="true"></div>
 <dialog id="settings">
   <h1>Settings</h1>
   <label for="s-lang">Language</label>
@@ -536,7 +544,7 @@ function fillPicks() {
 let serverList = [], signinAt = '';
 async function loadServerProjects() {
   let r;
-  try { r = await api('serverprojects'); } catch { return; }
+  try { r = await api('serverprojects'); } catch { return false; }
   serverList = r.projects || [];
   loadGroups();
   signinAt = r.address || '';
@@ -1100,7 +1108,7 @@ const writeDraft = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v));
 function sure(question, yes) {
   return new Promise(done => {
     const d = document.createElement('dialog');
-    d.innerHTML = `<p>${esc(question)}</p><div class="row end"><button type="button" class="no">${t('Cancel')}</button><button type="button" class="yes">${esc(yes)}</button></div>`;
+    d.innerHTML = `<p style="white-space: pre-line">${esc(question)}</p><div class="row end"><button type="button" class="no">${t('Cancel')}</button><button type="button" class="yes">${esc(yes)}</button></div>`;
     document.body.append(d);
     let ok = false;
     d.querySelector('.no').onclick = () => d.close();
@@ -1317,7 +1325,42 @@ function showGone(name, st) {
   const needs = [['No working copy on this computer.', way, back]];
   if (!st.has_file) needs.push(['No repository file on this computer.', way, back]);
   if (!st.remote) needs.push(['No server address for this project.', 'Manage projects…', () => openManage()]);
+  needs.push(['Or take it off this computer’s list: nothing on the disk or on the server is deleted.', 'Remove from the list', () => dropFromList(name)]);
   showRemoteOnly({ title: name, remote: st.remote, note: note + ' ' + how, label: st.has_file ? 'Restore from the file' : '', clone: back, needs });
+}
+
+async function leftList(said) { toast(t(said)); cur = null; await loadGroups(); showHome(); loadServerProjects(); }
+async function dropFromList(name) {
+  if (!await sure(t('Take this project off the list? Nothing on this computer or on the server is deleted.') + '\n' + name, t('Remove from the list'))) return;
+  await api('group/forget', { group: name }, true);
+  await leftList('Removed from the list');
+}
+// Delete the working files and the repository file: first what is not committed, then what the
+// server does not have, then a last confirmation. The program checks again as it deletes.
+async function deleteCopy(name) {
+  const c = await api('work', { group: name, op: 'delete-check' }, true);
+  const changes = c.changes || [], agreed = { discard: '0', unsent: '0' };
+  if (changes.length || c.stashes) {
+    const lines = changes.slice(0, 10);
+    if (changes.length > 10) lines.push('… (' + changes.length + ')');
+    if (c.stashes) lines.push(t('Changes set aside (stash):') + ' ' + c.stashes);
+    if (!await sure(t('This work is not committed and will be lost:') + '\n' + lines.join('\n'), t('Lose this work'))) return;
+    agreed.discard = '1';
+  }
+  const only = [];
+  if (c.no_server) only.push(t('This project has no server: this may be its only copy.'));
+  else if (c.unsent) only.push(t('Some committed work was never sent to the server. Press Sync first to keep it.'));
+  if (c.uploads) only.push(t('It holds downloads: the app cannot tell whether they were sent to the server.'));
+  if (only.length) {
+    if (!await sure(only.join('\n'), t('Delete anyway'))) return;
+    agreed.unsent = '1';
+  }
+  const what = [t('Delete the local copy of this project? This cannot be undone.'), c.dir,
+    c.shared ? t('The repository file is kept: another folder uses it.') : c.repo,
+    t('Files that are not part of the project stay in the folder.')];
+  if (!await sure(what.join('\n'), t('Delete'))) return;
+  const done = await api('work', { group: name, op: 'delete', body: agreed }, true);
+  await leftList(done.left ? 'Deleted. Some files stay in the folder.' : 'Local copy deleted');
 }
 
 // The folder changes behind the app's back: what it holds is read again when it is looked at.
@@ -1460,7 +1503,12 @@ const select = guard(async (name, keep) => {
     <ul id="syncsteps" aria-live="polite"></ul>
     </div>
     <div id="as-needs" hidden></div>
+    <h2>${t('This computer')}</h2>
+    <p class="muted">${t('Neither button touches anything on the server.')}</p>
+    <div class="row"><button type="button" id="droplist">${t('Remove from the list')}</button><button type="button" id="delcopy">${t('Delete the local copy…')}</button></div>
     </div>`;
+  $('droplist').onclick = guard(() => dropFromList(name));
+  $('delcopy').onclick = guard(() => deleteCopy(name));
   // the address is the hub's, then the project's name there; an address elsewhere is only said
   const hub = cloneBase.replace(/\/*$/, '/');
   $('hubprefix').textContent = hub;
@@ -1895,6 +1943,30 @@ $('clone-reload').onclick = guard(async () => { toast('Loading…'); await loadS
 $('clone-signin-go').onclick = guard(() => openSignin(signinAt));
 $('prefs').onclick = () => openSettings();
 $('gohome').onclick = () => showHome();
+// both lists again: what is cloned here (another program may have changed it) and the server's
+$('refresh').onclick = guard(async () => { await loadGroups(); toast(await loadServerProjects() === false ? 'The list of the server could not be read' : 'Lists refreshed'); });
+// The bar at the bottom says what the thing under the pointer (or with the keyboard) does.
+const HINTS = {
+  '#gohome': 'Go back to the start screen', '#signin': 'Sign in to the server, and see who you are', '#prefs': 'Language, theme, folders and servers',
+  '#pick-local': 'Open a project cloned on this computer', '#pick-server': 'See a project of the server that is not here yet',
+  '[data-page="open"]': 'Open a project folder already on this computer', '[data-page="clone"]': 'Copy a project from a server to this computer',
+  '[data-page="import"]': 'Start from a .fossil file you have', '[data-page="new"]': 'Start a new project', '#inbrowser': 'The same screens, in your web browser',
+  '#sidetoggle': 'Show or hide the left column', '#hsync': 'Send your versions to the server and receive the others’', '#hauto': 'How this project synchronizes by itself',
+  '#tab-changes': 'The copy on this computer', '#tab-server': 'The project on the server', '#tab-settings': 'Settings of this project',
+  '[data-page="tickets"]': 'Tasks, problems and requests', '[data-page="wiki"]': 'The project’s pages', '[data-page="forum"]': 'Discussions',
+  '[data-page="uv"]': 'Files to download, kept without history', '[data-page="files"]': 'The files and their versions', '[data-page="history"]': 'What changed, when and by whom',
+  '[data-page="branches"]': 'Separate lines of work', '[data-page="tags"]': 'Names given to versions', '[data-page="chat"]': 'Talk with the others on the server',
+  '#commit': 'Save the changes as a new version, with a message', '#showdiff': 'See exactly what changed', '#track': 'Make the chosen files part of the project',
+  '#push': 'Send only', '#pull': 'Receive only', '#checksync': 'Try each thing auto-sync needs, and say which fails',
+  '#droplist': 'Forget the project here; its files stay', '#delcopy': 'Delete its files from this computer, after checking what would be lost',
+};
+function hint(e) {
+  const at = e.target instanceof Element && e.target.closest('button, a, select, input, textarea, summary, [title]');
+  const own = at && Object.keys(HINTS).find(k => at.matches(k));
+  $('statusbar').textContent = !at ? '' : own ? t(HINTS[own]) : at.getAttribute('title') || '';
+}
+document.addEventListener('mouseover', hint);
+document.addEventListener('focusin', hint);
 $('pick-local').onchange = e => { if (e.target.value) select(e.target.value); };
 $('pick-server').onchange = e => { if (e.target.value) selectServer(e.target.value); };
 // the side bar stays as the person left it
