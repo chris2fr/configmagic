@@ -694,7 +694,6 @@
  "The publisher of ConfigMagic": "ناشر ConfigMagic",
  "Open this project of the Hub": "افتح مشروع Hub هذا",
  "Open this project of this computer": "افتح هذا المشروع على الحاسوب",
- "Open this recent project": "افتح هذا المشروع الأخير",
  "Ask the Hub for a new project, in your browser": "اطلب مشروعًا جديدًا من Hub في المتصفح",
  "Choose which Hub the app works with": "اختر Hub الذي يعمل معه التطبيق",
  "Choose where new copies are put": "اختر مكان النسخ الجديدة",
@@ -750,5 +749,18 @@
  "Your account on the Hub": "حسابك على Hub",
  "Log in to Hub": "تسجيل الدخول إلى Hub",
  "Hub:": "Hub:",
- "Change": "تغيير"
+ "Change": "تغيير",
+ "Group": "المجموعة",
+ "Private": "الخاصة",
+ "See the public projects in your browser": "اعرض المشاريع العامة في المتصفح",
+ "ask for access": "اطلب الوصول",
+ "Projects shared with a group of people": "المشاريع المشتركة مع مجموعة",
+ "Projects only named people may see": "مشاريع لا يراها إلا من سُمّي",
+ "Ask to join this project": "اطلب الانضمام إلى المشروع",
+ "only on this computer": "على هذا الحاسوب فقط",
+ "synced with": "يتزامن مع",
+ "by hand": "يدويًا",
+ "on commit": "عند كل إيداع",
+ "every": "كل",
+ "Projects on this computer, synced with a Hub or not": "مشاريع هذا الحاسوب، متزامنة مع Hub أو لا"
 }

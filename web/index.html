@@ -37,6 +37,9 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   #apptools { grid-column:3; justify-self:end; display:flex; gap:6px; } #apptools[hidden] { display:none; } #apptools button { display:flex; align-items:center; gap:6px; margin:0; padding:6px 9px; } #signin-name[hidden] { display:none; }
   #biglogin { display:block; margin:18px auto 0; padding:18px 44px; font-size:1.45rem; font-weight:700; } #biglogin[hidden] { display:none; } #side #biglogin { order:1; }
   #hubline { text-align:center; margin:10px 0 0; } #hubline button { margin:0; padding:0 4px; } #side #hubline { order:1; }
+  #hubprojects { text-align:center; } #side #hubline, #side #hubprojects { order:1; } #hubprojects h2 { font-size:1rem; margin:14px 0 6px; } #hubprojects h2[hidden], #hubtabs[hidden] { display:none; } #hubtabs { justify-content:center; margin:12px 0 6px; } #hubtabs [aria-selected="true"] { font-weight:600; box-shadow:inset 0 -3px var(--accent); } #hublist { list-style:none; padding:0; margin:0; } #hublist li { margin:4px 0; } #hublist button { margin:0 2px; }
+  #recent { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; list-style:none; padding:0; margin:0; } #recent li { margin:0; } #recent button { margin:0; }
+  #hubtabs [hidden], #side .picks[hidden] { display:none; }
   #me-lists h2 { font-size:1rem; margin:18px 0 6px; } #me-lists ul.plain { list-style:none; padding:0; margin:0; } #me-lists li { margin:4px 0; } #me-lists .me-open { margin:0; } #me-links { flex-wrap:wrap; }
   #side:not([hidden]) { display:flex; flex-direction:column; } #side h1 { display:none; } #side .lang { order:2; align-self:center; margin-top:14px; } #side #side-version { order:3; } #side #newver { order:4; }
   #side { width:100%; max-width:36rem; margin:12px auto 0; text-align:center; } #side[hidden] { display:none; }
@@ -293,15 +296,20 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <button id="newver" hidden></button>
   <nav class="actions" id="appnav" aria-label="Actions">
     <button type="button" data-page="add" id="newbtn" class="primary">Projects</button>
+    <button type="button" id="biglogin" class="primary" hidden>Log in to Hub</button>
     
-    <div class="picks"><div>
+    <div class="picks" hidden><div>
       <select id="pick-local" aria-label="Cloned projects"></select>
       <select id="pick-server" aria-label="Available on the server" hidden></select>
-    </div><button type="button" id="refresh" title="Refresh the lists of projects" aria-label="Refresh the lists of projects">↻</button></div>
+    </div></div>
     
   </nav>
   <p class="muted" id="hubline"><span>Hub:</span> <b id="hubname" dir="ltr"></b> <button type="button" id="hubchange" class="link">Change</button></p>
-  <button type="button" id="biglogin" class="primary" hidden>Log in to Hub</button>
+  <div id="hubprojects">
+    <div class="row subnav" role="tablist" id="hubtabs"><button type="button" role="tab" data-vis="public">Public</button><button type="button" role="tab" data-vis="protected">Group</button><button type="button" role="tab" data-vis="private">Private</button><button type="button" role="tab" data-vis="local">Local</button><button type="button" id="refresh" title="Refresh the lists of projects" aria-label="Refresh the lists of projects">↻</button></div>
+    <ul class="plain" id="hublist"></ul>
+    <button type="button" id="hubweb" class="link" hidden>See the public projects in your browser</button>
+  </div>
   <div class="actions browser"><button id="inbrowser" hidden>Open in browser</button></div>
   </div>
   <p id="sitelinks" class="muted sites-row side-sites"><a href="https://www.configmagic.com/" data-site="site-www">www</a> | <a href="https://hub.configmagic.com/public/" data-site="site-public">Public</a> | <a href="https://hub.configmagic.com/" data-site="site-fossil">Remote</a> | <a href="https://hub.configmagic.com/admin/" data-site="site-admin">Admin</a> | <a href="https://hub.configmagic.com/console/" data-site="site-console">Console</a> | <a href="https://resdigita.org/" data-site="site-editor">resdigita.org</a></p>
@@ -599,14 +607,16 @@ function fillPicks() {
   fill($('pick-local'), localList.length ? `${t('Cloned projects')} (${localList.length})` : t('No projects yet.'), localList.map(g => [g.name, g.name + mark(g), g.dir]), cur);
   const away = serverList.filter(p => !p.local);
   fill($('pick-server'), `${t('Available on the server')} (${away.length})`, away.map(p => [p.path, p.name, p.url]), curServer);
-  $('pick-server').hidden = !away.length;
+  $('pick-server').hidden = true; // the panes list them
+  showHubProjects();
 }
 // the open screen's list of projects that can be cloned from the hub server
-let serverList = [], signinAt = '';
+let serverList = [], askList = [], signinAt = '';
 async function loadServerProjects() {
   let r;
   try { r = await api('serverprojects'); } catch { return false; }
-  serverList = r.projects || [];
+  serverList = r.projects || []; askList = r.ask || [];
+  showHubProjects();
   signinLabel();
   loadGroups().then(fillAccount);
   signinAt = r.address || '';
@@ -681,12 +691,12 @@ async function recentProjects(opened) {
   const box = $('recent-box');
   if (!box) return;
   box.hidden = !list.length;
-  $('recent').replaceChildren(...list.map(r => el('li', {}, btn(r.name, guard(async () => {
+  $('recent').replaceChildren(...list.slice(0, 6).map(r => el('li', {}, btn(r.name, guard(async () => {
     if (!r.server) return select(r.name);
     if (!serverList.some(p => p.path === r.server)) await loadServerProjects();
     if (!serverList.some(p => p.path === r.server)) throw new Error(t('This project is not among those the server offers you now.'));
     selectServer(r.server);
-  })), el('span', { class: 'muted' }, r.server ? t('on the server') : t('on this computer')))));
+  }), { title: r.server ? t('on the server') : t('on this computer') }))));
 }
 function wireStart() {
   recentProjects();
@@ -2116,7 +2126,6 @@ const HINTS = {
   '[data-site="site-resdigita"]': 'The publisher of ConfigMagic',
   '#list-remote button': 'Open this project of the Hub',
   '#list-local button': 'Open this project of this computer',
-  '#recent button': 'Open this recent project',
   '[data-proj="hubnew"]': 'Ask the Hub for a new project, in your browser',
   '[data-proj="localnew"]': 'Start a new project',
   '[data-proj="sethub"]': 'Choose which Hub the app works with',
@@ -2170,6 +2179,9 @@ const HINTS = {
   '[data-me="site-fossil"]': 'The projects on the server', '[data-me="site-public"]': 'Projects anyone may read', '[data-me="site-admin"]': 'Accounts, rights and requests', '[data-me="docs"]': 'How to use ConfigMagic',
   '#rsync': 'How this project synchronizes by itself',
   '#biglogin': 'Sign in, and see your projects on the server', '#hubchange': 'Choose which Hub the app works with',
+  '#hubtabs [data-vis="public"]': 'Projects anyone may read', '#hubtabs [data-vis="protected"]': 'Projects shared with a group of people', '#hubtabs [data-vis="private"]': 'Projects only named people may see',
+  '#hubtabs [data-vis="local"]': 'Projects on this computer, synced with a Hub or not',
+  '.hub-open': 'Open this project', '.hub-ask': 'Ask to join this project', '.hub-clone': 'Copy this project to this computer', '#hubweb': 'Projects anyone may read',
   '#droplist': 'Forget the project here; its files stay', '#delcopy': 'Delete its files from this computer, after checking what would be lost',
 };
 function hint(e) {
@@ -2395,7 +2407,7 @@ $('s-save').onclick = guard(async () => {
   await api('prefs', { opener: $('s-opener').value, work_root: $('s-root').value, fossil_path: $('s-fossil').value, admin_url: $('s-admin').value, clone_server: $('s-clone').value, sync_minutes: $('s-sync').value, no_update_check: $('s-update').checked ? '' : '1', inventory: $('s-inventory').checked ? '1' : '', orders: $('s-orders').checked ? '1' : '' }, true);
   checkNewVersion();
   setTheme($('s-theme').value);
-  $('settings').close(); toast('Saved'); await loadCloneBase(); loadServerProjects();
+  $('settings').close(); toast('Saved'); await loadCloneBase(); publicList = null; loadServerProjects();
   if ($('s-lang').value !== lang) setLang($('s-lang').value);
   else if (cur && !$('view').hidden) select(cur); // the project shows or hides the inventory at once
 });
@@ -2469,7 +2481,57 @@ async function signinLabel(hosts) {
   const me = mine.find(h => h.who) || mine[0];
   $('signin-name').textContent = me ? me.who || '' : ''; $('signin-name').hidden = !(me && me.who);
   $('biglogin').hidden = !!me;
+  const was = signedIn; signedIn = !!me;
+  if (!signedIn && (was || publicList === null)) loadPublic(); else showHubProjects();
 }
+// The Hub's projects on the start screen: three panes once signed in, else what anyone may read
+let hubPane = '', publicList = null, signedIn = false;
+function hubProject(p, ask) {
+  const about = [p.description, p.local ? t('local copy:') + ' ' + p.local : ''].filter(Boolean).join(' · ');
+  const web = () => openURL(p.url);
+  const open = ask ? () => openURL(cloneBase.replace(/\/f\/?$/, '') .replace(/\/$/, '') + '/admin/permissions?project=' + encodeURIComponent(p.path))
+    : !signedIn ? web : p.local ? () => select(p.local) : () => selectServer(p.path);
+  // signed out, a public project can still be copied here
+  const copy = !signedIn && !ask ? btn(t('Clone'), guard(async () => { $('newbtn').click(); $('cloneurl').value = p.url; $('clonename').value = p.name; urlTouched = nameTouched = true; }), { class: 'hub-clone' }) : null;
+  return el('li', {}, btn(p.path, guard(open), { class: ask ? 'hub-ask' : 'hub-open' }), copy || '', ask ? el('span', { class: 'muted' }, ' ' + t('ask for access')) : '', about ? el('span', { class: 'muted' }, ' ' + about) : '');
+}
+// a copy on this computer: whether it follows a Hub project, and how closely
+function localProject(g) {
+  const about = el('span', { class: 'muted' });
+  const say = text => { about.textContent = ' ' + text; };
+  if (g.missing) say(t('folder missing'));
+  else if (!g.remote) say(t('only on this computer'));
+  else {
+    let host = g.remote; try { host = new URL(g.remote).host || host; } catch (e) {}
+    say(t('synced with') + ' ' + host);
+    api('syncmode', { group: g.name }).then(r => say(t('synced with') + ' ' + host + ' · ' + (r.mode === 'off' ? t('by hand') : r.mode === 'commit' ? t('on commit') : `${t('every')} ${r.mode} min`))).catch(() => {});
+  }
+  return el('li', {}, btn(g.name, guard(() => select(g.name)), { class: 'hub-open', title: g.dir }), about);
+}
+function showHubProjects() {
+  if (!$('hublist')) return;
+  // without a sign-in there is no group or private project to show
+  for (const v of ['protected', 'private']) document.querySelector(`#hubtabs [data-vis="${v}"]`).hidden = !signedIn;
+  let pane = hubPane || (localList.length ? 'local' : 'public');
+  if (!signedIn && (pane === 'protected' || pane === 'private')) pane = 'public';
+  document.querySelectorAll('#hubtabs [data-vis]').forEach(b => b.setAttribute('aria-selected', b.dataset.vis === pane));
+  let items, known = true;
+  if (pane === 'local') items = localList.map(localProject);
+  else if (signedIn) {
+    // a server that does not say how a project is open: only its own people see it here
+    items = serverList.filter(p => (p.visibility || 'private') === pane).map(p => hubProject(p, false));
+    if (pane === 'protected') items.push(...askList.map(p => hubProject(p, true)));
+  } else { items = (publicList || []).map(p => hubProject(p, false)); known = publicList !== null; }
+  $('hubweb').hidden = known;
+  if (!items.length && known) items = [el('li', { class: 'muted' }, t('None yet.'))];
+  $('hublist').replaceChildren(...items);
+}
+async function loadPublic() {
+  try { publicList = await api('work', { group: '', op: 'publicprojects', body: {} }, true) || []; } catch (e) { publicList = null; console.warn('public:', e); }
+  showHubProjects();
+}
+document.querySelectorAll('#hubtabs [data-vis]').forEach(b => b.onclick = () => { hubPane = b.dataset.vis; showHubProjects(); });
+$('hubweb').onclick = () => doAction('site-public');
 async function siHosts() {
   const hs = await api('ssohosts');
   siKnown = hs;

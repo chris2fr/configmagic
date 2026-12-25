@@ -1107,6 +1107,23 @@ func frontGet(t *testing.T, srv *httptest.Server, path, email string, hdr map[st
 	return resp.StatusCode, string(b), resp.Header
 }
 
+func TestFrontPublicList(t *testing.T) {
+	s, srv := newFront(t)
+	code, body, _ := frontGet(t, srv, "/api/public", "", nil)
+	if code != 200 || strings.Contains(body, "sviatlana") {
+		t.Fatalf("nothing is public yet: %d %s", code, body)
+	}
+	if err := s.setVisibility("sviatlana", Public); err != nil {
+		t.Fatal(err)
+	}
+	s.mu.Lock()
+	delete(s.cache, "sviatlana") // the accounts read a moment ago
+	s.mu.Unlock()
+	if code, body, _ := frontGet(t, srv, "/api/public", "", nil); code != 200 || !strings.Contains(body, `"sviatlana"`) {
+		t.Errorf("public project: %d %s", code, body)
+	}
+}
+
 func TestFrontDoor(t *testing.T) {
 	s, srv := newFront(t)
 

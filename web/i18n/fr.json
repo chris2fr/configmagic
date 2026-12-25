@@ -694,7 +694,6 @@
  "The publisher of ConfigMagic": "L’éditeur de ConfigMagic",
  "Open this project of the Hub": "Ouvrir ce projet du Hub",
  "Open this project of this computer": "Ouvrir ce projet de cet ordinateur",
- "Open this recent project": "Rouvrir ce projet récent",
  "Ask the Hub for a new project, in your browser": "Demander un nouveau projet au Hub, dans le navigateur",
  "Choose which Hub the app works with": "Choisir le Hub utilisé par l’application",
  "Choose where new copies are put": "Choisir où vont les nouvelles copies",
@@ -750,5 +749,18 @@
  "Your account on the Hub": "Votre compte sur le Hub",
  "Log in to Hub": "Se connecter au Hub",
  "Hub:": "Hub :",
- "Change": "Changer"
+ "Change": "Changer",
+ "Group": "Groupe",
+ "Private": "Privés",
+ "See the public projects in your browser": "Voir les projets publics dans le navigateur",
+ "ask for access": "demander l’accès",
+ "Projects shared with a group of people": "Les projets partagés avec un groupe",
+ "Projects only named people may see": "Les projets visibles des seules personnes nommées",
+ "Ask to join this project": "Demander à rejoindre ce projet",
+ "only on this computer": "seulement sur cet ordinateur",
+ "synced with": "synchronisé avec",
+ "by hand": "à la main",
+ "on commit": "à chaque commit",
+ "every": "toutes les",
+ "Projects on this computer, synced with a Hub or not": "Les projets de cet ordinateur, synchronisés avec un Hub ou non"
 }

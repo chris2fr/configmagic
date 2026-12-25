@@ -21,7 +21,8 @@ type ServerProject struct {
 	Path        string `json:"path"` // its name on the server
 	Description string `json:"description,omitempty"`
 	URL         string `json:"url"`
-	Local       string `json:"local,omitempty"` // the name of its copy on this computer, "" for none
+	Local       string `json:"local,omitempty"`      // the name of its copy on this computer, "" for none
+	Visibility  string `json:"visibility,omitempty"` // "public", "protected" or "private"; "" when the server does not say
 }
 
 // ServerProjects is the answer of the hub server.
@@ -31,6 +32,7 @@ type ServerProjects struct {
 	Address  string          `json:"address,omitempty"` // where to sign in
 	Problem  string          `json:"problem,omitempty"` // why there is no list, when signing in is not the reason
 	Projects []ServerProject `json:"projects"`
+	Ask      []ServerProject `json:"ask,omitempty"` // protected projects this person may ask to join
 }
 
 // the projects of the last listings, so that the page names one without giving its address
@@ -131,6 +133,9 @@ func ListServerProjects() ServerProjects {
 				name = Slug(strings.ReplaceAll(p.Name, "/", "-"))
 			}
 			taken[name] = true
+			if name != "" && p.Role == "visitor" && p.Visibility == "protected" {
+				out.Ask = append(out.Ask, ServerProject{Name: name, Path: p.Name, Description: p.Description, Visibility: p.Visibility})
+			}
 			if name == "" || (p.Role == "visitor" && p.Visibility != "public") {
 				continue // listed only so that access can be asked for
 			}
@@ -142,7 +147,7 @@ func ListServerProjects() ServerProjects {
 			if local == "" && have[name] != "" {
 				continue // another project of that name is here: it is under "Local", to be linked
 			}
-			found := ServerProject{Name: name, Path: p.Name, Description: p.Description, URL: address, Local: local}
+			found := ServerProject{Name: name, Path: p.Name, Description: p.Description, URL: address, Local: local, Visibility: p.Visibility}
 			listed.Store(found.Path, found)
 			out.Projects = append(out.Projects, found)
 		}
@@ -267,4 +272,41 @@ func AskOnServer(dir, name string) (string, error) {
 		}
 	}
 	return page + "?" + q.Encode(), nil
+}
+
+// PublicProjects lists what anyone may read on the hub server, without any sign-in. A server
+// that cannot say (an older hub, plain Fossil) is an error, and the page offers its web page.
+func PublicProjects() ([]ServerProject, error) {
+	hub := CloneBase()
+	u, err := url.Parse(hub)
+	if err != nil || u.Host == "" || (u.Scheme != "https" && !(u.Scheme == "http" && isLoopbackHost(u.Hostname()))) {
+		return nil, errors.New("this server gives no list of projects")
+	}
+	req, _ := http.NewRequest("GET", u.Scheme+"://"+u.Host+"/api/public", nil)
+	req.Header.Set("Accept", "application/json")
+	resp, err := adminHTTP.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("cannot reach %s: %v", u.Host, err)
+	}
+	defer resp.Body.Close()
+	var list struct {
+		Projects []struct {
+			Name        string `json:"name"`
+			Description string `json:"description"`
+			CloneURL    string `json:"clone_url"`
+		} `json:"projects"`
+	}
+	if resp.StatusCode != http.StatusOK || json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&list) != nil {
+		return nil, errors.New("this server gives no list of projects")
+	}
+	out := []ServerProject{}
+	for _, p := range list.Projects {
+		address := projectAddress(p.CloneURL, hub, p.Name)
+		name := keyFromServer(p.Name, hub)
+		if name == "" || checkURL(address) != nil {
+			continue
+		}
+		out = append(out, ServerProject{Name: name, Path: p.Name, Description: p.Description, URL: address, Visibility: "public"})
+	}
+	return out, nil
 }

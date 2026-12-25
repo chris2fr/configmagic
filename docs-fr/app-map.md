@@ -13,8 +13,7 @@ ConfigMagic
 │   │   │                    Ouvrir · Importer
 │   │   ├── [Ouvrir un dossier]     adresse serveur et demande au Hub facultatives
 │   │   └── [Importer un fichier]   les deux mêmes options
-│   ├── Projets clonés ici ......... ouvre un projet            ↻ relit les deux listes
-│   ├── Disponibles sur le serveur . ouvre un projet pas encore ici
+│   ├── Projets du Hub ............. [Publics] · [Groupe] · [Privés] · [Locaux] ; Groupe et Privés après connexion
 │   ├── Se connecter au Hub ......... seulement tant qu’on n’est pas connecté
 │   ├── ⚙ (en haut à droite) Réglages de ConfigMagic
 │   │   ├── [Réglages locaux]          langue, thème, dossiers, gestionnaire de fichiers,

@@ -72,6 +72,16 @@ func (s *Server) FrontHandler() (http.Handler, error) {
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"api": DiscoveryVersion, "projects": s.Directory(email)})
 	})
+	// what anyone may read, for the app before a sign-in: no more than the front page shows
+	mux.HandleFunc("/api/public", func(w http.ResponseWriter, r *http.Request) {
+		list := []DirectoryEntry{}
+		for _, e := range s.Directory("") {
+			if e.Visibility == Public {
+				list = append(list, e)
+			}
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"api": DiscoveryVersion, "projects": list})
+	})
 	mux.HandleFunc("/logout", func(w http.ResponseWriter, r *http.Request) {
 		switch {
 		case isRouter(s.cfg.Auth):

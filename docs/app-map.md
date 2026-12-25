@@ -12,8 +12,7 @@ ConfigMagic
 │   │   ├── [Local]          this computer’s: New · Set Hub · folder root · Open · Import
 │   │   ├── [Open Folder]    server address and “Also ask to create on Hub” are optional
 │   │   └── [Import File]    the same two options
-│   ├── Projects cloned here ....... opens a project            ↻ rereads both lists
-│   ├── Available on the server .... opens a project not here yet
+│   ├── Hub projects ............... [Public] · [Group] · [Private] · [Local]; Group and Private need a sign-in
 │   ├── Log in to Hub ................ only while not signed in
 │   ├── ⚙ (top right) ConfigMagic Settings
 │   │   ├── [Local System-Wide Settings]  language, theme, folders, file manager,

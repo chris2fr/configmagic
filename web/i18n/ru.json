@@ -694,7 +694,6 @@
  "The publisher of ConfigMagic": "Издатель ConfigMagic",
  "Open this project of the Hub": "Открыть этот проект Hub",
  "Open this project of this computer": "Открыть этот проект на компьютере",
- "Open this recent project": "Открыть этот недавний проект",
  "Ask the Hub for a new project, in your browser": "Запросить новый проект на Hub в браузере",
  "Choose which Hub the app works with": "Выбрать Hub для приложения",
  "Choose where new copies are put": "Выбрать, куда помещать новые копии",
@@ -750,5 +749,18 @@
  "Your account on the Hub": "Ваша учётная запись на Hub",
  "Log in to Hub": "Войти в Hub",
  "Hub:": "Hub:",
- "Change": "Изменить"
+ "Change": "Изменить",
+ "Group": "Группа",
+ "Private": "Личные",
+ "See the public projects in your browser": "Открытые проекты в браузере",
+ "ask for access": "запросить доступ",
+ "Projects shared with a group of people": "Проекты, открытые группе людей",
+ "Projects only named people may see": "Проекты только для названных людей",
+ "Ask to join this project": "Попроситься в проект",
+ "only on this computer": "только на этом компьютере",
+ "synced with": "синхронизируется с",
+ "by hand": "вручную",
+ "on commit": "при коммите",
+ "every": "каждые",
+ "Projects on this computer, synced with a Hub or not": "Проекты на этом компьютере, с Hub или без"
 }

@@ -144,3 +144,22 @@ func TestProjectAddress(t *testing.T) {
 		}
 	}
 }
+
+func TestPublicProjects(t *testing.T) {
+	t.Setenv("CONFIGMAGIC_HOME", t.TempDir())
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/public" || r.Header.Get("Authorization") != "" {
+			http.NotFound(w, r)
+			return
+		}
+		_, _ = w.Write([]byte(`{"projects":[{"name":"open","description":"for all","visibility":"public"}]}`))
+	}))
+	defer srv.Close()
+	if err := SetCloneServer(srv.URL + "/f/"); err != nil {
+		t.Fatal(err)
+	}
+	list, err := PublicProjects()
+	if err != nil || len(list) != 1 || list[0].Name != "open" || list[0].URL != srv.URL+"/f/open" {
+		t.Errorf("%v %+v", err, list)
+	}
+}
