@@ -224,7 +224,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
     <label for="clone-sync">Auto-sync</label>
     <select id="clone-sync"></select>
     <p class="hint">"On commit" sends each commit. The other choices also sync both ways at that interval while ConfigMagic is open.</p>
-    <div class="row" id="clone-server" hidden><select id="clone-remote" aria-label="Your projects on the server"></select><button type="button" id="clone-view">Open</button><button type="button" id="clone-listed">Clone</button></div>
+    <div class="row" id="clone-server" hidden><select id="clone-remote" aria-label="Your projects on the server"></select><button type="button" id="clone-view">Open</button><button type="button" id="clone-listed">Clone to Local-Remote</button></div>
     <p class="muted" id="clone-note" hidden></p>
     <p class="muted" id="clone-signin" hidden><span>Sign in to see your projects on the server.</span> <button type="button" id="clone-signin-go">Sign in…</button></p>
     <div class="row"><button type="button" id="clone-reload">Reload the server's projects</button></div>
@@ -1385,7 +1385,7 @@ function autosyncNeeds(needs) {
   box.replaceChildren(note(t('Auto-sync needs a working copy, its repository file and a server.')),
     el('ul', {}, needs.map(([what, link, go]) => el('li', {}, t(what), go ? ' ' : null, go ? el('button', { type: 'button', class: 'link', onclick: guard(go) }, t(link)) : null))));
 }
-function showRemoteOnly({ title, remote, note: said, clone, label, needs }) {
+function showRemoteOnly({ title, remote, note: said, clone, label, needs, file }) {
   showPage(null);
   $('ptitle').textContent = title; $('ptitle').hidden = false;
   $('view').innerHTML = `
@@ -1395,13 +1395,14 @@ function showRemoteOnly({ title, remote, note: said, clone, label, needs }) {
     <div class="panel" role="tabpanel" id="panel-server" aria-labelledby="tab-server" tabindex="0" hidden>
     <p>${esc(said)}</p>
     ${remote ? `<p class="muted"><code>${esc(remote)}</code></p>` : ''}
-    <div class="row">${clone ? `<button type="button" class="primary" id="clonelocal">${t(label || 'Clone from server')}</button>` : ''}${remote ? `<button type="button" id="remoteui">${t('Open Remote Fossil UI')}</button>` : ''}<button type="button" id="managegone">${t('Manage projects…')}</button></div>
+    <div class="row">${clone ? `<button type="button" class="primary" id="clonelocal">${t(label || 'Clone from server')}</button>` : ''}${file ? `<button type="button" id="usefile">${t('Open existing .fossil file')}</button>` : ''}${remote ? `<button type="button" id="remoteui">${t('Open Remote Fossil UI')}</button>` : ''}<button type="button" id="managegone">${t('Manage projects…')}</button></div>
     <div id="remote-base" data-only="1">${basePanel()}</div>
     </div>
     ${psWindow(title, `<h2>${t('Auto-sync')}</h2>
     <div id="as-needs" hidden></div>`, '')}`;
   applyI18n($('main'));
   if (clone) $('clonelocal').onclick = guard(clone);
+  if (file) $('usefile').onclick = guard(file);
   if (remote) $('remoteui').onclick = () => openURL(remote);
   autosyncNeeds(needs || []);
   $('managegone').onclick = guard(() => openManage());
@@ -1418,7 +1419,12 @@ const selectServer = path => {
     toast('Cloning…'); await api('clone', { group: p.name, url: p.url }, true);
     toast(t('Cloned') + ' ' + p.name); await syncAfterClone(p.name, '15'); await loadGroups(); loadServerProjects(); select(p.name);
   };
-  showRemoteOnly({ title: p.name, remote: p.url, note: t('This project is on the server and not yet on this computer.'), clone: get,
+  // a copy the person already has: the import page, filled in with this project
+  const fromFile = () => {
+    ACTIONS.import(); $('importname').value = slug(p.name); $('importurl').value = p.url; $('importask').checked = false;
+    if (bound) $('browse3').click();
+  };
+  showRemoteOnly({ title: p.name, remote: p.url, note: t('This project is on the server and not yet on this computer.'), clone: get, label: 'Clone to Local-Remote', file: fromFile,
     needs: [['No working copy on this computer.', 'Clone from server', get], ['No repository file on this computer.', 'Clone from server', get]] });
 };
 function showGone(name, st) {
@@ -2115,7 +2121,19 @@ async function adopt(path, name, missing, server) {
   $(path).value = $(name).value = $(server + 'url').value = ''; $(server + 'ask').checked = false;
   toast(t(r.kind === 'file' ? 'Imported' : 'Opened') + ' ' + r.group);
   try {
-    if (url) await api('remote', { group: r.group, url }, true);
+    if (url) {
+      await api('remote', { group: r.group, url }, true);
+      // the file must be that project's: ask the server once
+      try { await api('sync', { group: r.group, verb: 'pull' }, true); }
+      catch (e) {
+        if (!/wrong project/i.test(e.message)) { if (!offline(e.message)) toast(e.message, true); }
+        else {
+          await api('work', { group: r.group, op: 'unlink' }, true);
+          toast('That file is another project than the one on the server: it was added without a server address.', true);
+        }
+      }
+      loadServerProjects();
+    }
     if (ask) {
       const a = await api('askcreate', { group: r.group, name: slug(r.group) }, true);
       if (w) { w.opener = null; w.location = a.url; }

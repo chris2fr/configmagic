@@ -464,6 +464,9 @@ func SetRemote(dir, url string) (string, error) {
 	return GetRemote(dir)
 }
 
+// ErrWrongProject: the address belongs to a project with another history than this one.
+var ErrWrongProject = errors.New("wrong project: the server's project at this address is another one")
+
 // SyncGroup synchronises the project with its server and records how it went.
 func SyncGroup(dir string) (string, error) { return Transfer(dir, "sync") }
 
@@ -473,6 +476,10 @@ func Transfer(dir, verb string) (string, error) {
 		return "", errors.New("unknown request")
 	}
 	out, err := syncGroup(dir, verb)
+	// Fossil says so and still ends well: nothing was exchanged
+	if err == nil && strings.Contains(strings.ToLower(out), "error: wrong project") {
+		err = ErrWrongProject
+	}
 	if err == nil && verb != "sync" && !strings.Contains(strings.ToLower(out), "error: not authorized") {
 		return out, nil // only a full exchange counts as the last successful sync
 	}

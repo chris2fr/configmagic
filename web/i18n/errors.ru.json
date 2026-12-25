@@ -146,5 +146,6 @@
   "the server answered %d": "сервер ответил %d",
   "the server did not give a token": "сервер не выдал токен",
  "there is no working copy here: remove the project from the list instead": "здесь нет рабочей копии: вместо этого уберите проект из списка",
- "this copy holds work that would be lost: check it again": "в этой копии есть работа, которая пропадёт: проверьте ещё раз"
+ "this copy holds work that would be lost: check it again": "в этой копии есть работа, которая пропадёт: проверьте ещё раз",
+ "wrong project: the server's project at this address is another one": "не тот проект: по этому адресу на сервере другой проект"
 }

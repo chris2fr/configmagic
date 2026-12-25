@@ -146,5 +146,6 @@
   "the server answered %d": "أجاب الخادم بالرمز %d",
   "the server did not give a token": "لم يعطِ الخادم رمزًا مميزًا",
  "there is no working copy here: remove the project from the list instead": "لا توجد نسخة عمل هنا: أزل المشروع من القائمة بدلًا من ذلك",
- "this copy holds work that would be lost: check it again": "في هذه النسخة عمل سيضيع: تحقّق من جديد"
+ "this copy holds work that would be lost: check it again": "في هذه النسخة عمل سيضيع: تحقّق من جديد",
+ "wrong project: the server's project at this address is another one": "مشروع غير مطابق: المشروع على الخادم في هذا العنوان مشروع آخر"
 }

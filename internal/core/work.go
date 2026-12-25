@@ -34,6 +34,9 @@ func Work(group, op string, args map[string]string) (any, error) {
 		return nil, err
 	}
 	switch op {
+	case "unlink": // the address turned out to be another project's
+		_, err := RunFossil(dir, "remote", "off")
+		return map[string]any{}, err
 	case "state":
 		return ProjectState(group, dir), nil
 	case "onserver":

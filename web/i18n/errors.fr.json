@@ -146,5 +146,6 @@
   "the server answered %d": "le serveur a répondu %d",
   "the server did not give a token": "le serveur n’a pas donné de jeton",
  "there is no working copy here: remove the project from the list instead": "il n’y a pas de copie de travail ici : retirez plutôt le projet de la liste",
- "this copy holds work that would be lost: check it again": "cette copie contient du travail qui serait perdu : vérifiez à nouveau"
+ "this copy holds work that would be lost: check it again": "cette copie contient du travail qui serait perdu : vérifiez à nouveau",
+ "wrong project: the server's project at this address is another one": "mauvais projet : le projet du serveur à cette adresse en est un autre"
 }
