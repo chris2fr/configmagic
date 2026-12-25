@@ -365,7 +365,7 @@
  "What we have": "Ce que nous avons",
  "Where accounts are managed. You must be logged in to it (configmagic login). Leave empty to hide the Accounts section.": "Là où les comptes sont gérés. Vous devez y être connecté (configmagic login). Laissez vide pour masquer la section Comptes.",
  "Where accounts are managed; sign in to it first (My account). With ConfigMagic's server, leave empty to use its own: https://hub.configmagic.com/admin/": "Là où les comptes sont gérés ; connectez-vous-y d’abord (Mon compte). Avec le serveur de ConfigMagic, laissez vide pour utiliser le sien : https://hub.configmagic.com/admin/",
- "A notebook for cat herding": "Un carnet pour mener les chats en troupeau",
+ "A Shareable Notebook": "Un carnet à partager",
  "Wiki": "Wiki",
  "Working tree is clean.": "Aucune modification.",
  "Write it down once: servers, settings, who does what. Note where each secret is kept, never the secret. Every change is remembered, so you can always go back.": "Notez-le une fois : serveurs, réglages, qui fait quoi. Écrivez où chaque secret est rangé, jamais le secret. Chaque changement est gardé : vous pouvez toujours revenir en arrière.",
