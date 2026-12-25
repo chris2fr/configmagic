@@ -97,27 +97,34 @@ Ne mettez dans l'adresse que l'hôte du service et le nom du projet, jamais un j
 
 La page de demande d’accès liste aussi **le nom de tous les projets** à toute personne connectée, avec un bouton **Demander** pour ceux dont elle n’est pas sur la liste. Le nom d’un projet privé y apparaît donc ; ni sa description ni son contenu.
 
-## Privé, Groupe ou public { #prive-protege-ou-public }
+## Privé, Protégé ou Public { #prive-protege-ou-public }
 
-Chaque projet a l’un de trois réglages, « Qui peut voir ce projet » sur la page d’administration (et `POST /api/visibility/set`, `GET /api/visibility`). Les pages du Hub, l’application de bureau et l’application Android emploient les mêmes trois mots. **Groupe** s’appelait *Protégé* avant la v0.4.4 ; l’API et le dépôt disent toujours `protected`.
+Chaque projet a l’un de trois réglages, « Qui peut voir ce projet » sur la page d’administration (et `POST /api/visibility/set`, `GET /api/visibility`). Les pages du Hub, l’application de bureau et l’application Android emploient les mêmes trois mots.
 
-| Réglage | Listé sur la porte d’entrée | Qui l’ouvre |
-|---|---|---|
-| **Privé** (par défaut) | Seulement aux personnes de sa liste | Les personnes de sa liste |
-| **Groupe** | À tout le monde : nom et description, même avant de se connecter | Les personnes de sa liste ; les autres savent où demander l’accès |
-| **Public** | À tout le monde | Tout le monde, connecté ou non : cloner, parcourir, wiki, tickets. Seules les personnes de la liste peuvent modifier |
+| | Public | Protégé | Privé |
+|---|---|---|---|
+| Qui sait qu’il existe | tout le monde | tout le monde | ses membres seulement |
+| Nom et description | tout le monde | tout le monde | ses membres seulement |
+| Lire fichiers, wiki, tickets, forum | tout le monde | ses membres | ses membres |
+| Ouvrir des tickets, commenter, écrire au forum | toute personne connectée | ses membres | ses membres |
+| Écrire les pages du wiki | ses membres | ses membres | ses membres |
+| Modifier les fichiers | ses membres qui en ont le droit | de même | de même |
 
-Le dépôt lui-même porte le réglage, qui suit donc le fichier : *public* est l’utilisateur Fossil `nobody` avec les droits de lecture (`gjhorz`), *Groupe* est le paramètre de dépôt `configmagic-listed`, et *privé* n’est ni l’un ni l’autre (`nobody` et `anonymous` sans aucun droit). Une personne qui administre un projet peut passer de privé à Groupe et inversement ; **rendre un projet public, ou le reprendre au public, demande une personne administratrice générale**. Le changement est écrit dans le journal d’audit.
+*Ses membres* sont les adresses et domaines de la liste du projet ; ce que chacun peut y faire dépend des droits de son compte Fossil. **Privé** est le réglage par défaut.
+
+**Les visiteurs d’un projet public.** Une personne connectée qui n’est pas sur la liste reçoit, à sa première visite, un compte Fossil à son adresse avec les seuls droits d’ouvrir un ticket, d’en commenter un, et de lire et écrire au forum. Ses messages au forum attendent une modération tant qu’on ne lui a pas fait confiance. Ce compte ne l’inscrit pas sur la liste. Pour écarter quelqu’un, retirez les droits de son compte (supprimer le compte le laisserait être recréé). Personne n’écrit sans se connecter.
+
+Le dépôt lui-même porte le réglage, qui suit donc le fichier : *public* est l’utilisateur Fossil `nobody` avec les droits de lecture (`gjhorz2`), *protégé* est le paramètre de dépôt `configmagic-listed`, et *privé* n’est ni l’un ni l’autre (`nobody` et `anonymous` sans aucun droit). Un projet rendu public avant la v0.4.4 a `gjhorz`, qui laisse le forum illisible sans connexion : repassez-le en public pour l’ouvrir. Une personne qui administre un projet peut passer de privé à protégé et inversement ; **rendre un projet public, ou le reprendre au public, demande une personne administratrice générale**. Le changement est écrit dans le journal d’audit.
 
 Un dépôt créé avec Fossil seul est lisible par tout le monde sans que personne ne l’ait choisi. La page affiche alors un avertissement : la personne qui administre le projet peut appuyer sur **Le rendre privé**, et une personne administratrice générale peut aussi appuyer sur **Le laisser public**, ce qui met fin à l’avertissement.
 
-Sur la porte d’entrée, `/` liste ce que la personne peut voir : pour qui n’est pas connecté, les projets de groupe et publics, avec un lien « Se connecter » (s’il n’y en a aucun, la personne est envoyée se connecter comme avant). `/api/projects` ajoute les projets de groupe et publics où la personne n’a pas de place, avec `"role": "visitor"` et un champ `"visibility"`.
+Sur la porte d’entrée, `/` liste ce que la personne peut voir : pour qui n’est pas connecté, les projets protégés et publics, avec un lien « Se connecter » (s’il n’y en a aucun, la personne est envoyée se connecter comme avant). `/api/projects` ajoute les projets protégés et publics où la personne n’a pas de place, avec `"role": "visitor"` et un champ `"visibility"`.
 
-**Créer un projet** avec l’un des trois donne la même chose que le régler ensuite : un projet de groupe commence avec la seule personne qui le crée sur sa liste. (Avant la v0.4.4 il recevait aussi `*@*`, qui laissait toute personne connectée l’ouvrir : retirez cette ligne de sa liste pour le fermer.)
+**Créer un projet** avec l’un des trois donne la même chose que le régler ensuite : un projet protégé commence avec la seule personne qui le crée sur sa liste. (Avant la v0.4.4 il recevait aussi `*@*`, qui laissait toute personne connectée l’ouvrir : retirez cette ligne de sa liste pour le fermer.)
 
-**Où chacun paraît dans les applications.** L’écran d’accueil du bureau a les onglets **Publics**, **Groupe** et **Privés** (les deux derniers une fois connecté), l’application Android les mêmes sans **Locaux**, et un projet ouvert dit ce qu’il est sous son nom. Un projet de groupe dont vous n’êtes pas paraît dans **Groupe** avec un bouton pour demander à y entrer.
+**Où chacun paraît dans les applications.** L’écran d’accueil du bureau a les onglets **Publics**, **Protégés** et **Privés** (les deux derniers une fois connecté), l’application Android les mêmes sans **Locaux**, et un projet ouvert dit ce qu’il est sous son nom. Un projet protégé dont vous n’êtes pas paraît dans **Protégés** avec un bouton pour demander à y entrer.
 
-**Lire sans se connecter.** `/public/` et `/api/public` listent les projets que quelqu’un a *publiés* : `nobody` a exactement `gjhorz` et `anonymous` rien. Un dépôt lisible seulement parce que Fossil seul l’a fait ainsi n’y est pas listé, bien que Fossil laisse tout le monde le lire tant qu’il n’est pas rendu privé ou laissé public sur la page d’administration.
+**Lire sans se connecter.** `/public/` et `/api/public` listent les projets que quelqu’un a *publiés* : `nobody` a exactement ces droits de lecture et `anonymous` rien. Un dépôt lisible seulement parce que Fossil seul l’a fait ainsi n’y est pas listé, bien que Fossil laisse tout le monde le lire tant qu’il n’est pas rendu privé ou laissé public sur la page d’administration.
 
 ## Un dépôt ouvert à tout le monde
 

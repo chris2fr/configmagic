@@ -281,7 +281,7 @@ Dans les applications, tout choix autre que Désactivée sous **Synchronisation 
 configmagic-hub --config hub.json --public-url https://hub.example.org --root-folder fossil --new-projects
 ```
 
-Sans connexion, `/public/` montre les projets publiés en lecture seule, et `/www/` sert un site déjà construit (`--www-dir`). Un projet est **publié** quand `nobody` a exactement `gjhorz` et `anonymous` rien : un dépôt laissé aux réglages de Fossil n’y figure pas.
+Sans connexion, `/public/` montre les projets publiés en lecture seule, et `/www/` sert un site déjà construit (`--www-dir`). Un projet est **publié** quand `nobody` a exactement `gjhorz2` (`gjhorz` avant la v0.4.4) et `anonymous` rien : un dépôt laissé aux réglages de Fossil n’y figure pas.
 
 La console, si on l’active (`--console-state-dir`), est à `/console/<nom>` ; elle peut écrire dans tous les dépôts, comme le hub lui-même. Une page d’administration ouverte par quelqu’un qui n’administre rien là mène à la demande d’accès. Un projet nommé `f` ne serait pas accessible sous l’ancien nom du serveur.
 

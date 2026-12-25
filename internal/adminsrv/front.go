@@ -145,7 +145,8 @@ func (s *Server) FrontHandler() (http.Handler, error) {
 		}
 		project := s.projectOfPath(r.URL.Path)
 		if project != "" && !s.mayReach(email, project) && s.visibility(project) == Public {
-			s.serveFossil(w, r, bin, project, "") // open to all, but not as that person: they have no place on its list
+			// open to all; in a published one a signed-in person also opens tickets and writes in the forum
+			s.serveFossil(w, r, bin, project, s.visitor(project, email))
 			return
 		}
 		if project == "" || !s.mayReach(email, project) {
@@ -285,7 +286,7 @@ func (s *Server) frontHomePage(w http.ResponseWriter, r *http.Request, email str
 		case p.Role == "visitor" && p.Visibility == Public:
 			label = "public"
 		case p.Role == "visitor":
-			label = "group / groupe / группа"
+			label = "protected / protégé / защищённый"
 		}
 		name := s.urlName(p.Name)
 		b.WriteString(`<li><a href="` + s.fossilHref(name) + `">` + html.EscapeString(name) + `</a> <small>` + html.EscapeString(label) + `</small>`)

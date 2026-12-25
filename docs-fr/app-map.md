@@ -10,7 +10,7 @@ ConfigMagic
 │   ├── Projets, en onglets de classeur
 │   │   ├── [Locaux]         de cet ordinateur · Nouveau projet · Ouvrir un dossier · Importer · dossier racine
 │   │   ├── [Publics]        du Hub · Cloner depuis une adresse
-│   │   ├── [Groupe]         après connexion · Demander un nouveau projet · Cloner depuis une adresse
+│   │   ├── [Protégés]         après connexion · Demander un nouveau projet · Cloner depuis une adresse
 │   │   └── [Privés]         après connexion · Demander un nouveau projet · Cloner depuis une adresse
 │   ├── Se connecter au Hub ......... seulement tant qu’on n’est pas connecté
 │   │   ├── [Réglages locaux]          langue, thème, dossiers, gestionnaire de fichiers,

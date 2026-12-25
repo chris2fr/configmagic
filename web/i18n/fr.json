@@ -768,5 +768,6 @@
  "Projects on the Hub only named people may see": "Projets du Hub que seules les personnes nommées peuvent voir",
  "Change the auto-sync settings?": "Modifier la synchronisation automatique ?",
  "Yes": "Oui",
- "No": "Non"
+ "No": "Non",
+ "Protected": "Protégés"
 }

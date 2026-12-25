@@ -22,7 +22,8 @@ const (
 	Protected = "protected"
 	Public    = "public"
 
-	publicCaps    = "gjhorz" // clone, wiki, links, files, tickets, archives: read only
+	publicCaps    = "gjhorz2" // clone, wiki, links, files, tickets, archives, forum: read only
+	oldPublicCaps = "gjhorz"  // as made before v0.4.4: the same without the forum
 	listedSetting = "configmagic-listed"
 )
 
@@ -57,7 +58,7 @@ func publicByDefault(us []User, listed bool) bool {
 	}
 	for _, u := range us {
 		if u.Login == "nobody" {
-			return u.Caps != publicCaps
+			return u.Caps != publicCaps && u.Caps != oldPublicCaps
 		}
 	}
 	return false
@@ -98,8 +99,10 @@ func (s *Server) setVisibility(project, v string) error {
 			}
 		}
 	case Public:
-		if _, err := core.RunFossil(dir, "user", "capabilities", "nobody", publicCaps, "-R", f); err != nil {
-			return err
+		for _, c := range [][2]string{{"nobody", publicCaps}, {"anonymous", ""}} {
+			if _, err := core.RunFossil(dir, "user", "capabilities", c[0], c[1], "-R", f); err != nil {
+				return err
+			}
 		}
 	default:
 		return errors.New("visibility must be private, protected or public")

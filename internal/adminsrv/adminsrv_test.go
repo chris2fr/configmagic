@@ -1378,6 +1378,10 @@ func TestVisibility(t *testing.T) {
 // An accepted person can work at once, a refused one is told, and a project can be searched.
 func TestAnswersAndSearch(t *testing.T) {
 	s, _ := newFront(t)
+	if err := s.setVisibility("sviatlana", Protected); err != nil { // a private one is not listed to others
+		t.Fatal(err)
+	}
+	s.cache = map[string]cachedUsers{}
 	s.cfg.RequestsDir = t.TempDir()
 	ask := func(who string) string {
 		if err := s.fileRequest(who, "sviatlana", "", "hello"); err != nil {
@@ -1705,8 +1709,18 @@ func TestRequestableProjects(t *testing.T) {
 	if c, _ := ask(""); c != 401 {
 		t.Errorf("not signed in: %d", c)
 	}
+	// private projects are not named to a stranger
+	if c, body := ask("stranger@example.org"); c != 200 || strings.Contains(body, "sviatlana") || strings.Contains(body, `"other"`) {
+		t.Errorf("stranger, private: %d %s", c, body)
+	}
+	for _, p := range []string{"sviatlana", "other"} {
+		if err := s.setVisibility(p, Protected); err != nil {
+			t.Fatal(err)
+		}
+	}
+	s.cache = map[string]cachedUsers{}
 	c, body := ask("stranger@example.org")
-	if c != 200 || !strings.Contains(body, `"sviatlana"`) || !strings.Contains(body, `"other"`) || strings.Contains(body, `"allowed":true`) || strings.Contains(body, "description") {
+	if c != 200 || !strings.Contains(body, `"sviatlana"`) || !strings.Contains(body, `"other"`) || strings.Contains(body, `"allowed":true`) {
 		t.Errorf("stranger: %d %s", c, body)
 	}
 	if _, body := ask("boss@example.org"); !strings.Contains(body, `"name":"sviatlana","allowed":true`) && !strings.Contains(body, `"allowed":true`) {
@@ -1719,5 +1733,49 @@ func TestProjectPagePaths(t *testing.T) {
 		if projectPage(path) != want {
 			t.Errorf("%s: want %v", path, want)
 		}
+	}
+}
+
+// A signed-in person who is not on a published project's list opens tickets and writes in its
+// forum under their own name, and nothing more.
+func TestVisitorOfPublicProject(t *testing.T) {
+	s, _ := newFront(t)
+	const who = "passer@example.net"
+	if got := s.visitor("sviatlana", who); got != "" {
+		t.Fatalf("a private project took a visitor: %q", got)
+	}
+	if err := s.setVisibility("sviatlana", Public); err != nil {
+		t.Fatal(err)
+	}
+	s.cache = map[string]cachedUsers{}
+	for _, bad := range []string{"-R@example.net", "nobody", "anonymous", "developer"} {
+		if got := s.visitor("sviatlana", bad); got != "" {
+			t.Errorf("%s became a visitor", bad)
+		}
+	}
+	if got := s.visitor("sviatlana", who); got != who {
+		t.Fatalf("visitor: %q", got)
+	}
+	us, err := s.users("sviatlana")
+	if err != nil {
+		t.Fatal(err)
+	}
+	may := rightsOf(us, who, false)
+	if !may.NewTicket || !may.CommentTicket || !may.Forum || !may.ForumPost || may.EditTicket || may.WikiNew || may.WikiEdit || may.UvWrite || may.Chat || may.moderatesForum || may.admin {
+		t.Errorf("a visitor's rights: %+v", may)
+	}
+	for _, u := range us {
+		if u.Login == who && strings.ContainsAny(u.Caps, "iuvas45") {
+			t.Errorf("caps %q", u.Caps)
+		}
+	}
+	// someone whose account holds more than a visitor's is not let in with it
+	f, _ := s.repoFile("sviatlana")
+	if _, err := core.RunFossil(filepath.Dir(f), "user", "capabilities", who, "v", "-R", f); err != nil {
+		t.Fatal(err)
+	}
+	s.cache = map[string]cachedUsers{}
+	if got := s.visitor("sviatlana", who); got != "" {
+		t.Errorf("a developer's account was used for a visitor: %q", got)
 	}
 }

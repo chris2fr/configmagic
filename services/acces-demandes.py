@@ -44,7 +44,7 @@ T = {
            "np_nom_mauvais": "Nom invalide: 3 à 32 caractères, minuscules, chiffres et tirets, sans tiret au début ni à la fin.", "np_reserve": "Ce nom est réservé.",
            "np_pris": "Ce nom est déjà pris ou demandé.", "np_trop": "Trop de demandes de projet en attente.", "np_off": "La création de projets n'est pas activée ici.",
            "np_mod": "Commencer avec", "np_mod_": "Rien : un projet vide", "np_mod_servers": "Serveurs et services", "np_mod_estate": "Ordinateurs et abonnements", "np_mod_operations": "Exploitation informatique", "np_mod_client": "Un client", "np_mod_office": "Une association ou un petit bureau",
-           "np_lien": "Créer ou demander un projet", "np_court": "Créer un projet", "vis_public": "Public", "vis_protected": "Groupe", "vis_private": "Privé", "vis_verifier": "Droits à vérifier", "np_vis": "Visibilité", "np_vis_private": "Privé: seules les personnes de la liste du projet", "np_vis_protected": "Groupe: visible de tous, ouvert aux seules personnes de la liste", "np_vis_public": "Public: lecture ouverte (droits publics de Fossil)", "np_vis_inconnue": "Visibilité inconnue.", "pj_titre": "Demandes de projets", "pj_vide": "Aucune demande de projet en attente.",
+           "np_lien": "Créer ou demander un projet", "np_court": "Créer un projet", "vis_public": "Public", "vis_protected": "Protégé", "vis_private": "Privé", "vis_verifier": "Droits à vérifier", "np_vis": "Visibilité", "np_vis_private": "Privé: seules les personnes de la liste du projet", "np_vis_protected": "Protégé: visible de tous, ouvert aux seules personnes de la liste", "np_vis_public": "Public: lecture ouverte (droits publics de Fossil)", "np_vis_inconnue": "Visibilité inconnue.", "pj_titre": "Demandes de projets", "pj_vide": "Aucune demande de projet en attente.",
            "pj_accepter": "Accepter", "pj_refuser": "Refuser", "pj_fait": "Décision enregistrée.", "pj_inconnue": "Demande introuvable ou déjà traitée.", "pj_interdit": "Réservé aux administrateurs."},
     "en": {"titre": "Ask for access", "connecte": "Signed in as", "projet": "Project", "message": "Message (optional, 500 characters)",
            "envoyer": "Send request", "ok": "Your request is recorded. A project administrator will handle it; nothing more is needed from you.",
@@ -58,7 +58,7 @@ T = {
            "np_nom_mauvais": "Invalid name: 3 to 32 characters, lowercase letters, digits and hyphens, no hyphen at the start or end.", "np_reserve": "This name is reserved.",
            "np_pris": "This name is already taken or requested.", "np_trop": "Too many pending project requests.", "np_off": "Project creation is not enabled here.",
            "np_mod": "Start with", "np_mod_": "Nothing: an empty project", "np_mod_servers": "Servers and services", "np_mod_estate": "Computers and subscriptions", "np_mod_operations": "IT operations", "np_mod_client": "A client", "np_mod_office": "An association or small office",
-           "np_lien": "Create or request a project", "np_court": "New project", "vis_public": "Public", "vis_protected": "Group", "vis_private": "Private", "vis_verifier": "Rights to check", "np_vis": "Visibility", "np_vis_private": "Private: only the people on the project's list", "np_vis_protected": "Group: everyone sees it, only the people on its list open it", "np_vis_public": "Public: open reading (Fossil's public rights)", "np_vis_inconnue": "Unknown visibility.", "pj_titre": "Project requests", "pj_vide": "No pending project requests.",
+           "np_lien": "Create or request a project", "np_court": "New project", "vis_public": "Public", "vis_protected": "Protected", "vis_private": "Private", "vis_verifier": "Rights to check", "np_vis": "Visibility", "np_vis_private": "Private: only the people on the project's list", "np_vis_protected": "Protected: everyone sees it, only the people on its list open it", "np_vis_public": "Public: open reading (Fossil's public rights)", "np_vis_inconnue": "Unknown visibility.", "pj_titre": "Project requests", "pj_vide": "No pending project requests.",
            "pj_accepter": "Accept", "pj_refuser": "Refuse", "pj_fait": "Decision recorded.", "pj_inconnue": "Request not found or already handled.", "pj_interdit": "Administrators only."},
 }
 
@@ -121,7 +121,7 @@ def visibilite(p):
     except (sqlite3.Error, OSError):
         return None
     nobody, anon = caps.get("nobody") or "", caps.get("anonymous") or ""
-    if nobody == "gjhorz" and not anon:
+    if nobody in ("gjhorz", "gjhorz2") and not anon:
         return "public"
     if nobody or anon:
         return "verifier"
@@ -283,6 +283,8 @@ class H(BaseHTTPRequestHandler):
         ps = projets()
         if prefixe:  # lien depuis la page 403 d'un hôte: seuls les projets de cet hôte
             ps = [p for p in ps if p.startswith(prefixe)]
+        # a private project is named only to someone already sent to it
+        ps = [p for p in ps if p == choisi or visibilite(p) != "private"]
         if fixe and choisi not in ps:
             fixe = False
         # for an administrator: the new projects waiting to be accepted

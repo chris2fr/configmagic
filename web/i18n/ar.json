@@ -768,5 +768,6 @@
  "Projects on the Hub only named people may see": "مشاريع على Hub لا يراها إلا من سُمّوا",
  "Change the auto-sync settings?": "تغيير إعدادات المزامنة التلقائية؟",
  "Yes": "نعم",
- "No": "لا"
+ "No": "لا",
+ "Protected": "محمي"
 }

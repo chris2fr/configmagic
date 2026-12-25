@@ -237,7 +237,7 @@ func (s *Server) createProject(q *projectRequest, title, template, lang string) 
 	// the same meaning of visibility as visibility.go; a new repository lets visitors read
 	nobody := ""
 	if q.Visibility == Public {
-		nobody = "gjhorz"
+		nobody = publicCaps
 	}
 	for user, caps := range map[string]string{"nobody": nobody, "anonymous": ""} {
 		if _, err := core.RunFossil(dir, "user", "capabilities", user, caps, "-R", repo); err != nil {

@@ -23,8 +23,8 @@ import (
 // they sign in (so the e-mail is proven, never typed), name the project and leave a
 // message. It writes the request file the administration site already reads.
 //
-// It lists every project's name to whoever is signed in, so that they can ask for one;
-// a private project's description is not given.
+// It lists the public and protected projects to whoever is signed in, and a private one only
+// to its own people: anyone else asks for it by typing its name.
 //
 // What it will not do: say anything about other people's access, accept an e-mail from the
 // form, or write without limit.
@@ -253,6 +253,10 @@ func (s *Server) requestable(email string) []requestableProject {
 	out := []requestableProject{}
 	for _, p := range s.projects() {
 		e := requestableProject{Name: p, Allowed: s.mayReach(email, p), Asked: asked[p]}
+		// a private project is named only to its own people; others ask by typing its name
+		if !e.Allowed && !e.Asked && last[p] == "" && s.visibility(p) == Private {
+			continue
+		}
 		if s.hub && e.Allowed {
 			e.URL = FossilPrefix + "/" + s.urlName(p) + "/"
 		}

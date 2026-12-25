@@ -99,29 +99,36 @@ When the sign-in gate refuses someone, ConfigMagic can offer an **Ask for access
 
 Put only the service host and the project name in the address, never a token or the person's e-mail address. A refusal that says nothing keeps today's behaviour: the person gets a request text to send to whoever runs the server. The address is not used for sign-in problems, only for "not allowed".
 
-The request page also lists **every project's name** to anyone signed in, with an **Ask** button beside those they are not on. A private project's name therefore shows there; its description and content do not.
+The request page also lists the public and protected projects to anyone signed in, with an **Ask** button beside those they are not on. A **private** project is named only to its own people (and to someone who has already asked for it): anyone else asks by typing its name.
 
-## Private, Group or public { #private-protected-or-public }
+## Private, Protected or Public { #private-protected-or-public }
 
-Each project has one of three settings, "Who can see this project" on the administration page (and `POST /api/visibility/set`, `GET /api/visibility`). The hub’s pages, the desktop app and the Android app use the same three words. **Group** was called *Protected* before v0.4.4, and the API and the repository still say `protected`.
+Each project has one of three settings, "Who can see this project" on the administration page (and `POST /api/visibility/set`, `GET /api/visibility`). The hub’s pages, the desktop app and the Android app use the same three words.
 
-| Setting | Listed on the front door | Who opens it |
-|---|---|---|
-| **Private** (the default) | Only to the people on its list | The people on its list |
-| **Group** | To everyone: name and description, even before signing in | The people on its list; anyone else is told where to ask for access |
-| **Public** | To everyone | Everyone, signed in or not: clone, browse, wiki, tickets. Only the people on the list can change anything |
+| | Public | Protected | Private |
+|---|---|---|---|
+| Who knows it exists | anyone | anyone | only its people |
+| Name and description | anyone | anyone | its people only |
+| Read files, wiki, tickets, forum | anyone | its people | its people |
+| Open tickets, comment, post in the forum | anyone signed in | its people | its people |
+| Write wiki pages | its people | its people | its people |
+| Change files | its people, with the right to | the same | the same |
 
-The repository itself holds the setting, so it follows the file: *public* is Fossil's own `nobody` user holding the read rights (`gjhorz`), *Group* is the repository setting `configmagic-listed`, and *private* is neither (with `nobody` and `anonymous` holding no rights). A project administrator may switch between private and Group; **making a project public, or taking one back from public, needs a global administrator**. The change is written to the audit log.
+*Its people* are the addresses and domains on the project’s list; what each may do there is decided by the rights of their Fossil account. **Private** is the default.
+
+**Visitors of a public project.** Someone signed in who is not on the list gets, the first time they come, a Fossil account under their own address with only the rights to open a ticket, comment on one, and read and post in the forum. Their forum posts wait for a moderator until one trusts them. The account does not put them on the list. To shut someone out, remove the rights of their account (deleting the account would let it be made again). Nobody writes without signing in.
+
+The repository itself holds the setting, so it follows the file: *public* is Fossil's own `nobody` user holding the read rights (`gjhorz2`), *protected* is the repository setting `configmagic-listed`, and *private* is neither (with `nobody` and `anonymous` holding no rights). A project made public before v0.4.4 holds `gjhorz`, which leaves the forum unread by the signed-out: set it public again to open it. A project administrator may switch between private and protected; **making a project public, or taking one back from public, needs a global administrator**. The change is written to the audit log.
 
 A repository made with plain Fossil is readable by everyone although nobody chose it. The page then shows a warning: the project's administrator can press **Make it private**, and a global administrator can also press **Keep it public**, which ends the warning.
 
-On the front door, `/` lists what the visitor may see: for someone who is not signed in, the Group and public projects, with a "Sign in" link (when there are none, the visitor is sent to sign in as before). `/api/projects` adds the Group and public projects a person has no place in, with `"role": "visitor"` and a `"visibility"` field.
+On the front door, `/` lists what the visitor may see: for someone who is not signed in, the protected and public projects, with a "Sign in" link (when there are none, the visitor is sent to sign in as before). `/api/projects` adds the protected and public projects a person has no place in, with `"role": "visitor"` and a `"visibility"` field.
 
-**Creating a project** with one of the three gives the same thing as setting it later: a Group project starts with its creator alone on the list. (Before v0.4.4 it also got `*@*`, which let every signed-in person open it: remove that line from its list to close it.)
+**Creating a project** with one of the three gives the same thing as setting it later: a protected project starts with its creator alone on the list. (Before v0.4.4 it also got `*@*`, which let every signed-in person open it: remove that line from its list to close it.)
 
-**Where each shows in the apps.** The desktop start screen has the tabs **Public**, **Group** and **Private** (the last two once signed in), the Android app the same without **Local**, and an open project says which it is under its name. A Group project you are not on appears in **Group** with a button to ask to join.
+**Where each shows in the apps.** The desktop start screen has the tabs **Public**, **Protected** and **Private** (the last two once signed in), the Android app the same without **Local**, and an open project says which it is under its name. A protected project you are not on appears in **Protected** with a button to ask to join.
 
-**Read without signing in.** `/public/` and `/api/public` list the projects somebody *published*: `nobody` holds exactly `gjhorz` and `anonymous` nothing. A repository that is readable only because plain Fossil made it so is not listed there, though Fossil itself lets anyone read it until it is made private or kept public on the administration page.
+**Read without signing in.** `/public/` and `/api/public` list the projects somebody *published*: `nobody` holds exactly those read rights and `anonymous` nothing. A repository that is readable only because plain Fossil made it so is not listed there, though Fossil itself lets anyone read it until it is made private or kept public on the administration page.
 
 ## A repository open to everyone
 

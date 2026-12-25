@@ -282,7 +282,7 @@ In the apps, choosing anything but Off under **Auto-sync** (or `configmagic auto
 configmagic-hub --config hub.json --public-url https://hub.example.org --root-folder fossil --new-projects
 ```
 
-The console can write to every repository, like the hub itself: here it is not a separate service with no network, as the `console` module makes it. A project is **published** when `nobody` holds exactly `gjhorz` and `anonymous` nothing: a repository left at Fossil’s defaults is not listed. A project named `f` would not be reachable under the server's old name.
+The console can write to every repository, like the hub itself: here it is not a separate service with no network, as the `console` module makes it. A project is **published** when `nobody` holds exactly `gjhorz2` (`gjhorz` before v0.4.4) and `anonymous` nothing: a repository left at Fossil’s defaults is not listed. A project named `f` would not be reachable under the server's old name.
 
 ### Connecting the app in one click
 

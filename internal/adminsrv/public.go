@@ -33,7 +33,7 @@ func (s *Server) published(project string) bool {
 	for _, u := range us {
 		switch u.Login {
 		case "nobody":
-			nobody = u.Caps == publicCaps
+			nobody = u.Caps == publicCaps || u.Caps == oldPublicCaps
 		case "anonymous":
 			if u.Caps != "" {
 				return false

@@ -42,8 +42,9 @@ func (s *Server) writerUpTo(w http.ResponseWriter, req *http.Request, c any, pro
 		return fail(http.StatusBadRequest, "bad request")
 	}
 	repo, err := s.repoFile(project())
-	// writing is for the people on the project's list, never for passers-by of a public one
-	if err != nil || !s.mayReach(email, project()) {
+	// writing is for the people on the project's list, and in a published project for signed-in
+	// visitors, whose own few rights (tickets, forum) then decide
+	if err != nil || (!s.mayReach(email, project()) && s.visitor(project(), email) == "") {
 		return fail(http.StatusForbidden, "no access to this project")
 	}
 	us, err := s.users(project())

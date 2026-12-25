@@ -50,7 +50,7 @@ def est_public(chemin):
             con.close()
     except (sqlite3.Error, OSError):
         return False
-    return (caps.get("nobody") or "") == "gjhorz" and not (caps.get("anonymous") or "")
+    return (caps.get("nobody") or "") in ("gjhorz", "gjhorz2") and not (caps.get("anonymous") or "")
 
 
 def depots_publics():

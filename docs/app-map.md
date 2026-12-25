@@ -10,7 +10,7 @@ ConfigMagic
 │   ├── Projects, in folder tabs
 │   │   ├── [Local]          this computer’s · New project · Open Folder · Import File · folder root
 │   │   ├── [Public]         the Hub’s · Clone by address
-│   │   ├── [Group]          once signed in · Ask for a new project · Clone by address
+│   │   ├── [Protected]          once signed in · Ask for a new project · Clone by address
 │   │   └── [Private]        once signed in · Ask for a new project · Clone by address
 │   ├── Log in to Hub ................ only while not signed in
 │   ├── ⚙ (top right) ConfigMagic Settings

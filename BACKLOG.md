@@ -5,7 +5,7 @@ Things noticed and not done yet. Newest first. Delete a line when it is done.
 ## v0.4.4 (added 2026-12-25)
 
 - **Untried on real devices:** the Fossil pages with skin v19 on a phone, the new Android screens, the sync question in the desktop window and in VS Code.
-- **Projects created as Group before v0.4.4** keep `*@*` on their list, so anyone signed in still opens them: remove the line where that is not wanted.
+- **Projects created as Group before v0.4.4** keep `*@*` on their list (Protected, then called Group), so anyone signed in still opens them: remove the line where that is not wanted.
 - **Sign-in service** stays on `key.resdigita.org` (site links moved to resdigita.com).
 
 ## Browser extension (added 2026-12-23)

@@ -315,7 +315,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   </nav>
   <p class="muted" id="hubline"><span>Hub:</span> <b id="hubname" dir="ltr"></b> <button type="button" id="hubchange" class="link">Change</button></p>
   <div id="hubprojects">
-    <div class="tabs" role="tablist" id="hubtabs" aria-label="Projects"><button type="button" role="tab" data-vis="local">Local</button><button type="button" role="tab" data-vis="public">Public</button><button type="button" role="tab" data-vis="protected">Group</button><button type="button" role="tab" data-vis="private">Private</button></div>
+    <div class="tabs" role="tablist" id="hubtabs" aria-label="Projects"><button type="button" role="tab" data-vis="local">Local</button><button type="button" role="tab" data-vis="public">Public</button><button type="button" role="tab" data-vis="protected">Protected</button><button type="button" role="tab" data-vis="private">Private</button></div>
     <div id="hubpanel">
       <ul class="plain" id="hublist"></ul>
       <button type="button" id="hubweb" class="link" hidden>See the public projects in your browser</button>
@@ -2548,7 +2548,7 @@ function showVisibility() {
   delete h.dataset.vis;
   const listed = serverList.find(p => curServer ? p.path === curServer : p.local === cur);
   const local = !curServer && localList.find(g => g.name === cur);
-  const word = { public: 'Public', protected: 'Group', private: 'Private' }[listed && listed.visibility] || (local && !local.remote ? 'Local' : '');
+  const word = { public: 'Public', protected: 'Protected', private: 'Private' }[listed && listed.visibility] || (local && !local.remote ? 'Local' : '');
   if (word) h.dataset.vis = t(word);
 }
 // a copy on this computer: whether it follows a Hub project, and how closely

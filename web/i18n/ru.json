@@ -768,5 +768,6 @@
  "Projects on the Hub only named people may see": "Проекты на Hub, видимые только названным людям",
  "Change the auto-sync settings?": "Изменить настройки автосинхронизации?",
  "Yes": "Да",
- "No": "Нет"
+ "No": "Нет",
+ "Protected": "Защищённые"
 }
