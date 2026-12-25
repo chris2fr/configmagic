@@ -20,6 +20,7 @@ LANDING = """<!DOCTYPE html>
 <link rel="icon" href="en/img/favicon.ico">
 <link rel="alternate" hreflang="en" href="en/">
 <link rel="alternate" hreflang="fr" href="fr/">
+<link rel="alternate" hreflang="es" href="es/">
 <link rel="alternate" hreflang="x-default" href="en/">
 <noscript><meta http-equiv="refresh" content="8;url=en/"></noscript>
 <style>
@@ -37,12 +38,12 @@ p{color:#667085}
 __BAR__</style>
 </head>
 <body>
-<div class="cm-bar cm-line"><a class="cm-brand" href="https://www.configmagic.com/"><img src="en/img/cat.svg" alt="" width="38" height="30">ConfigMagic</a><nav aria-label="ConfigMagic"><b aria-current="page">www</b><a href="https://hub.configmagic.com/public/">Public</a><a href="https://hub.configmagic.com/">Distant · Remote</a><a href="https://hub.configmagic.com/admin/">Admin</a><a href="https://hub.configmagic.com/console/">Console</a><a href="https://resdigita.com/">resdigita.com</a></nav></div>
+<div class="cm-bar cm-line"><a class="cm-brand" href="https://www.configmagic.com/"><img src="en/img/cat.svg" alt="" width="38" height="30">ConfigMagic</a><nav aria-label="ConfigMagic"><b aria-current="page">www</b><a href="https://hub.configmagic.com/">Hub</a><a href="https://hub.configmagic.com/admin/">Admin</a><a href="https://hub.configmagic.com/console/">Console</a><a href="https://resdigita.com/">resdigita.com</a></nav></div>
 <main>
 <img src="en/img/logo.svg" alt="">
 <h1>ConfigMagic.com</h1>
-<p>Choose your language · Choisissez votre langue</p>
-<div class="go"><a href="en/" lang="en" hreflang="en">English</a><a href="fr/" lang="fr" hreflang="fr">Français</a></div>
+<p>Choose your language · Choisissez votre langue · Elija su idioma</p>
+<div class="go"><a href="en/" lang="en" hreflang="en">English</a><a href="fr/" lang="fr" hreflang="fr">Français</a><a href="es/" lang="es" hreflang="es">Español</a></div>
 <p><small>__VERSION__</small></p>
 </main>
 <script>
@@ -52,7 +53,7 @@ __BAR__</style>
   if(/choose/.test(location.search+location.hash))return;
   var l=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||"en"]);
   for(var i=0;i<l.length;i++){var c=String(l[i]).toLowerCase().slice(0,2);
-    if(c==="fr"||c==="en"){location.replace(c+"/");return}}
+    if(c==="fr"||c==="en"||c==="es"){location.replace(c+"/");return}}
   location.replace("en/");
 })();
 </script>
@@ -73,11 +74,12 @@ NOT_FOUND = """<!DOCTYPE html>
 <title>404 · ConfigMagic.com</title>
 <style>body{margin:0;min-height:100vh;display:grid;grid-template-rows:auto 1fr;font:1.1rem/1.5 system-ui,sans-serif;color:#1b1f24;background:#f6f7f9;text-align:center}main{padding:2rem;max-width:34rem;margin:auto}a{color:#5b3fd1;font-weight:600}@media (prefers-color-scheme:dark){body{background:#14161a;color:#e8eaed}a{color:#b9aef7}}
 __BAR__</style></head>
-<body><div class="cm-bar cm-line"><a class="cm-brand" href="https://www.configmagic.com/"><img src="/en/img/cat.svg" alt="" width="38" height="30">ConfigMagic</a><nav aria-label="ConfigMagic"><b><a href="https://www.configmagic.com/">www</a></b><a href="https://hub.configmagic.com/public/">Public</a><a href="https://hub.configmagic.com/">Distant · Remote</a><a href="https://hub.configmagic.com/admin/">Admin</a><a href="https://hub.configmagic.com/console/">Console</a><a href="https://resdigita.com/">resdigita.com</a></nav></div><main>
+<body><div class="cm-bar cm-line"><a class="cm-brand" href="https://www.configmagic.com/"><img src="/en/img/cat.svg" alt="" width="38" height="30">ConfigMagic</a><nav aria-label="ConfigMagic"><b><a href="https://www.configmagic.com/">www</a></b><a href="https://hub.configmagic.com/">Hub</a><a href="https://hub.configmagic.com/admin/">Admin</a><a href="https://hub.configmagic.com/console/">Console</a><a href="https://resdigita.com/">resdigita.com</a></nav></div><main>
 <img src="/en/img/logo.svg" alt="" width="96" height="96">
 <h1>404</h1>
 <p lang="en">This page does not exist. <a href="/en/">Go to the English site</a>.</p>
 <p lang="fr">Cette page n'existe pas. <a href="/fr/">Aller au site français</a>.</p>
+<p lang="es">Esta página no existe. <a href="/es/">Ir al sitio en español</a>.</p>
 </main></body></html>
 """
 
@@ -89,7 +91,7 @@ for f in sorted((site / "en").rglob("index.html")):
     if u == ".":
         continue
     dest = site / u
-    if dest.exists():          # /fr/ and /en/ themselves, or anything real
+    if dest.exists():          # /es/, /fr/ and /en/ themselves, or anything real
         continue
     dest.mkdir(parents=True)
     (dest / "index.html").write_text(STUB.format(u=u + "/", up="../" * (u.count("/") + 1)), encoding="utf-8")

@@ -10,10 +10,10 @@ import (
 // from the home page.
 func TestSites(t *testing.T) {
 	home := Sites("fr", "hub.configmagic.com:443", "/")
-	if !strings.Contains(home, `<b aria-current="page">Distant</b>`) || strings.Contains(home, `href="https://hub.configmagic.com/"`) {
+	if !strings.Contains(home, `<b aria-current="page">Hub</b>`) || strings.Contains(home, `href="https://hub.configmagic.com/"`) {
 		t.Error(home)
 	}
-	if in := Sites("en", "hub.configmagic.com", "/f/essai/home"); !strings.Contains(in, `<b><a href="https://hub.configmagic.com/">Remote</a></b>`) {
+	if in := Sites("en", "hub.configmagic.com", "/f/essai/home"); !strings.Contains(in, `<b><a href="https://hub.configmagic.com/">Hub</a></b>`) {
 		t.Error(in)
 	}
 	for _, c := range []struct{ path, want string }{
@@ -27,7 +27,7 @@ func TestSites(t *testing.T) {
 		}
 	}
 	last := -1
-	for _, name := range []string{">www<", ">Public<", ">Remote<", ">Admin<", ">Console<", ">resdigita.com<"} {
+	for _, name := range []string{">www<", ">Hub<", ">Admin<", ">Console<", ">resdigita.com<"} {
 		s := Sites("en", "example.org", "/")
 		i := strings.Index(s, name)
 		if i <= last || strings.Contains(s, "<b") {

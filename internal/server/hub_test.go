@@ -98,6 +98,13 @@ func TestHubPaths(t *testing.T) {
 			t.Errorf("%s as %q: %d, wanted %d holding %q\n%.300s", c.path, c.who, w.Code, c.code, c.holds, w.Body.String())
 		}
 	}
+	// the front page has the desktop's tabs; a visitor has no private one
+	if w := get("/?tab=private", "boss@example.org"); w.Code != 200 || !strings.Contains(w.Body.String(), `<a href="/?tab=private" aria-current="page">Private</a>`) || !strings.Contains(w.Body.String(), `href="/f/essai/"`) {
+		t.Errorf("private tab: %d %.300s", w.Code, w.Body.String())
+	}
+	if w := get("/?tab=public", "boss@example.org"); strings.Contains(w.Body.String(), `href="/f/essai/"`) || !strings.Contains(w.Body.String(), "None yet.") {
+		t.Errorf("a private project under Public: %.300s", w.Body.String())
+	}
 	// /public/: only what somebody published, read only
 	if w := get("/public/", ""); w.Code != 200 || strings.Contains(w.Body.String(), "essai") {
 		t.Errorf("private project listed: %d %.300s", w.Code, w.Body.String())

@@ -223,12 +223,12 @@ LOGO = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC
 # Barre de liens commune à tous les sites de la famille (même ordre partout): le site courant est en gras, avec un lien seulement hors de son accueil.
 def barre(lang, ici="", accueil=False):
     l = "en" if lang == "en" else "fr"
-    liens = (("www", f"https://www.configmagic.com/{l}/"), ("Public", "https://hub.configmagic.com/public/"), ("Distant" if l == "fr" else "Remote", "https://hub.configmagic.com/"),
+    liens = (("www", f"https://www.configmagic.com/{l}/"), ("Hub", "https://hub.configmagic.com/"),
              ("Admin", "https://hub.configmagic.com/admin/"), ("Console", "https://hub.configmagic.com/console/"), ("resdigita.com", "https://resdigita.com/"))
     items = []
     for nom, url in liens:
         a = f'<a href="{html.escape(url)}">{html.escape(nom)}</a>'
-        if nom == ici or (ici == "Remote" and nom == "Distant"):
+        if nom == ici or (ici in ("Remote", "Public") and nom == "Hub"):
             a = f"<b>{html.escape(nom)}</b>" if accueil else f"<b>{a}</b>"
         items.append(a)
     return (f'<div class="cm-bar"><a class="cm-brand" href="https://www.configmagic.com/"><img src="{LOGO}" alt="" width="38" height="30">ConfigMagic</a>'

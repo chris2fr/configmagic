@@ -81,8 +81,7 @@ func (a *App) menu(lang string) *menu.Menu {
 
 	si := m.AddSubmenu(tr("Sites"))
 	si.AddText("www", nil, send("site-www"))
-	si.AddText(tr("Public projects"), nil, send("site-public"))
-	si.AddText(tr("Remote server"), nil, send("site-fossil"))
+	si.AddText("Hub", nil, send("site-fossil"))
 	si.AddText(tr("Request access page"), nil, send("site-access"))
 	si.AddText(tr("Administration site"), nil, send("site-admin"))
 	si.AddText(tr("Console (edit files)"), nil, send("site-console"))

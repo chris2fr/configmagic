@@ -1,8 +1,8 @@
-"""Two websites, one per language: /en/ (docs/) and /fr/ (docs-fr/).
+"""One website per language: /en/ (docs/), /fr/ (docs-fr/) and /es/ (docs-es/).
 
-- The French site shares pictures, style sheet and fonts with the English one: they
-  live in docs/ and are added to the French build here.
-- Each page gets a link to the same page in the other language, in the navigation bar
+- The French and Spanish sites share pictures, style sheet and fonts with the English
+  one: they live in docs/ and are added to those builds here.
+- Each page gets a link to the same page in each other language, in the navigation bar
   and as <link rel="alternate" hreflang>, only when that page exists there.
 """
 import pathlib
@@ -13,12 +13,16 @@ _ROOT = pathlib.Path(__file__).resolve().parent.parent
 _SHARED = ("img", "css", "js", "fonts")
 
 
-def _is_french(config):
-    return pathlib.Path(config["docs_dir"]).name == "docs-fr"
+_LANGS = {"en": ("docs", "English"), "fr": ("docs-fr", "Français"), "es": ("docs-es", "Español")}
+
+
+def _lang(config):
+    folder = pathlib.Path(config["docs_dir"]).name
+    return next(code for code, (name, _) in _LANGS.items() if name == folder)
 
 
 def on_files(files, config):
-    if not _is_french(config):
+    if _lang(config) == "en":
         return files
     base = _ROOT / "docs"
     for d in _SHARED:
@@ -36,12 +40,11 @@ _DARK = ("<script>if (window.matchMedia && matchMedia('(prefers-color-scheme: da
          "document.documentElement.setAttribute('data-bs-theme', 'dark');</script>")
 
 
-def _sites_line(output, french, page):
+def _sites_line(output, lang, page):
     """The ConfigMagic sites in the bar at the top of every page; the one we are on is bold, and a link only away from its own page."""
-    home = "https://www.configmagic.com/%s/" % ("fr" if french else "en")
+    home = "https://www.configmagic.com/%s/" % lang
     here = "www"
-    items = [("www", "www", home), ("public", "Public", "https://hub.configmagic.com/public/"),
-             ("fossil", "Distant" if french else "Remote", "https://hub.configmagic.com/"),
+    items = [("www", "www", home), ("hub", "Hub", "https://hub.configmagic.com/"),
              ("admin", "Admin", "https://hub.configmagic.com/admin/"),
              ("console", "Console", "https://hub.configmagic.com/console/"),
              ("resdigita", "resdigita.com", "https://resdigita.com/")]
@@ -61,19 +64,21 @@ def _sites_line(output, french, page):
 
 
 def on_post_page(output, page, config):
-    french = _is_french(config)
-    output = _sites_line(output, french, page)
+    lang = _lang(config)
+    output = _sites_line(output, lang, page)
     # follow the system colour scheme, like the apps and the Fossil skin (the theme is light only)
     output = output.replace("</head>", "    " + _DARK + "\n</head>", 1)
-    other_dir = _ROOT / ("docs" if french else "docs-fr")
-    if not (other_dir / page.file.src_uri).exists():
-        return output
-    # the same page on the other site, as a path from this page (works on any host)
     depth = len([p for p in page.url.split("/") if p])
-    href = "../" * (depth + 1) + ("en/" if french else "fr/") + page.url
-    code, name = ("en", "English") if french else ("fr", "Français")
-    link = '<li class="nav-item"><a href="%s" class="nav-link" hreflang="%s" lang="%s">%s</a></li>' % (href, code, code, name)
+    links, alts = [], []
+    for code, (folder, name) in _LANGS.items():
+        if code == lang or not (_ROOT / folder / page.file.src_uri).exists():
+            continue
+        # the same page on the other site, as a path from this page (works on any host)
+        href = "../" * (depth + 1) + code + "/" + page.url
+        links.append('<li class="nav-item"><a href="%s" class="nav-link" hreflang="%s" lang="%s">%s</a></li>' % (href, code, code, name))
+        alts.append('<link rel="alternate" hreflang="%s" href="%s">' % (code, href))
+    if not links:
+        return output
     marker = '<ul class="nav navbar-nav ms-md-auto">'
-    output = output.replace(marker, marker + "\n                        " + link, 1)
-    alt = '<link rel="alternate" hreflang="%s" href="%s">' % (code, href)
-    return output.replace("</head>", "    " + alt + "\n</head>", 1)
+    output = output.replace(marker, marker + "\n                        " + "".join(links), 1)
+    return output.replace("</head>", "    " + "".join(alts) + "\n</head>", 1)

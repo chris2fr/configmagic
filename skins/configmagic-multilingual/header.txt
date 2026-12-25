@@ -96,12 +96,9 @@
 <nav aria-label="ConfigMagic"><th1>
   # The links between the ConfigMagic sites (on another server, only those that concern it). The one we are on is bold.
   set cm_l "en"
-  set cm_rem "Remote"
   if {$lang eq "fr"} {
     set cm_l "fr"
-    set cm_rem "Distant"
   }
-  if {$lang eq "ar"} { set cm_rem "البعيد" }
   set cm_ours [string match "*.configmagic.com*" $baseurl]
   proc cmsite {url label} {
     upvar baseurl b
@@ -113,8 +110,7 @@
     }
   }
   cmsite https://www.configmagic.com/$cm_l/ www
-  if {$cm_ours} { cmsite https://hub.configmagic.com/public/ Public }
-  cmsite https://hub.configmagic.com/ $cm_rem
+  cmsite https://hub.configmagic.com/ Hub
   if {$cm_ours} {
     cmsite https://hub.configmagic.com/admin/ Admin
     cmsite https://hub.configmagic.com/console/ Console

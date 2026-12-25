@@ -261,53 +261,113 @@ func (s *Server) frontHome(w http.ResponseWriter, r *http.Request, email string)
 	s.frontHomePage(w, r, email, s.Directory(email))
 }
 
-// frontHomePage writes the listing; email is empty for a visitor who is not signed in.
+// homeWords are the words of the front page, the desktop's where it has the same thing.
+var homeWords = map[string]map[string]string{
+	"en": {Public: "Public", Protected: "Group", Private: "Private", "h" + Public: "Projects on the Hub anyone may read", "h" + Protected: "Projects on the Hub shared with a group of people", "h" + Private: "Projects on the Hub only named people may see",
+		"signin": "Log in to Hub", "signout": "Sign out", "app": "Open in ConfigMagic", "access": "Access", "ask": "Ask for access", "new": "Create a project", "none": "None yet.", "kinds": "Kinds of project",
+		"reader": "reader", "contributor": "contributor", "administrator": "administrator", "visitor": "not yet yours"},
+	"fr": {Public: "Public", Protected: "Groupe", Private: "Privés", "h" + Public: "Projets du Hub que tout le monde peut lire", "h" + Protected: "Projets du Hub partagés avec un groupe de personnes", "h" + Private: "Projets du Hub que seules les personnes nommées peuvent voir",
+		"signin": "Se connecter au Hub", "signout": "Se déconnecter", "app": "Ouvrir dans ConfigMagic", "access": "Accès", "ask": "Demander l’accès", "new": "Créer un projet", "none": "Aucun pour l’instant.", "kinds": "Sortes de projets",
+		"reader": "lecture", "contributor": "contribution", "administrator": "administration", "visitor": "pas encore à vous"},
+	"ru": {Public: "Публичные", Protected: "Группа", Private: "Личные", "h" + Public: "Проекты на Hub, которые может читать любой", "h" + Protected: "Проекты на Hub, доступные группе людей", "h" + Private: "Проекты на Hub, видимые только названным людям",
+		"signin": "Войти в Hub", "signout": "Выйти", "app": "Открыть в ConfigMagic", "access": "Доступ", "ask": "Запросить доступ", "new": "Создать проект", "none": "Пока нет.", "kinds": "Виды проектов",
+		"reader": "чтение", "contributor": "участник", "administrator": "администратор", "visitor": "пока не ваш"},
+	"es": {Public: "Público", Protected: "Grupo", Private: "Privado", "h" + Public: "Proyectos del Hub que cualquiera puede leer", "h" + Protected: "Proyectos del Hub compartidos con un grupo de personas", "h" + Private: "Proyectos del Hub que solo ven las personas designadas",
+		"signin": "Iniciar sesión en el Hub", "signout": "Cerrar sesión", "app": "Abrir en ConfigMagic", "access": "Acceso", "ask": "Pedir acceso", "new": "Crear un proyecto", "none": "Ninguno todavía.", "kinds": "Clases de proyectos",
+		"reader": "lectura", "contributor": "contribución", "administrator": "administración", "visitor": "aún no es suyo"},
+}
+
+const homeCSS = `<style>.tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:2px solid var(--accent);margin-top:1rem}
+.tabs a{display:inline-block;min-height:44px;padding:10px 18px;border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;background:var(--card);color:var(--fg);text-decoration:none}
+.tabs a[aria-current]{background:var(--accent);border-color:var(--accent);color:#fff}
+a.big{display:inline-block;min-height:44px;padding:10px 20px;border-radius:8px;background:var(--accent);color:#fff;text-decoration:none}</style>`
+
+// frontHomePage writes the listing as the desktop's start screen has it: a tab for each kind
+// of project (?tab=). email is empty for a visitor who is not signed in, who has no private
+// tab, and a group tab only when a protected project is listed.
 func (s *Server) frontHomePage(w http.ResponseWriter, r *http.Request, email string, list []DirectoryEntry) {
-	var b strings.Builder
-	who := `<a href="/?signin=1">Sign in / Se connecter / Войти</a>`
-	if email != "" {
-		who = html.EscapeString(email) + ` · <a href="/logout">Sign out / Se déconnecter / Выйти</a>`
+	lang := pagestyle.Lang(r.Header.Get("Accept-Language"))
+	if strings.HasPrefix(strings.ToLower(r.Header.Get("Accept-Language")), "es") {
+		lang = "es"
 	}
-	b.WriteString(`<p class="muted">` + who + `</p>`)
+	words := homeWords[lang]
+	of := map[string][]DirectoryEntry{}
+	for _, p := range list {
+		of[p.Visibility] = append(of[p.Visibility], p)
+	}
+	tabs := []string{Public}
+	if email != "" || len(of[Protected]) > 0 {
+		tabs = append(tabs, Protected)
+	}
+	if email != "" {
+		tabs = append(tabs, Private)
+	}
+	// the tab asked for, else the first that holds something
+	tab := ""
+	for _, v := range tabs {
+		if v == r.URL.Query().Get("tab") {
+			tab = v
+		}
+	}
+	for _, v := range tabs {
+		if tab == "" && len(of[v]) > 0 {
+			tab = v
+		}
+	}
+	if tab == "" {
+		tab = Public
+	}
+
+	var b strings.Builder
+	b.WriteString(homeCSS)
+	if email == "" {
+		b.WriteString(`<p><a class="big" href="/?signin=1">` + words["signin"] + `</a></p>`)
+	} else {
+		b.WriteString(`<p class="muted">` + html.EscapeString(email) + ` · <a href="/logout">` + words["signout"] + `</a></p>`)
+	}
 	if s.appSignIn() != "" {
-		b.WriteString(`<p><a href="configmagic://connect?server=` + html.EscapeString(url.QueryEscape(s.cfg.PublicURL)) + `">Open in ConfigMagic / Ouvrir dans ConfigMagic / Открыть в ConfigMagic</a></p>`)
+		b.WriteString(`<p><a href="configmagic://connect?server=` + html.EscapeString(url.QueryEscape(s.cfg.PublicURL)) + `">` + words["app"] + `</a></p>`)
 	}
 	if s.hub && email != "" {
 		console := ""
 		if s.console {
 			console = ` · <a href="/console/">Console</a>`
 		}
-		b.WriteString(`<p><a href="/admin/">Admin</a> · <a href="/admin/permissions">Access / Accès / Доступ</a>` + console + `</p>`)
+		b.WriteString(`<p><a href="/admin/">Admin</a> · <a href="/admin/permissions">` + words["access"] + `</a>` + console + `</p>`)
 	}
-	b.WriteString(`<ul class="list">`)
-	for _, p := range list {
-		label := p.Role
-		switch {
-		case p.Role == "visitor" && p.Visibility == Public:
-			label = "public"
-		case p.Role == "visitor":
-			label = "protected / protégé / защищённый"
+	b.WriteString(`<nav class="tabs" aria-label="` + words["kinds"] + `">`)
+	for _, v := range tabs {
+		cur := ""
+		if v == tab {
+			cur = ` aria-current="page"`
 		}
+		b.WriteString(`<a href="/?tab=` + v + `"` + cur + `>` + words[v] + `</a>`)
+	}
+	b.WriteString(`</nav><p class="muted">` + words["h"+tab] + `</p><ul class="list">`)
+	for _, p := range of[tab] {
 		name := s.urlName(p.Name)
-		b.WriteString(`<li><a href="` + s.fossilHref(name) + `">` + html.EscapeString(name) + `</a> <small>` + html.EscapeString(label) + `</small>`)
+		b.WriteString(`<li><a href="` + s.fossilHref(name) + `">` + html.EscapeString(name) + `</a>`)
+		if email != "" {
+			b.WriteString(` <small>` + html.EscapeString(words[p.Role]) + `</small>`)
+		}
 		if p.Description != "" {
 			b.WriteString(`<br><small>` + html.EscapeString(p.Description) + `</small>`)
 		}
 		b.WriteString(`</li>`)
 	}
-	if len(list) == 0 {
-		b.WriteString(`<li>No project yet. / Aucun projet pour l’instant. / Проектов пока нет.</li>`)
+	if len(of[tab]) == 0 {
+		b.WriteString(`<li>` + words["none"] + `</li>`)
 	}
 	b.WriteString(`</ul>`)
 	if u := s.cfg.Discovery.RequestURL; u != "" && email != "" {
-		b.WriteString(`<p><a href="` + html.EscapeString(u) + `">Ask for access / Demander l’accès / Запросить доступ</a></p>`)
+		b.WriteString(`<p><a href="` + html.EscapeString(u) + `">` + words["ask"] + `</a></p>`)
 	}
 	if u := s.newProjectURL(); u != "" {
-		b.WriteString(`<p><a href="` + html.EscapeString(u) + `">Create a project / Créer un projet / Создать проект</a></p>`)
+		b.WriteString(`<p><a href="` + html.EscapeString(u) + `">` + words["new"] + `</a></p>`)
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
-	_, _ = w.Write([]byte(pagestyle.Page(r.Host, r.URL.Path, pagestyle.Lang(r.Header.Get("Accept-Language")), firstOr(s.cfg.Discovery.Name, "ConfigMagic"), b.String())))
+	_, _ = w.Write([]byte(pagestyle.Page(r.Host, r.URL.Path, lang, firstOr(s.cfg.Discovery.Name, "ConfigMagic"), b.String())))
 }
 
 // fossilHref is the link to a project from a page of this server.

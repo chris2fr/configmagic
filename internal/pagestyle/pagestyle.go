@@ -43,12 +43,14 @@ const logo = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcv
 // The one the reader is on (host, path) is bold, and a link only away from its home page.
 func Sites(lang, host, path string) string {
 	www := "https://www.configmagic.com/en/"
-	public, remote, console := "Public", "Remote", "Console"
+	console := "Console"
 	switch lang {
 	case "fr":
-		www, remote = "https://www.configmagic.com/fr/", "Distant"
+		www = "https://www.configmagic.com/fr/"
+	case "es":
+		www, console = "https://www.configmagic.com/es/", "Consola"
 	case "ru":
-		public, remote, console = "Публичные", "Сервер", "Консоль"
+		console = "Консоль"
 	}
 	host, _, _ = strings.Cut(host, ":")
 	home := path == "" || path == "/"
@@ -61,8 +63,7 @@ func Sites(lang, host, path string) string {
 	var b strings.Builder
 	for _, s := range [][3]string{
 		{"www", www, "www.configmagic.com"},
-		{public, "https://hub.configmagic.com/public/", "hub.configmagic.com/public"},
-		{remote, "https://hub.configmagic.com/", "hub.configmagic.com"},
+		{"Hub", "https://hub.configmagic.com/", "hub.configmagic.com"},
 		{"Admin", "https://hub.configmagic.com/admin/", "hub.configmagic.com/admin"},
 		{console, "https://hub.configmagic.com/console/", "hub.configmagic.com/console"},
 		{"resdigita.com", "https://resdigita.com/", ""},
@@ -97,7 +98,7 @@ func Lang(accept string) string {
 // Page wraps body (already safe HTML) in a complete page. lang is "en", "fr" or "ru"; the title,
 // shown in the band at the top, is escaped.
 func Page(host, path, lang, title, body string) string {
-	if lang != "fr" && lang != "ru" {
+	if lang != "fr" && lang != "ru" && lang != "es" {
 		lang = "en"
 	}
 	title = html.EscapeString(title)

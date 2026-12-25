@@ -296,7 +296,6 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
       <div class="row" id="me-links">
         <button type="button" data-me="hubnew">Ask for a new project</button>
         <button type="button" data-me="site-fossil">The projects on the server</button>
-        <button type="button" data-me="site-public">Public projects</button>
         <button type="button" data-me="site-admin" hidden>Administration</button>
         <button type="button" data-me="docs">Documentation</button>
       </div>
@@ -337,7 +336,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   </div>
   <div class="actions browser"><button id="inbrowser" hidden>Open in browser</button></div>
   </div>
-  <p id="sitelinks" class="muted sites-row side-sites"><a href="https://www.configmagic.com/" data-site="site-www">www</a> | <a href="https://hub.configmagic.com/public/" data-site="site-public">Public</a> | <a href="https://hub.configmagic.com/" data-site="site-fossil">Remote</a> | <a href="https://hub.configmagic.com/admin/" data-site="site-admin">Admin</a> | <a href="https://hub.configmagic.com/console/" data-site="site-console">Console</a> | <a href="https://resdigita.com/" data-site="site-editor">resdigita.com</a></p>
+  <p id="sitelinks" class="muted sites-row side-sites"><a href="https://www.configmagic.com/" data-site="site-www">www</a> | <a href="https://hub.configmagic.com/" data-site="site-fossil">Hub</a> | <a href="https://hub.configmagic.com/admin/" data-site="site-admin">Admin</a> | <a href="https://hub.configmagic.com/console/" data-site="site-console">Console</a> | <a href="https://resdigita.com/" data-site="site-editor">resdigita.com</a></p>
 </main>
 </div>
 <div id="statusbar" aria-hidden="true"></div>
@@ -419,7 +418,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <p id="about-version" class="muted"></p>
   <p>Configuration management on top of Fossil: document where things are, never the secrets themselves.</p>
   <p><a href="https://www.configmagic.com/" id="about-site">www.configmagic.com</a> · <a href="https://www.configmagic.com/sites/" id="about-sites">The ConfigMagic sites</a></p>
-  <p class="muted sites-row"><a href="https://www.configmagic.com/" data-site="site-www">www</a> | <a href="https://hub.configmagic.com/public/" data-site="site-public">Public</a> | <a href="https://hub.configmagic.com/" data-site="site-fossil">Remote</a> | <a href="https://hub.configmagic.com/admin/" data-site="site-admin">Admin</a> | <a href="https://hub.configmagic.com/console/" data-site="site-console">Console</a> | <a href="https://resdigita.com/" data-site="site-editor">resdigita.com</a></p>
+  <p class="muted sites-row"><a href="https://www.configmagic.com/" data-site="site-www">www</a> | <a href="https://hub.configmagic.com/" data-site="site-fossil">Hub</a> | <a href="https://hub.configmagic.com/admin/" data-site="site-admin">Admin</a> | <a href="https://hub.configmagic.com/console/" data-site="site-console">Console</a> | <a href="https://resdigita.com/" data-site="site-editor">resdigita.com</a></p>
   <div class="row end"><button class="primary" id="about-close">Close</button></div>
 </dialog>
 <div id="msg" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -2251,7 +2250,6 @@ const HINTS = {
   '.lang button': 'Change the language',
   '#newver': 'A newer version is out',
   '[data-site="site-www"]': 'The website: downloads and documentation',
-  '[data-site="site-public"]': 'Projects anyone may read',
   '[data-site="site-fossil"]': 'The projects on the server',
   '[data-site="site-admin"]': 'Accounts, rights and requests',
   '[data-site="site-console"]': 'Work on the server’s copy in a browser',
@@ -2307,7 +2305,7 @@ const HINTS = {
   '#psave': 'Save the title and description',
   '#autosync': 'When this project synchronizes by itself',
   '.me-open': 'Open this project', '[data-me="add"]': 'Start, copy, open or import a project', '[data-me="hubnew"]': 'Ask the Hub for a new project, in your browser',
-  '[data-me="site-fossil"]': 'The projects on the server', '[data-me="site-public"]': 'Projects anyone may read', '[data-me="site-admin"]': 'Accounts, rights and requests', '[data-me="docs"]': 'How to use ConfigMagic',
+  '[data-me="site-fossil"]': 'The projects on the server', '[data-me="site-admin"]': 'Accounts, rights and requests', '[data-me="docs"]': 'How to use ConfigMagic',
   '#rsync': 'How this project synchronizes by itself',
   '#biglogin': 'Sign in, and see your projects on the server', '#hubchange': 'Choose which Hub the app works with',
   '#hubtabs [data-vis="public"]': 'Projects on the Hub anyone may read', '#hubtabs [data-vis="protected"]': 'Projects on the Hub shared with a group of people', '#hubtabs [data-vis="private"]': 'Projects on the Hub only named people may see',
@@ -2433,7 +2431,7 @@ function setTheme(v) { localStorage.setItem('cm_theme', v); applyTheme(v); }
 const MENU = [
   ['File', [['New Local Project…', 'new'], ['Remote Projects…', 'clone'], ['Open Folder…', 'open'], ['Import file…', 'import'], '-', ['Open Local Fossil UI', 'fossilui'], ['Open Remote Fossil UI', 'remoteui'], ['Open in browser', 'browser'], '-', ['My account…', 'signin'], ['Manage projects…', 'manage'], ['Settings…', 'settings']]],
   ['View', [['Start screen', 'home'], '-', ['English', 'lang-en'], ['Français', 'lang-fr'], ['Русский', 'lang-ru'], ['العربية', 'lang-ar'], ['Español', 'lang-es'], '-', ['System', 'theme-system'], ['Light', 'theme-light'], ['Dark', 'theme-dark']]],
-  ['Sites', [['www', 'site-www'], ['Public projects', 'site-public'], ['Remote server', 'site-fossil'], ['Request access page', 'site-access'], ['Administration site', 'site-admin'], ['Console (edit files)', 'site-console'], ['Create a project on the server', 'site-new'], ["ConfigMagic's own project", 'site-project'], ['resdigita.com', 'site-editor']]],
+  ['Sites', [['www', 'site-www'], ['Hub', 'site-fossil'], ['Request access page', 'site-access'], ['Administration site', 'site-admin'], ['Console (edit files)', 'site-console'], ['Create a project on the server', 'site-new'], ["ConfigMagic's own project", 'site-project'], ['resdigita.com', 'site-editor']]],
   ['Help', [['Documentation', 'docs'], ['The ConfigMagic sites', 'sites'], ['Source code', 'source'], '-', ['About ConfigMagic', 'about']]],
 ];
 function buildMenubar() {
