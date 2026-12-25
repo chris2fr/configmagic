@@ -187,6 +187,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   [dir=rtl] :is(code, pre, .diff, #diff, input.key, input.keyfile, input[type=url], input[type=email], input[type=password], #rname) { direction:ltr; unicode-bidi:isolate; text-align:left; }
   [dir=rtl] #menubar .pop button { text-align:start; }
   /* what people wrote, and names of files and pages: each in its own direction */
+  .mdtable { overflow-x:auto; margin:10px 0; } .mdtable table { border-collapse:collapse; } .mdtable th, .mdtable td { border:1px solid var(--line); padding:4px 10px; text-align:start; vertical-align:top; } .mdtable th { background:var(--card); }
   [dir=rtl] :is(.crumbs, .tree li > :first-child, .history li > :first-child, .md p, .md li, .md h1, .md h2, .md h3) { unicode-bidi:plaintext; }
 </style>
 </head>
@@ -760,17 +761,29 @@ function markdown(text, mime) {
     .replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>')
     .replace(/\[([^\]]*)\]\(\/wiki\?name=([^)\s]+)\)/g, (m, words, page) => `<a href="#" data-wiki="${page}">${words || page}</a>`)
     .replace(/\[([^\]]*)\]\(([^)\s]*)\)/g, (m, words, address) => !words || words === address ? address : `${words} (${address})`);
-  let html = '', code = null, list = false, para = [];
-  const flush = () => { if (para.length) html += `<p>${para.join(wiki ? ' ' : '<br>')}</p>`; para = []; if (list) html += '</ul>'; list = false; };
+  let html = '', code = null, list = false, para = [], rows = [];
+  // rows between pipes are a table when the second one is the |---|:--:| line; else shown as typed
+  const cells = r => r.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map(c => c.trim().replace(/\\\|/g, '|'));
+  const table = () => {
+    if (!rows.length) return;
+    if (rows.length > 1 && cells(rows[1]).every(c => /^:?-+:?$/.test(c))) {
+      const tr = (r, tag) => `<tr>${cells(r).map(c => `<${tag}>${inline(c)}</${tag}>`).join('')}</tr>`;
+      html += `<div class="mdtable"><table><thead>${tr(rows[0], 'th')}</thead><tbody>${rows.slice(2).map(r => tr(r, 'td')).join('')}</tbody></table></div>`;
+    } else html += `<pre>${esc(rows.join('\n'))}</pre>`;
+    rows = [];
+  };
+  const flush = () => { table(); if (para.length) html += `<p>${para.join(wiki ? ' ' : '<br>')}</p>`; para = []; if (list) html += '</ul>'; list = false; };
   for (let line of text.replace(/\r\n/g, '\n').split('\n')) {
     if (line.trimStart().startsWith('```')) { if (code === null) { flush(); code = []; } else { html += `<pre>${esc(code.join('\n'))}</pre>`; code = null; } continue; }
     if (code !== null) { code.push(line); continue; }
+    line = line.replace(/<((?:https?:\/\/|mailto:)[^\s<>]+)>/g, '$1'); // an address in <> is not a tag
     if (wiki || /<[A-Za-z/]/.test(line)) line = line.replace(/<\/?[A-Za-z][^>]*>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
+    if (line.trimStart().startsWith('|')) { if (!rows.length) flush(); rows.push(line); continue; }
+    table();
     const h = /^(#{1,6})\s+(.*?)\s*#*$/.exec(line), li = /^\s*(?:[-*+]|\d+\.)\s+(.*)$/.exec(line);
     if (h) { flush(); const n = Math.min(h[1].length + 2, 6); html += `<h${n}>${inline(h[2])}</h${n}>`; }
     else if (li) { if (!list) { flush(); html += '<ul>'; list = true; } html += `<li>${inline(li[1])}</li>`; }
     else if (!line.trim()) flush();
-    else if (line.trimStart().startsWith('|')) { flush(); html += `<pre>${esc(line)}</pre>`; }
     else { if (list) flush(); para.push(inline(line)); }
   }
   if (code !== null) html += `<pre>${esc(code.join('\n'))}</pre>`;

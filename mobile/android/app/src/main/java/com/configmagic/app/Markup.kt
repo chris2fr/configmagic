@@ -32,7 +32,8 @@ fun markup(text: String, mimetype: String): CharSequence {
             add("\n")
             continue
         }
-        var line = if (plainWiki || raw.contains('<')) stripTags(raw) else raw
+        val bare = raw.replace(Regex("<((?:https?://|mailto:)[^\\s<>]+)>"), "$1") // an address in <> is not a tag
+        var line = if (plainWiki || bare.contains('<')) stripTags(bare) else bare
         val heading = Regex("^(#{1,6})\\s+(.*?)\\s*#*$").find(line)
         if (heading != null) {
             val size = when (heading.groupValues[1].length) { 1 -> 1.4f; 2 -> 1.25f; else -> 1.1f }

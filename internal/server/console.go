@@ -84,7 +84,7 @@ func RunConsole(ctx context.Context, prog string, args []string, out, errOut io.
 
 	access := adminsrv.New(admin)
 	cfg.Links = func(email, project string) console.Links {
-		l := console.Links{Fossil: rules[0].For(project), Access: rules[1].For(project)}
+		l := console.Links{Fossil: rules[0].For(project), Access: rules[1].For(project), Visibility: access.Visibility(project)}
 		if u := rules[2].For(project); u != "" && access.MayAdminister(email, project) {
 			l.Admin = u
 		}

@@ -173,7 +173,7 @@ func newHubConsole(state string, cfg adminsrv.Config, s *adminsrv.Server) (*cons
 	}
 	c.Links = func(email, project string) console.Links {
 		name := strings.TrimPrefix(project, cfg.RootFolder+"/")
-		l := console.Links{Fossil: s.ProjectURL(project)}
+		l := console.Links{Fossil: s.ProjectURL(project), Visibility: s.Visibility(project)}
 		if cfg.PublicURL != "" {
 			l.Access = cfg.PublicURL + "/admin/permissions?project=" + url.QueryEscape(name)
 			if s.MayAdminister(email, project) {

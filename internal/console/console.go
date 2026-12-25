@@ -49,6 +49,8 @@ type Links struct {
 	Fossil string `json:"fossil,omitempty"`
 	Access string `json:"access,omitempty"`
 	Admin  string `json:"admin,omitempty"`
+	// who may see it: public, protected or private ("" where the server does not say)
+	Visibility string `json:"visibility,omitempty"`
 }
 
 // Defaults fills what was not given.

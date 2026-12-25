@@ -28,6 +28,9 @@ const (
 )
 
 // visibility reads how a project is open (private when it cannot be told).
+// Visibility says who may see the project: public, protected or private.
+func (s *Server) Visibility(project string) string { return s.visibility(project) }
+
 func (s *Server) visibility(project string) string {
 	us, err := s.users(project)
 	if err != nil {
