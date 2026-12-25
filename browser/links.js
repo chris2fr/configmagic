@@ -54,6 +54,12 @@ const ConfigMagic = (() => {
       : 'configmagic://clone?url=' + encodeURIComponent(address) + '&name=' + encodeURIComponent(name);
   }
 
-  return { DEFAULTS, PAGES, base, validName, project, page, site, appLink };
+  // the hub's read-only list, beside its projects; '' for a server laid out otherwise
+  function publicList(settings) {
+    const b = base(settings.fossil);
+    return b.endsWith('/f/') ? b.slice(0, -2) + 'public/' : '';
+  }
+
+  return { publicList, DEFAULTS, PAGES, base, validName, project, page, site, appLink };
 })();
 if (typeof module !== 'undefined') module.exports = ConfigMagic;

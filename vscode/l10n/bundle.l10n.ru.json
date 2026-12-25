@@ -55,5 +55,6 @@
   "Auto-sync is off.": "Автосинхронизация выключена.",
   "This needs a newer configmagic program (v0.3.1 or later).": "Нужна более новая программа configmagic (v0.3.1 или новее).",
   "The interface did not start.": "Интерфейс не запустился.",
-  "Open the ConfigMagic Interface": "Открыть интерфейс ConfigMagic"
+  "Open the ConfigMagic Interface": "Открыть интерфейс ConfigMagic",
+  "Change auto-sync": "Изменить автосинхронизацию"
 }

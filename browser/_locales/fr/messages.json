@@ -76,5 +76,8 @@
  },
  "badAddress": {
   "message": "Adresse inutilisable (https seulement) :"
+ },
+ "publicProjects": {
+  "message": "Projets publics"
  }
 }

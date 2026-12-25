@@ -30,3 +30,9 @@ test('server addresses', () => {
   for (const bad of ['http://host.example', 'javascript:alert(1)', 'https://u:p@host.example', 'host.example', ''])
     assert.strictEqual(c.base(bad), '', bad);
 });
+
+test('the public list sits beside the hub’s projects', () => {
+  const c = require('../links');
+  assert.strictEqual(c.publicList(c.DEFAULTS), 'https://hub.configmagic.com/public/');
+  assert.strictEqual(c.publicList({ fossil: 'https://own.example/' }), '');
+});

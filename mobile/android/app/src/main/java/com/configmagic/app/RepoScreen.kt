@@ -4,6 +4,7 @@ import android.text.InputType
 import android.view.View
 import android.widget.Toast
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
@@ -72,6 +73,8 @@ class RepoScreen(
     private val hand: (File, Boolean) -> Unit,
     /** The person chooses a file of the phone; it comes back read, on the main thread. */
     private val choose: ((Chosen) -> Unit) -> Unit,
+    /** Fossil's own pages of the project, in the browser. */
+    private val fossil: () -> Unit,
 ) {
     private val stack = mutableListOf<Page>(Page.Home)
     private var drawn = 0
@@ -667,6 +670,7 @@ class RepoScreen(
         when (page) {
             Page.Home -> {
                 c.title(project.substringAfterLast('/'))
+                c.button("Fossil UI") { fossil() }.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { gravity = android.view.Gravity.END }
                 if (a.optString("description").isNotEmpty()) c.text(a.optString("description"))
                 a.optJSONObject("can")?.let { can ->
                     rights(can)

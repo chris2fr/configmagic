@@ -41,3 +41,9 @@ test('a checkout', { skip: !program && 'set CONFIGMAGIC' }, async () => {
   await assert.rejects(cm.run(program, ['commit', '-m', 'x'], root), /possible secrets[\s\S]*b\.txt/);
   await assert.rejects(cm.run(path.join(home, 'absent'), ['list'], root), (e) => e.missing);
 });
+
+test('autosyncOn reads the setting', () => {
+  assert.strictEqual(require('../fossil').autosyncOn('autosync             (local)   off\n'), false);
+  assert.strictEqual(require('../fossil').autosyncOn('autosync             (local)   on\nautosync-tries  1\n'), true);
+  assert.strictEqual(require('../fossil').autosyncOn('nothing'), undefined);
+});

@@ -431,6 +431,7 @@ class MainActivity : AppCompatActivity() {
             done = { pull.isRefreshing = false },
             hand = ::hand,
             choose = { then -> chosen = then; pickFile.launch(arrayOf("*/*")) },
+            fossil = { openFossil(name) },
         )
         repo = screen
         refresh = { screen.show() }

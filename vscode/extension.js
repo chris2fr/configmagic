@@ -180,7 +180,19 @@ async function commit(source) {
 
 const sync = (source) => act(source, t('Synchronising'), ['sync'], (p, said) => {
   if (/not authorized/i.test(said)) vscode.window.showWarningMessage(t('The server refused: you are not authorised. Sign in with the ConfigMagic app, then try again.'));
+  askAutosync(p);
 });
+
+/** With auto-sync on, a notice that goes away by itself; with it off, a question that waits. */
+async function askAutosync(project) {
+  let on;
+  try { on = cm.autosyncOn(await cm.run(program(), ['settings', 'autosync'], project.root)); } catch (e) { output.appendLine(e.message); return; }
+  if (on === undefined) return;
+  const yes = t('Change auto-sync');
+  const question = on ? t('Auto-sync on each commit.') : t('Auto-sync is off.');
+  const pick = on ? await vscode.window.showInformationMessage(question, yes) : await vscode.window.showInformationMessage(question, { modal: true }, yes);
+  if (pick === yes) await autosync(project.source);
+}
 
 /** Only send, or only receive. */
 const transfer = (source, verb) => act(source, verb === 'push' ? t('Pushing') : t('Pulling'), [verb], (p, said) => {

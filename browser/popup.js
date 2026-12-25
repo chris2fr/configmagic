@@ -39,5 +39,7 @@
   };
   $('server').hidden = !ConfigMagic.base(s.fossil);
   $('server').onclick = () => go(ConfigMagic.base(s.fossil));
+  $('public').hidden = !ConfigMagic.publicList(s);
+  $('public').onclick = () => go(ConfigMagic.publicList(s));
   $('options').onclick = () => api.runtime.openOptionsPage();
 })();

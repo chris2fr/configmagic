@@ -113,4 +113,13 @@ addEventListener('message', (e) => { if (e.origin === ${JSON.stringify(origin)} 
 </body></html>`;
 }
 
-module.exports = { framePage, guiAddress, findRoot, run, parseChanges, parseBranches, status, asPath, isServerAddress, nameFor, isProjectName, checkoutOf };
+/** Whether "settings autosync" says on; undefined when it says neither. */
+function autosyncOn(said) {
+  const line = String(said).split('\n').find((l) => /^autosync\s/.test(l));
+  if (!line) return undefined;
+  const value = line.trim().split(/\s+/).pop().toLowerCase();
+  if (['on', '1', 'true', 'all', 'pullonly'].includes(value)) return true;
+  return ['off', '0', 'false'].includes(value) || /^autosync$/.test(line.trim()) ? false : undefined;
+}
+
+module.exports = { autosyncOn, framePage, guiAddress, findRoot, run, parseChanges, parseBranches, status, asPath, isServerAddress, nameFor, isProjectName, checkoutOf };
