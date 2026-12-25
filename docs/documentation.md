@@ -2,6 +2,10 @@
 
 To get going, see [Start here](start/index.md). This section is for looking things up.
 
+## The idea
+
+[Why ConfigMagic](why.md) and [Local, Public, Protected, Private](projects.md): what it is for, and who sees a project.
+
 ## Reference
 
 - [What each part can do](features.md): the desktop app, Fossil's pages, the administration site and the phone, side by side.

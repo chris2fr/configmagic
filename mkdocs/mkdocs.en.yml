@@ -37,8 +37,6 @@ extra_javascript:
 
 nav:
     - Home: index.md
-    - Why ConfigMagic: why.md
-    - Local, Public, Protected, Private: projects.md
     - Download and installation: download.md
     - Start here:
         - Pick your path: start/index.md
@@ -56,6 +54,8 @@ nav:
         - Ready-to-fill pages: start/templates.md
     - Documentation:
         - Overview: documentation.md
+        - Why ConfigMagic: why.md
+        - Local, Public, Protected, Private: projects.md
         - Architecture: architecture.md
         - Reference:
             - What each part can do: features.md

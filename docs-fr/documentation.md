@@ -2,6 +2,10 @@
 
 Pour démarrer, voyez [Par où commencer](start/index.md). Cette partie sert à chercher une réponse.
 
+## L’idée
+
+[Pourquoi ConfigMagic](why.md) et [Local, Public, Protégé, Privé](projects.md) : à quoi il sert, et qui voit un projet.
+
 ## Référence
 
 - [Ce que fait chaque partie](features.md) : l’application de bureau, les pages de Fossil, le site d’administration et le téléphone, côte à côte.
