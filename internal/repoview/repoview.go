@@ -22,7 +22,7 @@ import (
 var requests = map[string]bool{
 	"home": false, "history": false, "checkin": false, "files": false, "file": false, "branches": false,
 	"tags": false, "tickets": false, "ticket": false, "wiki": false, "page": false, "forum": false,
-	"thread": false, "chat": false,
+	"thread": false, "chat": false, "wait": false,
 	"ticket/save": true, "wiki/save": true, "wiki/rename": true, "wiki/delete": true,
 	"forum/save": true, "forum/act": true, "chat/send": true,
 	"uv": false, "uv/add": true, "uv/delete": true, "uv/sync": true,

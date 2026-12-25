@@ -737,7 +737,7 @@ function wireStart() {
 // repository or from the server (the same requests the phone app makes) ----
 const BASE_PAGES = [['tickets', 'Tickets'], ['wiki', 'Wiki'], ['forum', 'Forum'], ['uv', 'Downloads'], ['files', 'Files'], ['history', 'History'], ['branches', 'Branches'], ['tags', 'Tags'], ['chat', 'Chat'], ['cmdb', 'CMDB']];
 const BASE_RIGHT = { uv: 'files', files: 'files', branches: 'files', tags: 'files', tickets: 'tickets', wiki: 'wiki', forum: 'forum', chat: 'chat' };
-let base = null, baseSeq = 0, chatTimer = 0;
+let base = null, baseSeq = 0, chatTimer = 0, liveSeq = 0, liveOk = false, chatLook = null;
 const el = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) { if (k.startsWith('on')) e[k] = v; else if (v !== false && v != null) e.setAttribute(k, v === true ? '' : v); }
@@ -808,6 +808,44 @@ const field = (label, input) => el('label', { class: 'field' }, el('span', {}, l
 const area = (key, value = '', rows = 4) => keep(el('textarea', { rows }), key, value);
 const line = (key, value = '') => keep(el('input', {}), key, value);
 
+// Live updates while the server's side is on screen: the server holds the question "has this
+// project changed?" until it has. A server that cannot say leaves the chat to its own clock.
+const LIVE_PAGES = ['history', 'checkin', 'files', 'file', 'branches', 'tags', 'uv', 'tickets', 'ticket', 'wiki', 'page', 'forum', 'thread'];
+const rest = ms => new Promise(done => setTimeout(done, ms));
+async function watchProject() {
+  const mine = base, gen = ++liveSeq;
+  const here = () => gen === liveSeq && mine === base && mine.where === 'remote' && !!$('basebox');
+  let since = '';
+  liveOk = false;
+  while (here()) {
+    if (document.hidden) { await rest(3000); continue; }
+    const asked = Date.now();
+    let out;
+    try { out = await baseAsk('wait', { since }); }
+    catch (e) {
+      liveOk = false;
+      if (/unknown request|newer ConfigMagic/.test(e.message)) return;
+      await rest(30000); continue;
+    }
+    if (!here() || !out || out.signin || !out.stamp) break;
+    liveOk = !out.busy;
+    const changed = out.stamp !== since;
+    // the first answer too refreshes the chat: something may have come while the page was read
+    if (changed) await liveRefresh(!since).catch(e => console.warn('live:', e)); // a page that fails to draw does not end the watching
+    since = out.stamp;
+    if (out.busy || (!changed && Date.now() - asked < 1000)) await rest(5000);
+  }
+  if (gen === liveSeq) liveOk = false;
+}
+async function liveRefresh(chatOnly) {
+  const page = base.stack[base.stack.length - 1], view = $('bview');
+  if (!page || !view) return;
+  if (page.p === 'chat') { if (chatLook) await chatLook(); return; }
+  // never under someone's hands: not while writing, choosing or answering a question
+  const writing = view.contains(document.activeElement) && /^(TEXTAREA|INPUT|SELECT)$/.test(document.activeElement.tagName);
+  if (chatOnly || !LIVE_PAGES.includes(page.p) || writing || view.querySelector('[data-touched]') || document.querySelector('dialog[open]')) return;
+  await drawBase(true);
+}
 async function baseAsk(what, params = {}, body = null) {
   return api('base', { group: base.group, server: base.server, body: { where: base.where, what, params, body } }, true);
 }
@@ -907,6 +945,7 @@ async function baseWhere(where) {
   $('baseopen').replaceChildren(...(open ? [open] : []));
   const seq = ++baseSeq;
   clearInterval(chatTimer);
+  liveSeq++; liveOk = false;
   const shown = where === 'remote' && !!mine.remote; // no server, no row of its views
   $('basenav').replaceChildren(...(shown ? baseButtons(mine, mine.stack[0] && mine.stack[0].p, false) : []));
   const admin = false;
@@ -927,6 +966,7 @@ async function baseWhere(where) {
   }), { class: 'primary' })); return; }
   mine.can = home.can || {}; mine.ready = true;
   drawBase();
+  if (mine.where === 'remote') watchProject();
 }
 function baseGo(page) { base.stack.push(page); drawBase(); }
 function baseBack() { base.stack.pop(); drawBase(); }
@@ -948,7 +988,7 @@ function baseButtons(mine, section, admin) {
       return b;
     });
 }
-async function drawBase() {
+async function drawBase(quiet = false) {
   if (!$('basebox')) return;
   localSides();
   const admin = false;
@@ -960,6 +1000,8 @@ async function drawBase() {
   $('basenav').classList.toggle('home', !page); // nothing open yet: the project’s start screen
   chatMarks();
   const view = $('bview');
+  // a field someone has changed says so itself: it goes away with the field
+  view.oninput = view.onchange = e => { e.target.dataset.touched = '1'; };
   if (admin) { view.replaceChildren(); return; }
   if (!page) { view.replaceChildren(note(t('Choose what to look at.'))); return; }
   if (page.p === 'chat' && !mine.can.chat) {
@@ -969,7 +1011,7 @@ async function drawBase() {
   }
   // on this computer, Files is the working folder alone: one list, not a second one of the committed copy
   if (page.p === 'files' && !page.ref && mine.where === 'local' && $('local-work')) { view.replaceChildren(); return; }
-  view.replaceChildren(note('…'));
+  if (!quiet) view.replaceChildren(note('…'));
   // the records are read from the working folder on this computer, not asked of a server
   if (page.p === 'cmdb') {
     if (!inventoryOn || mine.where !== 'local') { mine.stack = []; drawBase(); return; }
@@ -1184,7 +1226,8 @@ const BASE_VIEWS = {
       if (document.hidden || !list.offsetParent) return;
       try { const out = await baseAsk('chat'); if (out.messages && seq === baseSeq) fill(out.messages); } catch {}
     };
-    chatTimer = setInterval(look, 5000);
+    chatLook = look;
+    chatTimer = setInterval(() => { if (!liveOk) look(); }, 5000); // live updates, when there are some, replace the clock
     const text = area('chat', '', 2);
     const send = sendButton(t('Send'), 'chat/send', () => ({ text: text.value }), async () => { forget('chat'); text.value = ''; mark = ''; await look(); });
     text.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (text.value.trim() && !send.disabled) send.click(); } });
