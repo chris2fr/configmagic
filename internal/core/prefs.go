@@ -21,7 +21,7 @@ type Prefs struct {
 	AdminURL    string `json:"admin_url,omitempty"`    // address of the administration site (accounts panel); empty = off
 	CloneServer string `json:"clone_server,omitempty"` // server pre-filled in the Clone dialog; empty = DefaultServer
 	// SyncMinutes > 0: while the program is open, projects with auto-sync on are synchronised this often.
-	SyncMinutes   int  `json:"sync_minutes"` // never chosen: DefaultSyncMinutes; 0: off
+	SyncMinutes   int  `json:"sync_minutes"`              // never chosen: DefaultSyncMinutes; 0: off
 	NoUpdateCheck bool `json:"no_update_check,omitempty"` // do not say when a newer release is out
 	Inventory     bool `json:"inventory,omitempty"`       // alpha: show "Add…" and the inventory in the app
 	Orders        bool `json:"orders,omitempty"`          // alpha: offer orders among what the inventory keeps

@@ -16,11 +16,12 @@ ConfigMagic
 │   │   │                              CMDB, Commandes, Fossil
 │   │   └── [Réglages de tout le Hub]  ouvrir l’administration du Hub,
 │   │                                  site d’administration, serveur pour cloner
-│   ├── Créer, ouvrir ou importer un projet
-│   │   ├── [Nouveau projet local]  « Demander aussi sa création sur le Hub »
-│   │   ├── [Cloner depuis le Hub]  vos projets, ou par adresse
-│   │   ├── [Ouvrir un dossier]
-│   │   └── [Importer un fichier]
+│   ├── Projets
+│   │   ├── [Sur le Hub seulement]  Nouveau · Choisir le Hub · Ouvrir · Cloner · par adresse
+│   │   ├── [Ici et sur le serveur] Nouveau · Choisir le Hub · dossier par défaut · Ouvrir · Importer
+│   │   ├── [Ici seulement]         Nouveau · dossier par défaut · Ouvrir · Importer
+│   │   ├── [Ouvrir un dossier]     adresse serveur et demande au Hub facultatives
+│   │   └── [Importer un fichier]   les deux mêmes options
 │   └── Ouvrir dans le navigateur
 │
 ├── Un projet

@@ -644,5 +644,20 @@
  "Hub-Wide Settings": "إعدادات Hub العامة",
  "What applies to the whole Hub (its administrators, requests for new projects, the skin of all projects) is managed on its administration pages.": "ما يخص Hub كله (مديروه وطلبات المشاريع الجديدة ومظهر كل المشاريع) يُدار من صفحات إدارته.",
  "Open the Hub’s administration": "فتح إدارة Hub",
- "Offline: it will sync when the server can be reached.": "غير متصل: ستتم المزامنة عندما يمكن الوصول إلى الخادم."
+ "Offline: it will sync when the server can be reached.": "غير متصل: ستتم المزامنة عندما يمكن الوصول إلى الخادم.",
+ "Remote-Only": "على Hub فقط",
+ "Local-Remote": "هنا وعلى الخادم",
+ "Local-Only": "هنا فقط",
+ "Remote-Only Projects…": "المشاريع على Hub فقط…",
+ "Projects on your Hub that are not on this computer.": "مشاريع Hub غير الموجودة على هذا الحاسوب.",
+ "Projects on this computer that sync with a server.": "مشاريع هذا الحاسوب المتزامنة مع خادم.",
+ "Projects that exist only on this computer.": "المشاريع الموجودة على هذا الحاسوب فقط.",
+ "New": "جديد",
+ "Set Hub": "تعيين Hub",
+ "Set local default folder root": "المجلد المحلي الافتراضي",
+ "Import from File": "استيراد من ملف",
+ "Server address (optional)": "عنوان الخادم (اختياري)",
+ "No project here syncs with a server yet.": "لا يوجد بعد مشروع هنا متزامن مع خادم.",
+ "No local-only project.": "لا يوجد مشروع محلي فقط.",
+ "folder missing": "المجلد مفقود"
 }

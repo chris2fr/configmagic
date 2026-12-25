@@ -575,6 +575,7 @@ type Group struct {
 	Dir     string `json:"dir"`
 	Changed int    `json:"changed"`
 	Missing bool   `json:"missing,omitempty"` // the folder is gone or no longer a checkout
+	Remote  string `json:"remote,omitempty"`  // the server it syncs with, password masked; "" for none
 }
 
 // Groups lists registered groups with their number of pending changes.
@@ -585,11 +586,17 @@ func Groups() []Group {
 	out := []Group{}
 	for n, d := range reg {
 		if GroupMissing(d) {
-			out = append(out, Group{n, d, 0, true})
+			out = append(out, Group{Name: n, Dir: d, Missing: true})
 			continue
 		}
 		ch, _ := ChangedFiles(d)
-		out = append(out, Group{n, d, len(ch) + len(ExtraFiles(d)), false})
+		g := Group{Name: n, Dir: d, Changed: len(ch) + len(ExtraFiles(d))}
+		if r, err := RunFossil(d, "remote"); err == nil {
+			if r = strings.TrimSpace(r); r != "off" {
+				g.Remote = maskURL(r)
+			}
+		}
+		out = append(out, g)
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	return out

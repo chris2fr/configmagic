@@ -19,7 +19,7 @@ The apps are not code-signed yet, which is why the warnings appear. The download
 
 ## The window
 
-On the left are your projects, then **My account**, **ConfigMagic Settings**, **New, Open or Import Project** (tabs: **New Local Project**, **Clone from Hub**, **Open Folder**, **Import File**) and **Open in browser**. **☰** hides and shows this column.
+On the left are your projects, then **My account**, **ConfigMagic Settings**, **Projects** (tabs: **Remote-Only**, **Local-Remote**, **Local-Only**, **Open Folder**, **Import File**) and **Open in browser**. **☰** hides and shows this column.
 
 A project has three tabs: **Local** (the copy on this computer; a project opens on it), **Remote** (the project on the server) and **Settings** (this project’s **Auto-sync**). Local and Remote each show what the project holds (tickets, wiki, files, history and so on, [below](#what-local-and-remote-show)), with **Local Admin** or **Hub Admin** at the end of the row (**Open folder with**, to use another program for this project’s folder, is in **Local Admin**). Settings for the whole app are under **ConfigMagic Settings**, below **My account**.
 
@@ -31,11 +31,11 @@ Under **My account** in the menu, one list opens the projects cloned on this com
 
 If the project is behind the team's sign-in, **sign in once first**: **My account**, the first button on the left, then **Sign in**, and approve in the browser. One sign-in serves all of ConfigMagic's sites. For another server, open **Another server** there.
 
-Press **New, Open or Import Project**, then the **Clone from Hub** tab. Your projects on the server are listed there once you have signed in. To clone by address instead, type the project's name first: the address below is filled in for you (`https://hub.configmagic.com/f/` followed by the name, for instance `https://hub.configmagic.com/f/sviatlana`). Names become plain lower-case file names (letters, digits, `.` `_` `-`). To clone from another server, edit the address, or change the starting server in **Settings → Server for Clone**. Then **Clone**; the project appears in the list.
+Press **Projects**; the **Remote-Only** tab comes first. Your projects on the server are listed there once you have signed in. To clone by address instead, type the project's name first: the address below is filled in for you (`https://hub.configmagic.com/f/` followed by the name, for instance `https://hub.configmagic.com/f/sviatlana`). Names become plain lower-case file names (letters, digits, `.` `_` `-`). To clone from another server, edit the address, or change the starting server in **Settings → Server for Clone**. Then **Clone**; the project appears in the list.
 
 If a project’s folder or repository file disappears from your computer, open the project and go to its **Remote** tab. **Restore from the file** opens the folder again from the repository file when that is still there (with what you had not sent yet); else **Clone from server** fetches the project again.
 
-To start a project that does not exist on the server yet, tick **Also ask to create on Hub** on the **New Local Project** tab (or use *Sites → Create a project on the server*). It opens the server's creation page in your browser; once it is created, come back and clone it by name.
+To start a project that does not exist on the server yet, press **New** on the **Local-Remote** tab, where **Also ask to create on Hub** is already ticked (or use *Sites → Create a project on the server*). It opens the server's creation page in your browser; once it is created, come back and clone it by name.
 
 **Managing the list.** *File → Manage projects…* shows every project the app knows (the list is kept in `~/.configmagic/groups.json`). You can rename a project, point it at another folder (after moving the folder by hand, for example) or forget it. Forgetting only removes it from the list; the folder and the repository stay on disk. A project whose folder has gone is flagged.
 

@@ -15,11 +15,12 @@ ConfigMagic
 │   │   │                                 sync interval, updates, CMDB, Orders, Fossil
 │   │   └── [Hub-Wide Settings]           open the Hub’s administration,
 │   │                                     administration site, server for clone
-│   ├── New, Open or Import Project
-│   │   ├── [New Local Project]     “Also ask to create on Hub”
-│   │   ├── [Clone from Hub]        your projects, or by address
-│   │   ├── [Open Folder]
-│   │   └── [Import File]
+│   ├── Projects
+│   │   ├── [Remote-Only]    on the Hub, not here: New · Set Hub · Open · Clone · by address
+│   │   ├── [Local-Remote]   here, syncing: New · Set Hub · folder root · Open · Import
+│   │   ├── [Local-Only]     here only: New · folder root · Open · Import
+│   │   ├── [Open Folder]    server address and “Also ask to create on Hub” are optional
+│   │   └── [Import File]    the same two options
 │   └── Open in browser
 │
 ├── A project

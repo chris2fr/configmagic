@@ -644,5 +644,20 @@
  "Hub-Wide Settings": "Réglages de tout le Hub",
  "What applies to the whole Hub (its administrators, requests for new projects, the skin of all projects) is managed on its administration pages.": "Ce qui vaut pour tout le Hub (ses administrateurs, les demandes de nouveaux projets, l’habillage de tous les projets) se gère sur ses pages d’administration.",
  "Open the Hub’s administration": "Ouvrir l’administration du Hub",
- "Offline: it will sync when the server can be reached.": "Hors ligne : la synchronisation se fera quand le serveur sera joignable."
+ "Offline: it will sync when the server can be reached.": "Hors ligne : la synchronisation se fera quand le serveur sera joignable.",
+ "Remote-Only": "Sur le Hub seulement",
+ "Local-Remote": "Ici et sur le serveur",
+ "Local-Only": "Ici seulement",
+ "Remote-Only Projects…": "Projets sur le Hub seulement…",
+ "Projects on your Hub that are not on this computer.": "Les projets de votre Hub qui ne sont pas sur cet ordinateur.",
+ "Projects on this computer that sync with a server.": "Les projets de cet ordinateur qui se synchronisent avec un serveur.",
+ "Projects that exist only on this computer.": "Les projets qui n’existent que sur cet ordinateur.",
+ "New": "Nouveau",
+ "Set Hub": "Choisir le Hub",
+ "Set local default folder root": "Dossier local par défaut",
+ "Import from File": "Importer un fichier",
+ "Server address (optional)": "Adresse sur le serveur (facultative)",
+ "No project here syncs with a server yet.": "Aucun projet d’ici ne se synchronise encore avec un serveur.",
+ "No local-only project.": "Aucun projet seulement local.",
+ "folder missing": "dossier introuvable"
 }

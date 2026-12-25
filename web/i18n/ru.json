@@ -644,5 +644,20 @@
  "Hub-Wide Settings": "Настройки всего Hub",
  "What applies to the whole Hub (its administrators, requests for new projects, the skin of all projects) is managed on its administration pages.": "То, что относится ко всему Hub (его администраторы, запросы новых проектов, оформление всех проектов), настраивается на его страницах администрирования.",
  "Open the Hub’s administration": "Открыть администрирование Hub",
- "Offline: it will sync when the server can be reached.": "Нет связи: синхронизация пройдёт, когда сервер станет доступен."
+ "Offline: it will sync when the server can be reached.": "Нет связи: синхронизация пройдёт, когда сервер станет доступен.",
+ "Remote-Only": "Только на Hub",
+ "Local-Remote": "Здесь и на сервере",
+ "Local-Only": "Только здесь",
+ "Remote-Only Projects…": "Проекты только на Hub…",
+ "Projects on your Hub that are not on this computer.": "Проекты вашего Hub, которых нет на этом компьютере.",
+ "Projects on this computer that sync with a server.": "Проекты на этом компьютере, синхронизируемые с сервером.",
+ "Projects that exist only on this computer.": "Проекты, существующие только на этом компьютере.",
+ "New": "Новый",
+ "Set Hub": "Выбрать Hub",
+ "Set local default folder root": "Папка по умолчанию",
+ "Import from File": "Импорт из файла",
+ "Server address (optional)": "Адрес на сервере (необязательно)",
+ "No project here syncs with a server yet.": "Пока ни один проект здесь не синхронизируется с сервером.",
+ "No local-only project.": "Нет чисто локальных проектов.",
+ "folder missing": "папка не найдена"
 }
