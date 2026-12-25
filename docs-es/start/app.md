@@ -121,6 +121,10 @@ La interfaz está en inglés, francés, ruso, árabe (desde la versión 0.3.0 en
 
 **«Acceso denegado» al clonar o sincronizar.** El servidor respondió, pero no para usted. La aplicación muestra a quién vio (su correo y cuenta de Fossil, por su sesión), qué se rechazó (leer, copiar, enviar cambios) y una solicitud preparada. **Copie la solicitud** y envíela a quien lleva ese servidor, que le añadirá en el [sitio de administración](../admin/site.md). Si en cambio dice que la sesión no se aceptó, use **Mi cuenta** de nuevo y compruebe su contraseña de Fossil si guarda una.
 
+## En el navegador
+
+`https://hub.configmagic.com/app/` (desde la v0.4.6) es la misma interfaz para sus proyectos del Hub, sin instalar nada: el lado **Remoto** y el **Chat**. Lo que necesita una copia en su equipo no está.
+
 ## Lo que muestran Local y Remoto { #what-local-and-remote-show }
 
 Al pasar de **Local** a **Remoto** y viceversa se conserva la vista en la que está (desde la v0.4.6); el **Chat** es una pestaña propia a la derecha del todo, presente cuando el proyecto tiene servidor; al salir de ella vuelve a la vista en la que estaba.

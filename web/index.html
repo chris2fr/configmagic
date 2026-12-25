@@ -561,6 +561,11 @@ const desktopCalls = {
   setting: (A, p, post) => post ? A.SetSetting(p.group, p.name, p.value) : A.Setting(p.group, p.name),
 };
 async function api(path, params = {}, post = false) {
+  // served by the hub at /app/ (hubapp.js): the hub answers, about its own projects only
+  if (window.hubCalls) {
+    if (!window.hubCalls[path]) throw new Error(t('This needs ConfigMagic on your computer.'));
+    return window.hubCalls[path](params, post);
+  }
   if (bound) {
   $('inbrowser').hidden = false;
   $('inbrowser').onclick = guard(async () => { const r = await api('browser'); toast(r.text); });
@@ -1090,7 +1095,7 @@ async function drawBase(quiet = false) {
 
 function fileButtons(page) {
   const name = page.name.split('/').pop();
-  if (!bound) return el('p', {}, el('a', { href: '/api/basefile?' + new URLSearchParams({ group: base.group, server: base.server, where: base.where, ref: page.ref || '', name: page.name }), download: name }, t('Save a copy')));
+  if (!bound) return el('p', {}, el('a', { href: window.hubFileURL ? window.hubFileURL(base.server, page.ref, page.name) : '/api/basefile?' + new URLSearchParams({ group: base.group, server: base.server, where: base.where, ref: page.ref || '', name: page.name }), download: name }, t('Save a copy')));
   const get = open => guard(async () => { const r = await window.go.main.App.BaseFile(base.group, base.server, base.where, page.ref || '', page.name, open); if (r && r.saved) toast(t('Saved') + ' ' + r.saved); });
   return el('div', { class: 'row' }, /\.(pdf|png|jpe?g|gif|webp|txt|md|csv|od[tsp]|docx|xlsx|pptx)$/i.test(page.name) ? btn(t('Open'), get(true)) : null, btn(t('Save a copy'), get(false)));
 }
@@ -1571,8 +1576,7 @@ function showRemoteOnly({ title, remote, note: said, clone, label, needs, file }
     <div class="row">${clone ? `<button type="button" class="primary" id="clonelocal">${t(label || 'Clone from server')}</button>` : ''}${file ? `<button type="button" id="usefile">${t('Open existing .fossil file')}</button>` : ''}</div>
     </div>
     <div class="panel" role="tabpanel" id="panel-server" aria-labelledby="tab-server" tabindex="0" hidden>
-    ${remote ? `<p class="muted"><code>${esc(remote)}</code></p>` : ''}
-    <div class="row"><button type="button" id="managegone">${t('Manage projects…')}</button>${remote ? `<button type="button" id="remoteui" style="margin-inline-start:auto">${t('Fossil UI')}</button>` : ''}</div>
+    <div class="row"><button type="button" id="managegone">${t('Manage projects…')}</button></div>
     <div id="remote-base" data-only="1">${basePanel()}</div>
     </div>
     ${psWindow(title, `<h2>${t('Auto-sync')}</h2>
@@ -1580,7 +1584,6 @@ function showRemoteOnly({ title, remote, note: said, clone, label, needs, file }
   applyI18n($('main'));
   if (clone) $('clonelocal').onclick = guard(clone);
   if (file) $('usefile').onclick = guard(file);
-  if (remote) $('remoteui').onclick = () => openURL(remote);
   autosyncNeeds(needs || []);
   $('managegone').onclick = guard(() => openManage());
   wireProjectSettings(title);
@@ -2702,6 +2705,8 @@ function showHubProjects() {
   // without a sign-in there is no group or private project to show
   for (const v of ['protected', 'private']) document.querySelector(`#hubtabs [data-vis="${v}"]`).hidden = !signedIn;
   let pane = hubPane || (localList.length ? 'local' : 'public');
+  // on the hub itself: the first kind of project the person has
+  if (!hubPane && window.hubCalls) pane = ['private', 'protected'].find(v => serverList.some(p => (p.visibility || 'private') === v)) || 'public';
   if (!signedIn && (pane === 'protected' || pane === 'private')) pane = 'public';
   document.querySelectorAll('#hubtabs [data-vis]').forEach(b => b.setAttribute('aria-selected', b.dataset.vis === pane));
   document.querySelectorAll('#paneacts [data-act]').forEach(b => { b.hidden = !b.dataset.pane.split(' ').includes(pane); });
@@ -2843,7 +2848,7 @@ $('about-sites').onclick = e => { e.preventDefault(); doAction('sites'); };
 document.querySelectorAll('[data-site]').forEach(a => a.onclick = e => { e.preventDefault(); doAction(a.dataset.site); });
 
 // Heartbeat for the "Open in browser" mode: the server stops once this page is closed.
-if (!bound) {
+if (!bound && !window.hubCalls) {
   const ping = () => fetch('/api/ping').catch(() => {});
   ping(); setInterval(ping, 5000);
   addEventListener('pagehide', () => fetch('/api/bye', { method: 'POST', keepalive: true, headers: { 'X-Requested-With': 'configmagic' } }).catch(() => {}));

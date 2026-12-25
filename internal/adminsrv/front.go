@@ -263,16 +263,16 @@ func (s *Server) frontHome(w http.ResponseWriter, r *http.Request, email string)
 
 // homeWords are the words of the front page, the desktop's where it has the same thing.
 var homeWords = map[string]map[string]string{
-	"en": {Public: "Public", Protected: "Group", Private: "Private", "h" + Public: "Projects on the Hub anyone may read", "h" + Protected: "Projects on the Hub shared with a group of people", "h" + Private: "Projects on the Hub only named people may see",
+	"en": {"here": "Open ConfigMagic here", Public: "Public", Protected: "Group", Private: "Private", "h" + Public: "Projects on the Hub anyone may read", "h" + Protected: "Projects on the Hub shared with a group of people", "h" + Private: "Projects on the Hub only named people may see",
 		"signin": "Log in to Hub", "signout": "Sign out", "app": "Open in ConfigMagic", "access": "Access", "ask": "Ask for access", "new": "Create a project", "none": "None yet.", "kinds": "Kinds of project",
 		"reader": "reader", "contributor": "contributor", "administrator": "administrator", "visitor": "not yet yours"},
-	"fr": {Public: "Public", Protected: "Groupe", Private: "Privés", "h" + Public: "Projets du Hub que tout le monde peut lire", "h" + Protected: "Projets du Hub partagés avec un groupe de personnes", "h" + Private: "Projets du Hub que seules les personnes nommées peuvent voir",
+	"fr": {"here": "Ouvrir ConfigMagic ici", Public: "Public", Protected: "Groupe", Private: "Privés", "h" + Public: "Projets du Hub que tout le monde peut lire", "h" + Protected: "Projets du Hub partagés avec un groupe de personnes", "h" + Private: "Projets du Hub que seules les personnes nommées peuvent voir",
 		"signin": "Se connecter au Hub", "signout": "Se déconnecter", "app": "Ouvrir dans ConfigMagic", "access": "Accès", "ask": "Demander l’accès", "new": "Créer un projet", "none": "Aucun pour l’instant.", "kinds": "Sortes de projets",
 		"reader": "lecture", "contributor": "contribution", "administrator": "administration", "visitor": "pas encore à vous"},
-	"ru": {Public: "Публичные", Protected: "Группа", Private: "Личные", "h" + Public: "Проекты на Hub, которые может читать любой", "h" + Protected: "Проекты на Hub, доступные группе людей", "h" + Private: "Проекты на Hub, видимые только названным людям",
+	"ru": {"here": "Открыть ConfigMagic здесь", Public: "Публичные", Protected: "Группа", Private: "Личные", "h" + Public: "Проекты на Hub, которые может читать любой", "h" + Protected: "Проекты на Hub, доступные группе людей", "h" + Private: "Проекты на Hub, видимые только названным людям",
 		"signin": "Войти в Hub", "signout": "Выйти", "app": "Открыть в ConfigMagic", "access": "Доступ", "ask": "Запросить доступ", "new": "Создать проект", "none": "Пока нет.", "kinds": "Виды проектов",
 		"reader": "чтение", "contributor": "участник", "administrator": "администратор", "visitor": "пока не ваш"},
-	"es": {Public: "Público", Protected: "Grupo", Private: "Privado", "h" + Public: "Proyectos del Hub que cualquiera puede leer", "h" + Protected: "Proyectos del Hub compartidos con un grupo de personas", "h" + Private: "Proyectos del Hub que solo ven las personas designadas",
+	"es": {"here": "Abrir ConfigMagic aquí", Public: "Público", Protected: "Grupo", Private: "Privado", "h" + Public: "Proyectos del Hub que cualquiera puede leer", "h" + Protected: "Proyectos del Hub compartidos con un grupo de personas", "h" + Private: "Proyectos del Hub que solo ven las personas designadas",
 		"signin": "Iniciar sesión en el Hub", "signout": "Cerrar sesión", "app": "Abrir en ConfigMagic", "access": "Acceso", "ask": "Pedir acceso", "new": "Crear un proyecto", "none": "Ninguno todavía.", "kinds": "Clases de proyectos",
 		"reader": "lectura", "contributor": "contribución", "administrator": "administración", "visitor": "aún no es suyo"},
 }
@@ -326,6 +326,7 @@ func (s *Server) frontHomePage(w http.ResponseWriter, r *http.Request, email str
 		b.WriteString(`<p><a href="configmagic://connect?server=` + html.EscapeString(url.QueryEscape(s.cfg.PublicURL)) + `">` + words["app"] + `</a></p>`)
 	}
 	if s.hub && email != "" {
+		b.WriteString(`<p><a class="big" href="/app/">` + words["here"] + `</a></p>`)
 		console := ""
 		if s.console {
 			console = ` · <a href="/console/">Console</a>`

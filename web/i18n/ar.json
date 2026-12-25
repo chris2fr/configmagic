@@ -774,5 +774,6 @@
   "Home": "الرئيسية",
   "%s Home": "الصفحة الرئيسية: %s",
   "This project has no front page yet: a wiki page named “index” is shown here.": "ليس لهذا المشروع صفحة رئيسية بعد: تظهر هنا صفحة الويكي المسماة «index».",
-  "Chat with the others on this project, on the server": "الدردشة مع الآخرين في هذا المشروع، على الخادم"
+  "Chat with the others on this project, on the server": "الدردشة مع الآخرين في هذا المشروع، على الخادم",
+  "This needs ConfigMagic on your computer.": "يتطلب هذا ConfigMagic على حاسوبك."
 }

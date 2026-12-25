@@ -92,6 +92,12 @@ func TestHubPaths(t *testing.T) {
 		{"/admin/access", "new@example.org", 307, "/admin/permissions"},
 		{"/admin/", "", 401, ""},
 		{"/admin/api/whoami", "", 401, ""},
+		// the desktop's interface over the hub's projects
+		{"/app/", "boss@example.org", 200, `<script src="hubapp.js"></script>`},
+		{"/app/hubapp.js", "boss@example.org", 200, "window.hubCalls"},
+		{"/app", "boss@example.org", 301, ""},
+		{"/app/other", "boss@example.org", 404, ""},
+		{"/app/", "", 401, ""},
 	} {
 		w := get(c.path, c.who)
 		if w.Code != c.code || !strings.Contains(w.Body.String(), c.holds) {

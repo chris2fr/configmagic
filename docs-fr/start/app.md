@@ -122,6 +122,10 @@ L'interface existe en anglais, en français, en russe et, à partir de la versio
 
 **« Accès refusé » au clonage ou à la synchronisation.** Le serveur a répondu, mais pas en votre faveur. L'application montre qui il a vu (votre e-mail et votre compte Fossil, d'après votre connexion), ce qui a été refusé (lire, copier, envoyer des changements) et une demande toute prête. **Copiez la demande** et envoyez-la à la personne qui gère ce serveur ; elle vous ajoute dans le [site d'administration](../admin/site.md). Si c'est la connexion qui n'a pas été acceptée, utilisez à nouveau **Mon compte**, et vérifiez votre mot de passe Fossil si vous en gardez un.
 
+## Dans le navigateur
+
+`https://hub.configmagic.com/app/` (depuis la v0.4.6) est la même interface pour vos projets du Hub, sans rien installer : le côté **Distant** et le **Chat**. Ce qui demande une copie sur votre ordinateur n’y est pas.
+
 ## Ce que montrent Local et Distant
 
 Passer de **Local** à **Distant** et inversement garde la vue où vous êtes (depuis la v0.4.6) ; le **Chat** est un onglet à part, tout à droite, présent quand le projet a un serveur ; en le quittant on retrouve la vue où l’on était.

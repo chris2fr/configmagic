@@ -10,6 +10,7 @@ import (
 
 	"github.com/chris2fr/configmagic/internal/auth"
 	"github.com/chris2fr/configmagic/internal/core"
+	"github.com/chris2fr/configmagic/web"
 )
 
 // ConfigMagic Hub: every part of the server behind one address. The front door answers at the
@@ -83,6 +84,8 @@ func (s *Server) HubHandler(console http.Handler) (http.Handler, error) {
 		return rest == "/" || rest == "/connect" || (strings.HasPrefix(rest, "/p/") && !strings.HasSuffix(rest, "/permissions") && projectPage(strings.TrimPrefix(rest, "/p")))
 	}, s.mayUseAdminPage))
 	mux.HandleFunc("/admin", to("/admin/", http.StatusMovedPermanently))
+	mux.HandleFunc("/app/", s.appPage)
+	mux.HandleFunc("/app", to("/app/", http.StatusMovedPermanently))
 	if console != nil {
 		mux.Handle("/console/", s.hubSection("/console", console, projectPageOrRoot, nil))
 		mux.HandleFunc("/console", to("/console/", http.StatusMovedPermanently))
@@ -107,6 +110,33 @@ func (s *Server) HubHandler(console http.Handler) (http.Handler, error) {
 	mux.Handle("/", front)
 	return mux, nil
 }
+
+// appPage is /app/: the desktop app's interface for the projects on this hub.
+func (s *Server) appPage(w http.ResponseWriter, r *http.Request) {
+	switch r.URL.Path {
+	case "/app/hubapp.js":
+		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-cache")
+		_, _ = w.Write(web.HubApp)
+		return
+	case "/app/":
+	default:
+		http.NotFound(w, r)
+		return
+	}
+	if _, ok := s.identity(r); !ok {
+		if ch, ok := s.cfg.Auth.(auth.Challenger); ok && ch.Challenge(w, r) {
+			return
+		}
+		http.Error(w, "sign in through the team's single sign-on", http.StatusUnauthorized)
+		return
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	_, _ = w.Write(appIndex)
+}
+
+var appIndex = bytes.Replace(web.Index, []byte("<body>\n"), []byte("<body>\n<script src=\"hubapp.js\"></script>\n"), 1)
 
 func projectPageOrRoot(p string) bool { return p == "/" || projectPage(p) }
 

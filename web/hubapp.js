@@ -1,0 +1,75 @@
+// The desktop interface served by the hub at /app/: the projects on the server, and nothing of
+// "this computer". Loaded before the page's own script, it answers the page's requests from the
+// hub's API; what only a computer can do is not offered.
+'use strict';
+(() => {
+  document.documentElement.classList.add('hubapp');
+  const style = document.createElement('style');
+  style.textContent = '.hubapp :is(#menubar, #tab-changes, #panel-changes, #hubtabs [data-vis="local"], #paneacts [data-act]:not([data-act="hubnew"]):not(#refresh), #hubchange, #prefs, #managegone, [data-add="local"], [data-add="open"], [data-add="import"], #me-local, h2:has(+ #me-local), #clonelocal, #usefile) { display: none !important; }';
+  document.head.append(style);
+
+  const api = async (path, params, body) => {
+    const q = new URLSearchParams(params || {}).toString();
+    const r = await fetch('/admin/api/' + path + (q ? '?' + q : ''), body ? { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'configmagic' }, body: JSON.stringify(body) } : {});
+    const j = await r.json().catch(() => ({ error: r.statusText }));
+    return { status: r.status, data: j };
+  };
+  const must = async (...a) => {
+    const { status, data } = await api(...a);
+    if (status !== 200) throw new Error(data.error || 'the server refused the request');
+    return data;
+  };
+  let who, projects = [];
+  const whoami = () => who || (who = must('whoami').catch(e => { who = null; throw e; }));
+  const list = async () => {
+    projects = (await must('projects')).projects.map(p => ({ name: p.name, path: p.name, description: p.description || '', url: p.clone_url || location.origin + '/f/' + p.name, visibility: p.visibility }));
+    return { server: location.origin + '/f/', sign_in: false, projects, ask: [] };
+  };
+  const RECENT = 'cm_app_recent';
+  const recent = name => {
+    let l = [];
+    try { l = JSON.parse(localStorage.getItem(RECENT)) || []; } catch (e) {}
+    if (name) { l = [name, ...l.filter(x => x !== name)].slice(0, 6); localStorage.setItem(RECENT, JSON.stringify(l)); }
+    return l.map(n => ({ name: n, server: n }));
+  };
+  const open = url => { window.open(url, '_blank', 'noopener'); return {}; };
+
+  window.hubCalls = {
+    groups: async () => [],
+    serverprojects: list,
+    ssohosts: async () => [{ host: location.host, team: true, state: 'signed-in', who: (await whoami()).email }],
+    ssologout: async () => { location.href = '/logout'; return {}; },
+    prefs: async () => ({ sync_minutes: 15, inventory: false, orders: false, version: (await whoami()).version, clone_base: location.origin + '/f/' }),
+    newversion: async () => ({}),
+    startlink: async () => ({}),
+    socketoffer: async () => ({ offered: false }),
+    openurl: async p => open(p.url),
+    requestopen: async () => open('/admin/permissions/new'),
+    baseinfo: async p => {
+      const found = projects.find(x => x.path === p.server);
+      return { remote: found ? found.url : '', local: false };
+    },
+    work: async p => {
+      if (p.op === 'recent') return recent(p.body && p.body.server);
+      if (p.op === 'hubadmin') { const w = await whoami(); return { admin: w.global || w.projects.length > 0 }; }
+      if (p.op === 'publicprojects') return [];
+      throw new Error('this needs ConfigMagic on your computer');
+    },
+    base: async p => {
+      const c = p.body, what = c.what;
+      const { status, data } = c.body ? await api('repo/' + what, null, { ...c.body, project: p.server }) : await api('repo/' + what, { ...c.params, project: p.server });
+      if (status === 401) return { signin: location.origin + '/admin/' };
+      if (status !== 200) throw new Error(data.error || (status === 404 ? 'the server does not have this yet: it needs a newer ConfigMagic' : 'the server refused the request'));
+      return data;
+    },
+  };
+  // a file of the project, to save: the hub sends it itself
+  window.hubFileURL = (project, ref, name) => '/admin/api/repo/' + (ref === ':uv' ? 'uv/file?' : 'download?') + new URLSearchParams({ project, ref: ref || '', name });
+  // the gear of an open project leads to its administration on the hub
+  addEventListener('click', e => {
+    if (!e.target.closest || !e.target.closest('#tab-settings')) return;
+    e.stopImmediatePropagation();
+    const title = document.querySelector('#ptitle');
+    open('/admin/' + encodeURIComponent((title && title.dataset.id) || ''));
+  }, true);
+})();

@@ -121,6 +121,10 @@ The interface is in English, French, Russian and, from version 0.3.0 on the desk
 
 **"Access denied" when I clone or sync.** The server answered, but not for you. The app shows who it saw (your e-mail and Fossil account, from your sign-in), what was refused (read, copy, send changes) and a ready-made request. **Copy the request** and send it to the person who runs that server; they add you in the [administration site](../admin/site.md). If instead it says the sign-in was not accepted, use **My account** again, and check your Fossil password if you keep one.
 
+## In the browser
+
+`https://hub.configmagic.com/app/` (from v0.4.6) is the same interface for your projects on the Hub, with nothing to install: the **Remote** side and **Chat**. What needs a copy on your computer is not there.
+
 ## What Local and Remote show
 
 Switching between **Local** and **Remote** keeps the view you are on (from v0.4.6); **Chat** is a tab of its own at the far right, there when the project has a server; leaving it brings back the view you were on.

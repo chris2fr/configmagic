@@ -9,7 +9,7 @@ import (
 	"testing/fstest"
 )
 
-//go:embed index.html admin.html admin-icon.svg console.html request.html i18n/fr.json i18n/ru.json i18n/ar.json i18n/es.json i18n/errors.fr.json i18n/errors.ru.json i18n/errors.ar.json i18n/errors.es.json
+//go:embed index.html admin.html admin-icon.svg hubapp.js console.html request.html i18n/fr.json i18n/ru.json i18n/ar.json i18n/es.json i18n/errors.fr.json i18n/errors.ru.json i18n/errors.ar.json i18n/errors.es.json
 var assets embed.FS
 
 // Languages are the interface languages besides English, in the order they are offered.
@@ -52,6 +52,9 @@ var Index = func() []byte {
 	e, _ := json.Marshal(ErrorFormats)
 	return bytes.Replace(page, []byte("/*errors*/{}"), e, 1)
 }()
+
+// HubApp is the script that turns Index into the hub's /app/.
+var HubApp, _ = assets.ReadFile("hubapp.js")
 
 // Admin is the server-side administration page.
 var Admin, _ = assets.ReadFile("admin.html")

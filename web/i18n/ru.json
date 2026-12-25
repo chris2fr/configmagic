@@ -774,5 +774,6 @@
   "Home": "Главная",
   "%s Home": "Главная: %s",
   "This project has no front page yet: a wiki page named “index” is shown here.": "У этого проекта пока нет главной страницы: здесь показывается вики-страница с именем «index».",
-  "Chat with the others on this project, on the server": "Чат с другими участниками этого проекта, на сервере"
+  "Chat with the others on this project, on the server": "Чат с другими участниками этого проекта, на сервере",
+  "This needs ConfigMagic on your computer.": "Для этого нужен ConfigMagic на вашем компьютере."
 }
