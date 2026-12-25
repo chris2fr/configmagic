@@ -25,7 +25,9 @@ func TestWaitForChange(t *testing.T) {
 		t.Errorf("unchanged: %q %v", again, took)
 	}
 	waitHold = 20 * time.Second
+	changed := make(chan struct{})
 	go func() {
+		defer close(changed) // the answer may come before the writing is over
 		time.Sleep(200 * time.Millisecond)
 		if err := s.setVisibility("sviatlana", Protected); err != nil {
 			t.Error(err)
@@ -34,6 +36,7 @@ func TestWaitForChange(t *testing.T) {
 	if _, after, took := ask("boss@example.org", first); after == first || took > 10*time.Second {
 		t.Errorf("changed: %q %v", after, took)
 	}
+	<-changed
 	if code, _, _ := ask("stranger@example.org", ""); code != 403 {
 		t.Errorf("a stranger watched it: %d", code)
 	}
