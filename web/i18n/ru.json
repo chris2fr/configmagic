@@ -662,5 +662,9 @@
  "folder missing": "папка не найдена",
  "Project Settings": "Настройки проекта",
  "Back to ConfigMagic’s own screens": "Вернуться к экранам ConfigMagic",
- "← ConfigMagic": "← ConfigMagic"
+ "← ConfigMagic": "← ConfigMagic",
+ "Recent projects": "Недавние проекты",
+ "on the server": "на сервере",
+ "on this computer": "на этом компьютере",
+ "This project is not among those the server offers you now.": "Этого проекта сейчас нет среди тех, что предлагает вам сервер."
 }

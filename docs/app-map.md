@@ -6,7 +6,7 @@ Every screen of the desktop app, and the tabs inside each. The same screens open
 ConfigMagic
 │
 ├── Left column
-│   ├── Start screen ............... click the logo
+│   ├── Start screen ............... click the logo, recent projects
 │   ├── My account ................. sign in, sign out, another server
 │   ├── Projects cloned here ....... opens a project            ↻ rereads both lists
 │   ├── Available on the server .... opens a project not here yet

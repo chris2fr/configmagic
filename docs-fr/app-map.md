@@ -6,7 +6,7 @@ Tous les écrans de l’application de bureau, et les onglets de chacun. Les mê
 ConfigMagic
 │
 ├── Colonne de gauche
-│   ├── Écran d’accueil ............ cliquer sur le logo
+│   ├── Écran d’accueil ............ cliquer sur le logo, projets récents
 │   ├── Mon compte ................. se connecter, se déconnecter, autre serveur
 │   ├── Projets clonés ici ......... ouvre un projet            ↻ relit les deux listes
 │   ├── Disponibles sur le serveur . ouvre un projet pas encore ici
