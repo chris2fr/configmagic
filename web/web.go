@@ -9,11 +9,11 @@ import (
 	"testing/fstest"
 )
 
-//go:embed index.html admin.html admin-icon.svg console.html request.html i18n/fr.json i18n/ru.json i18n/ar.json i18n/errors.fr.json i18n/errors.ru.json i18n/errors.ar.json
+//go:embed index.html admin.html admin-icon.svg console.html request.html i18n/fr.json i18n/ru.json i18n/ar.json i18n/es.json i18n/errors.fr.json i18n/errors.ru.json i18n/errors.ar.json i18n/errors.es.json
 var assets embed.FS
 
 // Languages are the interface languages besides English, in the order they are offered.
-var Languages = []string{"fr", "ru", "ar"}
+var Languages = []string{"fr", "ru", "ar", "es"}
 
 // Translations maps a language code to its translation: English text -> that language's
 // text. Each lives in i18n/<code>.json, the one place translations are kept (the page

@@ -73,6 +73,7 @@ func (a *App) menu(lang string) *menu.Menu {
 	l.AddText("Français", nil, send("lang-fr"))
 	l.AddText("Русский", nil, send("lang-ru"))
 	l.AddText("العربية", nil, send("lang-ar"))
+	l.AddText("Español", nil, send("lang-es"))
 	th := v.AddSubmenu(tr("Theme"))
 	th.AddText(tr("System"), nil, send("theme-system"))
 	th.AddText(tr("Light"), nil, send("theme-light"))
