@@ -237,4 +237,5 @@
     <string name="public_web">Voir les projets publics dans le navigateur</string>
     <string name="ask_new">Demander un nouveau projet</string>
     <string name="account">Compte</string>
+    <string name="language">Langue</string>
 </resources>

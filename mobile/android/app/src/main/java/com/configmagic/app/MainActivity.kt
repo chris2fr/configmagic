@@ -33,7 +33,6 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.navigation.NavigationView
 import java.io.File
 import java.io.IOException
@@ -83,9 +82,6 @@ class MainActivity : AppCompatActivity() {
             chosen(item.itemId)
             true
         }
-        drawer.addDrawerListener(object : DrawerLayout.SimpleDrawerListener() {
-            override fun onDrawerSlide(drawerView: View, slideOffset: Float) = fitLanguages()
-        })
         browser()
         pull.setOnRefreshListener { refresh?.invoke() ?: run { pull.isRefreshing = false } }
         linked = link(intent)
@@ -278,10 +274,6 @@ class MainActivity : AppCompatActivity() {
             Unit
         }
         val state = answer.optString("state")
-        c.addView(languageRow().apply { setPadding(0, 0, 0, 0) }, android.widget.LinearLayout.LayoutParams(-2, -2).apply {
-            gravity = android.view.Gravity.CENTER_HORIZONTAL
-            topMargin = c.dp(12)
-        })
         if (state == "ok") recent(c)
         if (state == "signin") c.button(getString(R.string.log_in_hub), true) { logIn() }.apply {
             textSize = 22f
@@ -307,9 +299,13 @@ class MainActivity : AppCompatActivity() {
 
     private fun logIn() = signIn(adminServer()) { home() }
 
-    /** Settings and the account, at the top right of the opening screen. */
+    /** Language, settings and account at the top right of the opening screen, as in the desktop app. */
     private fun icons(answer: JSONObject) {
         bar.menu.clear()
+        bar.menu.add(R.string.language).setIcon(R.drawable.ic_language).apply { setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS) }
+            .setOnMenuItemClickListener { chooseLanguage(); true }
+        bar.menu.add(R.string.settings).setIcon(R.drawable.ic_settings).apply { setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS) }
+            .setOnMenuItemClickListener { settings(); true }
         bar.menu.add(R.string.account).setIcon(R.drawable.ic_person).apply { setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS) }
             .setOnMenuItemClickListener {
                 if (answer.optString("state") != "ok") logIn()
@@ -317,8 +313,6 @@ class MainActivity : AppCompatActivity() {
                     .setPositiveButton(android.R.string.ok, null).setNegativeButton(R.string.sign_out) { _, _ -> signOut() }.show()
                 true
             }
-        bar.menu.add(R.string.settings).setIcon(R.drawable.ic_settings).apply { setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS) }
-            .setOnMenuItemClickListener { settings(); true }
     }
 
     /** Forget the sign-in kept in this app. */
@@ -501,37 +495,16 @@ class MainActivity : AppCompatActivity() {
 
     // ---- menus ----
 
-    /** EN FR RU ES at the top of the application's drawer, as in the desktop app's side bar. */
-    private val languages: View by lazy { languageRow() }
-
-    private fun languageRow(): MaterialButtonToggleGroup {
-        val row = MaterialButtonToggleGroup(this).apply {
-            isSingleSelection = true
-            isSelectionRequired = true
-            val pad = (16 * resources.displayMetrics.density).toInt()
-            setPadding(pad, pad, pad, pad / 2)
-        }
-        val now = resources.configuration.locales[0].language
-        listOf("en", "fr", "ru", "es").forEach { tag ->
-            val b = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle)
-            b.id = View.generateViewId()
-            b.text = tag.uppercase()
-            row.addView(b)
-            if (tag == now || (tag == "en" && now !in listOf("fr", "ru", "es"))) row.check(b.id)
-            b.setOnClickListener {
-                drawer.closeDrawer(GravityCompat.START)
+    /** The languages by their own names, the one in use marked. */
+    private fun chooseLanguage() {
+        val tags = arrayOf("en", "fr", "ru", "es")
+        val now = tags.indexOf(resources.configuration.locales[0].language).coerceAtLeast(0)
+        MaterialAlertDialogBuilder(this).setTitle(R.string.language)
+            .setSingleChoiceItems(arrayOf("English", "Français", "Русский", "Español"), now) { dialog, i ->
+                dialog.dismiss()
                 // draws the app again, in that language
-                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
-            }
-        }
-        return row
-    }
-
-    /** With a header, the side menu leaves it to the header to keep clear of the status bar. */
-    private fun fitLanguages() {
-        val top = ViewCompat.getRootWindowInsets(drawer)?.getInsets(WindowInsetsCompat.Type.statusBars())?.top ?: 0
-        val pad = (16 * resources.displayMetrics.density).toInt()
-        if (languages.paddingTop != pad + top) languages.setPadding(pad, pad + top, pad, pad / 2)
+                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tags[i]))
+            }.show()
     }
 
     /** At the top of a repository's menu: an arrow in a circle that closes it, and its name. */
@@ -589,8 +562,6 @@ class MainActivity : AppCompatActivity() {
             if (requestPage().isNotEmpty()) m.add(2, ASK, Menu.NONE, R.string.ask_protected)
             return
         }
-        menu.addHeaderView(languages)
-        fitLanguages()
         m.add(1, HOME, Menu.NONE, R.string.home)
         val list = projects()
         if (list.isNotEmpty()) {
