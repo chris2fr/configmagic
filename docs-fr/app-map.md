@@ -28,17 +28,17 @@ ConfigMagic
 │   │   ├── ← ConfigMagic
 │   │   ├── Tickets · Wiki · Forum · Téléchargements · Fichiers · Historique · Branches · Étiquettes
 │   │   ├── Chat (Distant seulement) · CMDB (Local seulement, alpha)
-│   │   ├── Administration locale (Local) ou Administration du Hub (Distant)
+│   │   ├── Local Admin (Local) ou Hub Admin (Distant)
 │   │   └── Réglages du projet
 │   ├── Bouton Synchroniser et mode automatique (en haut à droite)
 │   ├── [Distant] .................... le projet sur le serveur (Relier au Hub, s’il n’y en a pas)
 │   ├── [Local] ...................... la copie de cet ordinateur (Cloner, si elle manque)
 │   │   ├── Fichiers → Répertoire de travail : Fichiers · Ajouter · Valider · Branches et étiquettes
-│   │   └── Administration locale → fichier de dépôt, utilisateur par défaut, fichiers
+│   │   └── Local Admin → fichier de dépôt, utilisateur par défaut, fichiers
 │   │                               ignorés, ouvrir le dossier avec, copier, déplacer
 │   └── Fenêtre du projet
 │       ├── [Réglages du projet] ..... détails, thème, synchronisation, cet ordinateur
-│       └── [Administration du Hub] .. Adresse · Envoi-réception · Comptes ·
+│       └── [Hub Admin] .. Adresse · Envoi-réception · Comptes ·
 │                                      Demandes d’accès · Ouvrir dans hub.configmagic.com/admin
 │
 └── Menus (Fichier, Affichage, Sites, Aide)   les mêmes écrans, plus Gérer les projets et À propos

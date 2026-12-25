@@ -15,7 +15,7 @@ configmagic skin apply sviatlana --lang fr --wiki
 
 Dans le dossier d'un projet, on peut omettre le nom : `configmagic skin apply --lang fr` (et `skin status`, `skin restore`) agit sur le projet auquel appartient ce dossier. Hors de tout projet, sans nom ni `--repo`, la commande le dit et s'arrête.
 
-Dans l'application de bureau et dans `configmagic gui`, ouvrez un projet et utilisez **Local → Administration locale → Thème** (le fichier de dépôt de cet ordinateur) ou **Distant → Administration du Hub → Thème** (le projet sur le serveur, pour ses administrateurs) : la ligne d'état, la langue, les pages wiki de départ, la page d'accueil, **Aperçu**, **Appliquer le thème** et **Rétablir le thème précédent**, comme les commandes.
+Dans l'application de bureau et dans `configmagic gui`, ouvrez un projet et utilisez **Local → Local Admin → Thème** (le fichier de dépôt de cet ordinateur) ou **Distant → Hub Admin → Thème** (le projet sur le serveur, pour ses administrateurs) : la ligne d'état, la langue, les pages wiki de départ, la page d'accueil, **Aperçu**, **Appliquer le thème** et **Rétablir le thème précédent**, comme les commandes.
 
 Sur un serveur, sur un fichier de dépôt :
 
