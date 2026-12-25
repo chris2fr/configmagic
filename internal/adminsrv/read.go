@@ -727,7 +727,15 @@ func (s *Server) readRoutes(mux *http.ServeMux) {
 			}
 			switch what {
 			case "home":
-				out = map[string]any{"description": s.projectDescription(project), "can": may}
+				// Fossil's project name is the long one; the short one is the file's
+				var named []struct {
+					Value string `json:"Value"`
+				}
+				title := ""
+				if r.rows("SELECT json_object('Value',value) AS j FROM config WHERE name='project-name'", &named) == nil && len(named) > 0 {
+					title = named[0].Value
+				}
+				out = map[string]any{"title": title, "description": s.projectDescription(project), "can": may}
 			case "history":
 				var list []entry
 				list, err = r.history(may)

@@ -58,7 +58,10 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   #ptitle { grid-column:2; justify-self:center; margin:0; max-width:100%; overflow-wrap:anywhere; text-align:center; font-size:22px; padding:3px 22px; border-radius:999px; border:1px solid var(--accent); background:color-mix(in srgb, var(--accent) 14%, var(--bg)); }
   #projtools { grid-column:3; grid-row:1; justify-self:end; display:flex; gap:6px; } #projtools button.icon { display:flex; align-items:center; gap:4px; margin:0; padding:6px 9px; } #headsync[hidden] { display:none; } #projtools button.icon[hidden] { display:none; }
   #hsync:disabled svg { opacity:.4; } #mark-settings:empty { display:none; } #mark-settings { display:inline-block; min-width:1.4em; border-radius:1em; background:var(--bad, #b42318); color:#fff; font-size:12px; }
-  #ptitle[data-vis]::after { content:attr(data-vis); display:inline-block; vertical-align:middle; margin-inline-start:.8em; padding:1px 9px; border-radius:999px; background:var(--card); border:1px solid var(--line); color:var(--muted); font-size:12px; font-weight:600; }
+  #ptitle .pid { font-weight:400; font-size:15px; color:var(--muted); }
+  #ptitle .pvis { display:inline-block; vertical-align:-3px; margin-inline-start:.3em; color:var(--muted); }
+  .homebtn { display:inline-flex; align-items:center; justify-content:center; }
+  #basenav.home .homebtn svg { width:32px; height:32px; }
   #ptitle[hidden] { display:none; }
   h1 { font-size:18px; margin:0 0 12px; } h2 { font-size:14px; margin:20px 0 8px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
   .group { display:flex; justify-content:space-between; padding:8px 10px; border-radius:6px; cursor:pointer; }
@@ -974,6 +977,10 @@ async function baseWhere(where) {
     await signInAgain(new URL(home.signin).host, keep);
   }), { class: 'primary' })); return; }
   mine.can = home.can || {}; mine.ready = true;
+  const named = full => { if (full && seq === baseSeq && mine === base && $('ptitle') && $('ptitle').dataset.id) setTitle($('ptitle').dataset.id, full); };
+  if (home.title) named(home.title);
+  // a server not yet updated does not say the long name: this computer's copy does
+  else if (mine.local && mine.group) api('project', { group: mine.group }).then(r => named(r && r.name)).catch(() => {});
   drawBase();
   if (mine.where === 'remote') watchProject();
 }
@@ -992,9 +999,11 @@ function baseButtons(mine, section, admin) {
   const remote = mine.where === 'remote';
   return BASE_PAGES.filter(([p]) => p === 'chat' ? remote : p === 'cmdb' ? !remote && inventoryOn && mine.ready : remote || (mine.ready && (p === 'home' || p === 'history' || mine.can[BASE_RIGHT[p]])))
     .map(([p, label]) => {
-      const name = ($('ptitle') && !$('ptitle').hidden && $('ptitle').textContent) || '';
-      const b = btn(p === 'home' ? (name ? t('%s Home').replace('%s', name) : t('Home')) : t(remote && p === 'files' ? 'Versioned Files' : label), () => baseSection(p), { 'aria-current': p === section && !admin ? 'true' : null, 'data-page': p });
+      const name = ($('ptitle') && !$('ptitle').hidden && $('ptitle').dataset.id) || '';
+      const home = p === 'home', said = home && (name ? t('%s Home').replace('%s', name) : t('Home'));
+      const b = btn(home ? '' : t(remote && p === 'files' ? 'Versioned Files' : label), () => baseSection(p), { 'aria-current': p === section && !admin ? 'true' : null, 'data-page': p });
       b.disabled = !mine.ready;
+      if (home) { b.innerHTML = lineIcon('<path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-6h4v6"/>'); b.title = said; b.setAttribute('aria-label', said); b.classList.add('homebtn'); }
       return b;
     });
 }
@@ -1044,7 +1053,7 @@ async function drawBase(quiet = false) {
   // the project's own front page, when its wiki has one and the person may read it
   if (page.p === 'home' && a.can && a.can.wiki) {
     try {
-      const names = (await baseAsk('wiki', {})).pages || [], title = ($('ptitle') && $('ptitle').textContent) || '';
+      const names = (await baseAsk('wiki', {})).pages || [], title = ($('ptitle') && $('ptitle').dataset.id) || '';
       const found = [`${lang}/index`, 'index', 'en/index', title].map(w => names.find(n => n.toLowerCase() === w.toLowerCase())).find(Boolean);
       if (found) a.front = await baseAsk('page', { name: found });
     } catch (e) { console.warn('home page:', e); }
@@ -1530,7 +1539,7 @@ function autosyncNeeds(needs) {
 }
 function showRemoteOnly({ title, remote, note: said, clone, label, needs, file }) {
   showPage(null);
-  $('ptitle').textContent = title; $('ptitle').hidden = false; showVisibility();
+  setTitle(title);
   $('view').innerHTML = `
     <div class="tabs" role="tablist" aria-label="${t('Project')}">
       <button role="tab" id="tab-server" aria-controls="panel-server"><span>Remote</span></button>
@@ -1652,7 +1661,7 @@ const select = guard(async (name, keep) => {
   const untracked = st.extras.length ? `<h2>${t('Untracked files')}</h2><p class="muted">${t('Not part of the project yet: a commit leaves them out until you add them.')}</p>
     <ul class="untracked">${st.extras.map(f => `<li><label><input type="checkbox" class="pick" value="${esc(f)}"> ${esc(f)}</label></li>`).join('')}</ul>
     <div class="row"><button type="button" id="track" disabled>${t('Add the chosen files')}</button><button type="button" class="link" id="pickall">${t('Choose all')}</button></div>` : '';
-  $('ptitle').textContent = name; $('ptitle').hidden = false; showVisibility();
+  setTitle(name);
   const kept = keep ? localState() : null;
   $('view').innerHTML = `
     <div class="tabs" role="tablist" aria-label="${t('Project')}">
@@ -2624,13 +2633,31 @@ function hubProject(p, ask) {
   return el('li', {}, btn(p.path, guard(open), { class: ask ? 'hub-ask' : 'hub-open' }), copy || '', ask ? el('span', { class: 'muted' }, ' ' + t('ask for access')) : '', about ? el('span', { class: 'muted' }, ' ' + about) : '');
 }
 // beside an open project's name: who may read it, as the Hub says; "Local" without a server
+// The top of a project: its full name (Fossil's), its short name, and who may see it
+const VIS_ICONS = {
+  private: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  protected: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.3A5 5 0 0 1 21.5 19.5"/>',
+  public: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  local: '<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>',
+};
+const lineIcon = paths => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+function setTitle(id, full = '') {
+  const h = $('ptitle');
+  h.dataset.id = id; h.hidden = false;
+  h.replaceChildren(...(full && full !== id ? [el('span', { class: 'pfull' }, full), ' ', el('span', { class: 'pid' }, `(${id})`)] : [el('span', { class: 'pfull' }, id)]));
+  showVisibility();
+}
 function showVisibility() {
   const h = $('ptitle');
-  delete h.dataset.vis;
+  h.querySelector('.pvis')?.remove();
   const listed = serverList.find(p => curServer ? p.path === curServer : p.local === cur);
   const local = !curServer && localList.find(g => g.name === cur);
-  const word = { public: 'Public', protected: 'Protected', private: 'Private' }[listed && listed.visibility] || (local && !local.remote ? 'Local' : '');
-  if (word) h.dataset.vis = t(word);
+  const kind = VIS_ICONS[listed && listed.visibility] ? listed.visibility : local && !local.remote ? 'local' : '';
+  if (!kind || !h.dataset.id) return;
+  const word = t({ public: 'Public', protected: 'Protected', private: 'Private', local: 'Local' }[kind]);
+  const mark = el('span', { class: 'pvis', role: 'img', 'aria-label': word, title: word });
+  mark.innerHTML = lineIcon(VIS_ICONS[kind]);
+  h.append(' ', mark);
 }
 // a copy on this computer: whether it follows a Hub project, and how closely
 function localProject(g) {
