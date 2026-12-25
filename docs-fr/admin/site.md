@@ -217,3 +217,5 @@ fossil clone --httpauth key:cmk_… https://votre.serveur/projet projet.fossil
 - Les changements faits avec une clé d’écriture portent le nom inscrit dans la copie, et arrivent au serveur sous `cm-key-write`.
 
 Les clés apparaissent là où le serveur accepte les jetons de synchronisation, et la porte devant Fossil doit interroger `/auth/check` (le module NixOS le fait). Les comptes `cm-key-read` et `cm-key-write` sont créés dans le projet la première fois.
+
+Pas à pas, pour un assistant IA : [Assistants IA et scripts](../start/agents.md).

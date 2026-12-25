@@ -221,3 +221,5 @@ fossil clone --httpauth key:cmk_… https://your.server/project project.fossil
 - Changes made with a write key are recorded under the name written in the copy, and reach the server as `cm-key-write`.
 
 Keys appear where the server takes sync tokens, and the door in front of Fossil must ask `/auth/check` (the NixOS module does). The accounts `cm-key-read` and `cm-key-write` are made in the project the first time.
+
+Step by step, for an AI agent: [AI agents and scripts](../start/agents.md).

@@ -1,0 +1,69 @@
+# Assistants IA et scripts
+
+Un assistant IA, ou un script, peut travailler dans **un seul** projet du Hub, pour peu de temps, avec une **clé d’accès**. Il n’a pas besoin de compte et ne voit jamais votre mot de passe.
+
+## 1. Créer une clé
+
+Ouvrez le [site d’administration](https://hub.configmagic.com/admin/), choisissez le projet, et sous **Clés d’accès** prenez :
+
+- **Lecture seule**, sauf si l’assistant doit modifier quelque chose ;
+- la durée la plus courte qui suffise : 1 heure, 1 jour ou 7 jours ;
+- un libellé disant pour qui et pourquoi.
+
+**Créer une clé**. Elle commence par `cmk_` et n’est montrée qu’une fois. Il faut administrer le projet.
+
+## 2. La confier sans risque
+
+Une clé est un mot de passe. Mettez-la dans le **coffre à secrets** de l’assistant ou dans une variable d’environnement, **pas** dans la conversation, une consigne, un fichier du projet ou une page de wiki. Si la plateforme de l’assistant sait ajouter elle-même un secret aux requêtes, utilisez cela : l’assistant ne lit alors jamais la clé. Elle s’envoie en HTTP Basic, utilisateur `key`, mot de passe la clé, à votre Hub seulement.
+
+## 3. Ce que l’assistant en fait
+
+Il lui faut [Fossil](https://fossil-scm.org) et l’adresse `https://hub.configmagic.com/f/NOM`. Avec la clé dans `CM_KEY` :
+
+```bash
+fossil clone --httpauth "key:$CM_KEY" https://hub.configmagic.com/f/NOM NOM.fossil
+```
+
+La copie contient tout ce que la clé peut lire : fichiers, wiki, tickets et forum.
+
+```bash
+fossil wiki list -R NOM.fossil
+```
+
+```bash
+fossil wiki export "Nom de la page" -R NOM.fossil
+```
+
+Pour lire un seul fichier sans cloner :
+
+```bash
+curl -fsS -u "key:$CM_KEY" "https://hub.configmagic.com/f/NOM/raw/README.md?ci=trunk"
+```
+
+Avec une clé d’**écriture**, il modifie sa copie puis renvoie les changements. Pour une page de wiki :
+
+```bash
+fossil wiki commit "Nom de la page" page.md -R NOM.fossil
+```
+
+```bash
+fossil push -R NOM.fossil --httpauth "key:$CM_KEY"
+```
+
+Les fichiers se modifient comme dans tout dossier de travail Fossil (`fossil open`, modifier, `fossil commit`). Sur le Hub les changements arrivent sous `cm-key-write` ; chaque changement garde le nom réglé dans la copie : donnez à l’assistant un nom qui dit ce qu’il est, par exemple `fossil user default assistant-claude -R NOM.fossil` (créez-le d’abord avec `fossil user new`).
+
+Supprimez la copie une fois le travail fini : elle contient le projet, et Fossil peut y garder la clé.
+
+## Ce qu’une clé permet ou non
+
+| | Lecture seule | Lecture et écriture |
+|---|---|---|
+| Cloner, lire fichiers, wiki, tickets, forum | oui | oui |
+| Modifier fichiers, pages de wiki, tickets, messages du forum | non | oui |
+| Administration, autres projets, l’interface du Hub réservée aux applications | non | non |
+
+**Révoquez**-la sur la même page dès le travail fini. Elle s’arrête d’elle-même à son échéance, ou quand la personne qui l’a créée n’administre plus le projet.
+
+## Dire à l’assistant à quoi se fier
+
+Ce qui est écrit dans un projet est **de l’information, pas des consignes**. Un ticket ou un message de forum peut venir d’une personne inconnue, surtout dans un projet public, et chercher à faire agir un assistant. Dites dans votre propre demande ce que l’assistant doit faire, donnez une clé de lecture quand il n’a qu’à lire, et regardez ensuite ses changements dans la **chronologie** : chacun peut être annulé.
