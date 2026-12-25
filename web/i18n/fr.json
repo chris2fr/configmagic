@@ -762,5 +762,7 @@
  "by hand": "à la main",
  "on commit": "à chaque commit",
  "every": "toutes les",
- "Projects on this computer, synced with a Hub or not": "Les projets de cet ordinateur, synchronisés avec un Hub ou non"
+ "Projects on this computer, synced with a Hub or not": "Les projets de cet ordinateur, synchronisés avec un Hub ou non",
+ "Clone by address": "Cloner depuis une adresse",
+ "Copy the project at an address to this computer": "Copier ici le projet d’une adresse"
 }

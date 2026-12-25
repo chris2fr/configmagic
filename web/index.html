@@ -39,8 +39,11 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   #hubline { text-align:center; margin:10px 0 0; } #hubline button { margin:0; padding:0 4px; } #side #hubline { order:1; }
   #hubprojects { text-align:center; } #side #hubline, #side #hubprojects { order:1; } #hubprojects h2 { font-size:1rem; margin:14px 0 6px; } #hubprojects h2[hidden], #hubtabs[hidden] { display:none; } #hubtabs { justify-content:center; margin:12px 0 6px; } #hubtabs [aria-selected="true"] { font-weight:600; box-shadow:inset 0 -3px var(--accent); } #hublist { list-style:none; padding:0; margin:0; } #hublist li { margin:4px 0; } #hublist button { margin:0 2px; }
   #recent { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; list-style:none; padding:0; margin:0; } #recent li { margin:0; } #recent button { margin:0; }
-  #hubtabs [hidden], #side .picks[hidden] { display:none; }
+  #side .picks[hidden] { display:none; }
   #side .actions > #biglogin { flex:0 0 100%; width:100%; margin:8px 0; text-align:center; }
+  #hubtabs { margin:14px 0 0; justify-content:flex-start; } #hubtabs [hidden] { display:none; }
+  #hubpanel { border:1px solid var(--line); border-top:0; border-radius:0 0 12px 12px; background:var(--bg); padding:8px 14px 12px; text-align:start; }
+  #paneacts { justify-content:flex-start; flex-wrap:wrap; margin-top:12px; } #paneacts [hidden] { display:none; }
   #me-lists h2 { font-size:1rem; margin:18px 0 6px; } #me-lists ul.plain { list-style:none; padding:0; margin:0; } #me-lists li { margin:4px 0; } #me-lists .me-open { margin:0; } #me-links { flex-wrap:wrap; }
   #side:not([hidden]) { display:flex; flex-direction:column; } #side h1 { display:none; } #side .lang { order:2; align-self:center; margin-top:14px; } #side #side-version { order:3; } #side #newver { order:4; }
   #side { width:100%; max-width:36rem; margin:12px auto 0; text-align:center; } #side[hidden] { display:none; }
@@ -280,7 +283,6 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
       <div id="me-hubbox" hidden><h2>Projects on your Hub</h2><ul class="plain" id="me-hub"></ul></div>
       <h2>Useful links</h2>
       <div class="row" id="me-links">
-        <button type="button" data-me="add">Projects</button>
         <button type="button" data-me="hubnew">Ask for a new project</button>
         <button type="button" data-me="site-fossil">The projects on the server</button>
         <button type="button" data-me="site-public">Public projects</button>
@@ -296,7 +298,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <p class="muted side-sites" id="side-version"></p>
   <button id="newver" hidden></button>
   <nav class="actions" id="appnav" aria-label="Actions">
-    <button type="button" data-page="add" id="newbtn" class="primary">Projects</button>
+    <button type="button" data-page="add" id="newbtn" hidden>Projects</button>
     <button type="button" id="biglogin" class="primary" hidden>Log in to Hub</button>
     
     <div class="picks" hidden><div>
@@ -307,9 +309,20 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   </nav>
   <p class="muted" id="hubline"><span>Hub:</span> <b id="hubname" dir="ltr"></b> <button type="button" id="hubchange" class="link">Change</button></p>
   <div id="hubprojects">
-    <div class="row subnav" role="tablist" id="hubtabs"><button type="button" role="tab" data-vis="public">Public</button><button type="button" role="tab" data-vis="protected">Group</button><button type="button" role="tab" data-vis="private">Private</button><button type="button" role="tab" data-vis="local">Local</button><button type="button" id="refresh" title="Refresh the lists of projects" aria-label="Refresh the lists of projects">↻</button></div>
-    <ul class="plain" id="hublist"></ul>
-    <button type="button" id="hubweb" class="link" hidden>See the public projects in your browser</button>
+    <div class="tabs" role="tablist" id="hubtabs" aria-label="Projects"><button type="button" role="tab" data-vis="local">Local</button><button type="button" role="tab" data-vis="public">Public</button><button type="button" role="tab" data-vis="protected">Group</button><button type="button" role="tab" data-vis="private">Private</button></div>
+    <div id="hubpanel">
+      <ul class="plain" id="hublist"></ul>
+      <button type="button" id="hubweb" class="link" hidden>See the public projects in your browser</button>
+      <div class="row" id="paneacts">
+        <button type="button" data-pane="local" data-act="localnew">New project</button>
+        <button type="button" data-pane="local" data-act="open">Open Folder</button>
+        <button type="button" data-pane="local" data-act="import">Import File</button>
+        <button type="button" data-pane="local" data-act="setroot">Set local default folder root</button>
+        <button type="button" data-pane="protected private" data-act="hubnew">Ask for a new project</button>
+        <button type="button" data-pane="public protected private" data-act="byaddress">Clone by address</button>
+        <button type="button" id="refresh" title="Refresh the lists of projects" aria-label="Refresh the lists of projects">↻</button>
+      </div>
+    </div>
   </div>
   <div class="actions browser"><button id="inbrowser" hidden>Open in browser</button></div>
   </div>
@@ -676,7 +689,7 @@ function showPage(id) {
   const tab = Object.keys(ADD).find(k => ADD[k] === id);
   if (tab) projTab = tab;
   const adding = !!tab || id === 'new';
-  $('addtabs').hidden = !adding;
+  $('addtabs').hidden = true; // the start screen's panes lead to each of these
   for (const b of $('addtabs').children) b.setAttribute('aria-selected', String(b.dataset.add === projTab));
   document.querySelectorAll('#side [data-page], #apptools [data-page]').forEach(b => { if (b.dataset.page === (adding ? 'add' : id)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
 }
@@ -2182,6 +2195,8 @@ const HINTS = {
   '#biglogin': 'Sign in, and see your projects on the server', '#hubchange': 'Choose which Hub the app works with',
   '#hubtabs [data-vis="public"]': 'Projects anyone may read', '#hubtabs [data-vis="protected"]': 'Projects shared with a group of people', '#hubtabs [data-vis="private"]': 'Projects only named people may see',
   '#hubtabs [data-vis="local"]': 'Projects on this computer, synced with a Hub or not',
+  '[data-act="localnew"]': 'Start a new project', '[data-act="open"]': 'Open a project folder already on this computer', '[data-act="import"]': 'Start from a .fossil file you have',
+  '[data-act="setroot"]': 'Choose where new copies are put', '[data-act="hubnew"]': 'Ask the Hub for a new project, in your browser', '[data-act="byaddress"]': 'Copy the project at an address to this computer',
   '.hub-open': 'Open this project', '.hub-ask': 'Ask to join this project', '.hub-clone': 'Copy this project to this computer', '#hubweb': 'Projects anyone may read',
   '#droplist': 'Forget the project here; its files stay', '#delcopy': 'Delete its files from this computer, after checking what would be lost',
 };
@@ -2516,6 +2531,7 @@ function showHubProjects() {
   let pane = hubPane || (localList.length ? 'local' : 'public');
   if (!signedIn && (pane === 'protected' || pane === 'private')) pane = 'public';
   document.querySelectorAll('#hubtabs [data-vis]').forEach(b => b.setAttribute('aria-selected', b.dataset.vis === pane));
+  document.querySelectorAll('#paneacts [data-act]').forEach(b => { b.hidden = !b.dataset.pane.split(' ').includes(pane); });
   let items, known = true;
   if (pane === 'local') items = localList.map(localProject);
   else if (signedIn) {
@@ -2533,6 +2549,7 @@ async function loadPublic() {
 }
 document.querySelectorAll('#hubtabs [data-vis]').forEach(b => b.onclick = () => { hubPane = b.dataset.vis; showHubProjects(); });
 $('hubweb').onclick = () => doAction('site-public');
+document.querySelectorAll('#paneacts [data-act]').forEach(b => b.onclick = guard(async () => { const a = b.dataset.act; return a === 'byaddress' ? ACTIONS.clone() : PROJ[a](); }));
 async function siHosts() {
   const hs = await api('ssohosts');
   siKnown = hs;
@@ -2560,7 +2577,6 @@ function fillAccount() {
 }
 document.querySelectorAll('[data-me]').forEach(b => b.onclick = guard(async () => {
   const a = b.dataset.me;
-  if (a === 'add') return $('newbtn').click();
   if (a === 'hubnew') return PROJ.hubnew();
   return doAction(a);
 }));

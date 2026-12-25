@@ -7,13 +7,11 @@ ConfigMagic
 │
 ├── Écran d’accueil (boutons)
 │   ├── Écran d’accueil ............ cliquer sur le logo, projets récents
-│   ├── Projets
-│   │   ├── [Distant]        les projets du Hub, avec ou sans copie ici : une liste ; cloner par adresse
-│   │   ├── [Local]          ceux de cet ordinateur : Nouveau · Choisir le Hub · dossier par défaut ·
-│   │   │                    Ouvrir · Importer
-│   │   ├── [Ouvrir un dossier]     adresse serveur et demande au Hub facultatives
-│   │   └── [Importer un fichier]   les deux mêmes options
-│   ├── Projets du Hub ............. [Publics] · [Groupe] · [Privés] · [Locaux] ; Groupe et Privés après connexion
+│   ├── Projets, en onglets de classeur
+│   │   ├── [Locaux]         de cet ordinateur · Nouveau projet · Ouvrir un dossier · Importer · dossier racine
+│   │   ├── [Publics]        du Hub · Cloner depuis une adresse
+│   │   ├── [Groupe]         après connexion · Demander un nouveau projet · Cloner depuis une adresse
+│   │   └── [Privés]         après connexion · Demander un nouveau projet · Cloner depuis une adresse
 │   ├── Se connecter au Hub ......... seulement tant qu’on n’est pas connecté
 │   ├── ⚙ (en haut à droite) Réglages de ConfigMagic
 │   │   ├── [Réglages locaux]          langue, thème, dossiers, gestionnaire de fichiers,

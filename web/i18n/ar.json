@@ -762,5 +762,7 @@
  "by hand": "يدويًا",
  "on commit": "عند كل إيداع",
  "every": "كل",
- "Projects on this computer, synced with a Hub or not": "مشاريع هذا الحاسوب، متزامنة مع Hub أو لا"
+ "Projects on this computer, synced with a Hub or not": "مشاريع هذا الحاسوب، متزامنة مع Hub أو لا",
+ "Clone by address": "استنساخ من عنوان",
+ "Copy the project at an address to this computer": "انسخ مشروع عنوان إلى هنا"
 }

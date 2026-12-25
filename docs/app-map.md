@@ -7,12 +7,11 @@ ConfigMagic
 │
 ├── Start screen (buttons)
 │   ├── Start screen ............... click the logo, recent projects
-│   ├── Projects
-│   │   ├── [Remote]         the Hub’s projects, each with or without a copy here: a list; clone by address
-│   │   ├── [Local]          this computer’s: New · Set Hub · folder root · Open · Import
-│   │   ├── [Open Folder]    server address and “Also ask to create on Hub” are optional
-│   │   └── [Import File]    the same two options
-│   ├── Hub projects ............... [Public] · [Group] · [Private] · [Local]; Group and Private need a sign-in
+│   ├── Projects, in folder tabs
+│   │   ├── [Local]          this computer’s · New project · Open Folder · Import File · folder root
+│   │   ├── [Public]         the Hub’s · Clone by address
+│   │   ├── [Group]          once signed in · Ask for a new project · Clone by address
+│   │   └── [Private]        once signed in · Ask for a new project · Clone by address
 │   ├── Log in to Hub ................ only while not signed in
 │   ├── ⚙ (top right) ConfigMagic Settings
 │   │   ├── [Local System-Wide Settings]  language, theme, folders, file manager,

@@ -762,5 +762,7 @@
  "by hand": "вручную",
  "on commit": "при коммите",
  "every": "каждые",
- "Projects on this computer, synced with a Hub or not": "Проекты на этом компьютере, с Hub или без"
+ "Projects on this computer, synced with a Hub or not": "Проекты на этом компьютере, с Hub или без",
+ "Clone by address": "Клонировать по адресу",
+ "Copy the project at an address to this computer": "Скопировать сюда проект по адресу"
 }
