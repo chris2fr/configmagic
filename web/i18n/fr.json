@@ -772,5 +772,8 @@
  "Sync both ways, every hour (and on each commit)": "Synchroniser dans les deux sens, toutes les heures (et à chaque validation)",
  "Sync both ways and on each commit, minutes:": "Synchroniser dans les deux sens et à chaque validation, minutes :",
   "Live updates over WebSocket (alpha)": "Mises à jour en direct par WebSocket (alpha)",
-  "The server set here does not offer this.": "Le serveur indiqué ici ne le propose pas."
+  "The server set here does not offer this.": "Le serveur indiqué ici ne le propose pas.",
+  "Home": "Accueil",
+  "%s Home": "Accueil de %s",
+  "This project has no front page yet: a wiki page named “index” is shown here.": "Ce projet n’a pas encore de page d’accueil : une page de wiki nommée « index » s’affiche ici."
 }

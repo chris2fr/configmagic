@@ -744,7 +744,7 @@ function wireStart() {
 
 // ---- Base: the project's history, files, tickets, wiki, forum and chat, from this computer's
 // repository or from the server (the same requests the phone app makes) ----
-const BASE_PAGES = [['tickets', 'Tickets'], ['wiki', 'Wiki'], ['forum', 'Forum'], ['chat', 'Chat'], ['uv', 'Downloads'], ['files', 'Files'], ['history', 'History'], ['branches', 'Branches'], ['tags', 'Tags'], ['cmdb', 'CMDB']];
+const BASE_PAGES = [['home', 'Home'], ['tickets', 'Tickets'], ['wiki', 'Wiki'], ['forum', 'Forum'], ['chat', 'Chat'], ['uv', 'Downloads'], ['files', 'Files'], ['history', 'History'], ['branches', 'Branches'], ['tags', 'Tags'], ['cmdb', 'CMDB']];
 const BASE_RIGHT = { uv: 'files', files: 'files', branches: 'files', tags: 'files', tickets: 'tickets', wiki: 'wiki', forum: 'forum', chat: 'chat' };
 let base = null, baseSeq = 0, chatTimer = 0, liveSeq = 0, liveOk = false, chatLook = null;
 const el = (tag, attrs = {}, ...kids) => {
@@ -819,7 +819,7 @@ const line = (key, value = '') => keep(el('input', {}), key, value);
 
 // Live updates while the server's side is on screen: the server holds the question "has this
 // project changed?" until it has. A server that cannot say leaves the chat to its own clock.
-const LIVE_PAGES = ['history', 'checkin', 'files', 'file', 'branches', 'tags', 'uv', 'tickets', 'ticket', 'wiki', 'page', 'forum', 'thread'];
+const LIVE_PAGES = ['home', 'history', 'checkin', 'files', 'file', 'branches', 'tags', 'uv', 'tickets', 'ticket', 'wiki', 'page', 'forum', 'thread'];
 const rest = ms => new Promise(done => setTimeout(done, ms));
 async function watchProject() {
   const mine = base, gen = ++liveSeq;
@@ -990,9 +990,10 @@ let adminPane = 'address';
 // its files the versioned ones; this computer's shows what its repository holds, and no chat.
 function baseButtons(mine, section, admin) {
   const remote = mine.where === 'remote';
-  return BASE_PAGES.filter(([p]) => p === 'chat' ? remote : p === 'cmdb' ? !remote && inventoryOn && mine.ready : remote || (mine.ready && (p === 'history' || mine.can[BASE_RIGHT[p]])))
+  return BASE_PAGES.filter(([p]) => p === 'chat' ? remote : p === 'cmdb' ? !remote && inventoryOn && mine.ready : remote || (mine.ready && (p === 'home' || p === 'history' || mine.can[BASE_RIGHT[p]])))
     .map(([p, label]) => {
-      const b = btn(t(remote && p === 'files' ? 'Versioned Files' : label), () => baseSection(p), { 'aria-current': p === section && !admin ? 'true' : null, 'data-page': p });
+      const name = ($('ptitle') && !$('ptitle').hidden && $('ptitle').textContent) || '';
+      const b = btn(p === 'home' ? (name ? t('%s Home').replace('%s', name) : t('Home')) : t(remote && p === 'files' ? 'Versioned Files' : label), () => baseSection(p), { 'aria-current': p === section && !admin ? 'true' : null, 'data-page': p });
       b.disabled = !mine.ready;
       return b;
     });
@@ -1030,7 +1031,7 @@ async function drawBase(quiet = false) {
     return;
   }
   const [what, params] = {
-    history: ['history', {}], checkin: ['checkin', { id: page.id }], files: ['files', { ref: page.ref || '' }], file: ['file', { ref: page.ref || '', name: page.name }],
+    home: ['home', {}], history: ['history', {}], checkin: ['checkin', { id: page.id }], files: ['files', { ref: page.ref || '' }], file: ['file', { ref: page.ref || '', name: page.name }],
     branches: ['branches', {}], tags: ['tags', {}], uv: ['uv', {}], tickets: ['tickets', {}], newticket: ['tickets', {}], ticket: ['ticket', { id: page.id }],
     wiki: ['wiki', {}], newpage: ['wiki', {}], page: ['page', { name: page.name }], editpage: ['page', { name: page.name }],
     forum: ['forum', {}], newthread: ['forum', {}], thread: ['thread', { id: page.id }], editpost: ['thread', { id: page.thread }], chat: ['chat', {}],
@@ -1040,6 +1041,15 @@ async function drawBase(quiet = false) {
   catch (e) { if (seq === baseSeq && mine === base) view.replaceChildren(mine.stack.length > 1 ? btn('← ' + t('Back'), baseBack) : '', note(trErr(e.message))); return; }
   if (seq !== baseSeq || mine !== base) return;
   if (a.signin) { baseWhere(mine.where); return; }
+  // the project's own front page, when its wiki has one and the person may read it
+  if (page.p === 'home' && a.can && a.can.wiki) {
+    try {
+      const names = (await baseAsk('wiki', {})).pages || [], title = ($('ptitle') && $('ptitle').textContent) || '';
+      const found = [`${lang}/index`, 'index', 'en/index', title].map(w => names.find(n => n.toLowerCase() === w.toLowerCase())).find(Boolean);
+      if (found) a.front = await baseAsk('page', { name: found });
+    } catch (e) { console.warn('home page:', e); }
+    if (seq !== baseSeq || mine !== base) return;
+  }
   // a server older than v0.3.0 sends the wiki's pages without dates: its history has them
   if (page.p === 'wiki' && !a.dates) {
     try {
@@ -1065,6 +1075,9 @@ function ticketPicks(a, ticket, field_) {
   return sel;
 }
 const BASE_VIEWS = {
+  home: a => [a.description ? el('p', {}, a.description) : null,
+    ...(a.front && !a.front.too_big ? [markdown(a.front.text, a.front.mimetype), a.front.can && a.front.can.wiki_edit ? btn(t('Edit'), () => baseGo({ p: 'editpage', name: a.front.name })) : null]
+      : [note(t('This project has no front page yet: a wiki page named “index” is shown here.'))])],
   history: a => rowList(a.entries.map(e => entryRow(e.type === 'w' && /^[+:-]/.test(e.comment) ? `${e.comment.slice(1)} (${t(CHANGES[{ '+': 'added', ':': 'changed', '-': 'removed' }[e.comment[0]]])})` : plain(e.comment) || e.id.slice(0, 10), `${e.date} UTC · ${t(KINDS[e.type] || 'Check-in')} · ${e.user}`, e.type === 'ci' ? () => baseGo({ p: 'checkin', id: e.id }) : null))),
   checkin: a => [el('h3', {}, plain(a.entry.comment)), note(`${a.entry.date} UTC · ${a.entry.user} · ${a.entry.id.slice(0, 10)}`),
     rowList(a.files.map(f => entryRow(f.name, t(f.change))))],

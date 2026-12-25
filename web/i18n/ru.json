@@ -772,5 +772,8 @@
  "Sync both ways, every hour (and on each commit)": "Синхронизировать в обе стороны каждый час (и при каждой фиксации)",
  "Sync both ways and on each commit, minutes:": "Синхронизировать в обе стороны и при каждой фиксации, минут:",
   "Live updates over WebSocket (alpha)": "Обновления в реальном времени по WebSocket (альфа)",
-  "The server set here does not offer this.": "Указанный здесь сервер этого не предлагает."
+  "The server set here does not offer this.": "Указанный здесь сервер этого не предлагает.",
+  "Home": "Главная",
+  "%s Home": "Главная: %s",
+  "This project has no front page yet: a wiki page named “index” is shown here.": "У этого проекта пока нет главной страницы: здесь показывается вики-страница с именем «index»."
 }

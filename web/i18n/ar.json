@@ -772,5 +772,8 @@
  "Sync both ways, every hour (and on each commit)": "المزامنة في الاتجاهين كل ساعة (وعند كل إيداع)",
  "Sync both ways and on each commit, minutes:": "المزامنة في الاتجاهين وعند كل إيداع، بالدقائق:",
   "Live updates over WebSocket (alpha)": "التحديثات المباشرة عبر WebSocket (ألفا)",
-  "The server set here does not offer this.": "الخادم المحدد هنا لا يوفّر ذلك."
+  "The server set here does not offer this.": "الخادم المحدد هنا لا يوفّر ذلك.",
+  "Home": "الرئيسية",
+  "%s Home": "الصفحة الرئيسية: %s",
+  "This project has no front page yet: a wiki page named “index” is shown here.": "ليس لهذا المشروع صفحة رئيسية بعد: تظهر هنا صفحة الويكي المسماة «index»."
 }
