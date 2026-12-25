@@ -68,7 +68,7 @@ ConfigMagic checks for passwords and keys first. If it stops you, it names the f
 
 ## 5. Share (Sync)
 
-Press the **Sync** icon, at the top right, to send your versions to the server and receive other people’s, from any tab; it shows when the project has a server. Rest the pointer on it to read how the project syncs by itself; change that in the gear’s window. Under **gear → Hub Admin**, **Push** only sends and **Pull** only receives. Without a server address, **Local** has **Configure remote**. With **Auto-sync** set to **On commit**, this happens at every commit; **Both ways** also fetches at the interval you choose, while ConfigMagic is open.
+Press the **Sync** icon, at the top right, to send your versions to the server and receive other people’s, from any tab; it shows when the project has a server. Rest the pointer on it to read how the project syncs by itself; change that in the gear’s window. Pressing it also asks whether to change the auto-sync settings. Under **gear → Hub Admin**, **Push** only sends and **Pull** only receives. Without a server address, **Local** has **Configure remote**. With **Auto-sync** set to **On commit**, this happens at every commit; **Both ways** also fetches at the interval you choose, while ConfigMagic is open.
 
 If it says your copy is behind, press **Back to latest**, check the result, commit if needed, and sync again.
 

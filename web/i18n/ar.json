@@ -765,5 +765,8 @@
  "Fossil UI": "Fossil UI",
  "Projects on the Hub anyone may read": "مشاريع على Hub يمكن لأي شخص قراءتها",
  "Projects on the Hub shared with a group of people": "مشاريع على Hub مشتركة مع مجموعة من الأشخاص",
- "Projects on the Hub only named people may see": "مشاريع على Hub لا يراها إلا من سُمّوا"
+ "Projects on the Hub only named people may see": "مشاريع على Hub لا يراها إلا من سُمّوا",
+ "Change the auto-sync settings?": "تغيير إعدادات المزامنة التلقائية؟",
+ "Yes": "نعم",
+ "No": "لا"
 }

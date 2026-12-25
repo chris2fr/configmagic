@@ -103,6 +103,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   #menubar .pop button:hover { background:var(--accent); color:#fff; }
   #menubar .pop hr { border:0; border-top:1px solid var(--line); margin:4px 0; }
   dialog { border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--fg); padding:20px 22px; width:min(560px,92vw); }
+  #as-ask { position:fixed; inset:auto 0 48px 0; margin:0 auto; z-index:8; width:min(380px,92vw); height:fit-content; text-align:center; } #as-ask .row.end { justify-content:center; margin-top:8px; }
   dialog::backdrop { background:rgba(0,0,0,.45); }
   dialog h1 { margin:0 0 6px; } dialog label { display:block; margin:14px 0 4px; font-weight:600; }
   dialog .hint { color:var(--muted); font-size:13px; margin:3px 0 0; } dialog input, dialog select { width:100%; }
@@ -389,6 +390,11 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <h1 id="sd-title">✓ <span>Signed in</span></h1>
   <p id="sd-host"></p>
   <div class="row end"><button class="primary" id="sd-ok">OK</button></div>
+</dialog>
+<dialog id="as-ask" aria-labelledby="as-ask-q">
+  <p class="muted" id="as-ask-now"></p>
+  <p id="as-ask-q">Change the auto-sync settings?</p>
+  <div class="row end"><button type="button" id="as-no">No</button><button type="button" class="primary" id="as-yes">Yes</button></div>
 </dialog>
 <dialog id="access-dlg" aria-labelledby="ac-title">
   <h1 id="ac-title"></h1>
@@ -687,6 +693,7 @@ function showPage(id) {
   $('side').hidden = id !== 'open'; // the start screen holds what a side column would
   $('backapp').hidden = id === 'open'; $('tab-settings').hidden = !inProject; $('apptools').hidden = inProject;
   if (!inProject) psOpen = null;
+  if (!inProject && $('as-ask').open) $('as-ask').close();
   $('ptitle').hidden = true; // only a project's view puts its name there
   $('headsync').hidden = true;
   $('view').hidden = PAGES.includes(id);
@@ -835,6 +842,27 @@ async function showAutosync(name) {
   $('hauto').textContent = mode === 'off' ? t('Auto-sync off') : mode === 'commit' ? t('Auto-sync on commit') : `${t('Auto-sync every')} ${mode} min`;
   $('hsync').title = `${t('Sync')} · ${$('hauto').textContent}`; // how it syncs, beside the icon
 }
+// Asked at each press of Sync. With auto-sync on it goes by itself, after five seconds or when
+// the sync is over, whichever is later; with auto-sync off it waits, modal, for an answer.
+let askSeq = 0;
+async function askAutosync(name, synced) {
+  const seq = ++askSeq, d = $('as-ask'), five = new Promise(done => setTimeout(done, 5000));
+  let mode;
+  try { mode = (await api('syncmode', { group: name })).mode; } catch (e) { console.warn('syncmode:', e); return; }
+  if (seq !== askSeq || cur !== name) return;
+  if (d.open) d.close();
+  $('as-ask-now').textContent = mode === 'off' ? t('Auto-sync off') : mode === 'commit' ? t('Auto-sync on commit') : `${t('Auto-sync every')} ${mode} min`;
+  $('as-no').onclick = () => d.close();
+  $('as-yes').onclick = () => {
+    d.close();
+    if (cur !== name) return;
+    projectSettings('project'); $('autosync').scrollIntoView({ block: 'center' }); $('autosync').focus();
+  };
+  if (mode === 'off') { d.showModal(); return; }
+  d.show();
+  await Promise.all([five, synced]);
+  if (seq === askSeq) d.close();
+}
 // Sync, beside the project's name, when there is both a copy here and a server
 async function headSync(name) {
   let address = '';
@@ -846,9 +874,10 @@ async function headSync(name) {
   $('hauto').onclick = () => { projectSettings('project'); $('autosync').scrollIntoView({ block: 'center' }); $('autosync').focus(); };
   b.onclick = guard(async () => {
     b.disabled = true; toast('Syncing…');
+    let synced; askAutosync(name, new Promise(done => synced = done));
     try { const r = await api('sync', { group: name }, true); toast(r.text || 'Synced'); }
     catch (e) { showSyncState(name); throw e; }
-    finally { b.disabled = false; }
+    finally { b.disabled = false; synced(); }
     if (cur !== name) return;
     if (baseShown() !== null) { base.stack = base.stack.slice(0, 1); drawBase(); showSyncState(name); }
     else select(name);

@@ -765,5 +765,8 @@
  "Fossil UI": "Fossil UI",
  "Projects on the Hub anyone may read": "Проекты на Hub, которые может читать любой",
  "Projects on the Hub shared with a group of people": "Проекты на Hub, доступные группе людей",
- "Projects on the Hub only named people may see": "Проекты на Hub, видимые только названным людям"
+ "Projects on the Hub only named people may see": "Проекты на Hub, видимые только названным людям",
+ "Change the auto-sync settings?": "Изменить настройки автосинхронизации?",
+ "Yes": "Да",
+ "No": "Нет"
 }
