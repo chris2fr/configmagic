@@ -15,7 +15,7 @@ configmagic skin apply sviatlana --lang fr --wiki
 
 Inside a project's folder you can leave the name out: `configmagic skin apply --lang fr` (and `skin status`, `skin restore`) works on the project that folder belongs to. Outside any project, with no name and no `--repo`, it says so and stops.
 
-In the desktop app and in `configmagic gui`, open a project and use **Local → Local Admin → Skin** (the repository file on this computer) or **Remote → Hub Admin → Skin** (the project on the server, for its administrators): the status line, language, starter wiki pages, home page, **Preview**, **Apply skin** and **Restore previous skin**, the same as the commands.
+In the desktop app and in `configmagic gui`, open a project and use **gear → Local Admin → Skin** (the repository file on this computer) or **gear → Hub Admin → Skin** (the project on the server, for its administrators): the status line, language, starter wiki pages, home page, **Preview**, **Apply skin** and **Restore previous skin**, the same as the commands.
 
 On a server, on a repository file:
 

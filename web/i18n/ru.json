@@ -608,7 +608,6 @@
  "How this project synchronizes by itself": "Как этот проект синхронизируется сам",
  "The copy on this computer": "Копия на этом компьютере",
  "The project on the server": "Проект на сервере",
- "Settings of this project": "Настройки этого проекта",
  "Tasks, problems and requests": "Задачи, проблемы и запросы",
  "The project’s pages": "Страницы проекта",
  "Discussions": "Обсуждения",
@@ -707,7 +706,6 @@
  "Give this project a server address": "Задать проекту адрес сервера",
  "The project in Fossil’s own pages, in your browser": "Проект на страницах Fossil в браузере",
  "This computer’s repository file and folder": "Файл репозитория и папка на компьютере",
- "Address, accounts and requests of the project on the Hub": "Адрес, учётные записи и заявки проекта на Hub",
  "What the project keeps track of: servers, services, access": "Что учитывает проект: серверы, службы, доступы",
  "The working folder": "Рабочая папка",
  "Files not yet part of the project": "Файлы, ещё не входящие в проект",
@@ -764,5 +762,6 @@
  "every": "каждые",
  "Projects on this computer, synced with a Hub or not": "Проекты на этом компьютере, с Hub или без",
  "Clone by address": "Клонировать по адресу",
- "Copy the project at an address to this computer": "Скопировать сюда проект по адресу"
+ "Copy the project at an address to this computer": "Скопировать сюда проект по адресу",
+ "Project Settings, Hub Admin and Local Admin": "Настройки проекта, управление на Hub и на компьютере"
 }

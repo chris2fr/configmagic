@@ -28,8 +28,7 @@ ConfigMagic
 │   │   ├── ← ConfigMagic
 │   │   ├── Tickets · Wiki · Forum · Téléchargements · Fichiers · Historique · Branches · Étiquettes
 │   │   ├── Chat (Distant seulement) · CMDB (Local seulement, alpha)
-│   │   ├── Local Admin (Local) ou Hub Admin (Distant)
-│   │   └── Réglages du projet
+│   │   └── Roue : Réglages du projet · Hub Admin · Local Admin · Synchroniser
 │   ├── Bouton Synchroniser et mode automatique (en haut à droite)
 │   ├── [Distant] .................... le projet sur le serveur (Relier au Hub, s’il n’y en a pas)
 │   ├── [Local] ...................... la copie de cet ordinateur (Cloner, si elle manque)

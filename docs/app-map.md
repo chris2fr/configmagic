@@ -27,8 +27,7 @@ ConfigMagic
 │   │   ├── ← ConfigMagic
 │   │   ├── Tickets · Wiki · Forum · Downloads · Files · History · Branches · Tags
 │   │   ├── Chat (Remote only) · CMDB (Local only, alpha)
-│   │   ├── Local Admin (Local) or Hub Admin (Remote)
-│   │   └── Project Settings
+│   │   └── Gear: Project Settings · Hub Admin · Local Admin · Sync
 │   ├── Sync button and how it syncs by itself (top right)
 │   ├── [Remote] ..................... the project on the server (Link with Hub, if none)
 │   ├── [Local] ...................... the copy on this computer (Clone, if not here)

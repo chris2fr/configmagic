@@ -25,7 +25,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   .picks > div { flex:1; min-width:0; display:flex; flex-direction:column; gap:inherit; }
   .picks select { width:100%; } .actions .picks > button { width:auto; padding-inline:10px; text-align:center; }
   #addtabs[hidden] { display:none; }
-  #psettings { position:fixed; inset:0; margin:auto; height:fit-content; max-height:86vh; overflow:auto; z-index:7; box-shadow:0 0 0 100vmax rgba(0,0,0,.45); }
+  #psettings #rf-path { overflow-wrap:anywhere; } #psettings { position:fixed; inset:0; margin:auto; height:fit-content; max-height:86vh; overflow:auto; z-index:7; box-shadow:0 0 0 100vmax rgba(0,0,0,.45); }
   #basenav.home { display:grid; grid-template-columns:repeat(auto-fill,minmax(11em,1fr)); gap:10px; margin:12px 0; } #basenav.home button { margin:0; min-height:4.5em; font-size:1.05em; } #basenav.home + #bview { display:none; }
   .projlist li { margin:6px 0; overflow-wrap:anywhere; } .projlist button { min-width:9em; margin-inline-end:8px; }
   .vh { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
@@ -54,10 +54,10 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   #side .actions { display:flex; flex-direction:row; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; } #side .actions > button { width:auto; margin:0; } #side .picks { order:0; flex:0 0 100%; flex-direction:row; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; margin:0; } #side .picks select { width:auto; min-width:16em; margin:0; } #side h1, #side .lang { justify-content:center; }
   main { flex:1; padding:20px; min-width:0; }
   #topbar { display:grid; grid-template-columns:1fr auto 1fr; column-gap:8px; align-items:center; margin:-10px -10px 8px; }
-  #backapp { justify-self:start; margin:0; } #topbar #tab-settings { margin:0; justify-self:end; } #tab-settings[hidden], #backapp[hidden] { display:none; }
+  #backapp { justify-self:start; margin:0; } #tab-settings[hidden], #backapp[hidden] { display:none; }
   #ptitle { grid-column:2; justify-self:center; margin:0; max-width:100%; overflow-wrap:anywhere; text-align:center; font-size:22px; padding:3px 22px; border-radius:999px; border:1px solid var(--accent); background:color-mix(in srgb, var(--accent) 14%, var(--bg)); }
-  #headsync { grid-column:3; grid-row:1; display:flex; flex-direction:column; align-items:flex-end; gap:2px; } #headsync[hidden] { display:none; }
-  #hsync { margin:0; padding:4px 14px; } #hauto { margin:0; padding:0; font-size:12px; text-align:end; }
+  #projtools { grid-column:3; grid-row:1; justify-self:end; display:flex; gap:6px; } #projtools button.icon { display:flex; align-items:center; gap:4px; margin:0; padding:6px 9px; } #headsync[hidden] { display:none; }
+  #hsync:disabled svg { opacity:.4; } #mark-settings:empty { display:none; } #mark-settings { display:inline-block; min-width:1.4em; border-radius:1em; background:var(--bad, #b42318); color:#fff; font-size:12px; }
   #ptitle[data-vis]::after { content:attr(data-vis); display:inline-block; vertical-align:middle; margin-inline-start:.8em; padding:1px 9px; border-radius:999px; background:var(--card); border:1px solid var(--line); color:var(--muted); font-size:12px; font-weight:600; }
   #ptitle[hidden] { display:none; }
   h1 { font-size:18px; margin:0 0 12px; } h2 { font-size:14px; margin:20px 0 8px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
@@ -194,7 +194,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
 <nav id="menubar" aria-label="Menu" hidden></nav>
 <div id="app">
 <main id="main" tabindex="-1">
-  <div id="topbar"><button type="button" id="backapp" hidden>← ConfigMagic</button><h1 id="ptitle" hidden></h1><div id="headsync" hidden><button type="button" id="hsync" class="primary">Sync</button><button type="button" id="hauto" class="link"></button></div><button type="button" id="tab-settings" hidden>Project Settings <b class="mark" id="mark-settings"></b></button><div id="apptools"><button type="button" id="prefs" class="icon" title="ConfigMagic Settings" aria-label="ConfigMagic Settings"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.600 14H3.500a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.700l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 10 3.6V3.500a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.700 1.100l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.700h.1a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.200.900z"/></svg></button><button type="button" data-page="signin" id="signin" class="icon" title="My account" aria-label="My account"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span id="signin-name" hidden></span></button></div></div>
+  <div id="topbar"><button type="button" id="backapp" hidden>← ConfigMagic</button><h1 id="ptitle" hidden></h1><div id="projtools"><button type="button" id="tab-settings" class="icon" title="Project Settings" aria-label="Project Settings" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.600 14H3.500a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.700l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 10 3.6V3.500a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.700 1.100l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.700h.1a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.200.900z"/></svg><b class="mark" id="mark-settings"></b></button><div id="headsync" hidden><button type="button" id="hsync" class="icon" title="Sync" aria-label="Sync"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v5h5M4 13a8 8 0 0 0 14.9 3M20 20v-5h-5"/></svg></button><button type="button" id="hauto" class="link" hidden></button></div></div><div id="apptools"><button type="button" id="prefs" class="icon" title="ConfigMagic Settings" aria-label="ConfigMagic Settings"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.600 14H3.500a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.700l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 10 3.6V3.500a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.700 1.100l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.700h.1a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.200.900z"/></svg></button><button type="button" data-page="signin" id="signin" class="icon" title="My account" aria-label="My account"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span id="signin-name" hidden></span></button></div></div>
   <div id="addtabs" class="tabs" role="tablist" aria-label="Projects" hidden>
     <button type="button" role="tab" data-add="clone">Remote</button>
     <button type="button" role="tab" data-add="local">Local</button>
@@ -833,6 +833,7 @@ async function showAutosync(name) {
   try { mode = (await api('syncmode', { group: name })).mode; } catch (e) { console.warn('syncmode:', e); return; }
   if (cur !== name) return;
   $('hauto').textContent = mode === 'off' ? t('Auto-sync off') : mode === 'commit' ? t('Auto-sync on commit') : `${t('Auto-sync every')} ${mode} min`;
+  $('hsync').title = `${t('Sync')} · ${$('hauto').textContent}`; // how it syncs, beside the icon
 }
 // Sync, beside the project's name, when there is both a copy here and a server
 async function headSync(name) {
@@ -865,7 +866,7 @@ async function baseWhere(where) {
   const seq = ++baseSeq;
   clearInterval(chatTimer);
   const shown = where === 'remote' && !!mine.remote; // no server, no row of its views
-  $('basenav').replaceChildren(...(shown ? baseButtons(mine, mine.stack[0] && mine.stack[0].p, false) : []), ...baseAside(mine, mine.stack[0] && mine.stack[0].p));
+  $('basenav').replaceChildren(...(shown ? baseButtons(mine, mine.stack[0] && mine.stack[0].p, false) : []));
   const admin = false;
   $('baseopen').hidden = $('wherenote').hidden = admin;
   if (admin) $('bview').replaceChildren();
@@ -894,14 +895,6 @@ function baseReplace(page) { base.stack[base.stack.length - 1] = page; drawBase(
 // at the end of the row of views: the repository file of this computer's copy, or the
 // server's administration. They are there even when there is nothing to read.
 let adminPane = 'address';
-function baseAside(mine, section) {
-  if (mine.where === 'local' && $('local-file')) return [btn(t('Local Admin'), () => baseSection('repofile'), { 'aria-current': section === 'repofile' ? 'true' : null, 'data-page': 'repofile', class: 'aside' })];
-  if (mine.where !== 'remote' || !$('remote-admin')) return [];
-  const b = btn(t('Hub Admin'), () => projectSettings('hub'), { 'data-page': 'admin', class: 'aside' });
-  const n = syncFailed ? '!' : asking ? String(asking) : '';
-  if (n) b.append(el('b', { class: 'mark' }, n));
-  return [b];
-}
 // The row of views. The server's copy always has all of them, greyed until it answers, and calls
 // its files the versioned ones; this computer's shows what its repository holds, and no chat.
 function baseButtons(mine, section, admin) {
@@ -921,7 +914,7 @@ async function drawBase() {
   const mine = base, seq = ++baseSeq, page = mine.stack[mine.stack.length - 1];
   clearInterval(chatTimer);
   const section = mine.stack[0] && mine.stack[0].p;
-  $('basenav').replaceChildren(...baseButtons(mine, section, admin), ...baseAside(mine, section));
+  $('basenav').replaceChildren(...baseButtons(mine, section, admin));
   $('basenav').classList.toggle('home', !page); // nothing open yet: the project’s start screen
   chatMarks();
   const view = $('bview');
@@ -932,7 +925,6 @@ async function drawBase() {
       btn(t('Open the chat in the browser'), () => openURL(mine.remote.replace(/\/+$/, '') + '/chat')));
     return;
   }
-  if (page.p === 'repofile') { view.replaceChildren(); fileScreen(mine.group); return; }
   // on this computer, Files is the working folder alone: one list, not a second one of the committed copy
   if (page.p === 'files' && !page.ref && mine.where === 'local' && $('local-work')) { view.replaceChildren(); return; }
   view.replaceChildren(note('…'));
@@ -1348,6 +1340,7 @@ function markRemote() {
   const chat = cur && chatNew[cur] ? '💬' : '';
   markTab('server', syncFailed ? '!' : chat || (asking ? String(asking) : ''), t(syncFailed ? 'Last attempt failed:' : chat ? 'New chat message' : 'Access requests'));
   if ($('mark-requests')) $('mark-requests').textContent = asking ? String(asking) : '';
+  $('mark-settings').textContent = cur && syncFailed ? '!' : cur && asking ? String(asking) : '';
 }
 let curServer = '', workView = 'files', workPath = '';
 // The Base views (what the project holds) are one block, moved into the Local tab (this
@@ -1365,7 +1358,7 @@ const localSection = () => base && base.group === cur && base.where !== 'remote'
 function localSides() {
   if (!$('local-work')) return;
   const p = localSection();
-  $('local-work').hidden = p !== 'files'; $('local-file').hidden = p !== 'repofile';
+  $('local-work').hidden = p !== 'files';
   $('panel-changes').classList.toggle('side', p === 'files' && !!base && base.stack.length > 1); // a file is open beside the folder
 }
 // where the views are on screen now: 'local', 'remote', '' (a project with no copy: either), or null
@@ -1388,34 +1381,38 @@ function placeBase() {
 // what auto-sync still needs, each with the way to get it
 // A project's settings are a window like ConfigMagic's: the project's own, and the Hub's part.
 let psOpen = null; // which of its tabs is open, kept when the view is built again
-function psWindow(name, own, hub) {
+function psWindow(name, own, hub, local) {
   return `<dialog id="psettings" aria-label="${esc(t('Project Settings'))}">
     <button type="button" id="ps-x" class="x" title="Close" aria-label="Close">×</button>
     <h1>${esc(name)}</h1>
     <div class="tabs" role="tablist" aria-label="${esc(t('Project Settings'))}">
       <button type="button" role="tab" id="pstab-project">${esc(t('Project Settings'))}</button>
       ${hub ? `<button type="button" role="tab" id="pstab-hub">${esc(t('Hub Admin'))}</button>` : ''}
+      ${local ? `<button type="button" role="tab" id="pstab-local">${esc(t('Local Admin'))}</button>` : ''}
     </div>
     <div role="tabpanel" id="pspanel-project">${own}</div>
     ${hub ? `<div role="tabpanel" id="pspanel-hub">${hub}</div>` : ''}
+    ${local ? `<div role="tabpanel" id="pspanel-local">${local}</div>` : ''}
   </dialog>`;
 }
 function projectSettings(which) {
   const d = $('psettings'); if (!d) return;
-  if (which === 'hub' && !$('pstab-hub')) which = 'project';
+  if (which && !$('pstab-' + which)) which = 'project';
   psOpen = which;
   if (!which) { d.close(); return; }
-  for (const x of ['project', 'hub']) {
+  for (const x of ['project', 'hub', 'local']) {
     if (!$('pstab-' + x)) continue;
     $('pspanel-' + x).hidden = x !== which; $('pstab-' + x).setAttribute('aria-selected', String(x === which));
   }
   if (!d.open) d.show(); // not modal: messages and questions stay above it
   if (which === 'hub') showRemoteView(adminPane);
+  if (which === 'local') fileScreen(cur);
 }
 function wireProjectSettings(name) {
   $('ps-x').onclick = () => projectSettings(null);
   $('pstab-project').onclick = () => projectSettings('project');
   if ($('pstab-hub')) $('pstab-hub').onclick = () => projectSettings('hub');
+  if ($('pstab-local')) $('pstab-local').onclick = () => projectSettings('local');
   if (psOpen) projectSettings(psOpen);
 }
 function autosyncNeeds(needs) {
@@ -1589,25 +1586,6 @@ const select = guard(async (name, keep) => {
     <div class="row"><input id="ver" placeholder="version hash, tag or date"><button id="rb">Check out</button><button id="up">Back to latest</button></div>
     </section>
     </div>
-    <div id="local-file">
-    <p><code id="rf-path"></code> <span class="muted" id="rf-size"></span></p>
-    <div class="row"><label for="rf-user">Default user</label><select id="rf-user"></select></div>
-    <label for="rf-ignore">Files to ignore</label>
-    <div class="row"><input class="grow" id="rf-ignore" placeholder="*.tmp,*.log"><button type="button" id="rf-ignoresave">Save</button></div>
-    <h2>Open folder with</h2>
-    <div class="row"><select id="opmode" aria-label="Open folder with"><option value="">Default</option><option value="custom">Custom program</option></select>
-      <input id="opcmd" aria-label="Program" placeholder="for example thunar or nautilus --new-window" hidden><button id="opsave">Save</button></div>
-    <p class="muted" id="opdefault"></p>
-    <h2>Save a copy</h2>
-    <p class="muted">The project keeps using its own file.</p>
-    <div class="row"><input class="keyfile grow" id="rf-saveas" aria-label="${t('Save a copy')}" placeholder="/…/name.fossil"><button type="button" class="pickto" data-to="rf-saveas" hidden>Browse…</button><button type="button" id="rf-save">Save as</button></div>
-    <h2>Move the file</h2>
-    <p class="muted">The folder is pointed at the new place.</p>
-    <div class="row"><input class="keyfile grow" id="rf-moveto" aria-label="${t('Move the file')}" placeholder="/…/name.fossil"><button type="button" class="pickto" data-to="rf-moveto" hidden>Browse…</button><button type="button" id="rf-move">Move</button></div>
-    <h2>Use another file</h2>
-    <p class="muted">Another copy of this project, such as a backup. Commit your changes first.</p>
-    <div class="row"><input class="grow" id="rf-other" aria-label="${t('Use another file')}" placeholder="/…/name.fossil"><button type="button" id="rf-browse" hidden>Browse…</button><button type="button" id="rf-use">Use this file</button></div>
-    </div>
     </div>
     <div class="panel" role="tabpanel" id="panel-server" aria-labelledby="tab-server" tabindex="0" hidden>
     <div id="remote-base"></div>
@@ -1664,7 +1642,25 @@ const select = guard(async (name, keep) => {
     <ul id="rqlist" class="plain"></ul>
     </section>
     </div>
-`)}`;
+`, `<div id="local-file">
+    <p><code id="rf-path"></code> <span class="muted" id="rf-size"></span></p>
+    <div class="row"><label for="rf-user">Default user</label><select id="rf-user"></select></div>
+    <label for="rf-ignore">Files to ignore</label>
+    <div class="row"><input class="grow" id="rf-ignore" placeholder="*.tmp,*.log"><button type="button" id="rf-ignoresave">Save</button></div>
+    <h2>Open folder with</h2>
+    <div class="row"><select id="opmode" aria-label="Open folder with"><option value="">Default</option><option value="custom">Custom program</option></select>
+      <input id="opcmd" aria-label="Program" placeholder="for example thunar or nautilus --new-window" hidden><button id="opsave">Save</button></div>
+    <p class="muted" id="opdefault"></p>
+    <h2>Save a copy</h2>
+    <p class="muted">The project keeps using its own file.</p>
+    <div class="row"><input class="keyfile grow" id="rf-saveas" aria-label="${t('Save a copy')}" placeholder="/…/name.fossil"><button type="button" class="pickto" data-to="rf-saveas" hidden>Browse…</button><button type="button" id="rf-save">Save as</button></div>
+    <h2>Move the file</h2>
+    <p class="muted">The folder is pointed at the new place.</p>
+    <div class="row"><input class="keyfile grow" id="rf-moveto" aria-label="${t('Move the file')}" placeholder="/…/name.fossil"><button type="button" class="pickto" data-to="rf-moveto" hidden>Browse…</button><button type="button" id="rf-move">Move</button></div>
+    <h2>Use another file</h2>
+    <p class="muted">Another copy of this project, such as a backup. Commit your changes first.</p>
+    <div class="row"><input class="grow" id="rf-other" aria-label="${t('Use another file')}" placeholder="/…/name.fossil"><button type="button" id="rf-browse" hidden>Browse…</button><button type="button" id="rf-use">Use this file</button></div>
+    </div>`)}`;
   wireProjectSettings(name);
   $('droplist').onclick = guard(() => dropFromList(name));
   $('delcopy').onclick = guard(() => deleteCopy(name));
@@ -1708,7 +1704,7 @@ const select = guard(async (name, keep) => {
     if (picks.length) choose();
   }
   document.querySelectorAll('.untrack').forEach(b => b.onclick = guard(async () => { await api('untrack', { group: name, file: b.dataset.file }, true); select(name); }));
-  $('opchange').onclick = () => { baseSection('repofile'); $('opmode').scrollIntoView({ block: 'center' }); $('opmode').focus(); };
+  $('opchange').onclick = () => { projectSettings('local'); $('opmode').scrollIntoView({ block: 'center' }); $('opmode').focus(); };
   $('setremote').onclick = guard(async () => {
     const typed = $('rname').value.trim(); if (!typed) throw new Error(t('Type a project name first'));
     await api('remote', { group: name, url: hub + typed }, true); toast('Remote saved'); select(name);
@@ -2129,7 +2125,7 @@ const HINTS = {
   '[data-add="local"]': 'Projects on this computer.',
   '[data-add="import"]': 'Start from a .fossil file you have', '[data-page="add"]': 'Start, copy, open or import a project', '#inbrowser': 'The same screens, in your web browser',
   '#blink': 'Find this project on your Hub, or ask for it to be created there', '#hsync': 'Send your versions to the server and receive the others’', '#hauto': 'How this project synchronizes by itself',
-  '#tab-changes': 'The copy on this computer', '#tab-server': 'The project on the server', '#tab-settings': 'Settings of this project', '#backapp': 'Back to ConfigMagic’s own screens',
+  '#tab-changes': 'The copy on this computer', '#tab-server': 'The project on the server', '#tab-settings': 'Project Settings, Hub Admin and Local Admin', '#backapp': 'Back to ConfigMagic’s own screens',
   '[data-page="tickets"]': 'Tasks, problems and requests', '[data-page="wiki"]': 'The project’s pages', '[data-page="forum"]': 'Discussions',
   '[data-page="uv"]': 'Files to download, kept without history', '[data-page="files"]': 'The files and their versions', '[data-page="history"]': 'What changed, when and by whom',
   '[data-page="branches"]': 'Separate lines of work', '[data-page="tags"]': 'Names given to versions', '[data-page="chat"]': 'Talk with the others on the server',
@@ -2162,8 +2158,7 @@ const HINTS = {
   '#usefile': 'Use a copy of this project that you already have',
   '#bsync': 'Give this project a server address',
   '#baseopen button': 'The project in Fossil’s own pages, in your browser',
-  '[data-page="repofile"]': 'This computer’s repository file and folder',
-  '[data-page="admin"]': 'Address, accounts and requests of the project on the Hub',
+  '#pstab-local': 'This computer’s repository file and folder',
   '[data-page="cmdb"]': 'What the project keeps track of: servers, services, access',
   '[data-work="files"]': 'The working folder',
   '[data-work="add"]': 'Files not yet part of the project',
@@ -2210,7 +2205,7 @@ const HINTS = {
 function hint(e) {
   const at = e.target instanceof Element && e.target.closest('button, a, select, input, textarea, summary, #ptitle, [title]');
   const own = at && Object.keys(HINTS).find(k => at.matches(k));
-  $('statusbar').textContent = !at ? '' : own ? t(HINTS[own]) : at.getAttribute('title') || '';
+  $('statusbar').textContent = !at ? '' : own ? t(HINTS[own]) + (at.id === 'hsync' && $('hauto').textContent ? ' · ' + $('hauto').textContent : '') : at.getAttribute('title') || '';
 }
 document.addEventListener('mouseover', hint);
 document.addEventListener('focusin', hint);

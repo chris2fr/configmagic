@@ -608,7 +608,6 @@
  "How this project synchronizes by itself": "كيف يتزامن هذا المشروع تلقائيًا",
  "The copy on this computer": "النسخة على هذا الحاسوب",
  "The project on the server": "المشروع على الخادم",
- "Settings of this project": "إعدادات هذا المشروع",
  "Tasks, problems and requests": "المهام والمشكلات والطلبات",
  "The project’s pages": "صفحات المشروع",
  "Discussions": "النقاشات",
@@ -707,7 +706,6 @@
  "Give this project a server address": "امنح المشروع عنوان خادم",
  "The project in Fossil’s own pages, in your browser": "المشروع في صفحات Fossil داخل المتصفح",
  "This computer’s repository file and folder": "ملف المستودع والمجلد على الحاسوب",
- "Address, accounts and requests of the project on the Hub": "عنوان المشروع وحساباته وطلباته على Hub",
  "What the project keeps track of: servers, services, access": "ما يحصيه المشروع: خوادم وخدمات ووصول",
  "The working folder": "مجلد العمل",
  "Files not yet part of the project": "ملفات ليست من المشروع بعد",
@@ -764,5 +762,6 @@
  "every": "كل",
  "Projects on this computer, synced with a Hub or not": "مشاريع هذا الحاسوب، متزامنة مع Hub أو لا",
  "Clone by address": "استنساخ من عنوان",
- "Copy the project at an address to this computer": "انسخ مشروع عنوان إلى هنا"
+ "Copy the project at an address to this computer": "انسخ مشروع عنوان إلى هنا",
+ "Project Settings, Hub Admin and Local Admin": "إعدادات المشروع وإدارة Hub والإدارة المحلية"
 }

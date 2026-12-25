@@ -608,7 +608,6 @@
  "How this project synchronizes by itself": "Comment ce projet se synchronise tout seul",
  "The copy on this computer": "La copie de cet ordinateur",
  "The project on the server": "Le projet sur le serveur",
- "Settings of this project": "Réglages de ce projet",
  "Tasks, problems and requests": "Tâches, problèmes et demandes",
  "The project’s pages": "Les pages du projet",
  "Discussions": "Les discussions",
@@ -707,7 +706,6 @@
  "Give this project a server address": "Donner à ce projet une adresse de serveur",
  "The project in Fossil’s own pages, in your browser": "Le projet dans les pages de Fossil, dans le navigateur",
  "This computer’s repository file and folder": "Le fichier de dépôt et le dossier de cet ordinateur",
- "Address, accounts and requests of the project on the Hub": "Adresse, comptes et demandes du projet sur le Hub",
  "What the project keeps track of: servers, services, access": "Ce que le projet répertorie : serveurs, services, accès",
  "The working folder": "Le répertoire de travail",
  "Files not yet part of the project": "Les fichiers qui ne font pas encore partie du projet",
@@ -764,5 +762,6 @@
  "every": "toutes les",
  "Projects on this computer, synced with a Hub or not": "Les projets de cet ordinateur, synchronisés avec un Hub ou non",
  "Clone by address": "Cloner depuis une adresse",
- "Copy the project at an address to this computer": "Copier ici le projet d’une adresse"
+ "Copy the project at an address to this computer": "Copier ici le projet d’une adresse",
+ "Project Settings, Hub Admin and Local Admin": "Réglages du projet, Hub Admin et Local Admin"
 }
