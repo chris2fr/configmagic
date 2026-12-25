@@ -79,12 +79,19 @@ object ServerApi {
                     val who = get("$admin/api/whoami").json()?.optString("email").orEmpty()
                     out.put("state", "ok").put("projects", list).put("who", who)
                 }
-                a.signIn -> out.put("state", "signin")
+                a.signIn -> out.put("state", "signin").put("public", publicProjects(hub) ?: JSONObject.NULL)
                 else -> out.put("state", "problem").put("problem", "${URL(admin).host}: ${a.code}")
             }
         } catch (e: IOException) {
             out.put("state", "problem").put("problem", e.message ?: "network")
         }
+    }
+
+    /** What anyone may read on the hub, without signing in; null when it cannot say (an older one). */
+    private fun publicProjects(hub: String): JSONArray? = try {
+        get(origin(hub) + "/api/public", cookies = false).json()?.optJSONArray("projects")
+    } catch (e: IOException) {
+        null
     }
 
     /** The latest entries of one kind (ci, t, w or f) of the project at base, as Fossil's feed. */

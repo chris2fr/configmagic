@@ -230,4 +230,11 @@
     <string name="download_delete">Удалить файл</string>
     <string name="download_replace">Загрузка с таким именем уже есть. Заменить?</string>
     <string name="download_too_big">Слишком большой: не более 20 МБ.</string>
+    <string name="log_in_hub">Войти в Hub</string>
+    <string name="hub_line">Hub: %s · Изменить</string>
+    <string name="tab_group">Группа</string>
+    <string name="recent">Недавние проекты</string>
+    <string name="public_web">Открытые проекты в браузере</string>
+    <string name="ask_new">Запросить новый проект</string>
+    <string name="account">Учётная запись</string>
 </resources>

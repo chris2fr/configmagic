@@ -230,4 +230,11 @@
     <string name="download_delete">Supprimer le fichier</string>
     <string name="download_replace">Un téléchargement porte déjà ce nom. Le remplacer ?</string>
     <string name="download_too_big">Trop gros : 20 Mo au plus.</string>
+    <string name="log_in_hub">Se connecter au Hub</string>
+    <string name="hub_line">Hub : %s · Changer</string>
+    <string name="tab_group">Groupe</string>
+    <string name="recent">Projets récents</string>
+    <string name="public_web">Voir les projets publics dans le navigateur</string>
+    <string name="ask_new">Demander un nouveau projet</string>
+    <string name="account">Compte</string>
 </resources>

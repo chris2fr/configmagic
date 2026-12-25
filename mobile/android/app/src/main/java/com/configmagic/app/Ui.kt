@@ -135,6 +135,48 @@ class Column(context: Context) : LinearLayout(context) {
         contentDescription = null
     }, 24)
 
+    /**
+     * Index cards: the tabs stick out of one card, and the open one is part of it. Gives the card,
+     * to be filled like any column.
+     */
+    fun cards(tabs: List<String>, selected: Int, choose: (Int) -> Unit): Column {
+        val round = dp(14).toFloat()
+        val accent = context.getColor(R.color.accent)
+        val paper = context.getColor(R.color.card)
+        fun shape(color: Int, top: Boolean) = android.graphics.drawable.GradientDrawable().apply {
+            setColor(color)
+            cornerRadii = if (top) floatArrayOf(round, round, round, round, 0f, 0f, 0f, 0f)
+            else floatArrayOf(0f, 0f, 0f, 0f, round, round, round, round)
+        }
+        val faded = androidx.core.graphics.ColorUtils.blendARGB(paper, accent, 0.24f)
+        val row = LinearLayout(context).apply { orientation = HORIZONTAL; gravity = Gravity.BOTTOM }
+        tabs.forEachIndexed { i, name ->
+            row.addView(TextView(context).apply {
+                text = name
+                gravity = Gravity.CENTER
+                isSelected = i == selected
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                if (i == selected) setTextColor(accent)
+                background = shape(if (i == selected) paper else faded, true)
+                minHeight = dp(if (i == selected) 52 else 44)
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { choose(i) }
+            }, LayoutParams(0, WRAP_CONTENT, 1f).apply { marginEnd = if (i < tabs.lastIndex) dp(3) else 0 })
+        }
+        put(row, 16)
+        val card = Column(context).apply { background = shape(paper, false); elevation = dp(3).toFloat() }
+        put(card, 0)
+        return card
+    }
+
+    /** Short buttons side by side, going to the next line when the row is full. */
+    fun chips(names: List<String>, choose: (Int) -> Unit) = put(com.google.android.material.chip.ChipGroup(context).apply {
+        names.forEachIndexed { i, name ->
+            addView(com.google.android.material.chip.Chip(context).apply { text = name; setOnClickListener { choose(i) } })
+        }
+    })
+
     fun splash() {
         animals()
         put(TextView(context).apply {

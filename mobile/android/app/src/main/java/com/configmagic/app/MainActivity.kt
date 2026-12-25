@@ -9,6 +9,7 @@ import android.provider.OpenableColumns
 import android.text.InputType
 import android.view.Gravity
 import android.view.Menu
+import android.view.MenuItem
 import android.view.View
 import android.webkit.CookieManager
 import android.webkit.MimeTypeMap
@@ -238,6 +239,7 @@ class MainActivity : AppCompatActivity() {
         pull.isRefreshing = false
         bar.title = title
         bar.subtitle = null
+        bar.menu.clear()
         scroll.removeAllViews()
         refresh = null
         return Column(this).also { scroll.addView(it) }
@@ -263,6 +265,7 @@ class MainActivity : AppCompatActivity() {
         val c = column(getString(R.string.app_name))
         refresh = { home() }
         buildMenu()
+        icons(answer)
         if (newer.isNotEmpty()) c.button(getString(R.string.newer, newer)) { update(newer) }
         c.splash()
         val footer = { c.text("ConfigMagic " + version(), true).gravity = Gravity.CENTER_HORIZONTAL }
@@ -274,32 +277,111 @@ class MainActivity : AppCompatActivity() {
             else if (answer.optString("state") == "ok") c.text(getString(R.string.not_listed))
             Unit
         }
-        c.title(getString(R.string.projects))
-        when (answer.optString("state")) {
+        val state = answer.optString("state")
+        if (state == "signin") c.button(getString(R.string.log_in_hub), true) { logIn() }.apply {
+            textSize = 22f
+            minHeight = (72 * resources.displayMetrics.density).toInt()
+        }
+        val hub = Uri.parse(answer.optString("hub").ifEmpty { prefs.getString("hub", "").orEmpty().ifEmpty { DEFAULT_HUB } }).host.orEmpty()
+        c.text(getString(R.string.hub_line, hub)).apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+            setTextIsSelectable(false)
+            setOnClickListener { settings() }
+        }
+        when (state) {
             "loading" -> c.text(getString(R.string.loading))
-            "signin" -> {
-                c.text(getString(R.string.signin_first))
-                c.button(R.string.sign_in, true) { signIn(adminServer()) { home() } }
-            }
-            "ok" -> {
-                if (answer.optString("who").isNotEmpty()) c.text(getString(R.string.signed_as, answer.optString("who")), true)
-                val list = projects()
-                if (list.isEmpty()) c.text(getString(R.string.empty))
-                list.forEach { p ->
-                    val visitor = p.optString("role") == "visitor" && p.optString("visibility") != "public"
-                    val name = p.optString("name")
-                    c.button(if (visitor) name + " · " + getString(R.string.request_access) else name) { openListed(p) }
-                    if (p.optString("description").isNotEmpty()) c.text(p.optString("description"), true)
-                }
-                c.button(R.string.reload) { home() }
+            "signin", "ok" -> {
+                recent(c)
+                panes(c, answer)
             }
             else -> {
                 c.text(getString(R.string.problem, answer.optString("problem")))
                 c.button(R.string.reload) { home() }
-                c.button(R.string.sign_in) { signIn(adminServer()) { home() } }
+                c.button(R.string.sign_in) { logIn() }
             }
         }
         footer()
+    }
+
+    private fun logIn() = signIn(adminServer()) { home() }
+
+    /** Settings and the account, at the top right of the opening screen. */
+    private fun icons(answer: JSONObject) {
+        bar.menu.clear()
+        bar.menu.add(R.string.account).setIcon(R.drawable.ic_person).apply { setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS) }
+            .setOnMenuItemClickListener {
+                if (answer.optString("state") != "ok") logIn()
+                else MaterialAlertDialogBuilder(this).setMessage(getString(R.string.signed_as, answer.optString("who")))
+                    .setPositiveButton(android.R.string.ok, null).setNegativeButton(R.string.sign_out) { _, _ -> signOut() }.show()
+                true
+            }
+        bar.menu.add(R.string.settings).setIcon(R.drawable.ic_settings).apply { setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS) }
+            .setOnMenuItemClickListener { settings(); true }
+    }
+
+    /** Forget the sign-in kept in this app. */
+    private fun signOut() {
+        CookieManager.getInstance().removeAllCookies { home() }
+        CookieManager.getInstance().flush()
+    }
+
+    /** Which of the Hub's panes is open: "public", "protected" or "private". */
+    private var pane = "public"
+
+    private fun all(key: String): List<JSONObject> {
+        val a = data.optJSONArray(key) ?: return emptyList()
+        return (0 until a.length()).mapNotNull { a.optJSONObject(it) }.filter { it.optString("name").isNotEmpty() }
+    }
+
+    /** The Hub's projects in index cards: Public, Group and Private once signed in, else what anyone may read. */
+    private fun panes(c: Column, answer: JSONObject) {
+        val signed = answer.optString("state") == "ok"
+        val kinds = if (signed) listOf("public", "protected", "private") else listOf("public")
+        if (pane !in kinds) pane = "public"
+        val labels = mapOf("public" to R.string.adm_vispub, "protected" to R.string.tab_group, "private" to R.string.adm_vispriv)
+        val card = c.cards(kinds.map { getString(labels.getValue(it)) }, kinds.indexOf(pane)) { pane = kinds[it]; draw(data) }
+        // a server that does not say how a project is open: only its own people see it here
+        val list = if (signed) projects().filter { it.optString("visibility").ifEmpty { "private" } == pane } else all("public")
+        if (!signed && data.isNull("public")) card.button(R.string.public_web) {
+            openOutside(Uri.parse("https://" + Uri.parse(data.optString("hub")).authority + "/public/"))
+        }
+        else if (list.isEmpty()) card.text(getString(R.string.empty))
+        list.forEach { p ->
+            val visitor = signed && p.optString("role") == "visitor" && p.optString("visibility") != "public"
+            val about = listOf(if (visitor) getString(R.string.request_access) else "", p.optString("description")).filter { it.isNotEmpty() }.joinToString(" · ")
+            card.row(p.optString("name"), about) { if (signed) openListed(p) else openOutside(Uri.parse(baseOf(p))) }
+        }
+        if (signed && pane != "public" && data.optString("request").isNotEmpty()) card.button(R.string.ask_new) { newProject() }
+        card.button(R.string.reload) { home() }
+    }
+
+    private fun newProject() = openOutside(Uri.parse(data.optString("request").trimEnd('/')).buildUpon().appendPath("nouveau").build())
+
+    /** Up to six projects opened lately, those the server still offers. */
+    private fun recent(c: Column) {
+        if (data.optString("state") != "ok") return
+        val here = projects().associateBy { it.optString("name") }
+        val names = prefs.getString("recent", "").orEmpty().split("\n").filter { it in here }
+        if (names.isEmpty()) return
+        c.title(getString(R.string.recent))
+        c.chips(names) { openListed(here.getValue(names[it])) }
+    }
+
+    private fun remember(name: String) {
+        val before = prefs.getString("recent", "").orEmpty().split("\n").filter { it.isNotEmpty() && it != name }
+        prefs.edit().putString("recent", (listOf(name) + before).take(6).joinToString("\n")).apply()
+    }
+
+    /** A project's name, with who may read it as the Hub says. */
+    private fun named(name: String): String {
+        val short = name.substringAfterLast('/')
+        val word = when (projects().firstOrNull { it.optString("name") == name }?.optString("visibility")) {
+            "public" -> R.string.adm_vispub
+            "protected" -> R.string.tab_group
+            "private" -> R.string.adm_vispriv
+            else -> return short
+        }
+        return "$short · ${getString(word)}"
     }
 
     /** Where one asks for access: what the server says, else ConfigMagic's page for its own server. */
@@ -334,7 +416,8 @@ class MainActivity : AppCompatActivity() {
 
     /** Open one repository, on its home screen, with its own menu. */
     fun open(name: String, administrator: Boolean) {
-        column(name.substringAfterLast('/'))
+        column(named(name))
+        remember(name)
         linked = null
         admin = administrator
         can = JSONObject()
@@ -342,7 +425,7 @@ class MainActivity : AppCompatActivity() {
             this, scroll, adminApi(adminServer()), name,
             signIn = { signIn(adminServer()) { repo?.show() } },
             rights = { can = it; buildMenu() },
-            heading = { bar.title = name.substringAfterLast('/'); bar.subtitle = it },
+            heading = { bar.title = named(name); bar.subtitle = it },
             done = { pull.isRefreshing = false },
             hand = ::hand,
             choose = { then -> chosen = then; pickFile.launch(arrayOf("*/*")) },
@@ -510,14 +593,12 @@ class MainActivity : AppCompatActivity() {
             id == HOME -> home()
             id == SETTINGS -> settings()
             id == SIGNIN -> signIn(adminServer()) { home() }
-            id == NEW -> openOutside(Uri.parse(data.optString("request").trimEnd('/')).buildUpon().appendPath("nouveau").build())
+            id == NEW -> newProject()
             id == ASK -> access()
             id == FOSSIL_UI -> repo?.let { openFossil(it.project) }
             id == CM_ADMIN -> repo?.let { administration(it.project) }
             id == SIGNOUT -> {
-                // forget the sign-in kept in this app
-                CookieManager.getInstance().removeAllCookies { home() }
-                CookieManager.getInstance().flush()
+                signOut()
             }
         }
     }

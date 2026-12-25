@@ -47,6 +47,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   #hubtabs [role=tab][aria-selected=true] { position:relative; z-index:2; padding:13px 6px 11px; margin-bottom:-2px; background:var(--card); color:var(--accent); box-shadow:0 -3px 10px rgba(0,0,0,.12); }
   #hubpanel { position:relative; z-index:1; border:0; border-radius:0 0 16px 16px; background:var(--card); box-shadow:0 8px 24px rgba(0,0,0,.14); padding:12px 16px 14px; text-align:start; }
   #paneacts { justify-content:flex-start; flex-wrap:wrap; margin-top:12px; } #paneacts [hidden] { display:none; }
+  #side.signed .actions.browser { display:none; }
   #me-lists h2 { font-size:1rem; margin:18px 0 6px; } #me-lists ul.plain { list-style:none; padding:0; margin:0; } #me-lists li { margin:4px 0; } #me-lists .me-open { margin:0; } #me-links { flex-wrap:wrap; }
   #side:not([hidden]) { display:flex; flex-direction:column; } #side h1 { display:none; } #side .lang { order:2; align-self:center; margin-top:14px; } #side #side-version { order:3; } #side #newver { order:4; }
   #side { width:100%; max-width:36rem; margin:12px auto 0; text-align:center; } #side[hidden] { display:none; }
@@ -2503,6 +2504,7 @@ async function signinLabel(hosts) {
   const me = mine.find(h => h.who) || mine[0];
   $('signin-name').textContent = me ? me.who || '' : ''; $('signin-name').hidden = !(me && me.who);
   $('biglogin').hidden = !!me;
+  $('side').classList.toggle('signed', !!me);
   const was = signedIn; signedIn = !!me;
   if (!signedIn && (was || publicList === null)) loadPublic(); else showHubProjects();
 }
