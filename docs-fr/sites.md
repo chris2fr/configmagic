@@ -11,7 +11,7 @@ Le serveur, `hub.configmagic.com`, est un seul programme, `configmagic-hub` ([le
 | [hub.configmagic.com/public/](https://hub.configmagic.com/public/) | Les projets que tout le monde peut lire, sans connexion | Tout le monde |
 | `hub.configmagic.com/admin` | L’[administration](admin/site.md) : comptes, e-mails autorisés, demandes de permissions et habillages, pour chaque projet | Les administrateurs de projet |
 | `hub.configmagic.com/admin/permissions` | Demander l’accès à un projet, ou un nouveau projet | Toute personne connectée |
-| `hub.configmagic.com/console/` | Modifier les fichiers d’un projet dans un navigateur, sur une copie de travail commune à ceux qui peuvent y écrire | Les personnes qui peuvent écrire dans un projet |
+| `hub.configmagic.com/console/` | Modifier les fichiers d’un projet dans un navigateur, sur une copie de travail commune à ceux qui peuvent y écrire ; elle reprend toutes les 15 minutes les validations des autres quand elle n’a rien de non validé | Les personnes qui peuvent écrire dans un projet |
 
 Tous commencent par la même barre : les liens entre ces lieux, celui où vous êtes en gras.
 

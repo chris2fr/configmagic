@@ -81,6 +81,8 @@ pick.onchange=()=>act(async()=>{for(const file of pick.files){const there=status
 $("commit").onclick=()=>act(async()=>{if(!await leave())return;await call("api/commit",{message:msg.value});msg.value="";hide();await load();out.textContent=t("committed");out.hidden=false});
 update.onclick=()=>act(async()=>{if(!await leave())return;const d=await call("api/update",{});hide();await load();out.textContent=d.output;out.hidden=false});
 drop.onclick=()=>act(async()=>{if(!await ask(t("sure_drop")))return;try{await call("api/close",{})}catch(e){if(e.code!=409||!await ask(t("sure_drop2")))return;await call("api/close",{force:true})}hide();status=null;work.hidden=true;proj.value="";history.replaceState(null,"",document.baseURI);views()});
+// the server updates a copy that is 15 minutes old when its files are asked for
+setInterval(()=>{if(status&&!work.hidden&&!cur)act(load)},15*60000+5000);
 onbeforeunload=e=>{if(dirty())e.preventDefault()};
 for(const l in W)$(l).onclick=()=>{lang=l;localStorage.cmlang=l;words()};
 (async()=>{try{const d=await call("api/projects");email=d.email;$("ver").textContent="ConfigMagic "+(d.version||"dev");proj.innerHTML="<option value=''></option>";for(const p of d.projects){const o=document.createElement("option");o.value=o.textContent=p.name;links[p.name]=p.links||{};proj.append(o)}words();if(!d.projects.length)$("err").textContent=t("none");

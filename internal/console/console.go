@@ -266,6 +266,7 @@ func (c *Console) open(r copyRef) error {
 		return err
 	}
 	c.audit(r, "open", "")
+	updated(r.base)
 	return os.WriteFile(filepath.Join(r.base, "project-code"), []byte(code), 0o600)
 }
 
@@ -719,7 +720,26 @@ func (c *Console) update(r copyRef) (string, error) {
 		return "", err
 	}
 	c.audit(r, "update", "")
+	updated(r.base)
 	return out, nil
+}
+
+// freshEvery is how old a copy may get before it takes in what others committed. A commit made
+// here needs no sending: the copy is opened on the server's own repository.
+const freshEvery = 15 * time.Minute
+
+func updated(base string) { _ = os.WriteFile(filepath.Join(base, "updated"), nil, 0o600) }
+
+// refresh updates a copy that has grown old, and only one with nothing uncommitted, so that
+// nobody's work is ever merged into unasked.
+func (c *Console) refresh(r copyRef) {
+	if st, err := os.Stat(filepath.Join(r.base, "updated")); err == nil && time.Since(st.ModTime()) < freshEvery {
+		return
+	}
+	if ch, err := changes(r.dir); err != nil || len(ch) > 0 {
+		return
+	}
+	_, _ = c.update(r) // a failure leaves the copy as it was; "Update" says why
 }
 
 // close removes a copy. One with uncommitted work goes only when force says so.

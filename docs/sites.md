@@ -11,7 +11,7 @@ The server, `hub.configmagic.com`, is one program, `configmagic-hub` ([the serve
 | [hub.configmagic.com/public/](https://hub.configmagic.com/public/) | The projects anyone may read, without signing in | Everyone |
 | `hub.configmagic.com/admin` | [Administration](admin/site.md): accounts, allowed e-mails, permission requests and skins, for each project | Project administrators |
 | `hub.configmagic.com/admin/permissions` | Ask for access to a project, or for a new one | Anyone signed in |
-| `hub.configmagic.com/console/` | Change a project's files in a browser, on a working copy its writers share | People who may write to a project |
+| `hub.configmagic.com/console/` | Change a project's files in a browser, on a working copy its writers share; it takes in other people’s commits every 15 minutes when nothing in it is uncommitted | People who may write to a project |
 
 All of them start with the same bar: the links between these places, with the one you are on in bold.
 

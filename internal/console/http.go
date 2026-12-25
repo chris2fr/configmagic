@@ -135,7 +135,10 @@ func (c *Console) Handler(who func(*http.Request) (string, bool)) http.Handler {
 		reply(w, 200, map[string]any{"email": email, "projects": c.projects(email), "version": c.cfg.Version})
 	}))
 	mux.HandleFunc("/api/open", post(false, func(ref copyRef, _ request) (any, error) { return nil, c.open(ref) }))
-	mux.HandleFunc("/api/files", get(func(_ http.ResponseWriter, _ *http.Request, ref copyRef) (any, error) { return c.status(ref) }))
+	mux.HandleFunc("/api/files", get(func(_ http.ResponseWriter, _ *http.Request, ref copyRef) (any, error) {
+		c.refresh(ref)
+		return c.status(ref)
+	}))
 	mux.HandleFunc("/api/file", get(func(_ http.ResponseWriter, r *http.Request, ref copyRef) (any, error) {
 		return c.read(ref, r.URL.Query().Get("path"))
 	}))

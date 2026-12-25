@@ -164,7 +164,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   @media (max-width: 1000px) { #panel-changes.side:not([hidden]) { display:block; } }
   #local-work { border:1px solid var(--line); border-radius:10px; padding:0 14px 8px; margin-top:14px; background:var(--card); }
   #basenav .aside { margin-inline-start:auto; } #basenav .mark { margin-inline-start:6px; }
-  #wherenote { margin:2px 0 8px; overflow-wrap:anywhere; }
+  #wherenote { margin:2px 0 8px; overflow-wrap:anywhere; flex:1; min-width:0; } #baserow { display:flex; align-items:center; gap:10px; } #baseopen { margin-inline-start:auto; }
   #basenav button[aria-current] { border-color:var(--accent); box-shadow:inset 0 -3px var(--accent); font-weight:600; }
   #bview { margin-top:10px; } #bview pre { white-space:pre-wrap; overflow-wrap:anywhere; } #bview .bback { margin-bottom:6px; }
   #bview .field { display:block; margin:10px 0 6px; } #bview .field span { display:block; font-weight:600; margin-bottom:3px; }
@@ -860,8 +860,8 @@ async function baseWhere(where) {
   mine.can = {}; mine.ready = false;
   if (!$('basebox')) return;
   $('wherenote').textContent = where === 'remote' ? mine.remote : mine.remote ? t('This computer\'s copy, as of the last sync. The chat is only on the server.') : t('This computer\'s copy. The project has no server yet.');
-  const open = where === 'remote' ? /^https?:\/\//.test(mine.remote || '') && btn(t('Open Remote Fossil UI'), guard(() => mine.group ? openRemoteUI(mine.group) : openURL(mine.remote)))
-    : mine.local && mine.group && btn(t('Open Local Fossil UI'), guard(() => openFossilUI(mine.group)));
+  const open = where === 'remote' ? /^https?:\/\//.test(mine.remote || '') && btn(t('Fossil UI'), guard(() => mine.group ? openRemoteUI(mine.group) : openURL(mine.remote)))
+    : mine.local && mine.group && btn(t('Fossil UI'), guard(() => openFossilUI(mine.group)));
   $('baseopen').replaceChildren(...(open ? [open] : []));
   const seq = ++baseSeq;
   clearInterval(chatTimer);
@@ -1347,8 +1347,7 @@ let curServer = '', workView = 'files', workPath = '';
 // computer's copy) or the Remote one (the server), whichever is showing them.
 const basePanel = () => `<div id="basebox">
     <div class="row"><button type="button" id="blink" class="primary" hidden></button><button type="button" id="bsync" hidden></button></div>
-    <div class="row" id="baseopen"></div>
-    <p class="muted" id="wherenote"></p>
+    <div id="baserow"><p class="muted" id="wherenote"></p><div class="row" id="baseopen"></div></div>
     <div class="row" id="basenav"></div>
     <div id="bview"></div>
     </div>`;
@@ -1436,7 +1435,7 @@ function showRemoteOnly({ title, remote, note: said, clone, label, needs, file }
     </div>
     <div class="panel" role="tabpanel" id="panel-server" aria-labelledby="tab-server" tabindex="0" hidden>
     ${remote ? `<p class="muted"><code>${esc(remote)}</code></p>` : ''}
-    <div class="row">${remote ? `<button type="button" id="remoteui">${t('Open Remote Fossil UI')}</button>` : ''}<button type="button" id="managegone">${t('Manage projects…')}</button></div>
+    <div class="row"><button type="button" id="managegone">${t('Manage projects…')}</button>${remote ? `<button type="button" id="remoteui" style="margin-inline-start:auto">${t('Fossil UI')}</button>` : ''}</div>
     <div id="remote-base" data-only="1">${basePanel()}</div>
     </div>
     ${psWindow(title, `<h2>${t('Auto-sync')}</h2>
@@ -2195,7 +2194,7 @@ const HINTS = {
   '[data-me="site-fossil"]': 'The projects on the server', '[data-me="site-public"]': 'Projects anyone may read', '[data-me="site-admin"]': 'Accounts, rights and requests', '[data-me="docs"]': 'How to use ConfigMagic',
   '#rsync': 'How this project synchronizes by itself',
   '#biglogin': 'Sign in, and see your projects on the server', '#hubchange': 'Choose which Hub the app works with',
-  '#hubtabs [data-vis="public"]': 'Projects anyone may read', '#hubtabs [data-vis="protected"]': 'Projects shared with a group of people', '#hubtabs [data-vis="private"]': 'Projects only named people may see',
+  '#hubtabs [data-vis="public"]': 'Projects on the Hub anyone may read', '#hubtabs [data-vis="protected"]': 'Projects on the Hub shared with a group of people', '#hubtabs [data-vis="private"]': 'Projects on the Hub only named people may see',
   '#hubtabs [data-vis="local"]': 'Projects on this computer, synced with a Hub or not',
   '[data-act="localnew"]': 'Start a new project', '[data-act="open"]': 'Open a project folder already on this computer', '[data-act="import"]': 'Start from a .fossil file you have',
   '[data-act="setroot"]': 'Choose where new copies are put', '[data-act="hubnew"]': 'Ask the Hub for a new project, in your browser', '[data-act="byaddress"]': 'Copy the project at an address to this computer',

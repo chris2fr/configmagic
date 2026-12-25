@@ -190,6 +190,29 @@ func TestConsole(t *testing.T) {
 	refused(409, code, m) // not opened yet
 
 	ok(post(ann, "open", nil))
+	// what others commit comes in by itself once the copy is 15 minutes old, and no sooner
+	theirs := filepath.Join(d, "theirs")
+	os.MkdirAll(theirs, 0o755)
+	in := func(args ...string) {
+		c := exec.Command("fossil", args...)
+		c.Dir = theirs
+		if out, err := c.CombinedOutput(); err != nil {
+			t.Fatalf("fossil %v: %v %s", args, err, out)
+		}
+	}
+	in("open", filepath.Join(repos, "essai.fossil"), "--nosync")
+	os.WriteFile(filepath.Join(theirs, "theirs.txt"), []byte("hello\n"), 0o644)
+	in("add", "theirs.txt")
+	in("commit", "-m", "theirs", "--nosync", "--nosign", "--no-warnings", "--user", owner, "--user-override", owner)
+	in("close", "--force")
+	if _, _, raw := get(ann, "files"); strings.Contains(raw, "theirs.txt") {
+		t.Error("updated too soon", raw)
+	}
+	long := time.Now().Add(-16 * time.Minute)
+	os.Chtimes(filepath.Join(state, "copies", "shared", "essai", "updated"), long, long)
+	if _, _, raw := get(ann, "files"); !strings.Contains(raw, "theirs.txt") {
+		t.Error("not updated", raw)
+	}
 	ok(post(ann, "save", map[string]any{"path": "net/plan.yml", "text": "gateway: 10.0.0.1\n"}))
 	for _, bad := range []string{"../x", "/etc/passwd", "a/../../x", ".fslckout", "a/.fossil-settings/x", `a\b`, "", "a//b"} {
 		code, m := post(ann, "save", map[string]any{"path": bad, "text": "x"})

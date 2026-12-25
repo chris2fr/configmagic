@@ -752,8 +752,6 @@
  "Private": "Личные",
  "See the public projects in your browser": "Открытые проекты в браузере",
  "ask for access": "запросить доступ",
- "Projects shared with a group of people": "Проекты, открытые группе людей",
- "Projects only named people may see": "Проекты только для названных людей",
  "Ask to join this project": "Попроситься в проект",
  "only on this computer": "только на этом компьютере",
  "synced with": "синхронизируется с",
@@ -763,5 +761,9 @@
  "Projects on this computer, synced with a Hub or not": "Проекты на этом компьютере, с Hub или без",
  "Clone by address": "Клонировать по адресу",
  "Copy the project at an address to this computer": "Скопировать сюда проект по адресу",
- "Project Settings, Hub Admin and Local Admin": "Настройки проекта, управление на Hub и на компьютере"
+ "Project Settings, Hub Admin and Local Admin": "Настройки проекта, управление на Hub и на компьютере",
+ "Fossil UI": "Fossil UI",
+ "Projects on the Hub anyone may read": "Проекты на Hub, которые может читать любой",
+ "Projects on the Hub shared with a group of people": "Проекты на Hub, доступные группе людей",
+ "Projects on the Hub only named people may see": "Проекты на Hub, видимые только названным людям"
 }

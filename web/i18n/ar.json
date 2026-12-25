@@ -752,8 +752,6 @@
  "Private": "الخاصة",
  "See the public projects in your browser": "اعرض المشاريع العامة في المتصفح",
  "ask for access": "اطلب الوصول",
- "Projects shared with a group of people": "المشاريع المشتركة مع مجموعة",
- "Projects only named people may see": "مشاريع لا يراها إلا من سُمّي",
  "Ask to join this project": "اطلب الانضمام إلى المشروع",
  "only on this computer": "على هذا الحاسوب فقط",
  "synced with": "يتزامن مع",
@@ -763,5 +761,9 @@
  "Projects on this computer, synced with a Hub or not": "مشاريع هذا الحاسوب، متزامنة مع Hub أو لا",
  "Clone by address": "استنساخ من عنوان",
  "Copy the project at an address to this computer": "انسخ مشروع عنوان إلى هنا",
- "Project Settings, Hub Admin and Local Admin": "إعدادات المشروع وإدارة Hub والإدارة المحلية"
+ "Project Settings, Hub Admin and Local Admin": "إعدادات المشروع وإدارة Hub والإدارة المحلية",
+ "Fossil UI": "Fossil UI",
+ "Projects on the Hub anyone may read": "مشاريع على Hub يمكن لأي شخص قراءتها",
+ "Projects on the Hub shared with a group of people": "مشاريع على Hub مشتركة مع مجموعة من الأشخاص",
+ "Projects on the Hub only named people may see": "مشاريع على Hub لا يراها إلا من سُمّوا"
 }
