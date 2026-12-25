@@ -70,7 +70,7 @@ Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqu�
 | Règles de sécurité (le dernier administrateur ne peut pas être retiré ; seuls les administrateurs globaux touchent aux comptes de configuration) | Non | Appliquées par le site d'administration | Oui | Appliquées par le site d'administration |
 | Journal d'audit de chaque changement | Non | Le site d'administration l'écrit | Oui | Le site d'administration l'écrit |
 
-**Bureau et comptes :** **Distant → Administration distante → Comptes** et **→ Demandes d’accès** passent par le site d’administration, car les comptes sont sur le serveur. C’est `https://hub.configmagic.com/admin`, sauf si les **Réglages** en désignent un autre ; connectez-vous une fois avec le bouton **Mon compte** (ou `configmagic login`). Cela ne marche que si la passerelle de connexion du site accepte le jeton de cette connexion ; sinon l’application le dit.
+**Bureau et comptes :** **Distant → Administration du Hub → Comptes** et **→ Demandes d’accès** passent par le site d’administration, car les comptes sont sur le serveur. C’est `https://hub.configmagic.com/admin`, sauf si les **Réglages** en désignent un autre ; connectez-vous une fois avec le bouton **Mon compte** (ou `configmagic login`). Cela ne marche que si la passerelle de connexion du site accepte le jeton de cette connexion ; sinon l’application le dit.
 
 ## À l'usage
 

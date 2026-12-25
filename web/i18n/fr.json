@@ -628,5 +628,21 @@
  "Delete its files from this computer, after checking what would be lost": "Supprimer ses fichiers de cet ordinateur, après avoir vérifié ce qui serait perdu",
  "Refresh the lists of projects": "Actualiser les listes de projets",
  "Lists refreshed": "Listes actualisées",
- "The list of the server could not be read": "La liste du serveur n’a pas pu être lue"
+ "The list of the server could not be read": "La liste du serveur n’a pas pu être lue",
+ "New, Open or Import Project": "Créer, ouvrir ou importer un projet",
+ "New Local Project": "Nouveau projet local",
+ "Clone from Hub": "Cloner depuis le Hub",
+ "Open Folder": "Ouvrir un dossier",
+ "A folder on this computer that already holds a project.": "Un dossier de cet ordinateur qui contient déjà un projet.",
+ "Also ask to create on Hub": "Demander aussi sa création sur le Hub",
+ "Start, copy, open or import a project": "Commencer, copier, ouvrir ou importer un projet",
+ "New Local Project…": "Nouveau projet local…",
+ "Clone from Hub…": "Cloner depuis le Hub…",
+ "Open Folder…": "Ouvrir un dossier…",
+ "Hub Admin": "Administration du Hub",
+ "Local System-Wide Settings": "Réglages locaux (tout l’ordinateur)",
+ "Hub-Wide Settings": "Réglages de tout le Hub",
+ "What applies to the whole Hub (its administrators, requests for new projects, the skin of all projects) is managed on its administration pages.": "Ce qui vaut pour tout le Hub (ses administrateurs, les demandes de nouveaux projets, l’habillage de tous les projets) se gère sur ses pages d’administration.",
+ "Open the Hub’s administration": "Ouvrir l’administration du Hub",
+ "Offline: it will sync when the server can be reached.": "Hors ligne : la synchronisation se fera quand le serveur sera joignable."
 }

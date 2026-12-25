@@ -48,9 +48,9 @@ func (a *App) menu(lang string) *menu.Menu {
 	}
 	m := menu.NewMenu()
 	f := m.AddSubmenu(tr("File"))
-	f.AddText(tr("New project…"), keys.CmdOrCtrl("n"), send("new"))
-	f.AddText(tr("Clone…"), nil, send("clone"))
-	f.AddText(tr("Open existing…"), keys.CmdOrCtrl("o"), send("open"))
+	f.AddText(tr("New Local Project…"), keys.CmdOrCtrl("n"), send("new"))
+	f.AddText(tr("Clone from Hub…"), nil, send("clone"))
+	f.AddText(tr("Open Folder…"), keys.CmdOrCtrl("o"), send("open"))
 	f.AddText(tr("Import file…"), nil, send("import"))
 	f.AddSeparator()
 	f.AddText(tr("Open Local Fossil UI"), keys.CmdOrCtrl("u"), send("fossilui"))

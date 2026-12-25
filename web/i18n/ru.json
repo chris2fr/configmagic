@@ -628,5 +628,21 @@
  "Delete its files from this computer, after checking what would be lost": "Удалить его файлы с этого компьютера, проверив, что будет потеряно",
  "Refresh the lists of projects": "Обновить списки проектов",
  "Lists refreshed": "Списки обновлены",
- "The list of the server could not be read": "Не удалось прочитать список сервера"
+ "The list of the server could not be read": "Не удалось прочитать список сервера",
+ "New, Open or Import Project": "Создать, открыть или импортировать проект",
+ "New Local Project": "Новый локальный проект",
+ "Clone from Hub": "Клонировать с Hub",
+ "Open Folder": "Открыть папку",
+ "A folder on this computer that already holds a project.": "Папка на этом компьютере, в которой уже есть проект.",
+ "Also ask to create on Hub": "Также попросить создать на Hub",
+ "Start, copy, open or import a project": "Начать, скопировать, открыть или импортировать проект",
+ "New Local Project…": "Новый локальный проект…",
+ "Clone from Hub…": "Клонировать с Hub…",
+ "Open Folder…": "Открыть папку…",
+ "Hub Admin": "Администрирование Hub",
+ "Local System-Wide Settings": "Локальные общесистемные настройки",
+ "Hub-Wide Settings": "Настройки всего Hub",
+ "What applies to the whole Hub (its administrators, requests for new projects, the skin of all projects) is managed on its administration pages.": "То, что относится ко всему Hub (его администраторы, запросы новых проектов, оформление всех проектов), настраивается на его страницах администрирования.",
+ "Open the Hub’s administration": "Открыть администрирование Hub",
+ "Offline: it will sync when the server can be reached.": "Нет связи: синхронизация пройдёт, когда сервер станет доступен."
 }

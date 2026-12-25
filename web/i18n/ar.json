@@ -628,5 +628,21 @@
  "Delete its files from this computer, after checking what would be lost": "احذف ملفاته من هذا الحاسوب بعد التحقق مما سيضيع",
  "Refresh the lists of projects": "تحديث قوائم المشاريع",
  "Lists refreshed": "حُدّثت القوائم",
- "The list of the server could not be read": "تعذّرت قراءة قائمة الخادم"
+ "The list of the server could not be read": "تعذّرت قراءة قائمة الخادم",
+ "New, Open or Import Project": "إنشاء مشروع أو فتحه أو استيراده",
+ "New Local Project": "مشروع محلي جديد",
+ "Clone from Hub": "استنساخ من Hub",
+ "Open Folder": "فتح مجلد",
+ "A folder on this computer that already holds a project.": "مجلد على هذا الحاسوب يحوي مشروعًا.",
+ "Also ask to create on Hub": "اطلب أيضًا إنشاءه على Hub",
+ "Start, copy, open or import a project": "ابدأ مشروعًا أو انسخه أو افتحه أو استورده",
+ "New Local Project…": "مشروع محلي جديد…",
+ "Clone from Hub…": "استنساخ من Hub…",
+ "Open Folder…": "فتح مجلد…",
+ "Hub Admin": "إدارة Hub",
+ "Local System-Wide Settings": "الإعدادات المحلية العامة",
+ "Hub-Wide Settings": "إعدادات Hub العامة",
+ "What applies to the whole Hub (its administrators, requests for new projects, the skin of all projects) is managed on its administration pages.": "ما يخص Hub كله (مديروه وطلبات المشاريع الجديدة ومظهر كل المشاريع) يُدار من صفحات إدارته.",
+ "Open the Hub’s administration": "فتح إدارة Hub",
+ "Offline: it will sync when the server can be reached.": "غير متصل: ستتم المزامنة عندما يمكن الوصول إلى الخادم."
 }

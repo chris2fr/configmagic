@@ -10,7 +10,7 @@ import (
 func TestPrefs(t *testing.T) {
 	t.Setenv("CONFIGMAGIC_HOME", t.TempDir())
 	t.Setenv("CONFIGMAGIC_FOSSIL", "")
-	if p := LoadPrefs(); p != (Prefs{}) {
+	if p := LoadPrefs(); p != (Prefs{SyncMinutes: DefaultSyncMinutes}) {
 		t.Fatalf("defaults: %+v", p)
 	}
 	// legacy opener file is still read
@@ -24,6 +24,9 @@ func TestPrefs(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(HomeDir(), "opener")); err == nil {
 		t.Error("legacy file not removed")
+	}
+	if m := LoadPrefs().SyncMinutes; m != 0 {
+		t.Errorf("an interval chosen as Off stays off, got %d", m)
 	}
 	if p := LoadPrefs(); p.Opener != "dolphin" || p.WorkRoot != root {
 		t.Fatalf("%+v", p)

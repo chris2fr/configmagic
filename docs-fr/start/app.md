@@ -19,9 +19,9 @@ Les applications ne sont pas encore signées, d'où ces avertissements. Le tél�
 
 ## La fenêtre
 
-À gauche, vos projets, puis **Mon compte**, **Ouvrir un existant** (l’écran d’accueil), **Cloner depuis le serveur**, **Importer un fichier** et **Nouveau projet**, puis **Réglages de ConfigMagic** et **Ouvrir dans le navigateur**. **☰** masque et affiche cette colonne.
+À gauche, vos projets, puis **Mon compte**, **Réglages de ConfigMagic**, **Créer, ouvrir ou importer un projet** (onglets : **Nouveau projet local**, **Cloner depuis le Hub**, **Ouvrir un dossier**, **Importer un fichier**) et **Ouvrir dans le navigateur**. **☰** masque et affiche cette colonne.
 
-Un projet a trois onglets : **Local** (la copie de cet ordinateur ; c’est sur lui qu’un projet s’ouvre), **Distant** (le projet sur le serveur) et **Réglages** (la **synchronisation automatique** de ce projet). Local et Distant montrent chacun ce que contient le projet (tickets, wiki, fichiers, historique, etc., [plus bas](#ce-que-montrent-local-et-distant)), avec **Administration locale** ou **Administration distante** au bout de la rangée (**Ouvrir le dossier avec**, pour un autre programme pour le dossier de ce projet, est dans **Administration locale**). Les réglages de toute l’application sont sous **Réglages ConfigMagic**, sous **Mon compte**. La synchronisation automatique demande une copie de travail, son fichier de dépôt et un serveur ; l’onglet dit ce qui manque.
+Un projet a trois onglets : **Local** (la copie de cet ordinateur ; c’est sur lui qu’un projet s’ouvre), **Distant** (le projet sur le serveur) et **Réglages** (la **synchronisation automatique** de ce projet). Local et Distant montrent chacun ce que contient le projet (tickets, wiki, fichiers, historique, etc., [plus bas](#ce-que-montrent-local-et-distant)), avec **Administration locale** ou **Administration du Hub** au bout de la rangée (**Ouvrir le dossier avec**, pour un autre programme pour le dossier de ce projet, est dans **Administration locale**). Les réglages de toute l’application sont sous **Réglages ConfigMagic**, sous **Mon compte**. La synchronisation automatique demande une copie de travail, son fichier de dépôt et un serveur ; l’onglet dit ce qui manque.
 
 Sous **Mon compte** dans le menu, une liste ouvre les projets clonés sur cet ordinateur ; une seconde, **Disponibles sur le serveur**, liste ceux du serveur qui n’y sont pas encore. En choisir un montre **Distant**, avec **Cloner depuis le serveur** et ce que contient le serveur.
 
@@ -31,7 +31,7 @@ Sous **Mon compte** dans le menu, une liste ouvre les projets clonés sur cet or
 
 Si le projet est derrière la connexion de l'équipe, **connectez-vous d'abord une fois** : **Mon compte**, le premier bouton à gauche, puis **Se connecter**, et approuvez dans le navigateur. Une seule connexion vaut pour tous les sites de ConfigMagic. Pour un autre serveur, ouvrez-y **Un autre serveur**.
 
-Appuyez sur **Cloner depuis le serveur**, à gauche. Vos projets sur le serveur y sont listés une fois connecté. Pour cloner par son adresse, saisissez d'abord le nom du projet : l'adresse en dessous se remplit seule (`https://hub.configmagic.com/f/` suivi du nom, par exemple `https://hub.configmagic.com/f/sviatlana`). Les noms deviennent de simples noms de fichier en minuscules (lettres, chiffres, `.` `_` `-`). Pour cloner depuis un autre serveur, modifiez l'adresse, ou changez le serveur de départ dans **Réglages → Serveur pour Cloner**. Puis **Cloner** ; le projet apparaît dans la liste.
+Appuyez sur **Créer, ouvrir ou importer un projet**, puis sur l’onglet **Cloner depuis le Hub**. Vos projets sur le serveur y sont listés une fois connecté. Pour cloner par son adresse, saisissez d'abord le nom du projet : l'adresse en dessous se remplit seule (`https://hub.configmagic.com/f/` suivi du nom, par exemple `https://hub.configmagic.com/f/sviatlana`). Les noms deviennent de simples noms de fichier en minuscules (lettres, chiffres, `.` `_` `-`). Pour cloner depuis un autre serveur, modifiez l'adresse, ou changez le serveur de départ dans **Réglages → Serveur pour Cloner**. Puis **Cloner** ; le projet apparaît dans la liste.
 
 Pour démarrer un projet qui n'existe pas encore sur le serveur, appuyez sur **Créer sur le serveur…** (aussi *Sites → Créer un projet sur le serveur*). La page de création du serveur s'ouvre dans votre navigateur ; une fois le projet créé, revenez le cloner par son nom.
 
@@ -39,13 +39,13 @@ Pour démarrer un projet qui n'existe pas encore sur le serveur, appuyez sur **C
 
 Si le dossier ou le fichier de dépôt d’un projet disparaît de votre ordinateur, ouvrez le projet et allez dans son onglet **Distant**. **Restaurer depuis le fichier** rouvre le dossier à partir du fichier de dépôt s’il est toujours là (avec ce qui n’était pas encore envoyé) ; sinon **Cloner depuis le serveur** va rechercher le projet.
 
-**Dans l'autre sens.** Pour un projet commencé sur votre poste, ouvrez-le, puis sous **Distant → Administration distante** appuyez sur **Le créer sur le serveur…**, et une fois créé sur **Envoyer (push)** : tout est envoyé. Le projet doit être neuf sur le serveur : Fossil refuse d’envoyer un projet vers un projet du serveur d’une autre identité. Pour travailler sur un projet qui y existe déjà, clonez-le.
+**Dans l'autre sens.** Pour un projet commencé sur votre poste, ouvrez-le, puis sous **Distant → Administration du Hub** appuyez sur **Le créer sur le serveur…**, et une fois créé sur **Envoyer (push)** : tout est envoyé. Le projet doit être neuf sur le serveur : Fossil refuse d’envoyer un projet vers un projet du serveur d’une autre identité. Pour travailler sur un projet qui y existe déjà, clonez-le.
 
-**Administration distante** a un bouton par écran : **Adresse**, **Envoi-réception**, **Comptes**, **Demandes d’accès** et, pour les administrateurs, **Ouvrir dans hub.configmagic.com/admin**.
+**Administration du Hub** a un bouton par écran : **Adresse**, **Envoi-réception**, **Comptes**, **Demandes d’accès** et, pour les administrateurs, **Ouvrir dans hub.configmagic.com/admin**.
 
-**L’adresse du serveur.** **Administration distante** ne demande que le nom du projet sur le serveur : l’adresse est celle du serveur (`https://hub.configmagic.com/f/`, ou celle de **Réglages → Serveur pour Cloner**) suivie de ce nom. Tapez un nom et appuyez sur **Définir le serveur**.
+**L’adresse du serveur.** **Administration du Hub** ne demande que le nom du projet sur le serveur : l’adresse est celle du serveur (`https://hub.configmagic.com/f/`, ou celle de **Réglages → Serveur pour Cloner**) suivie de ce nom. Tapez un nom et appuyez sur **Définir le serveur**.
 
-Si vous avez déjà un projet sur votre ordinateur, utilisez **Ouvrir un existant** pour un dossier, ou **Importer un fichier** pour un fichier `.fossil`.
+Si vous avez déjà un projet sur votre ordinateur, utilisez l’onglet **Ouvrir un dossier** pour un dossier, ou **Importer un fichier** pour un fichier `.fossil`.
 
 ## 3. Modifier des fichiers
 
@@ -66,11 +66,13 @@ ConfigMagic cherche d’abord les mots de passe et les clés. S’il vous arrêt
 
 ## 5. Partager (Synchroniser)
 
-Appuyez sur **Synchroniser**, en haut à droite à côté du nom du projet, pour envoyer vos versions au serveur et recevoir celles des autres, depuis n’importe quel onglet ; le bouton paraît quand le projet a un serveur. Dessous, l’application dit comment le projet se synchronise tout seul (**désactivée**, **à la validation** ou **toutes les** tant de minutes) ; appuyez dessus pour changer. Sous **Distant → Administration distante**, **Envoyer (push)** ne fait qu’envoyer et **Recevoir (pull)** que recevoir. Sans adresse de serveur, **Local** propose **Configurer le serveur distant**. Avec **Synchronisation automatique** réglée sur **À la validation**, cela se fait à chaque validation ; **Dans les deux sens** reçoit aussi à l’intervalle choisi, tant que ConfigMagic est ouvert.
+Appuyez sur **Synchroniser**, en haut à droite à côté du nom du projet, pour envoyer vos versions au serveur et recevoir celles des autres, depuis n’importe quel onglet ; le bouton paraît quand le projet a un serveur. Dessous, l’application dit comment le projet se synchronise tout seul (**désactivée**, **à la validation** ou **toutes les** tant de minutes) ; appuyez dessus pour changer. Sous **Distant → Administration du Hub**, **Envoyer (push)** ne fait qu’envoyer et **Recevoir (pull)** que recevoir. Sans adresse de serveur, **Local** propose **Configurer le serveur distant**. Avec **Synchronisation automatique** réglée sur **À la validation**, cela se fait à chaque validation ; **Dans les deux sens** reçoit aussi à l’intervalle choisi, tant que ConfigMagic est ouvert.
 
 S'il dit que votre copie est en retard, appuyez sur **Revenir à la dernière**, vérifiez le résultat, validez si besoin, et synchronisez de nouveau.
 
-La **Synchronisation automatique** se règle par projet, dans son onglet **Réglages** ou au clonage. Si elle ne marche pas, **Vérifier l’auto-sync**, au même endroit, essaie une à une les choses nécessaires et dit laquelle échoue. Si votre serveur demande un mot de passe Fossil à part, saisissez-le sous **Distant → Administration distante**, dans **Ce projet demande son propre mot de passe**.
+La **Synchronisation automatique** se règle par projet, dans son onglet **Réglages** ou au clonage. Si elle ne marche pas, **Vérifier l’auto-sync**, au même endroit, essaie une à une les choses nécessaires et dit laquelle échoue. Si votre serveur demande un mot de passe Fossil à part, saisissez-le sous **Distant → Administration du Hub**, dans **Ce projet demande son propre mot de passe**.
+
+Par défaut, une nouvelle copie se synchronise dans les deux sens toutes les 15 minutes.
 
 ## 6. Regarder, annuler, revenir en arrière
 
@@ -110,9 +112,9 @@ L'interface existe en anglais, en français, en russe et, à partir de la versio
 
 **L'aspect du projet.** La section **Thème** de l’onglet **Paramètres** applique le thème ConfigMagic à un projet (aperçu d'abord, rétablissement à tout moment) : voir [Thèmes](../admin/skins.md).
 
-**L’apparence du projet.** Le thème ConfigMagic s’applique à deux endroits (aperçu d’abord, restauration à tout moment) : **Local → Administration locale → Thème** ne change que le fichier de dépôt de votre ordinateur, et **Distant → Administration distante → Thème**, pour les administrateurs, change le projet sur le serveur pour tout le monde. Voir [Thèmes](../admin/skins.md).
+**L’apparence du projet.** Le thème ConfigMagic s’applique à deux endroits (aperçu d’abord, restauration à tout moment) : **Local → Administration locale → Thème** ne change que le fichier de dépôt de votre ordinateur, et **Distant → Administration du Hub → Thème**, pour les administrateurs, change le projet sur le serveur pour tout le monde. Voir [Thèmes](../admin/skins.md).
 
-**Gérer les personnes.** Si votre administrateur l'a mis en place, **Distant → Administration distante → Comptes** liste qui a un compte, en crée un, change les droits, donne un nouveau mot de passe ou supprime, depuis l'application elle-même. Le site d'administration est `https://hub.configmagic.com/admin`, sauf si les **Paramètres** en désignent un autre ([Site d'administration](../admin/site.md#depuis-lapplication-de-bureau-et-linterface-web)). **Distant → Administration distante → Demandes d’accès** liste qui attend pour entrer, à accepter ou refuser. **Ouvrir dans hub.configmagic.com/admin** montre le projet sur ce site.
+**Gérer les personnes.** Si votre administrateur l'a mis en place, **Distant → Administration du Hub → Comptes** liste qui a un compte, en crée un, change les droits, donne un nouveau mot de passe ou supprime, depuis l'application elle-même. Le site d'administration est `https://hub.configmagic.com/admin`, sauf si les **Paramètres** en désignent un autre ([Site d'administration](../admin/site.md#depuis-lapplication-de-bureau-et-linterface-web)). **Distant → Administration du Hub → Demandes d’accès** liste qui attend pour entrer, à accepter ou refuser. **Ouvrir dans hub.configmagic.com/admin** montre le projet sur ce site.
 
 **« Accès refusé » au clonage ou à la synchronisation.** Le serveur a répondu, mais pas en votre faveur. L'application montre qui il a vu (votre e-mail et votre compte Fossil, d'après votre connexion), ce qui a été refusé (lire, copier, envoyer des changements) et une demande toute prête. **Copiez la demande** et envoyez-la à la personne qui gère ce serveur ; elle vous ajoute dans le [site d'administration](../admin/site.md). Si c'est la connexion qui n'a pas été acceptée, utilisez à nouveau **Mon compte**, et vérifiez votre mot de passe Fossil si vous en gardez un.
 
