@@ -13,7 +13,6 @@ ConfigMagic
 │   │   ├── [Groupe]         après connexion · Demander un nouveau projet · Cloner depuis une adresse
 │   │   └── [Privés]         après connexion · Demander un nouveau projet · Cloner depuis une adresse
 │   ├── Se connecter au Hub ......... seulement tant qu’on n’est pas connecté
-│   ├── ⚙ (en haut à droite) Réglages de ConfigMagic
 │   │   ├── [Réglages locaux]          langue, thème, dossiers, gestionnaire de fichiers,
 │   │   │                              intervalle de synchronisation, mises à jour,
 │   │   │                              CMDB, Commandes, Fossil
@@ -28,17 +27,16 @@ ConfigMagic
 │   │   ├── ← ConfigMagic
 │   │   ├── Tickets · Wiki · Forum · Téléchargements · Fichiers · Historique · Branches · Étiquettes
 │   │   ├── Chat (Distant seulement) · CMDB (Local seulement, alpha)
-│   │   └── Roue : Réglages du projet · Hub Admin · Local Admin · Synchroniser
-│   ├── Bouton Synchroniser et mode automatique (en haut à droite)
+│   │   └── En haut à droite : roue, icône Synchroniser
 │   ├── [Distant] .................... le projet sur le serveur (Relier au Hub, s’il n’y en a pas)
 │   ├── [Local] ...................... la copie de cet ordinateur (Cloner, si elle manque)
-│   │   ├── Fichiers → Répertoire de travail : Fichiers · Ajouter · Valider · Branches et étiquettes
-│   │   └── Local Admin → fichier de dépôt, utilisateur par défaut, fichiers
-│   │                               ignorés, ouvrir le dossier avec, copier, déplacer
-│   └── Fenêtre du projet
+│   │   └── Fichiers → Répertoire de travail : Fichiers · Ajouter · Valider · Branches et étiquettes
+│   └── La fenêtre de la roue
 │       ├── [Réglages du projet] ..... détails, thème, synchronisation, cet ordinateur
-│       └── [Hub Admin] .. Adresse · Envoi-réception · Comptes ·
-│                                      Demandes d’accès · Ouvrir dans hub.configmagic.com/admin
+│       ├── [Hub Admin] .. Adresse · Envoi-réception · Comptes ·
+│       │                              Demandes d’accès · Ouvrir dans hub.configmagic.com/admin
+│       └── [Local Admin] ........... fichier de dépôt, utilisateur par défaut, fichiers ignorés,
+│                                      ouvrir avec, enregistrer une copie, déplacer, utiliser un autre
 │
 └── Menus (Fichier, Affichage, Sites, Aide)   les mêmes écrans, plus Gérer les projets et À propos
 ```

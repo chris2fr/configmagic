@@ -27,17 +27,16 @@ ConfigMagic
 │   │   ├── ← ConfigMagic
 │   │   ├── Tickets · Wiki · Forum · Downloads · Files · History · Branches · Tags
 │   │   ├── Chat (Remote only) · CMDB (Local only, alpha)
-│   │   └── Gear: Project Settings · Hub Admin · Local Admin · Sync
-│   ├── Sync button and how it syncs by itself (top right)
+│   │   └── Top right: gear, Sync icon
 │   ├── [Remote] ..................... the project on the server (Link with Hub, if none)
 │   ├── [Local] ...................... the copy on this computer (Clone, if not here)
-│   │   ├── Files → Working folder: Files · Add · Commit · Branches & tags
-│   │   └── Local Admin → repository file, default user, ignored files,
-│   │                     open folder with, save a copy, move, use another
-│   └── Window of the project
+│   │   └── Files → Working folder: Files · Add · Commit · Branches & tags
+│   └── The gear’s window
 │       ├── [Project Settings] ....... details, skin, auto-sync, this computer
-│       └── [Hub Admin] .............. Address · Push-Pull · Accounts ·
-│                                      Access requests · Open in hub.configmagic.com/admin
+│       ├── [Hub Admin] .............. Address · Push-Pull · Accounts ·
+│       │                              Access requests · Open in hub.configmagic.com/admin
+│       └── [Local Admin] ............. repository file, default user, ignored files,
+│                                      open folder with, save a copy, move, use another
 │
 └── Menus (File, View, Sites, Help)   the same screens, plus Manage projects and About
 ```
