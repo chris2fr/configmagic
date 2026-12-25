@@ -277,6 +277,7 @@ In the apps, choosing anything but Off under **Auto-sync** (or `configmagic auto
 | `--console-state-dir` | Turns the console on, keeping its working copies in this folder |
 | `--new-projects` | Lets people ask for a project, and creates the accepted ones (`--requests-dir` must be a folder named `demandes`) |
 | `--new-projects-fileedit-glob` | Files of a new project that may be edited in the browser |
+| `--alpha-websocket` | Alpha, off by default: offers the apps a WebSocket for live updates and the chat. A web server in front must let the connection upgrade through; each person still switches it on in the app’s Settings |
 
 ```bash
 configmagic-hub --config hub.json --public-url https://hub.example.org --root-folder fossil --new-projects

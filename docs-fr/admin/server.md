@@ -276,6 +276,7 @@ Dans les applications, tout choix autre que Désactivée sous **Synchronisation 
 | `--www-dir` | Sert ce dossier, un site déjà construit, à `/www/` |
 | `--new-projects` | Permet de demander un projet, et crée ceux qui sont acceptés (`--requests-dir` doit être un dossier nommé `demandes`) |
 | `--new-projects-fileedit-glob` | Les fichiers d’un nouveau projet modifiables dans le navigateur |
+| `--alpha-websocket` | Alpha, désactivé par défaut : propose aux applications un WebSocket pour les mises à jour en direct et le chat. Un serveur web placé devant doit laisser passer le changement de protocole ; chaque personne l’active ensuite dans les réglages de l’application |
 
 ```bash
 configmagic-hub --config hub.json --public-url https://hub.example.org --root-folder fossil --new-projects
