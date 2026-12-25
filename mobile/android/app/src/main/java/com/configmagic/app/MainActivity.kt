@@ -386,6 +386,15 @@ class MainActivity : AppCompatActivity() {
         return "$short · ${getString(word)}"
     }
 
+    /** The icon of who may read a project: a lock, two people or a globe. */
+    private fun accessIcon(name: String): Pair<Int, Int>? =
+        when (projects().firstOrNull { it.optString("name") == name }?.optString("visibility")) {
+            "public" -> R.drawable.ic_public to R.string.adm_vispub
+            "protected" -> R.drawable.ic_protected to R.string.tab_group
+            "private" -> R.drawable.ic_private to R.string.adm_vispriv
+            else -> null
+        }
+
     /** Where one asks for access: what the server says, else ConfigMagic's page for its own server. */
     private fun requestPage(): String {
         val told = data.optString("request")
@@ -432,6 +441,7 @@ class MainActivity : AppCompatActivity() {
             hand = ::hand,
             choose = { then -> chosen = then; pickFile.launch(arrayOf("*/*")) },
             fossil = { openFossil(name) },
+            access = accessIcon(name),
         )
         repo = screen
         refresh = { screen.show() }
@@ -486,7 +496,7 @@ class MainActivity : AppCompatActivity() {
 
     // ---- menus ----
 
-    /** EN FR RU at the top of the application's drawer, as in the desktop app's side bar. */
+    /** EN FR RU ES at the top of the application's drawer, as in the desktop app's side bar. */
     private val languages: View by lazy { languageRow() }
 
     private fun languageRow(): MaterialButtonToggleGroup {
@@ -497,12 +507,12 @@ class MainActivity : AppCompatActivity() {
             setPadding(pad, pad, pad, pad / 2)
         }
         val now = resources.configuration.locales[0].language
-        listOf("en", "fr", "ru").forEach { tag ->
+        listOf("en", "fr", "ru", "es").forEach { tag ->
             val b = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle)
             b.id = View.generateViewId()
             b.text = tag.uppercase()
             row.addView(b)
-            if (tag == now || (tag == "en" && now != "fr" && now != "ru")) row.check(b.id)
+            if (tag == now || (tag == "en" && now !in listOf("fr", "ru", "es"))) row.check(b.id)
             b.setOnClickListener {
                 drawer.closeDrawer(GravityCompat.START)
                 // draws the app again, in that language

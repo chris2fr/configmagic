@@ -75,6 +75,7 @@ class RepoScreen(
     private val choose: ((Chosen) -> Unit) -> Unit,
     /** Fossil's own pages of the project, in the browser. */
     private val fossil: () -> Unit,
+    private val access: Pair<Int, Int>? = null,
 ) {
     private val stack = mutableListOf<Page>(Page.Home)
     private var drawn = 0
@@ -747,7 +748,15 @@ class RepoScreen(
     private fun draw(c: Column, page: Page, a: JSONObject) {
         when (page) {
             Page.Home -> {
-                c.title(project.substringAfterLast('/'))
+                // the full name, the short one, and who may read it
+                val short = project.substringAfterLast('/')
+                val full = a.optString("title")
+                val heading = c.title(if (full.isEmpty() || full == short) short else "$full ($short)")
+                access?.let { (icon, word) ->
+                    heading.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, icon, 0)
+                    heading.compoundDrawablePadding = (8 * activity.resources.displayMetrics.density).toInt()
+                    heading.contentDescription = "${heading.text}, ${s(word)}"
+                }
                 c.button("Fossil UI") { fossil() }.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { gravity = android.view.Gravity.END }
                 if (a.optString("description").isNotEmpty()) c.text(a.optString("description"))
                 a.optJSONObject("can")?.let { can ->

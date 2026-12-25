@@ -1,0 +1,83 @@
+{
+ "name": {
+  "message": "ConfigMagic"
+ },
+ "description": {
+  "message": "Vaya de la página de un proyecto de ConfigMagic a sus tickets, wiki, archivos y más, o ábralo en la aplicación ConfigMagic."
+ },
+ "openApp": {
+  "message": "Abrir en la aplicación ConfigMagic"
+ },
+ "home": {
+  "message": "Inicio"
+ },
+ "tickets": {
+  "message": "Tickets"
+ },
+ "wiki": {
+  "message": "Wiki"
+ },
+ "forum": {
+  "message": "Foro"
+ },
+ "files": {
+  "message": "Archivos"
+ },
+ "history": {
+  "message": "Historial"
+ },
+ "branches": {
+  "message": "Ramas"
+ },
+ "tags": {
+  "message": "Etiquetas"
+ },
+ "chat": {
+  "message": "Chat"
+ },
+ "console": {
+  "message": "Consola"
+ },
+ "admin": {
+  "message": "Administración"
+ },
+ "noProject": {
+  "message": "Esta página no es un proyecto de ConfigMagic."
+ },
+ "projectName": {
+  "message": "nombre del proyecto"
+ },
+ "open": {
+  "message": "Abrir"
+ },
+ "server": {
+  "message": "Servidor"
+ },
+ "options": {
+  "message": "Ajustes"
+ },
+ "optionsHelp": {
+  "message": "Cámbielos solo para su propio servidor. Deje uno vacío si su servidor no tiene ese sitio."
+ },
+ "fossilAddress": {
+  "message": "Páginas de proyectos (Fossil)"
+ },
+ "adminAddress": {
+  "message": "Administración"
+ },
+ "consoleAddress": {
+  "message": "Consola"
+ },
+ "save": {
+  "message": "Guardar"
+ },
+ "saved": {
+  "message": "Guardado."
+ },
+ "badAddress": {
+  "message": "No es una dirección utilizable (solo https):"
+ },
+ "publicProjects": {
+  "message": "Proyectos públicos"
+ }
+}

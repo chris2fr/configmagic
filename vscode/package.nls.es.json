@@ -1,0 +1,21 @@
+{
+  "description": "Gestión de la configuración con ConfigMagic (sobre Fossil): cambios, confirmaciones que rechazan contraseñas, sincronización.",
+  "path": "Ubicación del programa configmagic. Vacío: «configmagic» del PATH.",
+  "untrusted": "Ejecuta programas sobre los archivos de la carpeta.",
+  "welcome": "No hay ningún proyecto de ConfigMagic en esta carpeta.\n[Clonar un proyecto](command:configmagic.clone)\n[Nuevo proyecto](command:configmagic.init)",
+  "cmd.clone": "Clonar un proyecto…",
+  "cmd.init": "Nuevo proyecto…",
+  "cmd.commit": "Confirmar todo",
+  "cmd.sync": "Sincronizar",
+  "cmd.push": "Enviar (solo enviar)",
+  "cmd.pull": "Recibir (solo recibir)",
+  "cmd.autosync": "Sincronización automática…",
+  "cmd.update": "Actualizar a la última versión",
+  "cmd.refresh": "Refrescar",
+  "cmd.switchBranch": "Cambiar de rama…",
+  "cmd.revert": "Descartar cambios",
+  "cmd.setRemote": "Fijar la dirección del servidor…",
+  "cmd.openInterface": "Abrir la interfaz de ConfigMagic",
+  "cmd.openInterfaceInBrowser": "Abrir la interfaz de ConfigMagic en el navegador",
+  "cmd.openFossil": "Abrir la interfaz de Fossil (historial, wiki, tickets)"
+}
