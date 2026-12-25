@@ -659,5 +659,8 @@
  "Server address (optional)": "Adresse sur le serveur (facultative)",
  "No project here syncs with a server yet.": "Aucun projet d’ici ne se synchronise encore avec un serveur.",
  "No local-only project.": "Aucun projet seulement local.",
- "folder missing": "dossier introuvable"
+ "folder missing": "dossier introuvable",
+ "Project Settings": "Réglages du projet",
+ "Back to ConfigMagic’s own screens": "Revenir aux écrans de ConfigMagic",
+ "← ConfigMagic": "← ConfigMagic"
 }

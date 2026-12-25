@@ -659,5 +659,8 @@
  "Server address (optional)": "Адрес на сервере (необязательно)",
  "No project here syncs with a server yet.": "Пока ни один проект здесь не синхронизируется с сервером.",
  "No local-only project.": "Нет чисто локальных проектов.",
- "folder missing": "папка не найдена"
+ "folder missing": "папка не найдена",
+ "Project Settings": "Настройки проекта",
+ "Back to ConfigMagic’s own screens": "Вернуться к экранам ConfigMagic",
+ "← ConfigMagic": "← ConfigMagic"
 }

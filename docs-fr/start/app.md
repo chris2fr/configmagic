@@ -21,7 +21,7 @@ Les applications ne sont pas encore signées, d'où ces avertissements. Le tél�
 
 À gauche, vos projets, puis **Mon compte**, **Réglages de ConfigMagic**, **Projets** (onglets : **Sur le Hub seulement**, **Ici et sur le serveur**, **Ici seulement**, **Ouvrir un dossier**, **Importer un fichier**) et **Ouvrir dans le navigateur**. **☰** masque et affiche cette colonne.
 
-Un projet a trois onglets : **Local** (la copie de cet ordinateur ; c’est sur lui qu’un projet s’ouvre), **Distant** (le projet sur le serveur) et **Réglages** (la **synchronisation automatique** de ce projet). Local et Distant montrent chacun ce que contient le projet (tickets, wiki, fichiers, historique, etc., [plus bas](#ce-que-montrent-local-et-distant)), avec **Administration locale** ou **Administration du Hub** au bout de la rangée (**Ouvrir le dossier avec**, pour un autre programme pour le dossier de ce projet, est dans **Administration locale**). Les réglages de toute l’application sont sous **Réglages ConfigMagic**, sous **Mon compte**. La synchronisation automatique demande une copie de travail, son fichier de dépôt et un serveur ; l’onglet dit ce qui manque.
+Ouvrir un projet change la colonne de gauche : elle porte les vues de ce projet (tickets, wiki, fichiers, historique, etc., [plus bas](#ce-que-montrent-local-et-distant)), **Administration locale** ou **Administration du Hub**, **Réglages du projet**, et **← ConfigMagic** pour revenir. En haut, **Local** est la copie de cet ordinateur (un projet s’ouvre dessus) et **Distant** le projet sur le serveur. **Ouvrir le dossier avec**, pour employer un autre programme sur le dossier de ce projet, est dans **Administration locale**. **Réglages du projet** et **Administration du Hub** ouvrent une fenêtre avec les deux en onglets.
 
 Sous **Mon compte** dans le menu, une liste ouvre les projets clonés sur cet ordinateur ; une seconde, **Disponibles sur le serveur**, liste ceux du serveur qui n’y sont pas encore. En choisir un montre **Distant**, avec **Cloner depuis le serveur** et ce que contient le serveur.
 
@@ -70,7 +70,7 @@ Appuyez sur **Synchroniser**, en haut à droite à côté du nom du projet, pour
 
 S'il dit que votre copie est en retard, appuyez sur **Revenir à la dernière**, vérifiez le résultat, validez si besoin, et synchronisez de nouveau.
 
-La **Synchronisation automatique** se règle par projet, dans son onglet **Réglages** ou au clonage. Si elle ne marche pas, **Vérifier l’auto-sync**, au même endroit, essaie une à une les choses nécessaires et dit laquelle échoue. Si votre serveur demande un mot de passe Fossil à part, saisissez-le sous **Distant → Administration du Hub**, dans **Ce projet demande son propre mot de passe**.
+La **Synchronisation automatique** se règle par projet, dans **Réglages du projet** ou au clonage. Si elle ne marche pas, **Vérifier l’auto-sync**, au même endroit, essaie une à une les choses nécessaires et dit laquelle échoue. Si votre serveur demande un mot de passe Fossil à part, saisissez-le sous **Distant → Administration du Hub**, dans **Ce projet demande son propre mot de passe**.
 
 Par défaut, une nouvelle copie se synchronise dans les deux sens toutes les 15 minutes.
 
@@ -86,7 +86,7 @@ Par défaut, une nouvelle copie se synchronise dans les deux sens toutes les 15 
 
 ## Retirer un projet de cet ordinateur
 
-Dans l’onglet **Réglages** d’un projet, sous **Cet ordinateur** : **Retirer de la liste** l’oublie et laisse ses fichiers ; **Supprimer la copie locale** supprime ses fichiers et son fichier de dépôt. L’application dit d’abord ce qui serait perdu (travail non validé, travail jamais envoyé au serveur) et redemande. Les fichiers qui ne font pas partie du projet restent. Rien n’est touché sur le serveur.
+Dans **Réglages du projet**, sous **Cet ordinateur** : **Retirer de la liste** l’oublie et laisse ses fichiers ; **Supprimer la copie locale** supprime ses fichiers et son fichier de dépôt. L’application dit d’abord ce qui serait perdu (travail non validé, travail jamais envoyé au serveur) et redemande. Les fichiers qui ne font pas partie du projet restent. Rien n’est touché sur le serveur.
 
 Le bouton **↻**, à côté des listes de projets, les relit. La barre du bas dit ce que fait le bouton sous le pointeur.
 

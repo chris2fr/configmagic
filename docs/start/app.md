@@ -21,7 +21,7 @@ The apps are not code-signed yet, which is why the warnings appear. The download
 
 On the left are your projects, then **My account**, **ConfigMagic Settings**, **Projects** (tabs: **Remote-Only**, **Local-Remote**, **Local-Only**, **Open Folder**, **Import File**) and **Open in browser**. **☰** hides and shows this column.
 
-A project has three tabs: **Local** (the copy on this computer; a project opens on it), **Remote** (the project on the server) and **Settings** (this project’s **Auto-sync**). Local and Remote each show what the project holds (tickets, wiki, files, history and so on, [below](#what-local-and-remote-show)), with **Local Admin** or **Hub Admin** at the end of the row (**Open folder with**, to use another program for this project’s folder, is in **Local Admin**). Settings for the whole app are under **ConfigMagic Settings**, below **My account**.
+Opening a project changes the left column: it holds that project’s views (tickets, wiki, files, history and so on, [below](#what-local-and-remote-show)), **Local Admin** or **Hub Admin**, **Project Settings**, and **← ConfigMagic** to go back. At the top, **Local** is the copy on this computer (a project opens on it) and **Remote** the project on the server. **Open folder with**, to use another program for this project’s folder, is in **Local Admin**. **Project Settings** and **Hub Admin** open a window with the two as tabs.
 
 Under **My account** in the menu, one list opens the projects cloned on this computer; a second, **Available on the server**, lists those of the server that are not here yet. Choosing one there shows **Remote**, with **Clone from server** and what the server holds.
 
@@ -70,7 +70,7 @@ Press **Sync**, at the top right beside the project’s name, to send your versi
 
 If it says your copy is behind, press **Back to latest**, check the result, commit if needed, and sync again.
 
-**Auto-sync** is set per project, on its **Settings** tab or when cloning; it needs a working copy, its repository file and a server, and the tab says which is missing. If it does not work, **Check auto-sync** there tries each thing it needs and says which one fails. If your server asks for a Fossil password of its own, enter it under **Remote → Hub Admin**, in **This project needs its own password**.
+**Auto-sync** is set per project, in **Project Settings** or when cloning; it needs a working copy, its repository file and a server, and the window says which is missing. If it does not work, **Check auto-sync** there tries each thing it needs and says which one fails. If your server asks for a Fossil password of its own, enter it under **Remote → Hub Admin**, in **This project needs its own password**.
 
 A new copy synchronizes both ways every 15 minutes by default.
 
@@ -87,7 +87,7 @@ A new copy synchronizes both ways every 15 minutes by default.
 
 ## Take a project off this computer
 
-On a project’s **Settings** tab, under **This computer**: **Remove from the list** forgets it and leaves its files; **Delete the local copy** deletes its files and repository file. It first says what would be lost (work not committed, work never sent to the server) and asks again. Files that are not part of the project stay. Nothing on the server is touched.
+In **Project Settings**, under **This computer**: **Remove from the list** forgets it and leaves its files; **Delete the local copy** deletes its files and repository file. It first says what would be lost (work not committed, work never sent to the server) and asks again. Files that are not part of the project stay. Nothing on the server is touched.
 
 The **↻** button beside the project lists reads them again. The bar at the bottom says what the button under the pointer does.
 

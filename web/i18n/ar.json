@@ -659,5 +659,8 @@
  "Server address (optional)": "عنوان الخادم (اختياري)",
  "No project here syncs with a server yet.": "لا يوجد بعد مشروع هنا متزامن مع خادم.",
  "No local-only project.": "لا يوجد مشروع محلي فقط.",
- "folder missing": "المجلد مفقود"
+ "folder missing": "المجلد مفقود",
+ "Project Settings": "إعدادات المشروع",
+ "Back to ConfigMagic’s own screens": "العودة إلى شاشات ConfigMagic",
+ "← ConfigMagic": "→ ConfigMagic"
 }

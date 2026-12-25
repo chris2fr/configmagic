@@ -25,12 +25,15 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   .picks > div { flex:1; min-width:0; display:flex; flex-direction:column; gap:inherit; }
   .picks select { width:100%; } .actions .picks > button { width:auto; padding-inline:10px; text-align:center; }
   #addtabs[hidden] { display:none; }
+  #psettings { position:fixed; inset:0; margin:auto; height:fit-content; max-height:86vh; overflow:auto; z-index:7; box-shadow:0 0 0 100vmax rgba(0,0,0,.45); }
+  #projnav[hidden], #appnav[hidden] { display:none; } #sidename { margin:8px 0; font-weight:600; overflow-wrap:anywhere; }
+  #basenav { display:flex; flex-direction:column; gap:4px; margin-bottom:8px; } #projnav button { padding-block:4px; }
   .projlist li { margin:6px 0; overflow-wrap:anywhere; } .projlist button { min-width:9em; margin-inline-end:8px; }
   .vh { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
   dialog button.x { float:inline-end; width:2.1em; height:2.1em; padding:0; border-radius:50%; line-height:1; font-size:18px; }
   #statusbar { position:sticky; bottom:0; z-index:5; padding:3px 12px; min-height:1.45em; font-size:13px; color:var(--fg); background:var(--card); border-top:1px solid var(--line); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   @media (hover: none) { #statusbar { display:none; } }
-  aside { width:260px; padding:16px; border-inline-end:1px solid var(--line); background:var(--card); }
+  aside { width:260px; overflow-y:auto; flex:none; padding:16px; border-inline-end:1px solid var(--line); background:var(--card); }
   main { flex:1; padding:20px; min-width:0; }
   #topbar { display:grid; grid-template-columns:1fr auto 1fr; column-gap:8px; align-items:center; margin:-10px -10px 8px; }
   #sidetoggle { justify-self:start; margin:0; padding:4px 10px; }
@@ -134,7 +137,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   #panel-changes.side:not([hidden]) { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0 18px; align-items:start; }
   @media (max-width: 1000px) { #panel-changes.side:not([hidden]) { display:block; } }
   #local-work { border:1px solid var(--line); border-radius:10px; padding:0 14px 8px; margin-top:14px; background:var(--card); }
-  #basenav .aside { margin-inline-start:auto; } #basenav .mark { margin-inline-start:6px; }
+  #basenav .aside { margin-top:8px; } #basenav .mark { margin-inline-start:6px; }
   #wherenote { margin:2px 0 8px; overflow-wrap:anywhere; }
   #basenav button[aria-current] { border-color:var(--accent); box-shadow:inset 0 -3px var(--accent); font-weight:600; }
   #bview { margin-top:10px; } #bview pre { white-space:pre-wrap; overflow-wrap:anywhere; } #bview .bback { margin-bottom:6px; }
@@ -172,7 +175,13 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <div class="lang" role="group" aria-label="Language"><button id="lang-en" onclick="setLang('en')">EN</button><button id="lang-fr" onclick="setLang('fr')">FR</button><button id="lang-ru" onclick="setLang('ru')">RU</button><button id="lang-ar" onclick="setLang('ar')">AR</button></div>
   <p class="muted side-sites" id="side-version"></p>
   <button id="newver" hidden></button>
-  <nav class="actions" aria-label="Actions">
+  <nav class="actions" id="projnav" aria-label="Project" hidden>
+    <button type="button" id="backapp">← ConfigMagic</button>
+    <p id="sidename"></p>
+    <div id="basenav"></div>
+    <button type="button" id="tab-settings">Project Settings <b class="mark" id="mark-settings"></b></button>
+  </nav>
+  <nav class="actions" id="appnav" aria-label="Actions">
     <button type="button" data-page="signin" id="signin">My account</button>
     <div class="picks"><div>
       <select id="pick-local" aria-label="Cloned projects"></select>
@@ -550,7 +559,7 @@ async function watchChat() {
       if (!out || !out.messages) { chatRest[name] = Date.now() + 600000; continue; }
       const seen = localStorage.getItem(chatSeenKey(name));
       // the chat on screen is being read
-      const watching = cur === name && !document.hidden && $('basenav') && $('basenav').offsetParent && base && base.where === 'remote' && base.stack[0] && base.stack[0].p === 'chat';
+      const watching = cur === name && !document.hidden && $('bview') && $('bview').offsetParent && base && base.where === 'remote' && base.stack[0] && base.stack[0].p === 'chat';
       if (seen === null || watching) { chatRead(name, out.messages); continue; }
       const fresh = out.messages.filter(m => m.id > +seen && m.user !== out.me);
       if (!fresh.length) continue;
@@ -635,6 +644,10 @@ const PAGES = ['clone', 'both', 'only', 'folder', 'import', 'signin', 'entry'];
 const ADD = { clone: 'clone', both: 'both', only: 'only', open: 'folder', import: 'import' };
 let projTab = 'clone';
 function showPage(id) {
+  // two interfaces: ConfigMagic's, and an open project's (id null)
+  const inProject = id === null;
+  $('projnav').hidden = !inProject; $('appnav').hidden = inProject;
+  if (!inProject) psOpen = null;
   $('ptitle').hidden = true; // only a project's view puts its name there
   $('headsync').hidden = true;
   $('view').hidden = PAGES.includes(id);
@@ -756,7 +769,7 @@ function baseSync() {
   if (!b) return;
   b.hidden = !base.local || !!base.remote;
   b.textContent = t('Configure remote');
-  b.onclick = () => { remoteView = 'address'; showRemoteView('address'); showTab('server'); $('rname').focus(); };
+  b.onclick = () => { adminPane = 'address'; projectSettings('hub'); $('rname').focus(); };
 }
 // how this project syncs by itself, said under the Sync button
 async function showAutosync(name) {
@@ -773,7 +786,7 @@ async function headSync(name) {
   const b = $('hsync');
   $('headsync').hidden = false;
   showAutosync(name);
-  $('hauto').onclick = () => { showTab('settings'); $('autosync').scrollIntoView({ block: 'center' }); $('autosync').focus(); };
+  $('hauto').onclick = () => { projectSettings('project'); $('autosync').scrollIntoView({ block: 'center' }); $('autosync').focus(); };
   b.onclick = guard(async () => {
     b.disabled = true; toast('Syncing…');
     try { const r = await api('sync', { group: name }, true); toast(r.text || 'Synced'); }
@@ -788,7 +801,7 @@ async function baseWhere(where) {
   const mine = base;
   if (mine.where !== where) { mine.where = where; mine.stack = []; }
   mine.can = {}; mine.ready = false;
-  if (!$('basenav')) return;
+  if (!$('basebox')) return;
   $('wherenote').textContent = where === 'remote' ? mine.remote : mine.remote ? t('This computer\'s copy, as of the last sync. The chat is only on the server.') : t('This computer\'s copy. The project has no server yet.');
   const open = where === 'remote' ? /^https?:\/\//.test(mine.remote || '') && btn(t('Open Remote Fossil UI'), guard(() => mine.group ? openRemoteUI(mine.group) : openURL(mine.remote)))
     : mine.local && mine.group && btn(t('Open Local Fossil UI'), guard(() => openFossilUI(mine.group)));
@@ -797,7 +810,7 @@ async function baseWhere(where) {
   clearInterval(chatTimer);
   const shown = where === 'remote' && !!mine.remote; // no server, no row of its views
   $('basenav').replaceChildren(...(shown ? baseButtons(mine, mine.stack[0] && mine.stack[0].p, false) : []), ...baseAside(mine, mine.stack[0] && mine.stack[0].p));
-  const admin = where === 'remote' && !!$('remote-admin') && remoteView !== 'base';
+  const admin = false;
   $('baseopen').hidden = $('wherenote').hidden = admin;
   if (admin) $('bview').replaceChildren();
   if (where === 'remote' && !mine.remote && mine.local) { $('wherenote').textContent = ''; $('bview').replaceChildren(note(t('This computer\'s copy. The project has no server yet.'))); return; }
@@ -828,7 +841,7 @@ let adminPane = 'address';
 function baseAside(mine, section) {
   if (mine.where === 'local' && $('local-file')) return [btn(t('Local Admin'), () => baseSection('repofile'), { 'aria-current': section === 'repofile' ? 'true' : null, 'data-page': 'repofile', class: 'aside' })];
   if (mine.where !== 'remote' || !$('remote-admin')) return [];
-  const b = btn(t('Hub Admin'), () => { showRemoteView(adminPane); drawBase(); }, { 'aria-current': remoteView !== 'base' ? 'true' : null, 'data-page': 'admin', class: 'aside' });
+  const b = btn(t('Hub Admin'), () => projectSettings('hub'), { 'data-page': 'admin', class: 'aside' });
   const n = syncFailed ? '!' : asking ? String(asking) : '';
   if (n) b.append(el('b', { class: 'mark' }, n));
   return [b];
@@ -839,17 +852,17 @@ function baseButtons(mine, section, admin) {
   const remote = mine.where === 'remote';
   return BASE_PAGES.filter(([p]) => p === 'chat' ? remote : p === 'cmdb' ? !remote && inventoryOn && mine.ready : remote || (mine.ready && (p === 'history' || mine.can[BASE_RIGHT[p]])))
     .map(([p, label]) => {
-      const b = btn(t(remote && p === 'files' ? 'Versioned Files' : label), () => { if (remote && $('remote-admin')) showRemoteView('base'); baseSection(p); }, { 'aria-current': p === section && !admin ? 'true' : null, 'data-page': p });
+      const b = btn(t(remote && p === 'files' ? 'Versioned Files' : label), () => baseSection(p), { 'aria-current': p === section && !admin ? 'true' : null, 'data-page': p });
       b.disabled = !mine.ready;
       return b;
     });
 }
 async function drawBase() {
-  if (!$('basenav')) return;
+  if (!$('basebox')) return;
   // Local opens on the files, with the working folder beside them
   if (base.where === 'local' && !base.stack.length && $('local-work') && tab === 'changes') base.stack = [{ p: 'files' }];
   localSides();
-  const admin = base.where === 'remote' && !!$('remote-admin') && remoteView !== 'base';
+  const admin = false;
   $('baseopen').hidden = $('wherenote').hidden = admin;
   const mine = base, seq = ++baseSeq, page = mine.stack[mine.stack.length - 1];
   clearInterval(chatTimer);
@@ -1091,7 +1104,7 @@ const BASE_VIEWS = {
   },
 };
 // the project view's tabs; the chosen one is kept while the same project is shown
-const TABS = ['changes', 'server', 'settings'];
+const TABS = ['changes', 'server'];
 let tab = 'changes';
 function showTab(id, focus) {
   tab = id;
@@ -1272,7 +1285,6 @@ function editPage(group, item) {
 let remoteView = 'address', syncFailed = false, asking = 0;
 function showRemoteView(view) {
   remoteView = view;
-  if ($('remote-admin')) $('remote-admin').hidden = view === 'base';
   for (const b of document.querySelectorAll('[data-remote]')) { const on = b.dataset.remote === view; if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); $('remote-' + b.dataset.remote).hidden = !on; }
   if ($('acrow')) $('acrow').hidden = !((view === 'accounts' || view === 'requests') && $('acproj').options.length > 1);
 }
@@ -1289,7 +1301,6 @@ const basePanel = () => `<div id="basebox">
     <div class="row"><button type="button" id="bsync" class="primary" hidden></button></div>
     <div class="row" id="baseopen"></div>
     <p class="muted" id="wherenote"></p>
-    <div class="row" id="basenav"></div>
     <div id="bview"></div>
     </div>`;
 // Local's section: the working folder sits beside Files, the repository file has its own
@@ -1318,6 +1329,39 @@ function placeBase() {
 // A project with no copy on this computer (one of the server's, or one whose folder or file
 // is gone): its records on the server, and how to get a copy.
 // what auto-sync still needs, each with the way to get it
+// A project's settings are a window like ConfigMagic's: the project's own, and the Hub's part.
+let psOpen = null; // which of its tabs is open, kept when the view is built again
+function psWindow(name, own, hub) {
+  return `<dialog id="psettings" aria-label="${esc(t('Project Settings'))}">
+    <button type="button" id="ps-x" class="x" title="Close" aria-label="Close">×</button>
+    <h1>${esc(name)}</h1>
+    <div class="tabs" role="tablist" aria-label="${esc(t('Project Settings'))}">
+      <button type="button" role="tab" id="pstab-project">${esc(t('Project Settings'))}</button>
+      ${hub ? `<button type="button" role="tab" id="pstab-hub">${esc(t('Hub Admin'))}</button>` : ''}
+    </div>
+    <div role="tabpanel" id="pspanel-project">${own}</div>
+    ${hub ? `<div role="tabpanel" id="pspanel-hub">${hub}</div>` : ''}
+  </dialog>`;
+}
+function projectSettings(which) {
+  const d = $('psettings'); if (!d) return;
+  if (which === 'hub' && !$('pstab-hub')) which = 'project';
+  psOpen = which;
+  if (!which) { d.close(); return; }
+  for (const x of ['project', 'hub']) {
+    if (!$('pstab-' + x)) continue;
+    $('pspanel-' + x).hidden = x !== which; $('pstab-' + x).setAttribute('aria-selected', String(x === which));
+  }
+  if (!d.open) d.show(); // not modal: messages and questions stay above it
+  if (which === 'hub') showRemoteView(adminPane);
+}
+function wireProjectSettings(name) {
+  $('sidename').textContent = name;
+  $('ps-x').onclick = () => projectSettings(null);
+  $('pstab-project').onclick = () => projectSettings('project');
+  if ($('pstab-hub')) $('pstab-hub').onclick = () => projectSettings('hub');
+  if (psOpen) projectSettings(psOpen);
+}
 function autosyncNeeds(needs) {
   const box = $('as-needs');
   if (!box) return;
@@ -1331,7 +1375,6 @@ function showRemoteOnly({ title, remote, note: said, clone, label, needs }) {
   $('view').innerHTML = `
     <div class="tabs" role="tablist" aria-label="${t('Project')}">
       <button role="tab" id="tab-server" aria-controls="panel-server"><span>Remote</span></button>
-      <button role="tab" id="tab-settings" aria-controls="panel-settings"><span>Settings</span></button>
     </div>
     <div class="panel" role="tabpanel" id="panel-server" aria-labelledby="tab-server" tabindex="0" hidden>
     <p>${esc(said)}</p>
@@ -1339,21 +1382,20 @@ function showRemoteOnly({ title, remote, note: said, clone, label, needs }) {
     <div class="row">${clone ? `<button type="button" class="primary" id="clonelocal">${t(label || 'Clone from server')}</button>` : ''}${remote ? `<button type="button" id="remoteui">${t('Open Remote Fossil UI')}</button>` : ''}<button type="button" id="managegone">${t('Manage projects…')}</button></div>
     <div id="remote-base" data-only="1">${basePanel()}</div>
     </div>
-    <div class="panel" role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" tabindex="0" hidden>
-    <h2>${t('Auto-sync')}</h2>
-    <div id="as-needs" hidden></div>
-    </div>`;
+    ${psWindow(title, `<h2>${t('Auto-sync')}</h2>
+    <div id="as-needs" hidden></div>`, '')}`;
   applyI18n($('main'));
   if (clone) $('clonelocal').onclick = guard(clone);
   if (remote) $('remoteui').onclick = () => openURL(remote);
   autosyncNeeds(needs || []);
   $('managegone').onclick = guard(() => openManage());
+  wireProjectSettings(title);
   wireTabs();
 }
 const selectServer = path => {
   const p = serverList.find(x => x.path === path);
   if (!p) return;
-  if (curServer !== path) tab = 'server';
+  if (curServer !== path) { tab = 'server'; psOpen = null; }
   cur = null; curServer = path; loadGroups();
   const get = async () => {
     toast('Cloning…'); await api('clone', { group: p.name, url: p.url }, true);
@@ -1423,7 +1465,7 @@ function localState() {
 }
 const select = guard(async (name, keep) => {
   showPage(null);
-  if (name !== cur) { tab = 'changes'; if (base) base.stack = []; workView = 'files'; workPath = ''; remoteView = 'base'; syncFailed = false; asking = 0; }
+  if (name !== cur) { tab = 'changes'; if (base) base.stack = []; workView = 'files'; workPath = ''; remoteView = adminPane = 'address'; syncFailed = false; asking = 0; psOpen = null; }
   cur = name; curServer = ''; loadGroups();
   const state = await api('work', { group: name, op: 'state' }, true);
   if (cur !== name) return;
@@ -1445,7 +1487,6 @@ const select = guard(async (name, keep) => {
     <div class="tabs" role="tablist" aria-label="${t('Project')}">
       <button role="tab" id="tab-changes" aria-controls="panel-changes"><span>Local</span></button>
       <button role="tab" id="tab-server" aria-controls="panel-server"><span>Remote</span><b class="mark" id="mark-server"></b></button>
-      <button role="tab" id="tab-settings" aria-controls="panel-settings"><span>Settings</span><b class="mark" id="mark-settings"></b></button>
     </div>
     <div class="panel" role="tabpanel" id="panel-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
     <div id="local-base">${basePanel()}</div>
@@ -1502,7 +1543,23 @@ const select = guard(async (name, keep) => {
     </div>
     <div class="panel" role="tabpanel" id="panel-server" aria-labelledby="tab-server" tabindex="0" hidden>
     <div id="remote-base"></div>
-    <div id="remote-admin">
+    </div>
+    ${psWindow(name, `    <h2>Project details</h2>
+    <div class="row"><input class="grow" id="pname" aria-label="Title" placeholder="display name"></div>
+    <div class="row"><textarea id="pdesc" rows="3" aria-label="Description" placeholder="description"></textarea></div>
+    <div class="row"><button id="psave">Save details</button></div>
+    <p class="muted" id="pmsg" role="status"></p>
+    ${skinPane('sk', t('One skin for this computer’s copy and the server’s: syncing does not carry it, so it is applied to both.'))}
+    <h2>Auto-sync</h2>
+    <div id="as-box" hidden>
+    <div class="row"><label for="autosync">Auto-sync</label><select id="autosync"></select><button id="checksync">Check auto-sync</button></div>
+    <ul id="syncsteps" aria-live="polite"></ul>
+    </div>
+    <div id="as-needs" hidden></div>
+    <h2>${t('This computer')}</h2>
+    <p class="muted">${t('Neither button touches anything on the server.')}</p>
+    <div class="row"><button type="button" id="droplist">${t('Remove from the list')}</button><button type="button" id="delcopy">${t('Delete the local copy…')}</button></div>
+`, `    <div id="remote-admin">
     <div class="row subnav" role="group" aria-label="Remote"><button type="button" data-remote="address">Address</button><button type="button" data-remote="sync">Push-Pull</button><button type="button" data-remote="accounts">Accounts</button><button type="button" data-remote="requests">${t('Access requests')}<b class="mark" id="mark-requests"></b></button><button type="button" id="adminui" title="This project on the administration site: people and access" hidden>Open in hub.configmagic.com/admin</button></div>
     <div class="row" id="acrow" hidden><label for="acproj">Project on the administration site</label><select id="acproj"></select></div>
     <section class="pane" id="remote-address">
@@ -1539,24 +1596,8 @@ const select = guard(async (name, keep) => {
     <ul id="rqlist" class="plain"></ul>
     </section>
     </div>
-    </div>
-    <div class="panel" role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" tabindex="0" hidden>
-    <h2>Project details</h2>
-    <div class="row"><input class="grow" id="pname" aria-label="Title" placeholder="display name"></div>
-    <div class="row"><textarea id="pdesc" rows="3" aria-label="Description" placeholder="description"></textarea></div>
-    <div class="row"><button id="psave">Save details</button></div>
-    <p class="muted" id="pmsg" role="status"></p>
-    ${skinPane('sk', t('One skin for this computer’s copy and the server’s: syncing does not carry it, so it is applied to both.'))}
-    <h2>Auto-sync</h2>
-    <div id="as-box" hidden>
-    <div class="row"><label for="autosync">Auto-sync</label><select id="autosync"></select><button id="checksync">Check auto-sync</button></div>
-    <ul id="syncsteps" aria-live="polite"></ul>
-    </div>
-    <div id="as-needs" hidden></div>
-    <h2>${t('This computer')}</h2>
-    <p class="muted">${t('Neither button touches anything on the server.')}</p>
-    <div class="row"><button type="button" id="droplist">${t('Remove from the list')}</button><button type="button" id="delcopy">${t('Delete the local copy…')}</button></div>
-    </div>`;
+`)}`;
+  wireProjectSettings(name);
   $('droplist').onclick = guard(() => dropFromList(name));
   $('delcopy').onclick = guard(() => deleteCopy(name));
   // the address is the hub's, then the project's name there; an address elsewhere is only said
@@ -1576,7 +1617,7 @@ const select = guard(async (name, keep) => {
   api('remote', { group: name }).then(r => {
     if (cur !== name || !$('as-box')) return;
     if (/(https?|ssh|file):\/\//.test(r.text)) $('as-box').hidden = false;
-    else autosyncNeeds([['No server address for this project.', 'Set the server address', () => { remoteView = 'address'; showRemoteView('address'); showTab('server'); $('rname').focus(); }]]);
+    else autosyncNeeds([['No server address for this project.', 'Set the server address', () => { adminPane = 'address'; projectSettings('hub'); $('rname').focus(); }]]);
   }).catch(() => {});
   document.querySelectorAll('[data-remote]').forEach(b => b.onclick = () => { adminPane = b.dataset.remote; showRemoteView(adminPane); });
   showRemoteView(remoteView);
@@ -1935,7 +1976,7 @@ function showNewProject(ask = false) {
         try {
           const r = await api('askcreate', { group: name }, true);
           if (w) { w.opener = null; w.location = r.url; }
-          tab = 'server'; remoteView = 'address'; cur = name; // shows the address and the Publish button
+          tab = 'server'; adminPane = 'address'; psOpen = 'hub'; cur = name; // shows the address and the Publish button
         } catch (err) { if (w) w.close(); await select(name); throw err; }
       }
       select(name);
@@ -1987,7 +2028,9 @@ $('clone-listed').onclick = () => cloneListed('clone-remote');
 $('clone-reload').onclick = guard(async () => { toast('Loading…'); await loadServerProjects(); });
 $('clone-signin-go').onclick = guard(() => openSignin(signinAt));
 $('prefs').onclick = () => openSettings();
-$('gohome').onclick = () => showHome();
+$('gohome').onclick = $('backapp').onclick = () => showHome();
+$('tab-settings').onclick = () => projectSettings('project');
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('psettings') && $('psettings').open && !document.querySelector('dialog:modal')) projectSettings(null); });
 $('adopt').onclick = guard(() => adopt('opendir', 'openname', 'Choose a checkout folder first', 'open'));
 if (bound) {
   $('browse2').hidden = false;
@@ -2013,7 +2056,7 @@ const HINTS = {
   '[data-add="both"]': 'Projects on this computer that sync with a server.', '[data-add="only"]': 'Projects that exist only on this computer.',
   '[data-add="import"]': 'Start from a .fossil file you have', '[data-page="add"]': 'Start, copy, open or import a project', '#inbrowser': 'The same screens, in your web browser',
   '#sidetoggle': 'Show or hide the left column', '#hsync': 'Send your versions to the server and receive the others’', '#hauto': 'How this project synchronizes by itself',
-  '#tab-changes': 'The copy on this computer', '#tab-server': 'The project on the server', '#tab-settings': 'Settings of this project',
+  '#tab-changes': 'The copy on this computer', '#tab-server': 'The project on the server', '#tab-settings': 'Settings of this project', '#backapp': 'Back to ConfigMagic’s own screens',
   '[data-page="tickets"]': 'Tasks, problems and requests', '[data-page="wiki"]': 'The project’s pages', '[data-page="forum"]': 'Discussions',
   '[data-page="uv"]': 'Files to download, kept without history', '[data-page="files"]': 'The files and their versions', '[data-page="history"]': 'What changed, when and by whom',
   '[data-page="branches"]': 'Separate lines of work', '[data-page="tags"]': 'Names given to versions', '[data-page="chat"]': 'Talk with the others on the server',

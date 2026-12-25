@@ -23,30 +23,24 @@ ConfigMagic
 │   │   └── [Import File]    the same two options
 │   └── Open in browser
 │
-├── A project
+├── An open project
+│   │
+│   ├── Left column (replaces ConfigMagic’s)
+│   │   ├── ← ConfigMagic
+│   │   ├── Tickets · Wiki · Forum · Downloads · Files · History · Branches · Tags
+│   │   ├── Chat (Remote only) · CMDB (Local only, alpha)
+│   │   ├── Local Admin (Local) or Hub Admin (Remote)
+│   │   └── Project Settings
 │   ├── Sync button and how it syncs by itself (top right)
 │   ├── [Local] ...................... the copy on this computer
-│   │   ├── Tickets · Wiki · Forum · Downloads
-│   │   ├── Files
-│   │   │   └── Working folder: Files · Add · Commit · Branches & tags
-│   │   ├── History · Branches · Tags
-│   │   ├── CMDB (alpha, if turned on)
-│   │   └── Local Admin ............. repository file, default user, ignored files,
-│   │                                 open folder with, save a copy, move, use another
+│   │   ├── Files → Working folder: Files · Add · Commit · Branches & tags
+│   │   └── Local Admin → repository file, default user, ignored files,
+│   │                     open folder with, save a copy, move, use another
 │   ├── [Remote] ..................... the project on the server
-│   │   ├── Tickets · Wiki · Forum · Downloads
-│   │   ├── Versioned Files · History · Branches · Tags · Chat
-│   │   └── Hub Admin
-│   │       ├── Address ............. set the server, or create the project there
-│   │       ├── Push-Pull
-│   │       ├── Accounts
-│   │       ├── Access requests
-│   │       └── Open in hub.configmagic.com/admin
-│   └── [Settings] ................... this project
-│       ├── Project details
-│       ├── Skin
-│       ├── Auto-sync
-│       └── This computer ............ remove from the list, delete the local copy
+│   └── Window of the project
+│       ├── [Project Settings] ....... details, skin, auto-sync, this computer
+│       └── [Hub Admin] .............. Address · Push-Pull · Accounts ·
+│                                      Access requests · Open in hub.configmagic.com/admin
 │
 └── Menus (File, View, Sites, Help)   the same screens, plus Manage projects and About
 ```

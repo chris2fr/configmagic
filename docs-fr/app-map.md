@@ -24,30 +24,24 @@ ConfigMagic
 │   │   └── [Importer un fichier]   les deux mêmes options
 │   └── Ouvrir dans le navigateur
 │
-├── Un projet
+├── Un projet ouvert
+│   │
+│   ├── Colonne de gauche (remplace celle de ConfigMagic)
+│   │   ├── ← ConfigMagic
+│   │   ├── Tickets · Wiki · Forum · Téléchargements · Fichiers · Historique · Branches · Étiquettes
+│   │   ├── Chat (Distant seulement) · CMDB (Local seulement, alpha)
+│   │   ├── Administration locale (Local) ou Administration du Hub (Distant)
+│   │   └── Réglages du projet
 │   ├── Bouton Synchroniser et mode automatique (en haut à droite)
 │   ├── [Local] ...................... la copie de cet ordinateur
-│   │   ├── Tickets · Wiki · Forum · Téléchargements
-│   │   ├── Fichiers
-│   │   │   └── Répertoire de travail : Fichiers · Ajouter · Valider · Branches et étiquettes
-│   │   ├── Historique · Branches · Étiquettes
-│   │   ├── CMDB (alpha, si activée)
-│   │   └── Administration locale ... fichier de dépôt, utilisateur par défaut, fichiers
-│   │                                 ignorés, ouvrir le dossier avec, copier, déplacer
+│   │   ├── Fichiers → Répertoire de travail : Fichiers · Ajouter · Valider · Branches et étiquettes
+│   │   └── Administration locale → fichier de dépôt, utilisateur par défaut, fichiers
+│   │                               ignorés, ouvrir le dossier avec, copier, déplacer
 │   ├── [Distant] .................... le projet sur le serveur
-│   │   ├── Tickets · Wiki · Forum · Téléchargements
-│   │   ├── Fichiers versionnés · Historique · Branches · Étiquettes · Chat
-│   │   └── Administration du Hub
-│   │       ├── Adresse ............. choisir le serveur, ou y créer le projet
-│   │       ├── Envoi-réception
-│   │       ├── Comptes
-│   │       ├── Demandes d’accès
-│   │       └── Ouvrir dans hub.configmagic.com/admin
-│   └── [Réglages] ................... ce projet
-│       ├── Détails du projet
-│       ├── Thème
-│       ├── Synchronisation automatique
-│       └── Cet ordinateur ........... retirer de la liste, supprimer la copie locale
+│   └── Fenêtre du projet
+│       ├── [Réglages du projet] ..... détails, thème, synchronisation, cet ordinateur
+│       └── [Administration du Hub] .. Adresse · Envoi-réception · Comptes ·
+│                                      Demandes d’accès · Ouvrir dans hub.configmagic.com/admin
 │
 └── Menus (Fichier, Affichage, Sites, Aide)   les mêmes écrans, plus Gérer les projets et À propos
 ```
