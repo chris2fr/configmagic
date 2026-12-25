@@ -646,6 +646,7 @@ function showPage(id) {
   // two interfaces: ConfigMagic's, and an open project's (id null)
   const inProject = id === null;
   $('projnav').hidden = !inProject; $('appnav').hidden = inProject;
+  $('basenav').replaceChildren();
   if (!inProject) psOpen = null;
   $('ptitle').hidden = true; // only a project's view puts its name there
   $('headsync').hidden = true;
@@ -781,12 +782,12 @@ async function loadBase(group, server = '', where = '') {
 function baseSync() {
   const b = $('bsync');
   if (!b) return;
-  b.hidden = !base.local || !!base.remote;
+  b.hidden = !base.local || !!base.remote || baseShown() !== 'remote';
   b.textContent = t('Configure remote');
   b.onclick = () => { adminPane = 'address'; projectSettings('hub'); $('rname').focus(); };
   const link = $('blink'), name = base.group;
   link.hidden = b.hidden;
-  link.textContent = t('Link to Hub');
+  link.textContent = t('Link with Hub');
   link.onclick = guard(async () => { await askHub(name); if (cur === name) select(name); });
 }
 // how this project syncs by itself, said under the Sync button
@@ -1122,7 +1123,7 @@ const BASE_VIEWS = {
   },
 };
 // the project view's tabs; the chosen one is kept while the same project is shown
-const TABS = ['changes', 'server'];
+const TABS = ['server', 'changes'];
 let tab = 'changes';
 function showTab(id, focus) {
   tab = id;
@@ -1338,6 +1339,7 @@ function baseShown() {
 function placeBase() {
   localSides();
   const where = baseShown();
+  if (where === null) $('basenav').replaceChildren(); // nothing to look at on this tab
   if (where === null || !$('basebox') || !(cur || curServer)) return;
   const slot = $(where === 'local' ? 'local-base' : 'remote-base');
   if ($('basebox').parentNode !== slot) slot.append($('basebox'));
@@ -1393,11 +1395,15 @@ function showRemoteOnly({ title, remote, note: said, clone, label, needs, file }
   $('view').innerHTML = `
     <div class="tabs" role="tablist" aria-label="${t('Project')}">
       <button role="tab" id="tab-server" aria-controls="panel-server"><span>Remote</span></button>
+      <button role="tab" id="tab-changes" aria-controls="panel-changes"><span>Local</span></button>
+    </div>
+    <div class="panel" role="tabpanel" id="panel-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
+    <p>${esc(said)}</p>
+    <div class="row">${clone ? `<button type="button" class="primary" id="clonelocal">${t(label || 'Clone from server')}</button>` : ''}${file ? `<button type="button" id="usefile">${t('Open existing .fossil file')}</button>` : ''}</div>
     </div>
     <div class="panel" role="tabpanel" id="panel-server" aria-labelledby="tab-server" tabindex="0" hidden>
-    <p>${esc(said)}</p>
     ${remote ? `<p class="muted"><code>${esc(remote)}</code></p>` : ''}
-    <div class="row">${clone ? `<button type="button" class="primary" id="clonelocal">${t(label || 'Clone from server')}</button>` : ''}${file ? `<button type="button" id="usefile">${t('Open existing .fossil file')}</button>` : ''}${remote ? `<button type="button" id="remoteui">${t('Open Remote Fossil UI')}</button>` : ''}<button type="button" id="managegone">${t('Manage projects…')}</button></div>
+    <div class="row">${remote ? `<button type="button" id="remoteui">${t('Open Remote Fossil UI')}</button>` : ''}<button type="button" id="managegone">${t('Manage projects…')}</button></div>
     <div id="remote-base" data-only="1">${basePanel()}</div>
     </div>
     ${psWindow(title, `<h2>${t('Auto-sync')}</h2>
@@ -1430,7 +1436,7 @@ const selectServer = path => {
     needs: [['No working copy on this computer.', 'Clone from server', get], ['No repository file on this computer.', 'Clone from server', get]] });
 };
 function showGone(name, st) {
-  tab = 'server'; // what is wrong, and the way back, come first
+  tab = 'changes'; // what is wrong, and the way back, come first
   const can = st.has_file || st.remote;
   const note = st.missing === 'file' ? t('The repository file of this project is missing.') : t('The folder of this project is missing.');
   const how = st.has_file ? t('Its repository file is still there: the folder is opened again from it.') : st.remote ? t('It is cloned again from the server.') : t('The address of its server is not known: forget the project, then clone it again.');
@@ -1511,8 +1517,8 @@ const select = guard(async (name, keep) => {
   const kept = keep ? localState() : null;
   $('view').innerHTML = `
     <div class="tabs" role="tablist" aria-label="${t('Project')}">
-      <button role="tab" id="tab-changes" aria-controls="panel-changes"><span>Local</span></button>
       <button role="tab" id="tab-server" aria-controls="panel-server"><span>Remote</span><b class="mark" id="mark-server"></b></button>
+      <button role="tab" id="tab-changes" aria-controls="panel-changes"><span>Local</span></button>
     </div>
     <div class="panel" role="tabpanel" id="panel-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
     <div id="local-base">${basePanel()}</div>

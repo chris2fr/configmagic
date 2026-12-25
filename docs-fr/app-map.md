@@ -33,11 +33,11 @@ ConfigMagic
 │   │   ├── Administration locale (Local) ou Administration du Hub (Distant)
 │   │   └── Réglages du projet
 │   ├── Bouton Synchroniser et mode automatique (en haut à droite)
-│   ├── [Local] ...................... la copie de cet ordinateur (Relier au Hub, sans serveur)
+│   ├── [Distant] .................... le projet sur le serveur (Relier au Hub, s’il n’y en a pas)
+│   ├── [Local] ...................... la copie de cet ordinateur (Cloner, si elle manque)
 │   │   ├── Fichiers → Répertoire de travail : Fichiers · Ajouter · Valider · Branches et étiquettes
 │   │   └── Administration locale → fichier de dépôt, utilisateur par défaut, fichiers
 │   │                               ignorés, ouvrir le dossier avec, copier, déplacer
-│   ├── [Distant] .................... le projet sur le serveur (Cloner, s’il n’est pas ici)
 │   └── Fenêtre du projet
 │       ├── [Réglages du projet] ..... détails, thème, synchronisation, cet ordinateur
 │       └── [Administration du Hub] .. Adresse · Envoi-réception · Comptes ·

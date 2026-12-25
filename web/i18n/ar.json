@@ -680,6 +680,6 @@
  "Found on the Hub and linked:": "وُجد على Hub ورُبط:",
  "The Hub has this project: access was asked for. Ask again once it is granted:": "المشروع موجود على Hub: طُلب الوصول. أعد المحاولة بعد منحه:",
  "This Hub cannot compare signatures yet: check that the project is not there already.": "لا يستطيع Hub هذا مقارنة التواقيع بعد: تحقق من أن المشروع غير موجود فيه.",
- "Link to Hub": "ربط بـ Hub",
+ "Link with Hub": "ربط بـ Hub",
  "Find this project on your Hub, or ask for it to be created there": "ابحث عن هذا المشروع على Hub أو اطلب إنشاءه هناك"
 }

@@ -31,11 +31,11 @@ ConfigMagic
 │   │   ├── Local Admin (Local) or Hub Admin (Remote)
 │   │   └── Project Settings
 │   ├── Sync button and how it syncs by itself (top right)
-│   ├── [Local] ...................... the copy on this computer (Link to Hub, if no server)
+│   ├── [Remote] ..................... the project on the server (Link with Hub, if none)
+│   ├── [Local] ...................... the copy on this computer (Clone, if not here)
 │   │   ├── Files → Working folder: Files · Add · Commit · Branches & tags
 │   │   └── Local Admin → repository file, default user, ignored files,
 │   │                     open folder with, save a copy, move, use another
-│   ├── [Remote] ..................... the project on the server (Clone, if not here)
 │   └── Window of the project
 │       ├── [Project Settings] ....... details, skin, auto-sync, this computer
 │       └── [Hub Admin] .............. Address · Push-Pull · Accounts ·

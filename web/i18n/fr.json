@@ -680,6 +680,6 @@
  "Found on the Hub and linked:": "Trouvé sur le Hub et relié :",
  "The Hub has this project: access was asked for. Ask again once it is granted:": "Le Hub a ce projet : l’accès est demandé. Redemandez une fois accordé :",
  "This Hub cannot compare signatures yet: check that the project is not there already.": "Ce Hub ne sait pas encore comparer les signatures : vérifiez que le projet n’y est pas déjà.",
- "Link to Hub": "Relier au Hub",
+ "Link with Hub": "Relier au Hub",
  "Find this project on your Hub, or ask for it to be created there": "Chercher ce projet sur votre Hub, ou demander à l’y créer"
 }
