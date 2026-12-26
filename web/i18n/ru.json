@@ -808,6 +808,8 @@
   "Write the front page": "Написать главную страницу",
   "Back to this project’s Home": "К главной странице проекта",
   "more": "ещё",
+  "Remove from this list": "Убрать из списка",
+  "Clear the list": "Очистить список",
   "Commits": "Фиксации",
   "Hub domain name (optional)": "Доменное имя хаба (необязательно)",
   "The ConfigMagic Hub you use; every address is made from this name. Empty uses configmagic.com.": "Хаб ConfigMagic, которым вы пользуетесь; из этого имени строятся все адреса. Пусто: configmagic.com.",

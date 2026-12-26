@@ -808,6 +808,8 @@
   "Write the front page": "Escribir la portada",
   "Back to this project’s Home": "Volver al inicio de este proyecto",
   "more": "más",
+  "Remove from this list": "Quitar de esta lista",
+  "Clear the list": "Vaciar la lista",
   "Commits": "Confirmaciones",
   "Hub domain name (optional)": "Nombre de dominio del Hub (opcional)",
   "The ConfigMagic Hub you use; every address is made from this name. Empty uses configmagic.com.": "El Hub ConfigMagic que usa; todas las direcciones se forman a partir de este nombre. Vacío: configmagic.com.",

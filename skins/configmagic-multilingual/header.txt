@@ -134,18 +134,19 @@
     set cm_hub [getParameter CM_HUB ""]
     if {$cm_hub ne ""} {
       html "<span class='cm-hubmark' hidden></span><a href='/www/' title='$t_home' aria-label='$t_home'>&#8962;</a><a href='/hub/'>Hub</a><a href='/app/'>App</a>"
-      if {[hascap j]} { menulink /wiki?name=Welcome "Hub Wiki" }
+      if {[hascap j]} { menulink /wcontent "Hub Wiki" }
       if {[hascap r]} { menulink /reportlist "Hub Tickets" }
       if {[hascap 2]} { menulink /forum "Hub Forum" }
       if {[hascap C]} { menulink /chat "Hub Chat" }
       # the same items, in the same order, as the Hub's own menu
       menulink /home "Hub Fossil"
+      if {[hascap o]} { menulink /dir "Hub Files" }
       if {[hascap a]} { html "<a href='/hub/admin/'>Hub Admin</a>" }
       # in sight, not behind the gear, for whoever may set this project up
       if {[hascap s]} { menulink /setup "Hub Setup" }
       if {[hascap o]} {
         html "<details class='cm-more'><summary title='Hub Fossil' aria-label='Hub Fossil'>&#9881;</summary><div>"
-        menulink /dir "Hub Files"; menulink /timeline "Hub History"
+        menulink /timeline "Hub History"
         html "</div></details>"
       }
     } else {

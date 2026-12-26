@@ -392,7 +392,15 @@ class MainActivity : AppCompatActivity() {
         val names = prefs.getString("recent", "").orEmpty().split("\n").filter { it in here }
         if (names.isEmpty()) return
         c.title(getString(R.string.recent))
-        c.chips(names) { openListed(here.getValue(names[it])) }
+        c.chips(names, drop = { forget(names[it]) }) { openListed(here.getValue(names[it])) }
+        c.button(R.string.recent_clear) { forget(null) }
+    }
+
+    /** Takes one project off the recent list, or all of them; the projects stay as they are. */
+    private fun forget(name: String?) {
+        val left = if (name == null) emptyList() else prefs.getString("recent", "").orEmpty().split("\n").filter { it.isNotEmpty() && it != name }
+        prefs.edit().putString("recent", left.joinToString("\n")).apply()
+        draw(data)
     }
 
     private fun remember(name: String) {

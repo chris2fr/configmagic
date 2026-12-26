@@ -240,6 +240,8 @@
     <string name="account">Учётная запись</string>
     <string name="language">Язык</string>
     <string name="woof">Гав!</string>
+    <string name="recent_drop">Убрать из списка</string>
+    <string name="recent_clear">Очистить список</string>
     <string name="more">ещё</string>
     <string name="commits">Коммиты</string>
 </resources>

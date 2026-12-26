@@ -20,6 +20,28 @@ var recentMu sync.Mutex
 
 func recentFile() string { return filepath.Join(HomeDir(), "recent.json") }
 
+// ForgetRecent takes one project off the list of those opened lately, or all of them. Nothing
+// else of theirs is touched.
+func ForgetRecent(gone Recent, all bool) ([]Recent, error) {
+	recentMu.Lock()
+	defer recentMu.Unlock()
+	var old []Recent
+	if b, err := os.ReadFile(recentFile()); err == nil {
+		_ = json.Unmarshal(b, &old)
+	}
+	out := []Recent{}
+	for _, r := range old {
+		if !all && !(r.Name == gone.Name && r.Server == gone.Server) {
+			out = append(out, r)
+		}
+	}
+	b, _ := json.MarshalIndent(out, "", "  ")
+	if err := os.MkdirAll(HomeDir(), 0o755); err != nil {
+		return nil, err
+	}
+	return out, os.WriteFile(recentFile(), b, 0o600)
+}
+
 // RecentProjects puts opened (if it has a name) at the head of the list and returns the list,
 // newest first. A project of this computer that has left the list of projects is left out.
 func RecentProjects(opened Recent) ([]Recent, error) {

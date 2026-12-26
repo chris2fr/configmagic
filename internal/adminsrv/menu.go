@@ -75,6 +75,9 @@ func (s *Server) hubMenu(path, email, lang string) string {
 	if email != "" || s.hubProject() != "" && s.visibility(s.hubProject()) == Public {
 		add(HubUI+"/", "Hub Fossil")
 	}
+	if s.hubProject() != "" && may.Code {
+		add(HubUI+"/dir", "Hub Files")
+	}
 	if global {
 		add("/hub/admin/", "Hub Admin")
 	}
@@ -82,7 +85,6 @@ func (s *Server) hubMenu(path, email, lang string) string {
 	if s.hubProject() != "" && (may.Code || setup) {
 		b.WriteString(`<details><summary title="Hub Setup" aria-label="Hub Setup">&#9881;</summary><div>`)
 		if may.Code {
-			add(HubUI+"/dir", "Hub Files")
 			add(HubUI+"/timeline", "Hub History")
 		}
 		if setup {

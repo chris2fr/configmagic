@@ -70,6 +70,12 @@
     if (name) { l = [name, ...l.filter(x => x !== name)].slice(0, 6); localStorage.setItem(RECENT, JSON.stringify(l)); }
     return l.map(n => ({ name: n, server: n }));
   };
+  const forget = (name, all) => {
+    let l = [];
+    try { l = JSON.parse(localStorage.getItem(RECENT)) || []; } catch (e) {}
+    localStorage.setItem(RECENT, JSON.stringify(all ? [] : l.filter(x => x !== name)));
+    return recent();
+  };
   const open = url => { window.open(url, '_blank', 'noopener'); return {}; };
 
   // the address follows the view, so that it can be kept and passed on
@@ -120,6 +126,8 @@
     work: async p => {
       if (p.op === 'recent') {
         if (own) return []; // the Hub's own pages are not among one's projects
+        const b = p.body || {};
+        if (b.clear === '1' || b.forget === '1') return forget(b.server, b.clear === '1');
         // the address says which project is open, so it can be kept and passed on
         if (p.body && p.body.server && p.body.server !== shownProject) {
           shownProject = p.body.server;

@@ -23,6 +23,9 @@ func Work(group, op string, args map[string]string) (any, error) {
 	}
 	switch op {
 	case "recent":
+		if args["clear"] == "1" || args["forget"] == "1" {
+			return ForgetRecent(Recent{Name: group, Server: args["server"]}, args["clear"] == "1")
+		}
 		return RecentProjects(Recent{Name: group, Server: args["server"]})
 	case "publicprojects":
 		return PublicProjects()

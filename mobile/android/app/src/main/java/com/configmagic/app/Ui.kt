@@ -209,9 +209,17 @@ class Column(context: Context) : LinearLayout(context) {
     }
 
     /** Short buttons side by side, going to the next line when the row is full. */
-    fun chips(names: List<String>, choose: (Int) -> Unit) = put(com.google.android.material.chip.ChipGroup(context).apply {
+    fun chips(names: List<String>, drop: ((Int) -> Unit)? = null, choose: (Int) -> Unit) = put(com.google.android.material.chip.ChipGroup(context).apply {
         names.forEachIndexed { i, name ->
-            addView(com.google.android.material.chip.Chip(context).apply { text = name; setOnClickListener { choose(i) } })
+            addView(com.google.android.material.chip.Chip(context).apply {
+                text = name
+                setOnClickListener { choose(i) }
+                if (drop != null) {
+                    isCloseIconVisible = true
+                    closeIconContentDescription = context.getString(R.string.recent_drop) + ": " + name
+                    setOnCloseIconClickListener { drop(i) }
+                }
+            })
         }
     })
 

@@ -244,6 +244,8 @@
     <string name="account">Account</string>
     <string name="language">Language</string>
     <string name="woof">Woof!</string>
+    <string name="recent_drop">Remove from this list</string>
+    <string name="recent_clear">Clear the list</string>
     <string name="more">more</string>
     <string name="commits">Commits</string>
 </resources>
