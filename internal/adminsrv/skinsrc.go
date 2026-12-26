@@ -1,11 +1,13 @@
 package adminsrv
 
 import (
+	"bytes"
 	"errors"
 	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
+	"text/template"
 
 	"github.com/chris2fr/configmagic/internal/core"
 )
@@ -16,6 +18,22 @@ import (
 // until a Hub Admin builds, and only while Hub Admins alone may change the files.
 
 var skinSources = []string{"header.txt", "footer.txt", "css.txt", "details.txt"}
+
+// skinData is what a theme file written as a Go template (header.txt.tmpl) may use. Its
+// delimiters are <% %>, since TH1 is full of braces and brackets. <% th1 .HubName %> writes a
+// value as one TH1 word.
+type skinData struct{ HubName, HubURL, Target string }
+
+// renderSkin turns a template into the TH1 (or CSS) that the project will wear.
+func (s *Server) renderSkin(name, target string, src []byte) ([]byte, error) {
+	t, err := template.New(name).Delims("<%", "%>").Funcs(template.FuncMap{"th1": th1Word}).Parse(string(src))
+	if err != nil {
+		return nil, err
+	}
+	var out bytes.Buffer
+	err = t.Execute(&out, skinData{HubName: firstOr(s.cfg.Discovery.Name, "ConfigMagic"), HubURL: s.cfg.PublicURL, Target: target})
+	return out.Bytes(), err
+}
 
 // skinExtra is a stylesheet added after the built-in one, for a small change.
 const skinExtra = "extra.css"
@@ -62,19 +80,30 @@ func (s *Server) buildSkins() (taken []string, err error) {
 		return nil, err
 	}
 	taken = []string{}
+	built := map[string]map[string][]byte{}
 	for _, target := range []string{"hub", "app"} {
 		from := "src/" + target + "/skin/"
 		files := map[string][]byte{}
 		for _, name := range append([]string{skinExtra}, skinSources...) {
-			if !c.all[from+name] {
+			// name.tmpl, if there, is what name is made from
+			at := from + name
+			if c.all[at+".tmpl"] {
+				at += ".tmpl"
+			}
+			if !c.all[at] {
 				continue
 			}
-			b, err := c.readFile(from+name, sitePageLimit)
+			b, err := c.readFile(at, sitePageLimit)
 			if err != nil {
-				return nil, errors.New(from + name + " could not be read")
+				return nil, errors.New(at + " could not be read")
+			}
+			if strings.HasSuffix(at, ".tmpl") {
+				if b, err = s.renderSkin(name, target, b); err != nil {
+					return nil, errors.New(at + ": " + err.Error())
+				}
 			}
 			files[name] = b
-			taken = append(taken, from+name)
+			taken = append(taken, at)
 		}
 		if extra, ok := files[skinExtra]; ok {
 			css := files["css.txt"]
@@ -86,6 +115,10 @@ func (s *Server) buildSkins() (taken []string, err error) {
 			files["css.txt"] = append(append(append([]byte{}, css...), '\n'), extra...)
 			delete(files, skinExtra)
 		}
+		built[target] = files
+	}
+	for _, target := range []string{"hub", "app"} {
+		files := built[target]
 		// the folder holds only what this build took
 		dir := s.skinDir(target)
 		for _, name := range skinSources {

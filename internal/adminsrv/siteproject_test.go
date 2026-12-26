@@ -152,6 +152,25 @@ func TestSiteProject(t *testing.T) {
 		t.Errorf("the projects took the Hub’s theme: %+v", o)
 	}
 
+	// a theme file may be a Go template, turned into TH1 when built; a bad one changes nothing
+	os.WriteFile(filepath.Join(work, "src", "hub", "skin", "footer.txt.tmpl"), []byte("<th1>set n <% th1 .HubName %></th1> <% .Target %> {{kept}}"), 0o644)
+	fossil(t, "add", work, "--force", "--chdir", work)
+	fossil(t, "commit", "--chdir", work, "-m", "tmpl", "--no-warnings", "--nosign")
+	if _, err := s.buildSkins(); err != nil {
+		t.Fatal(err)
+	}
+	made := filepath.Join(s.skinDir("hub"), "footer.txt")
+	if b, _ := os.ReadFile(made); string(b) != "<th1>set n {ConfigMagic}</th1> hub {{kept}}" {
+		t.Errorf("made: %q", b)
+	}
+	os.WriteFile(filepath.Join(work, "src", "hub", "skin", "footer.txt.tmpl"), []byte("<% nope %>"), 0o644)
+	fossil(t, "commit", "--chdir", work, "-m", "bad tmpl", "--no-warnings", "--nosign")
+	if _, err := s.buildSkins(); err == nil {
+		t.Error("a bad theme template built")
+	} else if b, _ := os.ReadFile(made); !strings.Contains(string(b), "{{kept}}") {
+		t.Error("a bad build changed what was there")
+	}
+
 	// somebody else may change the files: the project is no longer used
 	fossil(t, "user", "new", "dev@example.org", "x", "pw", "-R", repo)
 	fossil(t, "user", "capabilities", "dev@example.org", "v", "-R", repo)
