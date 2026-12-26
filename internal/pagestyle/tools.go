@@ -6,6 +6,7 @@ package pagestyle
 import (
 	"html"
 	"net/http"
+	"slices"
 	"strings"
 )
 
@@ -13,6 +14,8 @@ import (
 type Account struct {
 	Email  string
 	SignIn string
+	// Offer are the languages this page can be read in; none named: all of the Hub's own
+	Offer []string
 }
 
 const toolsCSS = `.cm-tools{margin-left:auto;display:flex;align-items:center;gap:.5rem}.cm-tools details{position:relative}.cm-tools summary,.cm-tools a.cm-signin{display:flex;align-items:center;gap:.45rem;min-height:2.2rem;padding:0 .7rem;border:1px solid #6a5bb5;border-radius:.6rem;color:#fff;cursor:pointer;list-style:none;text-decoration:none;font-size:.95rem}.cm-tools summary::-webkit-details-marker{display:none}.cm-tools details>div{position:absolute;right:0;top:110%;z-index:20;min-width:11rem;display:flex;flex-direction:column;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:.35rem;white-space:nowrap}.cm-tools details>div>*{padding:.45rem .6rem}.cm-tools details>div a{color:var(--fg);text-decoration:none}.cm-tools details>div b{color:var(--accent)}@media print{.cm-tools{display:none}}`
@@ -50,6 +53,9 @@ func tools(r *http.Request, lang string, who Account) string {
 	var b strings.Builder
 	b.WriteString(`<span class="cm-tools"><details><summary title="` + t[0] + `" aria-label="` + t[0] + `">` + globeIcon + `</summary><div>`)
 	for _, l := range [][2]string{{"en", "English"}, {"fr", "Français"}, {"es", "Español"}, {"ru", "Русский"}} {
+		if len(who.Offer) > 0 && !slices.Contains(who.Offer, l[0]) {
+			continue // no language the page does not have
+		}
 		if l[0] == lang {
 			b.WriteString(`<b>` + l[1] + `</b>`)
 			continue

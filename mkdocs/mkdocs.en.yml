@@ -58,33 +58,33 @@ nav:
         - Ready-to-fill pages: start/templates.md
     - Documentation:
         - Overview: documentation.md
-        - Why ConfigMagic: why.md
-        - Local, Public, Protected, Private: projects.md
-        - Glossary: glossary.md
-        - Architecture: architecture.md
-        - Reference:
+        - ConfigMagic:
+            - Why ConfigMagic: why.md
+            - Local, Public, Protected, Private: projects.md
+            - Glossary: glossary.md
+            - Architecture: architecture.md
             - What each part can do: features.md
             - Why Fossil: fossil.md
             - Fossil without ConfigMagic: without-configmagic.md
             - CLI guide: cli.md
-            - Single sign-on: sso.md
-            - The ConfigMagic sites: sites.md
             - Building and releasing: build.md
-        - Technical administration:
-            - Overview: admin/index.md
-            - Administration site: admin/site.md
-            - The server program: admin/server.md
-            - Skins: admin/skins.md
-            - Deploying: admin/deploy.md
-            - Operations: admin/operations.md
-        - CMDB (alpha):
-            - "Overview": cmdb/index.md
+            - "CMDB (alpha)": cmdb/index.md
             - "Set up a project": cmdb/setup.md
             - "Inventory": cmdb/inventory.md
             - "Changes, incidents, releases": cmdb/operations.md
             - "Orders": cmdb/orders.md
             - "Who can do what": cmdb/people.md
             - "Every kind of record": cmdb/records.md
+        - ConfigMagic Hub:
+            - Overview: admin/index.md
+            - Administration site: admin/site.md
+            - The server program: admin/server.md
+            - Changing the website: admin/website.md
+            - Skins: admin/skins.md
+            - Single sign-on: sso.md
+            - The ConfigMagic sites: sites.md
+            - Deploying: admin/deploy.md
+            - Operations: admin/operations.md
 
 hooks:
     - hooks.py

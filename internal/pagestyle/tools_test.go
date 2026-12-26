@@ -23,3 +23,11 @@ func TestPageFor(t *testing.T) {
 		t.Errorf("website: %q", got)
 	}
 }
+
+func TestLanguagesOffered(t *testing.T) {
+	r := httptest.NewRequest("GET", "https://hub.example.org/www/fr/", nil)
+	out := PageFor(r, "fr", "T", "", Account{Offer: []string{"en", "fr", "es"}})
+	if strings.Contains(out, "Русский") || !strings.Contains(out, "Español") {
+		t.Error("the menu must offer the page's languages and no other")
+	}
+}

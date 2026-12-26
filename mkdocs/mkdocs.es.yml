@@ -59,33 +59,33 @@ nav:
         - Páginas listas para rellenar: start/templates.md
     - Documentación:
         - Visión general: documentation.md
-        - Por qué ConfigMagic: why.md
-        - Local, Público, Protegido, Privado: projects.md
-        - Glosario: glossary.md
-        - Arquitectura: architecture.md
-        - Referencia:
+        - ConfigMagic:
+            - Por qué ConfigMagic: why.md
+            - Local, Público, Protegido, Privado: projects.md
+            - Glosario: glossary.md
+            - Arquitectura: architecture.md
             - Lo que hace cada parte: features.md
             - Por qué Fossil: fossil.md
             - Fossil sin ConfigMagic: without-configmagic.md
             - Línea de órdenes: cli.md
-            - Inicio de sesión único: sso.md
-            - Los sitios de ConfigMagic: sites.md
             - Compilar y publicar: build.md
-        - Administración técnica:
-            - Visión general: admin/index.md
-            - Sitio de administración: admin/site.md
-            - El programa servidor: admin/server.md
-            - Temas: admin/skins.md
-            - Despliegue: admin/deploy.md
-            - Explotación: admin/operations.md
-        - CMDB (alpha):
-            - "Visión general": cmdb/index.md
+            - "CMDB (alpha)": cmdb/index.md
             - "Crear un proyecto": cmdb/setup.md
             - "Inventario": cmdb/inventory.md
             - "Cambios, incidentes, versiones": cmdb/operations.md
             - "Pedidos": cmdb/orders.md
             - "Quién puede qué": cmdb/people.md
             - "Todos los tipos de fichas": cmdb/records.md
+        - ConfigMagic Hub:
+            - Visión general: admin/index.md
+            - Sitio de administración: admin/site.md
+            - El programa servidor: admin/server.md
+            - Cambiar el sitio web: admin/website.md
+            - Temas: admin/skins.md
+            - Inicio de sesión único: sso.md
+            - Los sitios de ConfigMagic: sites.md
+            - Despliegue: admin/deploy.md
+            - Explotación: admin/operations.md
 
 hooks:
     - hooks.py
