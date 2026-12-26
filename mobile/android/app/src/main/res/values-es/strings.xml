@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">ConfigMagic</string>
     <string name="pitch">Tanta magia como quiera</string>
-    <string name="pitch_text">Escríbalo una sola vez: servidores, ajustes, quién hace qué. Anote dónde se guarda cada secreto, nunca el secreto. Cada cambio queda registrado, así que siempre puede volver atrás.</string>
+    <string name="pitch_text">Un cuaderno para compartir sobre sus proyectos, donde todo está, en definitiva, en un solo archivo que es suyo y que usted domina. Anote dónde se guardan sus secretos, nunca los secretos mismos.</string>
     <string name="menu">Menú</string>
     <string name="home">Inicio</string>
     <string name="projects">Mis proyectos</string>

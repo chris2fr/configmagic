@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">ConfigMagic</string>
     <string name="pitch">As Much Magic as You Like</string>
-    <string name="pitch_text">Write it down once: servers, settings, who does what. Note where each secret is kept, never the secret. Every change is remembered, so you can always go back.</string>
+    <string name="pitch_text">A shareable notebook for your projects, where everything is ultimately in one file you own and master. Note where your secrets are kept, never the secrets themselves.</string>
     <string name="menu">Menu</string>
     <string name="home">Home</string>
     <string name="projects">My projects</string>

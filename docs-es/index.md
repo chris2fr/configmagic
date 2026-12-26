@@ -2,7 +2,7 @@
 
 <img src="img/logo.svg" alt="El gato de ConfigMagic, con un alto sombrero de rayas y un bastón luminoso" width="240" style="float:right;margin:0 0 1rem 1rem">
 
-[ConfigMagic.com](https://www.configmagic.com/) es un cuaderno web para sus ordenadores y proyectos, construido sobre [Fossil-SCM](https://fossil-scm.org): wiki, tickets, foro, chat, archivos y todo su historial, en un solo archivo por proyecto.
+[ConfigMagic](https://www.configmagic.com/) es un cuaderno para compartir, disponible en todas partes, para una gestión de proyectos con historial de versiones, basado en [Fossil-SCM](https://fossil-scm.org), software libre y de código abierto de calidad industrial. El objetivo es una sencillez robusta, donde todo está, en definitiva, en un solo archivo que es suyo y que usted domina. Todo menos los secretos: anote dónde se guardan, nunca los secretos mismos.
 
 <div class="cm-get" markdown="0">
 <a class="cm-dl" href="https://hub.configmagic.com/hub/"><strong>Abrir el Hub: sus proyectos en línea</strong><span>hub.configmagic.com: léalos, escriba y adminístrelos en un navegador</span></a>

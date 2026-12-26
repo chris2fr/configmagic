@@ -2,7 +2,7 @@
 
 <img src="img/logo.svg" alt="The ConfigMagic cat, in a tall striped hat, holding a glowing staff" width="240" style="float:right;margin:0 0 1rem 1rem">
 
-[ConfigMagic.com](https://www.configmagic.com/) is a web notebook for your computers and projects, built on [Fossil-SCM](https://fossil-scm.org): wiki, tickets, forum, chat, files and their whole history, in one file per project.
+[ConfigMagic](https://www.configmagic.com/) is a shareable, ubiquitous notebook for versioned project management, based on the industrial-strength, free and open-source [Fossil-SCM](https://fossil-scm.org). The goal is robust simplicity, where everything is ultimately in one file you own and master. Everything but the secrets: note where they are kept, never the secrets themselves.
 
 <div class="cm-get" markdown="0">
 <a class="cm-dl" href="https://hub.configmagic.com/hub/"><strong>Open the Hub: your projects online</strong><span>hub.configmagic.com: read, write and manage them in a browser</span></a>

@@ -1,5 +1,7 @@
 # ConfigMagic.com Repostory Root
 
+[ConfigMagic](https://www.configmagic.com) is a shareable, ubiquitous notebook for versioned project management, based on the industrial-strength, free and open-source [Fossil-SCM](https://fossil-scm.org). The goal is robust simplicity, where everything is ultimately in one file you own and master. Everything but the secrets: note where they are kept, never the secrets themselves.
+
 <p align="center"><img src="branding/logo.svg" alt="A dog resting a paw on a computer mouse" width="220"></p>
 
 Documentation: English in [./docs](./docs), French in [./docs-fr](./docs-fr).

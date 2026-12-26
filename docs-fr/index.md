@@ -2,7 +2,7 @@
 
 <img src="img/logo.svg" alt="Le chat de ConfigMagic, coiffé d'un grand chapeau rayé, tenant un bâton lumineux" width="240" style="float:right;margin:0 0 1rem 1rem">
 
-[ConfigMagic.com](https://www.configmagic.com/) est un carnet web pour vos ordinateurs et vos projets, fondé sur [Fossil-SCM](https://fossil-scm.org) : wiki, tickets, forum, chat, fichiers et tout leur historique, dans un seul fichier par projet.
+[ConfigMagic](https://www.configmagic.com/) est un carnet partageable et disponible partout, pour une gestion de projet versionnée, fondé sur [Fossil-SCM](https://fossil-scm.org), un logiciel libre de qualité industrielle. L’objectif est une simplicité robuste, où tout tient en fin de compte dans un seul fichier qui est à vous et que vous maîtrisez. Tout sauf les secrets : notez où ils sont rangés, jamais les secrets eux-mêmes.
 
 <div class="cm-get" markdown="0">
 <a class="cm-dl" href="https://hub.configmagic.com/hub/"><strong>Ouvrir le Hub : vos projets en ligne</strong><span>hub.configmagic.com : les lire, les écrire et les gérer dans un navigateur</span></a>
