@@ -2,6 +2,17 @@
 
 Things noticed and not done yet. Newest first. Delete a line when it is done.
 
+## v0.4.8: fixed addresses on the hub (decided 2026-12-26)
+
+A project's name never appears at the top level of the hub.
+
+- `/www/` the website; `/hub/` the hub's front page and the person's projects; `/` goes to `/www/` signed out, `/hub/` signed in.
+- `/f/<name>` the Fossil project (unchanged: sync addresses depend on it); `/app/<name>` the app interface for it; `/admin/<name>` its administration.
+- `/hub-admin/` administration of ConfigMagic itself; `/console/`; `/api/`; `/static/`. `/auth/` and `/.well-known/` stay.
+- Keep forwarding the earlier addresses (`/admin/…`, `/<name>`), including those the apps use.
+- Refuse the reserved words as names of new projects, and list existing ones that clash (`Server.Shadowed`).
+- Also: `/llms.txt`.
+
 ## v0.4.4 (added 2026-12-25)
 
 - **Untried on real devices:** the Fossil pages with skin v19 on a phone, the new Android screens, the sync question in the desktop window and in VS Code.
