@@ -13,12 +13,12 @@ func TestSiteProject(t *testing.T) {
 	s := setup(t)
 	s.hub = true
 	d := s.cfg.ReposDir
-	repo, work := filepath.Join(d, "site.fossil"), filepath.Join(t.TempDir(), "work")
+	repo, work := filepath.Join(d, "hub.fossil"), filepath.Join(t.TempDir(), "work")
 	t.Setenv("HOME", t.TempDir())
 	t.Setenv("USER", "root@example.org")
-	fossil(t, "new", "--admin-user", "root@example.org", repo)
-	fossil(t, "user", "capabilities", "nobody", "", "-R", repo)
-	fossil(t, "user", "capabilities", "anonymous", "", "-R", repo)
+	if err := s.ensureHubProject(); err != nil {
+		t.Fatal(err)
+	}
 	fossil(t, "open", repo, "--workdir", work)
 	for name, body := range map[string]string{
 		"menu.md":          "- [Start](index.md)\n- [Guide](docs/)\n",
@@ -40,34 +40,12 @@ func TestSiteProject(t *testing.T) {
 	fossil(t, "add", work, "--force", "--chdir", work)
 	fossil(t, "commit", "--chdir", work, "-m", "pages", "--no-warnings", "--nosign")
 
-	set := func(email, project string) *httptest.ResponseRecorder {
-		r := httptest.NewRequest("POST", "/api/www", strings.NewReader(`{"project":"`+project+`"}`))
-		r.Header.Set("X-Forwarded-Email", email)
-		r.Header.Set("X-Requested-With", "configmagic")
-		w := httptest.NewRecorder()
-		s.Handler().ServeHTTP(w, r)
-		return w
-	}
 	www := func(path, lang string) *httptest.ResponseRecorder {
 		r := httptest.NewRequest("GET", "http://hub"+path, nil)
 		r.Header.Set("Accept-Language", lang)
 		w := httptest.NewRecorder()
 		s.wwwRoot().ServeHTTP(w, r)
 		return w
-	}
-
-	if w := www("/www/en/", ""); w.Code != http.StatusNotFound {
-		t.Fatalf("no site project yet: %d", w.Code)
-	}
-	if w := set("boss@example.org", "site"); w.Code != http.StatusForbidden {
-		t.Fatalf("only a Hub Admin chooses: %d %s", w.Code, w.Body)
-	}
-	// another administrator of a project is no Hub Admin
-	if w := set("root@example.org", "sviatlana"); w.Code != http.StatusConflict || !strings.Contains(w.Body.String(), "boss@example.org") {
-		t.Fatalf("a project others may change: %d %s", w.Code, w.Body)
-	}
-	if w := set("root@example.org", "site"); w.Code != http.StatusOK {
-		t.Fatalf("choose: %d %s", w.Code, w.Body)
 	}
 
 	for _, c := range []struct {
@@ -109,8 +87,69 @@ func TestSiteProject(t *testing.T) {
 	// somebody else may change the files: the project is no longer used
 	fossil(t, "user", "new", "dev@example.org", "x", "pw", "-R", repo)
 	fossil(t, "user", "capabilities", "dev@example.org", "v", "-R", repo)
-	delete(s.cache, "site")
+	delete(s.cache, "hub")
 	if w := www("/www/en/", ""); w.Code != http.StatusNotFound {
 		t.Errorf("still used: %d", w.Code)
+	}
+}
+
+// The Hub's project is made by the server, run by the Hub Admins, and is not in the lists.
+func TestHubProject(t *testing.T) {
+	s := setup(t)
+	s.hub = true
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("USER", "root@example.org")
+	if s.hubProject() != "" {
+		t.Fatal("not made yet")
+	}
+	for range 2 { // the second time it is there already
+		if err := s.ensureHubProject(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	us, err := s.users(s.hubProject())
+	if err != nil {
+		t.Fatal(err)
+	}
+	ok := false
+	for _, u := range us {
+		ok = ok || u.Login == "root@example.org" && u.Caps == "s"
+	}
+	if !ok {
+		t.Fatalf("the Hub Admin has no Setup: %v", us)
+	}
+	for _, e := range s.Directory("root@example.org") {
+		if e.Name == HubProject {
+			t.Error("listed with the projects")
+		}
+	}
+	if m := s.hubMenu("/hub/", "root@example.org", "en"); !strings.Contains(m, ">Hub Wiki<") || !strings.Contains(m, ">Hub Setup<") || !strings.Contains(m, ">Fossil UI<") || !strings.Contains(m, `aria-label="Home"`) {
+		t.Errorf("the administrator’s menu: %s", m)
+	}
+	if m := s.hubMenu("/hub/", "", "en"); strings.Contains(m, "Hub Wiki") || strings.Contains(m, "/hub/admin/") {
+		t.Errorf("a visitor’s menu: %s", m)
+	}
+	// a project someone else called "hub" is left alone
+	other := setup(t)
+	fossil(t, "new", "--admin-user", "x@example.org", filepath.Join(other.cfg.ReposDir, "hub.fossil"))
+	if err := other.ensureHubProject(); err == nil || other.hubProject() != "" {
+		t.Errorf("taken over: %v", err)
+	}
+}
+
+// What the Hub hands the skin: each person's own list, and nothing that can break out of it.
+func TestTH1Projects(t *testing.T) {
+	s := setup(t)
+	s.hub = true
+	if got := th1Word("a } {b \\ c\nd"); got != "{a    b   c d}" {
+		t.Errorf("word: %q", got)
+	}
+	if list := s.th1Projects("boss@example.org"); !strings.Contains(list, "{sviatlana} {private} 1") {
+		t.Errorf("a member: %q", list)
+	}
+	for _, who := range []string{"", "stranger@example.org"} {
+		if list := s.th1Projects(who); strings.Contains(list, "sviatlana") {
+			t.Errorf("%q sees a private project: %q", who, list)
+		}
 	}
 }

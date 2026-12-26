@@ -1,0 +1,225 @@
+package adminsrv
+
+// The Hub's own project, built in: /f/hub. The website (/www/) is made from its files, and its
+// wiki, tickets, forum and chat are the Hub's (/wiki/, /tickets/, /forum/, /chat/). Hub Admins
+// have Fossil's Setup of it (/hub/setup/). It is not one of the projects of the lists. A mark
+// in the repository says the Hub made it: a project someone else had called "hub" is left alone.
+
+import (
+	"crypto/rand"
+	"encoding/hex"
+	"errors"
+	"log"
+	"net/http"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+
+	"github.com/chris2fr/configmagic/internal/auth"
+	"github.com/chris2fr/configmagic/internal/core"
+)
+
+// HubProject is the name of the Hub's own project.
+const HubProject = "hub"
+
+const hubMark = "configmagic-hub-project"
+
+// hubProject is the Hub's own project; "" when this server has none.
+func (s *Server) hubProject() string {
+	if !s.hubOwn {
+		return ""
+	}
+	if _, err := s.repoFile(HubProject); err != nil {
+		return ""
+	}
+	return HubProject
+}
+
+// ensureHubProject makes the project the first time, and gives the Hub Admins their rights.
+func (s *Server) ensureHubProject() error {
+	dir := s.cfg.ReposDir
+	repo := filepath.Join(dir, HubProject+".fossil")
+	writeMu.Lock()
+	defer writeMu.Unlock()
+	if _, err := os.Lstat(repo); errors.Is(err, os.ErrNotExist) {
+		if err := s.makeHubProject(dir, repo); err != nil {
+			return err
+		}
+		s.audit("hub", HubProject, "hub-project-made", "")
+	} else {
+		out, err := core.RunFossil(dir, "sql", "--readonly", "-R", repo, "SELECT count(*) FROM config WHERE name='"+hubMark+"'")
+		if err != nil {
+			return err
+		}
+		if strings.TrimSpace(out) != "1" {
+			return errors.New("there is already a project called \"" + HubProject + "\" that the Hub did not make: rename it to give the Hub its own")
+		}
+	}
+	s.hubOwn = true
+	return s.hubAccounts(repo)
+}
+
+func (s *Server) makeHubProject(dir, repo string) error {
+	admin := "hub-admin"
+	if a := s.globalAdmins(); len(a) > 0 && emailRe.MatchString(a[0]) {
+		admin = a[0]
+	}
+	if _, err := core.RunFossil(dir, "new", "--admin-user", admin, repo); err != nil {
+		return errors.New("fossil new failed")
+	}
+	if err := os.Chmod(repo, 0o660); err != nil {
+		return err
+	}
+	// Its wiki, which lists the projects, is there to be read: by any signed-in account, since the
+	// hub lets nobody else into these pages. The rest is for its Setup to open.
+	for u, caps := range map[string]string{"nobody": "j", "anonymous": ""} {
+		if _, err := core.RunFossil(dir, "user", "capabilities", u, caps, "-R", repo); err != nil {
+			return err
+		}
+	}
+	if _, err := core.RunFossil(dir, "sql", "-R", repo, "INSERT OR REPLACE INTO config(name,value,mtime) VALUES('"+hubMark+"','1',now())"); err != nil {
+		return err
+	}
+	_, _ = core.RunFossil(dir, "fts-config", "enable", "check-in", "document", "ticket", "wiki", "technote", "forum", "-R", repo)
+	if _, err := core.RunFossil(dir, "sql", "-R", repo, "INSERT OR REPLACE INTO config(name,value,mtime) VALUES('index-page','/wiki?name=index',now())"); err != nil {
+		return err
+	}
+	address := ""
+	if s.cfg.PublicURL != "" {
+		address = s.cfg.PublicURL + FossilPrefix + "/" + HubProject
+	}
+	if err := core.DressProject("", repo, core.NewProject{Title: "ConfigMagic Hub", Description: "The Hub’s own project", Lang: "en", URL: address, User: admin,
+		Skin: core.SkinOptions{Lang: core.SkinLang("en"), SSOLogout: s.cfg.SkinSSOLogout}}); err != nil {
+		s.failed(HubProject, "name the Hub’s project and apply the skin", err, "")
+	}
+	if s.cfg.FileeditGlob != "" {
+		if _, err := core.RunFossil(dir, "settings", "fileedit-glob", s.cfg.FileeditGlob, "-R", repo); err != nil {
+			s.failed(HubProject, "set fileedit-glob", err, "")
+		}
+	}
+	return nil
+}
+
+// hubAccounts gives every Hub Admin an account with Setup, and takes Setup and Admin away from
+// accounts whose person is no longer one. The caller holds writeMu.
+func (s *Server) hubAccounts(repo string) error {
+	admins := s.globalAdmins()
+	if len(admins) == 0 {
+		return nil
+	}
+	dir := s.cfg.ReposDir
+	s.mu.Lock()
+	delete(s.cache, HubProject)
+	s.mu.Unlock()
+	us, err := s.users(HubProject)
+	if err != nil {
+		return err
+	}
+	caps := map[string]string{}
+	for _, u := range us {
+		caps[strings.ToLower(u.Login)] = u.Caps
+		if strings.ContainsAny(u.Caps, "as") && !slices.Contains(admins, strings.ToLower(u.Login)) && u.Login != "developer" && u.Login != "reader" {
+			if _, err := core.RunFossil(dir, "user", "capabilities", u.Login, "", "-R", repo); err != nil {
+				return err
+			}
+		}
+	}
+	for _, a := range admins {
+		if !emailRe.MatchString(a) || caps[a] == "s" {
+			continue
+		}
+		if _, have := caps[a]; !have {
+			pw := make([]byte, 24) // people come in through the sign-in, not with this
+			if _, err := rand.Read(pw); err != nil {
+				return err
+			}
+			if _, err := core.RunFossil(dir, "user", "new", a, "Hub Admin", hex.EncodeToString(pw), "-R", repo); err != nil {
+				return errors.New("could not make an administrator’s account")
+			}
+		}
+		if _, err := core.RunFossil(dir, "user", "capabilities", a, "s", "-R", repo); err != nil {
+			return err
+		}
+	}
+	s.mu.Lock()
+	delete(s.cache, HubProject)
+	s.mu.Unlock()
+	return nil
+}
+
+// hubAdminsChanged brings the accounts of the Hub's project up to date.
+func (s *Server) hubAdminsChanged() {
+	p := s.hubProject()
+	if p == "" {
+		return
+	}
+	repo, err := s.repoFile(p)
+	if err == nil {
+		err = s.hubAccounts(repo)
+	}
+	if err != nil {
+		log.Printf("hub: the accounts of its project were not brought up to date: %v", err)
+	}
+}
+
+// HubUI is where the Hub's own project shows Fossil's pages; it syncs at /f/hub like any other.
+const HubUI = "/hub/fossil"
+
+// hubUI lets every signed-in account into those pages, and anyone once the project is public.
+// What each may do there is Fossil's to say; syncing at /f/hub stays with the members.
+func (s *Server) hubUI(bin string) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		p := s.hubProject()
+		if p == "" {
+			http.NotFound(w, r)
+			return
+		}
+		email, signed := s.identity(r)
+		public := s.visibility(p) == Public
+		switch {
+		case signed && s.mayReach(email, p):
+		case signed:
+			// Fossil knows them if Setup gave them an account, and takes them for anybody if not
+			if !emailRe.MatchString(email) {
+				email = ""
+			}
+		case public:
+			email = ""
+		default:
+			if ch, ok := s.cfg.Auth.(auth.Challenger); ok && ch.Challenge(w, r) {
+				return
+			}
+			http.Error(w, "sign in through the team's single sign-on", http.StatusUnauthorized)
+			return
+		}
+		s.serveFossilAt(w, r, bin, p, email, HubUI)
+	})
+}
+
+// hubShortcuts are the Hub's own wiki, tickets, forum, chat and Setup, at short addresses.
+var hubShortcuts = map[string]string{"/wiki": "/wcontent", "/tickets": "/reportlist", "/forum": "/forum", "/chat": "/chat", "/hub/setup": "/setup"}
+
+func (s *Server) hubProjectRoutes(mux *http.ServeMux, bin string) {
+	mux.Handle(HubUI+"/", s.hubUI(bin))
+	mux.HandleFunc(HubUI, func(w http.ResponseWriter, r *http.Request) { forward(w, r, HubUI+"/") })
+	for from, page := range hubShortcuts {
+		h := func(w http.ResponseWriter, r *http.Request) {
+			p := s.hubProject()
+			if p == "" {
+				http.NotFound(w, r)
+				return
+			}
+			to := page
+			if from == "/wiki" && r.URL.Query().Get("name") != "" {
+				to = "/wiki"
+			}
+			forward(w, r, HubUI+to)
+		}
+		mux.HandleFunc(from, h)
+		mux.HandleFunc(from+"/{$}", h)
+	}
+	install := func(w http.ResponseWriter, r *http.Request) { forward(w, r, "/app/#install") }
+	mux.HandleFunc("/install", install)
+	mux.HandleFunc("/install/{$}", install)
+}

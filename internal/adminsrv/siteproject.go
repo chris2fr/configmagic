@@ -1,18 +1,18 @@
 package adminsrv
 
-// /www/ made from a project: a Hub Admin names one project, and its committed Markdown files and
-// images are the website, always as they are on trunk. Nothing of the project is run: raw HTML
-// and unsafe links are left out, and only pages and ordinary images are served. Since the pages
-// carry the hub's own address, the project is used only while nobody but Hub Admins may change
-// its files.
+// /www/ is made from the Hub's own project (hubproject.go): its committed Markdown files and
+// images are the website, always as they are on trunk, once there is a README.md or an
+// index.md. Nothing of the project is run: raw HTML and unsafe links are left out, and only
+// pages and ordinary images are served. Since the pages carry the hub's own address, the
+// project is used only while nobody but Hub Admins may change its files. What the project does
+// not have is looked for in the built folder (--www-dir), so its files keep their addresses.
 //
-//	index.md            the home page of a folder
-//	menu.md             a list of links, shown on every page (without it, the home page alone)
-//	en/ fr/ es/         languages, at /www/en/…; a page missing in one is read in en/
+//	README.md, index.md  the home page of a folder (index.md first)
+//	menu.md              a list of links, shown on every page
+//	en/ fr/ es/          languages, at /www/en/…; a page missing in one is read in en/
 
 import (
 	"bytes"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"html"
@@ -78,21 +78,35 @@ func (c *siteCache) read(name string, limit int) ([]byte, error) {
 	return b, nil
 }
 
-func (s *Server) siteProjectFile() string {
-	if s.cfg.EmailsDir == "" {
-		return ""
-	}
-	return filepath.Join(s.cfg.EmailsDir, ".site-project")
-}
-
-// siteProjectName is the project /www/ is made from; "" when there is none.
-func (s *Server) siteProjectName() string {
-	if f := s.siteProjectFile(); f != "" {
-		if b, err := os.ReadFile(f); err == nil {
-			return strings.TrimSpace(string(b))
+// siteHome is the page of a folder that the project has: index.md, else README.md; "" if none.
+func siteHome(files map[string]bool, folder string) string {
+	for _, n := range []string{"index.md", "README.md"} {
+		if files[path.Join(folder, n)] {
+			return path.Join(folder, n)
 		}
 	}
 	return ""
+}
+
+// siteState is what /www/ is made from: nil when the Hub's project is not used, with the
+// accounts that keep it from being used.
+func (s *Server) siteState() (c *siteCache, writers []string, err error) {
+	project := s.hubProject()
+	if project == "" {
+		return nil, nil, nil
+	}
+	if writers, err = s.siteWriters(project); err != nil || len(writers) > 0 {
+		return nil, writers, err
+	}
+	if c, err = s.siteFiles(project); err != nil {
+		return nil, nil, err
+	}
+	for _, folder := range append([]string{""}, siteLangs...) {
+		if siteHome(c.files, folder) != "" {
+			return c, nil, nil
+		}
+	}
+	return nil, nil, nil
 }
 
 // siteWriters are the accounts that may change the project's files and are no Hub Admin's.
@@ -210,41 +224,44 @@ func renderSite(src []byte, base string, takeTitle bool) (title, body string, er
 
 const siteStyle = `<style>main>*{max-width:48rem}.site-menu ul{display:flex;flex-wrap:wrap;gap:.25rem 1rem;list-style:none;padding:0;margin:0}.site-menu{border-bottom:1px solid var(--line);padding-bottom:.6rem;margin-bottom:1rem}.site-langs{float:right}.site-page img{max-width:100%;height:auto}.site-page pre{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.6rem}.site-page table{border-collapse:collapse;display:block;overflow-x:auto}.site-page th,.site-page td{border:1px solid var(--line);padding:.3rem .6rem;text-align:start}@media print{.cm-bar,.site-menu,.site-langs{display:none!important}}</style>`
 
-// wwwRoot serves /www/: the site project when one is chosen and fit to be used, else the built
+// wwwRoot serves /www/: the Hub's project when it has a page and may be used, else the built
 // folder (--www-dir), else nothing. It sees the whole path.
 func (s *Server) wwwRoot() http.Handler {
-	var built http.Handler = http.NotFoundHandler()
+	var built http.Handler
 	if s.cfg.WWWDir != "" {
-		built = wwwHandler(s.cfg.WWWDir)
+		built = http.StripPrefix("/www", wwwHandler(s.cfg.WWWDir))
 	}
-	built = http.StripPrefix("/www", built)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		project := s.siteProjectName()
-		if project == "" {
-			built.ServeHTTP(w, r)
-			return
-		}
-		writers, err := s.siteWriters(project)
+		c, writers, err := s.siteState()
 		if err != nil || len(writers) > 0 {
-			log.Printf("hub: /www/ does not use %s: %d account(s) that are no Hub Admin's may change it %v", project, len(writers), err)
+			log.Printf("hub: /www/ does not use the Hub's project: %d account(s) that are no Hub Admin's may change it (%v)", len(writers), err)
+		}
+		switch {
+		case c == nil && built != nil:
 			built.ServeHTTP(w, r)
-			return
-		}
-		if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		case c == nil:
+			http.NotFound(w, r)
+		case r.Method != http.MethodGet && r.Method != http.MethodHead:
 			http.Error(w, "Read only.", http.StatusMethodNotAllowed)
-			return
+		default:
+			s.sitePage(w, r, c, built)
 		}
-		c, err := s.siteFiles(project)
-		if err != nil {
-			s.failed(project, "read the site project", err, "")
-			http.Error(w, "The website could not be read.", http.StatusBadGateway)
-			return
-		}
-		s.sitePage(w, r, project, c)
 	})
 }
 
-func (s *Server) sitePage(w http.ResponseWriter, r *http.Request, project string, c *siteCache) {
+// inBuilt says whether the built folder has what is asked for.
+func (s *Server) inBuilt(rest string) bool {
+	if s.cfg.WWWDir == "" {
+		return false
+	}
+	name := strings.TrimPrefix(path.Clean("/"+rest), "/")
+	st, err := os.Stat(filepath.Join(s.cfg.WWWDir, filepath.FromSlash(name)))
+	return name != "" && err == nil && (!st.IsDir() || fileExists(filepath.Join(s.cfg.WWWDir, filepath.FromSlash(name), "index.html")))
+}
+
+func fileExists(p string) bool { _, err := os.Stat(p); return err == nil }
+
+func (s *Server) sitePage(w http.ResponseWriter, r *http.Request, c *siteCache, built http.Handler) {
 	files := c.files
 	rest := strings.TrimPrefix(path.Clean("/"+strings.TrimPrefix(r.URL.Path, "/www/")), "/")
 	folder := rest == "" || strings.HasSuffix(r.URL.Path, "/")
@@ -298,6 +315,10 @@ func (s *Server) sitePage(w http.ResponseWriter, r *http.Request, project string
 		}
 		b, err := c.read(at, siteImageLimit)
 		if err != nil {
+			if built != nil {
+				built.ServeHTTP(w, r)
+				return
+			}
 			http.NotFound(w, r)
 			return
 		}
@@ -308,17 +329,36 @@ func (s *Server) sitePage(w http.ResponseWriter, r *http.Request, project string
 		return
 	}
 
+	home := func(dir string) string {
+		if at := find(path.Join(dir, "index.md")); at != "" {
+			return at
+		}
+		return find(path.Join(dir, "README.md"))
+	}
 	name := rest
-	switch {
-	case folder:
-		name = path.Join(rest, "index.md")
-	case !strings.HasSuffix(name, ".md"):
+	if !folder && !strings.HasSuffix(name, ".md") {
 		name += ".md"
 	}
-	at := find(name)
-	if at == "" && !folder && find(path.Join(rest, "index.md")) != "" {
+	at := ""
+	if folder {
+		at = home(rest)
+	} else {
+		at = find(name)
+	}
+	if at == "" && !folder && home(rest) != "" {
 		http.Redirect(w, r, (&url.URL{Path: r.URL.Path + "/"}).EscapedPath(), http.StatusMovedPermanently)
 		return
+	}
+	// what the project does not have keeps its address in the built folder (install.sh, …)
+	if at == "" && built != nil {
+		full := rest
+		if lang != "" {
+			full = path.Join(lang, rest)
+		}
+		if s.inBuilt(full) {
+			built.ServeHTTP(w, r)
+			return
+		}
 	}
 	shown := lang
 	if shown == "" {
@@ -342,7 +382,7 @@ func (s *Server) sitePage(w http.ResponseWriter, r *http.Request, project string
 		body = `<p>` + map[string]string{"en": "There is no such page.", "fr": "Cette page n’existe pas.", "es": "Esta página no existe.", "ru": "Такой страницы нет."}[shown] + `</p>`
 	}
 	if title == "" {
-		title = s.urlName(project)
+		title = "ConfigMagic Hub"
 	}
 
 	menu := `<ul><li><a href="` + base + `">` + map[string]string{"en": "Home", "fr": "Accueil", "es": "Inicio", "ru": "Главная"}[shown] + `</a></li></ul>`
@@ -373,76 +413,34 @@ func (s *Server) sitePage(w http.ResponseWriter, r *http.Request, project string
 		others += `</span>`
 	}
 
+	email, _ := s.identity(r)
 	h := w.Header()
 	h.Set("Content-Type", "text/html; charset=utf-8")
 	h.Set("Cache-Control", "no-cache")
 	h.Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 	w.WriteHeader(code)
-	_, _ = w.Write([]byte(pagestyle.Page(r.Host, r.URL.Path, shown, title, siteStyle+others+`<nav class="site-menu">`+menu+`</nav><article class="site-page">`+body+`</article>`)))
+	_, _ = w.Write([]byte(pagestyle.Page(r.Host, r.URL.Path, shown, title, siteStyle+s.hubMenu("/www/", email, shown)+others+`<nav class="site-menu">`+menu+`</nav><article class="site-page">`+body+`</article>`)))
 }
 
-// siteRoutes are Hub Admin's setting: which project /www/ is made from.
+// hasWebsite says whether /www/ has something to show.
+func (s *Server) hasWebsite() bool {
+	if s.cfg.WWWDir != "" {
+		return true
+	}
+	c, _, _ := s.siteState()
+	return c != nil
+}
+
+// siteRoutes tell Hub Admin what /www/ is made from, and why it might not be.
 func (s *Server) siteRoutes(mux *http.ServeMux, who func(http.ResponseWriter, *http.Request) (string, bool)) {
 	mux.HandleFunc("/api/www", func(w http.ResponseWriter, r *http.Request) {
-		actor, ok := who(w, r)
-		if !ok {
+		if _, ok := who(w, r); !ok {
 			return
 		}
-		fail := func(code int, msg string) { writeJSON(w, code, map[string]any{"error": msg}) }
-		if r.Method == http.MethodPost {
-			var c struct {
-				Project string `json:"project"`
-			}
-			if r.Header.Get("X-Requested-With") != "configmagic" || json.NewDecoder(http.MaxBytesReader(w, r.Body, 2048)).Decode(&c) != nil {
-				fail(http.StatusBadRequest, "bad request")
-				return
-			}
-			if s.siteProjectFile() == "" || !s.hub {
-				fail(http.StatusConflict, "this server has no folder to keep the setting in")
-				return
-			}
-			full := ""
-			if c.Project != "" {
-				full = s.fullName(c.Project)
-				if _, err := s.repoFile(full); err != nil {
-					fail(http.StatusNotFound, "unknown project")
-					return
-				}
-				writers, err := s.siteWriters(full)
-				if err != nil {
-					s.failed(full, "read the accounts", err, "")
-					fail(http.StatusBadGateway, "could not read the project’s accounts")
-					return
-				}
-				if len(writers) > 0 {
-					fail(http.StatusConflict, "only Hub Admins may change the website’s project; take the rights of these accounts away first: "+strings.Join(writers, ", "))
-					return
-				}
-			}
-			writeMu.Lock()
-			err := os.WriteFile(s.siteProjectFile(), []byte(full+"\n"), 0o640)
-			writeMu.Unlock()
-			if err != nil {
-				s.failed("", "save the site project", err, "")
-				fail(http.StatusInternalServerError, "could not save the setting (details in the server log)")
-				return
-			}
-			s.audit(actor, full, "site-project", c.Project)
+		c, writers, err := s.siteState()
+		if err != nil {
+			s.failed(HubProject, "read the website", err, "")
 		}
-		chosen, writers := s.siteProjectName(), []string{}
-		if chosen != "" {
-			if list, err := s.siteWriters(chosen); err == nil {
-				writers = list
-			}
-		}
-		names := []string{}
-		for _, p := range s.projects() {
-			names = append(names, s.urlName(p))
-		}
-		name := ""
-		if chosen != "" {
-			name = s.urlName(chosen)
-		}
-		writeJSON(w, http.StatusOK, map[string]any{"project": name, "projects": names, "writers": writers, "editable": s.hub && s.siteProjectFile() != ""})
+		writeJSON(w, http.StatusOK, map[string]any{"project": s.hubProject(), "used": c != nil, "writers": append([]string{}, writers...)})
 	})
 }

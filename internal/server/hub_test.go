@@ -161,12 +161,23 @@ func TestHubPaths(t *testing.T) {
 		{"/admin/access", "new@example.org", 307, "/admin/permissions"},
 		{"/admin/api/whoami", "", 401, ""},
 		// the desktop's interface over the hub's projects
-		{"/app/", "boss@example.org", 200, `<script src="/app/hubapp.js"></script>`},
+		{"/app/", "boss@example.org", 200, `href="/app/essai"`},
 		{"/app/essai", "boss@example.org", 200, `<script src="/app/hubapp.js"></script>`},
 		{"/app/hubapp.js", "boss@example.org", 200, "window.hubCalls"},
 		{"/app", "boss@example.org", 301, ""},
 		{"/app/.other", "boss@example.org", 404, ""},
-		{"/app/", "", 401, ""},
+		{"/app/", "", 200, `id="install"`},
+		{"/app/?signin=1", "", 401, ""},
+		{"/app/essai", "", 401, ""},
+		{"/hub/fossil", "boss@example.org", 302, "/hub/fossil/"},
+		{"/hub/fossil/wiki?name=index", "new@example.org", 200, "ConfigMagic Hub"},
+		{"/hub/fossil/wiki?name=index", "", 401, ""},
+		{"/f/hub/wiki?name=index", "new@example.org", 403, ""},
+		{"/wiki/", "boss@example.org", 302, "/hub/fossil/wcontent"},
+		{"/wiki?name=index", "boss@example.org", 302, "/hub/fossil/wiki?name=index"},
+		{"/tickets", "boss@example.org", 302, "/hub/fossil/reportlist"},
+		{"/hub/setup/", "boss@example.org", 302, "/hub/fossil/setup"},
+		{"/install/", "", 302, "/app/#install"},
 	} {
 		w := get(c.path, c.who)
 		if w.Code != c.code || !strings.Contains(w.Body.String(), c.holds) {

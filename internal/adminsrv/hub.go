@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"html"
+	"log"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -26,13 +27,13 @@ const FossilPrefix = "/f"
 
 // HubReserved are first parts of a project's name that cannot be reached under the server's
 // old name, where "/<project>" is passed on to "/f/<project>".
-var HubReserved = []string{"f", "hub", "app", "admin", "hub-admin", "console", "api", "static", "auth", "public", "www", "site", "access", "permissions", "logout"}
+var HubReserved = []string{"wiki", "tickets", "forum", "chat", "install", "f", "hub", "app", "admin", "hub-admin", "console", "api", "static", "auth", "public", "www", "site", "access", "permissions", "logout"}
 
 // Shadowed lists the projects whose old addresses would not lead to them.
 func (s *Server) Shadowed() []string {
 	var out []string
 	for _, p := range s.projects() {
-		if slices.Contains(HubReserved, firstSegment("/"+s.urlName(p))) {
+		if p != s.hubProject() && slices.Contains(HubReserved, firstSegment("/"+s.urlName(p))) {
 			out = append(out, p)
 		}
 	}
@@ -52,6 +53,9 @@ func (s *Server) fossilPath(p string) (string, bool) {
 // HubHandler serves the whole hub. console is the console's handler, or nil.
 func (s *Server) HubHandler(console http.Handler) (http.Handler, error) {
 	s.hub, s.console = true, console != nil
+	if err := s.ensureHubProject(); err != nil {
+		log.Printf("hub: it has no project of its own: %v", err)
+	}
 	front, err := s.FrontHandler()
 	if err != nil {
 		return nil, err
@@ -135,6 +139,7 @@ func (s *Server) HubHandler(console http.Handler) (http.Handler, error) {
 	})
 	mux.HandleFunc("/hub", to("/hub/", http.StatusMovedPermanently))
 	mux.HandleFunc("/llms.txt", s.llmsText)
+	s.hubProjectRoutes(mux, bin)
 	mux.Handle("/", s.hubRoot(front))
 	return mux, nil
 }
@@ -150,6 +155,9 @@ func (s *Server) appPage(w http.ResponseWriter, r *http.Request) {
 	case "/app/manifest.webmanifest": // nothing of anyone's: it names the application
 		w.Header().Set("Content-Type", "application/manifest+json")
 		_, _ = w.Write(appManifest())
+		return
+	case "/app/":
+		s.appLanding(w, r)
 		return
 	default:
 		// /app/ and /app/<project>

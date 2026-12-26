@@ -21,6 +21,7 @@
   # 3. Define translation dictionary
   if {$lang eq "en"} {
     set t_home "Home"
+    set t_projects "Projects"
     set t_timeline "History"
     set t_files "Files"
     set t_branches "Branches"
@@ -42,6 +43,7 @@
     set t_select "Select"
   } elseif {$lang eq "ar"} {
     set t_home "الرئيسية"
+    set t_projects "المشاريع"
     set t_timeline "السجل الزمني"
     set t_files "الملفات"
     set t_branches "الفروع"
@@ -63,6 +65,7 @@
     set t_select "تحديد"
   } else {
     set t_home "Accueil"
+    set t_projects "Projets"
     set t_timeline "Historique"
     set t_files "Fichiers"
     set t_branches "Branches"
@@ -172,6 +175,26 @@
     }
     proc endcard {} { html "</ul></section>" }
     html "<div class='cm-latest'>"
+    # in the Hub's own project, the Hub says which projects this person may see
+    set cm_list [getParameter CM_PROJECTS ""]
+    if {$cm_list ne ""} {
+      html "<section class='cm-projects'><h2><a href='/hub/'>$t_projects</a></h2><ul>"
+      for {set i 0} {$i < [llength $cm_list]} {set i [expr {$i + 4}]} {
+        set cm_name [lindex $cm_list $i]
+        set cm_vis [lindex $cm_list [expr {$i + 1}]]
+        set cm_mark "&#128274;"
+        if {$cm_vis eq "public"} { set cm_mark "&#127760;" }
+        if {$cm_vis eq "protected"} { set cm_mark "&#128101;" }
+        html "<li><span title='[htmlize $cm_vis]'>$cm_mark</span> "
+        if {[lindex $cm_list [expr {$i + 2}]] eq "1"} {
+          html "<a href='/f/[htmlize $cm_name]/'>[htmlize $cm_name]</a>"
+        } else {
+          html "[htmlize $cm_name]"
+        }
+        html " <small>[htmlize [lindex $cm_list [expr {$i + 3}]]]</small></li>"
+      }
+      html "</ul></section>"
+    }
     if {[hascap C]} { html "<p class='cm-chat'><a href='$home/chat'>&#128172; $t_chat</a></p>" }
     if {[hascap r]} {
       card $t_tickets /reportlist

@@ -6,7 +6,7 @@ The server, `hub.configmagic.com`, is one program, `configmagic-hub` ([the serve
 
 | Address | What it is | Who uses it |
 |---|---|---|
-| [www.configmagic.com](https://www.configmagic.com/) | This documentation, built with MkDocs (the hub serves it too, at `/www/`, or [a website made from one of its projects](admin/server.md#site-project)) | Everyone |
+| [www.configmagic.com](https://www.configmagic.com/) | This documentation, built with MkDocs (the hub serves it too, at `/www/`, or [a website made from the Hub’s own project](admin/server.md#site-project)) | Everyone |
 | [hub.configmagic.com](https://hub.configmagic.com/hub/) | The list of your projects; each one is at `/f/<name>/` | People with access to a project |
 | [hub.configmagic.com/public/](https://hub.configmagic.com/public/) | The projects anyone may read, without signing in | Everyone |
 | `hub.configmagic.com/admin` | [Administration](admin/site.md): accounts, allowed e-mails, permission requests and skins, for each project | Project administrators |

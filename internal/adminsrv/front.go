@@ -318,6 +318,7 @@ func (s *Server) frontHomePage(w http.ResponseWriter, r *http.Request, email str
 
 	var b strings.Builder
 	b.WriteString(homeCSS)
+	b.WriteString(s.hubMenu("/hub/", email, lang))
 	if email == "" {
 		b.WriteString(`<p><a class="big" href="/?signin=1">` + words["signin"] + `</a></p>`)
 	} else {
@@ -461,6 +462,10 @@ func (s *Server) serveFossilAt(w http.ResponseWriter, r *http.Request, bin, proj
 	}
 	if s.cfg.FrontHTTPS {
 		env = append(env, "HTTPS=on")
+	}
+	if p := s.hubProject(); p != "" && project == p {
+		who, _ := s.identity(r)
+		env = append(env, "CM_PROJECTS="+s.th1Projects(strings.ToLower(who)))
 	}
 	h := &cgi.Handler{Path: bin, Root: root, Args: []string{"cgi", script}, Dir: s.cfg.StateDir, Env: env}
 	GuardSecrets(h).ServeHTTP(w, r2)

@@ -31,7 +31,7 @@ const (
 var reservedProjectNames = map[string]bool{"admin": true, "access": true, "permissions": true, "api": true, "auth": true, "oauth2": true, "ping": true,
 	"static": true, "doc": true, "index": true, "login": true, "logout": true, "xfer": true, "mes-depots": true,
 	"nouveau": true, "projets": true, "fossil": true, "f": true, "public": true, "www": true, "console": true, "robots": true, "favicon": true,
-	"hub": true, "app": true, "hub-admin": true, "connect": true, "site": true, "llms": true}
+	"hub": true, "app": true, "wiki": true, "tickets": true, "forum": true, "chat": true, "install": true, "hub-admin": true, "connect": true, "site": true, "llms": true}
 
 var templateIDRe = regexp.MustCompile(`^[a-z]{1,20}$`)
 

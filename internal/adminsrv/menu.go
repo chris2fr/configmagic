@@ -1,0 +1,149 @@
+package adminsrv
+
+// The menu the website, the Hub's front page and /app/ share, and /app/'s own page: how to use
+// the apps, and the person's projects to open in the browser.
+
+import (
+	"html"
+	"net/http"
+	"net/url"
+	"strings"
+
+	"github.com/chris2fr/configmagic/internal/auth"
+	"github.com/chris2fr/configmagic/internal/pagestyle"
+)
+
+const menuStyle = `<style>nav.hub-menu{display:flex;flex-wrap:wrap;gap:.25rem 1.1rem;max-width:none;border-bottom:1px solid var(--line);padding-bottom:.6rem;margin-bottom:1rem}nav.hub-menu b{font-weight:700}@media print{nav.hub-menu{display:none}}</style>`
+
+// Home is a house; the others keep one name in every language.
+var homeWord = map[string]string{"en": "Home", "fr": "Accueil", "es": "Inicio", "ru": "Главная"}
+
+const homeIcon = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-6h4v6"/></svg>`
+
+// hubMenu is the menu as this person (email "" for a visitor) may use it, on the page at path.
+func (s *Server) hubMenu(path, email, lang string) string {
+	if !s.hub {
+		return ""
+	}
+	home := homeWord[lang]
+	if home == "" {
+		home = homeWord["en"]
+	}
+	var b strings.Builder
+	b.WriteString(menuStyle + `<nav class="hub-menu" aria-label="ConfigMagic Hub">`)
+	add := func(address, label string) {
+		named := ""
+		if address == "/www/" {
+			label, named = homeIcon, ` title="`+home+`" aria-label="`+home+`"`
+		}
+		if path == address || strings.HasPrefix(path, address) {
+			b.WriteString(`<b aria-current="page"` + named + `>` + label + `</b>`)
+			return
+		}
+		b.WriteString(`<a href="` + address + `"` + named + `>` + label + `</a>`)
+	}
+	add("/www/", "")
+	add("/hub/", "Hub")
+	add("/app/", "App")
+	add("/hub/fossil/", "Fossil UI")
+	global := email != "" && s.isGlobalAdmin(email)
+	setup := global
+	var may rights
+	if p := s.hubProject(); p != "" && (email != "" || s.visibility(p) == Public) {
+		if us, err := s.users(p); err == nil {
+			who := email
+			if who == "" {
+				who = "nobody"
+			}
+			may = rightsOf(us, strings.ToLower(who), global)
+			for _, u := range us {
+				setup = setup || email != "" && strings.EqualFold(u.Login, email) && strings.Contains(u.Caps, "s")
+			}
+		}
+	}
+	if may.Wiki {
+		add("/wiki?name=index", "Hub Wiki")
+	}
+	if may.Tickets {
+		add("/tickets", "Hub Tickets")
+	}
+	if may.Forum {
+		add("/forum", "Hub Forum")
+	}
+	if setup && s.hubProject() != "" {
+		add("/hub/setup", "Hub Setup")
+	}
+	if global {
+		add("/hub/admin/", "Hub Admin")
+	}
+	if may.Chat {
+		add("/chat/", "Hub Chat")
+	}
+	b.WriteString(`</nav>`)
+	return b.String()
+}
+
+var appWords = map[string]map[string]string{
+	"en": {"title": "The ConfigMagic app", "install": "Use it on your device", "windows": "Windows and Linux: install the desktop app.", "android": "Android: download the app and allow the installation.", "mac": "macOS: the command line program, then “configmagic gui”.", "web": "Nothing to install: open a project here, in the browser.", "download": "Download and instructions", "yours": "Your projects", "open": "Open", "none": "No project is open to you yet.", "signin": "Sign in to open your projects", "connect": "Connect the installed app to this Hub"},
+	"fr": {"title": "L’application ConfigMagic", "install": "L’utiliser sur votre appareil", "windows": "Windows et Linux : installez l’application de bureau.", "android": "Android : téléchargez l’application et autorisez l’installation.", "mac": "macOS : le programme en ligne de commande, puis « configmagic gui ».", "web": "Rien à installer : ouvrez un projet ici, dans le navigateur.", "download": "Téléchargement et instructions", "yours": "Vos projets", "open": "Ouvrir", "none": "Aucun projet ne vous est encore ouvert.", "signin": "Se connecter pour ouvrir vos projets", "connect": "Relier l’application installée à ce Hub"},
+	"es": {"title": "La aplicación ConfigMagic", "install": "Úsela en su dispositivo", "windows": "Windows y Linux: instale la aplicación de escritorio.", "android": "Android: descargue la aplicación y permita la instalación.", "mac": "macOS: el programa de línea de órdenes y luego «configmagic gui».", "web": "Nada que instalar: abra un proyecto aquí, en el navegador.", "download": "Descarga e instrucciones", "yours": "Sus proyectos", "open": "Abrir", "none": "Todavía no tiene ningún proyecto abierto.", "signin": "Inicie sesión para abrir sus proyectos", "connect": "Conectar la aplicación instalada a este Hub"},
+	"ru": {"title": "Приложение ConfigMagic", "install": "Как использовать на вашем устройстве", "windows": "Windows и Linux: установите настольное приложение.", "android": "Android: скачайте приложение и разрешите установку.", "mac": "macOS: программа командной строки, затем «configmagic gui».", "web": "Ничего устанавливать не нужно: откройте проект здесь, в браузере.", "download": "Загрузка и инструкции", "yours": "Ваши проекты", "open": "Открыть", "none": "Пока вам не открыт ни один проект.", "signin": "Войдите, чтобы открыть свои проекты", "connect": "Подключить установленное приложение к этому Hub"},
+}
+
+// appLanding is /app/: how to use the apps, readable by anyone, and, signed in, the projects.
+func (s *Server) appLanding(w http.ResponseWriter, r *http.Request) {
+	email, signed := s.identity(r)
+	if !signed && r.URL.Query().Get("signin") != "" {
+		if ch, ok := s.cfg.Auth.(auth.Challenger); ok && ch.Challenge(w, r) {
+			return
+		}
+		http.Error(w, "sign in through the team's single sign-on", http.StatusUnauthorized)
+		return
+	}
+	lang := pagestyle.LangFor(w, r)
+	t := appWords[lang]
+	if t == nil {
+		t = appWords["en"]
+	}
+	site := lang
+	if site != "fr" && site != "es" {
+		site = "en"
+	}
+	download := "https://www.configmagic.com/" + site + "/download/"
+	var b strings.Builder
+	b.WriteString(s.hubMenu("/app/", email, lang))
+	if signed {
+		b.WriteString(`<h2>` + t["yours"] + `</h2><ul class="list">`)
+		n := 0
+		for _, e := range s.Directory(email) {
+			if e.Role == "visitor" && e.Visibility != Public {
+				continue
+			}
+			n++
+			name := s.urlName(e.Name)
+			path := (&url.URL{Path: name}).EscapedPath()
+			b.WriteString(`<li><b>` + html.EscapeString(name) + `</b> · <a href="/app/` + path + `">` + t["open"] + `</a>`)
+			if s.console && (e.Role == "contributor" || e.Role == "administrator") {
+				b.WriteString(` · <a href="/console/` + path + `">Console</a>`)
+			}
+			if e.Description != "" {
+				b.WriteString(`<br><small>` + html.EscapeString(e.Description) + `</small>`)
+			}
+			b.WriteString(`</li>`)
+		}
+		if n == 0 {
+			b.WriteString(`<li>` + t["none"] + `</li>`)
+		}
+		b.WriteString(`</ul>`)
+	} else {
+		b.WriteString(`<p><a href="/app/?signin=1">` + t["signin"] + `</a></p>`)
+	}
+	b.WriteString(`<h2 id="install">` + t["install"] + `</h2><ul><li>` + t["web"] + `</li><li>` + t["windows"] + `</li><li>` + t["android"] + `</li><li>` + t["mac"] + `</li></ul>`)
+	b.WriteString(`<p><a href="` + download + `">` + t["download"] + `</a></p>`)
+	if s.appSignIn() != "" {
+		b.WriteString(`<p><a href="configmagic://connect?server=` + html.EscapeString(url.QueryEscape(s.cfg.PublicURL)) + `">` + t["connect"] + `</a></p>`)
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	_, _ = w.Write([]byte(pagestyle.Page(r.Host, r.URL.Path, lang, t["title"], b.String())))
+}

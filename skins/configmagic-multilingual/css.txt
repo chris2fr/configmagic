@@ -318,3 +318,8 @@ body.chat.chat-only-mode > .cm-bar { display: none; }
   .content h1, .content h2, .content h3 { break-after: avoid; }
   a { text-decoration: underline; }
 }
+
+/* the Hub project’s list of projects takes the whole width */
+.cm-latest .cm-projects { grid-column: 1 / -1; }
+.cm-latest .cm-projects li { white-space: normal; }
+.cm-latest .cm-projects small { opacity: .75; }

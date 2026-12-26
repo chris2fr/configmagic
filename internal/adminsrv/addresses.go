@@ -109,7 +109,7 @@ func (s *Server) hubRoot(front http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/" && browses(r) {
 			at := "/hub/"
-			if _, signed := s.identity(r); !signed && (s.cfg.WWWDir != "" || s.siteProjectName() != "") && r.URL.Query().Get("signin") == "" && r.URL.Query().Get("tab") == "" {
+			if _, signed := s.identity(r); !signed && s.hasWebsite() && r.URL.Query().Get("signin") == "" && r.URL.Query().Get("tab") == "" {
 				at = "/www/"
 			}
 			forward(w, r, at)

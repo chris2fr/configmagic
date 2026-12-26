@@ -123,7 +123,7 @@ The interface is in English, French, Russian and, from version 0.3.0 on the desk
 
 ## The project’s gear
 
-In an open project, the gear offers its **settings**, **Project Admin** to those who administer it, and, on the Hub’s own `/app/` page, **Open in the ConfigMagic app**. The project’s own web pages (skin 29) have the same gear between the language and your account, with **Hub Admin** for Hub Admins.
+In an open project, the gear offers its **settings**, **Project Admin** to those who administer it, and, on the Hub’s own `/app/` page, **Open in the ConfigMagic app**. The project’s own web pages (skin 30) have the same gear between the language and your account, with **Hub Admin** for Hub Admins.
 
 ## Print, share, invite
 

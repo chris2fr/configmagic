@@ -153,6 +153,7 @@ func (s *Server) adminRoutes(mux *http.ServeMux) {
 			if err := s.SyncHostList(); err != nil {
 				s.failed("", "rewrite the host list", err, "")
 			}
+			s.hubAdminsChanged()
 			// the others are told, the one concerned included
 			s.notifyAdmins(append(before, email), actor, email, add)
 			writeJSON(w, http.StatusOK, map[string]any{"ok": true})

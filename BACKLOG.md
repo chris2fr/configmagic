@@ -2,36 +2,25 @@
 
 Things noticed and not done yet. Newest first. Delete a line when it is done.
 
-## v0.5.0: a site project on the hub (decided 2026-12-26)
+## v0.5.0: the Hub's own project, one menu (decided 2026-12-26; built, not released)
 
-A Hub Admin names one project as the hub's site project, and `/www/` is served from it.
+The hub makes a project of its own, `hub` (not listed; Setup for Hub Admins). `/www/` is made
+from its files (README.md or index.md; `menu.md`; `en/` `fr/` `es/`), `/hub/fossil/` shows its
+Fossil pages, whose home lists the projects in TH1; `/wiki` `/tickets` `/forum` `/chat`
+`/hub/setup` lead there. `/app/` has the instructions and the projects. One menu on these pages.
 
-- The hub renders its Markdown pages and serves its images in the hub's own layout. It runs
-  nothing from the project: no mkdocs, no hooks, no scripts, no raw HTML.
-- Only Hub Admins write to it: its pages are served from the hub's own address.
-- Set in Hub Admin. Unset, `/www/` stays as it is now (a built folder).
-- configmagic.com's own website stays in GitHub with mkdocs.
-- Publishes the latest trunk: a commit or a sync puts a page online at once.
-- Made from committed files only (Markdown and images), not from the wiki.
-- Menu from a `menu.md` file in the project, in its order; without it, the home page alone.
-- Languages in `en/`, `fr/`, `es/` folders (`/www/en/`…), following the language rule; a project
-  without them is served as one language.
+Open points:
+- Any signed-in account reads the Hub project's wiki; posting (tickets, forum, chat) is given in
+  its Setup, account by account. Visitors not signed in use `/hub/`.
+- The menu is not on the pages of other projects (their gear has Home, Hub, App, Fossil UI) nor
+  inside `/app/<project>`.
+- No search on `/www/`.
 
-Built (not yet released), with these, chosen while building: `index.md` is the home page of a folder; a page
-missing in a language falls back to English; only Markdown and ordinary images are served (SVG
-with scripts disabled), anything else is not found.
+## Next: one Keycloak client (Chris, 2026-12-26)
 
-Also chosen while building: "only Hub Admins write" is checked from the project's accounts
-(rights i, v, a or s); the access keys' account is left out, keys being issued by the project's
-administrators. Still to do: no search, and
-the pages of `/www/` show the server's version number at the foot.
-
-## Later: one website address (Chris, 2026-12-26)
-
-When the site project is in use, www.configmagic.com either caches hub.configmagic.com/www/ or
-redirects to it. To keep in either case: `/install.sh` and the old paths (`/en/…`), and the
-documentation, which is built with mkdocs (search, languages, diagrams) and would still be a
-built folder (`--www-dir`) unless moved into a site project.
+One sign-in for the web, the apps, the plugins and, if possible, the command line, instead of
+the clients `configmagic`, `configmagic-cli`, `configmagic-admin`. Code here, client settings on
+the sign-in server (flakeops).
 
 ## v0.4.8: fixed addresses on the hub (decided 2026-12-26)
 

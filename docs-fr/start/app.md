@@ -124,7 +124,7 @@ L'interface existe en anglais, en français, en russe et, à partir de la versio
 
 ## La roue dentée du projet
 
-Dans un projet ouvert, la roue dentée propose ses **réglages**, **Project Admin** à qui l’administre et, sur la page `/app/` du Hub, **Ouvrir dans l’application ConfigMagic**. Les pages web du projet (habillage 29) ont la même roue entre la langue et votre compte, avec **Hub Admin** pour les administrateurs du Hub.
+Dans un projet ouvert, la roue dentée propose ses **réglages**, **Project Admin** à qui l’administre et, sur la page `/app/` du Hub, **Ouvrir dans l’application ConfigMagic**. Les pages web du projet (habillage 30) ont la même roue entre la langue et votre compte, avec **Hub Admin** pour les administrateurs du Hub.
 
 ## Imprimer, partager, inviter
 

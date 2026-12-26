@@ -123,7 +123,7 @@ La interfaz está en inglés, francés, ruso, árabe (desde la versión 0.3.0 en
 
 ## El engranaje del proyecto
 
-En un proyecto abierto, el engranaje ofrece sus **ajustes**, **Project Admin** a quien lo administra y, en la página `/app/` del Hub, **Abrir en la aplicación ConfigMagic**. Las páginas web del proyecto (tema 29) tienen el mismo engranaje entre el idioma y su cuenta, con **Hub Admin** para los administradores del Hub.
+En un proyecto abierto, el engranaje ofrece sus **ajustes**, **Project Admin** a quien lo administra y, en la página `/app/` del Hub, **Abrir en la aplicación ConfigMagic**. Las páginas web del proyecto (tema 30) tienen el mismo engranaje entre el idioma y su cuenta, con **Hub Admin** para los administradores del Hub.
 
 ## Imprimir, compartir, invitar
 

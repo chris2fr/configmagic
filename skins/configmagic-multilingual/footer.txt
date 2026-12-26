@@ -48,13 +48,14 @@
   // this same address; anywhere it does not answer, nothing is shown.
   (function() {
     var bar = document.querySelector("div.cm-bar:not(.cm-foot)");
-    if (!bar || location.pathname.indexOf("/f/") !== 0) return;
+    if (!bar || !/^\/(f|hub\/fossil)\//.test(location.pathname)) return;
     var W = {fr:["Se connecter","Se déconnecter","Aucun projet pour l’instant","Tous les projets"], en:["Sign in","Sign out","No projects yet","All projects"], ar:["تسجيل الدخول","تسجيل الخروج","لا مشاريع بعد","كل المشاريع"]}[lang] || ["Sign in","Sign out","No projects yet","All projects"];
     function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
     function link(text, href, cls) { var a = el("a", cls, text); a.href = href; return a; }
     function place(node) { var slot = el("div", "cm-slot"); slot.appendChild(node); (bar.querySelector(".cm-tools") || bar).appendChild(slot); }
     var tools = bar.querySelector(".cm-tools"), home = (tools && tools.getAttribute("data-home") || "").replace(/\/+$/, "");
-    var G = {fr:["Réglages","Ouvrir dans l’application ConfigMagic"], ar:["الإعدادات","افتح في تطبيق ConfigMagic"]}[lang] || ["Settings","Open in the ConfigMagic app"];
+    if (home === "/hub/fossil") home = "/f/hub"; // the Hub’s own project
+    var G = {fr:["Réglages","Ouvrir dans l’application ConfigMagic","Accueil"], ar:["الإعدادات","افتح في تطبيق ConfigMagic","الرئيسية"]}[lang] || ["Settings","Open in the ConfigMagic app","Home"];
     // the gear, between the language and the account: this project's administration and the app
     function gear(me) {
       if (home.indexOf("/f/") !== 0) return;
@@ -65,6 +66,8 @@
       if (me.project_admin) menu.appendChild(link("Project Admin", "/app/" + home.slice(3) + "/admin/"));
       menu.appendChild(link(G[1], "configmagic://" + location.host + home + "/"));
       if (me.hub_admin) menu.appendChild(link("Hub Admin", "/hub/admin/", "cm-more"));
+      // the Hub’s menu
+      [["\u2302 " + G[2], "/www/"], ["Hub", "/hub/"], ["App", "/app/"], ["Fossil UI", "/hub/fossil/"]].forEach(function(e, i) { menu.appendChild(link(e[0], e[1], i ? "" : "cm-more")); });
       box.appendChild(sum);
       box.appendChild(menu);
       place(box);

@@ -364,30 +364,34 @@ Dans le même changement, désactiver ce qui servait ces noms (les modules `admi
 
 Pour revenir en arrière, réactiver les anciens modules et retirer ces lignes ; l’ancien état n’a pas été touché. Les jetons faits entre-temps sur le hub ne valent pas sur l’ancien site.
 
-### Un site web à partir d’un projet { #site-project }
+### Le projet propre au Hub { #site-project }
 
-`/www/` peut être fait à partir d’un des projets du hub au lieu d’un dossier construit (à partir de la v0.5.0). Dans **Admin. du Hub → Réglages → Site web (/www/)**, un administrateur du Hub choisit le projet ; **Aucun projet** revient à `--www-dir`.
+À partir de la v0.5.0, le hub a un projet à lui, `hub`, qu’il crée à son premier démarrage. Il ne figure pas dans la liste des projets. Les administrateurs du Hub y ont le Setup de Fossil ; et tout compte connecté peut lire son wiki, dont l’accueil liste les projets qu’il peut voir. Le reste, ce sont eux qui l’accordent.
 
-Les pages sont les fichiers Markdown et les images **validés sur trunk** : une validation, ou une synchronisation, les met aussitôt en ligne. Le wiki ne fait pas partie du site.
+| Adresse | Ce que c’est |
+|---|---|
+| `/www/` | le site web, fait des fichiers du projet |
+| `/hub/` | la liste des projets |
+| `/app/` | comment utiliser les applications, et vos projets à ouvrir dans le navigateur (ou la console) |
+| `/hub/fossil/` | les pages Fossil du projet ; son accueil liste les projets que vous pouvez voir |
+| `/wiki`, `/tickets`, `/forum`, `/chat` | son wiki, ses tickets, son forum et son chat |
+| `/hub/setup` | son Setup Fossil |
+| `/hub/admin/` | Hub Admin (de ConfigMagic, pas de Fossil) |
+
+Ces pages ont le même menu, qui montre ce que vous pouvez ouvrir. Le projet se synchronise à `/f/hub` comme les autres. Un de vos projets déjà nommé `hub` est laissé tel quel, et le hub n’a alors pas le sien : renommez-le et redémarrez.
+
+#### Le site web
+
+`/www/` est fait des fichiers Markdown et des images **validés sur trunk**, dès qu’il y a un `README.md` ou un `index.md` : une validation, ou une synchronisation, les met aussitôt en ligne. Le wiki ne fait pas partie du site.
 
 | Dans le projet | Sur le site |
 |---|---|
-| `index.md` | la page d’accueil de son dossier |
+| `index.md`, sinon `README.md` | la page d’accueil de son dossier |
 | `services.md` | `/www/services` |
-| `menu.md` | le menu de chaque page : une liste de liens, dans votre ordre (sans lui, l’accueil seul) |
+| `menu.md` | une liste de liens sur chaque page, dans votre ordre |
 | `en/`, `fr/`, `es/` | les langues, à `/www/en/`, `/www/fr/`, `/www/es/` ; une page absente dans l’une est prise dans `en/` |
 | `.png`, `.jpg`, `.gif`, `.webp`, `.avif`, `.svg`, `.ico` | les images, communes à toutes les langues hors de ces dossiers |
 
-Le premier titre d’une page est son titre. Un projet sans dossiers de langue donne un site en une seule langue.
+Ce que le projet n’a pas reste servi depuis `--www-dir` : les fichiers qui s’y trouvent gardent leur adresse.
 
-**Qui peut écrire.** Ces pages portent l’adresse du hub : seuls les administrateurs du Hub peuvent modifier le projet. Tant qu’un autre compte a le droit de valider ou de l’administrer, le hub ne l’utilise pas pour `/www/`, et Admin. du Hub cite ces comptes. Rien du projet n’est exécuté : le HTML écrit dans une page et les liens à script sont écartés, les scripts des images SVG sont désactivés, et aucun autre type de fichier n’est servi.
-
-Par exemple :
-
-```text
-menu.md          - [Accueil](index.md)
-en/index.md      # Our team
-en/services.md   # Services
-fr/index.md      # Notre équipe
-img/logo.png     ![Logo](../img/logo.png)
-```
+**Qui peut écrire.** Ces pages portent l’adresse du hub : tant qu’un compte qui n’est pas celui d’un administrateur du Hub peut valider dans le projet ou l’administrer, le hub ne l’utilise pas pour `/www/`, et Hub Admin → Réglages cite ces comptes. Les autres peuvent avoir les droits de wiki, tickets, forum et chat (pas le `developer` de Fossil, qui comprend la validation). Rien du projet n’est exécuté : le HTML écrit dans une page et les liens à script sont écartés, et les scripts des images SVG sont désactivés.

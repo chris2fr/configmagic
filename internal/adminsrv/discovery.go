@@ -102,6 +102,9 @@ func (s *Server) Directory(email string) []DirectoryEntry {
 	global := s.isGlobalAdmin(email)
 	out := []DirectoryEntry{}
 	for _, p := range s.projects() {
+		if p == s.hubProject() {
+			continue // the Hub's own project is not one of the list
+		}
 		listed := false
 		for _, e := range s.allowedEmails(p) {
 			if entryAllows(e, email) {
