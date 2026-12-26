@@ -1,7 +1,11 @@
 package com.configmagic.app
 
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.text.InputType
+import android.text.style.URLSpan
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
@@ -24,6 +28,28 @@ import com.google.android.material.textfield.TextInputLayout
 const val HEADING = "heading"
 
 class Column(context: Context) : LinearLayout(context) {
+    /** What a touched link does; by itself a web or mail address opens in another application. */
+    var follow: (String) -> Unit = { open(context, it) }
+
+    /** Makes the links of a text, and the addresses typed in it, answer a touch. */
+    private fun linked(view: TextView, words: CharSequence) {
+        val text = android.text.SpannableString(words)
+        for (range in bareLinks(text)) {
+            if (text.getSpans(range.first, range.last + 1, URLSpan::class.java).isEmpty()) {
+                text.setSpan(URLSpan(text.substring(range)), range.first, range.last + 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+        }
+        val links = text.getSpans(0, text.length, URLSpan::class.java)
+        for (link in links) {
+            text.setSpan(object : android.text.style.ClickableSpan() {
+                override fun onClick(widget: View) = follow(link.url)
+            }, text.getSpanStart(link), text.getSpanEnd(link), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            text.removeSpan(link)
+        }
+        view.text = text
+        if (links.isNotEmpty()) view.movementMethod = android.text.method.LinkMovementMethod.getInstance()
+    }
+
     init {
         orientation = VERTICAL
         val p = dp(16)
@@ -44,8 +70,8 @@ class Column(context: Context) : LinearLayout(context) {
     }, 20)
 
     fun text(text: CharSequence, small: Boolean = false) = put(TextView(context).apply {
-        this.text = text
         setTextIsSelectable(true)
+        linked(this, text)
         if (small) setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodySmall)
     })
 
@@ -71,8 +97,8 @@ class Column(context: Context) : LinearLayout(context) {
             val across = LinearLayout(context).apply { orientation = HORIZONTAL }
             for (c in 0 until columns) {
                 across.addView(TextView(context).apply {
-                    text = markup(row.getOrNull(c).orEmpty(), "text/x-markdown")
                     setTextIsSelectable(true)
+                    linked(this, markup(row.getOrNull(c).orEmpty(), "text/x-markdown"))
                     if (r == 0) setTypeface(typeface, android.graphics.Typeface.BOLD)
                     setPadding(dp(4), dp(6), dp(4), dp(6))
                 }, LayoutParams(0, WRAP_CONTENT, share[c]))
@@ -237,5 +263,15 @@ class Column(context: Context) : LinearLayout(context) {
             setTextColor(context.getColor(R.color.accent))
         }, 12)
         text(context.getString(R.string.pitch_text)).gravity = Gravity.CENTER_HORIZONTAL
+    }
+}
+
+/** A web or mail address, in whatever the phone opens it with. */
+fun open(context: Context, address: String) {
+    if (!address.startsWith("http://", true) && !address.startsWith("https://", true) && !address.startsWith("mailto:", true)) return
+    try {
+        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(address)))
+    } catch (e: ActivityNotFoundException) {
+        // no application for it
     }
 }

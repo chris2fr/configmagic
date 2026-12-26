@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"net/url"
 	"os"
 	goruntime "runtime"
 	"runtime/debug"
@@ -338,6 +339,34 @@ func (a *App) OpenURL(u string) error {
 
 // mayOpen is whether the page may send u to the person's browser: ConfigMagic's own sites, and
 // those of the Hub set in Settings (admin is its administration site).
+// OpenLink opens, in the default browser or mail program, a link somebody wrote in a page,
+// a post, a ticket or the chat and the person touched. Only web and mail addresses.
+func (a *App) OpenLink(u string) error {
+	if !writtenLink(u) {
+		return errors.New("address not allowed")
+	}
+	runtime.BrowserOpenURL(a.ctx, u)
+	return nil
+}
+
+func writtenLink(u string) bool {
+	if len(u) > 2000 || strings.ContainsFunc(u, func(r rune) bool { return r <= ' ' || r == 0x7f }) {
+		return false
+	}
+	p, err := url.Parse(u)
+	if err != nil {
+		return false
+	}
+	switch p.Scheme {
+	case "http", "https":
+		return p.Host != "" && p.User == nil
+	case "mailto":
+		// an address only: nothing that would attach a file or add recipients unseen
+		return p.Opaque != "" && p.RawQuery == ""
+	}
+	return false
+}
+
 func mayOpen(u, admin string) bool {
 	allowed := []string{"https://www.configmagic.com/", "https://resdigita.com/", "https://github.com/chris2fr/configmagic",
 		"https://configmagic.com/", "https://admin.configmagic.com/", "https://fossil.configmagic.com/", "https://acces.configmagic.com/", "https://console.configmagic.com/", "https://configmagic.configmagic.com/",

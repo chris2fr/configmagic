@@ -514,6 +514,7 @@ class MainActivity : AppCompatActivity() {
             choose = { then -> chosen = then; pickFile.launch(arrayOf("*/*")) },
             photo = ::takePhoto,
             fossil = { openFossil(name) },
+            site = { fossilBase(name) },
             access = accessIcon(name),
         )
         repo = screen

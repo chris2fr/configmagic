@@ -1,5 +1,6 @@
 package com.configmagic.app
 
+import android.net.Uri
 import com.google.android.material.textfield.TextInputLayout
 import com.google.android.material.chip.Chip
 import android.widget.Spinner
@@ -82,6 +83,8 @@ class RepoScreen(
     private val photo: ((Chosen) -> Unit) -> Unit,
     /** Fossil's own pages of the project, in the browser. */
     private val fossil: () -> Unit,
+    /** The address of the project's own web pages. */
+    private val site: () -> String,
     private val access: Pair<Int, Int>? = null,
 ) {
     private val stack = mutableListOf<Page>(Page.Home)
@@ -112,9 +115,20 @@ class RepoScreen(
         return true
     }
 
+    /** A column whose links stay in the project: a wiki page here, its other addresses on its server. */
+    private fun column() = Column(activity).also { c ->
+        c.follow = { address ->
+            when {
+                address.startsWith("/wiki?name=") -> into(Page.WikiPage(Uri.decode(address.removePrefix("/wiki?name=").substringBefore('&').replace("+", " "))))
+                address.startsWith("/") -> open(activity, site().trimEnd('/') + address)
+                else -> open(activity, address)
+            }
+        }
+    }
+
     private fun blank(): Column {
         scroll.removeAllViews()
-        return Column(activity).also { scroll.addView(it) }
+        return column().also { scroll.addView(it) }
     }
 
     private fun request(page: Page): Pair<String, Array<Pair<String, String>>> = when (page) {
@@ -761,7 +775,7 @@ class RepoScreen(
      */
     private fun chat(c: Column, a: JSONObject) {
         val mine = drawn
-        val list = Column(activity).also { it.setPadding(0, 0, 0, 0) }
+        val list = column().also { it.setPadding(0, 0, 0, 0) }
         c.addView(list)
         var last = -1
         fun toEnd() = scroll.post { scroll.scrollTo(0, c.height) }
@@ -846,7 +860,7 @@ class RepoScreen(
     /** The three newest of each kind on Home, as in the desktop app, filled in as the server answers. */
     private fun latest(c: Column, can: JSONObject) {
         if (can.optBoolean("chat")) c.button("💬  " + s(R.string.chat), true) { into(Page.Chat) }
-        val place = Column(activity)
+        val place = column()
         c.addView(place, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         thread {
             val kinds = mutableListOf<Triple<Int, Page, List<Latest>>>()

@@ -6,6 +6,7 @@ import android.text.Spanned
 import android.text.style.RelativeSizeSpan
 import android.text.style.StyleSpan
 import android.text.style.TypefaceSpan
+import android.text.style.URLSpan
 
 /**
  * Wiki pages and posts as styled text: the common Markdown (headings, lists, code, bold) and,
@@ -91,24 +92,39 @@ fun blocks(text: String, mimetype: String): List<Block> {
     return out
 }
 
-/** Links keep their words and address; **bold** and `code` are shown as such. */
+/** An address written as it is, without the punctuation that ends the sentence around it. */
+private val bareLink = Regex("(?:https?://|mailto:)[^\\s<>\"'\\[\\]|]*[^\\s<>\"'\\[\\]|.,;:!?)]")
+
+fun bareLinks(text: CharSequence): List<IntRange> = bareLink.findAll(text).map { it.range }.toList()
+
+/** Whether a link of a page can be followed: a web or mail address, or one inside the project. */
+fun followable(address: String) = Regex("^(https?://|mailto:|/(?!/))[^\\s]*$", RegexOption.IGNORE_CASE).matches(address)
+
+/** Links are their words, to be touched; **bold** and `code` are shown as such. */
 private fun inline(line: String): CharSequence {
-    val linked = line.replace(Regex("\\[([^\\]]*)]\\(([^)]*)\\)")) { m ->
-        val (words, address) = m.destructured
-        // an address inside the server means nothing as words
-        if (words.isEmpty() || words == address) address else if (address.startsWith("/") || address.startsWith("#")) words else "$words ($address)"
-    }
     val out = SpannableStringBuilder()
     var at = 0
-    for (m in Regex("\\*\\*(.+?)\\*\\*|`([^`]+)`").findAll(linked)) {
-        out.append(linked, at, m.range.first)
+    for (m in Regex("\\[([^\\]]*)]\\(([^)]*)\\)|\\*\\*(.+?)\\*\\*|`([^`]+)`").findAll(line)) {
+        out.append(line, at, m.range.first)
         val start = out.length
-        val bold = m.groups[1]
-        out.append(bold?.value ?: m.groupValues[2])
-        out.setSpan(if (bold != null) StyleSpan(Typeface.BOLD) else TypefaceSpan("monospace"), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        fun span(what: Any) = out.setSpan(what, start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        val words = m.groups[1]?.value
+        val address = m.groups[2]?.value
+        val bold = m.groups[3]?.value
+        if (words != null && address != null) {
+            out.append(words.ifEmpty { address })
+            // an address that cannot be followed stays to be read
+            if (followable(address)) span(URLSpan(address)) else if (words.isNotEmpty() && words != address && !address.startsWith("#")) out.append(" (").append(address).append(")")
+        } else if (bold != null) {
+            out.append(inline(bold))
+            span(StyleSpan(Typeface.BOLD))
+        } else {
+            out.append(m.groupValues[4])
+            span(TypefaceSpan("monospace"))
+        }
         at = m.range.last + 1
     }
-    out.append(linked.substring(at))
+    out.append(line.substring(at))
     return out
 }
 

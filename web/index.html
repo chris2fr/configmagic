@@ -594,6 +594,7 @@ const desktopCalls = {
   startlink: (A) => A.StartLink().then(l => ({ link: l })),
   language: (A, p, post) => post ? A.SetLanguage(p.lang) : A.Language().then(l => ({ lang: l })),
   openurl: (A, p) => A.OpenURL(p.url),
+  openlink: (A, p) => A.OpenLink(p.url),
   requestopen: (A) => A.OpenRequestPage(),
   remote: (A, p, post) => post ? A.SetRemote(p.group, p.url) : A.Remote(p.group),
   skin: (A, p) => A.SkinStatus(p.group),
@@ -819,16 +820,39 @@ const rowList = rows => rows.length ? el('ul', { class: 'history' }, rows) : not
 
 // Markdown as far as wiki pages and posts need it. Everything is escaped first; links are
 // shown with their address, and only those to other wiki pages can be clicked.
+// Links in what people write open in the browser; an address that starts with / is the
+// project's own, on its server, where it has one.
+const BARE_LINK = /(?:https?:\/\/|mailto:)[^\s<>"'\[\]|]*[^\s<>"'\[\]|.,;:!?)]/g;
+const projectSite = () => base && /^https?:\/\//.test(base.remote || '') ? base.remote.replace(/\/+$/, '') : '';
+function linkTo(address, words) {
+  const to = () => address.startsWith('/') ? projectSite() + address : address;
+  // the address shows on hovering: the words of a link need not say where it goes
+  return el('a', { href: '#', title: to(), onclick: e => { e.preventDefault(); guard(async () => { if (bound) await api('openlink', { url: to() }); else await openURL(to()); })(); } }, words);
+}
+// addresses typed as they are, in text already on the page
+function linkify(node, skip = 'a') {
+  const found = [], walk = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) if (!walk.currentNode.parentElement.closest(skip)) found.push(walk.currentNode);
+  for (const t of found) {
+    const parts = [], s = t.nodeValue;
+    let at = 0;
+    for (const m of s.matchAll(BARE_LINK)) { parts.push(s.slice(at, m.index), linkTo(m[0], m[0])); at = m.index + m[0].length; }
+    if (parts.length) t.replaceWith(...parts, s.slice(at));
+  }
+  return node;
+}
 function markdown(text, mime) {
   const box = el('div', { class: 'md' });
-  if (mime === 'text/plain') { box.append(el('pre', {}, text)); return box; }
+  if (mime === 'text/plain') { box.append(linkify(el('pre', {}, text))); return box; }
   const wiki = mime !== 'text/x-markdown' && mime !== 'text/markdown';
   const inline = s => esc(s)
     .replace(/`([^`]+)`/g, '<code>$1</code>')
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>')
     .replace(/\[([^\]]*)\]\(\/wiki\?name=([^)\s]+)\)/g, (m, words, page) => `<a href="#" data-wiki="${page}">${words || page}</a>`)
-    .replace(/\[([^\]]*)\]\(([^)\s]*)\)/g, (m, words, address) => !words || words === address ? address : `${words} (${address})`);
+    .replace(/\[([^\]]*)\]\(([^)\s]*)\)/g, (m, words, address) => /^(https?:\/\/|mailto:)/i.test(address) || (/^\/(?!\/)/.test(address) && projectSite())
+      ? `<a href="#" data-url="${address}">${words || address}</a>`
+      : !words || words === address ? address : `${words} (${address})`);
   let html = '', code = null, list = false, para = [], rows = [];
   // rows between pipes are a table when the second one is the |---|:--:| line; else shown as typed
   const cells = r => r.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map(c => c.trim().replace(/\\\|/g, '|'));
@@ -857,6 +881,8 @@ function markdown(text, mime) {
   if (code !== null) html += `<pre>${esc(code.join('\n'))}</pre>`;
   flush();
   box.innerHTML = html;
+  box.querySelectorAll('a[data-url]').forEach(a => a.replaceWith(linkTo(a.dataset.url, [...a.childNodes])));
+  linkify(box, 'a, code, pre');
   box.querySelectorAll('a[data-wiki]').forEach(a => a.onclick = e => { e.preventDefault(); let name = a.dataset.wiki; try { name = decodeURIComponent(name.replace(/\+/g, ' ')); } catch {} baseGo({ p: 'page', name }); });
   return box;
 }
@@ -1390,8 +1416,8 @@ const BASE_VIEWS = {
   ticket: (a, page) => {
     const k = a.ticket, can = a.can, edit = can.ticket_edit;
     const out = [el('h3', {}, k.title || page.id.slice(0, 10)),
-      el('table', { class: 'fields' }, Object.entries(k).filter(([n, v]) => v && n !== 'id' && n !== 'title').map(([n, v]) => el('tr', {}, el('th', {}, n), el('td', {}, String(v))))),
-      ...a.remarks.map(r => el('div', { class: 'post' }, note(`${r.user} · ${r.date} UTC`), el('pre', {}, r.text))), ...ticketFiles(a, page.id)];
+      linkify(el('table', { class: 'fields' }, Object.entries(k).filter(([n, v]) => v && n !== 'id' && n !== 'title').map(([n, v]) => el('tr', {}, el('th', {}, n), el('td', {}, String(v)))))),
+      ...a.remarks.map(r => el('div', { class: 'post' }, note(`${r.user} · ${r.date} UTC`), linkify(el('pre', {}, r.text)))), ...ticketFiles(a, page.id)];
     if (!edit && !can.ticket_comment) return out;
     const comment = area(page.id + '/comment');
     const title = edit && 'title' in k ? line(page.id + '/title', k.title || '') : null;
