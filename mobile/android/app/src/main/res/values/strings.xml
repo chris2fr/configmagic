@@ -244,4 +244,5 @@
     <string name="account">Account</string>
     <string name="language">Language</string>
     <string name="woof">Woof!</string>
+    <string name="commits">Commits</string>
 </resources>

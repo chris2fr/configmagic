@@ -767,6 +767,53 @@ class RepoScreen(
         }
     }
 
+    /** One line of the recap: what it says, and where it leads. */
+    private class Latest(val title: String, val page: Page)
+
+    /** The three newest of each kind on Home, as in the desktop app, filled in as the server answers. */
+    private fun latest(c: Column, can: JSONObject) {
+        if (can.optBoolean("chat")) c.button("💬  " + s(R.string.chat), true) { into(Page.Chat) }
+        val place = Column(activity)
+        c.addView(place, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        thread {
+            val kinds = mutableListOf<Triple<Int, Page, List<Latest>>>()
+            fun kind(label: Int, section: Page, what: String, allowed: Boolean, rows: (JSONObject) -> List<Latest>) {
+                if (!allowed) return
+                try {
+                    val three = rows(api.repo(what, project)).take(3)
+                    if (three.isNotEmpty()) kinds.add(Triple(label, section, three))
+                } catch (e: IOException) {
+                    // that one is left out; its own screen says what is wrong
+                }
+            }
+            kind(R.string.tickets, Page.Tickets, "tickets", can.optBoolean("tickets")) { a ->
+                a.list("tickets").map { Latest(it.optString("title").ifEmpty { it.optString("id").take(10) }, Page.Ticket(it.optString("id"))) }
+            }
+            kind(R.string.wiki, Page.Wiki, "wiki", can.optBoolean("wiki")) { a ->
+                val dates = a.optJSONObject("dates") ?: JSONObject()
+                a.names("pages").sortedByDescending { dates.optString(it) }.map { Latest(it, Page.WikiPage(it)) }
+            }
+            kind(R.string.forum, Page.Forum, "forum", can.optBoolean("forum")) { a ->
+                a.list("threads").map { Latest(it.optString("title").ifEmpty { it.optString("id").take(10) }, Page.Thread(it.optString("id"))) }
+            }
+            kind(R.string.downloads, Page.Downloads, "uv", can.optBoolean("files")) { a ->
+                a.list("files").sortedByDescending { it.optString("date") }.map { Latest(it.optString("name"), Page.Download(it.optString("name"))) }
+            }
+            kind(R.string.commits, Page.History, "history", can.optBoolean("files")) { a ->
+                a.list("entries").filter { it.optString("type") == "ci" }
+                    .map { Latest(plainComment(it.optString("comment")).ifEmpty { it.optString("id").take(10) }, Page.Checkin(it.optString("id"))) }
+            }
+            activity.runOnUiThread {
+                // nothing is added to a screen the person has left
+                if (!place.isAttachedToWindow) return@runOnUiThread
+                for ((label, section, rows) in kinds) {
+                    place.title(s(label)).setOnClickListener { into(section) }
+                    rows.forEach { row -> place.row(row.title) { into(row.page) } }
+                }
+            }
+        }
+    }
+
     private fun draw(c: Column, page: Page, a: JSONObject) {
         when (page) {
             Page.Home -> {
@@ -795,6 +842,7 @@ class RepoScreen(
                     if (can.optBoolean("files")) c.row(s(R.string.branches)) { into(Page.Branches) }
                     if (can.optBoolean("files")) c.row(s(R.string.tags)) { into(Page.Tags) }
                 }
+                latest(c, a.optJSONObject("can") ?: JSONObject())
                 if (a.optJSONObject("can")?.optBoolean("wiki") == true) frontPage(c, short)
             }
             Page.History -> a.list("entries").let { list -> c.nothing(list); list.forEach { c.entry(it) } }

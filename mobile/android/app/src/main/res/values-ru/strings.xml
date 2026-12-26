@@ -240,4 +240,5 @@
     <string name="account">Учётная запись</string>
     <string name="language">Язык</string>
     <string name="woof">Гав!</string>
+    <string name="commits">Коммиты</string>
 </resources>
