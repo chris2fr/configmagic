@@ -3,7 +3,6 @@ package adminsrv
 import (
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"strings"
 	"testing"
 )
@@ -29,17 +28,14 @@ func TestFriendly404(t *testing.T) {
 	}
 	w := get("/nowhere", "text/html,*/*")
 	body := w.Body.String()
-	if w.Code != 404 || !strings.Contains(body, "dans la forêt") || strings.Contains(body, "404 page not found") || strings.Count(body, "data:image/svg+xml;base64,") != 4 {
+	if w.Code != 404 || !strings.Contains(body, "à la plage") || strings.Contains(body, "404 page not found") || strings.Count(body, "data:image/svg+xml;base64,") != 4 {
 		t.Errorf("a browser: %d, %d bytes", w.Code, len(body))
-	}
-	if out := os.Getenv("NOTFOUND_OUT"); out != "" {
-		_ = os.WriteFile(out, w.Body.Bytes(), 0o600)
 	}
 	if w := get("/nowhere", "*/*"); !strings.Contains(w.Body.String(), "404 page not found") {
 		t.Error("a program no longer gets the plain answer")
 	}
 	for _, p := range []string{"/json", "/api/x"} {
-		if w := get(p, "text/html"); strings.Contains(w.Body.String(), "forêt") {
+		if w := get(p, "text/html"); strings.Contains(w.Body.String(), "à la plage") {
 			t.Errorf("%s: replaced", p)
 		}
 	}
