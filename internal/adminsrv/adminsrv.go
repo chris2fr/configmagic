@@ -365,6 +365,7 @@ func (s *Server) Handler() http.Handler {
 	s.requestRoutes(mux, proj)
 	s.searchRoutes(mux, proj)
 	s.discoveryRoutes(mux)
+	s.trashRoutes(mux)
 	mux.HandleFunc("/api/projects", signedIn(func(w http.ResponseWriter, r *http.Request, email string) {
 		writeJSON(w, http.StatusOK, map[string]any{"api": DiscoveryVersion, "projects": s.Directory(email)})
 	}))

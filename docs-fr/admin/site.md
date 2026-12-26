@@ -219,3 +219,7 @@ fossil clone --httpauth key:cmk_… https://votre.serveur/projet projet.fossil
 Les clés apparaissent là où le serveur accepte les jetons de synchronisation, et la porte devant Fossil doit interroger `/auth/check` (le module NixOS le fait). Les comptes `cm-key-read` et `cm-key-write` sont créés dans le projet la première fois.
 
 Pas à pas, pour un assistant IA : [Assistants IA et scripts](../start/agents.md).
+
+## Corbeille
+
+Une personne administratrice de ConfigMagic peut mettre un projet à la corbeille depuis **Hub Admin → Settings**, en tapant son nom pour confirmer. Il n’est alors plus listé, ouvert ni synchronisé, et son nom reste pris. Rien n’y est perdu : **Remettre en place** le restaure. Son fichier est gardé dans le dossier `.trash` du dossier des dépôts ; le supprimer pour de bon se fait à la main sur le serveur.

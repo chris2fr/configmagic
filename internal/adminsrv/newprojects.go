@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"path"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -45,6 +46,9 @@ func (s *Server) newProjectsFolder() string {
 // nameTaken says whether a repository or a live request already has this name.
 func (s *Server) nameTaken(name string) bool {
 	if _, err := os.Lstat(filepath.Join(s.newProjectsFolder(), name+".fossil")); err == nil {
+		return true
+	}
+	if s.trashedName(path.Join(s.cfg.RootFolder, name)) {
 		return true
 	}
 	for _, q := range s.projectRequests() {

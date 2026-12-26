@@ -221,3 +221,7 @@ fossil clone --httpauth key:cmk_… https://your.server/project project.fossil
 Las claves aparecen donde el servidor acepta tokens de sincronización, y la puerta delante de Fossil debe preguntar a `/auth/check` (el módulo NixOS lo hace). Las cuentas `cm-key-read` y `cm-key-write` se crean en el proyecto la primera vez.
 
 Paso a paso, para un agente de IA: [Agentes de IA y scripts](../start/agents.md).
+
+## Papelera
+
+Una persona administradora de ConfigMagic puede mover un proyecto a la papelera desde **Hub Admin → Settings**, escribiendo su nombre para confirmar. Deja de listarse, abrirse y sincronizarse, y su nombre sigue reservado. No se pierde nada: **Restaurar** lo devuelve. Su archivo se guarda en la carpeta `.trash` de la carpeta de repositorios; borrarlo del todo se hace a mano en el servidor.

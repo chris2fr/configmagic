@@ -223,3 +223,7 @@ fossil clone --httpauth key:cmk_… https://your.server/project project.fossil
 Keys appear where the server takes sync tokens, and the door in front of Fossil must ask `/auth/check` (the NixOS module does). The accounts `cm-key-read` and `cm-key-write` are made in the project the first time.
 
 Step by step, for an AI agent: [AI agents and scripts](../start/agents.md).
+
+## Trash
+
+An administrator of ConfigMagic can put a project in the trash from **Hub Admin → Settings**, typing its name to confirm. It is then no longer listed, opened or synced, and its name stays taken. Nothing in it is lost: **Put back** restores it. Its file is kept in the `.trash` folder of the repositories folder; deleting it for good is done by hand on the server.
