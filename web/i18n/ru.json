@@ -818,5 +818,6 @@
   "configmagic.com": "configmagic.com",
   "Attachments": "Вложения",
   "Replace this attachment?": "Заменить это вложение?",
-  "Add a photo or file": "Добавить фото или файл"
+  "Add a photo or file": "Добавить фото или файл",
+  "Open this address with the program your computer has for it?": "Открыть этот адрес программой, которую для него использует ваш компьютер?"
 }

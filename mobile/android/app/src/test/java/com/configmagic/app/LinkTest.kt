@@ -13,11 +13,8 @@ class LinkTest {
         assertEquals(listOf("http://a.org"), found("[http://a.org|words]"))
     }
 
-    @Test fun onlyWebMailAndOwnAddressesAreFollowed() {
-        assertTrue(followable("https://a.org"))
-        assertTrue(followable("/wiki?name=A"))
-        assertFalse(followable("//evil.example"))
-        assertFalse(followable("javascript:alert(1)"))
-        assertFalse(followable("intent://x"))
+    @Test fun anyKindIsFollowedButScriptsAndFiles() {
+        for (ok in listOf("https://a.org", "/wiki?name=A", "tel:+331", "configmagic://x", "geo:0,0")) assertTrue(ok, followable(ok))
+        for (no in listOf("//evil.example", "javascript:alert(1)", "data:text/html,x", "file:///x", "content://x", "intent://x", "words")) assertFalse(no, followable(no))
     }
 }

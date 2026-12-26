@@ -1,27 +1,54 @@
 package com.configmagic.app
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MarkupTest {
-    @Test
-    fun tablesAreSetApart() {
-        val text = "Before\n\n| Page | For |\n|---|---|\n| [One](/wiki?name=a) | x \\| y |\n\n| | |\n|:--|--:|\n| System | NixOS |\nAfter"
-        assertEquals(
-            listOf(
-                Block.Words("Before"),
-                Block.Table(listOf(listOf("Page", "For"), listOf("[One](/wiki?name=a)", "x | y"))),
-                Block.Table(listOf(emptyList(), listOf("System", "NixOS"))),
-                Block.Words("After"),
-            ),
-            blocks(text, "text/x-markdown"),
-        )
+    private fun words(text: String, mime: String = "text/x-markdown") = (blocks(text, mime).single() as Block.Words).words
+    private fun looks(r: Rich) = r.marks.map { Triple(r.text.substring(it.start, it.end), it.look, it.arg) }
+
+    @Test fun listsNestAndTasksShow() {
+        assertEquals("Title\n\n•  one\n    •  two\n        1. three\n•  ☑ done\n•  ☐ todo",
+            words("# Title\n\n- one\n  - two\n    1. three\n- [x] done\n- [ ] todo").text)
     }
 
-    @Test
-    fun codeAndOtherFormatsStayAsTyped() {
-        val code = "```\n| a |\n|---|\n```"
-        assertEquals(listOf(Block.Words(code)), blocks(code, "text/x-markdown"))
-        assertEquals(listOf(Block.Words("| a |\n|---|")), blocks("| a |\n|---|", "text/x-fossil-wiki"))
+    @Test fun wordsAreStyled() {
+        val r = words("**bold** _under_ ~~gone~~ `co*de*` snake_case_name \\*not em\\*\n> quoted")
+        assertEquals("bold under gone co*de* snake_case_name *not em*\n\nquoted", r.text)
+        assertEquals(listOf("bold" to Look.BOLD, "under" to Look.ITALIC, "gone" to Look.STRIKE, "co*de*" to Look.CODE, "quoted" to Look.QUOTE),
+            looks(r).map { it.first to it.second })
+    }
+
+    @Test fun linksOfEveryKind() {
+        val r = words("[s](https://en.wikipedia.org/wiki/Fossil_(software)) [t](tel:+331) [rel](Other) [ref][r]\n\n[r]: https://ref.org \"T\"")
+        assertEquals(listOf("https://en.wikipedia.org/wiki/Fossil_(software)", "tel:+331", "/Other", "https://ref.org"),
+            r.marks.filter { it.look == Look.LINK }.map { it.arg })
+    }
+
+    @Test fun whatIsHostileStaysWords() {
+        val r = words("<script>alert(1)</script>\n\n<b>bold?</b> [j](javascript:alert(1)) [f](file:///etc/passwd) <!-- hidden -->")
+        assertTrue(r.marks.none { it.look == Look.LINK })
+        assertTrue("hidden" !in r.text && "<" !in r.text)
+    }
+
+    @Test fun tablesAreSetApart() {
+        val found = blocks("Before\n\n| Page | For |\n|---|---|\n| [One](/wiki?name=a) | x \\| y |\n\n| | |\n|:--|--:|\n| System | NixOS |\n\nAfter", "text/x-markdown")
+        assertEquals(4, found.size)
+        val first = found[1] as Block.Table
+        assertEquals(listOf(listOf("Page", "For"), listOf("One", "x | y")), first.rows.map { row -> row.map { it.text } })
+        assertEquals("/wiki?name=a", first.rows[1][0].marks.single().arg)
+        assertEquals(listOf(emptyList<String>(), listOf("System", "NixOS")), (found[2] as Block.Table).rows.map { row -> row.map { it.text } })
+    }
+
+    @Test fun codeAndPlainStayAsTyped() {
+        assertEquals("| a |\n|---|\n**x**", words("```\n| a |\n|---|\n**x**\n```").text)
+        assertEquals(Rich("**x** <b>"), words("**x** <b>", "text/plain"))
+    }
+
+    @Test fun fossilWikiIsRead() {
+        val r = words("<h2>Head</h2>\n\nSome [OtherPage|another page] and [https://x.org|x].\n  *  one\n  *  two\n\n<verbatim>\n**raw** [x]\n</verbatim>", "text/x-fossil-wiki")
+        assertEquals("Head\n\nSome another page and x.\n\n•  one\n•  two\n\n**raw** [x]", r.text)
+        assertEquals(listOf("/wiki?name=OtherPage", "https://x.org"), r.marks.filter { it.look == Look.LINK }.map { it.arg })
     }
 }

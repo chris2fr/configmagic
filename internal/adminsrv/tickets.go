@@ -259,7 +259,7 @@ func (s *Server) ticketRoutes(mux *http.ServeMux) {
 					fail(http.StatusConflict, "this project's tickets do not take comments")
 					return
 				}
-				for _, f := range [][2]string{{"icomment", c.Comment}, {"username", login}, {"login", login}, {"mimetype", "text/plain"}} {
+				for _, f := range [][2]string{{"icomment", c.Comment}, {"username", login}, {"login", login}, {"mimetype", "text/x-markdown"}} {
 					if slices.Contains(has, f[0]) {
 						pairs = append(pairs, f[0], quoteValue(f[1]))
 					}

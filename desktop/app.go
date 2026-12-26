@@ -339,32 +339,47 @@ func (a *App) OpenURL(u string) error {
 
 // mayOpen is whether the page may send u to the person's browser: ConfigMagic's own sites, and
 // those of the Hub set in Settings (admin is its administration site).
-// OpenLink opens, in the default browser or mail program, a link somebody wrote in a page,
-// a post, a ticket or the chat and the person touched. Only web and mail addresses.
+// OpenLink opens a link somebody wrote in a page, a post, a ticket or the chat and the person
+// touched: the system's browser, or whatever program answers to that kind of address. The page
+// asks first about anything but web and mail.
 func (a *App) OpenLink(u string) error {
-	if !writtenLink(u) {
+	address := writtenLink(u)
+	if address == "" {
 		return errors.New("address not allowed")
 	}
-	runtime.BrowserOpenURL(a.ctx, u)
+	runtime.BrowserOpenURL(a.ctx, address)
 	return nil
 }
 
-func writtenLink(u string) bool {
+// Wails drops, without a word, an address that holds one of these; written as %XX it passes.
+var wailsRefuses = strings.NewReplacer(";", "%3B", "|", "%7C", "`", "%60", "$", "%24", "\\", "%5C", "<", "%3C", ">", "%3E",
+	"*", "%2A", "{", "%7B", "}", "%7D", "[", "%5B", "]", "%5D", "(", "%28", ")", "%29", "~", "%7E", "!", "%21")
+
+// writtenLink is the address as it can be opened, or "" for one that cannot: a script, a file of
+// this computer, or FTP (Wails refuses the last two, as browsers do for a page's links).
+func writtenLink(u string) string {
 	if len(u) > 2000 || strings.ContainsFunc(u, func(r rune) bool { return r <= ' ' || r == 0x7f }) {
-		return false
+		return ""
 	}
 	p, err := url.Parse(u)
 	if err != nil {
-		return false
+		return ""
 	}
-	switch p.Scheme {
+	switch strings.ToLower(p.Scheme) {
+	case "", "javascript", "vbscript", "data", "file", "ftp":
+		return ""
 	case "http", "https":
-		return p.Host != "" && p.User == nil
+		if p.Host == "" {
+			return ""
+		}
 	case "mailto":
-		// an address only: nothing that would attach a file or add recipients unseen
-		return p.Opaque != "" && p.RawQuery == ""
+		// nothing that would have the mail program attach a file of this computer
+		q := p.Query()
+		if q.Has("attach") || q.Has("attachment") {
+			return ""
+		}
 	}
-	return false
+	return wailsRefuses.Replace(u)
 }
 
 func mayOpen(u, admin string) bool {

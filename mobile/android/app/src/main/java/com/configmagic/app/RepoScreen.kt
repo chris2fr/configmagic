@@ -1006,10 +1006,11 @@ class RepoScreen(
                     val v = if (t.isNull(k)) "" else t.optString(k)
                     if (v.isNotEmpty()) c.text("$k : $v", true)
                 }
-                if (!t.isNull("comment")) c.text(t.optString("comment"))
+                if (!t.isNull("comment")) c.rich(t.optString("comment"), "text/x-markdown")
                 a.list("remarks").forEach { r ->
                     c.title("${r.optString("user")} · ${r.optString("date").take(16)}")
-                    c.text(r.optString("text"))
+                    val format = r.optString("mimetype")
+                    c.rich(r.optString("text"), if (format == "text/x-markdown" || format == "text/x-fossil-wiki") format else "text/plain")
                 }
                 attachments(c, page, a)
                 changes(c, page.id, t, a)

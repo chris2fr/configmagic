@@ -78,16 +78,16 @@ class Column(context: Context) : LinearLayout(context) {
     /** A wiki page or a post: its words, and its tables as tables. */
     fun rich(source: String, mimetype: String) {
         for (block in blocks(source, mimetype)) when (block) {
-            is Block.Words -> text(markup(block.text, mimetype))
+            is Block.Words -> text(styled(block.words))
             is Block.Table -> table(block.rows)
         }
     }
 
     /** As wide as the phone: each column has a share by what it holds, and its cells wrap. */
-    private fun table(rows: List<List<String>>) {
+    private fun table(rows: List<List<Rich>>) {
         val columns = rows.maxOf { it.size }
         val share = (0 until columns).map { c ->
-            Math.sqrt(rows.maxOf { it.getOrNull(c)?.length ?: 0 }.toDouble()).toFloat().coerceIn(2f, 6f)
+            Math.sqrt(rows.maxOf { it.getOrNull(c)?.text?.length ?: 0 }.toDouble()).toFloat().coerceIn(2f, 6f)
         }
         val grid = LinearLayout(context).apply { orientation = VERTICAL }
         fun line() = grid.addView(View(context).apply { setBackgroundColor(0x40808080) }, LayoutParams(MATCH_PARENT, dp(1)))
@@ -98,7 +98,7 @@ class Column(context: Context) : LinearLayout(context) {
             for (c in 0 until columns) {
                 across.addView(TextView(context).apply {
                     setTextIsSelectable(true)
-                    linked(this, markup(row.getOrNull(c).orEmpty(), "text/x-markdown"))
+                    linked(this, row.getOrNull(c)?.let(::styled) ?: "")
                     if (r == 0) setTypeface(typeface, android.graphics.Typeface.BOLD)
                     setPadding(dp(4), dp(6), dp(4), dp(6))
                 }, LayoutParams(0, WRAP_CONTENT, share[c]))
@@ -268,9 +268,11 @@ class Column(context: Context) : LinearLayout(context) {
 
 /** A web or mail address, in whatever the phone opens it with. */
 fun open(context: Context, address: String) {
-    if (!address.startsWith("http://", true) && !address.startsWith("https://", true) && !address.startsWith("mailto:", true)) return
+    val full = if (address.startsWith("www.", true)) "https://$address" else address
+    if (!followable(full) || full.startsWith("/")) return
     try {
-        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(address)))
+        // as a browser would: only programs that accept links from web pages are started
+        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(full)).addCategory(Intent.CATEGORY_BROWSABLE))
     } catch (e: ActivityNotFoundException) {
         // no application for it
     }

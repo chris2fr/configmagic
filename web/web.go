@@ -9,7 +9,7 @@ import (
 	"testing/fstest"
 )
 
-//go:embed index.html admin.html admin-icon.svg hubapp.js console.html request.html i18n/fr.json i18n/ru.json i18n/ar.json i18n/es.json i18n/errors.fr.json i18n/errors.ru.json i18n/errors.ar.json i18n/errors.es.json
+//go:embed index.html admin.html admin-icon.svg hubapp.js console.html request.html vendor/markdown-it.min.js i18n/fr.json i18n/ru.json i18n/ar.json i18n/es.json i18n/errors.fr.json i18n/errors.ru.json i18n/errors.ar.json i18n/errors.es.json
 var assets embed.FS
 
 // Languages are the interface languages besides English, in the order they are offered.
@@ -50,7 +50,10 @@ var Index = func() []byte {
 	b, _ := json.Marshal(Translations)
 	page = bytes.Replace(page, []byte("/*i18n*/{}"), b, 1)
 	e, _ := json.Marshal(ErrorFormats)
-	return bytes.Replace(page, []byte("/*errors*/{}"), e, 1)
+	page = bytes.Replace(page, []byte("/*errors*/{}"), e, 1)
+	// the Markdown parser travels in the page: it is one file everywhere, and nothing is fetched
+	lib, _ := assets.ReadFile("vendor/markdown-it.min.js")
+	return bytes.Replace(page, []byte("/*markdown-it*/"), lib, 1)
 }()
 
 // HubApp is the script that turns Index into the hub's /app/.

@@ -211,6 +211,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   [dir=rtl] :is(code, pre, .diff, #diff, input.key, input.keyfile, input[type=url], input[type=email], input[type=password], #rname) { direction:ltr; unicode-bidi:isolate; text-align:left; }
   [dir=rtl] #menubar .pop button { text-align:start; }
   /* what people wrote, and names of files and pages: each in its own direction */
+  .md blockquote { margin:8px 0; padding-inline-start:12px; border-inline-start:3px solid var(--line); } .md pre { overflow-x:auto; } .md p.words { white-space:pre-line; } .md hr { border:0; border-top:1px solid var(--line); }
   .mdtable { overflow-x:auto; margin:10px 0; } .mdtable table { border-collapse:collapse; } .mdtable th, .mdtable td { border:1px solid var(--line); padding:4px 10px; text-align:start; vertical-align:top; } .mdtable th { background:var(--card); }
   [dir=rtl] :is(.crumbs, .tree li > :first-child, .history li > :first-child, .md p, .md li, .md h1, .md h2, .md h3) { unicode-bidi:plaintext; }
   details.share { position:relative; } details.share > summary { display:flex; align-items:center; box-sizing:border-box; height:100%; min-height:40px; cursor:pointer; list-style:none; padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:var(--card); }
@@ -511,6 +512,7 @@ for (const type of ['click', 'keydown']) document.addEventListener(type, e => {
   if (p && p.open && (type === 'keydown' ? e.key === 'Escape' : !p.contains(e.target))) p.open = false;
 });
 </script>
+<script>/*markdown-it*/</script>
 <script>
 let cur = null;
 const $ = id => document.getElementById(id);
@@ -818,16 +820,25 @@ const note = text => el('p', { class: 'muted' }, text);
 const entryRow = (title, about, onclick) => el('li', {}, onclick ? el('button', { type: 'button', class: 'link', onclick }, title) : el('span', {}, title), about ? el('div', { class: 'muted' }, about) : null);
 const rowList = rows => rows.length ? el('ul', { class: 'history' }, rows) : note(t('Nothing yet.'));
 
-// Markdown as far as wiki pages and posts need it. Everything is escaped first; links are
-// shown with their address, and only those to other wiki pages can be clicked.
-// Links in what people write open in the browser; an address that starts with / is the
-// project's own, on its server, where it has one.
-const BARE_LINK = /(?:https?:\/\/|mailto:)[^\s<>"'\[\]|]*[^\s<>"'\[\]|.,;:!?)]/g;
+// Markdown (wiki pages, posts, tickets, chat) is read by markdown-it, a CommonMark parser, with
+// tables and strikethrough. HTML written in a page is never put on the page: only its words are.
+// Links go to the browser, except those the app has a view for (other wiki pages).
+// An address that starts with / is the project's own, on its server, where it has one.
+const BARE_LINK = /(?:[a-z][a-z0-9+.-]*:\/\/|mailto:|tel:|sms:|geo:|magnet:|\bwww\.)[^\s<>"'\[\]|]*[^\s<>"'\[\]|.,;:!?)]/gi;
 const projectSite = () => base && /^https?:\/\//.test(base.remote || '') ? base.remote.replace(/\/+$/, '') : '';
+const scripted = a => /^\s*(javascript|vbscript|data):/i.test(a);
+const written = a => /^www\./i.test(a) ? 'https://' + a : a;
+async function openWritten(address) {
+  if (!bound) return openURL(address); // the browser asks what it has to
+  // the desktop hands the address to the system, which starts whatever answers to it: web and
+  // mail go at once, anything else after the person has seen all of it
+  if (!/^(https?|mailto):/i.test(address) && !await sure(t('Open this address with the program your computer has for it?') + '\n' + address, t('Open'))) return;
+  await api('openlink', { url: address });
+}
 function linkTo(address, words) {
-  const to = () => address.startsWith('/') ? projectSite() + address : address;
+  const to = () => written(address.startsWith('/') && !address.startsWith('//') ? projectSite() + address : address);
   // the address shows on hovering: the words of a link need not say where it goes
-  return el('a', { href: '#', title: to(), onclick: e => { e.preventDefault(); guard(async () => { if (bound) await api('openlink', { url: to() }); else await openURL(to()); })(); } }, words);
+  return el('a', { href: '#', title: to(), onclick: e => { e.preventDefault(); guard(() => openWritten(to()))(); } }, words);
 }
 // addresses typed as they are, in text already on the page
 function linkify(node, skip = 'a') {
@@ -836,54 +847,74 @@ function linkify(node, skip = 'a') {
   for (const t of found) {
     const parts = [], s = t.nodeValue;
     let at = 0;
-    for (const m of s.matchAll(BARE_LINK)) { parts.push(s.slice(at, m.index), linkTo(m[0], m[0])); at = m.index + m[0].length; }
+    for (const m of s.matchAll(BARE_LINK)) { if (scripted(m[0])) continue; parts.push(s.slice(at, m.index), linkTo(m[0], m[0])); at = m.index + m[0].length; }
     if (parts.length) t.replaceWith(...parts, s.slice(at));
   }
   return node;
 }
+const untag = s => s.replace(/<!--[\s\S]*?-->/g, '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/?[A-Za-z][^>]*>/g, '')
+  .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
+function markdownReader(breaks) {
+  const md = window.markdownit({ html: true, breaks });
+  md.validateLink = url => !scripted(url);
+  const attr = s => md.utils.escapeHtml(s);
+  md.renderer.rules.html_inline = (tokens, i) => /^<br\b/i.test(tokens[i].content) ? '<br>' : attr(untag(tokens[i].content));
+  md.renderer.rules.html_block = (tokens, i) => { const words = untag(tokens[i].content).trim(); return words ? `<p class="words">${attr(words)}</p>` : ''; };
+  // nothing is fetched by reading: a picture is a link to it
+  md.renderer.rules.image = (tokens, i, o, env, self) => `<span data-image="${attr(tokens[i].attrGet('src') || '')}">🖼 ${attr(self.renderInlineAsText(tokens[i].children, o, env) || tokens[i].attrGet('src') || '')}</span>`;
+  md.renderer.rules.table_open = () => '<div class="mdtable"><table>';
+  md.renderer.rules.table_close = () => '</table></div>';
+  // a page's headings stand under the title the app shows
+  md.core.ruler.push('under', state => { for (const k of state.tokens) if (k.type === 'heading_open' || k.type === 'heading_close') k.tag = 'h' + Math.min(+k.tag[1] + 2, 6); });
+  return md;
+}
+let readers;
+// Fossil's own wiki format in Markdown's words: its lists, its [address|words] and the common tags
+function fromFossilWiki(text) {
+  return text.split(/(<(?:verbatim|pre)\b[^>]*>[\s\S]*?<\/(?:verbatim|pre)>)/i).map((part, i) => {
+    if (i % 2) return '\n```\n' + part.replace(/^<[^>]*>\n?|\n?<\/[^>]*>$/g, '') + '\n```\n';
+    return part.replace(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/gi, (m, n, w) => `\n\n${'#'.repeat(+n)} ${w.trim()}\n\n`)
+      .replace(/<a\b[^>]*?href\s*=\s*["']?([^"'\s>]+)[^>]*>([\s\S]*?)<\/a>/gi, '[$2]($1)')
+      .replace(/<li\b[^>]*>/gi, '\n- ').replace(/<\/?(p|ul|ol|div)\b[^>]*>/gi, '\n\n')
+      .replace(/<\/?(b|strong)>/gi, '**').replace(/<\/?(i|em)>/gi, '*').replace(/<\/?(code|tt)>/gi, '`')
+      .replace(/^ {2,}\*(?: {2,}|\t)/gm, '- ').replace(/^ {2,}#(?: {2,}|\t)/gm, '1. ').replace(/^[ \t]+(?!- |1\. )/gm, '')
+      .replace(/\[([^\]|\n]+?)\s*(?:\|\s*([^\]\n]*))?\](?!\()/g, (m, to, words) => {
+        if (/^(https?:\/\/|mailto:|\/)/i.test(to)) return `[${words || to}](<${to}>)`;
+        if (/^[0-9a-f]{4,}$/i.test(to) || to.startsWith('#') || /^[ xX]$/.test(to)) return words || m;
+        return `[${words || to}](/wiki?name=${encodeURIComponent(to)})`;
+      });
+  }).join('');
+}
 function markdown(text, mime) {
   const box = el('div', { class: 'md' });
+  text = String(text || '').replace(/\r\n?/g, '\n');
   if (mime === 'text/plain') { box.append(linkify(el('pre', {}, text))); return box; }
+  readers ||= { markdown: markdownReader(true), wiki: markdownReader(false) };
   const wiki = mime !== 'text/x-markdown' && mime !== 'text/markdown';
-  const inline = s => esc(s)
-    .replace(/`([^`]+)`/g, '<code>$1</code>')
-    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>')
-    .replace(/\[([^\]]*)\]\(\/wiki\?name=([^)\s]+)\)/g, (m, words, page) => `<a href="#" data-wiki="${page}">${words || page}</a>`)
-    .replace(/\[([^\]]*)\]\(([^)\s]*)\)/g, (m, words, address) => /^(https?:\/\/|mailto:)/i.test(address) || (/^\/(?!\/)/.test(address) && projectSite())
-      ? `<a href="#" data-url="${address}">${words || address}</a>`
-      : !words || words === address ? address : `${words} (${address})`);
-  let html = '', code = null, list = false, para = [], rows = [];
-  // rows between pipes are a table when the second one is the |---|:--:| line; else shown as typed
-  const cells = r => r.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map(c => c.trim().replace(/\\\|/g, '|'));
-  const table = () => {
-    if (!rows.length) return;
-    if (rows.length > 1 && cells(rows[1]).every(c => /^:?-+:?$/.test(c))) {
-      const tr = (r, tag) => `<tr>${cells(r).map(c => `<${tag}>${inline(c)}</${tag}>`).join('')}</tr>`;
-      html += `<div class="mdtable"><table><thead>${tr(rows[0], 'th')}</thead><tbody>${rows.slice(2).map(r => tr(r, 'td')).join('')}</tbody></table></div>`;
-    } else html += `<pre>${esc(rows.join('\n'))}</pre>`;
-    rows = [];
-  };
-  const flush = () => { table(); if (para.length) html += `<p>${para.join(wiki ? ' ' : '<br>')}</p>`; para = []; if (list) html += '</ul>'; list = false; };
-  for (let line of text.replace(/\r\n/g, '\n').split('\n')) {
-    if (line.trimStart().startsWith('```')) { if (code === null) { flush(); code = []; } else { html += `<pre>${esc(code.join('\n'))}</pre>`; code = null; } continue; }
-    if (code !== null) { code.push(line); continue; }
-    line = line.replace(/<((?:https?:\/\/|mailto:)[^\s<>]+)>/g, '$1'); // an address in <> is not a tag
-    if (wiki || /<[A-Za-z/]/.test(line)) line = line.replace(/<\/?[A-Za-z][^>]*>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
-    if (line.trimStart().startsWith('|')) { if (!rows.length) flush(); rows.push(line); continue; }
-    table();
-    const h = /^(#{1,6})\s+(.*?)\s*#*$/.exec(line), li = /^\s*(?:[-*+]|\d+\.)\s+(.*)$/.exec(line);
-    if (h) { flush(); const n = Math.min(h[1].length + 2, 6); html += `<h${n}>${inline(h[2])}</h${n}>`; }
-    else if (li) { if (!list) { flush(); html += '<ul>'; list = true; } html += `<li>${inline(li[1])}</li>`; }
-    else if (!line.trim()) flush();
-    else { if (list) flush(); para.push(inline(line)); }
+  box.innerHTML = wiki ? readers.wiki.render(fromFossilWiki(text)) : readers.markdown.render(text);
+  // task lists
+  for (const li of box.querySelectorAll('li')) {
+    const first = li.firstChild && li.firstChild.nodeName === 'P' ? li.firstChild.firstChild : li.firstChild;
+    if (first && first.nodeType === 3) first.nodeValue = first.nodeValue.replace(/^\[ \]\s/, '☐ ').replace(/^\[[xX]\]\s/, '☑ ');
   }
-  if (code !== null) html += `<pre>${esc(code.join('\n'))}</pre>`;
-  flush();
-  box.innerHTML = html;
-  box.querySelectorAll('a[data-url]').forEach(a => a.replaceWith(linkTo(a.dataset.url, [...a.childNodes])));
+  for (const a of box.querySelectorAll('a[href]')) {
+    const address = a.getAttribute('href'), page = /^\/wiki\?name=([^&#]+)/.exec(address);
+    if (page) {
+      a.setAttribute('href', '#');
+      a.onclick = e => { e.preventDefault(); let name = page[1]; try { name = decodeURIComponent(name.replace(/\+/g, ' ')); } catch {} baseGo({ p: 'page', name }); };
+    } else if (address.startsWith('#')) a.onclick = e => e.preventDefault();
+    // one that starts with / leads nowhere without a server: its words and address stay to be read
+    else if (/^\/(?!\/)/.test(address) && !projectSite()) a.replaceWith(...a.childNodes, ` (${address})`);
+    else if (/^([a-z][a-z0-9+.-]*:|\/)/i.test(address)) a.replaceWith(linkTo(address, [...a.childNodes]));
+    // any other is a name in the project
+    else if (projectSite()) a.replaceWith(linkTo('/' + address.replace(/^\.\//, ''), [...a.childNodes]));
+    else a.replaceWith(...a.childNodes, ` (${address})`);
+  }
+  for (const i of box.querySelectorAll('[data-image]')) {
+    const src = i.dataset.image;
+    if (src && !i.closest('a') && !scripted(src)) i.replaceWith(linkTo(src.startsWith('/') || /^[a-z][a-z0-9+.-]*:/i.test(src) ? src : '/' + src, [...i.childNodes]));
+  }
   linkify(box, 'a, code, pre');
-  box.querySelectorAll('a[data-wiki]').forEach(a => a.onclick = e => { e.preventDefault(); let name = a.dataset.wiki; try { name = decodeURIComponent(name.replace(/\+/g, ' ')); } catch {} baseGo({ p: 'page', name }); });
   return box;
 }
 // Fossil's timeline comments write links as [hash|shown]
@@ -1416,8 +1447,9 @@ const BASE_VIEWS = {
   ticket: (a, page) => {
     const k = a.ticket, can = a.can, edit = can.ticket_edit;
     const out = [el('h3', {}, k.title || page.id.slice(0, 10)),
-      linkify(el('table', { class: 'fields' }, Object.entries(k).filter(([n, v]) => v && n !== 'id' && n !== 'title').map(([n, v]) => el('tr', {}, el('th', {}, n), el('td', {}, String(v)))))),
-      ...a.remarks.map(r => el('div', { class: 'post' }, note(`${r.user} · ${r.date} UTC`), linkify(el('pre', {}, r.text)))), ...ticketFiles(a, page.id)];
+      linkify(el('table', { class: 'fields' }, Object.entries(k).filter(([n, v]) => v && n !== 'id' && n !== 'title' && n !== 'comment').map(([n, v]) => el('tr', {}, el('th', {}, n), el('td', {}, String(v)))))),
+      k.comment ? markdown(String(k.comment), 'text/x-markdown') : null,
+      ...a.remarks.map(r => el('div', { class: 'post' }, note(`${r.user} · ${r.date} UTC`), markdown(r.text, /markdown|fossil-wiki/.test(r.mimetype) ? r.mimetype : 'text/plain'))), ...ticketFiles(a, page.id)];
     if (!edit && !can.ticket_comment) return out;
     const comment = area(page.id + '/comment');
     const title = edit && 'title' in k ? line(page.id + '/title', k.title || '') : null;

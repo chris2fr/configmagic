@@ -387,10 +387,17 @@ func (r *repoReader) ticket(id string) (map[string]any, error) {
 		return nil, errNotFound
 	}
 	// the remarks added over time; a repository with an older ticket setup has none to give
+	// each remark says how it is written, where the ticket setup keeps that
 	remarks := []map[string]any{}
-	if err := r.rows("SELECT json_object('date',datetime(c.tkt_mtime),'user',coalesce(nullif(c.username,''),c.login,''),'text',c.icomment) AS j "+
-		"FROM ticketchng c JOIN ticket t ON t.tkt_id=c.tkt_id WHERE t.tkt_uuid="+sqlText(id)+" AND coalesce(c.icomment,'')<>'' ORDER BY c.tkt_mtime", &remarks); err != nil {
+	ask := func(mimetype string) error {
+		return r.rows("SELECT json_object('date',datetime(c.tkt_mtime),'user',coalesce(nullif(c.username,''),c.login,''),'mimetype',"+mimetype+",'text',c.icomment) AS j "+
+			"FROM ticketchng c JOIN ticket t ON t.tkt_id=c.tkt_id WHERE t.tkt_uuid="+sqlText(id)+" AND coalesce(c.icomment,'')<>'' ORDER BY c.tkt_mtime", &remarks)
+	}
+	if ask("coalesce(c.mimetype,'')") != nil {
 		remarks = []map[string]any{}
+		if ask("''") != nil {
+			remarks = []map[string]any{}
+		}
 	}
 	files, err := r.attached(id)
 	if err != nil {
