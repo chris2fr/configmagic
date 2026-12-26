@@ -305,7 +305,7 @@ class MainActivity : AppCompatActivity() {
             textSize = 22f
             minHeight = (72 * resources.displayMetrics.density).toInt()
         }
-        val hub = Uri.parse(answer.optString("hub").ifEmpty { prefs.getString("hub", "").orEmpty().ifEmpty { DEFAULT_HUB } }).host.orEmpty()
+        val hub = hubHost(answer)
         c.text(getString(R.string.hub_line, hub)).apply {
             gravity = Gravity.CENTER_HORIZONTAL
             setTextIsSelectable(false)
@@ -330,9 +330,18 @@ class MainActivity : AppCompatActivity() {
 
     private fun logIn() = signIn(adminServer()) { home() }
 
-    /** Language, settings and account at the top right of the opening screen, as in the desktop app. */
+    /** The host of the Hub the opening screen shows. */
+    private fun hubHost(answer: JSONObject) =
+        Uri.parse(answer.optString("hub").ifEmpty { prefs.getString("hub", "").orEmpty().ifEmpty { DEFAULT_HUB } }).host.orEmpty()
+
+    /** Chat, language, settings and account at the top right of the opening screen, as in the desktop app. */
     private fun icons(answer: JSONObject) {
         bar.menu.clear()
+        // the Hub's own chat, one tap away, for whoever is signed in
+        val hub = hubHost(answer)
+        if (answer.optString("state") == "ok" && hub.isNotEmpty()) bar.menu.add(R.string.hub_chat).setIcon(R.drawable.ic_chat)
+            .apply { setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS) }
+            .setOnMenuItemClickListener { openOutside(Uri.parse("https://$hub/hub/chat")); true }
         bar.menu.add(R.string.language).setIcon(R.drawable.ic_language).apply { setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS) }
             .setOnMenuItemClickListener { chooseLanguage(); true }
         bar.menu.add(R.string.settings).setIcon(R.drawable.ic_settings).apply { setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS) }
