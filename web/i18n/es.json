@@ -783,5 +783,9 @@
   "The installer is opening.": "Se está abriendo el instalador.",
   "Updated. Restart ConfigMagic to use the new version.": "Actualizado. Reinicie ConfigMagic para usar la versión nueva.",
   "Check for updates now": "Buscar actualizaciones ahora",
-  "You have the latest version.": "Tiene la última versión."
+  "You have the latest version.": "Tiene la última versión.",
+  "Project-Admin": "Project-Admin",
+  "Hub-Admin": "Hub-Admin",
+  "Local settings": "Ajustes locales",
+  "Project Settings, Project-Admin and Local settings": "Ajustes del proyecto, Project-Admin y ajustes locales"
 }

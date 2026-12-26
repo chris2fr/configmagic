@@ -45,7 +45,7 @@ def _sites_line(output, lang, page):
     home = "https://www.configmagic.com/%s/" % lang
     here = "www"
     items = [("www", "www", home), ("hub", "Hub", "https://hub.configmagic.com/hub/"),
-             ("admin", "Admin", "https://hub.configmagic.com/hub-admin/"),
+             ("admin", "Hub-Admin", "https://hub.configmagic.com/hub-admin/"),
              ("console", "Console", "https://hub.configmagic.com/console/"),
              ("resdigita", "resdigita.com", "https://resdigita.com/")]
     links = []

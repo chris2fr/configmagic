@@ -26,8 +26,8 @@
     <string name="page_home">Accueil</string>
     <string name="history">Historique</string>
     <string name="tags">Étiquettes</string>
-    <string name="fossil_admin">Administration Fossil</string>
-    <string name="cm_admin">Administration ConfigMagic</string>
+    <string name="fossil_admin">Fossil-Admin</string>
+    <string name="cm_admin">Project-Admin</string>
     <string name="adm_failed">Cela n’a pas fonctionné : %s</string>
     <string name="adm_copy">Copier</string>
     <string name="adm_asis">Langue : ne rien changer</string>

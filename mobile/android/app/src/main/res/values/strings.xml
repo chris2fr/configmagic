@@ -26,8 +26,8 @@
     <string name="page_home">Home</string>
     <string name="history">History</string>
     <string name="tags">Tags</string>
-    <string name="fossil_admin">Fossil admin</string>
-    <string name="cm_admin">ConfigMagic admin</string>
+    <string name="fossil_admin">Fossil-Admin</string>
+    <string name="cm_admin">Project-Admin</string>
     <string name="adm_failed">This did not work: %s</string>
     <string name="adm_copy">Copy</string>
     <string name="adm_asis">Language: leave as it is</string>

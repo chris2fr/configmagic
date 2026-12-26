@@ -8,3 +8,13 @@ The words ConfigMagic uses for a project.
 | **Project Hash** | Fossil’s *project code* | The identifier Fossil-SCM gives the repository. Copies with the same hash are the same project. Technical: rarely or never shown. |
 | **Project Name** | Fossil’s `project-name` | The long, human title of the project. Kept in Fossil, and shown by the Hub. |
 | **Project Description** | Fossil’s `project-description` | What the project is about. Kept in Fossil, and shown by the Hub. Required when a project is asked for. |
+
+## Who administers what
+
+| Name | What it covers | Where |
+|---|---|---|
+| **Fossil-Admin** | The repository’s own users, rights and configuration | Fossil’s pages under `/f/<project-id>` |
+| **Project-Admin** | One project’s accounts, access lists and visibility | `/admin/<project-id>` |
+| **Hub-Admin** | ConfigMagic as a whole: who the administrators are, new projects | `/hub-admin/` |
+
+Today a person is a Project-Admin of a project when they have Fossil’s Admin or Setup right in it, or are a Hub-Admin. The machine the Hub runs on and the single sign-on accounts are looked after outside ConfigMagic.
