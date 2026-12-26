@@ -395,7 +395,7 @@ func (s *server) routes() http.Handler {
 		if r.Method == http.MethodPost {
 			q := r.URL.Query()
 			minutes, _ := strconv.Atoi(q.Get("sync_minutes"))
-			err = core.SetPrefs(core.Prefs{SyncMinutes: minutes, NoUpdateCheck: q.Get("no_update_check") == "1", Inventory: q.Get("inventory") == "1", Orders: q.Get("orders") == "1", WebSocket: q.Get("websocket") == "1", Opener: q.Get("opener"), WorkRoot: q.Get("work_root"), FossilPath: q.Get("fossil_path"), AdminURL: q.Get("admin_url"), CloneServer: q.Get("clone_server")})
+			err = core.SetPrefs(core.Prefs{SyncMinutes: minutes, NoUpdateCheck: q.Get("no_update_check") == "1", Inventory: q.Get("inventory") == "1", Orders: q.Get("orders") == "1", WebSocket: q.Get("websocket") == "1", Opener: q.Get("opener"), WorkRoot: q.Get("work_root"), FossilPath: q.Get("fossil_path"), HubDomain: q.Get("hub_domain")})
 		}
 		writeJSON(w, PrefsView(), err)
 	}))
@@ -571,6 +571,11 @@ var Version = "dev"
 
 // PrefsView is what the settings window shows: the stored settings, the Fossil
 // in use and the defaults that apply when a setting is empty.
+func adminSite() string {
+	u, _ := core.AdminSite()
+	return u
+}
+
 func PrefsView() map[string]any {
 	def := core.DefaultDir("")
 	return map[string]any{
@@ -581,6 +586,7 @@ func PrefsView() map[string]any {
 		"version":      Version,
 		"defaults":     core.Defaults(),
 		"clone_base":   core.CloneBase(),
+		"admin_site":   adminSite(),
 		"slug_hint":    "a-z 0-9 . _ -",
 	}
 }

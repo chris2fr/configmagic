@@ -31,6 +31,7 @@ func (a *App) StartLink() *core.AppLink { return core.TakeStartLink() }
 
 func (a *App) startup(ctx context.Context) {
 	a.ctx = ctx
+	core.UpgradeHub()
 	go core.SyncLoop(ctx.Done())
 }
 
@@ -316,8 +317,8 @@ func (a *App) Prefs() (map[string]any, error) {
 
 // SetPrefs stores the settings: file manager, working-folder root, Fossil program and
 // the address of the administration site.
-func (a *App) SetPrefs(opener, workRoot, fossilPath, adminURL, cloneServer string, syncMinutes int, noUpdateCheck, inventory, orders, webSocket bool) (map[string]any, error) {
-	err := core.SetPrefs(core.Prefs{SyncMinutes: syncMinutes, NoUpdateCheck: noUpdateCheck, Inventory: inventory, Orders: orders, WebSocket: webSocket, Opener: opener, WorkRoot: workRoot, FossilPath: fossilPath, AdminURL: adminURL, CloneServer: cloneServer})
+func (a *App) SetPrefs(opener, workRoot, fossilPath, hubDomain string, syncMinutes int, noUpdateCheck, inventory, orders, webSocket bool) (map[string]any, error) {
+	err := core.SetPrefs(core.Prefs{SyncMinutes: syncMinutes, NoUpdateCheck: noUpdateCheck, Inventory: inventory, Orders: orders, WebSocket: webSocket, Opener: opener, WorkRoot: workRoot, FossilPath: fossilPath, HubDomain: hubDomain})
 	return guiserver.PrefsView(), err
 }
 
@@ -327,7 +328,7 @@ func (a *App) OpenURL(u string) error {
 	allowed := []string{"https://www.configmagic.com/", "https://resdigita.com/", "https://github.com/chris2fr/configmagic",
 		"https://hub.configmagic.com/public/", "https://hub.configmagic.com/", "https://hub.configmagic.com/admin/", "https://admin.configmagic.com/", "https://fossil.configmagic.com/", "https://acces.configmagic.com/", "https://console.configmagic.com/", "https://configmagic.configmagic.com/"}
 	// the administration site the person set in Settings (plain https only)
-	if u := core.LoadPrefs().AdminURL; strings.HasPrefix(u, "https://") {
+	if u, err := core.AdminSite(); err == nil && strings.HasPrefix(u, "https://") {
 		allowed = append(allowed, u)
 	}
 	for _, ok := range allowed {

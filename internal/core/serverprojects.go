@@ -219,17 +219,6 @@ func remoteKey(address string) string {
 	return host + "/" + path
 }
 
-// SetCloneServer makes address the hub server, keeping the other settings.
-func SetCloneServer(address string) error {
-	address = strings.TrimSpace(address)
-	if address != "" && !strings.HasSuffix(address, "/") {
-		address += "/"
-	}
-	p := LoadPrefs()
-	p.CloneServer = address
-	return SetPrefs(p)
-}
-
 // defaultNewProjectPage is where ConfigMagic's hub takes requests for new projects.
 const defaultNewProjectPage = "https://hub.configmagic.com/admin/permissions/new"
 

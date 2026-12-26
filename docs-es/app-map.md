@@ -17,7 +17,7 @@ ConfigMagic
 │   │   ├── [Ajustes locales de todo el sistema]  idioma, apariencia, carpetas, gestor de archivos,
 │   │   │                                         intervalo de sincronización, actualizaciones, CMDB, Pedidos, Fossil
 │   │   └── [Ajustes de todo el Hub]              abrir la administración del Hub,
-│   │                                             sitio de administración, servidor para clonar
+│   │                                             nombre de dominio del Hub (opcional)
 │   ├── 👤 (arriba a la derecha) Mi cuenta .. sus proyectos, enlaces útiles, entrar y salir
 │   └── Abrir en el navegador
 │
@@ -32,11 +32,12 @@ ConfigMagic
 │   ├── [Local] ...................... la copia de este ordenador (Clonar, si no está aquí) · Interfaz de Fossil
 │   │   └── Archivos → Directorio de trabajo: Archivos · Añadir · Confirmar · Ramas y etiquetas
 │   └── La ventana del engranaje
-│       ├── [Ajustes del proyecto] ..... detalles, tema, sincronización automática, este ordenador
-│       ├── [Administración del Hub] ... Dirección · Enviar y recibir · Cuentas ·
-│       │                                Solicitudes de acceso · Abrir en hub.configmagic.com/admin
-│       └── [Administración local] ..... archivo de repositorio, usuario predeterminado, archivos ignorados,
-│                                        abrir la carpeta con, guardar una copia, mover, usar otro
+│       ├── [General] ................ detalles, tema, este ordenador
+│       ├── [Admin. del proyecto] .... Cuentas · Solicitudes de acceso · Abrir en hub.configmagic.com/admin
+│       ├── [Sincronización] ......... sincronización automática y su comprobación, dirección del servidor,
+│       │                              Enviar · Recibir
+│       └── [Ajustes locales] ........ archivo de repositorio, usuario predeterminado, archivos ignorados,
+│                                      abrir la carpeta con, guardar una copia, mover, usar otro
 │
 └── Menús (Archivo, Ver, Sitios, Ayuda)   las mismas pantallas, más Gestionar proyectos y Acerca de
 ```

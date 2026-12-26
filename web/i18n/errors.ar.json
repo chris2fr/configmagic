@@ -158,5 +158,7 @@
   "GitHub did not send %s (it answered %d)": "لم يرسل GitHub %s (أجاب %s)",
   "the release %s has no %s": "الإصدار %s لا يحتوي على %s",
   "the download of %s does not match its checksum": "تنزيل %s لا يطابق مجموع التحقق",
-  "the archive does not hold the program": "لا يحتوي الأرشيف على البرنامج"
+  "the archive does not hold the program": "لا يحتوي الأرشيف على البرنامج",
+  "auto-sync through a sign-in gate needs the administration site: set the Hub domain name in Settings": "تحتاج المزامنة التلقائية عبر بوابة الدخول إلى موقع الإدارة: حدّد اسم نطاق المركز في الإعدادات",
+  "give the Hub's domain name, such as hub.example.org": "أدخل اسم نطاق المركز، مثل hub.example.org"
 }

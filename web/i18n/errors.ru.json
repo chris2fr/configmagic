@@ -158,5 +158,7 @@
   "GitHub did not send %s (it answered %d)": "GitHub не прислал %s (ответ %s)",
   "the release %s has no %s": "в версии %s нет %s",
   "the download of %s does not match its checksum": "загрузка %s не совпадает с контрольной суммой",
-  "the archive does not hold the program": "в архиве нет программы"
+  "the archive does not hold the program": "в архиве нет программы",
+  "auto-sync through a sign-in gate needs the administration site: set the Hub domain name in Settings": "автосинхронизации через вход нужен сайт администрирования: укажите доменное имя хаба в настройках",
+  "give the Hub's domain name, such as hub.example.org": "укажите доменное имя хаба, например hub.example.org"
 }

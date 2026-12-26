@@ -22,9 +22,9 @@ func TestAutosyncCheck(t *testing.T) {
 	revoked := ""
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
-		case "/api/tokens/new":
+		case "/admin/api/tokens/new":
 			_ = json.NewEncoder(w).Encode(map[string]string{"token": "cmt_x", "user": "a@x.org", "id": "i1"})
-		case "/api/tokens/revoke":
+		case "/admin/api/tokens/revoke":
 			var b struct{ ID string }
 			_ = json.NewDecoder(r.Body).Decode(&b)
 			revoked = b.ID
@@ -67,7 +67,7 @@ func TestAutosyncCheck(t *testing.T) {
 	if err := SSOStore().Put(u.Host, sso.Entry{Issuer: "http://unused.invalid", ClientID: "cli", AccessToken: "tok", Expiry: time.Now().Add(time.Hour)}); err != nil {
 		t.Fatal(err)
 	}
-	if err := SetPrefs(Prefs{AdminURL: srv.URL}); err != nil {
+	if err := SetPrefs(Prefs{HubDomain: srv.URL}); err != nil {
 		t.Fatal(err)
 	}
 	if s := last(); s.Status != "fail" || s.Info != "302: POST "+srv.URL+"/p/xfer → "+srv.URL+"/oauth2/start" {

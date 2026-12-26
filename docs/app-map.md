@@ -17,7 +17,7 @@ ConfigMagic
 │   │   ├── [Local System-Wide Settings]  language, theme, folders, file manager,
 │   │   │                                 sync interval, updates, CMDB, Orders, Fossil
 │   │   └── [Hub-Wide Settings]           open the Hub’s administration,
-│   │                                     administration site, server for clone
+│   │                                     Hub domain name (optional)
 │   ├── 👤 (top right) My account .... your projects, useful links, sign in and out
 │   └── Open in browser
 │
@@ -32,10 +32,10 @@ ConfigMagic
 │   ├── [Local] ...................... the copy on this computer (Clone, if not here) · Fossil UI
 │   │   └── Files → Working folder: Files · Add · Commit · Branches & tags
 │   └── The gear’s window
-│       ├── [Project Settings] ....... details, skin, auto-sync, this computer
-│       ├── [Hub Admin] .............. Address · Push-Pull · Accounts ·
-│       │                              Access requests · Open in hub.configmagic.com/admin
-│       └── [Local Admin] ............. repository file, default user, ignored files,
+│       ├── [General] ................ details, skin, this computer
+│       ├── [Project Admin] .......... Accounts · Access requests · Open in hub.configmagic.com/admin
+│       ├── [Sync] ................... auto-sync and its check, server address, Push · Pull
+│       └── [Local settings] ......... repository file, default user, ignored files,
 │                                      open folder with, save a copy, move, use another
 │
 └── Menus (File, View, Sites, Help)   the same screens, plus Manage projects and About

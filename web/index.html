@@ -378,12 +378,9 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <div role="tabpanel" id="spanel-hub" aria-labelledby="stab-hub" hidden>
   <p class="hint">What applies to the whole Hub (its administrators, requests for new projects, the skin of all projects) is managed on its administration pages.</p>
   <div class="row"><button type="button" id="s-openadmin">Open the Hub’s administration</button></div>
-  <label for="s-admin">Administration site</label>
-  <input id="s-admin" placeholder="https://hub.configmagic.com/admin/">
-  <p class="hint">Where accounts are managed; sign in to it first (My account). With ConfigMagic's server, leave empty to use its own: https://hub.configmagic.com/admin/</p>
-  <label for="s-clone">Server for Clone</label>
-  <input id="s-clone" placeholder="https://hub.configmagic.com/f/">
-  <p class="hint">Address the Clone window starts from; the project name is added after it (on a ConfigMagic Hub it ends in /f/). Empty uses ConfigMagic's.</p>
+  <label for="s-hub">Hub domain name (optional)</label>
+  <input id="s-hub" placeholder="hub.configmagic.com" autocapitalize="off" spellcheck="false">
+  <p class="hint">The ConfigMagic Hub you use; every address is made from this name. Empty uses hub.configmagic.com.</p>
   </div>
   <div class="row end"><button id="s-cancel">Cancel</button><button class="primary" id="s-save">Save</button></div>
 </dialog>
@@ -535,7 +532,7 @@ const desktopCalls = {
   askcreate: (A, p) => A.AskCreate(p.group, p.name || ''),
   cloneserver: (A, p) => A.SetCloneServer(p.url),
   opener: (A, p, post) => post ? A.SetOpener(p.group, p.command || '') : A.Opener(p.group),
-  prefs: (A, p, post) => post ? A.SetPrefs(p.opener || '', p.work_root || '', p.fossil_path || '', p.admin_url || '', p.clone_server || '', +p.sync_minutes || 0, p.no_update_check === '1', p.inventory === '1', p.orders === '1', p.websocket === '1') : A.Prefs(),
+  prefs: (A, p, post) => post ? A.SetPrefs(p.opener || '', p.work_root || '', p.fossil_path || '', p.hub_domain || '', +p.sync_minutes || 0, p.no_update_check === '1', p.inventory === '1', p.orders === '1', p.websocket === '1') : A.Prefs(),
   socketoffer: A => A.SocketOffered(),
   syncstatus: (A, p) => A.SyncStatus(p.group),
   newversion: (A, p) => p.now ? A.CheckVersion() : A.NewVersion(),
@@ -902,7 +899,7 @@ function baseSync() {
   if (!b) return;
   b.hidden = !base.local || !!base.remote || baseShown() !== 'remote';
   b.textContent = t('Configure remote');
-  b.onclick = () => { adminPane = 'address'; projectSettings('hub'); $('rname').focus(); };
+  b.onclick = () => { projectSettings('sync'); $('rname').focus(); };
   const link = $('blink'), name = base.group;
   link.hidden = b.hidden;
   link.textContent = t('Link with Hub');
@@ -930,7 +927,7 @@ async function askAutosync(name, synced) {
   $('as-yes').onclick = () => {
     d.close();
     if (cur !== name) return;
-    projectSettings('project'); $('autosync').scrollIntoView({ block: 'center' }); $('autosync').focus();
+    projectSettings('sync'); $('rsync').focus();
   };
   if (mode === 'off') { d.showModal(); return; }
   d.show();
@@ -945,7 +942,7 @@ async function headSync(name) {
   const b = $('hsync');
   $('headsync').hidden = false;
   showAutosync(name);
-  $('hauto').onclick = () => { projectSettings('project'); $('autosync').scrollIntoView({ block: 'center' }); $('autosync').focus(); };
+  $('hauto').onclick = () => { projectSettings('sync'); $('rsync').focus(); };
   b.onclick = guard(async () => {
     b.disabled = true; toast('Syncing…');
     let synced; askAutosync(name, new Promise(done => synced = done));
@@ -1018,7 +1015,7 @@ function baseReplace(page) { base.stack[base.stack.length - 1] = page; drawBase(
 
 // at the end of the row of views: the repository file of this computer's copy, or the
 // server's administration. They are there even when there is nothing to read.
-let adminPane = 'address';
+let adminPane = 'accounts';
 // The row of views. The server's copy always has all of them, greyed until it answers, and calls
 // its files the versioned ones; this computer's shows what its repository holds, and no chat.
 function baseButtons(mine, section, admin) {
@@ -1512,7 +1509,7 @@ function editPage(group, item) {
 }
 
 // what the Local tab shows, kept while the same project is shown
-let remoteView = 'address', syncFailed = false, asking = 0;
+let remoteView = 'accounts', syncFailed = false, asking = 0;
 function showRemoteView(view) {
   remoteView = view;
   for (const b of document.querySelectorAll('[data-remote]')) { const on = b.dataset.remote === view; if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); $('remote-' + b.dataset.remote).hidden = !on; }
@@ -1521,6 +1518,7 @@ function showRemoteView(view) {
 // the Remote tab's mark: a failed sync first, else how many people are waiting
 function markRemote() {
   markTab('server', syncFailed ? '!' : asking ? String(asking) : '', t(syncFailed ? 'Last attempt failed:' : 'Access requests'));
+  if ($('mark-pssync')) $('mark-pssync').textContent = syncFailed ? '!' : '';
   if ($('mark-requests')) $('mark-requests').textContent = asking ? String(asking) : '';
   $('mark-settings').textContent = cur && syncFailed ? '!' : cur && asking ? String(asking) : '';
 }
@@ -1563,17 +1561,19 @@ function placeBase() {
 // what auto-sync still needs, each with the way to get it
 // A project's settings are a window like ConfigMagic's: the project's own, and the Hub's part.
 let psOpen = null; // which of its tabs is open, kept when the view is built again
-function psWindow(name, own, hub, local) {
+function psWindow(name, own, hub, sync, local) {
   return `<dialog id="psettings" aria-label="${esc(t('Project Settings'))}">
     <button type="button" id="ps-x" class="x" title="Close" aria-label="Close">×</button>
     <h1>${esc(name)}</h1>
     <div class="tabs" role="tablist" aria-label="${esc(t('Project Settings'))}">
       <button type="button" role="tab" id="pstab-project">${esc(t('General'))}</button>
       ${hub ? `<button type="button" role="tab" id="pstab-hub">${esc(t('Project Admin'))}</button>` : ''}
+      ${sync ? `<button type="button" role="tab" id="pstab-sync">${esc(t('Sync'))}<b class="mark" id="mark-pssync"></b></button>` : ''}
       ${local ? `<button type="button" role="tab" id="pstab-local">${esc(t('Local settings'))}</button>` : ''}
     </div>
     <div role="tabpanel" id="pspanel-project">${own}</div>
     ${hub ? `<div role="tabpanel" id="pspanel-hub">${hub}</div>` : ''}
+    ${sync ? `<div role="tabpanel" id="pspanel-sync">${sync}</div>` : ''}
     ${local ? `<div role="tabpanel" id="pspanel-local">${local}</div>` : ''}
   </dialog>`;
 }
@@ -1582,7 +1582,7 @@ function projectSettings(which) {
   if (which && !$('pstab-' + which)) which = 'project';
   psOpen = which;
   if (!which) { d.close(); return; }
-  for (const x of ['project', 'hub', 'local']) {
+  for (const x of ['project', 'hub', 'sync', 'local']) {
     if (!$('pstab-' + x)) continue;
     $('pspanel-' + x).hidden = x !== which; $('pstab-' + x).setAttribute('aria-selected', String(x === which));
   }
@@ -1594,6 +1594,7 @@ function wireProjectSettings(name) {
   $('ps-x').onclick = () => projectSettings(null);
   $('pstab-project').onclick = () => projectSettings('project');
   if ($('pstab-hub')) $('pstab-hub').onclick = () => projectSettings('hub');
+  if ($('pstab-sync')) $('pstab-sync').onclick = () => projectSettings('sync');
   if ($('pstab-local')) $('pstab-local').onclick = () => projectSettings('local');
   if (psOpen) projectSettings(psOpen);
 }
@@ -1711,7 +1712,7 @@ function localState() {
 }
 const select = guard(async (name, keep) => {
   showPage(null);
-  if (name !== cur) { tab = 'server'; if (base) base.stack = []; workView = 'files'; workPath = ''; remoteView = adminPane = 'address'; syncFailed = false; asking = 0; psOpen = null; }
+  if (name !== cur) { tab = 'server'; if (base) base.stack = []; workView = 'files'; workPath = ''; remoteView = adminPane = 'accounts'; syncFailed = false; asking = 0; psOpen = null; }
   cur = name; curServer = ''; loadGroups();
   const state = await api('work', { group: name, op: 'state' }, true);
   if (cur !== name) return;
@@ -1780,36 +1781,12 @@ const select = guard(async (name, keep) => {
     <div class="row"><button id="psave">Save details</button></div>
     <p class="muted" id="pmsg" role="status"></p>
     ${skinPane('sk', t('One skin for this computer’s copy and the server’s: syncing does not carry it, so it is applied to both.'))}
-    <h2>Auto-sync</h2>
-    <div id="as-box" hidden>
-    <div class="row"><label for="autosync">Auto-sync</label><select id="autosync"></select><button id="checksync">Check auto-sync</button></div>
-    <ul id="syncsteps" aria-live="polite"></ul>
-    </div>
-    <div id="as-needs" hidden></div>
     <h2>${t('This computer')}</h2>
     <p class="muted">${t('Neither button touches anything on the server.')}</p>
     <div class="row"><button type="button" id="droplist">${t('Remove from the list')}</button><button type="button" id="delcopy">${t('Delete the local copy…')}</button></div>
 `, `    <div id="remote-admin">
-    <div class="row subnav" role="group" aria-label="Remote"><select aria-label="Auto-sync" id="rsync" aria-label="Auto-sync"></select><button type="button" data-remote="address">Address</button><button type="button" data-remote="sync">Push-Pull</button><button type="button" data-remote="accounts">Accounts</button><button type="button" data-remote="requests">${t('Access requests')}<b class="mark" id="mark-requests"></b></button><button type="button" id="adminui" title="This project on the administration site: people and access" hidden>Open in hub.configmagic.com/admin</button></div>
+    <div class="row subnav" role="group" aria-label="Remote"><button type="button" data-remote="accounts">Accounts</button><button type="button" data-remote="requests">${t('Access requests')}<b class="mark" id="mark-requests"></b></button><button type="button" id="adminui" title="This project on the administration site: people and access" hidden>Open in hub.configmagic.com/admin</button></div>
     <div class="row" id="acrow" hidden><label for="acproj">Project on the administration site</label><select id="acproj"></select></div>
-    <section class="pane" id="remote-address">
-    <h2>Address</h2>
-    <div class="row"><button id="remoteui" title="The Fossil of this project on its server" hidden>Open Remote Fossil UI</button></div>
-    <div class="row"><code class="muted" id="hubprefix"></code><input class="key grow" id="rname" aria-label="Name" placeholder="name" autocapitalize="none" spellcheck="false"><button id="setremote">Set remote</button></div>
-    <p class="muted" id="rother" hidden></p>
-    <p class="muted" id="notonserver" role="status" hidden></p>
-    <div class="row"><button id="publishnew" class="primary" hidden>Create it on the server…</button></div>
-    <p id="account"></p>
-    <details id="ownpw" hidden><summary>This project needs its own password</summary>
-      <p class="hint">Only if the server asks for one. It is used with your sign-in for every project on this server, and kept in the keychain when there is one.</p>
-      <div class="row"><input id="fuser" aria-label="Fossil user name" placeholder="Fossil user name" autocomplete="off"><input id="fpass" type="password" aria-label="Fossil password" placeholder="Fossil password" autocomplete="off"><button type="button" id="fsave">Save</button></div>
-    </details>
-    </section>
-    <section class="pane" id="remote-sync">
-    <h2>Push-Pull</h2>
-    <div class="row" id="transfer"><button id="push">Push</button><button id="pull">Pull</button></div>
-    <p class="muted" id="syncstate" role="status"></p>
-    </section>
     <section class="pane" id="remote-accounts">
     <h2>Accounts</h2>
     <p class="muted" id="acmsg">…</p>
@@ -1826,6 +1803,28 @@ const select = guard(async (name, keep) => {
     <ul id="rqlist" class="plain"></ul>
     </section>
     </div>
+`, `    <div class="row"><select id="rsync" aria-label="Auto-sync"></select></div>
+    <div id="as-box" hidden><div class="row"><button id="checksync">Check auto-sync</button></div>
+    <ul id="syncsteps" aria-live="polite"></ul></div>
+    <div id="as-needs" hidden></div>
+    <section class="pane">
+    <h2>Address</h2>
+    <div class="row"><button id="remoteui" title="The Fossil of this project on its server" hidden>Open Remote Fossil UI</button></div>
+    <div class="row"><code class="muted" id="hubprefix"></code><input class="key grow" id="rname" aria-label="Name" placeholder="name" autocapitalize="none" spellcheck="false"><button id="setremote">Set remote</button></div>
+    <p class="muted" id="rother" hidden></p>
+    <p class="muted" id="notonserver" role="status" hidden></p>
+    <div class="row"><button id="publishnew" class="primary" hidden>Create it on the server…</button></div>
+    <p id="account"></p>
+    <details id="ownpw" hidden><summary>This project needs its own password</summary>
+      <p class="hint">Only if the server asks for one. It is used with your sign-in for every project on this server, and kept in the keychain when there is one.</p>
+      <div class="row"><input id="fuser" aria-label="Fossil user name" placeholder="Fossil user name" autocomplete="off"><input id="fpass" type="password" aria-label="Fossil password" placeholder="Fossil password" autocomplete="off"><button type="button" id="fsave">Save</button></div>
+    </details>
+    </section>
+    <section class="pane">
+    <h2>Push-Pull</h2>
+    <div class="row" id="transfer"><button id="push">Push</button><button id="pull">Pull</button></div>
+    <p class="muted" id="syncstate" role="status"></p>
+    </section>
 `, `<div id="local-file">
     <p><code id="rf-path"></code> <span class="muted" id="rf-size"></span></p>
     <div class="row"><label for="rf-user">Default user</label><select id="rf-user"></select></div>
@@ -1860,14 +1859,14 @@ const select = guard(async (name, keep) => {
     if (address && !onHub) { $('rother').hidden = false; $('rother').textContent = t('Now on another server:') + ' ' + address; }
   }).catch(() => {});
   // the same choice is offered on top of the server settings
-  const modes = v => { for (const id of ['autosync', 'rsync']) if ($(id)) fillSyncModes($(id), v); };
+  const modes = v => { if ($('rsync')) fillSyncModes($('rsync'), v); };
   modes('15');
   api('syncmode', { group: name }).then(r => modes(r.mode)).catch(() => {});
   // the working copy and its file are there, or this view would not be shown: the server remains
   api('remote', { group: name }).then(r => {
     if (cur !== name || !$('as-box')) return;
     if (/(https?|ssh|file):\/\//.test(r.text)) $('as-box').hidden = false;
-    else autosyncNeeds([['No server address for this project.', 'Set the server address', () => { adminPane = 'address'; projectSettings('hub'); $('rname').focus(); }]]);
+    else autosyncNeeds([['No server address for this project.', 'Set the server address', () => { projectSettings('sync'); $('rname').focus(); }]]);
   }).catch(() => {});
   document.querySelectorAll('[data-remote]').forEach(b => b.onclick = () => { adminPane = b.dataset.remote; showRemoteView(adminPane); });
   showRemoteView(remoteView);
@@ -1919,10 +1918,9 @@ const select = guard(async (name, keep) => {
     const mark = { ok: '✓', fail: '✗', skip: '–' };
     $('syncsteps').innerHTML = r.steps.map(s => `<li class="step-${esc(s.status)}"><b class="mk">${mark[s.status] || ''}</b> ${esc(t(s.name))}${s.detail ? `<br><span class="muted">${esc(t(s.detail))}</span>` : ''}${s.info ? `<br><code>${esc(trErr(s.info))}</code>` : ''}</li>`).join('');
   });
-  for (const id of ['autosync', 'rsync']) $(id).onchange = guard(async () => {
-    const other = $(id === 'rsync' ? 'autosync' : 'rsync');
-    try { await api('syncmode', { group: name, mode: $(id).value }, true); toast('Saved'); fillSyncModes(other, $(id).value); showAutosync(name); }
-    catch (e) { const m = (await api('syncmode', { group: name })).mode; fillSyncModes($(id), m); fillSyncModes(other, m); throw e; }
+  $('rsync').onchange = guard(async () => {
+    try { await api('syncmode', { group: name, mode: $('rsync').value }, true); toast('Saved'); showAutosync(name); }
+    catch (e) { fillSyncModes($('rsync'), (await api('syncmode', { group: name })).mode); throw e; }
   });
   applyI18n($('main'));
   wireTabs();
@@ -2227,7 +2225,7 @@ function showNewProject(ask = false) {
         try {
           const r = await api('askcreate', { group: name }, true);
           if (w) { w.opener = null; w.location = r.url; }
-          tab = 'server'; adminPane = 'address'; psOpen = 'hub'; cur = name; // shows the address and the Publish button
+          tab = 'server'; psOpen = 'sync'; cur = name; // shows the address and the Publish button
         } catch (err) { if (w) w.close(); await select(name); throw err; }
       }
       select(name);
@@ -2297,7 +2295,7 @@ for (const b of $('addtabs').children) b.onclick = () => ACTIONS[b.dataset.add](
 const PROJ = {
   hubnew: () => openURL('https://hub.configmagic.com/admin/permissions/new'), // nothing is made here
   localnew: () => showNewProject(),
-  sethub: async () => { await openSettings(); settingsTab('hub'); $('s-clone').focus(); },
+  sethub: async () => { await openSettings(); settingsTab('hub'); $('s-hub').focus(); },
   setroot: async () => { await openSettings(); $('s-root').focus(); },
   open: () => ACTIONS.open(), import: () => ACTIONS.import(),
 };
@@ -2358,8 +2356,6 @@ const HINTS = {
   '#tagadd': 'Give the last version that name',
   '#rb': 'Put the folder back to that version',
   '#up': 'Return to the latest version',
-  '[data-remote="address"]': 'Where the project lives on the server',
-  '[data-remote="sync"]': 'Send or receive by hand',
   '[data-remote="accounts"]': 'Who may do what in this project',
   '[data-remote="requests"]': 'People asking for access',
   '#adminui': 'This project on the administration site',
@@ -2376,7 +2372,7 @@ const HINTS = {
   '#s-save': 'Keep these settings',
   '#s-cancel': 'Close without changing anything',
   '#psave': 'Save the title and description',
-  '#autosync': 'When this project synchronizes by itself',
+  '#rsync': 'When this project synchronizes by itself',
   '.me-open': 'Open this project', '[data-me="add"]': 'Start, copy, open or import a project', '[data-me="hubnew"]': 'Ask the Hub for a new project, in your browser',
   '[data-me="site-fossil"]': 'The projects on the server', '[data-me="site-admin"]': 'Accounts, rights and requests', '[data-me="docs"]': 'How to use ConfigMagic',
   '#rsync': 'How this project synchronizes by itself',
@@ -2494,7 +2490,7 @@ const ACTIONS = {
   'lang-en': () => setLang('en'), 'lang-fr': () => setLang('fr'), 'lang-ru': () => setLang('ru'), 'lang-ar': () => setLang('ar'), 'lang-es': () => setLang('es'),
   'theme-system': () => setTheme('system'), 'theme-light': () => setTheme('light'), 'theme-dark': () => setTheme('dark'),
   docs: () => openURL(SITE + lang + '/'), sites: () => openURL(SITE + lang + '/sites/'),
-  'site-admin': async () => { let u = ''; try { u = ((await api('prefs')).prefs || {}).admin_url || ''; } catch (e) {} openURL(/^https:\/\//.test(u) ? u : 'https://hub.configmagic.com/admin/'); },
+  'site-admin': async () => { let u = ''; try { u = (await api('prefs')).admin_site || ''; } catch (e) {} openURL(/^https:\/\//.test(u) ? u : 'https://hub.configmagic.com/admin/'); },
   'site-www': () => openURL('https://www.configmagic.com/'), 'site-public': () => openURL('https://hub.configmagic.com/public/'), 'site-fossil': () => openURL('https://hub.configmagic.com/hub/'),  'site-access': () => openURL('https://hub.configmagic.com/admin/permissions'), 'site-console': () => openURL('https://hub.configmagic.com/console/'), 'site-editor': () => openURL('https://resdigita.com/'), 'site-new': () => openURL('https://hub.configmagic.com/admin/permissions/new'), 'site-project': () => openURL('https://configmagic.configmagic.com/'), source: () => openURL(SRC),
 };
 const doAction = a => guard(async () => { if (ACTIONS[a]) await ACTIONS[a](); })();
@@ -2547,7 +2543,7 @@ async function openSettings() {
   // alpha: only where the server offers it
   $('s-websocket').checked = !!p.websocket; $('s-websocket').disabled = true; $('s-websocket-note').hidden = false;
   api('socketoffer').then(o => { $('s-websocket').disabled = !o.offered; $('s-websocket-note').hidden = !!o.offered; }).catch(() => {});
-  $('s-opener').value = p.opener || ''; $('s-fossil').value = p.fossil_path || ''; $('s-admin').value = p.admin_url || ''; $('s-clone').value = p.clone_server || '';
+  $('s-opener').value = p.opener || ''; $('s-fossil').value = p.fossil_path || ''; $('s-hub').value = p.hub_domain || '';
   const f = v.fossil;
   $('s-fossil-now').textContent = t('Fossil in use:') + ' ' + (f.source === 'missing' ? t('not found') : `${f.version.split('\n')[0].replace(/^This is /, '').replace(/ \[.*$/, '')} (${t(fossilWhere[f.source])})`);
   $('s-home').textContent = t('Data folder:') + ' ' + v.home;
@@ -2622,7 +2618,7 @@ $('stab-local').onclick = () => settingsTab('local');
 $('stab-hub').onclick = () => settingsTab('hub');
 $('s-openadmin').onclick = guard(() => ACTIONS['site-admin']());
 $('s-save').onclick = guard(async () => {
-  await api('prefs', { opener: $('s-opener').value, work_root: $('s-root').value, fossil_path: $('s-fossil').value, admin_url: $('s-admin').value, clone_server: $('s-clone').value, websocket: $('s-websocket').checked ? '1' : '', sync_minutes: $('s-sync').value, no_update_check: $('s-update').checked ? '' : '1', inventory: $('s-inventory').checked ? '1' : '', orders: $('s-orders').checked ? '1' : '' }, true);
+  await api('prefs', { opener: $('s-opener').value, work_root: $('s-root').value, fossil_path: $('s-fossil').value, hub_domain: $('s-hub').value, websocket: $('s-websocket').checked ? '1' : '', sync_minutes: $('s-sync').value, no_update_check: $('s-update').checked ? '' : '1', inventory: $('s-inventory').checked ? '1' : '', orders: $('s-orders').checked ? '1' : '' }, true);
   checkNewVersion();
   setTheme($('s-theme').value);
   $('settings').close(); toast('Saved'); await loadCloneBase(); publicList = null; loadServerProjects();

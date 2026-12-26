@@ -64,9 +64,9 @@ func adminSiteFor(address *url.URL) string {
 			return a
 		}
 	}
-	// the site set in Settings goes with the server set there
+	// the Hub named in Settings, for its own projects
 	if hub, err := url.Parse(CloneBase()); err == nil && strings.EqualFold(hub.Host, address.Host) {
-		if a, err := AdminURL(LoadPrefs().AdminURL); err == nil {
+		if a, err := AdminSite(); err == nil {
 			return a
 		}
 	}

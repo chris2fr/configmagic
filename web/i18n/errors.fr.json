@@ -158,5 +158,7 @@
   "GitHub did not send %s (it answered %d)": "GitHub n’a pas envoyé %s (réponse %s)",
   "the release %s has no %s": "la version %s ne contient pas %s",
   "the download of %s does not match its checksum": "le téléchargement de %s ne correspond pas à sa somme de contrôle",
-  "the archive does not hold the program": "l’archive ne contient pas le programme"
+  "the archive does not hold the program": "l’archive ne contient pas le programme",
+  "auto-sync through a sign-in gate needs the administration site: set the Hub domain name in Settings": "l'auto-sync derrière une porte de connexion a besoin du site d’administration : indiquez le nom de domaine du Hub dans les réglages",
+  "give the Hub's domain name, such as hub.example.org": "donnez le nom de domaine du Hub, par exemple hub.example.org"
 }

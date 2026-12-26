@@ -56,14 +56,7 @@ func TestAdminOp(t *testing.T) {
 	if a, err := AdminSite(); err != nil || a != "https://hub.configmagic.com/admin" {
 		t.Fatalf("default: %q %v", a, err)
 	}
-	// another server and nothing set: there is none
-	if err := SetPrefs(Prefs{CloneServer: "https://fossil.example.org/"}); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := AdminOp("users", nil); err == nil || !strings.Contains(err.Error(), "Settings") {
-		t.Fatalf("no address: %v", err)
-	}
-	if err := SetPrefs(Prefs{AdminURL: srv.URL}); err != nil {
+	if err := SetPrefs(Prefs{HubDomain: srv.URL}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := AdminOp("users", map[string]string{"project": "p"}); err == nil || !strings.Contains(err.Error(), "log") {
@@ -77,14 +70,14 @@ func TestAdminOp(t *testing.T) {
 	if _, err := AdminOp("users", map[string]string{"project": "p q"}); err != nil {
 		t.Fatal(err)
 	}
-	if gotMethod != "GET" || gotAuth != "Bearer tok-1" || gotPath != "/api/users?project=p+q" {
+	if gotMethod != "GET" || gotAuth != "Bearer tok-1" || gotPath != "/admin/api/users?project=p+q" {
 		t.Errorf("read: %s %s %s", gotMethod, gotPath, gotAuth)
 	}
 	// a write: POST with the custom header and only the fields it needs
 	if _, err := AdminOp("create", map[string]string{"project": "p", "email": "a@x.org", "caps": "", "junk": "no"}); err != nil {
 		t.Fatal(err)
 	}
-	if gotMethod != "POST" || gotXRW != "configmagic" || gotAuth != "Bearer tok-1" || gotPath != "/api/users/create" || gotBody["email"] != "a@x.org" || gotBody["junk"] != "" {
+	if gotMethod != "POST" || gotXRW != "configmagic" || gotAuth != "Bearer tok-1" || gotPath != "/admin/api/users/create" || gotBody["email"] != "a@x.org" || gotBody["junk"] != "" {
 		t.Errorf("write: %s %s %s %v", gotMethod, gotXRW, gotPath, gotBody)
 	}
 	// a redirect to the login page is explained, not followed

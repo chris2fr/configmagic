@@ -119,6 +119,10 @@ func main() {
 	}
 	cmd, rest := args[0], args[1:]
 	switch cmd {
+	case "gui", "sync", "push", "pull", "clone", "autosync":
+		core.UpgradeHub()
+	}
+	switch cmd {
 	case "gui":
 		runGUI(rest)
 	case "skin":

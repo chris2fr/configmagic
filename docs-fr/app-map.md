@@ -17,7 +17,7 @@ ConfigMagic
 │   │   │                              intervalle de synchronisation, mises à jour,
 │   │   │                              CMDB, Commandes, Fossil
 │   │   └── [Réglages de tout le Hub]  ouvrir l’administration du Hub,
-│   │                                  site d’administration, serveur pour cloner
+│   │                                  nom de domaine du Hub (facultatif)
 │   ├── 👤 (en haut à droite) Mon compte .... vos projets, liens utiles, se connecter, se déconnecter
 │   └── Ouvrir dans le navigateur
 │
@@ -32,10 +32,11 @@ ConfigMagic
 │   ├── [Local] ...................... la copie de cet ordinateur (Cloner, si elle manque)
 │   │   └── Fichiers → Répertoire de travail : Fichiers · Ajouter · Valider · Branches et étiquettes
 │   └── La fenêtre de la roue
-│       ├── [Réglages du projet] ..... détails, thème, synchronisation, cet ordinateur
-│       ├── [Hub Admin] .. Adresse · Envoi-réception · Comptes ·
-│       │                              Demandes d’accès · Ouvrir dans hub.configmagic.com/admin
-│       └── [Local Admin] ........... fichier de dépôt, utilisateur par défaut, fichiers ignorés,
+│       ├── [Général] ................ détails, thème, cet ordinateur
+│       ├── [Admin. du projet] ....... Comptes · Demandes d’accès · Ouvrir dans hub.configmagic.com/admin
+│       ├── [Synchronisation] ........ synchronisation automatique et sa vérification, adresse du serveur,
+│       │                              Envoyer · Recevoir
+│       └── [Réglages locaux] ........ fichier de dépôt, utilisateur par défaut, fichiers ignorés,
 │                                      ouvrir avec, enregistrer une copie, déplacer, utiliser un autre
 │
 └── Menus (Fichier, Affichage, Sites, Aide)   les mêmes écrans, plus Gérer les projets et À propos

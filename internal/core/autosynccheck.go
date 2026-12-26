@@ -88,14 +88,9 @@ func AutosyncCheck(dir string) []CheckStep {
 	}
 	real := route.realURL()
 
-	base, err := AdminURL(LoadPrefs().AdminURL)
-	if err == nil && base == "" {
-		if info, derr := Discover(route.target.Scheme + "://" + route.target.Host); derr == nil && info.Admin != "" {
-			base, err = AdminURL(info.Admin)
-		}
-	}
-	if err != nil || base == "" {
-		add("Check if the administration site is known", "fail", "Set the address of the administration site in Settings.", "")
+	base := adminSiteFor(route.target)
+	if base == "" {
+		add("Check if the administration site is known", "fail", "Set the Hub domain name in Settings.", "")
 		return steps
 	}
 	add("Check if the administration site is known", "ok", "", base)

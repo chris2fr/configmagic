@@ -96,7 +96,7 @@ func TestAdminRefusalNamesRequestPage(t *testing.T) {
 	}))
 	defer srv.Close()
 	u, _ := url.Parse(srv.URL)
-	if err := SetPrefs(Prefs{AdminURL: srv.URL}); err != nil {
+	if err := SetPrefs(Prefs{HubDomain: srv.URL}); err != nil {
 		t.Fatal(err)
 	}
 	if err := SSOStore().Put(u.Host, sso.Entry{Issuer: "http://unused.invalid", ClientID: "cli", AccessToken: "tok", Expiry: time.Now().Add(time.Hour)}); err != nil {

@@ -49,16 +49,10 @@ func giveFossilAToken(dir, remote string) error {
 	if e, ok := SSOStore().Get(route.host); ok && strings.HasPrefix(e.AccessToken, auth.TokenPrefix) && e.Email != "" {
 		return syncWithToken(dir, route, e.Email, e.AccessToken)
 	}
-	base, err := AdminURL(LoadPrefs().AdminURL)
-	if err != nil {
-		return err
-	}
+	// the site of the server the project syncs with, never another's
+	base := adminSiteFor(route.target)
 	if base == "" {
-		// the default server's, or the one the server says
-		base = adminSiteFor(route.target)
-	}
-	if base == "" {
-		return errors.New("auto-sync through a sign-in gate needs the administration site: set its address in Settings")
+		return errors.New("auto-sync through a sign-in gate needs the administration site: set the Hub domain name in Settings")
 	}
 	label := "ConfigMagic"
 	if h, err := os.Hostname(); err == nil && h != "" {

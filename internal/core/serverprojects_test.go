@@ -32,7 +32,7 @@ func TestListServerProjects(t *testing.T) {
 	if err := SetCloneServer(srv.URL); err != nil {
 		t.Fatal(err)
 	}
-	if got := ListServerProjects(); !got.SignIn || len(got.Projects) != 0 || asked != 0 || got.Server != srv.URL+"/" {
+	if got := ListServerProjects(); !got.SignIn || len(got.Projects) != 0 || asked != 0 || got.Server != srv.URL+"/f/" {
 		t.Fatalf("before signing in: %+v, %d requests", got, asked)
 	}
 	u, _ := url.Parse(srv.URL)
@@ -42,7 +42,7 @@ func TestListServerProjects(t *testing.T) {
 	if err := saveRegistry(map[string]string{"mine": t.TempDir()}); err != nil {
 		t.Fatal(err)
 	}
-	if co, ok := checkoutOf(t, srv.URL+"/open"); ok {
+	if co, ok := checkoutOf(t, srv.URL+"/f/open"); ok {
 		if err := saveRegistry(map[string]string{"mine": t.TempDir(), "renamed": co}); err != nil {
 			t.Fatal(err)
 		}
@@ -54,7 +54,7 @@ func TestListServerProjects(t *testing.T) {
 		}
 	}
 	got := ListServerProjects()
-	if got.SignIn || len(got.Projects) != 2 || got.Projects[0].Name != "team-beta" || got.Projects[0].URL != srv.URL+"/team/beta" || got.Projects[1].Name != "open" {
+	if got.SignIn || len(got.Projects) != 2 || got.Projects[0].Name != "team-beta" || got.Projects[0].URL != srv.URL+"/f/team/beta" || got.Projects[1].Name != "open" {
 		t.Errorf("signed in: %+v", got)
 	}
 }
@@ -155,7 +155,7 @@ func TestPublicProjects(t *testing.T) {
 		_, _ = w.Write([]byte(`{"projects":[{"name":"open","description":"for all","visibility":"public"}]}`))
 	}))
 	defer srv.Close()
-	if err := SetCloneServer(srv.URL + "/f/"); err != nil {
+	if err := SetCloneServer(srv.URL); err != nil {
 		t.Fatal(err)
 	}
 	list, err := PublicProjects()

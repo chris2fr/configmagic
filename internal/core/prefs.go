@@ -15,11 +15,10 @@ import (
 // Prefs are the user's application settings, kept in ~/.configmagic/prefs.json.
 // (Language and theme are display choices and live in the interface itself.)
 type Prefs struct {
-	Opener      string `json:"opener,omitempty"`       // file-manager command; empty = system default
-	WorkRoot    string `json:"work_root,omitempty"`    // parent of new working folders; empty = ~/ConfigMagic
-	FossilPath  string `json:"fossil_path,omitempty"`  // Fossil program to use; empty = bundled or PATH
-	AdminURL    string `json:"admin_url,omitempty"`    // address of the administration site (accounts panel); empty = off
-	CloneServer string `json:"clone_server,omitempty"` // server pre-filled in the Clone dialog; empty = DefaultServer
+	Opener     string `json:"opener,omitempty"`      // file-manager command; empty = system default
+	WorkRoot   string `json:"work_root,omitempty"`   // parent of new working folders; empty = ~/ConfigMagic
+	FossilPath string `json:"fossil_path,omitempty"` // Fossil program to use; empty = bundled or PATH
+	HubDomain  string `json:"hub_domain,omitempty"`  // the Hub's domain name; empty = DefaultHubDomain
 	// SyncMinutes > 0: while the program is open, projects with auto-sync on are synchronised this often.
 	SyncMinutes   int  `json:"sync_minutes"`              // never chosen: DefaultSyncMinutes; 0: off
 	NoUpdateCheck bool `json:"no_update_check,omitempty"` // do not say when a newer release is out
@@ -65,7 +64,7 @@ func SetPrefs(p Prefs) error {
 	p.Opener = strings.TrimSpace(p.Opener)
 	p.WorkRoot = strings.TrimSpace(p.WorkRoot)
 	p.FossilPath = strings.TrimSpace(p.FossilPath)
-	for _, v := range []string{p.Opener, p.WorkRoot, p.FossilPath, p.AdminURL} {
+	for _, v := range []string{p.Opener, p.WorkRoot, p.FossilPath} {
 		if strings.ContainsAny(v, "\r\n") {
 			return errors.New("settings must be a single line")
 		}
@@ -73,23 +72,11 @@ func SetPrefs(p Prefs) error {
 	if p.SyncMinutes < 0 || p.SyncMinutes > 1440 {
 		return errors.New("the synchronisation interval must be between 0 and 1440 minutes")
 	}
-	p.CloneServer = strings.TrimSpace(p.CloneServer)
-	if strings.ContainsAny(p.CloneServer, "\r\n") {
-		return errors.New("settings must be a single line")
-	}
-	if p.CloneServer != "" {
-		if !strings.HasPrefix(p.CloneServer, "https://") && !strings.HasPrefix(p.CloneServer, "http://") {
-			return errors.New("clone server must start with https:// (or http://)")
-		}
-		if !strings.HasSuffix(p.CloneServer, "/") {
-			p.CloneServer += "/"
-		}
-	}
-	au, err := AdminURL(p.AdminURL)
+	hub, err := HubDomain(p.HubDomain)
 	if err != nil {
 		return err
 	}
-	p.AdminURL = au
+	p.HubDomain = hub
 	if p.WorkRoot != "" {
 		r, err := expandHome(p.WorkRoot)
 		if err != nil || !filepath.IsAbs(r) {
@@ -155,24 +142,6 @@ func fossilBinary() (path, source string) {
 		return p, "system"
 	}
 	return "", "missing"
-}
-
-// CloneBase is the server address the Clone dialog starts from: the setting, or the default.
-func CloneBase() string {
-	if u := LoadPrefs().CloneServer; u != "" {
-		return u
-	}
-	return DefaultServer
-}
-
-// AdminSite is the administration site: the one set in Settings, else ConfigMagic's own when
-// the server is ConfigMagic's. With another server and nothing set, there is none.
-func AdminSite() (string, error) {
-	base, err := AdminURL(LoadPrefs().AdminURL)
-	if err != nil || base != "" || strings.TrimRight(CloneBase(), "/") != strings.TrimRight(DefaultServer, "/") {
-		return base, err
-	}
-	return AdminURL(DefaultAdminSite)
 }
 
 // Slug turns a project name into a plain file-name-friendly one: lower case, accents
