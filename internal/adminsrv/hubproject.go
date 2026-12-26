@@ -82,16 +82,20 @@ func (s *Server) makeHubProject(dir, repo string) error {
 		return err
 	}
 	_, _ = core.RunFossil(dir, "fts-config", "enable", "check-in", "document", "ticket", "wiki", "technote", "forum", "-R", repo)
-	if _, err := core.RunFossil(dir, "sql", "-R", repo, "INSERT OR REPLACE INTO config(name,value,mtime) VALUES('index-page','/wiki?name=index',now())"); err != nil {
-		return err
-	}
 	address := ""
 	if s.cfg.PublicURL != "" {
 		address = s.cfg.PublicURL + FossilPrefix + "/" + HubProject
 	}
-	if err := core.DressProject("", repo, core.NewProject{Title: "ConfigMagic Hub", Description: "The Hub’s own project", Lang: "en", URL: address, User: admin,
+	// no title here: DressProject would write the starter page of an ordinary project
+	if err := core.DressProject("", repo, core.NewProject{Lang: "en", URL: address, User: admin,
 		Skin: core.SkinOptions{Lang: core.SkinLang("en"), SSOLogout: s.cfg.SkinSSOLogout}}); err != nil {
 		s.failed(HubProject, "name the Hub’s project and apply the skin", err, "")
+	}
+	if _, err := core.RunFossil(dir, "sql", "-R", repo, "INSERT OR REPLACE INTO config(name,value,mtime) VALUES('project-name','ConfigMagic Hub',now()),('project-description','The Hub’s own project',now()),('index-page','/wiki?name="+hubStartPage+"',now())"); err != nil {
+		return err
+	}
+	if err := hubWelcomePage(dir, repo, admin); err != nil {
+		s.failed(HubProject, "write the Hub’s welcome page", err, "")
 	}
 	if s.cfg.FileeditGlob != "" {
 		if _, err := core.RunFossil(dir, "settings", "fileedit-glob", s.cfg.FileeditGlob, "-R", repo); err != nil {
@@ -99,6 +103,64 @@ func (s *Server) makeHubProject(dir, repo string) error {
 		}
 	}
 	return nil
+}
+
+// hubStartPage is the wiki page the Hub's project opens on.
+const hubStartPage = "Welcome"
+
+const hubWelcome = `# Welcome
+
+The projects you may open are listed above. Open one to read its wiki, tickets and forum.
+
+**Français** : les projets que vous pouvez ouvrir sont listés ci-dessus.
+
+**Español**: arriba están los proyectos que usted puede abrir.
+`
+
+func hubWelcomePage(dir, repo, user string) error {
+	f, err := os.CreateTemp("", "configmagic-hub-*.md")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(f.Name())
+	_, err = f.WriteString(hubWelcome)
+	if cerr := f.Close(); err == nil {
+		err = cerr
+	}
+	if err != nil {
+		return err
+	}
+	_, err = core.RunFossil(dir, "wiki", "create", hubStartPage, f.Name(), "-M", "text/x-markdown", "-R", repo, "--user", user)
+	return err
+}
+
+// hubLogin is the name a signed-in person has in the Hub's project, so that Fossil knows them.
+// The account made the first time may only read the wiki, as anyone here may (Fossil does not
+// know an account with no right at all): Setup gives the others.
+func (s *Server) hubLogin(email string) string {
+	email = strings.ToLower(email)
+	if !emailRe.MatchString(email) || len(email) > 254 || strings.HasPrefix(email, "-") {
+		return ""
+	}
+	writeMu.Lock()
+	defer writeMu.Unlock()
+	us, err := s.users(HubProject)
+	if err != nil {
+		return ""
+	}
+	for _, u := range us {
+		if strings.ToLower(u.Login) == email {
+			return u.Login
+		}
+	}
+	if _, _, err := s.createAccount(HubProject, email, "j", randomPassword()); err != nil {
+		return ""
+	}
+	s.mu.Lock()
+	delete(s.cache, HubProject)
+	s.mu.Unlock()
+	s.audit(email, HubProject, "visitor-create", "")
+	return email
 }
 
 // hubAccounts gives every Hub Admin an account with Setup, and takes Setup and Admin away from
@@ -178,12 +240,8 @@ func (s *Server) hubUI(bin string) http.Handler {
 		email, signed := s.identity(r)
 		public := s.visibility(p) == Public
 		switch {
-		case signed && s.mayReach(email, p):
 		case signed:
-			// Fossil knows them if Setup gave them an account, and takes them for anybody if not
-			if !emailRe.MatchString(email) {
-				email = ""
-			}
+			email = s.hubLogin(email)
 		case public:
 			email = ""
 		default:

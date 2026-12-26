@@ -13,7 +13,7 @@ import (
 	"github.com/chris2fr/configmagic/internal/pagestyle"
 )
 
-const menuStyle = `<style>nav.hub-menu{display:flex;flex-wrap:wrap;gap:.25rem 1.1rem;max-width:none;border-bottom:1px solid var(--line);padding-bottom:.6rem;margin-bottom:1rem}nav.hub-menu b{font-weight:700}@media print{nav.hub-menu{display:none}}</style>`
+const menuStyle = `<style>nav.hub-menu{display:flex;flex-wrap:wrap;gap:.25rem 1.1rem;max-width:none;border-bottom:1px solid var(--line);padding-bottom:.6rem;margin-bottom:1rem}nav.hub-menu b{font-weight:700}nav.hub-menu details{position:relative;margin-left:auto}nav.hub-menu summary{cursor:pointer;list-style:none}nav.hub-menu details>div{position:absolute;right:0;z-index:5;display:flex;flex-direction:column;gap:.4rem;white-space:nowrap;background:Canvas;color:CanvasText;border:1px solid var(--line);border-radius:.4rem;padding:.6rem .9rem}@media print{nav.hub-menu{display:none}}</style>`
 
 // Home is a house; the others keep one name in every language.
 var homeWord = map[string]string{"en": "Home", "fr": "Accueil", "es": "Inicio", "ru": "Главная"}
@@ -45,7 +45,6 @@ func (s *Server) hubMenu(path, email, lang string) string {
 	add("/www/", "")
 	add("/hub/", "Hub")
 	add("/app/", "App")
-	add("/hub/fossil/", "Fossil UI")
 	global := email != "" && s.isGlobalAdmin(email)
 	setup := global
 	var may rights
@@ -62,23 +61,27 @@ func (s *Server) hubMenu(path, email, lang string) string {
 		}
 	}
 	if may.Wiki {
-		add("/wiki?name=index", "Hub Wiki")
+		add("/wiki?name="+hubStartPage, "Wiki")
 	}
 	if may.Tickets {
-		add("/tickets", "Hub Tickets")
+		add("/tickets", "Tickets")
 	}
 	if may.Forum {
-		add("/forum", "Hub Forum")
+		add("/forum", "Forum")
 	}
+	if may.Chat {
+		add("/chat/", "Chat")
+	}
+	// what is for looking after the hub is under a gear
+	b.WriteString(`<details><summary title="Fossil UI, Setup, Admin" aria-label="Fossil UI, Setup, Admin">&#9881;</summary><div>`)
+	add("/hub/fossil/", "Fossil UI")
 	if setup && s.hubProject() != "" {
 		add("/hub/setup", "Hub Setup")
 	}
 	if global {
 		add("/hub/admin/", "Hub Admin")
 	}
-	if may.Chat {
-		add("/chat/", "Hub Chat")
-	}
+	b.WriteString(`</div></details>`)
 	b.WriteString(`</nav>`)
 	return b.String()
 }
