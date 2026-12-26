@@ -434,6 +434,6 @@ The website is compiled from the Hub’s project each time trunk changes. Write 
 
 Themes are built on request. Put the files to replace (`header.txt`, `footer.txt`, `css.txt`, `details.txt`), or an `extra.css` added to the built-in stylesheet, in `src/hub/skin/` (the Hub’s project) or `src/app/skin/` (the other projects), then press **Build from the sources** in Hub Admin. The Hub’s project changes at once; the others are offered in **Update all skins**. A theme runs code on the projects that wear it, so nothing is built while anyone but a Hub Admin may change the files.
 
-A page is Markdown (`.md`) or a Go template (`.tmpl`). A template gets `.Lang`, `.Email` and `.Projects` (each with `.Name`, `.Description`, `.Visibility`, `.Role`, `.URL`), as the reader may see them, and `{{define "title"}}…{{end}}` names the page. Scripts do not run on these pages.
+A page is Markdown (`.md`) or a Go template (`.tmpl`). A template gets `.Lang`, `.Email` and `.Projects` (each with `.Name`, `.Description`, `.Visibility`, `.Role`, `.URL`), as the reader may see them, and `{{define "title"}}…{{end}}` names the page. A front page that is a template lists the projects itself; to a Markdown one the Hub adds the list. Scripts do not run on these pages.
 
 A theme file may also be a Go template (`header.txt.tmpl`), turned into TH1 or CSS at build time. Its delimiters are `<% %>`, it gets `.HubName`, `.HubURL` and `.Target` (`hub` or `app`), and `<% th1 .HubName %>` writes a value as one TH1 word. Use it sparingly: TH1 alone is easier to follow.

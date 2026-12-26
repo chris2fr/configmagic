@@ -448,9 +448,10 @@ func (s *Server) sitePage(w http.ResponseWriter, r *http.Request, c *siteCache, 
 	if c.all[staticFile(c.all, "site.css")] {
 		own = `<link rel="stylesheet" href="/static/site.css">`
 	}
-	// the front page is also the Hub's: the projects this person may see
+	// the front page is also the Hub's: the projects this person may see. A template has them
+	// itself (.Projects) and lays them out its own way.
 	hub := ""
-	if folder && rest == "" && code == http.StatusOK {
+	if folder && rest == "" && code == http.StatusOK && t == nil {
 		hub = homeCSS + s.hubListing(shown, email, list, r.URL.Query().Get("tab"), base)
 	}
 	h := w.Header()

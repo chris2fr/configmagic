@@ -131,6 +131,15 @@ func TestSiteProject(t *testing.T) {
 		t.Error("a bad template is not told")
 	}
 
+	// a front page written as a template lists the projects itself: the Hub adds no list
+	os.Rename(filepath.Join(work, "src", "hub", "www", "en", "index.md"), filepath.Join(work, "src", "hub", "www", "en", "index.tmpl"))
+	fossil(t, "rm", "src/hub/www/en/index.md", "--chdir", work)
+	fossil(t, "add", work, "--force", "--chdir", work)
+	fossil(t, "commit", "--chdir", work, "-m", "front", "--no-warnings", "--nosign")
+	if b := www("/www/en/", "").Body.String(); !strings.Contains(b, "Compiled") || strings.Contains(b, `class="tabs"`) {
+		t.Errorf("template front page: %s", b[max(0, len(b)-900):])
+	}
+
 	// building takes the themes of the sources, for the Hub's project and for the others
 	s.cfg.StateDir = t.TempDir()
 	if err := os.MkdirAll(filepath.Join(work, "src", "hub", "skin"), 0o755); err != nil {
