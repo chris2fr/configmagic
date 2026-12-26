@@ -130,6 +130,17 @@
       if {[string match "$url*" "/$current"]} { set cls " class='active'" }
       html "<a href='$home$url'$cls>$label</a>"
     }
+    # the Hub's own project, seen through the Hub: the Hub's menu in place of a project's
+    set cm_hub [getParameter CM_HUB ""]
+    if {$cm_hub ne ""} {
+      html "<a href='/www/' title='$t_home' aria-label='$t_home'>&#8962;</a><a href='/hub/'>Hub</a><a href='/app/'>App</a>"
+      if {[hascap j]} { menulink /wiki?name=Welcome "Hub Wiki" }
+      if {[hascap r]} { menulink /reportlist "Hub Tickets" }
+      if {[hascap 2]} { menulink /forum "Hub Forum" }
+      if {[hascap C]} { menulink /chat "&#128172; Hub Chat" }
+      if {[hascap o]} { menulink /dir $t_files; menulink /timeline $t_timeline }
+      if {[hascap s]} { menulink /setup $t_admin; html "<a href='/hub/admin/'>Hub Admin</a>" }
+    } else {
     # Home: the language's home page if the project has docs/<lang>/home.md, else /home
     if {[catch {artifact trunk docs/$lang/home.md} homedoc] || $homedoc eq ""} {
       menulink /home $t_home
@@ -152,6 +163,7 @@
     menulink /taglist $t_tags
     if {[hascap C]} { menulink /chat $t_chat }
     if {[hascap s]} { menulink /setup $t_admin }
+    }
   </th1>
 </nav>
 

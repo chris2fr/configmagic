@@ -59,7 +59,30 @@ func (s *Server) ensureHubProject() error {
 		}
 	}
 	s.hubOwn = true
+	s.hubSkin(dir, repo)
 	return s.hubAccounts(repo)
+}
+
+// hubSkin gives the Hub's project the skin this program carries, since the project is the
+// Hub's to look after. A skin somebody changed by hand, or a newer one, is left alone.
+func (s *Server) hubSkin(dir, repo string) {
+	st, err := core.SkinStatus(dir, repo, core.SkinOptions{})
+	if err != nil {
+		s.failed(HubProject, "read the skin of the Hub’s project", err, "")
+		return
+	}
+	if !st.Applied || st.Skin != core.DefaultSkin || st.UpToDate || st.Newer || st.Edited {
+		return
+	}
+	lang := st.Lang
+	if lang == "-" {
+		lang = ""
+	}
+	if _, err := core.ApplySkin(dir, repo, core.SkinOptions{Lang: lang, SSOLogout: s.cfg.SkinSSOLogout}); err != nil {
+		s.failed(HubProject, "update the skin of the Hub’s project", err, "")
+		return
+	}
+	s.audit("hub", HubProject, "skin-apply", lang)
 }
 
 func (s *Server) makeHubProject(dir, repo string) error {

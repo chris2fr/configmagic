@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/chris2fr/configmagic/internal/core"
 )
 
 func TestSiteProject(t *testing.T) {
@@ -128,6 +130,25 @@ func TestHubProject(t *testing.T) {
 	}
 	if m := s.hubMenu("/hub/", "", "en"); strings.Contains(m, ">Hub Wiki<") || strings.Contains(m, "/hub/admin/") {
 		t.Errorf("a visitor’s menu: %s", m)
+	}
+	// its skin follows the program's: an older one is replaced at the next start
+	repo := filepath.Join(s.cfg.ReposDir, HubProject+".fossil")
+	status := func() core.SkinState {
+		st, err := core.SkinStatus(s.cfg.ReposDir, repo, core.SkinOptions{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return st
+	}
+	fossil(t, "sql", "-R", repo, "UPDATE config SET value=replace(value,'hash=','hash=old') WHERE name='configmagic-skin'")
+	if status().UpToDate {
+		t.Fatal("not made older")
+	}
+	if err := s.ensureHubProject(); err != nil {
+		t.Fatal(err)
+	}
+	if st := status(); !st.UpToDate || st.Edited {
+		t.Errorf("skin not updated: %+v", st)
 	}
 	// a project someone else called "hub" is left alone
 	other := setup(t)

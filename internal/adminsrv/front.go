@@ -463,7 +463,7 @@ func (s *Server) serveFossilAt(w http.ResponseWriter, r *http.Request, bin, proj
 	}
 	if p := s.hubProject(); p != "" && project == p {
 		who, _ := s.identity(r)
-		env = append(env, "CM_PROJECTS="+s.th1Projects(strings.ToLower(who)))
+		env = append(env, "CM_HUB=1", "CM_PROJECTS="+s.th1Projects(strings.ToLower(who)))
 	}
 	h := &cgi.Handler{Path: bin, Root: root, Args: []string{"cgi", script}, Dir: s.cfg.StateDir, Env: env}
 	GuardSecrets(h).ServeHTTP(w, r2)

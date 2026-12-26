@@ -410,6 +410,8 @@ Any project has the same views at `/app/<project>/wiki`, `/tickets`, `/forum`, `
 
 A copy of the Hub’s own project is named after the Hub, such as `configmagic.com_hub`: every Hub has one called `hub`.
 
+Seen through the Hub, that project’s Fossil pages carry the Hub’s menu, and the Hub updates its skin by itself on upgrade unless the skin was edited by hand.
+
 These pages share one menu, showing what you may open. The project syncs at `/f/hub` like any other. A project of yours already called `hub` is left alone, and the hub then has none of its own: rename it and restart.
 
 #### The website

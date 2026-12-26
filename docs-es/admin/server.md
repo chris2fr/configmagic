@@ -408,6 +408,8 @@ Todo proyecto tiene las mismas vistas en `/app/<proyecto>/wiki`, `/tickets`, `/f
 
 Una copia del proyecto propio del Hub lleva el nombre del Hub, como `configmagic.com_hub`: cada Hub tiene uno llamado `hub`.
 
+Vistas desde el Hub, las páginas Fossil de ese proyecto llevan el menú del Hub, y el Hub actualiza su tema por sí solo al actualizarse, salvo que se haya modificado a mano.
+
 Estas páginas comparten un menú, que muestra lo que usted puede abrir. El proyecto se sincroniza en `/f/hub` como los demás. Un proyecto suyo que ya se llame `hub` se deja como está, y entonces el hub no tiene el suyo: cámbiele el nombre y reinicie.
 
 #### El sitio web
