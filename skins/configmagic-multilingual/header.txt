@@ -30,6 +30,8 @@
     set t_forum "Forum"
     set t_chat "Chat"
     set t_admin "Fossil Setup"
+    set t_downloads "Downloads"
+    set t_commits "Commits"
     set t_login "Login"
     set t_logout "Logout"
     set t_logged_in "Logged in as"
@@ -49,6 +51,8 @@
     set t_forum "المنتدى"
     set t_chat "الدردشة"
     set t_admin "Fossil Setup"
+    set t_downloads "التنزيلات"
+    set t_commits "الإيداعات"
     set t_login "تسجيل الدخول"
     set t_logout "تسجيل الخروج"
     set t_logged_in "مسجل الدخول باسم"
@@ -68,6 +72,8 @@
     set t_forum "Forum"
     set t_chat "Chat"
     set t_admin "Fossil Setup"
+    set t_downloads "Téléchargements"
+    set t_commits "Dépôts"
     set t_login "Connexion"
     set t_logout "Déconnexion"
     set t_logged_in "Connecté en tant que"
@@ -154,27 +160,52 @@
 
 <main class="skincontent" id="main" tabindex="-1">
 <th1>
-  # on the home page: the Base screen's large buttons
-  if {[string match "home*" $current_page] || [string match "index*" $current_page] || [string match "doc/trunk/docs/$lang/home.md*" $current_page]} {
-    proc tile {url label} {
+  # on the home page: the chat, then the latest of each kind, for those who may read it
+  set cm_home [expr {[string match "home*" $current_page] || [string match "index*" $current_page] || [string match "doc/trunk/docs/$lang/home.md*" $current_page]}]
+  # / forwards to the project's front page in its wiki
+  if {[string match "wiki*" $current_page]} {
+    set cm_n [getParameter name ""]
+    set cm_home [expr {$cm_n eq "index" || $cm_n eq "Index" || $cm_n eq "en/index" || $cm_n eq "en/Index" || $cm_n eq "$lang/index" || $cm_n eq "$lang/Index"}]
+  }
+  if {$cm_home} {
+    proc card {title url} {
       upvar home home
-      html "<a href='$home$url'>$label</a>"
+      html "<section><h2><a href='$home$url'>$title</a></h2><ul>"
     }
-    html "<nav class='basetiles' aria-label='$t_menu'>"
-    if {[hascap r]} { tile /reportlist $t_tickets }
+    proc item {url label} {
+      upvar home home
+      html "<li><a href='$home$url'>[htmlize $label]</a></li>"
+    }
+    proc endcard {} { html "</ul></section>" }
+    html "<div class='cm-latest'>"
+    if {[hascap C]} { html "<p class='cm-chat'><a href='$home/chat'>&#128172; $t_chat</a></p>" }
+    if {[hascap r]} {
+      card $t_tickets /reportlist
+      query {SELECT tkt_uuid AS id, coalesce(nullif(title,''), substr(tkt_uuid,1,10)) AS name FROM ticket ORDER BY tkt_mtime DESC LIMIT 3} { item /tktview/$id $name }
+      endcard
+    }
     if {[hascap j]} {
-      set found 0
-      set start wiki-$lang/Index
-      query {SELECT 1 FROM tag WHERE tagname=$start} {set found 1}
-      if {$found} { tile /wiki?name=$lang/Index $t_wiki } else { tile /wiki $t_wiki }
+      card $t_wiki /wcontent
+      query {SELECT substr(tag.tagname,6) AS name, tagxref.value AS size, max(tagxref.mtime) AS at FROM tag JOIN tagxref ON tagxref.tagid=tag.tagid WHERE tag.tagname GLOB 'wiki-*' GROUP BY tag.tagid ORDER BY at DESC LIMIT 12} {
+        if {![info exists shown]} { set shown 0 }
+        if {$size > 0 && $shown < 3} { item /wiki?name=[httpize $name] $name; set shown [expr {$shown + 1}] }
+      }
+      endcard
     }
-    if {[hascap 2]} { tile /forum $t_forum }
-    tile /dir $t_files
-    tile /timeline $t_timeline
-    tile /brlist $t_branches
-    tile /taglist $t_tags
-    if {[hascap C]} { tile /chat $t_chat }
-    html "</nav>"
+    if {[hascap 2]} {
+      # filled by the footer's script from Fossil's own list, which leaves out what waits for a
+      # moderator: a skin may not read that for itself
+      html "<section><h2><a href='$home/forum'>$t_forum</a></h2><ul id='cm-threads' data-from='$home/forum'></ul></section>"
+    }
+    if {[hascap o]} {
+      card $t_downloads /uvlist
+      query {SELECT name FROM unversioned WHERE hash IS NOT NULL ORDER BY mtime DESC LIMIT 3} { item /uv/[httpize $name] $name }
+      endcard
+      card $t_commits /timeline?y=ci
+      query {SELECT blob.uuid AS id, coalesce(event.ecomment,event.comment) AS name FROM event JOIN blob ON blob.rid=event.objid WHERE event.type='ci' ORDER BY event.mtime DESC LIMIT 3} { item /info/$id $name }
+      endcard
+    }
+    html "</div>"
   }
 </th1>
 

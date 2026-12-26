@@ -787,7 +787,6 @@
   "Project Admin": "Project Admin",
   "Project Settings: general, Project Admin, local": "Ajustes del proyecto: generales, Project Admin, locales",
   "Write the front page": "Escribir la portada",
-  "Lately": "Últimamente",
-  "All the history": "Todo el historial",
-  "Back to this project’s Home": "Volver al inicio de este proyecto"
+  "Back to this project’s Home": "Volver al inicio de este proyecto",
+  "Commits": "Confirmaciones"
 }

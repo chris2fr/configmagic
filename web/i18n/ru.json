@@ -787,7 +787,6 @@
   "Project Admin": "Project Admin",
   "Project Settings: general, Project Admin, local": "Настройки проекта: общие, Project Admin, локальные",
   "Write the front page": "Написать главную страницу",
-  "Lately": "Недавнее",
-  "All the history": "Вся история",
-  "Back to this project’s Home": "К главной странице проекта"
+  "Back to this project’s Home": "К главной странице проекта",
+  "Commits": "Фиксации"
 }

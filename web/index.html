@@ -59,6 +59,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   #hsync:disabled svg { opacity:.4; } #mark-settings:empty { display:none; } #mark-settings { display:inline-block; min-width:1.4em; border-radius:1em; background:var(--bad, #b42318); color:#fff; font-size:12px; }
   #ptitle .pid { font-weight:400; font-size:15px; color:var(--muted); }
   #ptitle .pvis { display:inline-block; vertical-align:-3px; margin-inline-start:.3em; color:var(--muted); }
+  .latest { display:grid; grid-template-columns:repeat(auto-fit,minmax(14em,1fr)); gap:10px; margin:12px 0; } .latest section { border:1px solid var(--line); border-radius:8px; padding:8px 12px; min-width:0; } .latest h3 { margin:0 0 4px; } .latest li { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; } .latest button.link { margin:0; text-align:start; } .chatbig { font-size:1.1em; border-radius:999px; padding-inline:1.6em; }
   .homebtn { display:inline-flex; align-items:center; justify-content:center; }
   #ptitle[hidden] { display:none; }
   h1 { font-size:18px; margin:0 0 12px; } h2 { font-size:14px; margin:20px 0 8px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
@@ -1022,7 +1023,7 @@ let adminPane = 'address';
 // its files the versioned ones; this computer's shows what its repository holds, and no chat.
 function baseButtons(mine, section, admin) {
   const remote = mine.where === 'remote';
-  return BASE_PAGES.filter(([p]) => p === 'cmdb' ? !remote && inventoryOn && mine.ready : remote || (mine.ready && (p === 'home' || p === 'history' || mine.can[BASE_RIGHT[p]])))
+  const views = BASE_PAGES.filter(([p]) => p === 'cmdb' ? !remote && inventoryOn && mine.ready : remote || (mine.ready && (p === 'home' || p === 'history' || mine.can[BASE_RIGHT[p]])))
     .map(([p, label]) => {
       const name = ($('ptitle') && !$('ptitle').hidden && $('ptitle').dataset.id) || '';
       const home = p === 'home', said = home && (name ? t('%s Home').replace('%s', name) : t('Home'));
@@ -1031,6 +1032,9 @@ function baseButtons(mine, section, admin) {
       if (home) { b.innerHTML = lineIcon('<path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-6h4v6"/>'); b.title = said; b.setAttribute('aria-label', said); b.classList.add('homebtn'); }
       return b;
     });
+  const [tabName, label] = remote ? ['hub', 'Project Admin'] : ['local', 'Local settings'];
+  if (!$('pstab-' + tabName)) return views;
+  return [...views, btn(t(label), () => projectSettings(tabName), { class: 'aside' })];
 }
 async function drawBase(quiet = false) {
   if (!$('basebox')) return;
@@ -1084,9 +1088,9 @@ async function drawBase(quiet = false) {
     } catch (e) { console.warn('home page:', e); }
     if (seq !== baseSeq || mine !== base) return;
   }
-  // and the last few things that happened in it
+  // and the latest of each kind this person may read
   if (page.p === 'home') {
-    try { a.lately = ((await baseAsk('history', {})).entries || []).slice(0, 5); } catch (e) { console.warn('lately:', e); }
+    a.latest = await latestOf(mine);
     if (seq !== baseSeq || mine !== base) return;
   }
   // a server older than v0.3.0 sends the wiki's pages without dates: its history has them
@@ -1113,6 +1117,23 @@ function ticketPicks(a, ticket, field_) {
   sel.value = now || offered[0] || '';
   return sel;
 }
+// the three newest of each kind, for Home: [its view, its name, [title, how to open it]]
+async function latestOf(mine) {
+  const views = baseButtons(mine, '', false).map(b => b.dataset.page);
+  const of = async (p, label, ask, rows) => {
+    if (!views.includes(p)) return null;
+    try { return [p, label, rows(await baseAsk(ask, {})).slice(0, 3)]; }
+    catch (e) { console.warn('latest ' + p + ':', e); return null; }
+  };
+  const newest = list => [...list].sort((x, y) => String(y.date || '').localeCompare(String(x.date || '')));
+  return (await Promise.all([
+    of('tickets', 'Tickets', 'tickets', a => (a.tickets || []).map(k => [k.title || k.id.slice(0, 10), () => baseGo({ p: 'ticket', id: k.id })])),
+    of('wiki', 'Wiki', 'wiki', a => [...(a.pages || [])].sort((x, y) => ((a.dates || {})[y] || '').localeCompare((a.dates || {})[x] || '')).map(n => [n, () => baseGo({ p: 'page', name: n })])),
+    of('forum', 'Forum', 'forum', a => (a.threads || []).map(x => [x.title || x.id.slice(0, 10), () => baseGo({ p: 'thread', id: x.id })])),
+    of('uv', 'Downloads', 'uv', a => newest(a.files || []).map(f => [f.name, () => baseSection('uv')])),
+    of('history', 'Commits', 'history', a => (a.entries || []).filter(e => e.type === 'ci').map(e => [plain(e.comment) || e.id.slice(0, 10), () => baseGo({ p: 'checkin', id: e.id })])),
+  ])).filter(x => x && x[2].length);
+}
 // the history names a ticket by the start of its number: the list has the whole one
 async function openTicket(start) {
   const mine = base, a = await baseAsk('tickets', {}), found = (a.tickets || []).find(x => x.id.startsWith(start));
@@ -1124,10 +1145,12 @@ const ticketIn = comment => (plain(comment).match(/\b[0-9a-f]{10}\b/) || [''])[0
 const entryRowOf = e => entryRow(e.type === 'w' && /^[+:-]/.test(e.comment) ? `${e.comment.slice(1)} (${t(CHANGES[{ '+': 'added', ':': 'changed', '-': 'removed' }[e.comment[0]]])})` : plain(e.comment) || e.id.slice(0, 10), `${e.date} UTC · ${t(KINDS[e.type] || 'Check-in')} · ${e.user}`, e.type === 'ci' ? () => baseGo({ p: 'checkin', id: e.id }) : e.type === 't' && ticketIn(e.comment) ? () => openTicket(ticketIn(e.comment)) : null);
 const BASE_VIEWS = {
   home: a => [a.description ? el('p', { class: 'lead' }, a.description) : null,
+    base.remote && base.can.chat ? btn('💬 ' + t('Chat'), () => showTab('chat'), { class: 'primary chatbig' }) : null,
+    a.latest && a.latest.length ? el('div', { class: 'latest' }, a.latest.map(([p, label, rows]) => el('section', {},
+      el('h3', {}, btn(t(label), () => baseSection(p), { class: 'link' })), rowList(rows.map(([title, open]) => el('li', {}, open ? btn(title, open, { class: 'link' }) : el('span', {}, title))))))) : null,
     ...(a.front && !a.front.too_big ? [markdown(a.front.text, a.front.mimetype), a.front.can && a.front.can.wiki_edit ? btn(t('Edit'), () => baseGo({ p: 'editpage', name: a.front.name })) : null]
       : [note(t('This project has no front page yet: a wiki page named “index” is shown here.')),
-        a.wikiNew ? btn(t('Write the front page'), () => baseGo({ p: 'newpage', name: 'index' }), { class: 'primary' }) : null]),
-    ...(a.lately && a.lately.length ? [el('h3', {}, t('Lately')), rowList(a.lately.map(entryRowOf)), btn(t('All the history'), () => baseSection('history'))] : [])],
+        a.wikiNew ? btn(t('Write the front page'), () => baseGo({ p: 'newpage', name: 'index' }), { class: 'primary' }) : null])],
   history: a => rowList(a.entries.map(entryRowOf)),
   checkin: a => [el('h3', {}, plain(a.entry.comment)), note(`${a.entry.date} UTC · ${a.entry.user} · ${a.entry.id.slice(0, 10)}`),
     rowList(a.files.map(f => entryRow(f.name, t(f.change))))],

@@ -40,6 +40,16 @@
 <script nonce="$nonce">
 (function() {
   var lang = document.documentElement.lang || "fr";
+  // the home page's newest forum threads, as Fossil's forum page lists them to this reader
+  var threads = document.getElementById("cm-threads");
+  if (threads) fetch(threads.getAttribute("data-from"), { credentials: "same-origin" }).then(function(r) { return r.ok ? r.text() : ""; }).then(function(t) {
+    var links = new DOMParser().parseFromString(t, "text/html").querySelectorAll(".forumPosts a[href*='/forumpost/']");
+    Array.prototype.slice.call(links, 0, 3).forEach(function(from) {
+      var li = document.createElement("li"), a = document.createElement("a");
+      a.href = from.getAttribute("href"); a.textContent = from.textContent.trim();
+      li.appendChild(a); threads.appendChild(li);
+    });
+  }).catch(function() {});
   var prefixes = ["fr/", "en/", "ar/"];
   var activePrefix = lang + "/";
   // Remember the language that was picked (Fossil's pages refuse scripts written inside links).
