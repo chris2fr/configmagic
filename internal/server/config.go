@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"strconv"
 	"strings"
 )
 
@@ -31,6 +32,8 @@ type FileConfig struct {
 		ClientID   string `json:"client_id"`
 	} `json:"discovery"`
 	StateDir string `json:"state_dir"`
+	// what only configmagic-hub reads; each key is a flag of its own, and a flag wins
+	Hub *HubFileConfig `json:"hub"`
 	// e-mail the administrators about access requests (the password stays in its own file)
 	Notify *struct {
 		SMTP         string `json:"smtp"`
@@ -62,6 +65,49 @@ type FileConfig struct {
 			Enabled bool `json:"enabled"`
 		} `json:"admin"`
 	} `json:"services"`
+}
+
+// HubFileConfig is the "hub" part of the configuration file.
+type HubFileConfig struct {
+	PublicURL           string      `json:"public_url"`
+	RootFolder          string      `json:"root_folder"`
+	WWWDir              string      `json:"www_dir"`
+	ConsoleStateDir     string      `json:"console_state_dir"`
+	WebsiteOrigins      []string    `json:"website_origins"`
+	NewProjects         *bool       `json:"new_projects"`
+	ProjectTemplates    *bool       `json:"project_templates"`
+	AlphaWebsocket      *bool       `json:"alpha_websocket"`
+	NewProjectsFileedit string      `json:"new_projects_fileedit_glob"`
+	Brand               *NamedLooks `json:"brand"`
+	Host                *NamedLooks `json:"host"`
+}
+
+// NamedLooks is a name with its picture and link; color is the brand's only.
+type NamedLooks struct {
+	Name  string `json:"name"`
+	Logo  string `json:"logo"`
+	Color string `json:"color,omitempty"`
+	URL   string `json:"url"`
+}
+
+// flags are the settings of the "hub" part, by the name of the flag each stands for.
+func (h *HubFileConfig) flags() map[string]string {
+	m := map[string]string{
+		"public-url": h.PublicURL, "root-folder": h.RootFolder, "www-dir": h.WWWDir, "console-state-dir": h.ConsoleStateDir,
+		"website-origin": strings.Join(h.WebsiteOrigins, ","), "new-projects-fileedit-glob": h.NewProjectsFileedit,
+	}
+	for name, v := range map[string]*bool{"new-projects": h.NewProjects, "project-templates": h.ProjectTemplates, "alpha-websocket": h.AlphaWebsocket} {
+		if v != nil {
+			m[name] = strconv.FormatBool(*v)
+		}
+	}
+	if b := h.Brand; b != nil {
+		m["brand-name"], m["brand-logo"], m["brand-color"], m["brand-url"] = b.Name, b.Logo, b.Color, b.URL
+	}
+	if n := h.Host; n != nil {
+		m["host-name"], m["host-logo"], m["host-url"] = n.Name, n.Logo, n.URL
+	}
+	return m
 }
 
 // AuthConfig is one sign-in backend: "header", "bearer", "oidc" or "password".

@@ -19,6 +19,23 @@ self: {
     src = cfg.source;
     inherit (cfg) version;
   };
+  # tous les réglages de la console, lus aussi dans /etc/configmagic/console.json
+  configConsole = pkgs.writeText "configmagic-console.json" (builtins.toJSON {
+    repos = cfg.depots;
+    emails_dir = "${cfg.dossierConfig}/emails";
+    admins = "${cfg.dossierConfig}/admins.txt";
+    state_dir = "/var/lib/configmagic-console";
+    listen = "unix:${socket}";
+    user_header = "X-Forwarded-Email";
+    audit = "/var/log/configmagic-console.log";
+    max_file_mb = cfg.maxFichierMo;
+    max_copy_mb = cfg.maxCopieMo;
+    max_total_mb = cfg.maxTotalMo;
+    reserve_mb = cfg.reserveMo;
+    project_urls = cfg.adressesFossil;
+    access_urls = cfg.adressesAcces;
+    admin_urls = cfg.adressesAdmin;
+  });
   conf = pkgs.writeText "configmagic-console-nginx.conf" ''
     daemon off;
     pid /run/configmagic-console-front/nginx.pid;
@@ -171,6 +188,8 @@ in {
       "z ${env} 0600 root root -"
     ];
 
+    environment.etc."configmagic/console.json".source = configConsole;
+
     systemd.services.configmagic-console = {
       description = "Console ConfigMagic (socket ${socket}, sans réseau)";
       wantedBy = ["multi-user.target"];
@@ -181,22 +200,7 @@ in {
           User = "configmagic-console";
           Group = "configmagic-console";
           UMask = "0007"; # journal SQLite dans un dossier 2770: groupe fossil hérité, inscriptible par le service Fossil
-          ExecStart = lib.concatStringsSep " " [
-            "${programme}/bin/configmagic-server console"
-            "--repos ${cfg.depots}"
-            "--emails-dir ${cfg.dossierConfig}/emails"
-            "--admins ${cfg.dossierConfig}/admins.txt"
-            "--state-dir /var/lib/configmagic-console"
-            "--listen unix:${socket}"
-            "--user-header X-Forwarded-Email"
-            "--audit /var/log/configmagic-console.log"
-            "--max-file-mb ${toString cfg.maxFichierMo}"
-            "--max-copy-mb ${toString cfg.maxCopieMo}"
-            "--max-total-mb ${toString cfg.maxTotalMo}"
-            "--reserve-mb ${toString cfg.reserveMo}"
-          ] + lib.concatMapStrings (r: " --project-url ${r}") cfg.adressesFossil
-            + lib.concatMapStrings (r: " --access-url ${r}") cfg.adressesAcces
-            + lib.concatMapStrings (r: " --admin-url ${r}") cfg.adressesAdmin;
+          ExecStart = "${programme}/bin/configmagic-server console --config ${configConsole}";
           StateDirectory = "configmagic-console";
           StateDirectoryMode = "0700";
           RuntimeDirectory = "configmagic-console";

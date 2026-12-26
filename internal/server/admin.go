@@ -84,7 +84,7 @@ func AdminFlags(prog string, args []string, errOut io.Writer) (adminsrv.Config, 
 }
 
 // adminFlags is AdminFlags with room for the extra flags of a subcommand.
-func adminFlags(prog string, args []string, errOut io.Writer, extra func(*flag.FlagSet)) (adminsrv.Config, string, error) {
+func adminFlags(prog string, args []string, errOut io.Writer, extra func(*flag.FlagSet), standard ...string) (adminsrv.Config, string, error) {
 	fs := flag.NewFlagSet(prog, flag.ContinueOnError)
 	fs.SetOutput(errOut)
 	cfgPath := fs.String("config", "", "JSON configuration file (every flag below may also be set there; a flag wins over the file)")
@@ -124,6 +124,17 @@ func adminFlags(prog string, args []string, errOut io.Writer, extra func(*flag.F
 	set := map[string]bool{}
 	fs.Visit(func(f *flag.Flag) { set[f.Name] = true })
 
+	// without --config, the program's standard file is read when there is one
+	fromStandard := false
+	if *cfgPath == "" && len(standard) > 0 && standard[0] != "" {
+		if _, err := os.Stat(standard[0]); err == nil {
+			*cfgPath, fromStandard = standard[0], true
+			fmt.Fprintf(errOut, "%s: reading %s\n", prog, standard[0])
+		} else if !errors.Is(err, os.ErrNotExist) {
+			return adminsrv.Config{}, "", fmt.Errorf("%s: %w", prog, err)
+		}
+	}
+
 	// The file fills what the command line left alone.
 	var authList []AuthConfig
 	var disc adminsrv.Discovery
@@ -136,6 +147,16 @@ func adminFlags(prog string, args []string, errOut io.Writer, extra func(*flag.F
 		pick := func(name string, dst *string, v string) {
 			if !set[name] && v != "" {
 				*dst = v
+			}
+		}
+		if fc.Hub != nil {
+			for name, v := range fc.Hub.flags() {
+				// only the hub has these flags
+				if v != "" && !set[name] && fs.Lookup(name) != nil {
+					if err := fs.Set(name, v); err != nil {
+						return adminsrv.Config{}, "", fmt.Errorf("%s: %s: hub.%s: %w", prog, *cfgPath, strings.ReplaceAll(name, "-", "_"), err)
+					}
+				}
 			}
 		}
 		pick("repos", repos, fc.Repos)
@@ -278,7 +299,7 @@ func adminFlags(prog string, args []string, errOut io.Writer, extra func(*flag.F
 		}
 	}
 	if len(authList) == 0 {
-		if *cfgPath != "" {
+		if *cfgPath != "" && !fromStandard {
 			return adminsrv.Config{}, "", fmt.Errorf("%s: %w", prog, errNoBackend)
 		}
 		// The command line has always meant "the header, from the proxy in front".

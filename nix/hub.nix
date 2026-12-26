@@ -200,7 +200,38 @@ self: {
   };
   # le hub connecte les personnes lui-même (OpenID Connect) : aucun relais d'authentification devant lui
   identifiants = "/run/credentials/configmagic-hub.service";
-  configAuth = pkgs.writeText "configmagic-hub.json" (builtins.toJSON ({
+  # seuls les réglages donnés sont écrits
+  rempli = lib.filterAttrs (_: v: v != null && v != "" && v != [] && v != false);
+  marque = attrs: let r = rempli attrs; in if r == {} then null else r;
+  configHub = pkgs.writeText "configmagic-hub.json" (builtins.toJSON (rempli {
+      repos = cfg.depots;
+      emails_dir = cfg.listes;
+      admins = cfg.administrateurs;
+      requests_dir = cfg.demandes;
+      state_dir = etat;
+      audit = "/var/log/configmagic-hub.log";
+      listen = "127.0.0.1:${toString cfg.portHub}";
+      skin_sso_logout = "/logout";
+      host_list = cfg.fichierHote;
+      console_urls = cfg.adressesConsole;
+      hub = rempli {
+        public_url = "https://${cfg.hostname}";
+        root_folder = cfg.rootFolder;
+        www_dir = cfg.www;
+        website_origins = cfg.websiteOrigins;
+        console_state_dir =
+          if cfg.console
+          then "${etat}/console"
+          else null;
+        new_projects = cfg.nouveauxProjets;
+        project_templates = cfg.projectTemplates;
+        alpha_websocket = cfg.alphaWebSocket;
+        new_projects_fileedit_glob = cfg.fileeditGlob;
+        brand = marque cfg.marque;
+        host = marque cfg.hebergeur;
+      };
+    }
+    // {
     auth =
       [
         ({
@@ -445,6 +476,17 @@ in {
       default = true;
       description = "http://<hostname> renvoie vers https. Faux : la connexion en clair est coupée.";
     };
+    hebergeur = {
+      name = lib.mkOption {type = lib.types.str; default = ""; description = "Qui héberge le hub : « hébergé par … ».";};
+      logo = lib.mkOption {type = lib.types.nullOr lib.types.path; default = null; description = "Image (.svg, .png, .jpg, .webp), 200 Ko au plus.";};
+      url = lib.mkOption {type = lib.types.str; default = ""; description = "Adresse https.";};
+    };
+    marque = {
+      name = lib.mkOption {type = lib.types.str; default = ""; description = "Marque blanche : le nom à la place de ConfigMagic.";};
+      logo = lib.mkOption {type = lib.types.nullOr lib.types.path; default = null; description = "Image (.svg, .png, .jpg, .webp), 200 Ko au plus.";};
+      url = lib.mkOption {type = lib.types.str; default = ""; description = "Adresse https.";};
+      color = lib.mkOption {type = lib.types.str; default = ""; example = "#0a5c36"; description = "Couleur des barres.";};
+    };
     portHub = lib.mkOption {
       type = lib.types.port;
       description = "Port local du hub (127.0.0.1), à fournir.";
@@ -515,6 +557,9 @@ in {
       ]
       ++ lib.optional (cfg.fichierHote != null && !(admin.enable or false)) "d ${builtins.dirOf cfg.fichierHote} 2770 configmagic-hub fossil -";
 
+    # le même fichier, à lire et à contrôler ; il se change par les options du module
+    environment.etc."configmagic/hub.json".source = configHub;
+
     systemd.services.configmagic-hub = {
       description = "ConfigMagic Hub (127.0.0.1:${toString cfg.portHub})";
       after = ["network.target"] ++ lib.optional partages "configmagic-jetons.service";
@@ -534,37 +579,9 @@ in {
         ExecStart = lib.escapeShellArgs ([
             "${configmagic}/bin/configmagic-hub"
             "--config"
-            "${configAuth}"
-            "--repos"
-            cfg.depots
-            "--emails-dir"
-            cfg.listes
-            "--admins"
-            cfg.administrateurs
-            "--requests-dir"
-            cfg.demandes
-            "--state-dir"
-            etat
-            "--audit"
-            "/var/log/configmagic-hub.log"
-            "--listen"
-            "127.0.0.1:${toString cfg.portHub}"
-            "--public-url"
-            "https://${cfg.hostname}"
-            "--skin-sso-logout"
-            "/logout"
+            "${configHub}"
           ]
-          ++ lib.optionals (cfg.rootFolder != "") ["--root-folder" cfg.rootFolder]
-          ++ lib.optionals (cfg.www != null) ["--www-dir" cfg.www]
-          ++ lib.optionals (cfg.websiteOrigins != []) ["--website-origin" (lib.concatStringsSep "," cfg.websiteOrigins)]
-          ++ lib.optionals cfg.console ["--console-state-dir" "${etat}/console"]
-          ++ lib.optional cfg.nouveauxProjets "--new-projects"
-          ++ lib.optional cfg.alphaWebSocket "--alpha-websocket"
-          ++ lib.optional cfg.projectTemplates "--project-templates"
-          ++ lib.optionals (cfg.fileeditGlob != "") ["--new-projects-fileedit-glob" cfg.fileeditGlob]
-          ++ lib.optionals (cfg.comptes != null) ["--accounts-every" cfg.comptes]
-          ++ lib.optionals (cfg.fichierHote != null) ["--host-list" cfg.fichierHote]
-          ++ lib.concatMap (r: ["--console-url" r]) cfg.adressesConsole);
+          ++ lib.optionals (cfg.comptes != null) ["--accounts-every" cfg.comptes]);
         StateDirectory = "configmagic-hub";
         StateDirectoryMode = "0750";
         Restart = "on-failure";

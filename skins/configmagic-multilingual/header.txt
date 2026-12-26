@@ -172,6 +172,19 @@
     menulink /taglist $t_tags
     if {[hascap C]} { menulink /chat $t_chat }
     if {[hascap s]} { menulink /setup $t_admin }
+    # on a Hub, the same project in its web app, on the view that matches this page
+    if {[getParameter CM_ON_HUB ""] ne ""} {
+      set cm_at [string first /f/ $home]
+      if {$cm_at >= 0} {
+        set cm_to "/app/[string range $home [expr {$cm_at + 3}] end]"
+        foreach {cm_page cm_view} {wiki wiki wcontent wiki tkt tickets ticket tickets reportlist tickets rptview tickets forum forum chat chat dir files file files timeline history uvlist uv} {
+          if {[string match "$cm_page*" $current_page]} { set cm_to "$cm_to/$cm_view" ; break }
+        }
+        set cm_name [getParameter name ""]
+        if {[string match "wiki*" $current_page] && $cm_name ne ""} { set cm_to "$cm_to?name=[httpize $cm_name]" }
+        html "<a class='cm-applink' href='[htmlize $cm_to]'>App</a>"
+      }
+    }
     }
   </th1>
 </nav>

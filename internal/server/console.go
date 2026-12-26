@@ -1,7 +1,9 @@
 package server
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -11,6 +13,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 
@@ -19,11 +22,74 @@ import (
 	"github.com/chris2fr/configmagic/internal/console"
 )
 
+// ConsoleConfigFile is read by the console when it is given no --config.
+var ConsoleConfigFile = "/etc/configmagic/console.json"
+
+// consoleFileConfig is that file. The console's own settings only: it signs nobody in.
+type consoleFileConfig struct {
+	Repos      string   `json:"repos"`
+	EmailsDir  string   `json:"emails_dir"`
+	Admins     string   `json:"admins"`
+	StateDir   string   `json:"state_dir"`
+	Listen     string   `json:"listen"`
+	UserHeader string   `json:"user_header"`
+	Audit      string   `json:"audit"`
+	ProjectURL []string `json:"project_urls"`
+	AccessURL  []string `json:"access_urls"`
+	AdminURL   []string `json:"admin_urls"`
+	MaxFileMB  int64    `json:"max_file_mb"`
+	MaxCopyMB  int64    `json:"max_copy_mb"`
+	MaxTotalMB int64    `json:"max_total_mb"`
+	ReserveMB  int64    `json:"reserve_mb"`
+}
+
+// consoleFile fills, from the file, the flags the command line left alone.
+func consoleFile(f *flag.FlagSet, path string, errOut io.Writer) error {
+	if path == "" {
+		if _, err := os.Stat(ConsoleConfigFile); errors.Is(err, os.ErrNotExist) {
+			return nil
+		}
+		path = ConsoleConfigFile
+		fmt.Fprintf(errOut, "%s: reading %s\n", f.Name(), path)
+	}
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	var c consoleFileConfig
+	dec := json.NewDecoder(bytes.NewReader(b))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&c); err != nil {
+		return fmt.Errorf("%s: %w", path, err)
+	}
+	set := map[string]bool{}
+	f.Visit(func(x *flag.Flag) { set[x.Name] = true })
+	values := map[string][]string{"repos": {c.Repos}, "emails-dir": {c.EmailsDir}, "admins": {c.Admins}, "state-dir": {c.StateDir},
+		"listen": {c.Listen}, "user-header": {c.UserHeader}, "audit": {c.Audit},
+		"project-url": c.ProjectURL, "access-url": c.AccessURL, "admin-url": c.AdminURL}
+	for name, n := range map[string]int64{"max-file-mb": c.MaxFileMB, "max-copy-mb": c.MaxCopyMB, "max-total-mb": c.MaxTotalMB, "reserve-mb": c.ReserveMB} {
+		if n != 0 {
+			values[name] = []string{strconv.FormatInt(n, 10)}
+		}
+	}
+	for name, list := range values {
+		for _, v := range list {
+			if v != "" && !set[name] {
+				if err := f.Set(name, v); err != nil {
+					return fmt.Errorf("%s: %s: %w", path, name, err)
+				}
+			}
+		}
+	}
+	return nil
+}
+
 // RunConsole runs the console (working copies on the server, design/console.md) until ctx is
 // cancelled. It is `configmagic serve-console` and `configmagic-server console`.
 func RunConsole(ctx context.Context, prog string, args []string, out, errOut io.Writer) error {
 	f := flag.NewFlagSet(prog, flag.ContinueOnError)
 	f.SetOutput(errOut)
+	cfgPath := f.String("config", "", "JSON configuration file, its keys the flags written with _ (default: "+ConsoleConfigFile+" when it is there; a flag wins)")
 	var cfg console.Config
 	var admin adminsrv.Config
 	f.StringVar(&admin.ReposDir, "repos", "", "folder of the .fossil repositories (required)")
@@ -46,6 +112,9 @@ func RunConsole(ctx context.Context, prog string, args []string, out, errOut io.
 			return ErrHelp
 		}
 		return ErrUsage
+	}
+	if err := consoleFile(f, *cfgPath, errOut); err != nil {
+		return fmt.Errorf("%s: %w", prog, err)
 	}
 	for name, v := range map[string]string{"repos": admin.ReposDir, "emails-dir": admin.EmailsDir, "state-dir": cfg.StateDir, "listen": *listen} {
 		if v == "" {

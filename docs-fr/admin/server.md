@@ -449,6 +449,34 @@ configmagic-hub --host-name "Les Grands Voisins" --host-logo /etc/host/logo.svg 
 
 `--host-logo` et `--host-url` sont facultatifs. Les applications de bureau et de téléphone ne l’affichent pas.
 
+## Fichiers de réglages
+
+`configmagic-hub` lit `/etc/configmagic/hub.json` quand il existe et qu’aucun `--config` n’est donné. Une option de la ligne de commande l’emporte, et une clé mal écrite est refusée. Les réglages propres au Hub sont sous `"hub"` :
+
+```json
+{
+  "repos": "/var/fossil",
+  "emails_dir": "/etc/configmagic/emails",
+  "admins": "/etc/configmagic/admins.txt",
+  "state_dir": "/var/lib/configmagic-hub",
+  "hub": {
+    "public_url": "https://hub.example.org",
+    "new_projects": false,
+    "host": { "name": "Les Grands Voisins", "url": "https://www.example.org" }
+  }
+}
+```
+
+Ses clés : `public_url`, `root_folder`, `www_dir`, `console_state_dir`, `website_origins`, `new_projects`, `project_templates`, `alpha_websocket`, `new_projects_fileedit_glob`, `brand` (`name`, `logo`, `color`, `url`), `host` (`name`, `logo`, `url`). Aucun secret n’y est écrit : seulement les chemins des fichiers qui les contiennent.
+
+La console lancée seule lit de même `/etc/configmagic/console.json` (dans le Hub, la console se règle dans `hub.json`) :
+
+```json
+{ "repos": "/var/fossil", "emails_dir": "/etc/configmagic/emails", "state_dir": "/var/lib/configmagic-console", "listen": "unix:/run/configmagic-console/console.sock" }
+```
+
+Sous NixOS, les modules écrivent les deux fichiers ; ils se changent par les options du module.
+
 ## Marque blanche
 
 Un Hub peut porter votre nom et vos couleurs :

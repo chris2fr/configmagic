@@ -114,6 +114,10 @@ func NewHubService(prog string, args []string, out, errOut io.Writer) (*HubServi
 		}
 		localDir, args = dir, all
 	}
+	standard := HubConfigFile
+	if local {
+		standard = "" // the trial mode reads nothing of this machine's
+	}
 	cfg, listen, err := adminFlags(prog, args, errOut, func(fs *flag.FlagSet) {
 		fs.BoolVar(&local, "localhost", local, "debugging on this machine only: HTTPS with a self-signed certificate, sign-in by a printed link, everything in one folder")
 		fs.String("localhost-dir", "", "the folder of --localhost (default: in your configuration folder)")
@@ -132,7 +136,7 @@ func NewHubService(prog string, args []string, out, errOut io.Writer) (*HubServi
 		fs.StringVar(&hostLogo, "host-logo", "", "the host's picture (.svg, .png, .jpg, .webp)")
 		fs.StringVar(&hostURL, "host-url", "", "the host's website, an https:// address")
 		fs.StringVar(&fileedit, "new-projects-fileedit-glob", "", "files of a new project that may be edited in the browser, such as *.md,*.txt")
-	})
+	}, standard)
 	if err != nil {
 		return nil, err
 	}
@@ -273,6 +277,9 @@ func tidy(ctx context.Context, c *console.Console) {
 		}
 	}
 }
+
+// HubConfigFile is read by configmagic-hub when it is given no --config.
+var HubConfigFile = "/etc/configmagic/hub.json"
 
 // HubMain is the command line of configmagic-hub: it runs the hub, and knows the other
 // commands of configmagic-server (users, accounts, hostlist, check, template...). Its console is
