@@ -103,6 +103,15 @@ class Column(context: Context) : LinearLayout(context) {
         }
     }, 0)
 
+    /** Shades every other line of a list: [at] is the line's place in it, from 0. */
+    fun striped(row: View, at: Int) {
+        row.setPadding(dp(12), dp(8), dp(12), dp(8))
+        if (at % 2 != 0) return
+        row.foreground = row.background // what answers a touch stays on top of the shade
+        row.setBackgroundColor(androidx.core.graphics.ColorUtils.blendARGB(
+            context.getColor(R.color.card), context.getColor(R.color.accent), 0.08f))
+    }
+
     /** A path as links, wrapping on a narrow phone; the last name is where one is. */
     fun crumbs(names: List<String>, go: (Int) -> Unit) = put(TextView(context).apply {
         val path = android.text.SpannableStringBuilder()

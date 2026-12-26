@@ -373,10 +373,11 @@ class MainActivity : AppCompatActivity() {
             openOutside(Uri.parse("https://" + Uri.parse(data.optString("hub")).authority + "/public/"))
         }
         else if (list.isEmpty()) card.text(getString(R.string.empty))
-        list.forEach { p ->
+        list.forEachIndexed { i, p ->
             val visitor = signed && p.optString("role") == "visitor" && p.optString("visibility") != "public"
             val about = listOf(if (visitor) getString(R.string.request_access) else "", p.optString("description")).filter { it.isNotEmpty() }.joinToString(" · ")
-            card.row(p.optString("name"), about) { if (signed) openListed(p) else open(p.optString("name"), false) }
+            val line = card.row(p.optString("name"), about) { if (signed) openListed(p) else open(p.optString("name"), false) }
+            card.striped(line, i)
         }
         if (signed && pane != "public" && data.optString("request").isNotEmpty()) card.button(R.string.ask_new) { newProject() }
         card.button(R.string.reload) { home() }
