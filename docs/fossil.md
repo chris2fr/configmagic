@@ -1,6 +1,6 @@
 # Why Fossil
 
-ConfigMagic uses [Fossil SCM](https://fossil-scm.org) to manage configuration. Fossil suits configuration management well:
+ConfigMagic keeps each notebook in [Fossil SCM](https://fossil-scm.org), which is what makes it robust and simple: one program, and one file you own. Fossil suits this well:
 
 | Need | What Fossil gives you |
 |---|---|

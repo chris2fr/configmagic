@@ -1,6 +1,6 @@
 # Why ConfigMagic, built on Fossil
 
-ConfigMagic is a web notebook for computer projects: what is deployed, how it is set up, who does what and where each secret is kept. It is built on [Fossil-SCM](https://fossil-scm.org), the version control and project system made by the authors of SQLite. This page says why that is a foundation to rely on.
+ConfigMagic is a shareable notebook for your projects: what is deployed, how it is set up, who does what, and where each secret is kept, never the secret itself. Everything is ultimately in one file you own and master. It is built on [Fossil-SCM](https://fossil-scm.org), the free and open-source version control and project system made by the authors of SQLite. This page says why that is a foundation to rely on.
 
 ## A notebook you keep for the people you work for
 

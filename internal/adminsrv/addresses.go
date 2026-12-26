@@ -125,7 +125,7 @@ func (s *Server) llmsText(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	_, _ = w.Write([]byte(`# ConfigMagic Hub
 
-> Shared notebooks for computers and projects. Each project is a Fossil-SCM repository: wiki, tickets, forum, chat, files and their history.
+> Shareable notebooks for projects. Each project is one Fossil-SCM file its people own: wiki, tickets, forum, chat, files and their history. Notebooks say where secrets are kept, never the secrets.
 
 - What this hub offers, as JSON: ` + at + `/.well-known/configmagic
 - Projects anyone may read, as JSON: ` + at + `/api/public

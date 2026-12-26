@@ -94,7 +94,7 @@
  "Committed": "Validé",
  "ConfigMagic Settings": "Réglages de ConfigMagic",
  "ConfigMagic's own project": "Projet de ConfigMagic",
- "Configuration management on top of Fossil: document where things are, never the secrets themselves.": "Gestion de configuration au-dessus de Fossil : documentez où sont les choses, jamais les secrets eux-mêmes.",
+ "A shareable notebook for your projects, built on Fossil. Note where your secrets are kept, never the secrets themselves.": "Un carnet partageable pour vos projets, bâti sur Fossil. Notez où sont rangés vos secrets, jamais les secrets eux-mêmes.",
  "Console": "Console",
  "Console (edit files)": "Console (modifier les fichiers)",
  "Contributor": "Contributeur",

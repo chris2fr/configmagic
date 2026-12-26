@@ -42,6 +42,7 @@ __BAR__</style>
 <main>
 <img src="en/img/logo.svg" alt="">
 <h1>ConfigMagic.com</h1>
+<p lang="en">A shareable notebook for your projects.<br><span lang="fr">Un carnet partageable pour vos projets.</span><br><span lang="es">Un cuaderno para compartir sobre sus proyectos.</span></p>
 <p>Choose your language · Choisissez votre langue · Elija su idioma</p>
 <div class="go"><a href="en/" lang="en" hreflang="en">English</a><a href="fr/" lang="fr" hreflang="fr">Français</a><a href="es/" lang="es" hreflang="es">Español</a></div>
 <p><small>__VERSION__</small></p>

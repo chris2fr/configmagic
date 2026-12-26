@@ -1,6 +1,6 @@
 # Par où commencer
 
-ConfigMagic garde la *carte* de vos systèmes : ce qui est déployé, où c'est, à qui ça appartient, et **où sont rangés les mots de passe et comment y accéder** (jamais les mots de passe eux-mêmes). Chaque système, serveur ou client est un **projet**, stocké sur un serveur partagé pour que tout le monde voie la même chose.
+ConfigMagic est un carnet que vous partagez à propos de vos systèmes : ce qui est déployé, où c’est, à qui ça appartient, et **où sont rangés les mots de passe et comment y accéder** (jamais les mots de passe eux-mêmes). Chaque système, serveur ou client est un **projet** : un seul fichier avec tout son historique, sur un serveur partagé pour que tout le monde voie la même chose, et que vous pouvez copier et garder.
 
 Choisissez le parcours qui correspond à ce que vous faites :
 

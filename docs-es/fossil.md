@@ -1,6 +1,6 @@
 # Por qué Fossil
 
-ConfigMagic usa [Fossil SCM](https://fossil-scm.org) para gestionar la configuración. Fossil se presta bien a ello:
+ConfigMagic guarda cada cuaderno en [Fossil SCM](https://fossil-scm.org), y eso es lo que lo hace robusto y sencillo: un programa, y un archivo que es suyo. Fossil se presta bien a ello:
 
 | Necesidad | Lo que Fossil le da |
 |---|---|

@@ -1,6 +1,6 @@
 # Empiece aquí
 
-ConfigMagic conserva el *mapa* de sus sistemas: qué está desplegado, dónde está, de quién es y **dónde se guardan las contraseñas y cómo llegar a ellas** (nunca las contraseñas en sí). Cada sistema, servidor o cliente es un **proyecto**, guardado en un servidor compartido para que todos vean lo mismo.
+ConfigMagic es un cuaderno que usted comparte sobre sus sistemas: qué está desplegado, dónde está, de quién es y **dónde se guardan las contraseñas y cómo llegar a ellas** (nunca las contraseñas en sí). Cada sistema, servidor o cliente es un **proyecto**: un solo archivo con todo su historial, en un servidor compartido para que todos vean lo mismo, y que usted puede copiar y conservar.
 
 Elija el camino que corresponde a lo que hace:
 

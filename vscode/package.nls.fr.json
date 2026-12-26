@@ -1,5 +1,5 @@
 {
-  "description": "Gestion de configuration avec ConfigMagic (sur Fossil) : changements, validations qui refusent les mots de passe, synchronisation.",
+  "description": "Votre carnet ConfigMagic dans VS Code : changements, validations qui refusent les mots de passe, synchronisation.",
   "path": "Emplacement du programme configmagic. Vide : « configmagic » pris dans le PATH.",
   "untrusted": "Elle lance des programmes sur les fichiers du dossier.",
   "welcome": "Aucun projet ConfigMagic dans ce dossier.\n[Cloner un projet](command:configmagic.clone)\n[Nouveau projet](command:configmagic.init)",

@@ -1,6 +1,6 @@
 # Start here
 
-ConfigMagic keeps the *map* of your systems: what is deployed, where it lives, who owns it, and **where the passwords are kept and how to get to them** (never the passwords themselves). Each system, server or client is a **project**, stored on a shared server so everyone sees the same thing.
+ConfigMagic is a notebook you share about your systems: what is deployed, where it lives, who owns it, and **where the passwords are kept and how to get to them** (never the passwords themselves). Each system, server or client is a **project**: one file with its whole history, on a shared server so everyone sees the same thing, and yours to copy and keep.
 
 Pick the path that matches what you do:
 

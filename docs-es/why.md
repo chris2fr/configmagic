@@ -1,6 +1,6 @@
 # Por qué ConfigMagic, sobre Fossil
 
-ConfigMagic es un cuaderno web para proyectos informáticos: qué está desplegado, cómo está montado, quién hace qué y dónde se guarda cada secreto. Está construido sobre [Fossil-SCM](https://fossil-scm.org), el sistema de control de versiones y de proyectos hecho por los autores de SQLite. Esta página explica por qué es una base en la que confiar.
+ConfigMagic es un cuaderno para compartir sobre sus proyectos: qué está desplegado, cómo está montado, quién hace qué, y dónde se guarda cada secreto, nunca el secreto mismo. Todo está, en definitiva, en un solo archivo que es suyo y que usted domina. Está construido sobre [Fossil-SCM](https://fossil-scm.org), el sistema libre y de código abierto de control de versiones y de proyectos hecho por los autores de SQLite. Esta página explica por qué es una base en la que confiar.
 
 ## Un cuaderno que usted lleva para quienes trabajan con usted
 

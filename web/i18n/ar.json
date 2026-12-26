@@ -94,7 +94,7 @@
  "Committed": "تم الإيداع",
  "ConfigMagic Settings": "إعدادات ConfigMagic",
  "ConfigMagic's own project": "مشروع ConfigMagic نفسه",
- "Configuration management on top of Fossil: document where things are, never the secrets themselves.": "إدارة الإعدادات فوق Fossil: وثّق أماكن الأشياء، لا الأسرار نفسها أبدًا.",
+ "A shareable notebook for your projects, built on Fossil. Note where your secrets are kept, never the secrets themselves.": "دفتر قابل للمشاركة لمشاريعك، مبني على Fossil. دوّن مكان حفظ أسرارك، لا الأسرار نفسها.",
  "Console": "وحدة التحكم",
  "Console (edit files)": "وحدة التحكم (تحرير الملفات)",
  "Contributor": "مساهم",

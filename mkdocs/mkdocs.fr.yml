@@ -1,4 +1,5 @@
 site_name: ConfigMagic.com
+site_description: 'Un carnet partageable pour vos projets, dans un seul fichier qui est à vous et que vous maîtrisez.'
 repo_url: https://github.com/chris2fr/configmagic
 edit_uri: edit/master/docs-fr/
 markdown_extensions:

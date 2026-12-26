@@ -1,6 +1,6 @@
 # Pourquoi ConfigMagic, bâti sur Fossil
 
-ConfigMagic est un carnet web pour les projets informatiques : ce qui est déployé, comment c'est réglé, qui fait quoi et où chaque secret est rangé. Il est bâti sur [Fossil-SCM](https://fossil-scm.org), le système de gestion de versions et de projets fait par les auteurs de SQLite. Cette page dit pourquoi c'est une base sur laquelle compter.
+ConfigMagic est un carnet partageable pour vos projets : ce qui est déployé, comment c’est réglé, qui fait quoi, et où chaque secret est rangé, jamais le secret lui-même. Tout tient en fin de compte dans un seul fichier qui est à vous et que vous maîtrisez. Il est bâti sur [Fossil-SCM](https://fossil-scm.org), le logiciel libre de gestion de versions et de projets fait par les auteurs de SQLite. Cette page dit pourquoi c’est une base sur laquelle compter.
 
 ## Un carnet que vous tenez pour ceux avec qui vous travaillez
 
