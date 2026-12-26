@@ -53,10 +53,27 @@
     function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
     function link(text, href, cls) { var a = el("a", cls, text); a.href = href; return a; }
     function place(node) { var slot = el("div", "cm-slot"); slot.appendChild(node); (bar.querySelector(".cm-tools") || bar).appendChild(slot); }
-    fetch(location.origin + "/api/site", { credentials: "same-origin", headers: { Accept: "application/json" } })
+    var tools = bar.querySelector(".cm-tools"), home = (tools && tools.getAttribute("data-home") || "").replace(/\/+$/, "");
+    var G = {fr:["Réglages","Ouvrir dans l’application ConfigMagic"], ar:["الإعدادات","افتح في تطبيق ConfigMagic"]}[lang] || ["Settings","Open in the ConfigMagic app"];
+    // the gear, between the language and the account: this project's administration and the app
+    function gear(me) {
+      if (home.indexOf("/f/") !== 0) return;
+      var box = el("details", "cm-gear"), sum = el("summary"), menu = el("div", "cm-menu");
+      sum.title = G[0];
+      sum.setAttribute("aria-label", G[0]);
+      sum.innerHTML = "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1\"/><circle cx=\"12\" cy=\"12\" r=\"6.5\"/></svg>";
+      if (me.project_admin) menu.appendChild(link("Project Admin", "/app/" + home.slice(3) + "/admin/"));
+      menu.appendChild(link(G[1], "configmagic://" + location.host + home + "/"));
+      if (me.hub_admin) menu.appendChild(link("Hub Admin", "/hub/admin/", "cm-more"));
+      box.appendChild(sum);
+      box.appendChild(menu);
+      place(box);
+    }
+    fetch(location.origin + "/api/site?at=" + encodeURIComponent(home), { credentials: "same-origin", headers: { Accept: "application/json" } })
       .then(function(r) { return r.ok ? r.json() : null; })
       .then(function(me) {
         if (!me || typeof me.signed_in !== "boolean") return;
+        gear(me);
         if (!me.signed_in) { place(link(W[0], "/site/login?back=" + encodeURIComponent(location.pathname + location.search), "cm-signin")); return; }
         // names come as text: they are never read as HTML
         var box = el("details", "cm-account"), who = el("summary", "cm-signin", String(me.name).split("@")[0]), menu = el("div", "cm-account-menu");

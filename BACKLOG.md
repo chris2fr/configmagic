@@ -26,6 +26,13 @@ Also chosen while building: "only Hub Admins write" is checked from the project'
 administrators. Still to do: no search, and
 the pages of `/www/` show the server's version number at the foot.
 
+## Later: one website address (Chris, 2026-12-26)
+
+When the site project is in use, www.configmagic.com either caches hub.configmagic.com/www/ or
+redirects to it. To keep in either case: `/install.sh` and the old paths (`/en/…`), and the
+documentation, which is built with mkdocs (search, languages, diagrams) and would still be a
+built folder (`--www-dir`) unless moved into a site project.
+
 ## v0.4.8: fixed addresses on the hub (decided 2026-12-26)
 
 Also in v0.4.8: the new-project form asks a description (required) right after the name; starting templates only with `--project-templates`; a glossary of Project ID, Hash, Name, Description.

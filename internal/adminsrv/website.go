@@ -49,7 +49,13 @@ func (s *Server) siteAccount(w http.ResponseWriter, r *http.Request) {
 		}
 		list = append(list, siteProject{Name: s.urlName(e.Name), Path: FossilPrefix + "/" + s.urlName(e.Name), Visibility: s.visibility(e.Name)})
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"signed_in": true, "name": email, "projects": list})
+	answer := map[string]any{"signed_in": true, "name": email, "projects": list, "hub_admin": s.isGlobalAdmin(email)}
+	// the skin's gear: whether this person administers the project whose page they are on
+	if at := r.URL.Query().Get("at"); at != "" {
+		name := strings.Trim(strings.TrimPrefix(at, FossilPrefix+"/"), "/")
+		answer["project_admin"] = projectPage("/"+name) && s.isProject(name) && s.MayAdminister(email, s.fullName(name))
+	}
+	writeJSON(w, http.StatusOK, answer)
 }
 
 // siteLogin sends a signed-in person back to the page of the website they came from.

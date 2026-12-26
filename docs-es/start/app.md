@@ -121,6 +121,10 @@ La interfaz está en inglés, francés, ruso, árabe (desde la versión 0.3.0 en
 
 **«Acceso denegado» al clonar o sincronizar.** El servidor respondió, pero no para usted. La aplicación muestra a quién vio (su correo y cuenta de Fossil, por su sesión), qué se rechazó (leer, copiar, enviar cambios) y una solicitud preparada. **Copie la solicitud** y envíela a quien lleva ese servidor, que le añadirá en el [sitio de administración](../admin/site.md). Si en cambio dice que la sesión no se aceptó, use **Mi cuenta** de nuevo y compruebe su contraseña de Fossil si guarda una.
 
+## El engranaje del proyecto
+
+En un proyecto abierto, el engranaje ofrece sus **ajustes**, **Project Admin** a quien lo administra y, en la página `/app/` del Hub, **Abrir en la aplicación ConfigMagic**. Las páginas web del proyecto (tema 29) tienen el mismo engranaje entre el idioma y su cuenta, con **Hub Admin** para los administradores del Hub.
+
 ## Imprimir, compartir, invitar
 
 En un proyecto abierto, el icono de impresora (o Ctrl+P, ⌘P en Mac) abre la ventana de impresión de su sistema (que también puede guardar en PDF); lo que está leyendo se imprime en negro sobre blanco, sin los controles. El icono de compartir envía por correo la dirección de esa vista en el servidor, la copia o la pasa a otra aplicación: solo se abre para quienes pueden leer el proyecto.

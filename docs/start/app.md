@@ -121,6 +121,10 @@ The interface is in English, French, Russian and, from version 0.3.0 on the desk
 
 **"Access denied" when I clone or sync.** The server answered, but not for you. The app shows who it saw (your e-mail and Fossil account, from your sign-in), what was refused (read, copy, send changes) and a ready-made request. **Copy the request** and send it to the person who runs that server; they add you in the [administration site](../admin/site.md). If instead it says the sign-in was not accepted, use **My account** again, and check your Fossil password if you keep one.
 
+## The project’s gear
+
+In an open project, the gear offers its **settings**, **Project Admin** to those who administer it, and, on the Hub’s own `/app/` page, **Open in the ConfigMagic app**. The project’s own web pages (skin 29) have the same gear between the language and your account, with **Hub Admin** for Hub Admins.
+
 ## Print, share, invite
 
 In an open project, the printer icon (or Ctrl+P, ⌘P on a Mac) opens your system’s print window (which can also save as PDF); what you are reading prints in black on white, without the controls. The share icon sends the server’s address of that view by e-mail, copies it, or hands it to another app: it opens only for those who may read the project.

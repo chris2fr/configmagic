@@ -98,12 +98,4 @@
   };
   // a file of the project, to save: the hub sends it itself
   window.hubFileURL = (project, ref, name) => '/admin/api/repo/' + (ref === ':uv' ? 'uv/file?' : 'download?') + new URLSearchParams({ project, ref: ref || '', name });
-  // the gear of an open project leads to its administration on the hub
-  addEventListener('click', e => {
-    if (!e.target.closest || !e.target.closest('#tab-settings')) return;
-    e.stopImmediatePropagation();
-    const title = document.querySelector('#ptitle');
-    const id = (title && title.dataset.id) || '';
-    open(id ? '/app/' + id.split('/').map(encodeURIComponent).join('/') + '/admin/' : '/admin/');
-  }, true);
 })();

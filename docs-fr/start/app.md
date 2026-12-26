@@ -122,6 +122,10 @@ L'interface existe en anglais, en français, en russe et, à partir de la versio
 
 **« Accès refusé » au clonage ou à la synchronisation.** Le serveur a répondu, mais pas en votre faveur. L'application montre qui il a vu (votre e-mail et votre compte Fossil, d'après votre connexion), ce qui a été refusé (lire, copier, envoyer des changements) et une demande toute prête. **Copiez la demande** et envoyez-la à la personne qui gère ce serveur ; elle vous ajoute dans le [site d'administration](../admin/site.md). Si c'est la connexion qui n'a pas été acceptée, utilisez à nouveau **Mon compte**, et vérifiez votre mot de passe Fossil si vous en gardez un.
 
+## La roue dentée du projet
+
+Dans un projet ouvert, la roue dentée propose ses **réglages**, **Project Admin** à qui l’administre et, sur la page `/app/` du Hub, **Ouvrir dans l’application ConfigMagic**. Les pages web du projet (habillage 29) ont la même roue entre la langue et votre compte, avec **Hub Admin** pour les administrateurs du Hub.
+
 ## Imprimer, partager, inviter
 
 Dans un projet ouvert, l’icône d’imprimante (ou Ctrl+P, ⌘P sur Mac) ouvre la fenêtre d’impression de votre système (qui sait aussi enregistrer en PDF) ; ce que vous lisez s’imprime en noir sur blanc, sans les commandes. L’icône de partage envoie par e-mail l’adresse de cette vue sur le serveur, la copie ou la passe à une autre application : elle ne s’ouvre que pour les personnes qui peuvent lire le projet.
