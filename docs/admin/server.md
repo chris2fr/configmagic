@@ -402,9 +402,11 @@ From v0.5.0 the hub has a project of its own, `hub`, which it makes the first ti
 | `/hub/` | the list of projects |
 | `/app/` | how to use the apps, and your projects to open in the browser (or the console) |
 | `/hub/fossil/` | the project’s Fossil pages; its home lists the projects you may see |
-| `/hub/wiki`, `/hub/tickets`, `/hub/forum`, `/hub/chat` | its wiki, tickets, forum and chat, under the Hub’s menu (`/wiki`, `/tickets`, `/forum`, `/chat` lead there) |
+| `/hub/wiki`, `/hub/tickets`, `/hub/forum`, `/hub/chat`, `/hub/uv`, `/hub/files` | its wiki, tickets, forum and chat, under the Hub’s menu (`/wiki`, `/tickets`, `/forum`, `/chat` lead there) |
 | `/hub/setup` | its Fossil Setup |
 | `/hub/admin/` | Hub Admin (ConfigMagic’s own, not Fossil’s) |
+
+Any project has the same views at `/app/<project>/wiki`, `/tickets`, `/forum`, `/chat`, `/uv` and `/files`.
 
 A copy of the Hub’s own project is named after the Hub, such as `configmagic.com_hub`: every Hub has one called `hub`.
 

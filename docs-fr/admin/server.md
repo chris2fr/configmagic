@@ -403,9 +403,11 @@ C’est pour le débogage, pas pour faire tourner un hub pour d’autres.
 | `/hub/` | la liste des projets |
 | `/app/` | comment utiliser les applications, et vos projets à ouvrir dans le navigateur (ou la console) |
 | `/hub/fossil/` | les pages Fossil du projet ; son accueil liste les projets que vous pouvez voir |
-| `/hub/wiki`, `/hub/tickets`, `/hub/forum`, `/hub/chat` | son wiki, ses tickets, son forum et son chat, sous le menu du Hub (`/wiki`, `/tickets`, `/forum`, `/chat` y mènent) |
+| `/hub/wiki`, `/hub/tickets`, `/hub/forum`, `/hub/chat`, `/hub/uv`, `/hub/files` | son wiki, ses tickets, son forum et son chat, sous le menu du Hub (`/wiki`, `/tickets`, `/forum`, `/chat` y mènent) |
 | `/hub/setup` | son Setup Fossil |
 | `/hub/admin/` | Hub Admin (de ConfigMagic, pas de Fossil) |
+
+Tout projet a les mêmes vues à `/app/<projet>/wiki`, `/tickets`, `/forum`, `/chat`, `/uv` et `/files`.
 
 Une copie du projet propre au Hub porte le nom du Hub, comme `configmagic.com_hub` : chaque Hub en a un appelé `hub`.
 

@@ -179,6 +179,8 @@ func TestHubPaths(t *testing.T) {
 		{"/hub/tickets", "boss@example.org", 200, `id="cm-hubbar"`},
 		{"/hub/chat", "new@example.org", 200, `href="/hub/fossil/"`},
 		{"/hub/wiki", "", 401, ""},
+		{"/hub/uv", "boss@example.org", 200, `id="cm-hubbar"`},
+		{"/hub/files", "boss@example.org", 200, `id="cm-hubbar"`},
 		{"/hub/setup/", "boss@example.org", 302, "/hub/fossil/setup"},
 		{"/install/", "", 302, "/app/#install"},
 	} {

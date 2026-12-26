@@ -1168,6 +1168,7 @@ async function drawBase(quiet = false) {
   const mine = base, seq = ++baseSeq, page = mine.stack[mine.stack.length - 1];
   clearInterval(chatTimer);
   const section = mine.stack[0] && mine.stack[0].p;
+  if (window.hubShown && mine.ready && !wantView) window.hubShown(mine.chat ? 'chat' : section);
   $('basenav').replaceChildren(...baseButtons(mine, section, admin));
   chatMarks();
   const view = $('bview');

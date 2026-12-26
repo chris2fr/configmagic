@@ -4,8 +4,12 @@
 'use strict';
 (() => {
   document.documentElement.classList.add('hubapp');
-  // /hub/wiki, /hub/tickets, /hub/forum, /hub/chat: the Hub's own project, under the Hub's menu
-  const own = (location.pathname.match(/^\/hub\/(wiki|tickets|forum|chat)\/?$/) || [])[1];
+  // a project's views have addresses: /app/<project>/wiki, and /hub/wiki for the Hub's own
+  // project, which is shown under the Hub's menu
+  const VIEWS = ['wiki', 'tickets', 'forum', 'chat', 'uv', 'files'];
+  const own = (location.pathname.match(new RegExp('^/hub/(' + VIEWS.join('|') + ')/?$')) || [])[1];
+  const encoded = name => name.split('/').map(encodeURIComponent).join('/');
+  let shownProject = '';
   if (own) document.documentElement.classList.add('hubown');
   // the language is shared with the hub's other pages, in the cookie the Fossil skin keeps
   const asked = (location.search.match(/[?&]lang=(en|fr|es|ru|ar)(&|$)/) || [])[1] || (document.cookie.match(/(?:^|; )lang=(en|fr|es|ru|ar)(;|$)/) || [])[1];
@@ -57,6 +61,15 @@
   };
   const open = url => { window.open(url, '_blank', 'noopener'); return {}; };
 
+  // the address follows the view, so that it can be kept and passed on
+  window.hubShown = view => {
+    const known = VIEWS.includes(view);
+    if (own) { if (known && location.pathname !== '/hub/' + view) history.replaceState(null, '', '/hub/' + view); return; }
+    if (!shownProject) return;
+    const at = '/app/' + encoded(shownProject) + (known ? '/' + view : '');
+    if (location.pathname !== at) history.replaceState(null, '', at);
+  };
+
   window.hubCalls = {
     groups: async () => [],
     serverprojects: list,
@@ -73,8 +86,12 @@
       const name = decodeURIComponent(location.pathname.replace(/^\/app\/?|\/$/g, ''));
       if (!name) return {};
       await list();
-      const p = projects.find(x => x.path === name || x.path.endsWith('/' + name));
-      return p ? { link: { action: 'server', path: p.path } } : {};
+      const named = n => projects.find(x => x.path === n || x.path.endsWith('/' + n));
+      let p = named(name), view;
+      const last = name.slice(name.lastIndexOf('/') + 1);
+      if (!p && VIEWS.includes(last)) { p = named(name.slice(0, -last.length - 1)); view = p && last; }
+      const page = new URLSearchParams(location.search).get('name');
+      return p ? { link: { action: 'server', path: p.path, view: view === 'wiki' && page ? 'page' : view, page } } : {};
     },
     socketoffer: async () => ({ offered: false }),
     openurl: async p => open(p.url),
@@ -87,7 +104,10 @@
       if (p.op === 'recent') {
         if (own) return []; // the Hub's own pages are not among one's projects
         // the address says which project is open, so it can be kept and passed on
-        if (p.body && p.body.server) history.replaceState(null, '', '/app/' + p.body.server.split('/').map(encodeURIComponent).join('/'));
+        if (p.body && p.body.server && p.body.server !== shownProject) {
+          shownProject = p.body.server;
+          if (!location.pathname.startsWith('/app/' + encoded(shownProject) + '/')) history.replaceState(null, '', '/app/' + encoded(shownProject));
+        }
         return recent(p.body && p.body.server);
       }
       if (p.op === 'hubadmin') { const w = await whoami(); return { admin: w.global || w.projects.length > 0 }; }

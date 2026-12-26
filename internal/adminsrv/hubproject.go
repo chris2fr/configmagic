@@ -263,9 +263,9 @@ func (s *Server) hubUI(bin string) http.Handler {
 	})
 }
 
-// hubPages are the Hub's own wiki, tickets, forum and chat, at /hub/<view>: the app's views of
+// hubPages are the Hub's own wiki, tickets, forum, chat, downloads and files, at /hub/<view>: the app's views of
 // its project under the Hub's menu. The value is Fossil's page, for a visitor who is not signed in.
-var hubPages = map[string]string{"wiki": "/wcontent", "tickets": "/reportlist", "forum": "/forum", "chat": "/chat"}
+var hubPages = map[string]string{"wiki": "/wcontent", "tickets": "/reportlist", "forum": "/forum", "chat": "/chat", "uv": "/uvlist", "files": "/dir"}
 
 // hubOwnPage serves /hub/<view>.
 func (s *Server) hubOwnPage(view string) http.HandlerFunc {
