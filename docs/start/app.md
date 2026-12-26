@@ -123,7 +123,7 @@ The interface is in English, French, Russian and, from version 0.3.0 on the desk
 
 ## Print, share, invite
 
-In an open project, the printer icon opens your system’s print window (which can also save as PDF); what you are reading prints in black on white, without the controls. The share icon sends the server’s address of that view by e-mail, copies it, or hands it to another app: it opens only for those who may read the project.
+In an open project, the printer icon (or Ctrl+P, ⌘P on a Mac) opens your system’s print window (which can also save as PDF); what you are reading prints in black on white, without the controls. The share icon sends the server’s address of that view by e-mail, copies it, or hands it to another app: it opens only for those who may read the project.
 
 Those who administer the project also find **Invite…** there. Type names or e-mail addresses; a name alone gets the domain of your own address. Each person gets an account as **Reader** or **Developer** (an account that exists keeps its role), then your mail program opens with the message to send.
 

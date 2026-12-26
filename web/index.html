@@ -973,7 +973,14 @@ async function headSync(name) {
   });
 }
 // the system's own print window (which can also save as PDF)
-const printView = guard(async () => { if (bound) await api('print'); else window.print(); });
+let printedAt = 0; // the menu's shortcut and the page's own may both arrive: one window
+const printView = guard(async () => {
+  if (Date.now() - printedAt < 1000) return;
+  printedAt = Date.now();
+  if (bound) await api('print'); else window.print();
+  printedAt = Date.now();
+});
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'p') { e.preventDefault(); printView(); } });
 // the server's address of what is being read
 function viewAddress(mine) {
   const u = new URL(mine.remote), page = mine.stack[mine.stack.length - 1] || { p: 'home' }, id = encodeURIComponent(page.id || ''), name = encodeURIComponent(page.name || '');
@@ -2601,7 +2608,7 @@ const ACTIONS = {
   remoteui: () => openRemoteUI(cur),
   home: () => showHome(), signin: () => $('signin').click(),
   new: () => showNewProject(), local: () => { goPage('local'); }, clone: () => { goPage('clone', 'clonename'); loadServerProjects(); }, open: () => openExisting(), import: () => goPage('import', 'importfile'),
-  browser: () => $('inbrowser').click(), settings: () => openSettings(), manage: () => openManage(), about: () => openAbout(), update: () => checkNow(),
+  browser: () => $('inbrowser').click(), settings: () => openSettings(), manage: () => openManage(), about: () => openAbout(), update: () => checkNow(), print: () => printView(),
   'lang-en': () => setLang('en'), 'lang-fr': () => setLang('fr'), 'lang-ru': () => setLang('ru'), 'lang-ar': () => setLang('ar'), 'lang-es': () => setLang('es'),
   'theme-system': () => setTheme('system'), 'theme-light': () => setTheme('light'), 'theme-dark': () => setTheme('dark'),
   docs: () => openURL(SITE + lang + '/'), sites: () => openURL(SITE + lang + '/sites/'),
@@ -2613,7 +2620,7 @@ function setTheme(v) { localStorage.setItem('cm_theme', v); applyTheme(v); }
 
 // Same items as the native menu in the desktop app (desktop/menu.go).
 const MENU = [
-  ['File', [['New Local Project…', 'new'], ['Remote Projects…', 'clone'], ['Open Folder…', 'open'], ['Import file…', 'import'], '-', ['Open Local Fossil UI', 'fossilui'], ['Open Remote Fossil UI', 'remoteui'], ['Open in browser', 'browser'], '-', ['My account…', 'signin'], ['Manage projects…', 'manage'], ['Settings…', 'settings']]],
+  ['File', [['New Local Project…', 'new'], ['Remote Projects…', 'clone'], ['Open Folder…', 'open'], ['Import file…', 'import'], ['Print…', 'print'], '-', ['Open Local Fossil UI', 'fossilui'], ['Open Remote Fossil UI', 'remoteui'], ['Open in browser', 'browser'], '-', ['My account…', 'signin'], ['Manage projects…', 'manage'], ['Settings…', 'settings']]],
   ['View', [['Start screen', 'home'], '-', ['English', 'lang-en'], ['Français', 'lang-fr'], ['Русский', 'lang-ru'], ['العربية', 'lang-ar'], ['Español', 'lang-es'], '-', ['System', 'theme-system'], ['Light', 'theme-light'], ['Dark', 'theme-dark']]],
   ['Sites', [['www', 'site-www'], ['Hub', 'site-fossil'], ['Request access page', 'site-access'], ['Administration', 'site-admin'], ['Console (edit files)', 'site-console'], ['Create a project on the server', 'site-new'], ["ConfigMagic's own project", 'site-project'], ['resdigita.com', 'site-editor']]],
   ['Help', [['Documentation', 'docs'], ['The ConfigMagic sites', 'sites'], ['Source code', 'source'], '-', ['Check for updates now', 'update'], ['About ConfigMagic', 'about']]],

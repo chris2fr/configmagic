@@ -123,7 +123,7 @@ La interfaz está en inglés, francés, ruso, árabe (desde la versión 0.3.0 en
 
 ## Imprimir, compartir, invitar
 
-En un proyecto abierto, el icono de impresora abre la ventana de impresión de su sistema (que también puede guardar en PDF); lo que está leyendo se imprime en negro sobre blanco, sin los controles. El icono de compartir envía por correo la dirección de esa vista en el servidor, la copia o la pasa a otra aplicación: solo se abre para quienes pueden leer el proyecto.
+En un proyecto abierto, el icono de impresora (o Ctrl+P, ⌘P en Mac) abre la ventana de impresión de su sistema (que también puede guardar en PDF); lo que está leyendo se imprime en negro sobre blanco, sin los controles. El icono de compartir envía por correo la dirección de esa vista en el servidor, la copia o la pasa a otra aplicación: solo se abre para quienes pueden leer el proyecto.
 
 Quienes administran el proyecto encuentran también **Invitar…**. Escriba nombres o direcciones de correo; un nombre solo recibe el dominio de su propia dirección. Cada persona recibe una cuenta de **Lector** o **Desarrollador** (una cuenta existente conserva su rol) y después se abre su programa de correo con el mensaje para enviar.
 

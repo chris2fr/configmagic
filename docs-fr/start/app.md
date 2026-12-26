@@ -124,7 +124,7 @@ L'interface existe en anglais, en français, en russe et, à partir de la versio
 
 ## Imprimer, partager, inviter
 
-Dans un projet ouvert, l’icône d’imprimante ouvre la fenêtre d’impression de votre système (qui sait aussi enregistrer en PDF) ; ce que vous lisez s’imprime en noir sur blanc, sans les commandes. L’icône de partage envoie par e-mail l’adresse de cette vue sur le serveur, la copie ou la passe à une autre application : elle ne s’ouvre que pour les personnes qui peuvent lire le projet.
+Dans un projet ouvert, l’icône d’imprimante (ou Ctrl+P, ⌘P sur Mac) ouvre la fenêtre d’impression de votre système (qui sait aussi enregistrer en PDF) ; ce que vous lisez s’imprime en noir sur blanc, sans les commandes. L’icône de partage envoie par e-mail l’adresse de cette vue sur le serveur, la copie ou la passe à une autre application : elle ne s’ouvre que pour les personnes qui peuvent lire le projet.
 
 Les administrateurs du projet y trouvent aussi **Inviter…**. Saisissez des noms ou des adresses e-mail ; un nom seul reçoit le domaine de votre propre adresse. Chaque personne reçoit un compte de **Lecteur** ou de **Développeur** (un compte existant garde son rôle), puis votre messagerie s’ouvre avec le message à envoyer.
 

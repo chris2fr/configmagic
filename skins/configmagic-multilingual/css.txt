@@ -307,7 +307,10 @@ body.chat.chat-only-mode > .cm-bar { display: none; }
 /* on paper: the page alone, in black on white, without menus or buttons */
 @media print {
   html, body { background: #fff !important; color: #000 !important; }
-  .cm-bar, .cm-foot, .header, .mainmenu, .submenu, #hbdrop, .footer, .cm-chat, .content form button, .content input[type=submit], .content input[type=button], .copy-button, .timelineModernDetail { display: none !important; }
+  .cm-bar, .cm-foot, .header .status, .mainmenu, .submenu, #hbdrop, .footer, .cm-chat, .content form button, .content input[type=submit], .content input[type=button], .copy-button, .timelineModernDetail { display: none !important; }
+  /* the project's name and the page's title head the paper */
+  .header { display: block !important; background: #fff !important; color: #000 !important; margin: 0 0 1rem !important; padding: 0 0 .4rem !important; border-bottom: 1px solid #999 !important; }
+  .header .title, .header .title * { color: #000 !important; background: transparent !important; text-align: start; }
   .content { margin: 0 !important; padding: 0 !important; max-width: none !important; background: #fff !important; color: #000 !important; }
   .content * { color: #000 !important; background-color: transparent !important; box-shadow: none !important; }
   .content pre, .content code { white-space: pre-wrap !important; overflow-wrap: anywhere; }
