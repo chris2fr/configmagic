@@ -43,6 +43,37 @@ func (a *App) SyncStatus(group string) (core.SyncState, error) {
 	return core.SyncStatus(d), nil
 }
 
+// CheckVersion asks now, at the person's request.
+func (a *App) CheckVersion() (map[string]any, error) {
+	v, err := core.LatestRelease(appVersion())
+	return map[string]any{"version": v}, err
+}
+
+// SelfUpdate brings the app to the latest release. The installer, or the new app, is started
+// and this one closes.
+func (a *App) SelfUpdate() (core.Updated, error) {
+	u, err := core.SelfUpdate(appVersion(), true)
+	if err != nil || u.Manual != "" {
+		return u, err
+	}
+	next := u.Installer
+	if next == "" {
+		if next, err = os.Executable(); err != nil {
+			return u, err
+		}
+		// Linux says so of a program that was replaced while running
+		next = strings.TrimSuffix(next, " (deleted)")
+	}
+	if err := core.RunAfterQuit(next); err != nil {
+		return u, err
+	}
+	go func() {
+		time.Sleep(500 * time.Millisecond) // the answer reaches the window first
+		runtime.Quit(a.ctx)
+	}()
+	return u, nil
+}
+
 // NewVersion names a release newer than this program, or nothing.
 func (a *App) NewVersion() map[string]any {
 	return map[string]any{"version": core.NewerVersion(appVersion())}

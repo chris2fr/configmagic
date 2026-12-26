@@ -363,6 +363,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <select id="s-sync"><option value="0">Off</option><option value="5">Every 5 minutes</option><option value="15">Every 15 minutes</option><option value="30">Every 30 minutes</option><option value="60">Every hour</option></select>
   <p class="hint">For projects with auto-sync on, while ConfigMagic is open. Also sends wiki pages, tickets and forum posts.</p>
   <label><input type="checkbox" id="s-update"> Tell me when a new version is out</label>
+  <button type="button" id="s-updatenow">Check for updates now</button>
   <p class="hint">Asks GitHub for the latest release at most once a day. Nothing about you or your projects is sent.</p>
   <label><input type="checkbox" id="s-inventory"> CMDB (alpha)</label>
   <p class="hint">Adds a CMDB screen to Local, on this computer’s copy: computers, servers, changes and more. Still being tried out.</p>
@@ -538,7 +539,8 @@ const desktopCalls = {
   prefs: (A, p, post) => post ? A.SetPrefs(p.opener || '', p.work_root || '', p.fossil_path || '', p.admin_url || '', p.clone_server || '', +p.sync_minutes || 0, p.no_update_check === '1', p.inventory === '1', p.orders === '1', p.websocket === '1') : A.Prefs(),
   socketoffer: A => A.SocketOffered(),
   syncstatus: (A, p) => A.SyncStatus(p.group),
-  newversion: (A) => A.NewVersion(),
+  newversion: (A, p) => p.now ? A.CheckVersion() : A.NewVersion(),
+  selfupdate: A => A.SelfUpdate(),
   ssohosts: (A, p) => A.SSOHosts(),
   ssologin: (A, p) => A.SSOLogin(p.body.address, p.body.issuer, p.body.client_id, p.body.fossil_user, p.body.fossil_password),
   ssoprogress: (A, p) => A.SSOProgress(),
@@ -2535,12 +2537,23 @@ async function showSyncState(name) {
   syncFailed = !!s.error && !away; markRemote();
   showSyncState.t = setTimeout(() => showSyncState(name), 30000);
 }
+let newVersion = '';
+function showNewVersion(v) {
+  newVersion = v || '';
+  $('newver').hidden = !newVersion;
+  if (newVersion) $('newver').textContent = t('New version available:') + ' ' + newVersion;
+}
 async function checkNewVersion() {
-  try {
-    const r = await api('newversion');
-    $('newver').hidden = !r.version;
-    if (r.version) $('newver').textContent = t('New version available:') + ' ' + r.version;
-  } catch { /* no notice */ }
+  try { showNewVersion((await api('newversion')).version); } catch { /* no notice */ }
+}
+// the program brings itself up to date, after the person says so
+async function installUpdate() {
+  if (!await sure(t('Download and install this version now? ConfigMagic then restarts.') + ' ' + newVersion, t('Install'))) return;
+  toast('Downloading the new version…');
+  const r = await api('selfupdate', {}, true);
+  if (r.manual && /^https:/.test(r.manual)) return openURL(r.manual);
+  if (r.manual) return sure(t('To update, run this command in a terminal:') + ' ' + r.manual, 'OK');
+  toast(r.installer ? 'The installer is opening.' : 'Updated. Restart ConfigMagic to use the new version.');
 }
 async function openManage() {
   const gs = await api('groups');
@@ -2841,7 +2854,15 @@ $('si-cancel').onclick = guard(async () => { siShow(await api('ssocancel', {}, t
 
 async function openAbout() { const v = await api('prefs'); $('about-version').textContent = t('Version') + ' ' + v.version; $('about').showModal(); }
 $('about-close').onclick = () => $('about').close();
-$('newver').onclick = () => openURL('https://www.configmagic.com/' + (lang === 'fr' ? 'fr' : 'en') + '/download/');
+$('newver').onclick = guard(installUpdate);
+$('s-updatenow').onclick = guard(async () => {
+  const v = (await api('newversion', { now: '1' })).version;
+  showNewVersion(v);
+  if (!v) return toast('You have the latest version.');
+  $('settings').close();
+  await installUpdate();
+});
+setInterval(checkNewVersion, 6 * 3600 * 1000);
 checkNewVersion();
 $('about-site').onclick = e => { e.preventDefault(); doAction('docs'); };
 $('about-sites').onclick = e => { e.preventDefault(); doAction('sites'); };

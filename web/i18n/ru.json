@@ -775,5 +775,13 @@
   "%s Home": "Главная: %s",
   "This project has no front page yet: a wiki page named “index” is shown here.": "У этого проекта пока нет главной страницы: здесь показывается вики-страница с именем «index».",
   "Chat with the others on this project, on the server": "Чат с другими участниками этого проекта, на сервере",
-  "This needs ConfigMagic on your computer.": "Для этого нужен ConfigMagic на вашем компьютере."
+  "This needs ConfigMagic on your computer.": "Для этого нужен ConfigMagic на вашем компьютере.",
+  "Download and install this version now? ConfigMagic then restarts.": "Скачать и установить эту версию сейчас? Затем ConfigMagic перезапустится.",
+  "Install": "Установить",
+  "Downloading the new version…": "Загрузка новой версии…",
+  "To update, run this command in a terminal:": "Для обновления выполните в терминале команду:",
+  "The installer is opening.": "Открывается установщик.",
+  "Updated. Restart ConfigMagic to use the new version.": "Обновлено. Перезапустите ConfigMagic, чтобы использовать новую версию.",
+  "Check for updates now": "Проверить обновления сейчас",
+  "You have the latest version.": "У вас последняя версия."
 }

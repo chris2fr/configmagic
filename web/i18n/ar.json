@@ -775,5 +775,13 @@
   "%s Home": "الصفحة الرئيسية: %s",
   "This project has no front page yet: a wiki page named “index” is shown here.": "ليس لهذا المشروع صفحة رئيسية بعد: تظهر هنا صفحة الويكي المسماة «index».",
   "Chat with the others on this project, on the server": "الدردشة مع الآخرين في هذا المشروع، على الخادم",
-  "This needs ConfigMagic on your computer.": "يتطلب هذا ConfigMagic على حاسوبك."
+  "This needs ConfigMagic on your computer.": "يتطلب هذا ConfigMagic على حاسوبك.",
+  "Download and install this version now? ConfigMagic then restarts.": "تنزيل هذا الإصدار وتثبيته الآن؟ ثم يُعاد تشغيل ConfigMagic.",
+  "Install": "تثبيت",
+  "Downloading the new version…": "جارٍ تنزيل الإصدار الجديد…",
+  "To update, run this command in a terminal:": "للتحديث نفّذ هذا الأمر في الطرفية:",
+  "The installer is opening.": "يجري فتح برنامج التثبيت.",
+  "Updated. Restart ConfigMagic to use the new version.": "تم التحديث. أعد تشغيل ConfigMagic لاستخدام الإصدار الجديد.",
+  "Check for updates now": "التحقق من التحديثات الآن",
+  "You have the latest version.": "لديك أحدث إصدار."
 }

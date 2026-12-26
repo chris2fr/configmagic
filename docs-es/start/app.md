@@ -121,6 +121,10 @@ La interfaz está en inglés, francés, ruso, árabe (desde la versión 0.3.0 en
 
 **«Acceso denegado» al clonar o sincronizar.** El servidor respondió, pero no para usted. La aplicación muestra a quién vio (su correo y cuenta de Fossil, por su sesión), qué se rechazó (leer, copiar, enviar cambios) y una solicitud preparada. **Copie la solicitud** y envíela a quien lleva ese servidor, que le añadirá en el [sitio de administración](../admin/site.md). Si en cambio dice que la sesión no se aceptó, use **Mi cuenta** de nuevo y compruebe su contraseña de Fossil si guarda una.
 
+## Actualizaciones
+
+La aplicación busca una versión nueva una vez al día (se puede desactivar en **Ajustes**) y muestra que hay una versión nueva. Púlselo, o **Ajustes → Buscar actualizaciones ahora**: la versión se descarga de GitHub, se comprueba con su lista de sumas y se instala. En Windows se abre el instalador; en Linux el programa se sustituye y se reinicia. Donde no es posible (copia portátil en Windows, instalación para todos los usuarios en Linux, macOS), recibe la página de descarga o la orden que hay que ejecutar. La aplicación Android hace lo mismo, con el instalador de Android.
+
 ## En el navegador
 
 `https://hub.configmagic.com/app/` (desde la v0.4.6) es la misma interfaz para sus proyectos del Hub, sin instalar nada: el lado **Remoto** y el **Chat**. Lo que necesita una copia en su equipo no está.

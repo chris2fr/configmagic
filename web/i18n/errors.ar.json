@@ -151,5 +151,12 @@
  "no Hub is set: set one in ConfigMagic Settings": "لم يُعيَّن Hub: عيّنه في إعدادات ConfigMagic",
  "sign in to the Hub first (My account)": "سجّل الدخول إلى Hub أولًا (حسابي)",
  "the Hub could not be asked": "تعذر سؤال Hub",
- "the server did not say whether the message arrived: look before sending it again": "لم يُفد الخادم بوصول الرسالة: تحقّق قبل إرسالها مرة أخرى"
+ "the server did not say whether the message arrived: look before sending it again": "لم يُفد الخادم بوصول الرسالة: تحقّق قبل إرسالها مرة أخرى",
+  "this build is not a release: it does not update itself": "هذه النسخة ليست إصدارًا منشورًا: لا تحدّث نفسها",
+  "GitHub did not name the latest release (it answered %d)": "لم يذكر GitHub أحدث إصدار (أجاب %s)",
+  "there is no newer version": "لا يوجد إصدار أحدث",
+  "GitHub did not send %s (it answered %d)": "لم يرسل GitHub %s (أجاب %s)",
+  "the release %s has no %s": "الإصدار %s لا يحتوي على %s",
+  "the download of %s does not match its checksum": "تنزيل %s لا يطابق مجموع التحقق",
+  "the archive does not hold the program": "لا يحتوي الأرشيف على البرنامج"
 }

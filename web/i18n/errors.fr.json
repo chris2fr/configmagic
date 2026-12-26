@@ -151,5 +151,12 @@
  "no Hub is set: set one in ConfigMagic Settings": "aucun Hub n’est choisi : choisissez-en un dans les réglages de ConfigMagic",
  "sign in to the Hub first (My account)": "connectez-vous d’abord au Hub (Mon compte)",
  "the Hub could not be asked": "impossible d’interroger le Hub",
- "the server did not say whether the message arrived: look before sending it again": "le serveur n’a pas dit si le message est arrivé : vérifiez avant de le renvoyer"
+ "the server did not say whether the message arrived: look before sending it again": "le serveur n’a pas dit si le message est arrivé : vérifiez avant de le renvoyer",
+  "this build is not a release: it does not update itself": "cette version n’est pas une version publiée : elle ne se met pas à jour",
+  "GitHub did not name the latest release (it answered %d)": "GitHub n’a pas indiqué la dernière version (réponse %s)",
+  "there is no newer version": "il n’y a pas de version plus récente",
+  "GitHub did not send %s (it answered %d)": "GitHub n’a pas envoyé %s (réponse %s)",
+  "the release %s has no %s": "la version %s ne contient pas %s",
+  "the download of %s does not match its checksum": "le téléchargement de %s ne correspond pas à sa somme de contrôle",
+  "the archive does not hold the program": "l’archive ne contient pas le programme"
 }

@@ -151,5 +151,12 @@
  "no Hub is set: set one in ConfigMagic Settings": "Hub не задан: укажите его в настройках ConfigMagic",
  "sign in to the Hub first (My account)": "сначала войдите в Hub (Моя учётная запись)",
  "the Hub could not be asked": "не удалось обратиться к Hub",
- "the server did not say whether the message arrived: look before sending it again": "сервер не сообщил, дошло ли сообщение: проверьте, прежде чем отправлять снова"
+ "the server did not say whether the message arrived: look before sending it again": "сервер не сообщил, дошло ли сообщение: проверьте, прежде чем отправлять снова",
+  "this build is not a release: it does not update itself": "это не выпущенная версия: она не обновляется сама",
+  "GitHub did not name the latest release (it answered %d)": "GitHub не назвал последнюю версию (ответ %s)",
+  "there is no newer version": "более новой версии нет",
+  "GitHub did not send %s (it answered %d)": "GitHub не прислал %s (ответ %s)",
+  "the release %s has no %s": "в версии %s нет %s",
+  "the download of %s does not match its checksum": "загрузка %s не совпадает с контрольной суммой",
+  "the archive does not hold the program": "в архиве нет программы"
 }

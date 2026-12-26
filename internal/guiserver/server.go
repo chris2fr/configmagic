@@ -322,9 +322,18 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("/api/templates", s.guard(func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, core.Templates(r.URL.Query().Get("lang")), nil)
 	}))
-	mux.HandleFunc("/api/newversion", s.guard(func(w http.ResponseWriter, _ *http.Request) {
+	mux.HandleFunc("/api/newversion", s.guard(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("now") == "1" {
+			v, err := core.LatestRelease(Version)
+			writeJSON(w, map[string]any{"version": v}, err)
+			return
+		}
 		writeJSON(w, map[string]any{"version": core.NewerVersion(Version)}, nil)
 	}))
+	mux.HandleFunc("/api/selfupdate", s.guard(mustPost(func(w http.ResponseWriter, _ *http.Request) {
+		u, err := core.SelfUpdate(Version, false)
+		writeJSON(w, u, err)
+	})))
 	mux.HandleFunc("/api/sync", s.guard(mustPost(s.withGroup(func(d string, r *http.Request) (any, error) {
 		verb := r.URL.Query().Get("verb")
 		if verb == "" {

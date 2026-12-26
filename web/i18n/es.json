@@ -775,5 +775,13 @@
   "%s Home": "Inicio de %s",
   "This project has no front page yet: a wiki page named “index” is shown here.": "Este proyecto aún no tiene página de inicio: aquí se muestra una página wiki llamada «index».",
   "Chat with the others on this project, on the server": "Charlar con los demás de este proyecto, en el servidor",
-  "This needs ConfigMagic on your computer.": "Para esto hace falta ConfigMagic en su equipo."
+  "This needs ConfigMagic on your computer.": "Para esto hace falta ConfigMagic en su equipo.",
+  "Download and install this version now? ConfigMagic then restarts.": "¿Descargar e instalar ahora esta versión? Después ConfigMagic se reinicia.",
+  "Install": "Instalar",
+  "Downloading the new version…": "Descargando la versión nueva…",
+  "To update, run this command in a terminal:": "Para actualizar, ejecute esta orden en un terminal:",
+  "The installer is opening.": "Se está abriendo el instalador.",
+  "Updated. Restart ConfigMagic to use the new version.": "Actualizado. Reinicie ConfigMagic para usar la versión nueva.",
+  "Check for updates now": "Buscar actualizaciones ahora",
+  "You have the latest version.": "Tiene la última versión."
 }
