@@ -58,6 +58,12 @@ func (s *Server) siteAccount(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, answer)
 }
 
+// ownOrigin says whether u is an address of the hub itself, which serves a website too (/www/).
+func (s *Server) ownOrigin(u *url.URL) bool {
+	own, err := url.Parse(s.cfg.PublicURL)
+	return err == nil && own.Host != "" && u.Scheme == own.Scheme && strings.EqualFold(u.Host, own.Host)
+}
+
 // siteLogin sends a signed-in person back to the page of the website they came from.
 func (s *Server) siteLogin(w http.ResponseWriter, r *http.Request) {
 	back := r.URL.Query().Get("back")
@@ -65,7 +71,7 @@ func (s *Server) siteLogin(w http.ResponseWriter, r *http.Request) {
 	// only to a page of this server (where its projects' pages are) or of a website that was
 	// named, or this would send people anywhere
 	here := err == nil && u.Scheme == "" && u.Host == "" && strings.HasPrefix(back, "/") && !strings.HasPrefix(back, "//")
-	if err != nil || u.User != nil || strings.ContainsAny(back, "\\\r\n") || (!here && !slices.Contains(s.cfg.WebsiteOrigins, u.Scheme+"://"+u.Host)) {
+	if err != nil || u.User != nil || strings.ContainsAny(back, "\\\r\n") || (!here && !s.ownOrigin(u) && !slices.Contains(s.cfg.WebsiteOrigins, u.Scheme+"://"+u.Host)) {
 		http.Error(w, "This address is not one of the project's websites.", http.StatusBadRequest)
 		return
 	}

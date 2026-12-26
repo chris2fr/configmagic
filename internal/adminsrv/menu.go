@@ -148,5 +148,5 @@ func (s *Server) appLanding(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
-	_, _ = w.Write([]byte(pagestyle.Page(r.Host, r.URL.Path, lang, t["title"], b.String())))
+	_, _ = w.Write([]byte(pagestyle.PageFor(r, lang, t["title"], b.String(), pagestyle.Account{Email: email, SignIn: "/app/?signin=1"})))
 }

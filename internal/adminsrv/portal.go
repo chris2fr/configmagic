@@ -47,5 +47,5 @@ func (s *Server) adminPortal(w http.ResponseWriter, r *http.Request, email strin
 	b.WriteString(`<p><a href="/admin/permissions">` + words["ask"] + `</a> · <a href="/hub/">` + words["hubpage"] + `</a></p>`)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
-	_, _ = w.Write([]byte(pagestyle.Page(r.Host, r.URL.Path, lang, words["title"], b.String())))
+	_, _ = w.Write([]byte(pagestyle.PageFor(r, lang, words["title"], b.String(), pagestyle.Account{Email: email})))
 }

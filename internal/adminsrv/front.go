@@ -321,8 +321,6 @@ func (s *Server) frontHomePage(w http.ResponseWriter, r *http.Request, email str
 	b.WriteString(s.hubMenu("/hub/", email, lang))
 	if email == "" {
 		b.WriteString(`<p><a class="big" href="/?signin=1">` + words["signin"] + `</a></p>`)
-	} else {
-		b.WriteString(`<p class="muted">` + html.EscapeString(email) + ` · <a href="/logout">` + words["signout"] + `</a></p>`)
 	}
 	if s.appSignIn() != "" {
 		b.WriteString(`<p><a href="configmagic://connect?server=` + html.EscapeString(url.QueryEscape(s.cfg.PublicURL)) + `">` + words["app"] + `</a></p>`)
@@ -367,7 +365,7 @@ func (s *Server) frontHomePage(w http.ResponseWriter, r *http.Request, email str
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
-	_, _ = w.Write([]byte(pagestyle.Page(r.Host, r.URL.Path, lang, firstOr(s.cfg.Discovery.Name, "ConfigMagic"), b.String())))
+	_, _ = w.Write([]byte(pagestyle.PageFor(r, lang, firstOr(s.cfg.Discovery.Name, "ConfigMagic"), b.String(), pagestyle.Account{Email: email, SignIn: "/?signin=1"})))
 }
 
 // fossilHref is the link to a project from a page of this server.

@@ -419,7 +419,7 @@ func (s *Server) sitePage(w http.ResponseWriter, r *http.Request, c *siteCache, 
 	h.Set("Cache-Control", "no-cache")
 	h.Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 	w.WriteHeader(code)
-	_, _ = w.Write([]byte(pagestyle.Page(r.Host, r.URL.Path, shown, title, siteStyle+s.hubMenu("/www/", email, shown)+others+`<nav class="site-menu">`+menu+`</nav><article class="site-page">`+body+`</article>`)))
+	_, _ = w.Write([]byte(pagestyle.PageFor(r, shown, title, siteStyle+s.hubMenu("/www/", email, shown)+others+`<nav class="site-menu">`+menu+`</nav><article class="site-page">`+body+`</article>`, pagestyle.Account{Email: email, SignIn: "/?signin=1"})))
 }
 
 // hasWebsite says whether /www/ has something to show.

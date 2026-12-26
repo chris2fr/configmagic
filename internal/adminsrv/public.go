@@ -90,7 +90,8 @@ func (s *Server) publicPage(w http.ResponseWriter, r *http.Request) {
 	b.WriteString(`</ul>`)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
-	_, _ = w.Write([]byte(pagestyle.Page(r.Host, r.URL.Path, pagestyle.LangFor(w, r), "Public", b.String())))
+	email, _ := s.identity(r)
+	_, _ = w.Write([]byte(pagestyle.PageFor(r, pagestyle.LangFor(w, r), "Public", b.String(), pagestyle.Account{Email: email, SignIn: "/?signin=1"})))
 }
 
 // wwwHandler serves a built static site: files only, no folder listings, its own 404 page.
