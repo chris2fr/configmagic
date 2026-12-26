@@ -34,7 +34,7 @@
     <string name="req_to">Demande pour %s</string>
     <string name="not_found">Le serveur n’a pas de page à cette adresse</string>
     <string name="nothing">Rien ici pour l’instant.</string>
-    <string name="server_old">Le serveur ne propose pas encore ceci : configmagic-server doit être mis à jour.</string>
+    <string name="server_old">Le serveur ne propose pas encore ceci : configmagic-hub doit être mis à jour.</string>
     <string name="added">ajouté</string>
     <string name="changed">modifié</string>
     <string name="deleted">supprimé</string>

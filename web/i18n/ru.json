@@ -557,7 +557,7 @@
   "Newest first": "Сначала новые",
   "By name": "По названию",
   "Your account does not have the chat on this project (Fossil’s right C).": "У вашей учётной записи нет чата в этом проекте (право C в Fossil).",
-  "The server cannot show the chat here yet: it needs configmagic-server v0.3.0 or later.": "Сервер пока не может показать здесь чат: нужен configmagic-server v0.3.0 или новее.",
+  "The server cannot show the chat here yet: it needs configmagic-hub v0.3.0 or later.": "Сервер пока не может показать здесь чат: нужен configmagic-hub v0.3.0 или новее.",
   "Open the chat in the browser": "Открыть чат в браузере",
   "Open in configmagic.com/admin": "Открыть в configmagic.com/admin",
   "Changes the repository file on this computer only: syncing does not carry the skin to the server.": "Изменяет только файл репозитория на этом компьютере: синхронизация не переносит оформление на сервер.",

@@ -557,7 +557,7 @@
  "Newest first": "الأحدث أولًا",
  "By name": "حسب الاسم",
  "Your account does not have the chat on this project (Fossil’s right C).": "ليست لحسابك الدردشة في هذا المشروع (صلاحية C في Fossil).",
- "The server cannot show the chat here yet: it needs configmagic-server v0.3.0 or later.": "لا يستطيع الخادم عرض الدردشة هنا بعد: يلزم configmagic-server بالإصدار 0.3.0 أو أحدث.",
+ "The server cannot show the chat here yet: it needs configmagic-hub v0.3.0 or later.": "لا يستطيع الخادم عرض الدردشة هنا بعد: يلزم configmagic-hub بالإصدار 0.3.0 أو أحدث.",
  "Open the chat in the browser": "فتح الدردشة في المتصفح",
  "Open in configmagic.com/admin": "فتح في configmagic.com/admin",
  "Changes the repository file on this computer only: syncing does not carry the skin to the server.": "يغيّر ملف المستودع على هذا الحاسوب فقط: لا تنقل المزامنة المظهر إلى الخادم.",

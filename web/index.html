@@ -1206,7 +1206,7 @@ async function drawBase(quiet = false) {
   view.oninput = view.onchange = e => { e.target.dataset.touched = '1'; };
   if (admin) { view.replaceChildren(); return; }
   if (page.p === 'chat' && !mine.can.chat) {
-    view.replaceChildren(note('chat' in mine.can ? t('Your account does not have the chat on this project (Fossil’s right C).') : t('The server cannot show the chat here yet: it needs configmagic-server v0.3.0 or later.')),
+    view.replaceChildren(note('chat' in mine.can ? t('Your account does not have the chat on this project (Fossil’s right C).') : t('The server cannot show the chat here yet: it needs configmagic-hub v0.3.0 or later.')),
       btn(t('Open the chat in the browser'), () => openURL(mine.remote.replace(/\/+$/, '') + '/chat')));
     return;
   }

@@ -556,7 +556,7 @@
   "Newest first": "Más recientes primero",
   "By name": "Por nombre",
   "Your account does not have the chat on this project (Fossil’s right C).": "Su cuenta no tiene acceso al chat en este proyecto (permiso C de Fossil).",
-  "The server cannot show the chat here yet: it needs configmagic-server v0.3.0 or later.": "El servidor aún no puede mostrar el chat aquí: necesita configmagic-server v0.3.0 o posterior.",
+  "The server cannot show the chat here yet: it needs configmagic-hub v0.3.0 or later.": "El servidor aún no puede mostrar el chat aquí: necesita configmagic-hub v0.3.0 o posterior.",
   "Open the chat in the browser": "Abrir el chat en el navegador",
   "Open in configmagic.com/admin": "Abrir en configmagic.com/admin",
   "Changes the repository file on this computer only: syncing does not carry the skin to the server.": "Cambia solo el archivo de repositorio de este ordenador: la sincronización no lleva el tema al servidor.",

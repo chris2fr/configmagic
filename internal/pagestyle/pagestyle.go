@@ -132,5 +132,5 @@ func versionLine() string {
 	if Version == "" {
 		return ""
 	}
-	return `<p class="muted"><small>configmagic-server ` + html.EscapeString(Version) + `</small></p>`
+	return `<p class="muted"><small>configmagic-hub ` + html.EscapeString(Version) + `</small></p>`
 }
