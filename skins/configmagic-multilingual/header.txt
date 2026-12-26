@@ -133,7 +133,7 @@
     # the Hub's own project, seen through the Hub: the Hub's menu in place of a project's
     set cm_hub [getParameter CM_HUB ""]
     if {$cm_hub ne ""} {
-      html "<a href='/www/' title='$t_home' aria-label='$t_home'>&#8962;</a><a href='/hub/'>Hub</a><a href='/app/'>App</a>"
+      html "<span class='cm-hubmark' hidden></span><a href='/www/' title='$t_home' aria-label='$t_home'>&#8962;</a><a href='/hub/'>Hub</a><a href='/app/'>App</a>"
       if {[hascap j]} { menulink /wiki?name=Welcome "Hub Wiki" }
       if {[hascap r]} { menulink /reportlist "Hub Tickets" }
       if {[hascap 2]} { menulink /forum "Hub Forum" }

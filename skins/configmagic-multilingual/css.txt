@@ -323,3 +323,9 @@ body.chat.chat-only-mode > .cm-bar { display: none; }
 .cm-latest .cm-projects { grid-column: 1 / -1; }
 .cm-latest .cm-projects li { white-space: normal; }
 .cm-latest .cm-projects small { opacity: .75; }
+
+/* The Hub's own project: the same theme in teal, so that it is not taken for one of the projects. */
+body:has(.cm-hubmark) { --bar: #083f3b; --head: #0c5f59; }
+body:has(.cm-hubmark) .project-name { color: #c7f0ea; }
+body:has(.cm-hubmark) .mainmenu { background: #0e6f68; }
+body:has(.cm-hubmark) .mainmenu a:hover, body:has(.cm-hubmark) .mainmenu a.active { background: #083f3b; color: #fff; }
