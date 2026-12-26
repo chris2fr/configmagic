@@ -13,7 +13,7 @@ import (
 	"github.com/chris2fr/configmagic/internal/pagestyle"
 )
 
-const menuStyle = `<style>nav.hub-menu{display:flex;flex-wrap:wrap;gap:.25rem 1.1rem;max-width:none;border-bottom:1px solid var(--line);padding-bottom:.6rem;margin-bottom:1rem}nav.hub-menu b{font-weight:700}nav.hub-menu details{position:relative;margin-left:auto}nav.hub-menu summary{cursor:pointer;list-style:none}nav.hub-menu details>div{position:absolute;right:0;z-index:5;display:flex;flex-direction:column;gap:.4rem;white-space:nowrap;background:Canvas;color:CanvasText;border:1px solid var(--line);border-radius:.4rem;padding:.6rem .9rem}@media print{nav.hub-menu{display:none}}</style>`
+const menuStyle = `<style>p.hub-own{display:flex;flex-wrap:wrap;gap:.5rem}p.hub-own a{border:1px solid var(--line);border-radius:.5rem;padding:.55rem .9rem;text-decoration:none;background:var(--card)}p.hub-own a.chat{background:var(--accent);border-color:var(--accent);color:#fff}nav.hub-menu{display:flex;flex-wrap:wrap;gap:.25rem 1.1rem;max-width:none;border-bottom:1px solid var(--line);padding-bottom:.6rem;margin-bottom:1rem}nav.hub-menu b{font-weight:700}nav.hub-menu details{position:relative;margin-left:auto}nav.hub-menu summary{cursor:pointer;list-style:none}nav.hub-menu details>div{position:absolute;right:0;z-index:5;display:flex;flex-direction:column;gap:.4rem;white-space:nowrap;background:Canvas;color:CanvasText;border:1px solid var(--line);border-radius:.4rem;padding:.6rem .9rem}@media print{nav.hub-menu{display:none}}</style>`
 
 // Home is a house; the others keep one name in every language.
 var homeWord = map[string]string{"en": "Home", "fr": "Accueil", "es": "Inicio", "ru": "Главная"}
@@ -117,6 +117,17 @@ func (s *Server) appLanding(w http.ResponseWriter, r *http.Request) {
 	download := "https://www.configmagic.com/" + site + "/download/"
 	var b strings.Builder
 	b.WriteString(s.hubMenu("/app/", email, lang))
+	if signed && s.hubProject() != "" {
+		b.WriteString(`<p class="hub-own">`)
+		for _, v := range [][2]string{{"wiki", "Hub Wiki"}, {"tickets", "Hub Tickets"}, {"forum", "Hub Forum"}, {"chat", "💬 Hub Chat"}} {
+			class := ""
+			if v[0] == "chat" {
+				class = ` class="chat"`
+			}
+			b.WriteString(`<a` + class + ` href="/hub/` + v[0] + `">` + v[1] + `</a>`)
+		}
+		b.WriteString(`</p>`)
+	}
 	if signed {
 		b.WriteString(`<h2>` + t["yours"] + `</h2><ul class="list">`)
 		n := 0

@@ -326,6 +326,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <nav class="actions" id="appnav" aria-label="Actions">
     <button type="button" data-page="add" id="newbtn" hidden>Projects</button>
     <button type="button" id="biglogin" class="primary" hidden>Log in to Hub</button>
+    <div class="row" id="hubown" hidden><button type="button" data-hub="wiki">Hub Wiki</button><button type="button" data-hub="tickets">Hub Tickets</button><button type="button" data-hub="forum">Hub Forum</button><button type="button" data-hub="chat" class="primary">💬 <span>Hub Chat</span></button></div>
     
     <div class="picks" hidden><div>
       <select id="pick-local" aria-label="Cloned projects"></select>
@@ -769,6 +770,8 @@ function wireStart() {
 // repository or from the server (the same requests the phone app makes) ----
 const BASE_PAGES = [['home', 'Home'], ['tickets', 'Tickets'], ['wiki', 'Wiki'], ['forum', 'Forum'], ['uv', 'Downloads'], ['files', 'Files'], ['history', 'History'], ['branches', 'Branches'], ['tags', 'Tags'], ['cmdb', 'CMDB']];
 const BASE_RIGHT = { uv: 'files', files: 'files', branches: 'files', tags: 'files', tickets: 'tickets', wiki: 'wiki', forum: 'forum', chat: 'chat' };
+// in the browser a project's chat is the app's, apart from the Hub's own
+const chatName = () => document.documentElement.classList.contains('hubown') ? 'Hub Chat' : window.hubCalls ? 'App Chat' : t('Chat');
 let wantView = null; // the view a link asked for, shown once the project has answered
 let base = null, baseSeq = 0, chatTimer = 0, liveSeq = 0, liveOk = false, chatLook = null;
 const el = (tag, attrs = {}, ...kids) => {
@@ -1265,7 +1268,7 @@ const ticketIn = comment => (plain(comment).match(/\b[0-9a-f]{10}\b/) || [''])[0
 const entryRowOf = e => entryRow(e.type === 'w' && /^[+:-]/.test(e.comment) ? `${e.comment.slice(1)} (${t(CHANGES[{ '+': 'added', ':': 'changed', '-': 'removed' }[e.comment[0]]])})` : plain(e.comment) || e.id.slice(0, 10), `${e.date} UTC · ${t(KINDS[e.type] || 'Check-in')} · ${e.user}`, e.type === 'ci' ? () => baseGo({ p: 'checkin', id: e.id }) : e.type === 't' && ticketIn(e.comment) ? () => openTicket(ticketIn(e.comment)) : null);
 const BASE_VIEWS = {
   home: a => [a.description ? el('p', { class: 'lead' }, a.description) : null,
-    base.remote && base.can.chat ? btn('💬 ' + t('Chat'), () => showTab('chat'), { class: 'primary chatbig' }) : null,
+    base.remote && base.can.chat ? btn('💬 ' + chatName(), () => showTab('chat'), { class: 'primary chatbig' }) : null,
     a.latest && a.latest.length ? el('div', { class: 'latest' }, a.latest.map(([p, label, rows]) => el('section', {},
       el('h3', {}, btn(t(label), () => baseSection(p), { class: 'link' })), rowList(rows.map(([title, open]) => el('li', {}, open ? btn(title, open, { class: 'link' }) : el('span', {}, title))))))) : null,
     ...(a.front && !a.front.too_big ? [markdown(a.front.text, a.front.mimetype), a.front.can && a.front.can.wiki_edit ? btn(t('Edit'), () => baseGo({ p: 'editpage', name: a.front.name })) : null]
@@ -1735,7 +1738,7 @@ function showRemoteOnly({ title, remote, note: said, clone, label, needs, file }
     <div class="tabs" role="tablist" aria-label="${t('Project')}">
       <button role="tab" id="tab-server" aria-controls="panel-server"><span>Remote</span></button>
       <button role="tab" id="tab-changes" aria-controls="panel-changes"><span>Local</span></button>
-      <button role="tab" id="tab-chat" aria-controls="panel-chat" hidden><span>Chat</span><b class="mark" id="mark-chat"></b></button>
+      <button role="tab" id="tab-chat" aria-controls="panel-chat" hidden><span>${chatName()}</span><b class="mark" id="mark-chat"></b></button>
     </div>
     <div class="panel" role="tabpanel" id="panel-chat" aria-labelledby="tab-chat" tabindex="0" hidden><div id="chat-base"></div></div>
     <div class="panel" role="tabpanel" id="panel-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
@@ -1858,7 +1861,7 @@ const select = guard(async (name, keep) => {
     <div class="tabs" role="tablist" aria-label="${t('Project')}">
       <button role="tab" id="tab-server" aria-controls="panel-server"><span>Remote</span><b class="mark" id="mark-server"></b></button>
       <button role="tab" id="tab-changes" aria-controls="panel-changes"><span>Local</span></button>
-      <button role="tab" id="tab-chat" aria-controls="panel-chat" hidden><span>Chat</span><b class="mark" id="mark-chat"></b></button>
+      <button role="tab" id="tab-chat" aria-controls="panel-chat" hidden><span>${chatName()}</span><b class="mark" id="mark-chat"></b></button>
     </div>
     <div class="panel" role="tabpanel" id="panel-chat" aria-labelledby="tab-chat" tabindex="0" hidden><div id="chat-base"></div></div>
     <div class="panel" role="tabpanel" id="panel-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
@@ -2528,7 +2531,7 @@ const HINTS = {
   '.me-open': 'Open this project', '[data-me="add"]': 'Start, copy, open or import a project', '[data-me="hubnew"]': 'Ask the Hub for a new project, in your browser',
   '[data-me="site-fossil"]': 'The projects on the server', '[data-me="site-admin"]': 'Accounts, rights and requests', '[data-me="docs"]': 'How to use ConfigMagic',
   '#rsync': 'How this project synchronizes by itself',
-  '#biglogin': 'Sign in, and see your projects on the server', '#hubchange': 'Choose which Hub the app works with',
+  '#biglogin': 'Sign in, and see your projects on the server', '#hubown': 'The wiki, tickets, forum and chat of the Hub itself', '#hubchange': 'Choose which Hub the app works with',
   '#hubtabs [data-vis="public"]': 'Projects on the Hub anyone may read', '#hubtabs [data-vis="protected"]': 'Projects on the Hub shared with a group of people', '#hubtabs [data-vis="private"]': 'Projects on the Hub only named people may see',
   '#hubtabs [data-vis="local"]': 'Projects on this computer, synced with a Hub or not',
   '[data-act="localnew"]': 'Start a new project', '[data-act="open"]': 'Open a project folder already on this computer', '[data-act="import"]': 'Start from a .fossil file you have',
@@ -2847,6 +2850,7 @@ async function signinLabel(hosts) {
   const me = mine.find(h => h.who) || mine[0];
   $('signin-name').textContent = me ? me.who || '' : ''; $('signin-name').hidden = !(me && me.who);
   $('biglogin').hidden = !!me;
+  $('hubown').hidden = !me;
   $('side').classList.toggle('signed', !!me);
   const was = signedIn; signedIn = !!me;
   if (!signedIn && (was || publicList === null)) loadPublic(); else showHubProjects();
@@ -3043,6 +3047,8 @@ $('si-go').onclick = guard(() => signInTo($('si-address').value, $('si-issuer').
 // one press from the start screen: the account page, and the approval in the browser
 $('biglogin').onclick = guard(() => startSignin(signinAt));
 $('hubchange').onclick = guard(() => PROJ.sethub());
+// the Hub's own pages: in the browser app the same window, else the person's browser
+document.querySelectorAll('#hubown [data-hub]').forEach(b => b.onclick = guard(() => { const at = '/hub/' + b.dataset.hub; if (window.hubCalls) location.assign(at); else openURL(new URL(at, cloneBase).href); }));
 $('me-signin').onclick = guard(() => signInTo(siDefaults.server, siDefaults.issuer, siDefaults.client_id));
 $('me-signout').onclick = guard(async () => { await api('ssologout', { host: myHost }, true); toast('Signed out'); await siHosts(); });
 $('si-open').onclick = guard(async () => { await api('ssoopen', {}, true); });

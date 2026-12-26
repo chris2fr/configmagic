@@ -232,6 +232,10 @@
     <string name="download_replace">There is already a download of this name. Replace it?</string>
     <string name="download_too_big">Too big: 20 MB at most.</string>
     <string name="log_in_hub">Log in to Hub</string>
+    <string name="hub_wiki" translatable="false">Hub Wiki</string>
+    <string name="hub_tickets" translatable="false">Hub Tickets</string>
+    <string name="hub_forum" translatable="false">Hub Forum</string>
+    <string name="hub_chat" translatable="false">Hub Chat</string>
     <string name="hub_line">Hub: %s · Change</string>
     <string name="tab_group">Protected</string>
     <string name="recent">Recent projects</string>

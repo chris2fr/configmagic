@@ -1,4 +1,8 @@
 {
+  "Hub Forum": "Hub Forum",
+  "Hub Tickets": "Hub Tickets",
+  "Hub Wiki": "Hub Wiki",
+  "Hub Chat": "Hub Chat",
   "Open in the ConfigMagic app": "Abrir en la aplicación ConfigMagic",
   "Print…": "Imprimir…",
   "Invite…": "Invitar…",
@@ -748,6 +752,7 @@
   "Open this project": "Abrir este proyecto",
   "How to use ConfigMagic": "Cómo usar ConfigMagic",
   "Your account on the Hub": "Su cuenta en el Hub",
+  "The wiki, tickets, forum and chat of the Hub itself": "El wiki, los tickets, el foro y el chat del propio Hub",
   "Log in to Hub": "Iniciar sesión en el Hub",
   "Hub:": "Hub:",
   "Change": "Cambiar",
