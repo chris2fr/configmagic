@@ -28,7 +28,7 @@
       html "<a href='$url'>$label</a>"
     }
   }
-  if {[getParameter CM_ON_HUB ""] ne ""} {
+  if {[string first /f/ $home] == 0 || [string first /hub/fossil $home] == 0} {
     # a Hub's links stay on that Hub, whatever its address
     html "<a href='/www/'>www</a><a href='/hub/'>Hub</a>"
     if {$cm_ours} { html "<a href='/hub/admin/'>Hub Admin</a><a href='/console/'>Console</a>" }

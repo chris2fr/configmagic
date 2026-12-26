@@ -485,9 +485,6 @@ func (s *Server) serveFossilAt(w http.ResponseWriter, r *http.Request, bin, proj
 	if s.cfg.FrontHTTPS {
 		env = append(env, "HTTPS=on")
 	}
-	if s.hub {
-		env = append(env, "CM_ON_HUB=1")
-	}
 	if p := s.hubProject(); p != "" && project == p {
 		who, _ := s.identity(r)
 		env = append(env, "CM_HUB=1", "CM_PROJECTS="+s.th1Projects(strings.ToLower(who)))
