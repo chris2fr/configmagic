@@ -58,7 +58,7 @@ flowchart LR
   hub --> f["/f/&lt;id&gt;<br/>páginas de Fossil, sincronización"]
   hub --> app["/app/&lt;id&gt;<br/>interfaz de la aplicación"]
   hub --> adm["/app/&lt;id&gt;/admin/<br/>cuentas y permisos"]
-  hub --> hadm["/hub-admin/<br/>ConfigMagic"]
+  hub --> hadm["/hub/admin/<br/>ConfigMagic"]
   hub --> con["/console/<br/>editar archivos"]
   f --> repo[("project.fossil")]
   app --> repo

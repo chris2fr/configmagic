@@ -45,7 +45,7 @@ Pour votre propre déploiement, lancez le hub avec `--website-origin https://www
 | `/app/<nom>` | L’interface de l’application pour lui |
 | `/app/<nom>/admin/` | Ses comptes et droits |
 | `/admin/` | Ce que vous administrez : l’entrée de chaque administration |
-| `/hub-admin/` | L’administration de ConfigMagic |
+| `/hub/admin/` | L’administration de ConfigMagic |
 | `/console/`, `/www/` | La console, le site web |
 
 Les anciennes adresses fonctionnent toujours. `?lang=fr` (en, es, ru, ar) choisit une langue, qui est retenue.

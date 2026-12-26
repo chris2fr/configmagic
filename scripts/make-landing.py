@@ -45,7 +45,7 @@ __BAR__</style>
 <p>Choose your language · Choisissez votre langue · Elija su idioma</p>
 <div class="go"><a href="en/" lang="en" hreflang="en">English</a><a href="fr/" lang="fr" hreflang="fr">Français</a><a href="es/" lang="es" hreflang="es">Español</a></div>
 <p><small>__VERSION__</small></p>
-</main><footer class="cm-bar cm-foot cm-line"><nav aria-label="ConfigMagic"><b aria-current="page">www</b><a href="https://hub.configmagic.com/hub/">Hub</a><a href="https://hub.configmagic.com/hub-admin/">Hub Admin</a><a href="https://hub.configmagic.com/console/">Console</a><a href="https://resdigita.com/">resdigita.com</a></nav></footer>
+</main><footer class="cm-bar cm-foot cm-line"><nav aria-label="ConfigMagic"><b aria-current="page">www</b><a href="https://hub.configmagic.com/hub/">Hub</a><a href="https://hub.configmagic.com/hub/admin/">Hub Admin</a><a href="https://hub.configmagic.com/console/">Console</a><a href="https://resdigita.com/">resdigita.com</a></nav></footer>
 <link rel="stylesheet" href="en/css/custom.css">
 <script defer src="en/js/account.js"></script>
 <script>
@@ -82,7 +82,7 @@ __BAR__</style></head>
 <p lang="en">This page does not exist. <a href="/en/">Go to the English site</a>.</p>
 <p lang="fr">Cette page n'existe pas. <a href="/fr/">Aller au site français</a>.</p>
 <p lang="es">Esta página no existe. <a href="/es/">Ir al sitio en español</a>.</p>
-</main><footer class="cm-bar cm-foot cm-line"><nav aria-label="ConfigMagic"><b><a href="https://www.configmagic.com/">www</a></b><a href="https://hub.configmagic.com/hub/">Hub</a><a href="https://hub.configmagic.com/hub-admin/">Hub Admin</a><a href="https://hub.configmagic.com/console/">Console</a><a href="https://resdigita.com/">resdigita.com</a></nav></footer></body></html>
+</main><footer class="cm-bar cm-foot cm-line"><nav aria-label="ConfigMagic"><b><a href="https://www.configmagic.com/">www</a></b><a href="https://hub.configmagic.com/hub/">Hub</a><a href="https://hub.configmagic.com/hub/admin/">Hub Admin</a><a href="https://hub.configmagic.com/console/">Console</a><a href="https://resdigita.com/">resdigita.com</a></nav></footer></body></html>
 """
 
 (site / "index.html").write_text(LANDING.replace("__BAR__", BAR).replace("__VERSION__", html.escape(os.environ.get("SITE_VERSION_LINE", ""))), encoding="utf-8")

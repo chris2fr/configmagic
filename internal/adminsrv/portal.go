@@ -27,9 +27,9 @@ func (s *Server) adminPortal(w http.ResponseWriter, r *http.Request, email strin
 	list, global := s.visible(email)
 	var b strings.Builder
 	// an earlier bookmark of the server pane
-	b.WriteString(`<script>if(location.hash==="#server")location.replace("/hub-admin/#server")</script>`)
+	b.WriteString(`<script>if(location.hash==="#server")location.replace("/hub/admin/#server")</script>`)
 	if global {
-		b.WriteString(`<p><a class="big" href="/hub-admin/">Hub Admin</a></p><p class="muted">` + words["hub"] + `</p>`)
+		b.WriteString(`<p><a class="big" href="/hub/admin/">Hub Admin</a></p><p class="muted">` + words["hub"] + `</p>`)
 	}
 	if len(list) > 0 {
 		title := words["projects"]

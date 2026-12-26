@@ -11,7 +11,7 @@ import (
 // The hub's addresses: a project's name is never at the top level.
 //
 //	/www/ the website          /hub/ the front page        /f/<name> the Fossil project
-//	/app/<name> the app        /app/<name>/admin/ its accounts  /hub-admin/ ConfigMagic itself
+//	/app/<name> the app        /app/<name>/admin/ its accounts  /hub/admin/ ConfigMagic itself
 //	/admin/ the way in to the administrations
 //	/console/  /api/  /auth/  /.well-known/
 //

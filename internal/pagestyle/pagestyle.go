@@ -57,10 +57,10 @@ func Sites(lang, host, path string) string {
 	home := path == "" || path == "/" || path == "/hub/"
 	// on the hub the section is part of where we are
 	if host == "hub.configmagic.com" {
-		if sec, rest, _ := strings.Cut(strings.TrimPrefix(path, "/"), "/"); sec == "admin" || sec == "hub-admin" || sec == "console" {
-			if sec == "hub-admin" {
-				sec = "admin"
-			}
+		if after, ok := strings.CutPrefix(path, "/hub/admin"); ok { // Hub Admin
+			path = "/admin" + after
+		}
+		if sec, rest, _ := strings.Cut(strings.TrimPrefix(path, "/"), "/"); sec == "admin" || sec == "console" {
 			host, home = host+"/"+sec, rest == "" || rest == "permissions"
 		}
 	}
@@ -68,7 +68,7 @@ func Sites(lang, host, path string) string {
 	for _, s := range [][3]string{
 		{"www", www, "www.configmagic.com"},
 		{"Hub", "https://hub.configmagic.com/hub/", "hub.configmagic.com"},
-		{"Hub Admin", "https://hub.configmagic.com/hub-admin/", "hub.configmagic.com/admin"},
+		{"Hub Admin", "https://hub.configmagic.com/hub/admin/", "hub.configmagic.com/admin"},
 		{console, "https://hub.configmagic.com/console/", "hub.configmagic.com/console"},
 		{"resdigita.com", "https://resdigita.com/", ""},
 	} {

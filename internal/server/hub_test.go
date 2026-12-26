@@ -100,11 +100,12 @@ func TestHubPaths(t *testing.T) {
 		code      int
 		holds     string
 	}{
-		{"/hub-admin/", "boss@example.org", 200, `<base href="/hub-admin/">`},
-		{"/hub-admin/api/whoami", "boss@example.org", 200, `"essai"`},
-		{"/hub-admin", "boss@example.org", 301, ""},
-		{"/hub-admin/", "new@example.org", 302, "/admin/"},
-		{"/hub-admin/", "", 401, ""},
+		{"/hub/admin/", "boss@example.org", 200, `<base href="/hub/admin/">`},
+		{"/hub/admin/api/whoami", "boss@example.org", 200, `"essai"`},
+		{"/hub/admin", "boss@example.org", 301, ""},
+		{"/hub-admin/access/", "boss@example.org", 302, "/hub/admin/access/"},
+		{"/hub/admin/", "new@example.org", 302, "/admin/"},
+		{"/hub/admin/", "", 401, ""},
 		{"/app/essai/admin/", "boss@example.org", 200, `<base href="/admin/">`},
 		{"/app/essai/admin/", "new@example.org", 302, "/admin/permissions?project=essai"},
 		{"/app/nothing/admin/", "new@example.org", 302, "/admin/permissions?project=nothing"},
@@ -114,11 +115,11 @@ func TestHubPaths(t *testing.T) {
 		{"/admin/essai", "", 302, "/app/essai/admin/"},
 		// earlier addresses lead to the present ones
 		{"/admin/", "boss@example.org", 200, `<a href="/f/essai/setup/">Fossil Setup</a>`},
-		{"/admin/", "boss@example.org", 200, `href="/hub-admin/">Hub Admin</a>`},
+		{"/admin/", "boss@example.org", 200, `href="/hub/admin/">Hub Admin</a>`},
 		{"/admin/", "new@example.org", 302, "/admin/permissions"},
 		{"/app/essai/admin/access/", "boss@example.org", 200, `<base href="/admin/">`},
-		{"/hub-admin/access/", "boss@example.org", 200, `<base href="/hub-admin/">`},
-		{"/hub-admin/settings/", "new@example.org", 302, "/admin/"},
+		{"/hub/admin/access/", "boss@example.org", 200, `<base href="/hub/admin/">`},
+		{"/hub/admin/settings/", "new@example.org", 302, "/admin/"},
 		{"/admin/", "", 401, ""},
 		{"/admin/p/essai", "boss@example.org", 302, "/app/essai/admin/"},
 		{"/admin/api/whoami", "boss@example.org", 200, `"essai"`},

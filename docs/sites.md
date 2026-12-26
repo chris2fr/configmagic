@@ -45,7 +45,7 @@ For your own deployment, start the hub with `--website-origin https://www.exampl
 | `/app/<name>` | The app’s interface for it |
 | `/app/<name>/admin/` | Its accounts and rights |
 | `/admin/` | What you administer: the way in to each administration |
-| `/hub-admin/` | Administration of ConfigMagic |
+| `/hub/admin/` | Administration of ConfigMagic |
 | `/console/`, `/www/` | The console, the website |
 
 The earlier addresses still work. `?lang=fr` (en, es, ru, ar) chooses a language, which is remembered.

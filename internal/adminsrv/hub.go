@@ -96,8 +96,11 @@ func (s *Server) HubHandler(console http.Handler) (http.Handler, error) {
 	section := s.hubSection("/admin", inner, isPage, s.mayUseAdminPage)
 	mux.Handle("/admin/", s.earlierAdmin(section))
 	mux.HandleFunc("/admin", to("/admin/", http.StatusMovedPermanently))
-	mux.Handle("/hub-admin/", s.hubSection("/hub-admin", inner, func(rest string) bool { return hubViews[strings.Trim(rest, "/")] || isPage(rest) }, s.mayUseHubAdmin))
-	mux.HandleFunc("/hub-admin", to("/hub-admin/", http.StatusMovedPermanently))
+	mux.Handle("/hub/admin/", s.hubSection("/hub/admin", inner, func(rest string) bool { return hubViews[strings.Trim(rest, "/")] || isPage(rest) }, s.mayUseHubAdmin))
+	mux.HandleFunc("/hub/admin", to("/hub/admin/", http.StatusMovedPermanently))
+	mux.HandleFunc("/hub-admin/", func(w http.ResponseWriter, r *http.Request) { // its address while being built
+		forward(w, r, "/hub/admin/"+strings.TrimPrefix(r.URL.EscapedPath(), "/hub-admin/"))
+	})
 	mux.HandleFunc("/app/", s.appOrAdmin(inner))
 	mux.HandleFunc("/app", to("/app/", http.StatusMovedPermanently))
 	if console != nil {
@@ -232,7 +235,7 @@ func (s *Server) mayUseAdminPage(w http.ResponseWriter, r *http.Request, email, 
 	return true
 }
 
-// hubViews are the views of Hub Admin, each at /hub-admin/<view>/.
+// hubViews are the views of Hub Admin, each at /hub/admin/<view>/.
 var hubViews = map[string]bool{"requests": true, "access": true, "settings": true}
 
 // mayUseHubAdmin keeps Hub Admin to the administrators of ConfigMagic: the others are sent

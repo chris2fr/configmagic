@@ -18,7 +18,7 @@ flowchart TB
     browser["Web browser"]
   end
   subgraph server["Server: ConfigMagic Hub"]
-    hub["configmagic-hub<br/>/hub/, /f/, /app/, /admin/, /hub-admin/, /console/"]
+    hub["configmagic-hub<br/>/hub/, /f/, /app/, /admin/, /hub/admin/, /console/"]
     remote[("project.fossil")]
     shared["console working copy"]
   end
@@ -58,7 +58,7 @@ flowchart LR
   hub --> f["/f/&lt;id&gt;<br/>Fossil’s pages, sync"]
   hub --> app["/app/&lt;id&gt;<br/>app interface"]
   hub --> adm["/app/&lt;id&gt;/admin/<br/>accounts and rights"]
-  hub --> hadm["/hub-admin/<br/>ConfigMagic itself"]
+  hub --> hadm["/hub/admin/<br/>ConfigMagic itself"]
   hub --> con["/console/<br/>edit files"]
   f --> repo[("project.fossil")]
   app --> repo

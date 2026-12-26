@@ -31,7 +31,7 @@
   cmsite https://www.configmagic.com/$cm_l/ www
   cmsite https://hub.configmagic.com/hub/ Hub https://hub.configmagic.com/
   if {$cm_ours} {
-    cmsite https://hub.configmagic.com/hub-admin/ Hub Admin https://hub.configmagic.com/admin/
+    cmsite https://hub.configmagic.com/hub/admin/ Hub Admin https://hub.configmagic.com/admin/
     cmsite https://hub.configmagic.com/console/ Console
   }
   cmsite https://resdigita.com/ resdigita.com
