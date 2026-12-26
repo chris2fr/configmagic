@@ -99,3 +99,38 @@ func TestFreshSignInSupersedes(t *testing.T) {
 		t.Errorf("the Fossil password stays: %v %q", ok, e.AccessToken)
 	}
 }
+
+// The hub moved: a sign-in at its address today serves a working copy still on an old one,
+// the hub's own token (which names no login service) included, and never the other way round.
+func TestOldAddressSignIn(t *testing.T) {
+	t.Setenv("CONFIGMAGIC_HOME", t.TempDir())
+	t.Setenv("CONFIGMAGIC_KEYRING", "off")
+	if SignedInFor("hub.configmagic.com") {
+		t.Fatal("nothing stored yet")
+	}
+	if err := SSOStore().Put("configmagic.com", sso.Entry{AccessToken: "tok", Expiry: time.Now().Add(time.Hour)}); err != nil {
+		t.Fatal(err)
+	}
+	for _, old := range []string{"hub.configmagic.com", "fossil.configmagic.com"} {
+		if tok, from, err := TokenFor(context.Background(), old); err != nil || tok != "tok" || from != "configmagic.com" || !SignedInFor(old) {
+			t.Errorf("%s: %q %q %v", old, tok, from, err)
+		}
+		if r, ok := sharedRoute("https://" + old + "/f/demo"); !ok || r.host != "configmagic.com" || r.target.Host != old {
+			t.Errorf("%s route: %v", old, ok)
+		}
+	}
+	for _, other := range []string{"hub.configmagic.com.example.org", "evil.configmagic.com", "hub.example.org"} {
+		if SignedInFor(other) {
+			t.Errorf("%s must not get it", other)
+		}
+	}
+	if err := SSOStore().Delete("configmagic.com"); err != nil {
+		t.Fatal(err)
+	}
+	if err := SSOStore().Put("hub.configmagic.com", sso.Entry{AccessToken: "old", Expiry: time.Now().Add(time.Hour)}); err != nil {
+		t.Fatal(err)
+	}
+	if SignedInFor("configmagic.com") {
+		t.Error("an old address's token does not go to the new one")
+	}
+}

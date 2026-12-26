@@ -59,10 +59,22 @@ func supersede(host string) {
 	}
 }
 
+// renamed is the name an old address of ConfigMagic's server has today, when a sign-in is
+// stored under it: it is the same server, so that sign-in serves a working copy still on the
+// old address, whichever way it was made (the hub's own token included). One direction only.
+func renamed(host string) string {
+	if now := oldServers[strings.ToLower(host)]; now != "" {
+		if _, ok := SSOStore().Get(now); ok {
+			return now
+		}
+	}
+	return ""
+}
+
 // SignedInFor reports whether a sign-in is stored that may serve host.
 func SignedInFor(host string) bool {
 	_, ok := SSOStore().Get(host)
-	return ok || len(siblings(host)) > 0
+	return ok || renamed(host) != "" || len(siblings(host)) > 0
 }
 
 // TokenFor gives a token for host from its own sign-in, else from a sibling site's, and
@@ -73,7 +85,11 @@ func TokenFor(ctx context.Context, host string) (token, from string, err error) 
 	if err == nil {
 		return token, host, nil
 	}
-	for _, h := range siblings(host) {
+	others := siblings(host)
+	if now := renamed(host); now != "" {
+		others = append([]string{now}, others...)
+	}
+	for _, h := range others {
 		if t, e := sso.Token(ctx, st, h); e == nil {
 			return t, h, nil
 		}
@@ -91,7 +107,7 @@ func sharedRoute(rawURL string) (*ssoRoute, bool) {
 	if err != nil || u.Scheme != "https" || u.Host == "" {
 		return nil, false
 	}
-	if _, has := u.User.Password(); has || len(siblings(u.Host)) == 0 {
+	if _, has := u.User.Password(); has || renamed(u.Host) == "" && len(siblings(u.Host)) == 0 {
 		return nil, false
 	}
 	_, from, err := TokenFor(context.Background(), u.Host)
