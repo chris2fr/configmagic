@@ -1,4 +1,4 @@
-// Who is signed in to the hub, and their projects, in the bar at the top of the website.
+// Who is signed in to the hub, and their projects, as a button in the bar at the top of the website.
 // The hub answers only the websites it was told about (--website-origin).
 (function () {
   // a language chosen here holds on the hub's pages served from the same address
@@ -33,25 +33,23 @@
     return a;
   }
 
+  // at the end of the logo's bar: it does not fold away into the menu on a phone
   function place(node) {
-    var bar = document.querySelector(".navbar .navbar-nav.ms-md-auto");
-    if (bar) {
-      var li = el("li", "nav-item");
-      li.appendChild(node);
-      bar.insertBefore(li, bar.firstChild);
-    } else if ((bar = document.querySelector("div.cm-bar"))) {
-      bar.appendChild(node);
-    }
+    var bar = document.querySelector("div.cm-bar");
+    if (!bar) return;
+    var slot = el("div", "cm-slot");
+    slot.appendChild(node);
+    bar.appendChild(slot);
   }
 
   function show(me) {
     if (!me.signed_in) {
-      place(link(words.in, hub + "/site/login?back=" + encodeURIComponent(location.href), "nav-link cm-signin"));
+      place(link(words.in, hub + "/site/login?back=" + encodeURIComponent(location.href), "cm-signin"));
       return;
     }
     // names come from the hub as text: they are never read as HTML
     var box = el("details", "cm-account");
-    var who = el("summary", "nav-link", me.name.split("@")[0]);
+    var who = el("summary", "cm-signin", me.name.split("@")[0]);
     who.title = me.name;
     box.appendChild(who);
     var menu = el("div", "cm-account-menu");
