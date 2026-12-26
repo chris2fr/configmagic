@@ -12,6 +12,8 @@ A project's name never appears at the top level of the hub.
 - Keep forwarding the earlier addresses (`/admin/…`, `/<name>`), including those the apps use.
 - Refuse the reserved words as names of new projects, and list existing ones that clash (`Server.Shadowed`).
 - Also: `/llms.txt`.
+- Language in the address for the website only (`/www/en/`, `/www/fr/`, `/www/es/`). Elsewhere: the person's remembered choice (shared by these pages, switched with `?lang=`), then the browser's, then English. Old `/<name>` forwarding leaves language codes alone.
+- Separate, later: the languages differ (website en/fr/es; hub en/fr/ru/es; Fossil skin fr/en/ar; app en/fr/ru/ar/es).
 
 ## v0.4.4 (added 2026-12-25)
 
