@@ -33,7 +33,7 @@
       var li = el("li", "nav-item");
       li.appendChild(node);
       bar.insertBefore(li, bar.firstChild);
-    } else if ((bar = document.querySelector(".cm-bar nav"))) {
+    } else if ((bar = document.querySelector("div.cm-bar"))) {
       bar.appendChild(node);
     }
   }

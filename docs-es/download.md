@@ -135,6 +135,8 @@ sha256sum -c --ignore-missing SHA256SUMS.txt
 
 ## Actualizar
 
+Desde la v0.4.7, la aplicación de escritorio lo hace sola: pulse el aviso de versión nueva, o **Ajustes → Buscar actualizaciones ahora**. `configmagic gui` hace lo mismo.
+
 Descargue la versión más reciente e instálela de la misma manera; sus proyectos se quedan donde están (vea [Dónde se guardan las cosas](cli.md#where-things-are-stored)). `configmagic version` le dice cuál ejecuta.
 
 **Que le avisen.** La aplicación indica cuándo ha salido una versión más reciente (pregunta a GitHub como máximo una vez al día y no envía nada sobre usted; desactívelo en *Ajustes*).

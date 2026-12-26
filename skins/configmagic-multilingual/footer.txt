@@ -11,6 +11,30 @@
   </th1>
   <span class="cm-version">· ConfigMagic {{version}}</span>
 </footer>
+<div class="cm-bar cm-foot" dir="ltr"><nav aria-label="ConfigMagic"><th1>
+  # The links between the ConfigMagic sites (on another server, only those that concern it). The one we are on is bold.
+  set cm_l "en"
+  if {$lang eq "fr"} {
+    set cm_l "fr"
+  }
+  set cm_ours [string match "*.configmagic.com*" $baseurl]
+  proc cmsite {url label} {
+    upvar baseurl b
+    # behind a proxy Fossil may believe it is served over http
+    if {[string match "*[string range $url 5 [expr {[string length $url]-2}]]*" $b]} {
+      html "<b><a href='$url'>$label</a></b>"
+    } else {
+      html "<a href='$url'>$label</a>"
+    }
+  }
+  cmsite https://www.configmagic.com/$cm_l/ www
+  cmsite https://hub.configmagic.com/ Hub
+  if {$cm_ours} {
+    cmsite https://hub.configmagic.com/admin/ Admin
+    cmsite https://hub.configmagic.com/console/ Console
+  }
+  cmsite https://resdigita.com/ resdigita.com
+</th1></nav></div>
 
 <script nonce="$nonce">
 (function() {

@@ -41,7 +41,7 @@ _DARK = ("<script>if (window.matchMedia && matchMedia('(prefers-color-scheme: da
 
 
 def _sites_line(output, lang, page):
-    """The ConfigMagic sites in the bar at the top of every page; the one we are on is bold, and a link only away from its own page."""
+    """ConfigMagic's name at the top of every page and the sites at its foot; the one we are on is bold, and a link only away from its own page."""
     home = "https://www.configmagic.com/%s/" % lang
     here = "www"
     items = [("www", "www", home), ("hub", "Hub", "https://hub.configmagic.com/"),
@@ -57,10 +57,12 @@ def _sites_line(output, lang, page):
         links.append(link)
     logo = "../" * (len([p for p in page.url.split("/") if p])) + "img/cat.svg"
     top = ('<div class="cm-bar"><a class="cm-brand" href="%s"><img src="%s" alt="" width="38" height="30">ConfigMagic</a>'
-           '<nav aria-label="ConfigMagic">%s</nav></div>') % (home, logo, "".join(links))
+           '</div>') % (home, logo)
+    foot = '<footer class="cm-bar cm-foot"><nav aria-label="ConfigMagic">%s</nav></footer>\n' % "".join(links)
     mark = '<div class="navbar fixed-top'  # the theme's menu: the bar goes above it
     assert mark in output, "the theme's page has changed: no place for the site links"
-    return output.replace(mark, top + "\n        " + mark, 1)
+    output = output.replace(mark, top + "\n        " + mark, 1)
+    return output.replace("</body>", foot + "</body>", 1)
 
 
 def on_post_page(output, page, config):
