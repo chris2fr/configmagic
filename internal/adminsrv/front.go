@@ -301,6 +301,49 @@ func (s *Server) hubListing(lang, email string, list []DirectoryEntry, asked, at
 	if words == nil {
 		words = homeWords["en"]
 	}
+	of, tabs, tab := byKind(email, list, asked)
+	var b strings.Builder
+	if email == "" {
+		b.WriteString(`<p><a class="big" href="/?signin=1">` + words["signin"] + `</a></p>`)
+	}
+	if s.appSignIn() != "" {
+		b.WriteString(`<p><a href="configmagic://connect?server=` + html.EscapeString(url.QueryEscape(s.cfg.PublicURL)) + `">` + words["app"] + `</a></p>`)
+	}
+	if s.hub && email != "" {
+		b.WriteString(`<p><a class="big" href="/app/">` + words["here"] + `</a></p>`)
+		console := ""
+		if s.console {
+			console = ` · <a href="/console/">Console</a>`
+		}
+		b.WriteString(`<p><a href="/admin/">Admin</a> · <a href="/admin/permissions">` + words["access"] + `</a>` + console + `</p>`)
+	}
+	b.WriteString(kindTabs(words, tabs, tab, at))
+	for _, p := range of[tab] {
+		name := s.urlName(p.Name)
+		b.WriteString(`<li><a href="` + s.fossilHref(name) + `">` + html.EscapeString(name) + `</a>`)
+		if email != "" {
+			b.WriteString(` <small>` + html.EscapeString(words[p.Role]) + `</small>`)
+		}
+		if p.Description != "" {
+			b.WriteString(`<br><small>` + html.EscapeString(p.Description) + `</small>`)
+		}
+		b.WriteString(`</li>`)
+	}
+	if len(of[tab]) == 0 {
+		b.WriteString(`<li>` + words["none"] + `</li>`)
+	}
+	b.WriteString(`</ul>`)
+	if u := s.cfg.Discovery.RequestURL; u != "" && email != "" {
+		b.WriteString(`<p><a href="` + html.EscapeString(u) + `">` + words["ask"] + `</a></p>`)
+	}
+	if u := s.newProjectURL(); u != "" {
+		b.WriteString(`<p><a href="` + html.EscapeString(u) + `">` + words["new"] + `</a></p>`)
+	}
+	return b.String()
+}
+
+// byKind sorts the projects by who may read them: the tabs this person has, and the one shown.
+func byKind(email string, list []DirectoryEntry, asked string) (map[string][]DirectoryEntry, []string, string) {
 	of := map[string][]DirectoryEntry{}
 	for _, p := range list {
 		of[p.Visibility] = append(of[p.Visibility], p)
@@ -328,21 +371,12 @@ func (s *Server) hubListing(lang, email string, list []DirectoryEntry, asked, at
 		tab = Public
 	}
 
+	return of, tabs, tab
+}
+
+// kindTabs is the row of tabs, and the line saying what the open one holds.
+func kindTabs(words map[string]string, tabs []string, tab, at string) string {
 	var b strings.Builder
-	if email == "" {
-		b.WriteString(`<p><a class="big" href="/?signin=1">` + words["signin"] + `</a></p>`)
-	}
-	if s.appSignIn() != "" {
-		b.WriteString(`<p><a href="configmagic://connect?server=` + html.EscapeString(url.QueryEscape(s.cfg.PublicURL)) + `">` + words["app"] + `</a></p>`)
-	}
-	if s.hub && email != "" {
-		b.WriteString(`<p><a class="big" href="/app/">` + words["here"] + `</a></p>`)
-		console := ""
-		if s.console {
-			console = ` · <a href="/console/">Console</a>`
-		}
-		b.WriteString(`<p><a href="/admin/">Admin</a> · <a href="/admin/permissions">` + words["access"] + `</a>` + console + `</p>`)
-	}
 	b.WriteString(`<nav class="tabs" aria-label="` + words["kinds"] + `">`)
 	for _, v := range tabs {
 		cur := ""
@@ -352,27 +386,6 @@ func (s *Server) hubListing(lang, email string, list []DirectoryEntry, asked, at
 		b.WriteString(`<a href="` + at + `?tab=` + v + `"` + cur + `>` + words[v] + `</a>`)
 	}
 	b.WriteString(`</nav><p class="muted">` + words["h"+tab] + `</p><ul class="list">`)
-	for _, p := range of[tab] {
-		name := s.urlName(p.Name)
-		b.WriteString(`<li><a href="` + s.fossilHref(name) + `">` + html.EscapeString(name) + `</a>`)
-		if email != "" {
-			b.WriteString(` <small>` + html.EscapeString(words[p.Role]) + `</small>`)
-		}
-		if p.Description != "" {
-			b.WriteString(`<br><small>` + html.EscapeString(p.Description) + `</small>`)
-		}
-		b.WriteString(`</li>`)
-	}
-	if len(of[tab]) == 0 {
-		b.WriteString(`<li>` + words["none"] + `</li>`)
-	}
-	b.WriteString(`</ul>`)
-	if u := s.cfg.Discovery.RequestURL; u != "" && email != "" {
-		b.WriteString(`<p><a href="` + html.EscapeString(u) + `">` + words["ask"] + `</a></p>`)
-	}
-	if u := s.newProjectURL(); u != "" {
-		b.WriteString(`<p><a href="` + html.EscapeString(u) + `">` + words["new"] + `</a></p>`)
-	}
 	return b.String()
 }
 
@@ -468,6 +481,9 @@ func (s *Server) serveFossilAt(w http.ResponseWriter, r *http.Request, bin, proj
 	}
 	if s.cfg.FrontHTTPS {
 		env = append(env, "HTTPS=on")
+	}
+	if s.hub {
+		env = append(env, "CM_ON_HUB=1")
 	}
 	if p := s.hubProject(); p != "" && project == p {
 		who, _ := s.identity(r)

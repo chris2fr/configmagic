@@ -28,11 +28,17 @@
       html "<a href='$url'>$label</a>"
     }
   }
-  cmsite https://www.configmagic.com/$cm_l/ www
-  cmsite https://configmagic.com/hub/ Hub https://configmagic.com/
-  if {$cm_ours} {
-    cmsite https://configmagic.com/hub/admin/ {Hub Admin} https://configmagic.com/admin/
-    cmsite https://configmagic.com/console/ Console
+  if {[getParameter CM_ON_HUB ""] ne ""} {
+    # a Hub's links stay on that Hub, whatever its address
+    html "<a href='/www/'>www</a><a href='/hub/'>Hub</a>"
+    if {$cm_ours} { html "<a href='/hub/admin/'>Hub Admin</a><a href='/console/'>Console</a>" }
+  } else {
+    cmsite https://www.configmagic.com/$cm_l/ www
+    cmsite https://configmagic.com/hub/ Hub https://configmagic.com/
+    if {$cm_ours} {
+      cmsite https://configmagic.com/hub/admin/ {Hub Admin} https://configmagic.com/admin/
+      cmsite https://configmagic.com/console/ Console
+    }
   }
   cmsite https://resdigita.com/ resdigita.com
 </th1></nav></div>

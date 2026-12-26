@@ -578,6 +578,13 @@ class MainActivity : AppCompatActivity() {
 
     private var closing: View? = null
 
+    /** The sites of the Hub in use. */
+    private fun sites(): List<Pair<String, String>> {
+        val chosen = data.optString("hub").ifEmpty { prefs.getString("hub", "").orEmpty().ifEmpty { DEFAULT_HUB } }
+        val hub = "https://" + (Uri.parse(chosen).authority ?: "configmagic.com")
+        return listOf("www" to "$hub/www/", "Hub" to "$hub/hub/", "Hub Admin" to "$hub/hub/admin/", "Console" to "$hub/console/", "resdigita.com" to "https://resdigita.com/")
+    }
+
     private fun buildMenu() {
         val m = menu.menu
         m.clear()
@@ -595,7 +602,7 @@ class MainActivity : AppCompatActivity() {
             section(PAGE + 6, R.string.wiki, "wiki")
             section(PAGE + 7, R.string.forum, "forum")
             section(PAGE + 9, R.string.downloads, "files")
-            section(PAGE + 2, R.string.files, "files")
+            section(PAGE + 2, R.string.versioned_files, "files")
             section(PAGE + 1, R.string.history)
             section(PAGE + 3, R.string.branches, "files")
             section(PAGE + 4, R.string.tags, "files")
@@ -616,13 +623,13 @@ class MainActivity : AppCompatActivity() {
         if (data.optString("state") == "ok") m.add(4, SIGNOUT, Menu.NONE, R.string.sign_out)
         else if (data.optString("signin").isNotEmpty()) m.add(4, SIGNIN, Menu.NONE, R.string.sign_in)
         val sites = m.addSubMenu("ConfigMagic " + version())
-        SITES.forEachIndexed { i, site -> sites.add(5, SITE + i, Menu.NONE, if (site.first == "Access") getString(R.string.access) else site.first) }
+        sites().forEachIndexed { i, site -> sites.add(5, SITE + i, Menu.NONE, if (site.first == "Access") getString(R.string.access) else site.first) }
     }
 
     private fun chosen(id: Int) {
         when {
             // the websites are websites: they open in the phone's browser
-            id >= SITE -> if (SITES[id - SITE].first == "Access") access() else openOutside(Uri.parse(SITES[id - SITE].second))
+            id >= SITE -> if (sites()[id - SITE].first == "Access") access() else openOutside(Uri.parse(sites()[id - SITE].second))
             id >= PROJECT -> openListed(projects()[id - PROJECT])
             id >= PAGE -> repo?.let {
                 if (signingIn != null) closeSignIn()
@@ -781,13 +788,6 @@ class MainActivity : AppCompatActivity() {
         const val RELEASES = "https://github.com/chris2fr/configmagic/releases/latest"
         val SECTIONS get() = listOf(
             Page.Home, Page.History, Page.Files(), Page.Branches, Page.Tags, Page.Tickets, Page.Wiki, Page.Forum, Page.Chat, Page.Downloads,
-        )
-        val SITES = listOf(
-            "www" to "https://www.configmagic.com/",
-            "Hub" to "https://configmagic.com/",
-            "Admin" to "https://configmagic.com/admin/",
-            "Console" to "https://configmagic.com/console/",
-            "resdigita.com" to "https://resdigita.com/",
         )
     }
 }

@@ -134,7 +134,7 @@ class RepoScreen(
         Page.Home -> s(R.string.page_home)
         Page.History -> s(R.string.history)
         is Page.Checkin -> page.id.take(10)
-        is Page.Files -> (if (page.ref == "trunk") "" else page.ref + " · ") + s(R.string.files)
+        is Page.Files -> (if (page.ref == "trunk") "" else page.ref + " · ") + s(R.string.versioned_files)
         is Page.FileText -> page.name.substringAfterLast('/')
         Page.Branches -> s(R.string.branches)
         Page.Tags -> s(R.string.tags)
@@ -292,7 +292,7 @@ class RepoScreen(
                 "t" -> R.string.tickets
                 "f" -> R.string.forum
                 "g" -> R.string.tags
-                else -> R.string.files
+                else -> R.string.versioned_files
             },
         )
         val about = "$kind · ${e.optString("user")} · ${e.optString("date").take(16)}"
@@ -836,7 +836,7 @@ class RepoScreen(
                     if (can.optBoolean("wiki")) c.row(s(R.string.wiki)) { into(Page.Wiki) }
                     if (can.optBoolean("forum")) c.row(s(R.string.forum)) { into(Page.Forum) }
                     if (can.optBoolean("files")) c.row(s(R.string.downloads)) { into(Page.Downloads) }
-                    if (can.optBoolean("files")) c.row(s(R.string.files)) { into(Page.Files()) }
+                    if (can.optBoolean("files")) c.row(s(R.string.versioned_files)) { into(Page.Files()) }
                 }
                 c.row(s(R.string.history)) { into(Page.History) }
                 a.optJSONObject("can")?.let { can ->

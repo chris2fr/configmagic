@@ -127,24 +127,29 @@ func (s *Server) appLanding(w http.ResponseWriter, r *http.Request) {
 	b.WriteString(s.hubMenu("/app/", email, lang))
 	// a visitor sees the public projects, to read; someone signed in, their own as well
 	{
-		heading, who := t["yours"], email
+		who, heading := email, t["yours"]
+		words := homeWords[lang]
+		if words == nil {
+			words = homeWords["en"]
+		}
 		if !signed {
-			words := homeWords[lang]
-			if words == nil {
-				words = homeWords["en"]
-			}
-			heading, who = words[Public], ""
+			who, heading = "", words[Public]
 		}
 		host := r.Host
 		if u, err := url.Parse(s.cfg.PublicURL); err == nil && u.Host != "" {
 			host = u.Host
 		}
-		b.WriteString(`<h2>` + heading + `</h2><ul class="list">`)
-		n := 0
+		// the same tabs as the Hub's front page
+		var reach []DirectoryEntry
 		for _, e := range s.Directory(who) {
-			if e.Role == "visitor" && e.Visibility != Public {
-				continue
+			if e.Role != "visitor" || e.Visibility == Public {
+				reach = append(reach, e)
 			}
+		}
+		of, tabs, tab := byKind(who, reach, r.URL.Query().Get("tab"))
+		b.WriteString(homeCSS + `<h2>` + heading + `</h2>` + kindTabs(words, tabs, tab, "/app/"))
+		n := 0
+		for _, e := range of[tab] {
 			n++
 			name := s.urlName(e.Name)
 			path := (&url.URL{Path: name}).EscapedPath()

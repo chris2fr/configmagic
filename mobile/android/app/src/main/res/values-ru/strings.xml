@@ -42,7 +42,7 @@
     <string name="binary_file">Это не текстовый файл.</string>
     <string name="too_big">Файл слишком велик для показа.</string>
     <string name="not_listed">Эта ссылка не указывает ни на один проект из вашего списка.</string>
-    <string name="open_fossil">Fossil в браузере</string>
+    <string name="open_fossil">Fossil UI</string>
     <string name="new_ticket">Новый тикет</string>
     <string name="comment">Комментарий</string>
     <string name="ticket_title">Заголовок</string>
@@ -244,4 +244,5 @@
     <string name="recent_clear">Очистить список</string>
     <string name="more">ещё</string>
     <string name="commits">Коммиты</string>
+    <string name="versioned_files">Файлы с версиями</string>
 </resources>

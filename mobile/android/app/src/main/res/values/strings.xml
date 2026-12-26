@@ -42,7 +42,7 @@
     <string name="binary_file">This file is not text.</string>
     <string name="too_big">This file is too big to show.</string>
     <string name="not_listed">This link names no project of your list.</string>
-    <string name="open_fossil">Fossil in the browser</string>
+    <string name="open_fossil">Fossil UI</string>
     <string name="new_ticket">New ticket</string>
     <string name="comment">Comment</string>
     <string name="ticket_title">Title</string>
@@ -248,4 +248,5 @@
     <string name="recent_clear">Clear the list</string>
     <string name="more">more</string>
     <string name="commits">Commits</string>
+    <string name="versioned_files">Versioned Files</string>
 </resources>

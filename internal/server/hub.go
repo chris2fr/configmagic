@@ -21,6 +21,7 @@ import (
 	"github.com/chris2fr/configmagic/internal/adminsrv"
 	"github.com/chris2fr/configmagic/internal/auth"
 	"github.com/chris2fr/configmagic/internal/console"
+	"github.com/chris2fr/configmagic/internal/pagestyle"
 )
 
 // HubService is ConfigMagic Hub: the projects, the administration site and "access" behind one
@@ -195,6 +196,7 @@ func NewHubService(prog string, args []string, out, errOut io.Writer) (*HubServi
 		cfg.WebsiteOrigins = append(cfg.WebsiteOrigins, u.Scheme+"://"+u.Host)
 	}
 	cfg.AlphaSocket = alphaSocket
+	pagestyle.OnHub = true
 	if cfg.Brand, err = adminsrv.NewBrand(brandName, brandLogo, brandColor, brandURL); err != nil {
 		return nil, fmt.Errorf("%s: %w", prog, err)
 	}

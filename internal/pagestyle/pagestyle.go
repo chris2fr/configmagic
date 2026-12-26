@@ -54,6 +54,14 @@ func Sites(lang, host, path string) string {
 		console = "Консоль"
 	}
 	host, _, _ = strings.Cut(host, ":")
+	base, wwwAt := "https://configmagic.com", www
+	if OnHub {
+		// a Hub's links stay on that Hub, whatever its address
+		base, wwwAt, host = "", "/www/", "configmagic.com"
+		if strings.HasPrefix(path, "/www/") {
+			host = "www.configmagic.com"
+		}
+	}
 	home := path == "" || path == "/" || path == "/hub/"
 	// on the hub the section is part of where we are
 	if host == "configmagic.com" {
@@ -66,10 +74,10 @@ func Sites(lang, host, path string) string {
 	}
 	var b strings.Builder
 	for _, s := range [][3]string{
-		{"www", www, "www.configmagic.com"},
-		{"Hub", "https://configmagic.com/hub/", "configmagic.com"},
-		{"Hub Admin", "https://configmagic.com/hub/admin/", "configmagic.com/admin"},
-		{console, "https://configmagic.com/console/", "configmagic.com/console"},
+		{"www", wwwAt, "www.configmagic.com"},
+		{"Hub", base + "/hub/", "configmagic.com"},
+		{"Hub Admin", base + "/hub/admin/", "configmagic.com/admin"},
+		{console, base + "/console/", "configmagic.com/console"},
 		{"resdigita.com", "https://resdigita.com/", ""},
 	} {
 		link := `<a href="` + s[1] + `">` + s[0] + `</a>`
@@ -84,6 +92,9 @@ func Sites(lang, host, path string) string {
 	}
 	return b.String()
 }
+
+// OnHub says the pages are served by a Hub: the links between the sites then stay on it.
+var OnHub bool
 
 // Version is the program's version, shown at the foot of every page; "" shows none.
 var Version string
