@@ -245,4 +245,6 @@
     <string name="more">المزيد</string>
     <string name="commits">الإيداعات</string>
     <string name="versioned_files">الملفات المُرقَّمة</string>
+    <string name="print">طباعة</string>
+    <string name="share">مشاركة</string>
 </resources>

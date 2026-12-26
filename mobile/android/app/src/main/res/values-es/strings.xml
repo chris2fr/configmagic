@@ -245,4 +245,6 @@
     <string name="more">más</string>
     <string name="commits">Confirmaciones</string>
     <string name="versioned_files">Archivos versionados</string>
+    <string name="print">Imprimir</string>
+    <string name="share">Compartir</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.configmagic.app
 
+import android.print.PrintManager
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -461,9 +462,37 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** Fossil's own web interface of a project, in the phone's browser. */
-    private fun openFossil(name: String) {
-        val listed = (projects() + all("public")).firstOrNull { it.optString("name") == name } ?: JSONObject().put("name", name)
-        openOutside(Uri.parse(baseOf(listed)))
+    private fun openFossil(name: String) = openOutside(Uri.parse(fossilBase(name)))
+
+    private fun fossilBase(name: String) =
+        baseOf((projects() + all("public")).firstOrNull { it.optString("name") == name } ?: JSONObject().put("name", name))
+
+    /** Kept until the printer has its pages: a WebView nobody holds may be thrown away. */
+    private var paper: WebView? = null
+
+    /** What is on the screen, to a printer or a PDF file, by the phone's own print window. */
+    private fun printScreen() {
+        val screen = repo ?: return
+        val title = screen.project + " · " + screen.pageTitle()
+        val html = printable(title, screen.pieces())
+        paper = WebView(this).apply {
+            webViewClient = object : WebViewClient() {
+                override fun onPageFinished(view: WebView, url: String) {
+                    val printer = getSystemService(Context.PRINT_SERVICE) as PrintManager
+                    printer.print(title, view.createPrintDocumentAdapter(title), null)
+                }
+            }
+            loadDataWithBaseURL(null, html, "text/html", "utf-8", null)
+        }
+    }
+
+    /** The address of what is on the screen, to another application: it opens for those who may read the project. */
+    private fun shareScreen(name: String) {
+        val screen = repo ?: return
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain")
+            .putExtra(Intent.EXTRA_SUBJECT, name + " · " + screen.pageTitle())
+            .putExtra(Intent.EXTRA_TEXT, pageAddress(fossilBase(name), screen.page))
+        startActivity(Intent.createChooser(send, getString(R.string.share)))
     }
 
     private fun adminServer() = data.optString("admin").ifEmpty { "https://configmagic.com/admin" }
@@ -504,6 +533,8 @@ class MainActivity : AppCompatActivity() {
         sub.item.setIcon(R.drawable.ic_settings).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
         if (admin) sub.add(R.string.cm_admin).setOnMenuItemClickListener { administration(name); true }
         sub.add(R.string.open_fossil).setOnMenuItemClickListener { openFossil(name); true }
+        sub.add(R.string.print).setOnMenuItemClickListener { printScreen(); true }
+        sub.add(R.string.share).setOnMenuItemClickListener { shareScreen(name); true }
         if (requestPage().isNotEmpty()) sub.add(R.string.ask_protected).setOnMenuItemClickListener { access(); true }
         sub.add(R.string.language).setOnMenuItemClickListener { chooseLanguage(); true }
     }

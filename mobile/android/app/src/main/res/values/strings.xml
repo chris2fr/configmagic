@@ -249,4 +249,6 @@
     <string name="more">more</string>
     <string name="commits">Commits</string>
     <string name="versioned_files">Versioned Files</string>
+    <string name="print">Print</string>
+    <string name="share">Share</string>
 </resources>

@@ -20,6 +20,9 @@ import com.google.android.material.textfield.TextInputLayout
  * The few shapes every screen is made of, stacked in one column as wide as the phone, so
  * nothing can run past the screen.
  */
+/** Marks a view that is a title, for what goes to paper. */
+const val HEADING = "heading"
+
 class Column(context: Context) : LinearLayout(context) {
     init {
         orientation = VERTICAL
@@ -36,6 +39,7 @@ class Column(context: Context) : LinearLayout(context) {
 
     fun title(text: CharSequence) = put(TextView(context).apply {
         this.text = text
+        tag = HEADING
         setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_TitleMedium)
     }, 20)
 

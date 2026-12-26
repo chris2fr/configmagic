@@ -245,4 +245,6 @@
     <string name="more">ещё</string>
     <string name="commits">Коммиты</string>
     <string name="versioned_files">Файлы с версиями</string>
+    <string name="print">Печать</string>
+    <string name="share">Поделиться</string>
 </resources>

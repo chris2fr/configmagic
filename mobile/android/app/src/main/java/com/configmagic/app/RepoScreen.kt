@@ -1,5 +1,10 @@
 package com.configmagic.app
 
+import com.google.android.material.textfield.TextInputLayout
+import com.google.android.material.chip.Chip
+import android.widget.Spinner
+import android.widget.Button
+import android.view.ViewGroup
 import android.text.InputType
 import android.view.View
 import android.widget.Toast
@@ -148,6 +153,33 @@ class RepoScreen(
         Page.Chat -> s(R.string.chat)
         Page.Downloads -> s(R.string.downloads)
         is Page.Download -> page.name.substringAfterLast('/')
+    }
+
+    /** Where one is, for printing and for sending the address. */
+    val page: Page get() = stack.last()
+
+    fun pageTitle() = title(stack.last())
+
+    /** The words of the screen as drawn; its buttons, boxes and lists to choose from are left out. */
+    fun pieces(): List<Piece> {
+        val found = mutableListOf<Piece>()
+        fun walk(v: View) {
+            if (v.visibility != View.VISIBLE || v is TextInputLayout || v is Button || v is Spinner || v is Chip) return
+            if (v is TextView) {
+                if (v.text.isNotBlank()) found.add(if (v.tag == HEADING) Piece.Heading(v.text.toString()) else Piece.Words(v.text.toString()))
+                return
+            }
+            if (v !is ViewGroup) return
+            val children = (0 until v.childCount).map { v.getChildAt(it) }
+            // a table's row: words side by side
+            if (v is LinearLayout && v.orientation == LinearLayout.HORIZONTAL && children.size > 1 && children.all { it is TextView && it !is Button }) {
+                found.add(Piece.Cells(children.map { (it as TextView).text.toString() }))
+                return
+            }
+            children.forEach { walk(it) }
+        }
+        shown?.let { walk(it) }
+        return found
     }
 
     /** Draws the top of the stack, asking the server again. */
