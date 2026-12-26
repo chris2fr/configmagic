@@ -224,3 +224,41 @@ func shippedVersion(t *testing.T) string {
 	}
 	return skinVersion(sub)
 }
+
+// The skin's scripts run on Fossil's side and show their errors in the page. Render it as on
+// ConfigMagic's Hub, where the footer has every link.
+func TestSkinPagesHaveNoScriptError(t *testing.T) {
+	d := t.TempDir()
+	repo := filepath.Join(d, "p.fossil")
+	if out, err := exec.Command("fossil", "new", "--admin-user", "admin", repo).CombinedOutput(); err != nil {
+		t.Skip("fossil unavailable:", err, string(out))
+	}
+	if _, err := ApplySkin(d, repo, SkinOptions{}); err != nil {
+		t.Fatal(err)
+	}
+	front := exec.Command("fossil", "wiki", "create", "index", "-", "-R", repo, "--user", "admin")
+	front.Stdin = strings.NewReader("Hello")
+	if out, err := front.CombinedOutput(); err != nil {
+		t.Fatalf("%v %s", err, out)
+	}
+	for _, page := range []string{"/wiki?name=index", "/timeline"} {
+		cmd := exec.Command("fossil", "http", repo, "--localauth", "--nossl", "--ipaddr", "127.0.0.1", "--baseurl", "https://hub.configmagic.com/f/p")
+		cmd.Stdin = strings.NewReader("GET " + page + " HTTP/1.0\r\nHost: hub.configmagic.com\r\n\r\n")
+		out, err := cmd.Output()
+		if err != nil {
+			t.Fatalf("%s: %v", page, err)
+		}
+		html := string(out)
+		if i := strings.Index(html, "ERROR:"); i >= 0 {
+			t.Errorf("%s: %.200s", page, html[i:])
+		}
+		for _, want := range []string{"Hub Admin</a>", "/console/", "resdigita.com</a>"} {
+			if !strings.Contains(html, want) {
+				t.Errorf("%s: no %q", page, want)
+			}
+		}
+		if page != "/timeline" && !strings.Contains(html, "cm-latest") {
+			t.Errorf("%s: no home summary", page)
+		}
+	}
+}

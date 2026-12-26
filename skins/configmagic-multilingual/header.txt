@@ -199,7 +199,9 @@
     }
     if {[hascap o]} {
       card $t_downloads /uvlist
-      query {SELECT name FROM unversioned WHERE hash IS NOT NULL ORDER BY mtime DESC LIMIT 3} { item /uv/[httpize $name] $name }
+      # the table of downloads is only made by a project's first one
+      set why ""
+      catch {query {SELECT name FROM unversioned WHERE hash IS NOT NULL ORDER BY mtime DESC LIMIT 3} { item /uv/[httpize $name] $name }} why
       endcard
       card $t_commits /timeline?y=ci
       query {SELECT blob.uuid AS id, coalesce(event.ecomment,event.comment) AS name FROM event JOIN blob ON blob.rid=event.objid WHERE event.type='ci' ORDER BY event.mtime DESC LIMIT 3} { item /info/$id $name }
