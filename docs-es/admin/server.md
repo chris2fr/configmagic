@@ -435,3 +435,20 @@ Los temas se construyen cuando se pide. Ponga los archivos que sustituir (`heade
 Una página es Markdown (`.md`) o una plantilla de Go (`.tmpl`). La plantilla recibe `.Lang`, `.Email` y `.Projects` (cada uno con `.Name`, `.Description`, `.Visibility`, `.Role`, `.URL`), según lo que el lector puede ver, y `{{define "title"}}…{{end}}` da nombre a la página. Una portada en plantilla lista ella misma los proyectos; a una en Markdown el Hub le añade la lista. Los scripts no se ejecutan en estas páginas.
 
 Un archivo de tema también puede ser una plantilla de Go (`header.txt.tmpl`), convertida en TH1 o CSS al construir. Sus delimitadores son `<% %>`, recibe `.HubName`, `.HubURL` y `.Target` (`hub` o `app`), y `<% th1 .HubName %>` escribe un valor como una sola palabra de TH1. Úselo con moderación: el TH1 solo se sigue mejor.
+
+## Marca blanca
+
+Un Hub puede llevar su propio nombre y colores:
+
+```bash
+configmagic-hub --brand-name "Acme Notes" --brand-logo /etc/acme/logo.svg --brand-color "#0a5c36" …
+```
+
+| Opción | Qué cambia |
+|---|---|
+| `--brand-name` | el nombre en la barra superior de cada página |
+| `--brand-logo` | la imagen junto a él y en la pestaña del navegador (.svg, .png, .jpg o .webp, 200 KB como máximo) |
+| `--brand-color` | el color de las barras, `#rrggbb` |
+| `--brand-url` | adónde lleva el nombre (por defecto: la portada del Hub) |
+
+Cubren las páginas del Hub, la administración, la aplicación web y las páginas Fossil de los proyectos con el tema ConfigMagic. Las aplicaciones de escritorio y de teléfono, los correos, el sitio web y la palabra «ConfigMagic» dentro de los textos no cambian.

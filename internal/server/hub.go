@@ -101,6 +101,7 @@ func (h *HubService) Run(ctx context.Context) error {
 func NewHubService(prog string, args []string, out, errOut io.Writer) (*HubService, error) {
 	var public, root, fileedit, consoleState, www, websites, localDir string
 	var newProjects, alphaSocket, local bool
+	var brandName, brandLogo, brandColor, brandURL string
 	for _, a := range args {
 		local = local || a == "--localhost" || a == "-localhost"
 	}
@@ -121,6 +122,10 @@ func NewHubService(prog string, args []string, out, errOut io.Writer) (*HubServi
 		fs.StringVar(&root, "root-folder", "", "a folder of --repos whose projects are served at /f/<name> (new projects are made there)")
 		fs.BoolVar(&newProjects, "new-projects", false, "let people ask for new projects at /admin/permissions/new and make the accepted ones (needs --requests-dir, a folder named demandes)")
 		fs.BoolVar(&alphaSocket, "alpha-websocket", false, "alpha: offer the apps a WebSocket for live updates and the chat (a web server in front must let the upgrade through)")
+		fs.StringVar(&brandName, "brand-name", "", "white label: the name shown at the top of every page, in place of ConfigMagic")
+		fs.StringVar(&brandLogo, "brand-logo", "", "white label: a picture (.svg, .png, .jpg, .webp) shown beside the name and in the browser tab")
+		fs.StringVar(&brandColor, "brand-color", "", "white label: the colour of the bars, such as #0a5c36")
+		fs.StringVar(&brandURL, "brand-url", "", "white label: where the name leads (default: the Hub's own front page)")
 		fs.StringVar(&fileedit, "new-projects-fileedit-glob", "", "files of a new project that may be edited in the browser, such as *.md,*.txt")
 	})
 	if err != nil {
@@ -186,6 +191,9 @@ func NewHubService(prog string, args []string, out, errOut io.Writer) (*HubServi
 		cfg.WebsiteOrigins = append(cfg.WebsiteOrigins, u.Scheme+"://"+u.Host)
 	}
 	cfg.AlphaSocket = alphaSocket
+	if cfg.Brand, err = adminsrv.NewBrand(brandName, brandLogo, brandColor, brandURL); err != nil {
+		return nil, fmt.Errorf("%s: %w", prog, err)
+	}
 	cfg.RootFolder, cfg.NewProjects, cfg.FileeditGlob, cfg.WWWDir = root, newProjects, fileedit, www
 	if public != "" {
 		if err := auth.CheckProviderURL(public); err != nil {

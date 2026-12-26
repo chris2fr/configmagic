@@ -438,3 +438,20 @@ Les thèmes sont construits à la demande. Placez les fichiers à remplacer (`he
 Une page est en Markdown (`.md`) ou un gabarit Go (`.tmpl`). Un gabarit reçoit `.Lang`, `.Email` et `.Projects` (chacun avec `.Name`, `.Description`, `.Visibility`, `.Role`, `.URL`), selon ce que le lecteur peut voir, et `{{define "title"}}…{{end}}` nomme la page. Une page d’accueil en gabarit liste elle-même les projets ; à une page en Markdown, le Hub ajoute la liste. Les scripts ne s’exécutent pas sur ces pages.
 
 Un fichier de thème peut aussi être un gabarit Go (`header.txt.tmpl`), transformé en TH1 ou en CSS à la construction. Ses délimiteurs sont `<% %>`, il reçoit `.HubName`, `.HubURL` et `.Target` (`hub` ou `app`), et `<% th1 .HubName %>` écrit une valeur comme un seul mot TH1. À utiliser avec mesure : le TH1 seul se suit mieux.
+
+## Marque blanche
+
+Un Hub peut porter votre nom et vos couleurs :
+
+```bash
+configmagic-hub --brand-name "Acme Notes" --brand-logo /etc/acme/logo.svg --brand-color "#0a5c36" …
+```
+
+| Option | Ce qu’elle change |
+|---|---|
+| `--brand-name` | le nom dans la barre en haut de chaque page |
+| `--brand-logo` | l’image à côté et dans l’onglet du navigateur (.svg, .png, .jpg ou .webp, 200 Ko au plus) |
+| `--brand-color` | la couleur des barres, `#rrggbb` |
+| `--brand-url` | où mène le nom (par défaut : l’accueil du Hub) |
+
+Elles couvrent les pages du Hub, l’administration, l’application web et les pages Fossil des projets qui portent le thème ConfigMagic. Les applications de bureau et de téléphone, les courriels, le site web et le mot « ConfigMagic » dans les textes restent tels quels.

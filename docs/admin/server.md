@@ -437,3 +437,20 @@ Themes are built on request. Put the files to replace (`header.txt`, `footer.txt
 A page is Markdown (`.md`) or a Go template (`.tmpl`). A template gets `.Lang`, `.Email` and `.Projects` (each with `.Name`, `.Description`, `.Visibility`, `.Role`, `.URL`), as the reader may see them, and `{{define "title"}}…{{end}}` names the page. A front page that is a template lists the projects itself; to a Markdown one the Hub adds the list. Scripts do not run on these pages.
 
 A theme file may also be a Go template (`header.txt.tmpl`), turned into TH1 or CSS at build time. Its delimiters are `<% %>`, it gets `.HubName`, `.HubURL` and `.Target` (`hub` or `app`), and `<% th1 .HubName %>` writes a value as one TH1 word. Use it sparingly: TH1 alone is easier to follow.
+
+## White label
+
+A Hub can wear your own name and colours:
+
+```bash
+configmagic-hub --brand-name "Acme Notes" --brand-logo /etc/acme/logo.svg --brand-color "#0a5c36" …
+```
+
+| Option | What it changes |
+|---|---|
+| `--brand-name` | the name in the bar at the top of every page |
+| `--brand-logo` | the picture beside it and in the browser tab (.svg, .png, .jpg or .webp, 200 KB at most) |
+| `--brand-color` | the colour of the bars, `#rrggbb` |
+| `--brand-url` | where the name leads (default: the Hub’s front page) |
+
+They cover the Hub’s pages, the administration, the web app and the projects’ Fossil pages with the ConfigMagic skin. The desktop and phone apps, e-mails, the website and the word “ConfigMagic” within texts stay as they are.
