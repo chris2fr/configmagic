@@ -73,6 +73,7 @@ func (s *Server) adminRoutes(mux *http.ServeMux) {
 		return email, true
 	}
 	s.projectRequestRoutes(mux, who)
+	s.siteRoutes(mux, who)
 	mux.HandleFunc("/api/admins", func(w http.ResponseWriter, r *http.Request) {
 		if _, ok := who(w, r); !ok {
 			return

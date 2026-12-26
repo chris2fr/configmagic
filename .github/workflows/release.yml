@@ -400,7 +400,7 @@ jobs:
         with: { name: signed-windows, path: out }
       - name: Checksums and notes
         run: |
-          cp licenses/FOSSIL-LICENSE.txt out/
+          cp licenses/FOSSIL-LICENSE.txt licenses/GOLDMARK-LICENSE.txt out/
           cd out && sha256sum * > SHA256SUMS.txt && cd ..
           n=".github/release-notes/${TAG}.md"
           if [ -f "$n" ]; then

@@ -120,10 +120,8 @@ func (s *Server) HubHandler(console http.Handler) (http.Handler, error) {
 	}
 	mux.Handle(PublicPrefix+"/", s.publicHandler(bin))
 	mux.HandleFunc(PublicPrefix, to(PublicPrefix+"/", http.StatusMovedPermanently))
-	if s.cfg.WWWDir != "" {
-		mux.Handle("/www/", http.StripPrefix("/www", wwwHandler(s.cfg.WWWDir)))
-		mux.HandleFunc("/www", to("/www/", http.StatusMovedPermanently))
-	}
+	mux.Handle("/www/", s.wwwRoot())
+	mux.HandleFunc("/www", to("/www/", http.StatusMovedPermanently))
 	mux.HandleFunc(FossilPrefix, to("/", http.StatusMovedPermanently))
 	mux.HandleFunc(FossilPrefix+"/{$}", to("/", http.StatusFound))
 	mux.HandleFunc("/hub/", func(w http.ResponseWriter, r *http.Request) {

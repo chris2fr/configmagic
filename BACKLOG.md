@@ -17,9 +17,14 @@ A Hub Admin names one project as the hub's site project, and `/www/` is served f
 - Languages in `en/`, `fr/`, `es/` folders (`/www/en/`…), following the language rule; a project
   without them is served as one language.
 
-Proposed for the build, not yet confirmed: `index.md` is the home page of a folder; a page
+Built (not yet released), with these, chosen while building: `index.md` is the home page of a folder; a page
 missing in a language falls back to English; only Markdown and ordinary images are served (SVG
 with scripts disabled), anything else is not found.
+
+Also chosen while building: "only Hub Admins write" is checked from the project's accounts
+(rights i, v, a or s); the access keys' account is left out, keys being issued by the project's
+administrators. Still to do: no search, and
+the pages of `/www/` show the server's version number at the foot.
 
 ## v0.4.8: fixed addresses on the hub (decided 2026-12-26)
 

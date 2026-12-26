@@ -70,6 +70,7 @@ type Server struct {
 	mu     sync.Mutex
 	hostMu sync.Mutex // one rewrite of the host list at a time
 	cache  map[string]cachedUsers
+	site   *siteCache // the /www/ project's trunk, as last read
 	descs  map[string]cachedText
 	codes  sync.Map // repository file: its project code
 

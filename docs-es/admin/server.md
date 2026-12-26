@@ -360,3 +360,31 @@ En el mismo cambio, desactive lo que servía esos nombres (los módulos `admin`,
 - **Tokens, claves, solicitudes pendientes y las copias de la consola** se recogen una vez, cuando el hub arranca por primera vez con `reprendre` fijado: fíjelo para el cambio, no antes.
 
 Para volver atrás, active de nuevo los módulos antiguos y quite estas líneas; el estado antiguo queda intacto. Los tokens hechos en el hub mientras tanto no funcionan en el sitio antiguo.
+
+### Un sitio web a partir de un proyecto { #site-project }
+
+`/www/` puede hacerse a partir de uno de los proyectos del hub en lugar de una carpeta construida (desde la v0.5.0). En **Hub Admin → Ajustes → Sitio web (/www/)**, un administrador del Hub elige el proyecto; **Ningún proyecto** vuelve a `--www-dir`.
+
+Las páginas son los archivos Markdown y las imágenes **confirmados en trunk**: una confirmación, o una sincronización, los publica de inmediato. El wiki no forma parte del sitio.
+
+| En el proyecto | En el sitio |
+|---|---|
+| `index.md` | la página de inicio de su carpeta |
+| `services.md` | `/www/services` |
+| `menu.md` | el menú de cada página: una lista de enlaces, en su orden (sin él, solo el inicio) |
+| `en/`, `fr/`, `es/` | los idiomas, en `/www/en/`, `/www/fr/`, `/www/es/`; una página que falta en uno se toma de `en/` |
+| `.png`, `.jpg`, `.gif`, `.webp`, `.avif`, `.svg`, `.ico` | las imágenes, comunes a todos los idiomas fuera de esas carpetas |
+
+El primer título de una página es su título. Un proyecto sin carpetas de idioma da un sitio en un solo idioma.
+
+**Quién puede escribir.** Estas páginas llevan la dirección del hub: solo los administradores del Hub pueden modificar el proyecto. Mientras otra cuenta tenga derecho a confirmar o a administrarlo, el hub no lo usa para `/www/`, y Hub Admin muestra esas cuentas. No se ejecuta nada del proyecto: el HTML escrito en una página y los enlaces con script se descartan, los scripts de las imágenes SVG se desactivan, y no se sirve ningún otro tipo de archivo.
+
+Por ejemplo:
+
+```text
+menu.md          - [Inicio](index.md)
+en/index.md      # Our team
+en/services.md   # Services
+es/index.md      # Nuestro equipo
+img/logo.png     ![Logo](../img/logo.png)
+```

@@ -362,3 +362,31 @@ In the same change, turn off what served those names (the `admin`, `acces`, `con
 - **Tokens, keys, pending requests and the console's copies** are taken over once, when the hub first starts with `reprendre` set: set it for the switch, not before.
 
 To go back, turn the old modules on again and take these lines out; the old state is left untouched. Tokens made on the hub meanwhile do not work on the old site.
+
+### A website from a project { #site-project }
+
+`/www/` can be made from one of the hub’s projects instead of a built folder (from v0.5.0). In **Hub Admin → Settings → Website (/www/)**, a Hub Admin chooses the project; choosing **No project** goes back to `--www-dir`.
+
+The pages are the Markdown files and images **committed on trunk**: a commit, or a sync, puts them online at once. The wiki is not part of the website.
+
+| In the project | On the website |
+|---|---|
+| `index.md` | the home page of its folder |
+| `services.md` | `/www/services` |
+| `menu.md` | the menu on every page: a list of links, in your order (without it, the home page alone) |
+| `en/`, `fr/`, `es/` | the languages, at `/www/en/`, `/www/fr/`, `/www/es/`; a page missing in one is shown from `en/` |
+| `.png`, `.jpg`, `.gif`, `.webp`, `.avif`, `.svg`, `.ico` | pictures, shared by all languages when outside those folders |
+
+The first heading of a page is its title. A project without language folders is a website in one language.
+
+**Who may write.** These pages carry the hub’s own address, so only Hub Admins may change the project: while another account has the right to check in, or to administer it, the hub does not use it for `/www/`, and Hub Admin lists those accounts. Nothing of the project is run: HTML written in a page and script links are left out, scripts in SVG pictures are disabled, and no other kind of file is served.
+
+For example:
+
+```text
+menu.md          - [Home](index.md)
+en/index.md      # Our team
+en/services.md   # Services
+fr/index.md      # Notre équipe
+img/logo.png     ![Logo](../img/logo.png)
+```

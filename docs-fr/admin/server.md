@@ -363,3 +363,31 @@ Dans le même changement, désactiver ce qui servait ces noms (les modules `admi
 - **Jetons, clés, demandes en attente et copies de la console** sont repris une fois, au premier démarrage du hub avec `reprendre` : le poser à la bascule, pas avant.
 
 Pour revenir en arrière, réactiver les anciens modules et retirer ces lignes ; l’ancien état n’a pas été touché. Les jetons faits entre-temps sur le hub ne valent pas sur l’ancien site.
+
+### Un site web à partir d’un projet { #site-project }
+
+`/www/` peut être fait à partir d’un des projets du hub au lieu d’un dossier construit (à partir de la v0.5.0). Dans **Admin. du Hub → Réglages → Site web (/www/)**, un administrateur du Hub choisit le projet ; **Aucun projet** revient à `--www-dir`.
+
+Les pages sont les fichiers Markdown et les images **validés sur trunk** : une validation, ou une synchronisation, les met aussitôt en ligne. Le wiki ne fait pas partie du site.
+
+| Dans le projet | Sur le site |
+|---|---|
+| `index.md` | la page d’accueil de son dossier |
+| `services.md` | `/www/services` |
+| `menu.md` | le menu de chaque page : une liste de liens, dans votre ordre (sans lui, l’accueil seul) |
+| `en/`, `fr/`, `es/` | les langues, à `/www/en/`, `/www/fr/`, `/www/es/` ; une page absente dans l’une est prise dans `en/` |
+| `.png`, `.jpg`, `.gif`, `.webp`, `.avif`, `.svg`, `.ico` | les images, communes à toutes les langues hors de ces dossiers |
+
+Le premier titre d’une page est son titre. Un projet sans dossiers de langue donne un site en une seule langue.
+
+**Qui peut écrire.** Ces pages portent l’adresse du hub : seuls les administrateurs du Hub peuvent modifier le projet. Tant qu’un autre compte a le droit de valider ou de l’administrer, le hub ne l’utilise pas pour `/www/`, et Admin. du Hub cite ces comptes. Rien du projet n’est exécuté : le HTML écrit dans une page et les liens à script sont écartés, les scripts des images SVG sont désactivés, et aucun autre type de fichier n’est servi.
+
+Par exemple :
+
+```text
+menu.md          - [Accueil](index.md)
+en/index.md      # Our team
+en/services.md   # Services
+fr/index.md      # Notre équipe
+img/logo.png     ![Logo](../img/logo.png)
+```
