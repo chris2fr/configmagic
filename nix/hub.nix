@@ -1,4 +1,4 @@
-# ConfigMagic Hub (`configmagic-hub`) : projets (/f/), administration et demandes d'accès (/admin), console (/console), projets publics (/public) et site (/www) à une seule adresse.
+# ConfigMagic Hub (`configmagic-hub`) : projets (/f/), pages du hub (/hub/), application (/app/), administration et demandes d'accès (/admin), console (/console), projets publics (/public) et site (/www) à une seule adresse.
 # Caddy (TLS) -> configmagic-hub sur 127.0.0.1 : le hub connecte les personnes lui-même, sans relais d'authentification devant lui.
 # Trois manières d'être reconnu, toutes vérifiées par le hub ; aucun en-tête d'identité n'est cru :
 #   - navigateur : connexion OpenID Connect du hub (/auth/...), session dans un cookie signé ;
@@ -8,8 +8,8 @@
 # La recherche de secrets sur les modifications web (/fileedit) est faite par le hub lui-même : pas de service « garde » en plus.
 # Peut tourner à côté des modules admin, acces et doors : activer celui-ci ne coupe rien. Ne pas faire créer les projets par deux services (voir l'assertion).
 # Aucune valeur d'un serveur n'est écrite ici.
-# Mise en route (hors dépôt) : client confidentiel chez le fournisseur d'identité, adresse de retour https://<hostname>/auth/callback ;
-# son secret dans <dossierConfig>/hub-oidc-secret (root, 0600) ; le fichier des administrateurs. Le groupe `fossil` doit exister.
+# Mise en route (hors dépôt) : client chez le fournisseur d'identité, adresse de retour https://<hostname>/auth/callback ;
+# s'il est confidentiel (clientSecret, par défaut), son secret dans <dossierConfig>/hub-oidc-secret (root, 0600) ; le fichier des administrateurs. Le groupe `fossil` doit exister.
 # État à conserver : /var/lib/configmagic-hub (jetons, clés, demandes, clé des sessions, copies de la console) et /var/log/configmagic-hub.log.
 self: {
   config,
@@ -25,7 +25,7 @@ self: {
   admin = config.services.configmagic.admin or {};
   public = config.services.configmagic.public or {};
   portes = config.services.configmagic.projects or {};
-  anciens = cfg.anciensNoms.depots ++ cfg.anciensNoms.admin ++ cfg.anciensNoms.acces ++ cfg.anciensNoms.console ++ cfg.anciensNoms.publics ++ cfg.anciensNoms.site ++ lib.attrNames cfg.anciensNoms.projets;
+  anciens = cfg.anciensNoms.hub ++ cfg.anciensNoms.depots ++ cfg.anciensNoms.admin ++ cfg.anciensNoms.acces ++ cfg.anciensNoms.console ++ cfg.anciensNoms.publics ++ cfg.anciensNoms.site ++ lib.attrNames cfg.anciensNoms.projets;
   console = config.services.configmagic.console or {};
   vitrine = config.services.configmagic.site or {};
   # les noms encore servis par un autre module : Caddy mêlerait les deux configurations
@@ -149,6 +149,26 @@ self: {
       ${versHub}
     }
   '';
+  # un ancien nom du hub lui-même (mêmes chemins) : les programmes sont servis sur place, sans redirection (elle
+  # leur ferait perdre leur jeton) ; les pages demandées par un navigateur et la connexion vont à la nouvelle adresse
+  ancienHub = ''
+    encode zstd gzip
+    header Strict-Transport-Security "max-age=31536000"
+    request_body {
+      max_size 200MB
+    }
+    ${connexion}
+    @pages {
+      method GET HEAD
+      header Accept *text/html*
+    }
+    handle @pages {
+      redir https://${cfg.hostname}{uri} 307
+    }
+    handle {
+      ${versHub}
+    }
+  '';
   # ancien site public et site statique : servis sous leur dossier du hub, sans changer l'adresse
   sousDossier = dossier: ''
     encode zstd gzip
@@ -183,15 +203,15 @@ self: {
   configAuth = pkgs.writeText "configmagic-hub.json" (builtins.toJSON ({
     auth =
       [
-        {
+        ({
           type = "oidc";
           issuer = cfg.issuerUrl;
           client_id = cfg.clientId;
-          client_secret_file = "${identifiants}/oidc";
           redirect_url = "https://${cfg.hostname}/auth/callback";
           session_key_file = "${etat}/cle-session";
           require_email_verified = true;
         }
+        // lib.optionalAttrs cfg.clientSecret {client_secret_file = "${identifiants}/oidc";})
         {
           type = "token";
           tokens_file = cfg.fichierJetons;
@@ -230,7 +250,12 @@ in {
     };
     clientId = lib.mkOption {
       type = lib.types.str;
-      description = "Client Keycloak confidentiel propre au hub ; adresse de retour : https://<hostname>/auth/callback. Son secret est dans <dossierConfig>/hub-oidc-secret (root, 0600).";
+      description = "Client Keycloak du hub ; adresse de retour : https://<hostname>/auth/callback. Confidentiel par défaut, son secret dans <dossierConfig>/hub-oidc-secret (root, 0600) ; voir clientSecret.";
+    };
+    clientSecret = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Faux : clientId est un client public (PKCE, sans secret). Un seul client peut alors servir au hub et aux programmes : le mettre aussi dans audiencesJetons.";
     };
     audiencesJetons = lib.mkOption {
       type = lib.types.listOf lib.types.str;
@@ -346,6 +371,12 @@ in {
       description = "Page de chaque projet dans la console (`--console-url`).";
     };
     anciensNoms = {
+      hub = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [];
+        example = ["hub.example.org"];
+        description = "Anciens noms du hub lui-même : les programmes (Fossil, API) sont servis sur place, les pages d'un navigateur et la connexion renvoient à la nouvelle adresse.";
+      };
       depots = lib.mkOption {
         type = lib.types.listOf lib.types.str;
         default = [];
@@ -460,8 +491,8 @@ in {
     systemd.tmpfiles.rules =
       [
         "f /var/log/configmagic-hub.log 0640 configmagic-hub fossil -"
-        "z ${etc}/hub-oidc-secret 0600 root root -"
       ]
+      ++ lib.optional cfg.clientSecret "z ${etc}/hub-oidc-secret 0600 root root -"
       # le dossier des listes et celui de configuration ne sont déclarés ici que si le module admin ne le fait pas
       # dossiers à root (le hub écrit par le groupe) : sinon systemd-tmpfiles refuse les « z » sur les fichiers d'un ancien propriétaire
       ++ lib.optionals (!((admin.enable or false) && admin.dossierConfig == etc)) [
@@ -499,7 +530,7 @@ in {
         SupplementaryGroups = lib.mkIf partages ["configmagic-jetons"];
         UMask = "0002";
         ExecStartPre = lib.optional aReprendre "+${reprise}" ++ ["${cleSession}"];
-        LoadCredential = "oidc:${etc}/hub-oidc-secret";
+        LoadCredential = lib.mkIf cfg.clientSecret "oidc:${etc}/hub-oidc-secret";
         ExecStart = lib.escapeShellArgs ([
             "${configmagic}/bin/configmagic-hub"
             "--config"
@@ -566,6 +597,7 @@ in {
           ${versHub}
         '';
       }
+      (hotes cfg.anciensNoms.hub ancienHub)
       (hotes cfg.anciensNoms.depots ancienDepots)
       (lib.mkMerge (lib.mapAttrsToList (nom: projet: hotes [nom] (ancienProjet projet)) cfg.anciensNoms.projets))
       (hotes cfg.anciensNoms.admin (ancienSite "/admin"))
