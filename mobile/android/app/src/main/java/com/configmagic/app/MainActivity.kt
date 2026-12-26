@@ -537,10 +537,10 @@ class MainActivity : AppCompatActivity() {
 
     /** The languages by their own names, the one in use marked. */
     private fun chooseLanguage() {
-        val tags = arrayOf("en", "fr", "ru", "es")
+        val tags = arrayOf("en", "fr", "ru", "es", "ar")
         val now = tags.indexOf(resources.configuration.locales[0].language).coerceAtLeast(0)
         MaterialAlertDialogBuilder(this).setTitle(R.string.language)
-            .setSingleChoiceItems(arrayOf("English", "Français", "Русский", "Español"), now) { dialog, i ->
+            .setSingleChoiceItems(arrayOf("English", "Français", "Русский", "Español", "العربية"), now) { dialog, i ->
                 dialog.dismiss()
                 // draws the app again, in that language
                 AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tags[i]))

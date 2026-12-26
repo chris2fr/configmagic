@@ -85,7 +85,7 @@ func (s *Server) publicPage(w http.ResponseWriter, r *http.Request) {
 		b.WriteString(`<li><a href="` + PublicPrefix + "/" + href + `/">` + html.EscapeString(name) + `</a> <small><a href="` + FossilPrefix + "/" + href + `/">sign in to write / se connecter pour écrire / войти, чтобы писать / iniciar sesión para escribir</a></small></li>`)
 	}
 	if n == 0 {
-		b.WriteString(`<li>No public project yet. / Aucun projet public pour l’instant. / Публичных проектов пока нет. / Todavía no hay proyectos públicos.</li>`)
+		b.WriteString(`<li>No public project yet. / Aucun projet public pour l’instant. / Публичных проектов пока нет. / Todavía no hay proyectos públicos. / لا توجد مشاريع عامة بعد.</li>`)
 	}
 	b.WriteString(`</ul>`)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")

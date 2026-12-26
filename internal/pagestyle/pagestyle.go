@@ -52,6 +52,8 @@ func Sites(lang, host, path string) string {
 		www, console = "https://www.configmagic.com/es/", "Consola"
 	case "ru":
 		console = "Консоль"
+	case "ar":
+		console = "وحدة التحكم"
 	}
 	host, _, _ = strings.Cut(host, ":")
 	base, wwwAt := "https://configmagic.com", www
@@ -119,7 +121,7 @@ var chosen = map[string]bool{"en": true, "fr": true, "es": true, "ru": true, "ar
 // Lang picks the page's language from the browser's Accept-Language header.
 func Lang(accept string) string {
 	accept = strings.ToLower(accept)
-	for _, l := range []string{"fr", "ru", "es"} {
+	for _, l := range []string{"fr", "ru", "es", "ar"} {
 		if strings.HasPrefix(accept, l) {
 			return l
 		}
@@ -130,11 +132,16 @@ func Lang(accept string) string {
 // Page wraps body (already safe HTML) in a complete page. lang is "en", "fr", "ru" or "es"; the title,
 // shown in the band at the top, is escaped.
 func Page(host, path, lang, title, body string) string {
-	if lang != "fr" && lang != "ru" && lang != "es" {
+	dir := ""
+	switch lang {
+	case "fr", "ru", "es":
+	case "ar":
+		dir = ` dir="rtl"`
+	default:
 		lang = "en"
 	}
 	title = html.EscapeString(title)
-	return `<!doctype html><html lang="` + lang + `"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>` + title + `</title><link rel="icon" href="` + icon + `"><style>` + CSS + "\n" + Bar + `</style></head>
+	return `<!doctype html><html lang="` + lang + `"` + dir + `><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>` + title + `</title><link rel="icon" href="` + icon + `"><style>` + CSS + "\n" + Bar + `</style></head>
 <body><div class="cm-bar"><a class="cm-brand" href="https://www.configmagic.com/"><img src="` + logo + `" alt="" width="38" height="30">ConfigMagic</a></div>
 <header class="cm-head"><h1>` + title + `</h1></header><main>` + body + versionLine() + `</main><footer class="cm-bar cm-foot"><nav aria-label="ConfigMagic">` + Sites(lang, host, path) + `</nav></footer></body></html>`
 }

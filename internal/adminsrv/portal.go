@@ -13,6 +13,7 @@ import (
 // (Hub Admin), of a project's accounts (Project Admin) and of its repository (Fossil Setup).
 
 var portalWords = map[string]map[string]string{
+	"ar": {"title": "الإدارة", "hub": "ConfigMagic ككل: المديرون والمشاريع الجديدة.", "projects": "مشاريعك", "hubprojects": "المشاريع", "ask": "طلبات الوصول", "hubpage": "العودة إلى المشاريع"},
 	"en": {"title": "Administration", "hub": "ConfigMagic as a whole: administrators, new projects.", "projects": "Your projects", "hubprojects": "Projects", "ask": "Access requests", "hubpage": "Back to the projects"},
 	"fr": {"title": "Administration", "hub": "ConfigMagic dans son ensemble : administrateurs, nouveaux projets.", "projects": "Vos projets", "hubprojects": "Projets", "ask": "Demandes d’accès", "hubpage": "Retour aux projets"},
 	"es": {"title": "Administración", "hub": "ConfigMagic en su conjunto: administradores, proyectos nuevos.", "projects": "Sus proyectos", "hubprojects": "Proyectos", "ask": "Solicitudes de acceso", "hubpage": "Volver a los proyectos"},

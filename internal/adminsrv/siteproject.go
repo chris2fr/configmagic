@@ -412,13 +412,13 @@ func (s *Server) sitePage(w http.ResponseWriter, r *http.Request, c *siteCache, 
 	}
 	if !found {
 		code, title = http.StatusNotFound, "404"
-		body = `<p>` + map[string]string{"en": "There is no such page.", "fr": "Cette page n’existe pas.", "es": "Esta página no existe.", "ru": "Такой страницы нет."}[shown] + `</p>`
+		body = `<p>` + map[string]string{"en": "There is no such page.", "fr": "Cette page n’existe pas.", "es": "Esta página no existe.", "ru": "Такой страницы нет.", "ar": "لا توجد صفحة كهذه."}[shown] + `</p>`
 	}
 	if title == "" {
 		title = "ConfigMagic Hub"
 	}
 
-	menu := `<ul><li><a href="` + base + `">` + map[string]string{"en": "Home", "fr": "Accueil", "es": "Inicio", "ru": "Главная"}[shown] + `</a></li></ul>`
+	menu := `<ul><li><a href="` + base + `">` + map[string]string{"en": "Home", "fr": "Accueil", "es": "Inicio", "ru": "Главная", "ar": "الرئيسية"}[shown] + `</a></li></ul>`
 	if m := find("menu.md"); m != "" || files["menu.md"] {
 		if m == "" {
 			m = "menu.md"

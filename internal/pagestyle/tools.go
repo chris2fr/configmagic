@@ -18,13 +18,14 @@ type Account struct {
 	Offer []string
 }
 
-const toolsCSS = `.cm-tools{margin-left:auto;display:flex;align-items:center;gap:.5rem}.cm-tools details{position:relative}.cm-tools summary,.cm-tools a.cm-signin{display:flex;align-items:center;gap:.45rem;min-height:2.2rem;padding:0 .7rem;border:1px solid #6a5bb5;border-radius:.6rem;color:#fff;cursor:pointer;list-style:none;text-decoration:none;font-size:.95rem}.cm-tools summary::-webkit-details-marker{display:none}.cm-tools details>div{position:absolute;right:0;top:110%;z-index:20;min-width:11rem;display:flex;flex-direction:column;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:.35rem;white-space:nowrap}.cm-tools details>div>*{padding:.45rem .6rem}.cm-tools details>div a{color:var(--fg);text-decoration:none}.cm-tools details>div b{color:var(--accent)}@media print{.cm-tools{display:none}}`
+const toolsCSS = `.cm-tools{margin-inline-start:auto;display:flex;align-items:center;gap:.5rem}.cm-tools details{position:relative}.cm-tools summary,.cm-tools a.cm-signin{display:flex;align-items:center;gap:.45rem;min-height:2.2rem;padding:0 .7rem;border:1px solid #6a5bb5;border-radius:.6rem;color:#fff;cursor:pointer;list-style:none;text-decoration:none;font-size:.95rem}.cm-tools summary::-webkit-details-marker{display:none}.cm-tools details>div{position:absolute;right:0;top:110%;z-index:20;min-width:11rem;display:flex;flex-direction:column;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:.35rem;white-space:nowrap}.cm-tools details>div>*{padding:.45rem .6rem}.cm-tools details>div a{color:var(--fg);text-decoration:none}.cm-tools details>div b{color:var(--accent)}@media print{.cm-tools{display:none}}`
 
 const globeIcon = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5.5h11M8 3v2.5M11.5 5.5C10.5 10 7 13.5 3 15M5.5 9c1.5 2.8 3.8 4.8 6.5 6"/><path d="M12 21l4.5-10L21 21M13.6 17.5h5.8"/></svg>`
 
 const personIcon = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>`
 
 var toolWords = map[string][3]string{ // language, sign in, sign out
+	"ar": {"اللغة", "تسجيل الدخول", "تسجيل الخروج"},
 	"en": {"Language", "Sign in", "Sign out"},
 	"fr": {"Langue", "Se connecter", "Se déconnecter"},
 	"es": {"Idioma", "Iniciar sesión", "Cerrar sesión"},
@@ -35,7 +36,7 @@ var toolWords = map[string][3]string{ // language, sign in, sign out
 // page that keeps its language in the address (/www/fr/…) goes to that folder.
 func languageLink(r *http.Request, lang string) string {
 	path := r.URL.EscapedPath()
-	if rest, ok := strings.CutPrefix(path, "/www/"); ok && lang != "ru" {
+	if rest, ok := strings.CutPrefix(path, "/www/"); ok && lang != "ru" && lang != "ar" {
 		if first, after, _ := strings.Cut(rest, "/"); first == "en" || first == "fr" || first == "es" {
 			path = "/www/" + lang + "/" + after
 		}
@@ -52,7 +53,7 @@ func tools(r *http.Request, lang string, who Account) string {
 	}
 	var b strings.Builder
 	b.WriteString(`<span class="cm-tools"><details><summary title="` + t[0] + `" aria-label="` + t[0] + `">` + globeIcon + `</summary><div>`)
-	for _, l := range [][2]string{{"en", "English"}, {"fr", "Français"}, {"es", "Español"}, {"ru", "Русский"}} {
+	for _, l := range [][2]string{{"en", "English"}, {"fr", "Français"}, {"es", "Español"}, {"ru", "Русский"}, {"ar", "العربية"}} {
 		if len(who.Offer) > 0 && !slices.Contains(who.Offer, l[0]) {
 			continue // no language the page does not have
 		}

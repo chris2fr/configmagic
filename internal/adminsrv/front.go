@@ -254,7 +254,7 @@ func (s *Server) frontDenied(w http.ResponseWriter, r *http.Request, guess strin
 			link += `<p><a href="` + html.EscapeString(u) + `">Create a project / Créer un projet / Создать проект</a></p>`
 		}
 	}
-	fmt.Fprint(w, pagestyle.Page(r.Host, r.URL.Path, pagestyle.LangFor(w, r), "No access", `<p>You are signed in, but you are not allowed to open this page.</p><p lang="fr">Vous êtes connecté·e, mais vous n’avez pas le droit d’ouvrir cette page.</p><p lang="ru">Вы вошли, но у вас нет права открыть эту страницу.</p><p lang="es">Ha iniciado sesión, pero no tiene permiso para abrir esta página.</p>`+link))
+	fmt.Fprint(w, pagestyle.Page(r.Host, r.URL.Path, pagestyle.LangFor(w, r), "No access", `<p>You are signed in, but you are not allowed to open this page.</p><p lang="fr">Vous êtes connecté·e, mais vous n’avez pas le droit d’ouvrir cette page.</p><p lang="ru">Вы вошли, но у вас нет права открыть эту страницу.</p><p lang="es">Ha iniciado sesión, pero no tiene permiso para abrir esta página.</p><p lang="ar" dir="rtl">لقد سجّلت الدخول، لكن لا يُسمح لك بفتح هذه الصفحة.</p>`+link))
 }
 
 // frontHome lists the projects the person may reach, and those that are protected or public.
@@ -264,6 +264,9 @@ func (s *Server) frontHome(w http.ResponseWriter, r *http.Request, email string)
 
 // homeWords are the words of the front page, the desktop's where it has the same thing.
 var homeWords = map[string]map[string]string{
+	"ar": {"here": "افتح ConfigMagic هنا", Public: "عامة", Protected: "المجموعة", Private: "خاصة", "h" + Public: "مشاريع على الـHub يستطيع أي شخص قراءتها", "h" + Protected: "مشاريع على الـHub مشتركة مع مجموعة من الأشخاص", "h" + Private: "مشاريع على الـHub لا يراها إلا من سُمّوا",
+		"signin": "تسجيل الدخول إلى الـHub", "signout": "تسجيل الخروج", "app": "افتح في ConfigMagic", "access": "الوصول", "ask": "طلب الوصول", "new": "إنشاء مشروع", "none": "لا شيء بعد.", "kinds": "أنواع المشاريع",
+		"reader": "قراءة", "contributor": "مساهمة", "administrator": "إدارة", "visitor": "ليس لك بعد"},
 	"en": {"here": "Open ConfigMagic here", Public: "Public", Protected: "Group", Private: "Private", "h" + Public: "Projects on the Hub anyone may read", "h" + Protected: "Projects on the Hub shared with a group of people", "h" + Private: "Projects on the Hub only named people may see",
 		"signin": "Log in to Hub", "signout": "Sign out", "app": "Open in ConfigMagic", "access": "Access", "ask": "Ask for access", "new": "Create a project", "none": "None yet.", "kinds": "Kinds of project",
 		"reader": "reader", "contributor": "contributor", "administrator": "administrator", "visitor": "not yet yours"},

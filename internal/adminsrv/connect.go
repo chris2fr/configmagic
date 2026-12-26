@@ -172,6 +172,7 @@ func (s *Server) connectRoutes(mux *http.ServeMux) {
 }
 
 var connectWords = map[string][5]string{ // title, question, note, allow, refused or finished
+	"ar": {"ربط التطبيق", "هل تسمح لـ ConfigMagic على %s بأن يتصرّف باسم %s؟", "لا تضغط «سماح» إلا إذا طلبت للتو من التطبيق أن يتصل. يمكنك إلغاؤه لاحقًا مع رموز المزامنة.", "سماح", "هذا الرابط ناقص: ابدأ من جديد من التطبيق."},
 	"en": {"Connect the app", "Allow ConfigMagic on %s to act as %s?", "Only press Allow if you just asked the app to connect. You can revoke it later with your sync tokens.", "Allow", "This link is incomplete: start again from the app."},
 	"fr": {"Connecter l’application", "Autoriser ConfigMagic sur %s à agir au nom de %s ?", "N’autorisez que si vous venez de demander à l’application de se connecter. Vous pourrez la révoquer plus tard avec vos jetons de synchronisation.", "Autoriser", "Ce lien est incomplet : recommencez depuis l’application."},
 	"ru": {"Подключить приложение", "Разрешить ConfigMagic на %s действовать от имени %s?", "Нажимайте «Разрешить», только если вы сами только что просили приложение подключиться. Позже его можно отозвать вместе с токенами синхронизации.", "Разрешить", "Ссылка неполная: начните снова из приложения."},
