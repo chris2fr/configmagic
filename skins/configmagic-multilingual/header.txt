@@ -176,7 +176,7 @@
     set cm_n [getParameter name ""]
     set cm_home [expr {$cm_n eq "index" || $cm_n eq "Index" || $cm_n eq "en/index" || $cm_n eq "en/Index" || $cm_n eq "$lang/index" || $cm_n eq "$lang/Index"}]
     # the Hub's own project opens on Welcome
-    if {$cm_n eq "Welcome" && [getParameter CM_PROJECTS ""] ne ""} { set cm_home 1 }
+    if {$cm_n eq "Welcome" && [getParameter CM_HUB ""] ne ""} { set cm_home 1 }
   }
   if {$cm_home} {
     proc card {title url} {
