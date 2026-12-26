@@ -46,6 +46,8 @@ Plug it in, pick it as the destination, and in the project's *Signing & Capabili
 | 9 | Close the app completely and reopen it | The last server opens | |
 | 10 | Swipe from the left edge | Goes back one page | |
 | 11 | Rotate the phone, and switch to dark mode | Text stays readable, nothing cut off | |
+| 12 | In Safari, open a Hub page and press **Open the local app** | Safari asks to open ConfigMagic; the app shows the address and asks before opening it | |
+| 13 | The same with the app closed beforehand | The same | |
 
 ## Send back
 

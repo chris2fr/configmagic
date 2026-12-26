@@ -90,7 +90,7 @@ final class Browser: NSObject, ObservableObject, WKNavigationDelegate, WKScriptM
             decisionHandler(.allow) // stay in the app, sign-in redirects included
         case "file":
             decisionHandler(url.path == chooser.path ? .allow : .cancel)
-        case "mailto", "tel":
+        case "mailto", "tel", "configmagic": // a configmagic link comes back through onOpenURL
             UIApplication.shared.open(url)
             decisionHandler(.cancel)
         default: // plain http and anything else is never loaded
@@ -127,6 +127,7 @@ struct WebContainer: UIViewRepresentable {
 
 struct ContentView: View {
     @StateObject private var browser = Browser()
+    @State private var linked: URL? // from a configmagic:// link, until the person answers
 
     var body: some View {
         NavigationStack {
@@ -144,6 +145,16 @@ struct ContentView: View {
                             .accessibilityLabel(Text("Reload"))
                     }
                 }
+        }
+        .onOpenURL { linked = appLinkAddress($0.absoluteString) }
+        // anyone can write a link: nothing is opened until the person has seen the address
+        .alert("Open this address?",
+               isPresented: Binding(get: { linked != nil }, set: { if !$0 { linked = nil } }),
+               presenting: linked) { url in
+            Button("Open") { browser.web.load(URLRequest(url: url)) }
+            Button("Cancel", role: .cancel) {}
+        } message: { url in
+            Text(url.absoluteString)
         }
     }
 }

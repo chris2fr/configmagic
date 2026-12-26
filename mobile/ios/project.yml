@@ -23,6 +23,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.configmagic.app
         GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: Info.plist # merged in: the configmagic:// scheme
         INFOPLIST_KEY_CFBundleDisplayName: ConfigMagic
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES

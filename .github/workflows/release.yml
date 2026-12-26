@@ -295,6 +295,9 @@ jobs:
         with:
           ref: ${{ env.TAG || github.ref }}
       - run: brew install xcodegen
+      - name: Check the configmagic links are read right
+        working-directory: mobile/ios
+        run: swiftc App/AppLink.swift Tests/main.swift -o "$RUNNER_TEMP/links" && "$RUNNER_TEMP/links"
       - name: Build the unsigned app
         working-directory: mobile/ios
         run: |
@@ -317,6 +320,10 @@ jobs:
           xcrun simctl launch "$udid" com.configmagic.app
           sleep 30
           xcrun simctl io "$udid" screenshot ../../dist/ios-simulator.png
+          # the system must know who answers configmagic:// (the picture shows what it did with one)
+          xcrun simctl openurl "$udid" 'configmagic://configmagic.com/f/configmagic'
+          sleep 10
+          xcrun simctl io "$udid" screenshot ../../dist/ios-link.png
           # still running after half a minute, or it crashed
           xcrun simctl spawn "$udid" launchctl list | grep -q com.configmagic.app
       - uses: actions/upload-artifact@v4
