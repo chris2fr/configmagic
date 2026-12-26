@@ -24,7 +24,7 @@ const FossilPrefix = "/f"
 
 // HubReserved are first parts of a project's name that cannot be reached under the server's
 // old name, where "/<project>" is passed on to "/f/<project>".
-var HubReserved = []string{"f"}
+var HubReserved = []string{"f", "hub", "app", "admin", "hub-admin", "console", "api", "static", "auth", "public", "www", "site", "access", "permissions", "logout"}
 
 // Shadowed lists the projects whose old addresses would not lead to them.
 func (s *Server) Shadowed() []string {
@@ -80,10 +80,24 @@ func (s *Server) HubHandler(console http.Handler) (http.Handler, error) {
 			admin.ServeHTTP(w, r)
 		}
 	})
-	mux.Handle("/admin/", s.hubSection("/admin", s.projectPermissions(both), func(rest string) bool {
-		return rest == "/" || rest == "/connect" || (strings.HasPrefix(rest, "/p/") && !strings.HasSuffix(rest, "/permissions") && projectPage(strings.TrimPrefix(rest, "/p")))
-	}, s.mayUseAdminPage))
+	isPage := func(rest string) bool {
+		if rest == "/" || rest == "/connect" {
+			return true
+		}
+		if strings.HasSuffix(rest, "/permissions") {
+			return false
+		}
+		if after, ok := strings.CutPrefix(rest, "/p/"); ok {
+			return projectPage("/" + after)
+		}
+		return s.adminProject(strings.Trim(rest, "/"))
+	}
+	inner := s.projectPermissions(both)
+	section := s.hubSection("/admin", inner, isPage, s.mayUseAdminPage)
+	mux.Handle("/admin/", s.earlierAdmin(section))
 	mux.HandleFunc("/admin", to("/admin/", http.StatusMovedPermanently))
+	mux.Handle("/hub-admin/", s.hubSection("/hub-admin", inner, isPage, s.mayUseAdminPage))
+	mux.HandleFunc("/hub-admin", to("/hub-admin/", http.StatusMovedPermanently))
 	mux.HandleFunc("/app/", s.appPage)
 	mux.HandleFunc("/app", to("/app/", http.StatusMovedPermanently))
 	if console != nil {
@@ -107,7 +121,18 @@ func (s *Server) HubHandler(console http.Handler) (http.Handler, error) {
 	}
 	mux.HandleFunc(FossilPrefix, to("/", http.StatusMovedPermanently))
 	mux.HandleFunc(FossilPrefix+"/{$}", to("/", http.StatusFound))
-	mux.Handle("/", front)
+	mux.HandleFunc("/hub/", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/hub/" {
+			http.NotFound(w, r)
+			return
+		}
+		r2 := r.Clone(r.Context())
+		r2.URL.Path, r2.URL.RawPath = "/", ""
+		front.ServeHTTP(w, r2)
+	})
+	mux.HandleFunc("/hub", to("/hub/", http.StatusMovedPermanently))
+	mux.HandleFunc("/llms.txt", s.llmsText)
+	mux.Handle("/", s.hubRoot(front))
 	return mux, nil
 }
 
@@ -119,10 +144,12 @@ func (s *Server) appPage(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-cache")
 		_, _ = w.Write(web.HubApp)
 		return
-	case "/app/":
 	default:
-		http.NotFound(w, r)
-		return
+		// /app/ and /app/<project>
+		if name := strings.Trim(strings.TrimPrefix(r.URL.Path, "/app/"), "/"); name != "" && !projectPage("/"+name) {
+			http.NotFound(w, r)
+			return
+		}
 	}
 	if _, ok := s.identity(r); !ok {
 		if ch, ok := s.cfg.Auth.(auth.Challenger); ok && ch.Challenge(w, r) {
@@ -136,7 +163,7 @@ func (s *Server) appPage(w http.ResponseWriter, r *http.Request) {
 	_, _ = w.Write(appIndex)
 }
 
-var appIndex = bytes.Replace(web.Index, []byte("<body>\n"), []byte("<body>\n<script src=\"hubapp.js\"></script>\n"), 1)
+var appIndex = bytes.Replace(web.Index, []byte("<body>\n"), []byte("<body>\n<script src=\"/app/hubapp.js\"></script>\n"), 1)
 
 func projectPageOrRoot(p string) bool { return p == "/" || projectPage(p) }
 
@@ -163,7 +190,7 @@ func (s *Server) projectPermissions(inner http.Handler) http.Handler {
 					}
 					at := "/admin/permissions?project=" + url.QueryEscape(name)
 					if s.MayAdminister(email, s.fullName(name)) {
-						at = "/admin/p/" + (&url.URL{Path: name}).EscapedPath()
+						at = s.adminPath(name)
 					}
 					http.Redirect(w, r, at, http.StatusFound)
 					return
@@ -182,7 +209,11 @@ func (s *Server) mayUseAdminPage(w http.ResponseWriter, r *http.Request, email, 
 		return true
 	}
 	at := "/admin/permissions"
-	if name, ok := strings.CutPrefix(rest, "/p/"); ok {
+	name, ok := strings.CutPrefix(rest, "/p/")
+	if !ok && s.adminProject(strings.Trim(rest, "/")) {
+		name, ok = rest, true
+	}
+	if ok {
 		if s.MayAdminister(email, s.fullName(strings.Trim(name, "/"))) {
 			return false
 		}
@@ -213,7 +244,7 @@ func (s *Server) adminByName(inner http.Handler) http.Handler {
 		name := strings.Trim(r.URL.Path, "/")
 		if r.Method == http.MethodGet && name != "" && projectPage("/"+name) {
 			if _, err := s.repoFile(s.fullName(name)); err == nil {
-				http.Redirect(w, r, "/admin/p/"+(&url.URL{Path: name}).EscapedPath(), http.StatusFound)
+				http.Redirect(w, r, s.adminPath(name), http.StatusFound)
 				return
 			}
 		}

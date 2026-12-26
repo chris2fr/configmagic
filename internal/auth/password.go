@@ -441,7 +441,7 @@ func (p *Password) logout(w http.ResponseWriter, r *http.Request) {
 }
 
 func (p *Password) form(w http.ResponseWriter, r *http.Request, next, msg string) {
-	lang := pagestyle.Lang(r.Header.Get("Accept-Language"))
+	lang := pagestyle.LangFor(w, r)
 	t := map[string]string{"title": "Sign in", "email": "E-mail address", "pw": "Password", "go": "Sign in"}
 	if lang == "ru" {
 		t = map[string]string{"title": "Вход", "email": "Адрес e-mail", "pw": "Пароль", "go": "Войти"}

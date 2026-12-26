@@ -1,6 +1,12 @@
 // Who is signed in to the hub, and their projects, in the bar at the top of the website.
 // The hub answers only the websites it was told about (--website-origin).
 (function () {
+  // a language chosen here holds on the hub's pages served from the same address
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[hreflang]");
+    if (a) document.cookie = "lang=" + a.getAttribute("hreflang") + ";path=/;max-age=31536000;samesite=lax";
+  });
+
   var host = location.hostname;
   // the public website asks the hub; the copy the hub serves at /www/ asks where it is
   var hub = host === "www.configmagic.com" || host === "configmagic.com" ? "https://hub.configmagic.com"
@@ -59,7 +65,7 @@
       menu.appendChild(a);
     });
     if (!me.projects.length) menu.appendChild(el("span", "cm-none", words.none));
-    menu.appendChild(link(words.all, hub + "/", "cm-more"));
+    menu.appendChild(link(words.all, hub + "/hub/", "cm-more"));
     menu.appendChild(link(words.out, hub + "/logout", "cm-more"));
     box.appendChild(menu);
     place(box);

@@ -7,7 +7,7 @@ The server, `hub.configmagic.com`, is one program, `configmagic-hub` ([the serve
 | Address | What it is | Who uses it |
 |---|---|---|
 | [www.configmagic.com](https://www.configmagic.com/) | This documentation, built with MkDocs (the hub serves it too, at `/www/`) | Everyone |
-| [hub.configmagic.com](https://hub.configmagic.com/) | The list of your projects; each one is at `/f/<name>/` | People with access to a project |
+| [hub.configmagic.com](https://hub.configmagic.com/hub/) | The list of your projects; each one is at `/f/<name>/` | People with access to a project |
 | [hub.configmagic.com/public/](https://hub.configmagic.com/public/) | The projects anyone may read, without signing in | Everyone |
 | `hub.configmagic.com/admin` | [Administration](admin/site.md): accounts, allowed e-mails, permission requests and skins, for each project | Project administrators |
 | `hub.configmagic.com/admin/permissions` | Ask for access to a project, or for a new one | Anyone signed in |
@@ -34,3 +34,17 @@ The hosting of these sites (services, folders, secrets) is kept outside this rep
 The website shows **Sign in** in its top bar, or your name with the list of your projects. It is the same sign-in as the Hub’s. Your browser asks the Hub directly: the website itself keeps nothing.
 
 For your own deployment, start the hub with `--website-origin https://www.example.org` (several separated by commas). The website must be under the same registered domain as the hub. Any script running on that website can read the signed-in person’s project names, so load no script from elsewhere.
+
+## Addresses on the hub
+
+| Address | What it is |
+|---|---|
+| `/` | Signed in: `/hub/`. Otherwise the website, if the hub serves it |
+| `/hub/` | Your projects |
+| `/f/<name>` | The project (also the address Fossil clones and syncs) |
+| `/app/<name>` | The app’s interface for it |
+| `/admin/<name>` | Its accounts and rights |
+| `/hub-admin/` | Administration of ConfigMagic |
+| `/console/`, `/www/` | The console, the website |
+
+The earlier addresses still work. `?lang=fr` (en, es, ru, ar) chooses a language, which is remembered.

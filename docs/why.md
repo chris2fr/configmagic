@@ -104,4 +104,4 @@ The app and the Hub each work without the other. Together, each keeps a full cop
 
 ![The user works on a change, kept in a Fossil project that others can read](img/diagram-overview.svg)
 
-We run a Hub at [hub.configmagic.com](https://hub.configmagic.com/), which the programs use unless you choose another. It is open-source software: [you can run your own](start/hosting.md).
+We run a Hub at [hub.configmagic.com](https://hub.configmagic.com/hub/), which the programs use unless you choose another. It is open-source software: [you can run your own](start/hosting.md).

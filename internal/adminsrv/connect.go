@@ -181,7 +181,7 @@ var connectWords = map[string][5]string{ // title, question, note, allow, refuse
 // connectPage is /admin/connect. email is signed in.
 func (s *Server) connectPage(w http.ResponseWriter, r *http.Request, email string) {
 	q := r.URL.Query()
-	lang := pagestyle.Lang(r.Header.Get("Accept-Language"))
+	lang := pagestyle.LangFor(w, r)
 	t, ok := connectWords[lang]
 	if !ok {
 		t = connectWords["en"]

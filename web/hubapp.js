@@ -4,6 +4,13 @@
 'use strict';
 (() => {
   document.documentElement.classList.add('hubapp');
+  // the language is shared with the hub's other pages, in the cookie the Fossil skin keeps
+  const asked = (location.search.match(/[?&]lang=(en|fr|es|ru|ar)(&|$)/) || [])[1] || (document.cookie.match(/(?:^|; )lang=(en|fr|es|ru|ar)(;|$)/) || [])[1];
+  if (asked) localStorage.setItem('cm_lang', asked);
+  addEventListener('beforeunload', () => {
+    const l = localStorage.getItem('cm_lang');
+    if (l) document.cookie = 'lang=' + l + ';path=/;max-age=31536000;samesite=lax';
+  });
   const style = document.createElement('style');
   style.textContent = '.hubapp :is(#menubar, #tab-changes, #panel-changes, #hubtabs [data-vis="local"], #paneacts [data-act]:not([data-act="hubnew"]):not(#refresh), #hubchange, #prefs, #managegone, [data-add="local"], [data-add="open"], [data-add="import"], #me-local, h2:has(+ #me-local), #clonelocal, #usefile) { display: none !important; }';
   document.head.append(style);
@@ -41,7 +48,13 @@
     ssologout: async () => { location.href = '/logout'; return {}; },
     prefs: async () => ({ sync_minutes: 15, inventory: false, orders: false, version: (await whoami()).version, clone_base: location.origin + '/f/' }),
     newversion: async () => ({}),
-    startlink: async () => ({}),
+    startlink: async () => {
+      const name = decodeURIComponent(location.pathname.replace(/^\/app\/?|\/$/g, ''));
+      if (!name) return {};
+      await list();
+      const p = projects.find(x => x.path === name || x.path.endsWith('/' + name));
+      return p ? { link: { action: 'server', path: p.path } } : {};
+    },
     socketoffer: async () => ({ offered: false }),
     openurl: async p => open(p.url),
     requestopen: async () => open('/admin/permissions/new'),
@@ -50,7 +63,11 @@
       return { remote: found ? found.url : '', local: false };
     },
     work: async p => {
-      if (p.op === 'recent') return recent(p.body && p.body.server);
+      if (p.op === 'recent') {
+        // the address says which project is open, so it can be kept and passed on
+        if (p.body && p.body.server) history.replaceState(null, '', '/app/' + p.body.server.split('/').map(encodeURIComponent).join('/'));
+        return recent(p.body && p.body.server);
+      }
       if (p.op === 'hubadmin') { const w = await whoami(); return { admin: w.global || w.projects.length > 0 }; }
       if (p.op === 'publicprojects') return [];
       throw new Error('this needs ConfigMagic on your computer');
@@ -70,6 +87,6 @@
     if (!e.target.closest || !e.target.closest('#tab-settings')) return;
     e.stopImmediatePropagation();
     const title = document.querySelector('#ptitle');
-    open('/admin/' + encodeURIComponent((title && title.dataset.id) || ''));
+    open('/admin/' + ((title && title.dataset.id) || '').split('/').map(encodeURIComponent).join('/'));
   }, true);
 })();

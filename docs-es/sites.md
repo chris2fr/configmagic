@@ -7,7 +7,7 @@ El servidor, `hub.configmagic.com`, es un solo programa, `configmagic-hub` ([el 
 | Dirección | Qué es | Quién lo usa |
 |---|---|---|
 | [www.configmagic.com](https://www.configmagic.com/) | Esta documentación, construida con MkDocs (el hub también la sirve, en `/www/`) | Todos |
-| [hub.configmagic.com](https://hub.configmagic.com/) | La lista de sus proyectos; cada uno está en `/f/<nombre>/` | Quienes tienen acceso a un proyecto |
+| [hub.configmagic.com](https://hub.configmagic.com/hub/) | La lista de sus proyectos; cada uno está en `/f/<nombre>/` | Quienes tienen acceso a un proyecto |
 | [hub.configmagic.com/public/](https://hub.configmagic.com/public/) | Los proyectos que cualquiera puede leer, sin iniciar sesión | Todos |
 | `hub.configmagic.com/admin` | [Administración](admin/site.md): cuentas, correos admitidos, solicitudes de permiso y temas, de cada proyecto | Administradores de proyectos |
 | `hub.configmagic.com/admin/permissions` | Pedir acceso a un proyecto, o uno nuevo | Cualquiera con sesión iniciada |
@@ -34,3 +34,17 @@ El alojamiento de estos sitios (servicios, carpetas, secretos) se guarda fuera d
 El sitio muestra **Iniciar sesión** en la barra superior, o su nombre con la lista de sus proyectos. Es la misma sesión que la del Hub. Su navegador pregunta directamente al Hub: el sitio no guarda nada.
 
 Para su propio despliegue, inicie el hub con `--website-origin https://www.example.org` (varios separados por comas). El sitio debe estar bajo el mismo dominio registrado que el hub. Cualquier script que se ejecute en ese sitio puede leer los nombres de los proyectos de la persona conectada: no cargue scripts ajenos.
+
+## Las direcciones del hub
+
+| Dirección | Qué es |
+|---|---|
+| `/` | Con sesión: `/hub/`. Si no, el sitio web, si el hub lo sirve |
+| `/hub/` | Sus proyectos |
+| `/f/<nombre>` | El proyecto (también la dirección que Fossil clona y sincroniza) |
+| `/app/<nombre>` | La interfaz de la aplicación para él |
+| `/admin/<nombre>` | Sus cuentas y permisos |
+| `/hub-admin/` | La administración de ConfigMagic |
+| `/console/`, `/www/` | La consola, el sitio web |
+
+Las direcciones anteriores siguen funcionando. `?lang=fr` (en, es, ru, ar) elige un idioma, que se recuerda.

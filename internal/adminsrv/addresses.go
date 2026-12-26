@@ -1,0 +1,102 @@
+package adminsrv
+
+import (
+	"net/http"
+	"net/url"
+	"strings"
+)
+
+// The hub's addresses: a project's name is never at the top level.
+//
+//	/www/ the website          /hub/ the front page        /f/<name> the Fossil project
+//	/app/<name> the app        /admin/<name> its settings  /hub-admin/ ConfigMagic itself
+//	/console/  /api/  /auth/  /.well-known/
+//
+// Earlier addresses go on working: the apps use those under /admin/.
+
+// adminOwn are the words under /admin/ that are pages of the hub, not projects.
+var adminOwn = map[string]bool{"p": true, "api": true, "connect": true, "permissions": true, "access": true}
+
+// adminProject says whether /admin/<name> is the page of a project.
+func (s *Server) adminProject(name string) bool {
+	if name == "" || adminOwn[firstSegment("/"+name)] || !projectPage("/"+name) {
+		return false
+	}
+	_, err := s.repoFile(s.fullName(name))
+	return err == nil
+}
+
+// adminPath is where a project is administered; one named like a page of the hub stays under p/.
+func (s *Server) adminPath(name string) string {
+	at := "/admin/"
+	if adminOwn[firstSegment("/"+name)] {
+		at += "p/"
+	}
+	return at + (&url.URL{Path: name}).EscapedPath()
+}
+
+// browses says whether a person's browser is asking for a page: programs keep the old answers.
+func browses(r *http.Request) bool {
+	_, _, basic := r.BasicAuth()
+	return !basic && (r.Method == http.MethodGet || r.Method == http.MethodHead) && strings.Contains(r.Header.Get("Accept"), "text/html")
+}
+
+func forward(w http.ResponseWriter, r *http.Request, at string) {
+	if r.URL.RawQuery != "" {
+		at += "?" + r.URL.RawQuery
+	}
+	w.Header().Set("Cache-Control", "no-store")
+	http.Redirect(w, r, at, http.StatusFound)
+}
+
+// earlierAdmin sends a browser from the earlier pages of /admin/ to where they are now.
+func (s *Server) earlierAdmin(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if browses(r) {
+			if r.URL.Path == "/admin/" {
+				forward(w, r, "/hub-admin/")
+				return
+			}
+			if name, ok := strings.CutPrefix(r.URL.Path, "/admin/p/"); ok {
+				if name = strings.Trim(name, "/"); !strings.HasSuffix(name, "/permissions") && s.adminProject(name) {
+					forward(w, r, s.adminPath(name))
+					return
+				}
+			}
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+// hubRoot is /: a person signed in goes to their projects, a visitor to the website.
+func (s *Server) hubRoot(front http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/" && browses(r) {
+			at := "/hub/"
+			if _, signed := s.identity(r); !signed && s.cfg.WWWDir != "" && r.URL.Query().Get("signin") == "" && r.URL.Query().Get("tab") == "" {
+				at = "/www/"
+			}
+			forward(w, r, at)
+			return
+		}
+		front.ServeHTTP(w, r)
+	})
+}
+
+// llmsText tells a program that reads for someone what this is and where to look.
+func (s *Server) llmsText(w http.ResponseWriter, _ *http.Request) {
+	at := s.cfg.PublicURL
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	_, _ = w.Write([]byte(`# ConfigMagic Hub
+
+> Shared notebooks for computers and projects. Each project is a Fossil-SCM repository: wiki, tickets, forum, chat, files and their history.
+
+- What this hub offers, as JSON: ` + at + `/.well-known/configmagic
+- Projects anyone may read, as JSON: ` + at + `/api/public
+- A project: ` + at + `/f/<name> (Fossil's own pages; also what fossil clone takes)
+- Documentation: https://www.configmagic.com/en/start/agents/
+
+Anything that is not public needs an access key: a person issues one for a single project and gives it to you.
+Read what you were asked to read. Change something only when that person asked for the change.
+`))
+}

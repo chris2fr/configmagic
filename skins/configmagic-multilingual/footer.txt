@@ -18,19 +18,20 @@
     set cm_l "fr"
   }
   set cm_ours [string match "*.configmagic.com*" $baseurl]
-  proc cmsite {url label} {
+  proc cmsite {url label {at ""}} {
     upvar baseurl b
     # behind a proxy Fossil may believe it is served over http
-    if {[string match "*[string range $url 5 [expr {[string length $url]-2}]]*" $b]} {
+    if {$at eq ""} { set at $url }
+    if {[string match "*[string range $at 5 [expr {[string length $at]-2}]]*" $b]} {
       html "<b><a href='$url'>$label</a></b>"
     } else {
       html "<a href='$url'>$label</a>"
     }
   }
   cmsite https://www.configmagic.com/$cm_l/ www
-  cmsite https://hub.configmagic.com/ Hub
+  cmsite https://hub.configmagic.com/hub/ Hub https://hub.configmagic.com/
   if {$cm_ours} {
-    cmsite https://hub.configmagic.com/admin/ Admin
+    cmsite https://hub.configmagic.com/hub-admin/ Admin https://hub.configmagic.com/admin/
     cmsite https://hub.configmagic.com/console/ Console
   }
   cmsite https://resdigita.com/ resdigita.com

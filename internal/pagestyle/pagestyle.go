@@ -5,6 +5,7 @@ package pagestyle
 
 import (
 	"html"
+	"net/http"
 	"strings"
 )
 
@@ -53,18 +54,21 @@ func Sites(lang, host, path string) string {
 		console = "Консоль"
 	}
 	host, _, _ = strings.Cut(host, ":")
-	home := path == "" || path == "/"
+	home := path == "" || path == "/" || path == "/hub/"
 	// on the hub the section is part of where we are
 	if host == "hub.configmagic.com" {
-		if sec, rest, _ := strings.Cut(strings.TrimPrefix(path, "/"), "/"); sec == "admin" || sec == "console" {
+		if sec, rest, _ := strings.Cut(strings.TrimPrefix(path, "/"), "/"); sec == "admin" || sec == "hub-admin" || sec == "console" {
+			if sec == "hub-admin" {
+				sec = "admin"
+			}
 			host, home = host+"/"+sec, rest == "" || rest == "permissions"
 		}
 	}
 	var b strings.Builder
 	for _, s := range [][3]string{
 		{"www", www, "www.configmagic.com"},
-		{"Hub", "https://hub.configmagic.com/", "hub.configmagic.com"},
-		{"Admin", "https://hub.configmagic.com/admin/", "hub.configmagic.com/admin"},
+		{"Hub", "https://hub.configmagic.com/hub/", "hub.configmagic.com"},
+		{"Admin", "https://hub.configmagic.com/hub-admin/", "hub.configmagic.com/admin"},
 		{console, "https://hub.configmagic.com/console/", "hub.configmagic.com/console"},
 		{"resdigita.com", "https://resdigita.com/", ""},
 	} {
@@ -83,6 +87,23 @@ func Sites(lang, host, path string) string {
 
 // Version is the program's version, shown at the foot of every page; "" shows none.
 var Version string
+
+// LangFor is the language of a page for this request: the one just asked for (?lang=, which
+// is then remembered), the remembered one, or else the browser's. The cookie is the one the
+// Fossil skin keeps, so a choice made on one page holds on the others.
+func LangFor(w http.ResponseWriter, r *http.Request) string {
+	if l := r.URL.Query().Get("lang"); chosen[l] {
+		http.SetCookie(w, &http.Cookie{Name: "lang", Value: l, Path: "/", MaxAge: 365 * 24 * 3600, SameSite: http.SameSiteLaxMode})
+		return Lang(l)
+	}
+	if c, err := r.Cookie("lang"); err == nil && chosen[c.Value] {
+		return Lang(c.Value)
+	}
+	return Lang(r.Header.Get("Accept-Language"))
+}
+
+// chosen are the languages some part of ConfigMagic can be read in.
+var chosen = map[string]bool{"en": true, "fr": true, "es": true, "ru": true, "ar": true}
 
 // Lang picks the page's language from the browser's Accept-Language header.
 func Lang(accept string) string {

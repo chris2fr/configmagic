@@ -100,8 +100,17 @@ func TestHubPaths(t *testing.T) {
 		code      int
 		holds     string
 	}{
-		{"/admin/", "boss@example.org", 200, `<base href="/admin/">`},
-		{"/admin/p/essai", "boss@example.org", 200, `<base href="/admin/">`},
+		{"/hub-admin/", "boss@example.org", 200, `<base href="/hub-admin/">`},
+		{"/hub-admin/api/whoami", "boss@example.org", 200, `"essai"`},
+		{"/hub-admin", "boss@example.org", 301, ""},
+		{"/hub-admin/", "new@example.org", 302, "/admin/permissions"},
+		{"/hub-admin/", "", 401, ""},
+		{"/admin/essai", "boss@example.org", 200, `<base href="/admin/">`},
+		{"/admin/essai", "new@example.org", 302, "/admin/permissions?project=essai"},
+		{"/admin/essai", "", 401, ""},
+		// earlier addresses lead to the present ones
+		{"/admin/", "boss@example.org", 302, "/hub-admin/"},
+		{"/admin/p/essai", "boss@example.org", 302, "/admin/essai"},
 		{"/admin/api/whoami", "boss@example.org", 200, `"essai"`},
 		{"/admin/icon.svg", "boss@example.org", 200, "<svg"},
 		{"/admin", "boss@example.org", 301, ""},
@@ -110,23 +119,26 @@ func TestHubPaths(t *testing.T) {
 		{"/admin/permissions/api/request/projects", "new@example.org", 200, `"projects":[]`},
 		{"/admin/api/request/who", "new@example.org", 200, `"admin":false`},
 		{"/admin/api/request/who", "boss@example.org", 200, `"admin":true`},
-		{"/admin/", "new@example.org", 302, "/admin/permissions"},
-		{"/admin/p/essai", "new@example.org", 302, "/admin/permissions?project=essai"},
 		{"/access/?project=essai", "new@example.org", 307, "/admin/permissions?project=essai"},
-		{"/", "boss@example.org", 200, `href="/f/essai/"`},
+		{"/", "boss@example.org", 302, "/hub/"},
+		{"/hub/", "boss@example.org", 200, `href="/f/essai/"`},
+		{"/hub/", "boss@example.org", 200, `href="/hub-admin/"`},
+		{"/hub", "boss@example.org", 301, ""},
+		{"/hub/other", "boss@example.org", 404, ""},
+		{"/llms.txt", "", 200, "https://hub.example.org/.well-known/configmagic"},
 		{"/f/essai/home", "boss@example.org", 200, "boss@example.org"},
 		{"/f/essai/home", "stranger@example.org", 403, "https://hub.example.org/admin/permissions?project=essai"},
 		{"/essai/home", "boss@example.org", 404, ""},
-		{"/admin/p/essai/permissions", "boss@example.org", 302, "/admin/p/essai"},
+		{"/admin/p/essai/permissions", "boss@example.org", 302, "/admin/essai"},
 		{"/admin/essai/permissions", "new@example.org", 302, "/admin/permissions?project=essai"},
 		{"/admin/access", "new@example.org", 307, "/admin/permissions"},
-		{"/admin/", "", 401, ""},
 		{"/admin/api/whoami", "", 401, ""},
 		// the desktop's interface over the hub's projects
-		{"/app/", "boss@example.org", 200, `<script src="hubapp.js"></script>`},
+		{"/app/", "boss@example.org", 200, `<script src="/app/hubapp.js"></script>`},
+		{"/app/essai", "boss@example.org", 200, `<script src="/app/hubapp.js"></script>`},
 		{"/app/hubapp.js", "boss@example.org", 200, "window.hubCalls"},
 		{"/app", "boss@example.org", 301, ""},
-		{"/app/other", "boss@example.org", 404, ""},
+		{"/app/.other", "boss@example.org", 404, ""},
 		{"/app/", "", 401, ""},
 	} {
 		w := get(c.path, c.who)
@@ -135,11 +147,20 @@ func TestHubPaths(t *testing.T) {
 		}
 	}
 	// the front page has the desktop's tabs; a visitor has no private one
-	if w := get("/?tab=private", "boss@example.org"); w.Code != 200 || !strings.Contains(w.Body.String(), `<a href="/?tab=private" aria-current="page">Private</a>`) || !strings.Contains(w.Body.String(), `href="/f/essai/"`) {
+	if w := get("/hub/?tab=private", "boss@example.org"); w.Code != 200 || !strings.Contains(w.Body.String(), `<a href="/?tab=private" aria-current="page">Private</a>`) || !strings.Contains(w.Body.String(), `href="/f/essai/"`) {
 		t.Errorf("private tab: %d %.300s", w.Code, w.Body.String())
 	}
-	if w := get("/?tab=public", "boss@example.org"); strings.Contains(w.Body.String(), `href="/f/essai/"`) || !strings.Contains(w.Body.String(), "None yet.") {
+	if w := get("/hub/?tab=public", "boss@example.org"); strings.Contains(w.Body.String(), `href="/f/essai/"`) || !strings.Contains(w.Body.String(), "None yet.") {
 		t.Errorf("a private project under Public: %.300s", w.Body.String())
+	}
+	// programs asking / keep the answer they had
+	r := httptest.NewRequest(http.MethodGet, "https://hub.example.org/", nil)
+	r.RemoteAddr = "127.0.0.1:1234"
+	r.Header.Set("Accept", "application/json")
+	w := httptest.NewRecorder()
+	handler.ServeHTTP(w, r)
+	if w.Code != http.StatusUnauthorized {
+		t.Errorf("/ for a program: %d", w.Code)
 	}
 	// /public/: only what somebody published, read only
 	if w := get("/public/", ""); w.Code != 200 || strings.Contains(w.Body.String(), "essai") {
@@ -225,12 +246,12 @@ func TestHubConsole(t *testing.T) {
 	check(do("GET", "/console/", "boss@example.org", ""), 200, `<base href="/console/">`)
 	check(do("GET", "/console/essai", "boss@example.org", ""), 200, `<base href="/console/">`)
 	check(do("GET", "/console/", "", ""), 401, "")
-	check(do("GET", "/console/api/projects", "boss@example.org", ""), 200, `"admin":"https://hub.example.org/admin/p/essai"`)
+	check(do("GET", "/console/api/projects", "boss@example.org", ""), 200, `"admin":"https://hub.example.org/admin/essai"`)
 	check(do("POST", "/console/api/open", "boss@example.org", `{"project":"essai","area":"shared"}`), 200, "")
 	check(do("POST", "/console/api/save", "boss@example.org", `{"project":"essai","area":"shared","path":"note.txt","text":"one","base":""}`), 200, "")
 	check(do("GET", "/console/api/files?project=essai&area=shared", "boss@example.org", ""), 200, "note.txt")
 	check(do("GET", "/admin/api/whoami", "boss@example.org", ""), 200, `"essai":"https://hub.example.org/console/essai"`)
-	check(do("GET", "/", "boss@example.org", ""), 200, `href="/console/"`)
+	check(do("GET", "/hub/", "boss@example.org", ""), 200, `href="/console/"`)
 }
 
 // Projects in the root folder are at /f/<name>; a new one is asked for, made and then opened.
@@ -307,11 +328,11 @@ func TestHubRootFolderAndNewProject(t *testing.T) {
 	if err != nil || !strings.Contains(string(out), "header=1") || !strings.Contains(string(out), "email-url=https://hub.example.org/f/acme.prod_1") || !strings.Contains(string(out), "index-page=/wiki?name=index") || !strings.Contains(string(out), "project-description=Les serveurs") || !strings.Contains(string(out), "été") {
 		t.Errorf("repository: %v %s", err, out)
 	}
-	check(do("GET", "/", "boss@example.org", ""), 200, `href="/f/atelier/"`)
+	check(do("GET", "/hub/", "boss@example.org", ""), 200, `href="/f/atelier/"`)
 	check(do("GET", "/f/atelier/wiki?name=index", "boss@example.org", ""), 200, `<base href="https://hub.example.org/f/atelier/wiki`)
 	check(do("GET", "/f/fossil/atelier/home", "stranger@example.org", ""), 403, "")
-	check(do("GET", "/admin/p/atelier", "boss@example.org", ""), 200, `<base href="/admin/">`)
-	for path, to := range map[string]string{"/admin/atelier": "/admin/p/atelier", "/admin/permissions/nouveau?project=abc": "/admin/permissions/new?project=abc"} {
+	check(do("GET", "/admin/atelier", "boss@example.org", ""), 200, `<base href="/admin/">`)
+	for path, to := range map[string]string{"/admin/p/atelier": "/admin/atelier", "/admin/permissions/nouveau?project=abc": "/admin/permissions/new?project=abc"} {
 		if w := do("GET", path, "boss@example.org", ""); w.Code != 302 || w.Header().Get("Location") != to {
 			t.Fatalf("%s: %d %s", path, w.Code, w.Header().Get("Location"))
 		}

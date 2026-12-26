@@ -104,4 +104,4 @@ L'application et le Hub fonctionnent chacun sans l'autre. Ensemble, chacun garde
 
 ![L'utilisateur travaille sur un changement, gardé dans un projet Fossil que d'autres peuvent lire](img/diagram-overview.svg)
 
-Nous faisons tourner un Hub sur [hub.configmagic.com](https://hub.configmagic.com/), que les programmes utilisent sauf si vous en choisissez un autre. C'est un logiciel libre : [vous pouvez avoir le vôtre](start/hosting.md).
+Nous faisons tourner un Hub sur [hub.configmagic.com](https://hub.configmagic.com/hub/), que les programmes utilisent sauf si vous en choisissez un autre. C'est un logiciel libre : [vous pouvez avoir le vôtre](start/hosting.md).

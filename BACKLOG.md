@@ -4,6 +4,8 @@ Things noticed and not done yet. Newest first. Delete a line when it is done.
 
 ## v0.4.8: fixed addresses on the hub (decided 2026-12-26)
 
+Built on the working branch (not yet released). `/static/` is reserved only: nothing is served there.
+
 A project's name never appears at the top level of the hub.
 
 - `/www/` the website; `/hub/` the hub's front page and the person's projects; `/` goes to `/www/` signed out, `/hub/` signed in.
