@@ -54,6 +54,18 @@ var animals = sync.OnceValue(func() map[string]string {
 	return found
 })
 
+// sunflower is in front of the sea and of whoever surfs on it: a layer of its own.
+func sunflower() string {
+	var b strings.Builder
+	b.WriteString(`<svg viewBox="0 0 600 300" preserveAspectRatio="none">`)
+	b.WriteString(`<g class="flower"><path class="stem" d="M390 266 Q382 240 390 212"/><path class="leaf" d="M388 248 q-22 -14 -30 2 q16 12 30 -2z"/>`)
+	for i := 0; i < 12; i++ {
+		b.WriteString(`<ellipse class="petal" cx="390" cy="190" rx="6" ry="13" transform="rotate(` + strconv.Itoa(i*30) + ` 390 208)"/>`)
+	}
+	b.WriteString(`<circle class="seeds" cx="390" cy="208" r="12"/></g></svg>`)
+	return b.String()
+}
+
 // beach is the scene behind the animals: sea to one side, jungle to the other, a sunflower that
 // comes up out of the sand and a snake waiting where the jungle begins. It is drawn as it ends;
 // the style sheet plays how it came to that.
@@ -80,17 +92,11 @@ var beach = sync.OnceValue(func() string {
 	for _, l := range []string{"M0 262 q52 -62 92 -40 q-28 46 -92 40z", "M0 232 q18 -64 64 -68 q0 52 -64 68z", "M0 284 q44 -28 86 -6 q-38 30 -86 6z"} {
 		b.WriteString(`<path class="leaf" d="` + l + `"/>`)
 	}
-	// the sunflower
-	b.WriteString(`<g class="flower"><path class="stem" d="M390 266 Q382 240 390 212"/><path class="leaf" d="M388 248 q-22 -14 -30 2 q16 12 30 -2z"/>`)
-	for i := 0; i < 12; i++ {
-		b.WriteString(`<ellipse class="petal" cx="390" cy="190" rx="6" ry="13" transform="rotate(` + strconv.Itoa(i*30) + ` 390 208)"/>`)
-	}
-	b.WriteString(`<circle class="seeds" cx="390" cy="208" r="12"/></g>` +
-		// the snake: its body with what it has just had for lunch, then its head
+	b.WriteString( // the snake: its body with what it has just had for lunch, then its head
 		`<path class="snake" d="M10 250 q20 -18 40 0 t40 0 q14 8 24 -8"/><ellipse class="meal" cx="70" cy="259" rx="17" ry="14"/>` +
-		`<ellipse class="head" cx="118" cy="236" rx="15" ry="11"/>` +
-		`<g class="open"><path class="mouth" d="M122 236 l18 -10 l-3 11 l3 11z"/><path class="tongue" d="M134 238 h13 l5 -3 m-5 3 l5 3"/></g>` +
-		`<path class="shut" d="M122 240 q6 5 11 -1"/><circle class="white" cx="117" cy="230" r="4"/><circle class="pupil" cx="118" cy="230" r="2"/></svg>`)
+			`<ellipse class="head" cx="118" cy="236" rx="15" ry="11"/>` +
+			`<g class="open"><path class="mouth" d="M122 236 l18 -10 l-3 11 l3 11z"/><path class="tongue" d="M134 238 h13 l5 -3 m-5 3 l5 3"/></g>` +
+			`<path class="shut" d="M122 240 q6 5 11 -1"/><circle class="white" cx="117" cy="230" r="4"/><circle class="pupil" cx="118" cy="230" r="2"/></svg>`)
 	return b.String()
 })
 
@@ -137,7 +143,7 @@ func writeNotFound(w http.ResponseWriter, r *http.Request, who pagestyle.Account
 		return `<img alt="" src="` + a[name] + `">`
 	}
 	art := `<div class="dog"><div class="in">` + img("dog") + wise + `</div></div><div class="woof" dir="` + map[bool]string{true: "rtl", false: "ltr"}[lang == "ar"] + `">` + html.EscapeString(t[4]) + `</div>` +
-		`<div class="surfer"><div class="in"><div class="board"></div>` + img("cat") + `<span class="splash l"></span><span class="splash r"></span></div></div><div class="mouse">` + img("mouse") + `</div><div class="bug">` + img("bug") + `</div>`
+		`<div class="surfer"><div class="in"><div class="board"></div>` + img("cat") + `<span class="splash l"></span><span class="splash r"></span></div></div>` + sunflower() + `<div class="mouse">` + img("mouse") + `</div><div class="bug">` + img("bug") + `</div>`
 	links := `<a href="/">` + html.EscapeString(t[2]) + `</a>`
 	if pagestyle.OnHub {
 		links = `<a href="/www/">` + html.EscapeString(t[2]) + `</a><a href="/hub/">` + html.EscapeString(t[3]) + `</a>`
