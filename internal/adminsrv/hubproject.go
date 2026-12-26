@@ -312,10 +312,15 @@ func (s *Server) hubOwnPage(view string) http.HandlerFunc {
 			return
 		}
 		s.hubLogin(email) // so that what they write is under their name
-		bar := `<div id="cm-hubbar">` + s.hubMenu("/hub/"+view, email, pagestyle.LangFor(w, r)) + `</div>`
+		// the same frame as the Hub's other pages, around the app's view
+		lang := pagestyle.LangFor(w, r)
+		style, top := pagestyle.Frame(r, lang, map[string]string{"wiki": "Hub Wiki", "tickets": "Hub Tickets", "forum": "Hub Forum",
+			"chat": "Hub Chat", "uv": "Hub Downloads", "files": "Hub Files"}[view], pagestyle.Account{Email: email, SignIn: "/?signin=1"})
+		bar := top + `<div id="cm-hubbar" translate="no">` + s.hubMenu("/hub/"+view, email, lang) + `</div>`
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
-		_, _ = w.Write(bytes.Replace(appIndex, []byte("<body>\n"), []byte("<body>\n"+bar+"\n"), 1))
+		page := bytes.Replace(appIndex, []byte("</head>"), []byte(style+"</head>"), 1)
+		_, _ = w.Write(bytes.Replace(page, []byte("<body>\n"), []byte("<body>\n"+bar+"\n"), 1))
 	}
 }
 

@@ -23,10 +23,11 @@
     // an application, not a page of the website: its own title bar, and no row of site links
     + ' .hubapp #topbar, .hubapp #apptools { background: var(--card); } .hubapp #topbar:not(:empty) { position: sticky; top: 0; z-index: 5; margin: 0; padding: 8px 0; box-shadow: 0 0 0 100vmax var(--card), 0 1px 0 100vmax var(--line); clip-path: inset(0 -100vmax -1px -100vmax); }';
   // the Hub's own pages: its menu, a green line under it, and no other project in sight
-  style.textContent += ' #cm-hubbar { padding: 8px max(16px, calc(50% - 35rem)) 0; background: var(--card); border-bottom: 3px solid #2ea043; }'
-    + ' #cm-hubbar nav.hub-menu { border: 0; margin: 0; } .hubown :is(#side, #sidebar, aside, #backapp, #tab-settings, #apptools, .aside) { display: none !important; }';
-  // without a sign-in there is no chat to offer
-  style.textContent += ' .cm-visitor #tab-chat, .cm-visitor .chatbig { display: none !important; }';
+  // the Hub's views sit in the frame of the Hub's other pages: its bar, title and menu, in the
+  // same column; what the menu and the title already say is not said again
+  style.textContent += ' .hubown body { display: block; min-height: 0; } .hubown #cm-hubbar, .hubown main { box-sizing: border-box; max-width: 72rem; width: 100%; margin: 0 auto; }'
+    + ' .hubown #cm-hubbar { padding: 16px 16px 0; } .hubown #cm-hubbar nav.hub-menu { margin: 0; } .hubown main { padding: 16px; }'
+    + ' .hubown :is(#side, #sidebar, aside, #backapp, #tab-settings, #apptools, .aside, #topbar, #view > .tabs, #panel-server > .row:first-child, #basenav, #baseopen, #wherenote, #statusbar) { display: none !important; }';
   document.head.append(style);
   fetch('/admin/api/whoami').then(r => { if (r.status === 401) document.documentElement.classList.add('cm-visitor'); }, () => {});
 

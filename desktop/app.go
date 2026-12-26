@@ -325,22 +325,36 @@ func (a *App) SetPrefs(opener, workRoot, fossilPath, hubDomain string, syncMinut
 // OpenURL opens a link in the default browser. Only ConfigMagic's own sites, its
 // repository and the administration site set in Settings are allowed; the page cannot open arbitrary addresses.
 func (a *App) OpenURL(u string) error {
-	allowed := []string{"https://www.configmagic.com/", "https://resdigita.com/", "https://github.com/chris2fr/configmagic",
-		"https://configmagic.com/public/", "https://configmagic.com/", "https://configmagic.com/admin/", "https://admin.configmagic.com/", "https://fossil.configmagic.com/", "https://acces.configmagic.com/", "https://console.configmagic.com/", "https://configmagic.configmagic.com/"}
-	// the administration site the person set in Settings (plain https only)
-	if u, err := core.AdminSite(); err == nil && strings.HasPrefix(u, "https://") {
-		// its pages, and a project's administration beside it
-		allowed = append(allowed, u, strings.TrimSuffix(u, "/admin")+"/app/")
+	admin, err := core.AdminSite()
+	if err != nil {
+		admin = ""
 	}
-	// a new message in the person's own mail program, with nobody in it yet
-	allowed = append(allowed, "mailto:?subject=")
+	if !mayOpen(u, admin) {
+		return errors.New("address not allowed")
+	}
+	runtime.BrowserOpenURL(a.ctx, u)
+	return nil
+}
+
+// mayOpen is whether the page may send u to the person's browser: ConfigMagic's own sites, and
+// those of the Hub set in Settings (admin is its administration site).
+func mayOpen(u, admin string) bool {
+	allowed := []string{"https://www.configmagic.com/", "https://resdigita.com/", "https://github.com/chris2fr/configmagic",
+		"https://configmagic.com/", "https://admin.configmagic.com/", "https://fossil.configmagic.com/", "https://acces.configmagic.com/", "https://console.configmagic.com/", "https://configmagic.configmagic.com/",
+		// a new message in the person's own mail program, with nobody in it yet
+		"mailto:?subject="}
+	// the Hub the person set (plain https only): its administration, a project's beside it, and
+	// its own wiki, tickets, forum and chat
+	if strings.HasPrefix(admin, "https://") {
+		hub := strings.TrimSuffix(strings.TrimSuffix(admin, "/"), "/admin")
+		allowed = append(allowed, admin, hub+"/app/", hub+"/hub/")
+	}
 	for _, ok := range allowed {
 		if strings.HasPrefix(u, ok) {
-			runtime.BrowserOpenURL(a.ctx, u)
-			return nil
+			return true
 		}
 	}
-	return errors.New("address not allowed")
+	return false
 }
 
 // OpenRequestPage opens, in the default browser, the page the last refusal said to ask

@@ -68,6 +68,17 @@ func tools(r *http.Request, lang string, who Account) string {
 	return b.String()
 }
 
+// Frame is the top of PageFor's pages alone (the bar with language and sign-in, and the title
+// band), with its style, for a screen that is not made by Page but should sit among them.
+func Frame(r *http.Request, lang, title string, who Account) (style, top string) {
+	if _, ok := toolWords[lang]; !ok {
+		lang = "en"
+	}
+	page := PageFor(r, lang, title, "", who)
+	from, to := strings.Index(page, `<div class="cm-bar">`), strings.Index(page, `<main>`)
+	return `<style>` + Bar + toolsCSS + `</style>`, page[from:to]
+}
+
 // PageFor is Page with the language menu and the reader's sign-in at the top right.
 func PageFor(r *http.Request, lang, title, body string, who Account) string {
 	if _, ok := toolWords[lang]; !ok {

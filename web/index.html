@@ -469,7 +469,7 @@ function applyI18n(root) {
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   for (let n; (n = w.nextNode());) {
     const k = n.nodeValue.trim();
-    if (k && T[k]) n.nodeValue = n.nodeValue.replace(k, T[k]);
+    if (k && T[k] && !n.parentElement.closest('[translate=no]')) n.nodeValue = n.nodeValue.replace(k, T[k]);
   }
   root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(e => {
     for (const a of ['placeholder', 'title', 'aria-label']) { const v = e.getAttribute(a); if (v && T[v]) e.setAttribute(a, T[v]); }
@@ -3051,7 +3051,7 @@ $('si-go').onclick = guard(() => signInTo($('si-address').value, $('si-issuer').
 $('biglogin').onclick = guard(() => startSignin(signinAt));
 $('hubchange').onclick = guard(() => PROJ.sethub());
 // the Hub's own pages: in the browser app the same window, else the person's browser
-document.querySelectorAll('#hubown [data-hub]').forEach(b => b.onclick = guard(() => { const at = '/hub/' + b.dataset.hub; if (window.hubCalls) location.assign(at); else openURL(new URL(at, cloneBase).href); }));
+document.querySelectorAll('#hubown [data-hub]').forEach(b => b.onclick = guard(() => { const at = '/hub/' + b.dataset.hub; if (window.hubCalls) location.assign(at); else return openURL(new URL(at, cloneBase).href); }));
 $('me-signin').onclick = guard(() => signInTo(siDefaults.server, siDefaults.issuer, siDefaults.client_id));
 $('me-signout').onclick = guard(async () => { await api('ssologout', { host: myHost }, true); toast('Signed out'); await siHosts(); });
 $('si-open').onclick = guard(async () => { await api('ssoopen', {}, true); });
