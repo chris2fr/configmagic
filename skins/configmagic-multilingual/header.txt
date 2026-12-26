@@ -141,10 +141,11 @@
       # the same items, in the same order, as the Hub's own menu
       menulink /home "Hub Fossil"
       if {[hascap a]} { html "<a href='/hub/admin/'>Hub Admin</a>" }
-      if {[hascap o] || [hascap s]} {
-        html "<details class='cm-more'><summary title='Hub Setup' aria-label='Hub Setup'>&#9881;</summary><div>"
-        if {[hascap o]} { menulink /dir "Hub Files"; menulink /timeline "Hub History" }
-        if {[hascap s]} { menulink /setup "Hub Setup" }
+      # in sight, not behind the gear, for whoever may set this project up
+      if {[hascap s]} { menulink /setup "Hub Setup" }
+      if {[hascap o]} {
+        html "<details class='cm-more'><summary title='Hub Fossil' aria-label='Hub Fossil'>&#9881;</summary><div>"
+        menulink /dir "Hub Files"; menulink /timeline "Hub History"
         html "</div></details>"
       }
     } else {
