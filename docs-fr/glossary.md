@@ -13,8 +13,10 @@ Les mots de ConfigMagic pour un projet.
 
 | Nom | Ce qu’il couvre | Où |
 |---|---|---|
-| **Fossil-Admin** | Les utilisateurs, droits et réglages du dépôt lui-même | Les pages de Fossil sous `/f/<project-id>` |
-| **Project-Admin** | Les comptes, listes d’accès et la visibilité d’un projet | `/app/<project-id>/admin/` |
-| **Hub-Admin** | ConfigMagic dans son ensemble : qui administre, les nouveaux projets | `/hub-admin/` |
+| **Fossil Setup** | Les utilisateurs, droits et réglages du dépôt lui-même | Les pages de Fossil sous `/f/<project-id>/setup/` |
+| **Project Admin** | Les comptes, listes d’accès et la visibilité d’un projet | `/app/<project-id>/admin/` |
+| **Hub Admin** | ConfigMagic dans son ensemble : qui administre, les nouveaux projets | `/hub-admin/` |
 
-Aujourd’hui, on est Project-Admin d’un projet quand on y a le droit Admin ou Setup de Fossil, ou quand on est Hub-Admin. La machine qui héberge le Hub et les comptes de l’authentification unique sont gérés en dehors de ConfigMagic.
+Aujourd’hui, on est Project Admin d’un projet quand on y a le droit Admin ou Setup de Fossil, ou quand on est Hub Admin. La machine qui héberge le Hub et les comptes de l’authentification unique sont gérés en dehors de ConfigMagic.
+
+Project Admin a une vue par partie, `users/`, `access/`, `downloads/` et `general/` après son adresse ; Hub Admin a `requests/`, `access/` et `settings/`.

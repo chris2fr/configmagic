@@ -784,8 +784,8 @@
   "Updated. Restart ConfigMagic to use the new version.": "تم التحديث. أعد تشغيل ConfigMagic لاستخدام الإصدار الجديد.",
   "Check for updates now": "التحقق من التحديثات الآن",
   "You have the latest version.": "لديك أحدث إصدار.",
-  "Project-Admin": "Project-Admin",
-  "Hub-Admin": "Hub-Admin",
   "Local settings": "الإعدادات المحلية",
-  "Project Settings, Project-Admin and Local settings": "إعدادات المشروع وProject-Admin والإعدادات المحلية"
+  "General": "عام",
+  "Project Admin": "Project Admin",
+  "Project Settings: general, Project Admin, local": "إعدادات المشروع: عام، Project Admin، محلية"
 }

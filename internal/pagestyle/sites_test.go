@@ -17,10 +17,10 @@ func TestSites(t *testing.T) {
 		t.Error(in)
 	}
 	for _, c := range []struct{ path, want string }{
-		{"/admin/", `<b aria-current="page">Hub-Admin</b>`},
-		{"/admin/p/essai", `<b><a href="https://hub.configmagic.com/hub-admin/">Hub-Admin</a></b>`},
-		{"/admin/permissions", `<b aria-current="page">Hub-Admin</b>`},
-		{"/hub-admin/", `<b aria-current="page">Hub-Admin</b>`},
+		{"/admin/", `<b aria-current="page">Hub Admin</b>`},
+		{"/admin/p/essai", `<b><a href="https://hub.configmagic.com/hub-admin/">Hub Admin</a></b>`},
+		{"/admin/permissions", `<b aria-current="page">Hub Admin</b>`},
+		{"/hub-admin/", `<b aria-current="page">Hub Admin</b>`},
 		{"/console/", `<b aria-current="page">Console</b>`},
 	} {
 		if got := Sites("en", "hub.configmagic.com", c.path); !strings.Contains(got, c.want) || strings.Count(got, "<b") != 1 {
@@ -28,7 +28,7 @@ func TestSites(t *testing.T) {
 		}
 	}
 	last := -1
-	for _, name := range []string{">www<", ">Hub<", ">Hub-Admin<", ">Console<", ">resdigita.com<"} {
+	for _, name := range []string{">www<", ">Hub<", ">Hub Admin<", ">Console<", ">resdigita.com<"} {
 		s := Sites("en", "example.org", "/")
 		i := strings.Index(s, name)
 		if i <= last || strings.Contains(s, "<b") {

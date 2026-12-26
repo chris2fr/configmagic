@@ -26,8 +26,8 @@
     <string name="page_home">Inicio</string>
     <string name="history">Historial</string>
     <string name="tags">Etiquetas</string>
-    <string name="fossil_admin">Fossil-Admin</string>
-    <string name="cm_admin">Project-Admin</string>
+    <string name="fossil_admin">Fossil Setup</string>
+    <string name="cm_admin">Project Admin</string>
     <string name="adm_failed">No ha funcionado: %s</string>
     <string name="adm_copy">Copiar</string>
     <string name="adm_asis">Idioma: dejarlo como está</string>

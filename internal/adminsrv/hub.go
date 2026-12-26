@@ -96,7 +96,7 @@ func (s *Server) HubHandler(console http.Handler) (http.Handler, error) {
 	section := s.hubSection("/admin", inner, isPage, s.mayUseAdminPage)
 	mux.Handle("/admin/", s.earlierAdmin(section))
 	mux.HandleFunc("/admin", to("/admin/", http.StatusMovedPermanently))
-	mux.Handle("/hub-admin/", s.hubSection("/hub-admin", inner, isPage, s.mayUseAdminPage))
+	mux.Handle("/hub-admin/", s.hubSection("/hub-admin", inner, func(rest string) bool { return hubViews[strings.Trim(rest, "/")] || isPage(rest) }, s.mayUseHubAdmin))
 	mux.HandleFunc("/hub-admin", to("/hub-admin/", http.StatusMovedPermanently))
 	mux.HandleFunc("/app/", s.appOrAdmin(inner))
 	mux.HandleFunc("/app", to("/app/", http.StatusMovedPermanently))
@@ -229,6 +229,22 @@ func (s *Server) mayUseAdminPage(w http.ResponseWriter, r *http.Request, email, 
 		return false
 	}
 	http.Redirect(w, r, at, http.StatusFound)
+	return true
+}
+
+// hubViews are the views of Hub Admin, each at /hub-admin/<view>/.
+var hubViews = map[string]bool{"requests": true, "access": true, "settings": true}
+
+// mayUseHubAdmin keeps Hub Admin to the administrators of ConfigMagic: the others are sent
+// to what they do administer.
+func (s *Server) mayUseHubAdmin(w http.ResponseWriter, r *http.Request, email, rest string) bool {
+	if v := strings.Trim(rest, "/"); v != "" && !hubViews[v] {
+		return s.mayUseAdminPage(w, r, email, rest)
+	}
+	if s.isGlobalAdmin(email) {
+		return false
+	}
+	http.Redirect(w, r, "/admin/", http.StatusFound)
 	return true
 }
 

@@ -297,7 +297,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
       <div class="row" id="me-links">
         <button type="button" data-me="hubnew">Ask for a new project</button>
         <button type="button" data-me="site-fossil">The projects on the server</button>
-        <button type="button" data-me="site-admin" hidden>Hub-Admin</button>
+        <button type="button" data-me="site-admin" hidden>Administration</button>
         <button type="button" data-me="docs">Documentation</button>
       </div>
     </div>
@@ -1527,8 +1527,8 @@ function psWindow(name, own, hub, local) {
     <button type="button" id="ps-x" class="x" title="Close" aria-label="Close">×</button>
     <h1>${esc(name)}</h1>
     <div class="tabs" role="tablist" aria-label="${esc(t('Project Settings'))}">
-      <button type="button" role="tab" id="pstab-project">${esc(t('Project Settings'))}</button>
-      ${hub ? `<button type="button" role="tab" id="pstab-hub">${esc(t('Project-Admin'))}</button>` : ''}
+      <button type="button" role="tab" id="pstab-project">${esc(t('General'))}</button>
+      ${hub ? `<button type="button" role="tab" id="pstab-hub">${esc(t('Project Admin'))}</button>` : ''}
       ${local ? `<button type="button" role="tab" id="pstab-local">${esc(t('Local settings'))}</button>` : ''}
     </div>
     <div role="tabpanel" id="pspanel-project">${own}</div>
@@ -2271,7 +2271,7 @@ const HINTS = {
   '[data-add="local"]': 'Projects on this computer.',
   '[data-add="import"]': 'Start from a .fossil file you have', '[data-page="add"]': 'Start, copy, open or import a project', '#inbrowser': 'The same screens, in your web browser',
   '#blink': 'Find this project on your Hub, or ask for it to be created there', '#hsync': 'Send your versions to the server and receive the others’', '#hauto': 'How this project synchronizes by itself',
-  '#tab-changes': 'The copy on this computer', '#tab-chat': 'Chat with the others on this project, on the server', '#tab-server': 'The project on the server', '#tab-settings': 'Project Settings, Project-Admin and Local settings', '#backapp': 'Back to ConfigMagic’s own screens',
+  '#tab-changes': 'The copy on this computer', '#tab-chat': 'Chat with the others on this project, on the server', '#tab-server': 'The project on the server', '#tab-settings': 'Project Settings: general, Project Admin, local', '#backapp': 'Back to ConfigMagic’s own screens',
   '[data-page="tickets"]': 'Tasks, problems and requests', '[data-page="wiki"]': 'The project’s pages', '[data-page="forum"]': 'Discussions',
   '[data-page="uv"]': 'Files to download, kept without history', '[data-page="files"]': 'The files and their versions', '[data-page="history"]': 'What changed, when and by whom',
   '[data-page="branches"]': 'Separate lines of work', '[data-page="tags"]': 'Names given to versions', '[data-page="chat"]': 'Talk with the others on the server',
@@ -2463,7 +2463,7 @@ function setTheme(v) { localStorage.setItem('cm_theme', v); applyTheme(v); }
 const MENU = [
   ['File', [['New Local Project…', 'new'], ['Remote Projects…', 'clone'], ['Open Folder…', 'open'], ['Import file…', 'import'], '-', ['Open Local Fossil UI', 'fossilui'], ['Open Remote Fossil UI', 'remoteui'], ['Open in browser', 'browser'], '-', ['My account…', 'signin'], ['Manage projects…', 'manage'], ['Settings…', 'settings']]],
   ['View', [['Start screen', 'home'], '-', ['English', 'lang-en'], ['Français', 'lang-fr'], ['Русский', 'lang-ru'], ['العربية', 'lang-ar'], ['Español', 'lang-es'], '-', ['System', 'theme-system'], ['Light', 'theme-light'], ['Dark', 'theme-dark']]],
-  ['Sites', [['www', 'site-www'], ['Hub', 'site-fossil'], ['Request access page', 'site-access'], ['Hub-Admin', 'site-admin'], ['Console (edit files)', 'site-console'], ['Create a project on the server', 'site-new'], ["ConfigMagic's own project", 'site-project'], ['resdigita.com', 'site-editor']]],
+  ['Sites', [['www', 'site-www'], ['Hub', 'site-fossil'], ['Request access page', 'site-access'], ['Administration', 'site-admin'], ['Console (edit files)', 'site-console'], ['Create a project on the server', 'site-new'], ["ConfigMagic's own project", 'site-project'], ['resdigita.com', 'site-editor']]],
   ['Help', [['Documentation', 'docs'], ['The ConfigMagic sites', 'sites'], ['Source code', 'source'], '-', ['About ConfigMagic', 'about']]],
 ];
 function buildMenubar() {

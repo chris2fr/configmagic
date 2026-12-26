@@ -68,7 +68,7 @@ func Sites(lang, host, path string) string {
 	for _, s := range [][3]string{
 		{"www", www, "www.configmagic.com"},
 		{"Hub", "https://hub.configmagic.com/hub/", "hub.configmagic.com"},
-		{"Hub-Admin", "https://hub.configmagic.com/hub-admin/", "hub.configmagic.com/admin"},
+		{"Hub Admin", "https://hub.configmagic.com/hub-admin/", "hub.configmagic.com/admin"},
 		{console, "https://hub.configmagic.com/console/", "hub.configmagic.com/console"},
 		{"resdigita.com", "https://resdigita.com/", ""},
 	} {

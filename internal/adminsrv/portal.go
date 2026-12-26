@@ -10,7 +10,7 @@ import (
 )
 
 // /admin/ in a browser is the way in to the three administrations: of ConfigMagic itself
-// (Hub-Admin), of a project's accounts (Project-Admin) and of its repository (Fossil-Admin).
+// (Hub Admin), of a project's accounts (Project Admin) and of its repository (Fossil Setup).
 
 var portalWords = map[string]map[string]string{
 	"en": {"title": "Administration", "hub": "ConfigMagic as a whole: administrators, new projects.", "projects": "Your projects", "hubprojects": "Projects", "ask": "Access requests", "hubpage": "Back to the projects"},
@@ -29,7 +29,7 @@ func (s *Server) adminPortal(w http.ResponseWriter, r *http.Request, email strin
 	// an earlier bookmark of the server pane
 	b.WriteString(`<script>if(location.hash==="#server")location.replace("/hub-admin/#server")</script>`)
 	if global {
-		b.WriteString(`<p><a class="big" href="/hub-admin/">Hub-Admin</a></p><p class="muted">` + words["hub"] + `</p>`)
+		b.WriteString(`<p><a class="big" href="/hub-admin/">Hub Admin</a></p><p class="muted">` + words["hub"] + `</p>`)
 	}
 	if len(list) > 0 {
 		title := words["projects"]
@@ -39,8 +39,8 @@ func (s *Server) adminPortal(w http.ResponseWriter, r *http.Request, email strin
 		b.WriteString(`<h2>` + title + `</h2><ul>`)
 		for _, p := range list {
 			name := s.urlName(p)
-			fossil := FossilPrefix + "/" + (&url.URL{Path: name}).EscapedPath() + "/setup"
-			b.WriteString(`<li><strong>` + html.EscapeString(name) + `</strong> · <a href="` + html.EscapeString(s.adminPath(name)) + `">Project-Admin</a> · <a href="` + html.EscapeString(fossil) + `">Fossil-Admin</a></li>`)
+			fossil := FossilPrefix + "/" + (&url.URL{Path: name}).EscapedPath() + "/setup/"
+			b.WriteString(`<li><strong>` + html.EscapeString(name) + `</strong> · <a href="` + html.EscapeString(s.adminPath(name)) + `">Project Admin</a> · <a href="` + html.EscapeString(fossil) + `">Fossil Setup</a></li>`)
 		}
 		b.WriteString(`</ul>`)
 	}

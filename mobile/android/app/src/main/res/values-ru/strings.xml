@@ -26,8 +26,8 @@
     <string name="page_home">Главная</string>
     <string name="history">История</string>
     <string name="tags">Метки</string>
-    <string name="fossil_admin">Fossil-Admin</string>
-    <string name="cm_admin">Project-Admin</string>
+    <string name="fossil_admin">Fossil Setup</string>
+    <string name="cm_admin">Project Admin</string>
     <string name="adm_failed">Не удалось: %s</string>
     <string name="adm_copy">Копировать</string>
     <string name="adm_asis">Язык: не менять</string>

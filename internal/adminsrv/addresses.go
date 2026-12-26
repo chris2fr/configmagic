@@ -29,7 +29,7 @@ func (s *Server) adminProject(name string) bool {
 	return err == nil
 }
 
-// adminPath is where a project's accounts and rights are administered (Project-Admin).
+// adminPath is where a project's accounts and rights are administered (Project Admin).
 func (s *Server) adminPath(name string) string {
 	return "/app/" + (&url.URL{Path: name}).EscapedPath() + "/admin/"
 }
@@ -40,6 +40,11 @@ func (s *Server) appOrAdmin(admin http.Handler) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		path := strings.Trim(strings.TrimPrefix(r.URL.Path, "/app/"), "/")
 		name, ok := strings.CutSuffix(path, "/admin")
+		for _, view := range []string{"users", "access", "downloads", "general"} {
+			if n, v := strings.CutSuffix(path, "/admin/"+view); v {
+				name, ok = n, true
+			}
+		}
 		if !ok || !projectPage("/"+name) || s.isProject(path) { // a project may end in "admin"
 			s.appPage(w, r)
 			return
