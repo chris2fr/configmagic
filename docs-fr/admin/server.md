@@ -407,6 +407,8 @@ C’est pour le débogage, pas pour faire tourner un hub pour d’autres.
 | `/hub/setup` | son Setup Fossil |
 | `/hub/admin/` | Hub Admin (de ConfigMagic, pas de Fossil) |
 
+Une copie du projet propre au Hub porte le nom du Hub, comme `configmagic.com_hub` : chaque Hub en a un appelé `hub`.
+
 Ces pages ont le même menu, qui montre ce que vous pouvez ouvrir. Le projet se synchronise à `/f/hub` comme les autres. Un de vos projets déjà nommé `hub` est laissé tel quel, et le hub n’a alors pas le sien : renommez-le et redémarrez.
 
 #### Le site web

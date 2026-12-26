@@ -204,7 +204,7 @@ func main() {
 		if len(rest) < 1 {
 			die(fmt.Errorf("usage: configmagic clone <url> [project] [dir]"))
 		}
-		name := strings.TrimSuffix(filepath.Base(strings.TrimRight(rest[0], "/")), ".fossil")
+		name := core.CloneName(rest[0])
 		dir := ""
 		if len(rest) > 1 {
 			name = rest[1]

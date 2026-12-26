@@ -80,6 +80,8 @@ function isServerAddress(text) {
 /** The project name an address suggests. */
 function nameFor(address) {
   const u = new URL(address);
+  // every hub has a project of its own called "hub": its copy is named after the hub as well
+  if (/\/f\/hub(\.fossil)?\/*$/.test(u.pathname)) return u.hostname.replace(/^(hub|fossil)\.(?=configmagic\.com$)/, '') + '_hub';
   const last = u.pathname.split('/').filter(Boolean).pop() || u.hostname.split('.')[0];
   return last.replace(/\.fossil$/, '').replace(/[^A-Za-z0-9._-]/g, '-');
 }

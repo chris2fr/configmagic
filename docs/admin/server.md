@@ -406,6 +406,8 @@ From v0.5.0 the hub has a project of its own, `hub`, which it makes the first ti
 | `/hub/setup` | its Fossil Setup |
 | `/hub/admin/` | Hub Admin (ConfigMagic’s own, not Fossil’s) |
 
+A copy of the Hub’s own project is named after the Hub, such as `configmagic.com_hub`: every Hub has one called `hub`.
+
 These pages share one menu, showing what you may open. The project syncs at `/f/hub` like any other. A project of yours already called `hub` is left alone, and the hub then has none of its own: rename it and restart.
 
 #### The website

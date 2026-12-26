@@ -404,6 +404,8 @@ Desde la v0.5.0 el hub tiene un proyecto propio, `hub`, que crea la primera vez 
 | `/hub/setup` | su Setup de Fossil |
 | `/hub/admin/` | Hub Admin (de ConfigMagic, no de Fossil) |
 
+Una copia del proyecto propio del Hub lleva el nombre del Hub, como `configmagic.com_hub`: cada Hub tiene uno llamado `hub`.
+
 Estas páginas comparten un menú, que muestra lo que usted puede abrir. El proyecto se sincroniza en `/f/hub` como los demás. Un proyecto suyo que ya se llame `hub` se deja como está, y entonces el hub no tiene el suyo: cámbiele el nombre y reinicie.
 
 #### El sitio web

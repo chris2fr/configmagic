@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"net/url"
-	"path"
 	"regexp"
 	"sort"
 	"strings"
@@ -77,7 +76,7 @@ func shortAppLink(rest string) (AppLink, error) {
 	if d, err := url.Parse(DefaultServer); err == nil && u.Path == "" && u.Host == d.Host {
 		return connectLink(u.String())
 	}
-	name := strings.TrimSuffix(path.Base(u.Path), ".fossil")
+	name := CloneName(u.String())
 	if u.Path == "" {
 		name, _, _ = strings.Cut(u.Hostname(), ".")
 	}

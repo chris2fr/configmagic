@@ -10,6 +10,7 @@ const cm = require('../fossil');
 test('addresses and names', () => {
   assert.ok(cm.isServerAddress('https://fossil.example.org/essai'));
   for (const bad of ['http://a.example.org/r', 'https://u:p@a.example.org/r', '--help', '']) assert.ok(!cm.isServerAddress(bad), bad);
+  assert.strictEqual(cm.nameFor('https://hub.configmagic.com/f/hub/'), 'configmagic.com_hub');
   assert.strictEqual(cm.nameFor('https://fossil.example.org/equipe/plan.fossil'), 'plan');
   assert.strictEqual(cm.asPath('-x'), './-x');
   assert.deepStrictEqual(cm.parseChanges('EDITED     a b.txt\nRENAMED    old  ->  new\nMERGED_WITH abc\n'), [{ path: 'a b.txt', kind: 'modified' }, { path: 'new', kind: 'renamed' }]);

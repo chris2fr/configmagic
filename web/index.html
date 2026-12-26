@@ -2388,7 +2388,9 @@ function resetClone() { $('clonename').value = ''; $('cloneurl').value = cloneBa
 function showHub() { let h = cloneBase; try { h = new URL(cloneBase).host || cloneBase; } catch (e) {} $('hubname').textContent = h; }
 async function loadCloneBase() { try { const v = await api('prefs'); if (v.version) $('side-version').textContent = 'ConfigMagic ' + v.version; cloneBase = v.clone_base || cloneBase; showHub(); inventoryOn = !!(v.prefs && v.prefs.inventory); ordersOn = !!v.prefs?.orders; if (!urlTouched && !$('clonename').value) $('cloneurl').value = cloneBase; } catch (e) {} }
 // the last part of an address, without the server's folder prefix (fossil~name)
-const nameOf = url => keyType(url.replace(/\/+$/, '').split('/').pop().replace(/\.fossil$/, '').split('~').pop());
+// (a hub's own project, /f/hub, is named after its hub: every hub has one)
+const hubCopy = url => { const m = /^https?:\/\/(?:[^/@]*@)?([^/:?#]+)(?::\d+)?(?:\/[^?#]*)?\/f\/hub(?:\.fossil)?\/*$/.exec(url); return m ? m[1].toLowerCase().replace(/^(hub|fossil)(?=\.configmagic\.com$)./, '') + '_hub' : ''; };
+const nameOf = url => hubCopy(url) || keyType(url.replace(/\/+$/, '').split('/').pop().replace(/\.fossil$/, '').split('~').pop());
 $('clonename').addEventListener('input', () => { nameTouched = !!$('clonename').value; if (!urlTouched) $('cloneurl').value = cloneBase + slug($('clonename').value); });
 $('cloneurl').addEventListener('input', () => {
   urlTouched = true;
