@@ -117,12 +117,44 @@ class RepoScreen(
 
     /** A column whose links stay in the project: a wiki page here, its other addresses on its server. */
     private fun column() = Column(activity).also { c ->
+        c.picture = { address, at, show -> picture(address, at, show) }
         c.follow = { address ->
             when {
                 address.startsWith("/wiki?name=") -> into(Page.WikiPage(Uri.decode(address.removePrefix("/wiki?name=").substringBefore('&').replace("+", " "))))
                 address.startsWith("/") -> open(activity, site().trimEnd('/') + address)
                 else -> open(activity, address)
             }
+        }
+    }
+
+    /** A picture of a page, fetched aside: the project's own with the person's sign-in. */
+    private fun picture(address: String, at: At, show: (android.graphics.Bitmap?) -> Unit) {
+        val source = pictureSource(address, site(), at) ?: return
+        thread {
+            val folder = File(activity.cacheDir, "pictures")
+            val kept = try {
+                folder.mkdirs()
+                File.createTempFile("picture", null, folder)
+            } catch (e: IOException) {
+                return@thread
+            }
+            val bitmap = try {
+                when (source) {
+                    is Source.Web -> fetchWeb(source.address, kept)
+                    is Source.Inline -> kept.writeBytes(inlineBytes(source.base64))
+                    is Source.Download -> api.downloadFile(project, source.name, kept)
+                    is Source.InCode -> api.download(project, source.ref, source.name, kept)
+                    is Source.Attached -> api.ticketFile(project, source.ticket, source.name, kept)
+                }
+                drawn(kept)
+            } catch (e: IOException) {
+                null
+            } catch (e: IllegalArgumentException) {
+                null
+            } finally {
+                kept.delete() // what a private project holds is not left on the phone
+            }
+            activity.runOnUiThread { show(bitmap) }
         }
     }
 
@@ -979,7 +1011,7 @@ class RepoScreen(
                 when {
                     a.optBoolean("binary") || isDocument(page.name) -> c.text(s(R.string.binary_file))
                     a.optBoolean("too_big") -> c.text(s(R.string.too_big))
-                    page.name.endsWith(".md") -> c.rich(a.optString("text"), "text/x-markdown")
+                    page.name.endsWith(".md") -> c.rich(a.optString("text"), "text/x-markdown", At(page.ref, page.name.substring(0, page.name.lastIndexOf('/') + 1)))
                     else -> c.mono(a.optString("text"))
                 }
             }
@@ -1006,11 +1038,11 @@ class RepoScreen(
                     val v = if (t.isNull(k)) "" else t.optString(k)
                     if (v.isNotEmpty()) c.text("$k : $v", true)
                 }
-                if (!t.isNull("comment")) c.rich(t.optString("comment"), "text/x-markdown")
+                if (!t.isNull("comment")) c.rich(t.optString("comment"), "text/x-markdown", At(":ticket:" + page.id))
                 a.list("remarks").forEach { r ->
                     c.title("${r.optString("user")} · ${r.optString("date").take(16)}")
                     val format = r.optString("mimetype")
-                    c.rich(r.optString("text"), if (format == "text/x-markdown" || format == "text/x-fossil-wiki") format else "text/plain")
+                    c.rich(r.optString("text"), if (format == "text/x-markdown" || format == "text/x-fossil-wiki") format else "text/plain", At(":ticket:" + page.id))
                 }
                 attachments(c, page, a)
                 changes(c, page.id, t, a)

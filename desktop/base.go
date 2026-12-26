@@ -1,8 +1,12 @@
 package main
 
 import (
+	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"os"
+	"path/filepath"
+	"strings"
 
 	"github.com/chris2fr/configmagic/internal/core"
 	"github.com/chris2fr/configmagic/internal/repoview"
@@ -43,6 +47,26 @@ func (a *App) PickSave(name string) (string, error) {
 	return runtime.SaveFileDialog(a.ctx, runtime.SaveDialogOptions{DefaultFilename: name,
 		Filters: []runtime.FileFilter{{DisplayName: "Fossil repository (*.fossil)", Pattern: "*.fossil"}}})
 }
+
+// BaseImage is a picture among the project's files, as an address the page can show.
+func (a *App) BaseImage(group, server, where, ref, name string) (text, error) {
+	kind := pictureKinds[strings.ToLower(filepath.Ext(name))]
+	if kind == "" {
+		return nil, errors.New("unknown request")
+	}
+	t, err := repoview.Resolve(group, server)
+	if err != nil {
+		return nil, err
+	}
+	data, _, err := repoview.File(t, where, ref, name)
+	if err != nil {
+		return nil, err
+	}
+	return text{"data": "data:" + kind + ";base64," + base64.StdEncoding.EncodeToString(data)}, nil
+}
+
+var pictureKinds = map[string]string{".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif",
+	".webp": "image/webp", ".svg": "image/svg+xml", ".avif": "image/avif", ".bmp": "image/bmp"}
 
 // BaseFile opens a file of the project (only kinds that run nothing), or saves a copy where
 // the person says.

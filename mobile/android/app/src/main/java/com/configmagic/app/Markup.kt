@@ -37,6 +37,7 @@ data class Rich(val text: String, val marks: List<Mark> = emptyList())
 sealed class Block {
     data class Words(val words: Rich) : Block()
     data class Table(val rows: List<List<Rich>>) : Block()
+    data class Picture(val address: String, val words: String) : Block()
 }
 
 private val parser: Parser by lazy {
@@ -48,9 +49,23 @@ fun blocks(text: String, mimetype: String): List<Block> {
     if (mimetype == "text/plain") return listOf(Block.Words(Rich(source)))
     val wiki = mimetype != "text/x-markdown" && mimetype != "text/markdown"
     return Reader(!wiki).run {
-        children(parser.parse(if (wiki) fromFossilWiki(source) else source))
+        children(parser.parse(if (wiki) fromFossilWiki(source) else spacedPictures(source)))
         done()
     }
+}
+
+/** A picture whose file name has spaces is put between < >, as Markdown wants; code is left alone. */
+internal fun spacedPictures(text: String): String {
+    val code = Regex("^ {0,3}(?:```|~~~)[\\s\\S]*?(?:^ {0,3}(?:```|~~~)|(?![\\s\\S]))|`[^`\n]*`", RegexOption.MULTILINE)
+    val spaced = Regex("!\\[([^\\]\n]*)]\\(([^()<>\n\"']*[^()<>\n\"' ] [^()<>\n\"']*[^()<>\n\"' ])\\)")
+    fun quoted(part: String) = spaced.replace(part) { "![" + it.groupValues[1] + "](<" + it.groupValues[2] + ">)" }
+    val out = StringBuilder()
+    var at = 0
+    for (found in code.findAll(text)) {
+        out.append(quoted(text.substring(at, found.range.first))).append(found.value)
+        at = found.range.last + 1
+    }
+    return out.append(quoted(text.substring(at))).toString()
 }
 
 /** A page as one piece of styled text; a table's cells are set side by side. */
@@ -64,6 +79,7 @@ fun markup(text: String, mimetype: String): CharSequence {
                 if (r > 0) out.append("\n")
                 row.forEachIndexed { c, cell -> if (c > 0) out.append("  |  "); out.append(styled(cell)) }
             }
+            is Block.Picture -> out.append("🖼 ").append(block.words.ifEmpty { block.address })
         }
     }
     return out
@@ -89,7 +105,9 @@ fun styled(rich: Rich): CharSequence {
     return out
 }
 
-private class Reader(private val breaks: Boolean) {
+/** [pictures]: whether a picture may stand on its own; in a table cell it stays a link. */
+private class Reader(private val breaks: Boolean, private val pictures: Boolean = true) {
+    private var linked = 0
     private val out = mutableListOf<Block>()
     private val words = StringBuilder()
     private val marks = mutableListOf<Mark>()
@@ -157,10 +175,10 @@ private class Reader(private val breaks: Boolean) {
             is ThematicBreak -> { line(true); words.append("———") }
             is TableBlock -> { flush(); table(node) }
             is HtmlBlock -> {
-                val text = untag(node.literal).trim()
-                if (text.isNotEmpty()) { line(true); words.append(text) }
+                line(true)
+                html(node.literal.trim())
             }
-            is HtmlInline -> words.append(if (Regex("^<br\\b", RegexOption.IGNORE_CASE).containsMatchIn(node.literal)) "\n" else untag(node.literal))
+            is HtmlInline -> if (Regex("^<br\\b", RegexOption.IGNORE_CASE).containsMatchIn(node.literal)) words.append("\n") else html(node.literal)
             is Text -> words.append(node.literal)
             is SoftLineBreak -> words.append(if (breaks) "\n" else " ")
             is HardLineBreak -> words.append("\n")
@@ -168,12 +186,38 @@ private class Reader(private val breaks: Boolean) {
             is StrongEmphasis -> marked(Look.BOLD) { children(node) }
             is Emphasis -> marked(Look.ITALIC) { children(node) }
             is Strikethrough -> marked(Look.STRIKE) { children(node) }
-            is Link -> link(node.destination) { children(node) }
+            is Link -> { linked++; link(node.destination) { children(node) }; linked-- }
             // a picture is a link to it
-            is Image -> link(node.destination) { words.append("🖼 "); if (node.firstChild == null) words.append(node.destination) else children(node) }
+            is Image -> {
+                val alt = Reader(breaks, false).let { r -> r.children(node); (r.done().firstOrNull() as? Block.Words)?.words?.text.orEmpty() }
+                picture(node.destination, alt)
+            }
             is LinkReferenceDefinition -> {}
             else -> children(node)
         }
+    }
+
+    /** Of the HTML written in a page, its words and its pictures. */
+    private fun html(source: String) {
+        val img = Regex("<img\\b[^>]*>", RegexOption.IGNORE_CASE)
+        val text = source.replace(Regex("<!--[\\s\\S]*?-->"), "")
+        var at = 0
+        for (found in img.findAll(text)) {
+            words.append(untag(text.substring(at, found.range.first)))
+            fun of(name: String) = Regex("\\s$name\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s>]+))", RegexOption.IGNORE_CASE).find(found.value)
+                ?.let { m -> stripTags(m.groupValues.drop(1).firstOrNull { it.isNotEmpty() }.orEmpty()) }.orEmpty()
+            picture(of("src"), of("alt"))
+            at = found.range.last + 1
+        }
+        words.append(untag(text.substring(at)))
+    }
+
+    /** A picture stands on its own; one that is a link, or in a table, stays words. */
+    private fun picture(address: String, alt: String) {
+        if (pictures && linked == 0 && address.isNotEmpty()) {
+            flush()
+            out.add(Block.Picture(address, alt))
+        } else link(address) { words.append("🖼 ").append(alt.ifEmpty { address }) }
     }
 
     private fun link(destination: String, inner: () -> Unit) {
@@ -200,7 +244,7 @@ private class Reader(private val breaks: Boolean) {
                 val cells = mutableListOf<Rich>()
                 var cell = row.firstChild
                 while (cell is TableCell) {
-                    val inner = Reader(breaks)
+                    val inner = Reader(breaks, false)
                     inner.children(cell)
                     cells.add((inner.done().firstOrNull() as? Block.Words)?.words ?: Rich(""))
                     cell = cell.next

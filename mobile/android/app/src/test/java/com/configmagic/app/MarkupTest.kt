@@ -51,4 +51,21 @@ class MarkupTest {
         assertEquals("Head\n\nSome another page and x.\n\n•  one\n•  two\n\n**raw** [x]", r.text)
         assertEquals(listOf("/wiki?name=OtherPage", "https://x.org"), r.marks.filter { it.look == Look.LINK }.map { it.arg })
     }
+
+    @Test fun picturesStandOnTheirOwn() {
+        val found = blocks("Before ![a](/uv/my photo.png) <img src=\"https://x.org/p.png\" alt=\"h\"> [![in a link](b.png)](https://a.org)\n\n`![c](d e.png)`", "text/x-markdown")
+        assertEquals(listOf(Block.Picture("/uv/my photo.png", "a"), Block.Picture("https://x.org/p.png", "h")), found.filterIsInstance<Block.Picture>())
+        assertTrue((found.last() as Block.Words).words.text.endsWith("![c](d e.png)"))
+    }
+
+    @Test fun picturesAreFetchedWhereTheyAre() {
+        val site = "https://hub.test/f/g"
+        fun of(a: String, at: At = At()) = pictureSource(a, site, at)
+        assertEquals(Source.Web("https://x.org/p.png"), of("https://x.org/p.png"))
+        assertEquals(Source.Download("my photo.png"), of("$site/uv/my%20photo.png"))
+        assertEquals(Source.InCode("trunk", "a/b.png"), of("/doc/tip/a/b.png"))
+        assertEquals(Source.Attached("ab12", "shot.jpg"), of("shot.jpg", At(":ticket:ab12")))
+        assertEquals(Source.InCode("trunk", "docs/i.png"), of("i.png", At("", "docs/")))
+        for (no in listOf("file:///x.png", "content://x.png", "/uv/../x.png", "x.svg", "/wiki?name=a", "http://x.org/p.png")) assertEquals(no, null, of(no))
+    }
 }

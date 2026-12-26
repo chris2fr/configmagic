@@ -75,11 +75,36 @@ class Column(context: Context) : LinearLayout(context) {
         if (small) setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodySmall)
     })
 
+    /** Fetches a picture and hands it back on the main thread, or null; none where nothing can. */
+    var picture: ((String, At, (android.graphics.Bitmap?) -> Unit) -> Unit)? = null
+
+    private fun picture(block: Block.Picture, at: At) {
+        val address = block.address
+        val words = "🖼 " + block.words.ifEmpty { address }
+        // tapped, a picture opens as a link would
+        val to = if (followable(address)) address else if (address.startsWith("data:", true) || address.contains(':')) "" else "/" + address.removePrefix("/")
+        val note = text(if (to.isEmpty()) words else android.text.SpannableString(words).apply { setSpan(URLSpan(to), 0, length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) })
+        val view = put(android.widget.ImageView(context).apply {
+            adjustViewBounds = true
+            contentDescription = block.words
+            visibility = View.GONE
+            if (to.isNotEmpty()) setOnClickListener { follow(to) }
+        })
+        picture?.invoke(address, at) { bitmap ->
+            if (bitmap != null) {
+                view.setImageBitmap(bitmap)
+                view.visibility = View.VISIBLE
+                note.visibility = View.GONE
+            }
+        }
+    }
+
     /** A wiki page or a post: its words, and its tables as tables. */
-    fun rich(source: String, mimetype: String) {
+    fun rich(source: String, mimetype: String, at: At = At()) {
         for (block in blocks(source, mimetype)) when (block) {
             is Block.Words -> text(styled(block.words))
             is Block.Table -> table(block.rows)
+            is Block.Picture -> picture(block, at)
         }
     }
 

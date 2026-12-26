@@ -211,7 +211,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   [dir=rtl] :is(code, pre, .diff, #diff, input.key, input.keyfile, input[type=url], input[type=email], input[type=password], #rname) { direction:ltr; unicode-bidi:isolate; text-align:left; }
   [dir=rtl] #menubar .pop button { text-align:start; }
   /* what people wrote, and names of files and pages: each in its own direction */
-  .md blockquote { margin:8px 0; padding-inline-start:12px; border-inline-start:3px solid var(--line); } .md pre { overflow-x:auto; } .md p.words { white-space:pre-line; } .md hr { border:0; border-top:1px solid var(--line); }
+  .md img.mdimg { max-width:100%; height:auto; vertical-align:middle; } .md blockquote { margin:8px 0; padding-inline-start:12px; border-inline-start:3px solid var(--line); } .md pre { overflow-x:auto; } .md p.words { white-space:pre-line; } .md hr { border:0; border-top:1px solid var(--line); }
   .mdtable { overflow-x:auto; margin:10px 0; } .mdtable table { border-collapse:collapse; } .mdtable th, .mdtable td { border:1px solid var(--line); padding:4px 10px; text-align:start; vertical-align:top; } .mdtable th { background:var(--card); }
   [dir=rtl] :is(.crumbs, .tree li > :first-child, .history li > :first-child, .md p, .md li, .md h1, .md h2, .md h3) { unicode-bidi:plaintext; }
   details.share { position:relative; } details.share > summary { display:flex; align-items:center; box-sizing:border-box; height:100%; min-height:40px; cursor:pointer; list-style:none; padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:var(--card); }
@@ -856,18 +856,74 @@ const untag = s => s.replace(/<!--[\s\S]*?-->/g, '').replace(/<br\s*\/?>/gi, '\n
   .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
 function markdownReader(breaks) {
   const md = window.markdownit({ html: true, breaks });
-  md.validateLink = url => !scripted(url);
+  md.validateLink = url => !scripted(url) || /^data:image\/(png|jpeg|gif|webp);/i.test(url);
   const attr = s => md.utils.escapeHtml(s);
-  md.renderer.rules.html_inline = (tokens, i) => /^<br\b/i.test(tokens[i].content) ? '<br>' : attr(untag(tokens[i].content));
-  md.renderer.rules.html_block = (tokens, i) => { const words = untag(tokens[i].content).trim(); return words ? `<p class="words">${attr(words)}</p>` : ''; };
-  // nothing is fetched by reading: a picture is a link to it
-  md.renderer.rules.image = (tokens, i, o, env, self) => `<span data-image="${attr(tokens[i].attrGet('src') || '')}">🖼 ${attr(self.renderInlineAsText(tokens[i].children, o, env) || tokens[i].attrGet('src') || '')}</span>`;
+  // of the HTML written in a page, its words and its pictures
+  const picture = (src, alt) => `<span data-image="${attr(src)}">🖼 ${attr(alt)}</span>`;
+  const html = s => s.replace(/<!--[\s\S]*?-->/g, '').split(/(<img\b[^>]*>)/i).map((part, i) => {
+    if (!(i % 2)) return attr(untag(part));
+    const of = name => { const m = new RegExp('\\s' + name + '\\s*=\\s*(?:"([^"]*)"|\'([^\']*)\'|([^\\s>]+))', 'i').exec(part); return m ? untag(m[1] ?? m[2] ?? m[3]) : ''; };
+    return picture(of('src'), of('alt'));
+  }).join('');
+  md.renderer.rules.html_inline = (tokens, i) => /^<br\b/i.test(tokens[i].content) ? '<br>' : html(tokens[i].content);
+  md.renderer.rules.html_block = (tokens, i) => { const words = html(tokens[i].content).trim(); return words ? `<p class="words">${words}</p>` : ''; };
+  md.renderer.rules.image = (tokens, i, o, env, self) => picture(tokens[i].attrGet('src') || '', self.renderInlineAsText(tokens[i].children, o, env));
   md.renderer.rules.table_open = () => '<div class="mdtable"><table>';
   md.renderer.rules.table_close = () => '</table></div>';
   // a page's headings stand under the title the app shows
   md.core.ruler.push('under', state => { for (const k of state.tokens) if (k.type === 'heading_open' || k.type === 'heading_close') k.tag = 'h' + Math.min(+k.tag[1] + 2, 6); });
   return md;
 }
+// Pictures. One of the project's own (a download, a file of its code, a file of the ticket) is
+// fetched the way its other files are, with the person's sign-in; one elsewhere on the web is
+// fetched from there. Nothing else is asked for; what cannot be shown stays a link.
+const PICTURE = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml', avif: 'image/avif', bmp: 'image/bmp' };
+const pictures = new Map();
+function projectFile(address, at) {
+  const site = projectSite();
+  if (site && address.startsWith(site + '/')) address = address.slice(site.length);
+  if (/^([a-z][a-z0-9+.-]*:|\/\/|#)/i.test(address)) return null;
+  let path = address.split(/[?#]/)[0];
+  try { path = decodeURIComponent(path); } catch {}
+  let found = /^\/uv\/(.+)$/.exec(path), ref = ':uv', name = found && found[1];
+  if (!name && (found = /^\/doc\/([^/]+)\/(.+)$/.exec(path))) { ref = /^(tip|ckout|trunk)$/.test(found[1]) ? '' : found[1]; name = found[2]; }
+  // a bare name is one beside the page: among the ticket's files, the file's folder, or the downloads
+  if (!name && !path.startsWith('/')) { ref = at.ref === undefined ? ':uv' : at.ref; name = (at.dir || '') + path.replace(/^\.\//, ''); }
+  return name && !name.split('/').includes('..') && PICTURE[name.split('.').pop().toLowerCase()] ? { ref, name } : null;
+}
+function pictureData(file) {
+  const key = JSON.stringify([base.group, base.server, base.where, file.ref, file.name]);
+  if (!pictures.has(key)) {
+    const got = (async () => {
+      if (bound) return (await window.go.main.App.BaseImage(base.group, base.server, base.where, file.ref, file.name)).data;
+      const r = await fetch(window.hubFileURL ? window.hubFileURL(base.server, file.ref, file.name) : '/api/basefile?' + new URLSearchParams({ group: base.group, server: base.server, where: base.where, ref: file.ref, name: file.name }));
+      if (!r.ok || /json|html/.test(r.headers.get('Content-Type') || '')) throw new Error('not a picture');
+      const blob = new Blob([await r.blob()], { type: PICTURE[file.name.split('.').pop().toLowerCase()] });
+      return new Promise((done, failed) => { const reader = new FileReader(); reader.onload = () => done(reader.result); reader.onerror = failed; reader.readAsDataURL(blob); });
+    })();
+    pictures.set(key, got);
+    got.catch(() => pictures.delete(key));
+  }
+  return pictures.get(key);
+}
+function showPicture(mark, at) {
+  const address = mark.dataset.image, words = mark.textContent.replace(/^🖼 /, '');
+  const direct = /^(https?:\/\/|data:image\/(png|jpeg|gif|webp);)/i.test(address) && !(projectSite() && address.startsWith(projectSite() + '/'));
+  const file = !direct && base ? projectFile(address, at) : null;
+  const to = address.startsWith('data:') || scripted(address) ? '' : address.startsWith('/') || /^[a-z][a-z0-9+.-]*:/i.test(address) ? address : '/' + address;
+  // what is shown when there is no picture to show
+  const fallback = () => to && !mark.closest('a') ? linkTo(to, ['🖼 ' + (words || address)]) : document.createTextNode('🖼 ' + (words || address));
+  if (!address || (!direct && !file)) { mark.replaceWith(fallback()); return; }
+  const img = el('img', { class: 'mdimg', alt: words, title: words, referrerpolicy: 'no-referrer', loading: 'lazy' });
+  const shown = to && !mark.closest('a') && (direct || projectSite()) ? linkTo(to, [img]) : img;
+  mark.replaceWith(shown);
+  img.onerror = () => { shown.before(mark); shown.remove(); mark.replaceWith(fallback()); };
+  if (direct) img.src = address;
+  else pictureData(file).then(data => { img.src = data; }, () => img.onerror());
+}
+// a file name with spaces is not an address in Markdown: between < > it is one. Code is left alone.
+const spacedPictures = text => text.split(/(^ {0,3}(?:```|~~~)[\s\S]*?(?:^ {0,3}(?:```|~~~)|(?![\s\S]))|`[^`\n]*`)/m)
+  .map((part, i) => i % 2 ? part : part.replace(/!\[([^\]\n]*)\]\(([^()<>\n"']*[^()<>\n"' ] [^()<>\n"']*[^()<>\n"' ])\)/g, '![$1](<$2>)')).join('');
 let readers;
 // Fossil's own wiki format in Markdown's words: its lists, its [address|words] and the common tags
 function fromFossilWiki(text) {
@@ -885,13 +941,13 @@ function fromFossilWiki(text) {
       });
   }).join('');
 }
-function markdown(text, mime) {
+function markdown(text, mime, at = {}) {
   const box = el('div', { class: 'md' });
   text = String(text || '').replace(/\r\n?/g, '\n');
   if (mime === 'text/plain') { box.append(linkify(el('pre', {}, text))); return box; }
   readers ||= { markdown: markdownReader(true), wiki: markdownReader(false) };
   const wiki = mime !== 'text/x-markdown' && mime !== 'text/markdown';
-  box.innerHTML = wiki ? readers.wiki.render(fromFossilWiki(text)) : readers.markdown.render(text);
+  box.innerHTML = wiki ? readers.wiki.render(fromFossilWiki(text)) : readers.markdown.render(spacedPictures(text));
   // task lists
   for (const li of box.querySelectorAll('li')) {
     const first = li.firstChild && li.firstChild.nodeName === 'P' ? li.firstChild.firstChild : li.firstChild;
@@ -910,10 +966,7 @@ function markdown(text, mime) {
     else if (projectSite()) a.replaceWith(linkTo('/' + address.replace(/^\.\//, ''), [...a.childNodes]));
     else a.replaceWith(...a.childNodes, ` (${address})`);
   }
-  for (const i of box.querySelectorAll('[data-image]')) {
-    const src = i.dataset.image;
-    if (src && !i.closest('a') && !scripted(src)) i.replaceWith(linkTo(src.startsWith('/') || /^[a-z][a-z0-9+.-]*:/i.test(src) ? src : '/' + src, [...i.childNodes]));
-  }
+  for (const mark of box.querySelectorAll('[data-image]')) showPicture(mark, at);
   linkify(box, 'a, code, pre');
   return box;
 }
@@ -1433,7 +1486,7 @@ const BASE_VIEWS = {
     return out;
   },
   file: (a, page) => [el('h3', {}, page.name), note(`${a.size} ${t('bytes')}`), fileButtons(page),
-    a.binary ? note(t('This file is not text.')) : a.too_big ? note(t('This file is too big to be shown here.')) : /\.(md|markdown)$/i.test(page.name) ? markdown(a.text, 'text/x-markdown') : el('pre', {}, a.text)],
+    a.binary ? note(t('This file is not text.')) : a.too_big ? note(t('This file is too big to be shown here.')) : /\.(md|markdown)$/i.test(page.name) ? markdown(a.text, 'text/x-markdown', { ref: page.ref || '', dir: page.name.replace(/[^/]*$/, '') }) : el('pre', {}, a.text)],
   branches: a => rowList(a.branches.map(b => entryRow(b.name, b.date + ' UTC' + (b.closed ? ' · ' + t('closed') : ''), () => baseGo({ p: 'files', ref: b.name })))),
   tags: a => rowList(a.tags.map(x => entryRow(x, '', () => baseGo({ p: 'files', ref: x })))),
   tickets: a => [a.can.ticket_new ? btn(t('New ticket'), () => baseGo({ p: 'newticket' }), { class: 'primary' }) : null,
@@ -1448,8 +1501,8 @@ const BASE_VIEWS = {
     const k = a.ticket, can = a.can, edit = can.ticket_edit;
     const out = [el('h3', {}, k.title || page.id.slice(0, 10)),
       linkify(el('table', { class: 'fields' }, Object.entries(k).filter(([n, v]) => v && n !== 'id' && n !== 'title' && n !== 'comment').map(([n, v]) => el('tr', {}, el('th', {}, n), el('td', {}, String(v)))))),
-      k.comment ? markdown(String(k.comment), 'text/x-markdown') : null,
-      ...a.remarks.map(r => el('div', { class: 'post' }, note(`${r.user} · ${r.date} UTC`), markdown(r.text, /markdown|fossil-wiki/.test(r.mimetype) ? r.mimetype : 'text/plain'))), ...ticketFiles(a, page.id)];
+      k.comment ? markdown(String(k.comment), 'text/x-markdown', { ref: ':ticket:' + page.id }) : null,
+      ...a.remarks.map(r => el('div', { class: 'post' }, note(`${r.user} · ${r.date} UTC`), markdown(r.text, /markdown|fossil-wiki/.test(r.mimetype) ? r.mimetype : 'text/plain', { ref: ':ticket:' + page.id }))), ...ticketFiles(a, page.id)];
     if (!edit && !can.ticket_comment) return out;
     const comment = area(page.id + '/comment');
     const title = edit && 'title' in k ? line(page.id + '/title', k.title || '') : null;
