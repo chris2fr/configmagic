@@ -2,6 +2,18 @@
 
 Things noticed and not done yet. Newest first. Delete a line when it is done.
 
+## v0.5.0: a site project on the hub (decided 2026-12-26)
+
+A Hub Admin names one project as the hub's site project, and `/www/` is served from it.
+
+- The hub renders its Markdown pages and serves its images in the hub's own layout. It runs
+  nothing from the project: no mkdocs, no hooks, no scripts, no raw HTML.
+- Only Hub Admins write to it: its pages are served from the hub's own address.
+- Set in Hub Admin. Unset, `/www/` stays as it is now (a built folder).
+- configmagic.com's own website stays in GitHub with mkdocs.
+- To settle when building: which check-in is published (latest trunk, or a tag), the menu,
+  and languages (`en/`, `fr/`, `es/` folders, following the language rule).
+
 ## v0.4.8: fixed addresses on the hub (decided 2026-12-26)
 
 Also in v0.4.8: the new-project form asks a description (required) right after the name; starting templates only with `--project-templates`; a glossary of Project ID, Hash, Name, Description.
