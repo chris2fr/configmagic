@@ -182,7 +182,7 @@ const ask=async(path,params)=>(await fetch("/api/"+path+"?"+new URLSearchParams(
 let data={};
 
 $("app").hidden=false;$("settings").hidden=false;$("lang").hidden=false;
-["en","fr","ru","es"].forEach(c=>{const b=btn(c.toUpperCase(),()=>{localStorage.setItem("configmagic.lang",c);location.replace(location.pathname+"?auto=0")});b.setAttribute("aria-pressed",String(c===lang));b.lang=c;$("lang").append(b)});
+["en","fr","ru","es"].forEach(c=>{const b=btn(c.toUpperCase(),()=>{put("configmagic.lang",c);location.replace(location.pathname+"?auto=0")});b.setAttribute("aria-pressed",String(c===lang));b.lang=c;$("lang").append(b)});
 $("ha").textContent=A.account;$("hp").textContent=A.projects;$("signin").textContent=A.signin;$("filter").placeholder=A.filter;$("filter").setAttribute("aria-label",A.filter);
 $("refresh").textContent=A.refresh;$("newp").textContent=A.newp;$("ask").textContent=A.ask;$("admin").textContent=A.admin;
 $("hset").textContent=A.settings;$("hublab").textContent=A.hub;$("savehub").textContent=A.save;$("updlab").textContent=A.updates;

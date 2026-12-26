@@ -368,13 +368,15 @@ func (a *App) OpenRequestPage() error {
 	return nil
 }
 
+// Language is the one last chosen, "" when none was.
+func (a *App) Language() string { return core.SavedLanguage() }
+
 // SetLanguage re-labels the native menu ("en", "fr", "ru", "ar" or "es").
 func (a *App) SetLanguage(lang string) {
 	if !supportedLang(lang) {
 		lang = "en"
 	}
-	_ = os.MkdirAll(core.HomeDir(), 0o700)
-	_ = os.WriteFile(langFile(), []byte(lang), 0o600)
+	core.SaveLanguage(lang)
 	if a.ctx == nil {
 		return
 	}

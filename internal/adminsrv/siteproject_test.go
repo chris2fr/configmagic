@@ -50,6 +50,11 @@ func TestSiteProject(t *testing.T) {
 		return w
 	}
 
+	// a language asked for on a page of the website is remembered for the other pages
+	if got := www("/www/fr/?lang=fr", "en").Header().Get("Set-Cookie"); !strings.HasPrefix(got, "lang=fr") {
+		t.Errorf("the choice was not remembered: %q", got)
+	}
+
 	for _, c := range []struct {
 		path, lang string
 		code       int

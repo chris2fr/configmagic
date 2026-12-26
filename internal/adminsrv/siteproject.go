@@ -376,6 +376,9 @@ func (s *Server) sitePage(w http.ResponseWriter, r *http.Request, c *siteCache, 
 			return
 		}
 	}
+	if r.URL.Query().Get("lang") != "" {
+		pagestyle.LangFor(w, r) // remember what was just chosen, for the other pages
+	}
 	shown := lang
 	if shown == "" {
 		shown = pagestyle.LangFor(w, r)

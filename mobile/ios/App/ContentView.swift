@@ -9,7 +9,7 @@ final class Browser: NSObject, ObservableObject, WKNavigationDelegate, WKScriptM
     let web: WKWebView
     private let chooser: URL
     private let defaults = UserDefaults.standard
-    private let keys = ["configmagic.servers", "configmagic.last"]
+    private let keys = ["configmagic.servers", "configmagic.last", "configmagic.lang"]
 
     override init() {
         chooser = Bundle.main.url(forResource: "chooser", withExtension: "html")!

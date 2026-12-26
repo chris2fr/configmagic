@@ -495,7 +495,14 @@ function applyI18n(root) {
   });
 }
 document.getElementById('lang-' + lang).classList.add('on');
-function setLang(l) { localStorage.setItem('cm_lang', l); location.reload(); }
+async function setLang(l) {
+  localStorage.setItem('cm_lang', l);
+  document.cookie = 'lang=' + l + ';path=/;max-age=31536000;samesite=lax'; // the Hub's other pages
+  // kept by the program too: a browser's memory is per address, and `configmagic gui` changes port
+  if (!window.hubCalls) try { await api('language', { lang: l }, true); } catch (e) {}
+  const u = new URL(location.href); u.searchParams.delete('lang'); // the address must not undo the choice
+  if (u.href === location.href) location.reload(); else location.replace(u);
+}
 // the language list closes on a click elsewhere and on Escape
 for (const type of ['click', 'keydown']) document.addEventListener(type, e => {
   const p = document.getElementById('langpick');
@@ -583,6 +590,7 @@ const desktopCalls = {
   ssologout: (A, p) => A.SSOLogout(p.host),
   admin: (A, p) => p.op === 'details-set' ? A.RemoteDetails(p.project || '', p.name || '', p.description || '') : p.op.startsWith('skin') ? A.RemoteSkin(p.op, p.project || '', p.lang || '', p.wiki || '', p.dry_run || '', p.index_page || '') : A.AdminOp(p.op, p.project || '', p.email || '', p.caps || ''),
   startlink: (A) => A.StartLink().then(l => ({ link: l })),
+  language: (A, p, post) => post ? A.SetLanguage(p.lang) : A.Language().then(l => ({ lang: l })),
   openurl: (A, p) => A.OpenURL(p.url),
   requestopen: (A) => A.OpenRequestPage(),
   remote: (A, p, post) => post ? A.SetRemote(p.group, p.url) : A.Remote(p.group),
@@ -2702,8 +2710,8 @@ if (bound) {
   // native menu: the app sends what was chosen; tell it our language so it can re-label
   window.runtime.EventsOn('menu', doAction);
   window.runtime.EventsOn('link', () => openStartLink()); // a configmagic:// link clicked while open
-  window.go.main.App.SetLanguage(lang);
 } else buildMenubar();
+keepLanguage();
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === ',') { e.preventDefault(); openSettings(); } });
 // Ctrl+W in the desktop window (a browser closes its tab by itself); also when the web view has the keys
 if (bound) document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'w') { e.preventDefault(); window.runtime.Quit(); } });
@@ -3104,6 +3112,15 @@ fillSyncModes($('clone-sync'), '15'); // the default for a new copy
 homeHTML = $('view').innerHTML;
 wireStart(); showPage('open'); loadGroups(); loadCloneBase(); loadServerProjects();
 setTimeout(watchChat, 4000); setInterval(watchChat, 60000);
+// The language chosen before, when this window has forgotten it; otherwise tell the program ours.
+async function keepLanguage() {
+  if (window.hubCalls) return;
+  try {
+    const saved = (await api('language') || {}).lang;
+    if (!localStorage.getItem('cm_lang') && saved && saved !== lang && LANGS.includes(saved)) { localStorage.setItem('cm_lang', saved); location.reload(); return; }
+    if (bound) await window.go.main.App.SetLanguage(lang); // the native menu
+  } catch (e) {}
+}
 // Opened from a configmagic:// link: open the project, or prefill the form; never clone by itself.
 async function openStartLink() { try {
   const r = await api('startlink'); const l = r && r.link; if (!l) return;

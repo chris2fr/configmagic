@@ -233,6 +233,12 @@ func (s *server) routes() http.Handler {
 		}
 		writeJSON(w, v, err)
 	}))
+	mux.HandleFunc("/api/language", s.guard(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodPost {
+			core.SaveLanguage(r.URL.Query().Get("lang"))
+		}
+		writeJSON(w, map[string]any{"lang": core.SavedLanguage()}, nil)
+	}))
 	mux.HandleFunc("/api/startlink", s.guard(func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, map[string]any{"link": core.TakeStartLink()}, nil)
 	}))
