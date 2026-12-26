@@ -34,10 +34,11 @@ var toolWords = map[string][3]string{ // language, sign in, sign out
 
 // languageLink is this page in another language: the same address, asked for in it. A website
 // page that keeps its language in the address (/www/fr/…) goes to that folder.
-func languageLink(r *http.Request, lang string) string {
+func languageLink(r *http.Request, lang string, offered []string) string {
 	path := r.URL.EscapedPath()
-	if rest, ok := strings.CutPrefix(path, "/www/"); ok && lang != "ru" && lang != "ar" {
-		if first, after, _ := strings.Cut(rest, "/"); first == "en" || first == "fr" || first == "es" {
+	// (Russian and Arabic only where the website is known to have them)
+	if rest, ok := strings.CutPrefix(path, "/www/"); ok && (lang != "ru" && lang != "ar" || slices.Contains(offered, lang)) {
+		if first, after, _ := strings.Cut(rest, "/"); first == "en" || first == "fr" || first == "es" || first == "ru" || first == "ar" {
 			path = "/www/" + lang + "/" + after
 		}
 	}
@@ -61,7 +62,7 @@ func tools(r *http.Request, lang string, who Account) string {
 			b.WriteString(`<b>` + l[1] + `</b>`)
 			continue
 		}
-		b.WriteString(`<a lang="` + l[0] + `" hreflang="` + l[0] + `" href="` + html.EscapeString(languageLink(r, l[0])) + `">` + l[1] + `</a>`)
+		b.WriteString(`<a lang="` + l[0] + `" hreflang="` + l[0] + `" href="` + html.EscapeString(languageLink(r, l[0], who.Offer)) + `">` + l[1] + `</a>`)
 	}
 	b.WriteString(`</div></details>`)
 	switch {

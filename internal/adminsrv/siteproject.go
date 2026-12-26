@@ -41,7 +41,7 @@ const (
 	siteImageLimit = 5 << 20
 )
 
-var siteLangs = []string{"en", "fr", "es"}
+var siteLangs = []string{"en", "fr", "es", "ru", "ar"}
 
 var siteImages = map[string]string{
 	".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif",
