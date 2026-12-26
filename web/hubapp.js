@@ -25,7 +25,10 @@
   // the Hub's own pages: its menu, a green line under it, and no other project in sight
   style.textContent += ' #cm-hubbar { padding: 8px max(16px, calc(50% - 35rem)) 0; background: var(--card); border-bottom: 3px solid #2ea043; }'
     + ' #cm-hubbar nav.hub-menu { border: 0; margin: 0; } .hubown :is(#side, #sidebar, aside, #backapp, #tab-settings, #apptools, .aside) { display: none !important; }';
+  // without a sign-in there is no chat to offer
+  style.textContent += ' .cm-visitor #tab-chat, .cm-visitor .chatbig { display: none !important; }';
   document.head.append(style);
+  fetch('/admin/api/whoami').then(r => { if (r.status === 401) document.documentElement.classList.add('cm-visitor'); }, () => {});
 
   // it can be installed, and then opens in a window of its own
   const manifest = document.createElement('link');
@@ -45,10 +48,17 @@
     if (status !== 200) throw new Error(data.error || 'the server refused the request');
     return data;
   };
-  let who, projects = [];
-  const whoami = () => who || (who = must('whoami').catch(e => { who = null; throw e; }));
+  let who, projects = [], named_ = null; // named_: a visitor's project that the list does not name
+  // without a sign-in, public projects are read all the same: there is then nobody to name
+  const whoami = () => who || (who = api('whoami').then(({ status, data }) => {
+    if (status === 401) return { email: '', global: false, projects: [] };
+    if (status !== 200) throw new Error(data.error || 'the server refused the request');
+    return data;
+  }).catch(e => { who = null; throw e; }));
   const list = async () => {
-    projects = (await must('projects')).projects.map(p => ({ name: p.name, path: p.name, description: p.description || '', url: p.clone_url || location.origin + '/f/' + p.name, visibility: p.visibility }));
+    const signed = !!(await whoami()).email;
+    projects = (signed ? await must('projects') : await (await fetch('/api/public')).json()).projects.map(p => ({ name: p.name, path: p.name, description: p.description || '', url: p.clone_url || location.origin + '/f/' + p.name, visibility: p.visibility }));
+    if (named_ && !projects.some(p => p.path === named_.path)) projects.push(named_);
     if (own && !projects.some(p => p.name === 'hub')) projects.push({ name: 'hub', path: 'hub', description: '', url: location.origin + '/f/hub', visibility: 'group' });
     return { server: location.origin + '/f/', sign_in: false, projects, ask: [] };
   };
@@ -73,7 +83,7 @@
   window.hubCalls = {
     groups: async () => [],
     serverprojects: list,
-    ssohosts: async () => [{ host: location.host, team: true, state: 'signed-in', who: (await whoami()).email }],
+    ssohosts: async () => [{ host: location.host, team: true, state: (await whoami()).email ? 'signed-in' : 'signed-out', who: (await whoami()).email }],
     ssologout: async () => { location.href = '/logout'; return {}; },
     prefs: async () => ({ sync_minutes: 15, inventory: false, orders: false, version: (await whoami()).version, clone_base: location.origin + '/f/' }),
     newversion: async () => ({}),
@@ -90,6 +100,12 @@
       let p = named(name), view;
       const last = name.slice(name.lastIndexOf('/') + 1);
       if (!p && VIEWS.includes(last)) { p = named(name.slice(0, -last.length - 1)); view = p && last; }
+      // a public project the list does not name: the server still lets anyone read it
+      if (!p && !(await whoami()).email) {
+        if (VIEWS.includes(last)) view = last;
+        const short = view ? name.slice(0, -view.length - 1) : name;
+        projects.push(p = named_ = { name: short, path: short, description: '', url: location.origin + '/f/' + short, visibility: 'public' });
+      }
       const page = new URLSearchParams(location.search).get('name');
       return p ? { link: { action: 'server', path: p.path, view: view === 'wiki' && page ? 'page' : view, page } } : {};
     },

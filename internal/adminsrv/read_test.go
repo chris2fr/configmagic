@@ -81,6 +81,34 @@ func TestReadingAProject(t *testing.T) {
 		}
 	}
 
+	// the Hub keeps a project’s users a few seconds
+	forget := func() { s.mu.Lock(); delete(s.cache, "lecture"); s.mu.Unlock() }
+	// without a sign-in: nothing of a project that is not public, then only what nobody may read
+	read("", "history", "", 401)
+	fossil(t, "user", "capabilities", "nobody", publicCaps, "-R", repo)
+	forget()
+	home := read("", "home", "", 200)
+	has(home, `"files":true`, `"wiki":true`, `"tickets":true`, `"chat":false`, `"ticket_new":false`, `"wiki_edit":false`, `"uv_write":false`, `"admin":false`)
+	lacks(read("", "history", "", 200), "essai caché")
+	lacks(read("", "files", "", 200), "secret.txt")
+	shown := read("", "tickets", "", 200)
+	has(shown, "Renouveler le certificat")
+	lacks(shown, "cache@example.org", "private_contact")
+	read("", "chat", "", 401)
+	read("", "wait", "", 401)
+	// the web app opens for a visitor what anyone may read, and nothing else
+	for path, want := range map[string]bool{"lecture": true, "lecture/wiki": true, "lecture/chat": false, "nosuch": false} {
+		if got := s.publicView(path); got != want {
+			t.Errorf("publicView(%q) = %v", path, got)
+		}
+	}
+	if w := get(s, "/api/repo/home?project=nosuch", ""); w.Code != 401 {
+		t.Errorf("a visitor and no such project: %d", w.Code)
+	}
+	fossil(t, "user", "capabilities", "nobody", "", "-R", repo)
+	forget()
+	read("", "home", "", 401)
+
 	const admin = "root@example.org"
 	h := read(admin, "history", "", 200)
 	has(h, "premier serveur", `"type":"ci"`, `"type":"w"`, `"type":"t"`)

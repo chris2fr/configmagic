@@ -109,6 +109,20 @@ type rights struct {
 	Admin bool `json:"admin"`
 }
 
+// visitorRights is what someone who has not signed in may read: what the project gives to
+// "nobody" (with the reader and developer categories it names), and nothing to write.
+func visitorRights(us []User) rights {
+	var of []User
+	for _, u := range us {
+		switch strings.ToLower(u.Login) {
+		case "nobody", "reader", "developer":
+			of = append(of, u)
+		}
+	}
+	may := rightsOf(of, "nobody", false)
+	return rights{Code: may.Code, Wiki: may.Wiki, Tickets: may.Tickets, Forum: may.Forum}
+}
+
 func rightsOf(us []User, email string, global bool) rights {
 	every := rights{true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true}
 	if global {
@@ -644,11 +658,8 @@ func (r *repoReader) thread(id string) (map[string]any, error) {
 // readRoutes serves GET /api/repo/<what>?project=<name>[&ref=&name=&id=].
 func (s *Server) readRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("/api/repo/", func(w http.ResponseWriter, req *http.Request) {
-		email, ok := s.identity(req)
-		if !ok {
-			writeJSON(w, http.StatusUnauthorized, map[string]any{"error": "not signed in"})
-			return
-		}
+		email, signed := s.identity(req)
+		signIn := func() { writeJSON(w, http.StatusUnauthorized, map[string]any{"error": "not signed in"}) }
 		if req.Method != http.MethodGet {
 			writeJSON(w, http.StatusBadRequest, map[string]any{"error": "bad request"})
 			return
@@ -658,11 +669,26 @@ func (s *Server) readRoutes(mux *http.ServeMux) {
 		project := q.Get("project")
 		// the same answer for a project that does not exist and one that is not theirs
 		denied := func() { writeJSON(w, http.StatusForbidden, map[string]any{"error": "no access to this project"}) }
-		if _, err := s.repoFile(project); err != nil {
-			denied()
+		what := strings.TrimPrefix(req.URL.Path, "/api/repo/")
+		// without a sign-in: only a project anyone may read, and never what lasts (wait, socket)
+		// or the chat
+		if !signed && (what == "wait" || what == "socket" || what == "chat") {
+			signIn()
 			return
 		}
-		if !s.mayView(email, project) && s.visibility(project) != Public {
+		if _, err := s.repoFile(project); err != nil {
+			if signed {
+				denied()
+			} else {
+				signIn()
+			}
+			return
+		}
+		if !signed && s.visibility(project) != Public {
+			signIn()
+			return
+		}
+		if signed && !s.mayView(email, project) && s.visibility(project) != Public {
 			denied()
 			return
 		}
@@ -671,8 +697,12 @@ func (s *Server) readRoutes(mux *http.ServeMux) {
 			denied()
 			return
 		}
-		may := rightsOf(us, email, s.isGlobalAdmin(email))
-		what := strings.TrimPrefix(req.URL.Path, "/api/repo/")
+		var may rights
+		if signed {
+			may = rightsOf(us, email, s.isGlobalAdmin(email))
+		} else {
+			may = visitorRights(us)
+		}
 		allowed, known := map[string]bool{
 			"home": true, "wait": true, "socket": s.cfg.AlphaSocket, "history": true, "checkin": may.Code, "files": may.Code, "file": may.Code,
 			"download": may.Code, "branches": may.Code, "tags": may.Code, "tickets": may.Tickets, "ticket": may.Tickets,

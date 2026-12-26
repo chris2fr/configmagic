@@ -172,7 +172,8 @@ func (s *Server) appPage(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	if _, ok := s.identity(r); !ok {
+	// without a sign-in, a public project opens all the same, to be read
+	if _, ok := s.identity(r); !ok && (r.URL.Query().Get("signin") != "" || !s.publicView(strings.Trim(strings.TrimPrefix(r.URL.Path, "/app/"), "/"))) {
 		if ch, ok := s.cfg.Auth.(auth.Challenger); ok && ch.Challenge(w, r) {
 			return
 		}
@@ -182,6 +183,29 @@ func (s *Server) appPage(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
 	_, _ = w.Write(appIndex)
+}
+
+// publicView reports whether <project> or <project>/<view> is one anyone may read.
+func (s *Server) publicView(path string) bool {
+	public := func(name string) bool {
+		return name != "" && s.isProject(name) && s.visibility(s.fullName(name)) == Public
+	}
+	if public(path) {
+		return true
+	}
+	name, view, _ := cutLast(path, "/")
+	switch view {
+	case "wiki", "tickets", "forum", "uv", "files":
+		return public(name)
+	}
+	return false
+}
+
+func cutLast(s, sep string) (before, after string, found bool) {
+	if i := strings.LastIndex(s, sep); i >= 0 {
+		return s[:i], s[i+len(sep):], true
+	}
+	return s, "", false
 }
 
 var appIndex = bytes.Replace(web.Index, []byte("<body>\n"), []byte("<body>\n<script src=\"/app/hubapp.js\"></script>\n"), 1)

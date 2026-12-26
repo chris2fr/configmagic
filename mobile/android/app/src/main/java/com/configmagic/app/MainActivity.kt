@@ -376,7 +376,7 @@ class MainActivity : AppCompatActivity() {
         list.forEach { p ->
             val visitor = signed && p.optString("role") == "visitor" && p.optString("visibility") != "public"
             val about = listOf(if (visitor) getString(R.string.request_access) else "", p.optString("description")).filter { it.isNotEmpty() }.joinToString(" · ")
-            card.row(p.optString("name"), about) { if (signed) openListed(p) else openOutside(Uri.parse(baseOf(p))) }
+            card.row(p.optString("name"), about) { if (signed) openListed(p) else open(p.optString("name"), false) }
         }
         if (signed && pane != "public" && data.optString("request").isNotEmpty()) card.button(R.string.ask_new) { newProject() }
         card.button(R.string.reload) { home() }
@@ -444,7 +444,7 @@ class MainActivity : AppCompatActivity() {
 
     /** Fossil's own web interface of a project, in the phone's browser. */
     private fun openFossil(name: String) {
-        val listed = projects().firstOrNull { it.optString("name") == name } ?: JSONObject().put("name", name)
+        val listed = (projects() + all("public")).firstOrNull { it.optString("name") == name } ?: JSONObject().put("name", name)
         openOutside(Uri.parse(baseOf(listed)))
     }
 

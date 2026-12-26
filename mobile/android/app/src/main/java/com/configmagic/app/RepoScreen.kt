@@ -261,6 +261,8 @@ class RepoScreen(
             refused?.signIn == true -> {
                 c.text(s(R.string.signin_first))
                 c.button(R.string.sign_in, true) { signIn() }
+                // a Hub that does not yet show public projects without a sign-in
+                c.button(R.string.open_fossil) { fossil() }
             }
             refused?.missing == true -> c.text(s(R.string.server_old))
             else -> c.text(s(R.string.adm_failed, e?.message ?: ""))

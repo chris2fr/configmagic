@@ -15,7 +15,6 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
-	"html"
 	"html/template"
 	"log"
 	"net/http"
@@ -235,7 +234,7 @@ func renderSite(src []byte, base string, takeTitle bool) (title, body string, er
 	return title, out.String(), nil
 }
 
-const siteStyle = `<style>main>*{max-width:48rem}.site-menu ul{display:flex;flex-wrap:wrap;gap:.25rem 1rem;list-style:none;padding:0;margin:0}.site-menu{border-bottom:1px solid var(--line);padding-bottom:.6rem;margin-bottom:1rem}.site-langs{float:right}.site-page img{max-width:100%;height:auto}.site-page pre{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.6rem}.site-page table{border-collapse:collapse;display:block;overflow-x:auto}.site-page th,.site-page td{border:1px solid var(--line);padding:.3rem .6rem;text-align:start}@media print{.cm-bar,.site-menu,.site-langs{display:none!important}}</style>`
+const siteStyle = `<style>main>*{max-width:48rem}.site-menu ul{display:flex;flex-wrap:wrap;gap:.25rem 1rem;list-style:none;padding:0;margin:0}.site-menu{border-bottom:1px solid var(--line);padding-bottom:.6rem;margin-bottom:1rem}.site-page img{max-width:100%;height:auto}.site-page pre{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.6rem}.site-page table{border-collapse:collapse;display:block;overflow-x:auto}.site-page th,.site-page td{border:1px solid var(--line);padding:.3rem .6rem;text-align:start}@media print{.cm-bar,.site-menu,}</style>`
 
 // wwwRoot serves /www/: the Hub's project when it has a page and may be used, else the built
 // folder (--www-dir), else nothing. It sees the whole path.
@@ -427,23 +426,6 @@ func (s *Server) sitePage(w http.ResponseWriter, r *http.Request, c *siteCache, 
 			}
 		}
 	}
-	others := ""
-	if lang != "" && len(langs) > 1 {
-		others = `<span class="site-langs">`
-		for _, l := range langs {
-			if l == lang {
-				others += ` <b>` + strings.ToUpper(l) + `</b>`
-				continue
-			}
-			to := "/www/" + l + "/" + rest
-			if folder && rest != "" {
-				to += "/"
-			}
-			others += ` <a hreflang="` + l + `" href="` + html.EscapeString((&url.URL{Path: to}).EscapedPath()) + `">` + strings.ToUpper(l) + `</a>`
-		}
-		others += `</span>`
-	}
-
 	own := ""
 	if c.all[staticFile(c.all, "site.css")] {
 		own = `<link rel="stylesheet" href="/static/site.css">`
@@ -462,7 +444,7 @@ func (s *Server) sitePage(w http.ResponseWriter, r *http.Request, c *siteCache, 
 	}
 	h.Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline' 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 	w.WriteHeader(code)
-	_, _ = w.Write([]byte(pagestyle.PageFor(r, shown, title, siteStyle+own+s.hubMenu("/www/", email, shown)+others+`<nav class="site-menu">`+menu+`</nav><article class="site-page">`+body+`</article>`+hub, pagestyle.Account{Email: email, SignIn: "/?signin=1"})))
+	_, _ = w.Write([]byte(pagestyle.PageFor(r, shown, title, siteStyle+own+s.hubMenu("/www/", email, shown)+`<nav class="site-menu">`+menu+`</nav><article class="site-page">`+body+`</article>`+hub, pagestyle.Account{Email: email, SignIn: "/?signin=1"})))
 }
 
 // hasWebsite says whether /www/ has something to show.

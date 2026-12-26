@@ -134,10 +134,19 @@ func (s *Server) appLanding(w http.ResponseWriter, r *http.Request) {
 		}
 		b.WriteString(`</p>`)
 	}
-	if signed {
-		b.WriteString(`<h2>` + t["yours"] + `</h2><ul class="list">`)
+	// a visitor sees the public projects, to read; someone signed in, their own as well
+	{
+		heading, who := t["yours"], email
+		if !signed {
+			words := homeWords[lang]
+			if words == nil {
+				words = homeWords["en"]
+			}
+			heading, who = words[Public], ""
+		}
+		b.WriteString(`<h2>` + heading + `</h2><ul class="list">`)
 		n := 0
-		for _, e := range s.Directory(email) {
+		for _, e := range s.Directory(who) {
 			if e.Role == "visitor" && e.Visibility != Public {
 				continue
 			}
@@ -157,7 +166,8 @@ func (s *Server) appLanding(w http.ResponseWriter, r *http.Request) {
 			b.WriteString(`<li>` + t["none"] + `</li>`)
 		}
 		b.WriteString(`</ul>`)
-	} else {
+	}
+	if !signed {
 		b.WriteString(`<p><a href="/app/?signin=1">` + t["signin"] + `</a></p>`)
 	}
 	b.WriteString(`<h2 id="install">` + t["install"] + `</h2><ul><li>` + t["web"] + `</li><li>` + t["windows"] + `</li><li>` + t["android"] + `</li><li>` + t["mac"] + `</li></ul>`)
