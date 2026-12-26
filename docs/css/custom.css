@@ -86,3 +86,20 @@ table { border-color: var(--bs-border-color); }
 
 /* a long address wraps instead of widening a phone's page */
 [role="main"] a { overflow-wrap: anywhere; }
+
+/* the signed-in person and their projects, in the top bar (js/account.js) */
+details.cm-account { position: relative; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+details.cm-account > summary { margin: 0; border: 0; background: none; color: rgba(255,255,255,.82); font-weight: normal; cursor: pointer; list-style: none; max-width: 14em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+details.cm-account > summary::after { content: " ▾"; }
+details.cm-account > summary::-webkit-details-marker { display: none; }
+.cm-signin { color: rgba(255,255,255,.82); }
+.cm-account-menu { position: absolute; right: 0; z-index: 1050; min-width: 14em; max-height: 70vh; overflow-y: auto; padding: .35rem 0;
+  background: #fff; border: 1px solid #c9ced6; border-radius: .4rem; box-shadow: 0 6px 18px rgba(0,0,0,.18); text-align: left; }
+.cm-account-menu a, .cm-account-menu .cm-none { display: block; padding: .35rem .9rem; color: #1c2430 !important; white-space: nowrap; }
+.cm-account-menu a:hover, .cm-account-menu a:focus { background: #eef1f6; text-decoration: none; }
+.cm-account-menu .cm-mark { display: inline-block; width: 1.7em; }
+.cm-account-menu .cm-more { border-top: 1px solid #c9ced6; }
+[data-bs-theme="dark"] .cm-account-menu { background: #22262d; border-color: #454b55; }
+[data-bs-theme="dark"] .cm-account-menu a, [data-bs-theme="dark"] .cm-account-menu .cm-none { color: #e6e8ec !important; }
+[data-bs-theme="dark"] .cm-account-menu a:hover { background: #313741; }
+@media (max-width: 767px) { .cm-account-menu { position: static; box-shadow: none; } }

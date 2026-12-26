@@ -46,6 +46,8 @@ __BAR__</style>
 <div class="go"><a href="en/" lang="en" hreflang="en">English</a><a href="fr/" lang="fr" hreflang="fr">Français</a><a href="es/" lang="es" hreflang="es">Español</a></div>
 <p><small>__VERSION__</small></p>
 </main>
+<link rel="stylesheet" href="en/css/custom.css">
+<script defer src="en/js/account.js"></script>
 <script>
 // Go to the language the browser prefers (first of its list that we have; English if none).
 // "?choose" or "#choose" shows this page without redirecting.

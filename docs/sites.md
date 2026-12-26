@@ -28,3 +28,9 @@ Before v0.4.0 these were separate sites: `fossil.`, `admin.`, `acces.`, `public.
 ## Where the pieces are set up
 
 The hosting of these sites (services, folders, secrets) is kept outside this repository. This documentation describes what ConfigMagic does and what it expects from the host: see [Deploying](admin/deploy.md) and [Operations](admin/operations.md).
+
+## Signed in on the website
+
+The website shows **Sign in** in its top bar, or your name with the list of your projects. It is the same sign-in as the Hub’s. Your browser asks the Hub directly: the website itself keeps nothing.
+
+For your own deployment, start the hub with `--website-origin https://www.example.org` (several separated by commas). The website must be under the same registered domain as the hub. Any script running on that website can read the signed-in person’s project names, so load no script from elsewhere.

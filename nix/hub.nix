@@ -306,6 +306,12 @@ in {
       example = "/var/www/site";
       description = "Site statique déjà construit (scripts/build-site.sh), servi à /www/ sans connexion.";
     };
+    websiteOrigins = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [];
+      example = ["https://www.example.org"];
+      description = "Sites web qui affichent la personne connectée et ses projets (même domaine enregistré que le hub).";
+    };
     nouveauxProjets = lib.mkOption {
       type = lib.types.bool;
       default = false;
@@ -514,6 +520,7 @@ in {
           ]
           ++ lib.optionals (cfg.rootFolder != "") ["--root-folder" cfg.rootFolder]
           ++ lib.optionals (cfg.www != null) ["--www-dir" cfg.www]
+          ++ lib.optionals (cfg.websiteOrigins != []) ["--website-origin" (lib.concatStringsSep "," cfg.websiteOrigins)]
           ++ lib.optionals cfg.console ["--console-state-dir" "${etat}/console"]
           ++ lib.optional cfg.nouveauxProjets "--new-projects"
           ++ lib.optional cfg.alphaWebSocket "--alpha-websocket"

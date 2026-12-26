@@ -87,11 +87,12 @@ func (h *HubService) Run(ctx context.Context) error {
 // NewHubService reads the flags of the hub: those of the administration site, plus
 // --public-url.
 func NewHubService(prog string, args []string, out, errOut io.Writer) (*HubService, error) {
-	var public, root, fileedit, consoleState, www string
+	var public, root, fileedit, consoleState, www, websites string
 	var newProjects, alphaSocket bool
 	cfg, listen, err := adminFlags(prog, args, errOut, func(fs *flag.FlagSet) {
 		fs.StringVar(&www, "www-dir", "", "a built static site to serve at /www/, without signing in")
 		fs.StringVar(&consoleState, "console-state-dir", "", "turns the console on at /console/: the folder it keeps its working copies in")
+		fs.StringVar(&websites, "website-origin", "", "websites that show the signed-in person and their projects, such as https://www.example.org (comma-separated; same registered domain as the hub)")
 		fs.StringVar(&public, "public-url", "", "the address people reach the hub at, such as https://hub.example.org (told to the apps and used in refusals)")
 		fs.StringVar(&root, "root-folder", "", "a folder of --repos whose projects are served at /f/<name> (new projects are made there)")
 		fs.BoolVar(&newProjects, "new-projects", false, "let people ask for new projects at /admin/permissions/new and make the accepted ones (needs --requests-dir, a folder named demandes)")
@@ -126,6 +127,16 @@ func NewHubService(prog string, args []string, out, errOut io.Writer) (*HubServi
 		if st, err := os.Stat(www); err != nil || !st.IsDir() {
 			return nil, fmt.Errorf("%s: --www-dir %q is not a folder", prog, www)
 		}
+	}
+	for _, o := range strings.Split(websites, ",") {
+		if o = strings.TrimRight(strings.TrimSpace(o), "/"); o == "" {
+			continue
+		}
+		u, err := url.Parse(o)
+		if err != nil || u.Host == "" || u.Path != "" || u.RawQuery != "" || u.User != nil || auth.CheckProviderURL(o) != nil {
+			return nil, fmt.Errorf("%s: --website-origin %q is not the address of a website, such as https://www.example.org", prog, o)
+		}
+		cfg.WebsiteOrigins = append(cfg.WebsiteOrigins, u.Scheme+"://"+u.Host)
 	}
 	cfg.AlphaSocket = alphaSocket
 	cfg.RootFolder, cfg.NewProjects, cfg.FileeditGlob, cfg.WWWDir = root, newProjects, fileedit, www

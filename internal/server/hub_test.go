@@ -5,6 +5,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -46,13 +47,42 @@ func TestHubPaths(t *testing.T) {
 	if err := os.WriteFile(admins, []byte("boss@example.org\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	h, err := NewHubService("hub", []string{"--repos", repos, "--admins", admins, "--state-dir", state, "--public-url", "https://hub.example.org"}, io.Discard, io.Discard)
+	h, err := NewHubService("hub", []string{"--repos", repos, "--admins", admins, "--state-dir", state, "--public-url", "https://hub.example.org", "--website-origin", "https://www.example.org/"}, io.Discard, io.Discard)
 	if err != nil {
 		t.Fatal(err)
 	}
 	handler, err := adminsrv.New(h.cfg).HubHandler(nil)
 	if err != nil {
 		t.Fatal(err)
+	}
+	// the website may read who is signed in; no other site may, and sign-in goes back only there
+	ask := func(path, who, origin string) *httptest.ResponseRecorder {
+		r := httptest.NewRequest(http.MethodGet, "https://hub.example.org"+path, nil)
+		r.RemoteAddr = "127.0.0.1:1234"
+		r.Header.Set("Origin", origin)
+		if who != "" {
+			r.Header.Set("X-Forwarded-Email", who)
+		}
+		w := httptest.NewRecorder()
+		handler.ServeHTTP(w, r)
+		return w
+	}
+	if w := ask("/api/site", "boss@example.org", "https://www.example.org"); w.Header().Get("Access-Control-Allow-Origin") != "https://www.example.org" || !strings.Contains(w.Body.String(), `"path":"/f/essai"`) {
+		t.Errorf("website: %v %s", w.Header(), w.Body)
+	}
+	if w := ask("/api/site", "boss@example.org", "https://evil.example.org"); w.Header().Get("Access-Control-Allow-Origin") != "" {
+		t.Errorf("another site may read the answer: %v", w.Header())
+	}
+	if w := ask("/api/site", "stranger@example.org", "https://www.example.org"); strings.Contains(w.Body.String(), "essai") {
+		t.Errorf("a private project named to a stranger: %s", w.Body)
+	}
+	if w := ask("/api/site", "", "https://www.example.org"); !strings.Contains(w.Body.String(), `"signed_in":false`) || strings.Contains(w.Body.String(), "essai") {
+		t.Errorf("signed out: %s", w.Body)
+	}
+	for back, code := range map[string]int{"https://www.example.org/en/": 302, "https://evil.example.org/": 400, "https://www.example.org@evil.example.org/": 400, "//evil.example.org": 400, "": 400} {
+		if w := ask("/site/login?back="+url.QueryEscape(back), "boss@example.org", ""); w.Code != code {
+			t.Errorf("back to %q: %d", back, w.Code)
+		}
 	}
 	get := func(path, who string) *httptest.ResponseRecorder {
 		r := httptest.NewRequest(http.MethodGet, "https://hub.example.org"+path, nil)

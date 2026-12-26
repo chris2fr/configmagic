@@ -28,3 +28,9 @@ Avant la v0.4.0, c’étaient des sites séparés : `fossil.`, `admin.`, `acces.
 ## Où sont installées les pièces
 
 L’hébergement de ces sites (services, dossiers, secrets) est tenu hors de ce dépôt. Cette documentation décrit ce que fait ConfigMagic et ce qu’il attend de l’hôte : voir [Déployer](admin/deploy.md) et [Exploitation](admin/operations.md).
+
+## Connecté sur le site web
+
+Le site affiche **Se connecter** dans sa barre du haut, ou votre nom avec la liste de vos projets. C’est la même connexion que celle du Hub. Votre navigateur interroge directement le Hub : le site lui-même ne garde rien.
+
+Pour votre propre déploiement, lancez le hub avec `--website-origin https://www.example.org` (plusieurs séparés par des virgules). Le site doit être sous le même domaine enregistré que le hub. Tout script exécuté sur ce site peut lire les noms des projets de la personne connectée : ne chargez aucun script venu d’ailleurs.

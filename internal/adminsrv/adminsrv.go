@@ -34,6 +34,7 @@ type Config struct {
 	ReposDir          string             // folder holding <project>.fossil
 	RootFolder        string             // hub: the folder of ReposDir whose projects are at /<name>
 	WWWDir            string             // hub: a built static site served at /www/
+	WebsiteOrigins    []string           // hub: websites that may ask who is signed in, such as https://www.example.org
 	PublicURL         string             // hub: the address people reach it at
 	NewProjects       bool               // projects may be asked for and are made here
 	AlphaSocket       bool               // hub, alpha: live updates and the chat over a WebSocket

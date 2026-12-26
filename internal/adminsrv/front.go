@@ -64,6 +64,7 @@ func (s *Server) FrontHandler() (http.Handler, error) {
 		m.Mount(mux)
 	}
 	s.discoveryRoutes(mux)
+	s.websiteRoutes(mux)
 	mux.HandleFunc("/api/projects", func(w http.ResponseWriter, r *http.Request) {
 		email, ok := s.identity(r)
 		if !ok {

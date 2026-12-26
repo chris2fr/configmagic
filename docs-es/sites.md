@@ -28,3 +28,9 @@ Antes de la v0.4.0 eran sitios separados: `fossil.`, `admin.`, `acces.`, `public
 ## Dónde se configuran las piezas
 
 El alojamiento de estos sitios (servicios, carpetas, secretos) se guarda fuera de este repositorio. Esta documentación describe lo que hace ConfigMagic y lo que espera del servidor: vea [Despliegue](admin/deploy.md) y [Explotación](admin/operations.md).
+
+## Sesión iniciada en el sitio web
+
+El sitio muestra **Iniciar sesión** en la barra superior, o su nombre con la lista de sus proyectos. Es la misma sesión que la del Hub. Su navegador pregunta directamente al Hub: el sitio no guarda nada.
+
+Para su propio despliegue, inicie el hub con `--website-origin https://www.example.org` (varios separados por comas). El sitio debe estar bajo el mismo dominio registrado que el hub. Cualquier script que se ejecute en ese sitio puede leer los nombres de los proyectos de la persona conectada: no cargue scripts ajenos.

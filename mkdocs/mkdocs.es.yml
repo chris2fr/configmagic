@@ -19,6 +19,8 @@ copyright: !ENV [SITE_VERSION_LINE, '']
 
 theme:
     name: mkdocs
+    # no script from another site: the pages can show the signed-in person's projects
+    highlightjs: false
     locale: es
     #name: readthedocs
     #name: material
@@ -35,6 +37,7 @@ extra_css:
 
 extra_javascript:
     - js/copy.js
+    - js/account.js
 
 nav:
     - Inicio: index.md
