@@ -512,6 +512,7 @@ class MainActivity : AppCompatActivity() {
             done = { pull.isRefreshing = false },
             hand = ::hand,
             choose = { then -> chosen = then; pickFile.launch(arrayOf("*/*")) },
+            photo = ::takePhoto,
             fossil = { openFossil(name) },
             access = accessIcon(name),
         )
@@ -763,6 +764,44 @@ class MainActivity : AppCompatActivity() {
             }
             runOnUiThread { then(Chosen(name, data)) }
         }
+    }
+
+    /** Where the camera writes the picture being taken. */
+    private fun shot() = File(cacheDir, "files/photo.jpg")
+
+    private fun takePhoto(then: (Chosen) -> Unit) {
+        chosen = then
+        shot().apply { parentFile?.mkdirs(); delete() }
+        try {
+            camera.launch(FileProvider.getUriForFile(this, "$packageName.files", shot()))
+        } catch (e: ActivityNotFoundException) {
+            chosen = null
+        }
+    }
+
+    private val camera = registerForActivityResult(ActivityResultContracts.TakePicture()) { taken ->
+        val then = chosen
+        chosen = null
+        if (!taken || then == null) return@registerForActivityResult
+        val name = "photo-" + java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.ROOT).format(java.util.Date()) + ".jpg"
+        thread {
+            val data = try {
+                withoutPlace(shot())
+                shot().inputStream().use { readUpTo(it, DOWNLOAD_MAX) }
+            } catch (e: IOException) {
+                null
+            }
+            shot().delete()
+            runOnUiThread { then(Chosen(name, data)) }
+        }
+    }
+
+    /** Takes out of a picture where it was taken: a ticket is read by others. */
+    private fun withoutPlace(picture: File) {
+        val exif = android.media.ExifInterface(picture.path)
+        listOf("GPSLatitude", "GPSLatitudeRef", "GPSLongitude", "GPSLongitudeRef", "GPSAltitude", "GPSAltitudeRef",
+            "GPSTimeStamp", "GPSDateStamp", "GPSProcessingMethod").forEach { exif.setAttribute(it, null) }
+        exif.saveAttributes()
     }
 
     /** All of a stream, or null when it holds more than max. */

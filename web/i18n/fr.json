@@ -815,5 +815,8 @@
   "The ConfigMagic Hub you use; every address is made from this name. Empty uses configmagic.com.": "Le Hub ConfigMagic que vous utilisez ; toutes les adresses sont formées à partir de ce nom. Vide : configmagic.com.",
   "Set the Hub domain name in Settings.": "Indiquez le nom de domaine du Hub dans les réglages.",
   "Administration site": "Site d'administration",
-  "configmagic.com": "configmagic.com"
+  "configmagic.com": "configmagic.com",
+  "Attachments": "Pièces jointes",
+  "Replace this attachment?": "Remplacer cette pièce jointe ?",
+  "Add a photo or file": "Ajouter une photo ou un fichier"
 }

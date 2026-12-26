@@ -1267,6 +1267,30 @@ function fileButtons(page) {
   const get = open => guard(async () => { const r = await window.go.main.App.BaseFile(base.group, base.server, base.where, page.ref || '', page.name, open); if (r && r.saved) toast(t('Saved') + ' ' + r.saved); });
   return el('div', { class: 'row' }, /\.(pdf|png|jpe?g|gif|webp|txt|md|csv|od[tsp]|docx|xlsx|pptx)$/i.test(page.name) ? btn(t('Open'), get(true)) : null, btn(t('Save a copy'), get(false)));
 }
+// the files of a ticket: each to save, and one more to add for those who may
+function ticketFiles(a, id) {
+  const files = a.files || [];
+  if (!files.length && !a.can.ticket_attach) return [];
+  const out = [el('h4', {}, t('Attachments')), ...files.map(f => el('div', { class: 'post' },
+    el('p', {}, el('strong', {}, f.name)), note(`${f.size} ${t('bytes')} · ${f.user} · ${f.date} UTC`), fileButtons({ name: f.name, ref: ':ticket:' + id })))];
+  if (a.can.ticket_attach) {
+    const pick = el('input', { type: 'file' });
+    pick.onchange = guard(async () => {
+      const file = pick.files[0];
+      if (!file) return;
+      if (file.size > 20 * 1024 * 1024) { toast(t('This file is too big: 20 MB at most.'), true); return; }
+      if (files.some(f => f.name === file.name) && !await sure(t('Replace this attachment?') + ' ' + file.name, t('Add or replace'))) { pick.value = ''; return; }
+      pick.disabled = true;
+      try {
+        const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.slice(r.result.indexOf(',') + 1)); r.onerror = () => no(r.error); r.readAsDataURL(file); });
+        const r = await baseAsk('ticket/attach', {}, { id, name: file.name, data });
+        if (r.signin) toast('sign in to the server first', true); else drawBase();
+      } finally { pick.disabled = false; pick.value = ''; }
+    });
+    out.push(field(t('Add a photo or file'), pick));
+  }
+  return out;
+}
 function ticketPicks(a, ticket, field_) {
   const offered = (a.choices && a.choices[field_]) || [], now = ticket[field_] || '';
   const sel = el('select', {}, (now && !offered.includes(now) ? [now, ...offered] : offered).map(v => el('option', { value: v }, v)));
@@ -1367,7 +1391,7 @@ const BASE_VIEWS = {
     const k = a.ticket, can = a.can, edit = can.ticket_edit;
     const out = [el('h3', {}, k.title || page.id.slice(0, 10)),
       el('table', { class: 'fields' }, Object.entries(k).filter(([n, v]) => v && n !== 'id' && n !== 'title').map(([n, v]) => el('tr', {}, el('th', {}, n), el('td', {}, String(v))))),
-      ...a.remarks.map(r => el('div', { class: 'post' }, note(`${r.user} · ${r.date} UTC`), el('pre', {}, r.text)))];
+      ...a.remarks.map(r => el('div', { class: 'post' }, note(`${r.user} · ${r.date} UTC`), el('pre', {}, r.text))), ...ticketFiles(a, page.id)];
     if (!edit && !can.ticket_comment) return out;
     const comment = area(page.id + '/comment');
     const title = edit && 'title' in k ? line(page.id + '/title', k.title || '') : null;

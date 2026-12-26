@@ -247,4 +247,8 @@
     <string name="versioned_files">Файлы с версиями</string>
     <string name="print">Печать</string>
     <string name="share">Поделиться</string>
+    <string name="attachments">Вложения</string>
+    <string name="attach_replace">Вложение с таким именем уже есть. Заменить?</string>
+    <string name="attach_photo">Сделать фото</string>
+    <string name="attach_file">Прикрепить файл</string>
 </resources>

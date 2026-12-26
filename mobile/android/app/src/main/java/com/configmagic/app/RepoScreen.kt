@@ -78,6 +78,8 @@ class RepoScreen(
     private val hand: (File, Boolean) -> Unit,
     /** The person chooses a file of the phone; it comes back read, on the main thread. */
     private val choose: ((Chosen) -> Unit) -> Unit,
+    /** The person takes a picture with the phone's camera; it comes back like a chosen file. */
+    private val photo: ((Chosen) -> Unit) -> Unit,
     /** Fossil's own pages of the project, in the browser. */
     private val fossil: () -> Unit,
     private val access: Pair<Int, Int>? = null,
@@ -514,6 +516,45 @@ class RepoScreen(
             .setNegativeButton(R.string.adm_cancel, null)
             .setPositiveButton(R.string.adm_ok) { _, _ -> send() }
             .show()
+    }
+
+    /** A ticket's files: each to open or keep, and, for those who may, one more from the phone. */
+    private fun attachments(c: Column, page: Page.Ticket, a: JSONObject) {
+        val files = a.list("files")
+        val may = a.optJSONObject("can")?.optBoolean("ticket_attach") == true
+        if (files.isEmpty() && !may) return
+        c.title(s(R.string.attachments))
+        for (f in files) {
+            val name = f.optString("name")
+            c.text(name)
+            c.text("${size(f.optLong("size"))} · ${f.optString("user")} · ${f.optString("date").take(16)} UTC", true)
+            if (f.optLong("size") > DOWNLOAD_MAX) c.text(s(R.string.download_too_big))
+            else c.download(page, name) { api.ticketFile(project, page.id, name, it) }
+        }
+        if (!may) return
+        var said: TextView? = null
+        val there = files.map { it.optString("name") }
+        val add: (Chosen) -> Unit = add@{ chosen ->
+            if (stack.last() != page) return@add
+            val data = chosen.data
+            if (data == null) {
+                said?.text = s(R.string.download_too_big)
+                return@add
+            }
+            fun send() {
+                val body = JSONObject().put("project", project).put("id", page.id).put("name", chosen.name)
+                    .put("data", android.util.Base64.encodeToString(data, android.util.Base64.NO_WRAP))
+                say(said, "/api/repo/ticket/attach", body) { if (stack.last() == page) show() }
+            }
+            if (chosen.name !in there) send()
+            else MaterialAlertDialogBuilder(activity).setTitle(chosen.name).setMessage(R.string.attach_replace)
+                .setNegativeButton(R.string.adm_cancel, null)
+                .setPositiveButton(R.string.adm_ok) { _, _ -> send() }
+                .show()
+        }
+        c.button(R.string.attach_photo) { photo(add) }
+        c.button(R.string.attach_file) { choose(add) }
+        said = c.text("")
     }
 
     /** One download: open it, keep a copy, or take it out. */
@@ -956,6 +997,7 @@ class RepoScreen(
                     c.title("${r.optString("user")} · ${r.optString("date").take(16)}")
                     c.text(r.optString("text"))
                 }
+                attachments(c, page, a)
                 changes(c, page.id, t, a)
             }
             Page.NewTicket -> newTicket(c, a)

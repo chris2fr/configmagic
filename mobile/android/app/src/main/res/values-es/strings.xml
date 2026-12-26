@@ -247,4 +247,8 @@
     <string name="versioned_files">Archivos versionados</string>
     <string name="print">Imprimir</string>
     <string name="share">Compartir</string>
+    <string name="attachments">Adjuntos</string>
+    <string name="attach_replace">Ya hay un adjunto con este nombre. ¿Reemplazarlo?</string>
+    <string name="attach_photo">Hacer una foto</string>
+    <string name="attach_file">Adjuntar un archivo</string>
 </resources>

@@ -251,4 +251,8 @@
     <string name="versioned_files">Versioned Files</string>
     <string name="print">Print</string>
     <string name="share">Share</string>
+    <string name="attachments">Attachments</string>
+    <string name="attach_replace">There is already an attachment of this name. Replace it?</string>
+    <string name="attach_photo">Take a photo</string>
+    <string name="attach_file">Attach a file</string>
 </resources>

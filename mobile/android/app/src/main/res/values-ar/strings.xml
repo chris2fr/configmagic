@@ -247,4 +247,8 @@
     <string name="versioned_files">الملفات المُرقَّمة</string>
     <string name="print">طباعة</string>
     <string name="share">مشاركة</string>
+    <string name="attachments">المرفقات</string>
+    <string name="attach_replace">يوجد مرفق بهذا الاسم. هل تستبدله؟</string>
+    <string name="attach_photo">التقط صورة</string>
+    <string name="attach_file">أرفق ملفاً</string>
 </resources>

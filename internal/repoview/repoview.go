@@ -23,7 +23,7 @@ var requests = map[string]bool{
 	"home": false, "history": false, "checkin": false, "files": false, "file": false, "branches": false,
 	"tags": false, "tickets": false, "ticket": false, "wiki": false, "page": false, "forum": false,
 	"thread": false, "chat": false, "wait": false,
-	"ticket/save": true, "wiki/save": true, "wiki/rename": true, "wiki/delete": true,
+	"ticket/save": true, "ticket/attach": true, "wiki/save": true, "wiki/rename": true, "wiki/delete": true,
 	"forum/save": true, "forum/act": true, "chat/send": true,
 	"uv": false, "uv/add": true, "uv/delete": true, "uv/sync": true,
 }
@@ -122,13 +122,18 @@ func Do(t Target, c Call) (json.RawMessage, error) {
 // No branch or tag can have this name.
 const UvRef = ":uv"
 
+// TicketRef followed by a ticket's id asks for a file attached to that ticket.
+const TicketRef = ":ticket:"
+
 // File is one file of the project at a branch, tag or check-in, with its name.
 func File(t Target, where, ref, name string) ([]byte, string, error) {
-	what := "download"
+	what, params := "download", map[string]string{"ref": ref, "name": name}
 	if ref == UvRef {
 		what = "uv/file"
+	} else if id, ok := strings.CutPrefix(ref, TicketRef); ok {
+		what, params = "ticket/file", map[string]string{"id": id, "name": name}
 	}
-	status, _, data, err := ask(t, where, what, map[string]string{"ref": ref, "name": name}, nil)
+	status, _, data, err := ask(t, where, what, params, nil)
 	if err != nil {
 		return nil, "", err
 	}

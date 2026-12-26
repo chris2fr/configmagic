@@ -37,6 +37,10 @@ class AdminApi(private val base: String, private val send: Send = ::overHttps, p
     /** One of a project's downloads (Fossil's unversioned files). */
     fun downloadFile(project: String, name: String, into: File) = keep("uv/file?project=" + q(project) + "&name=" + q(name), into)
 
+    /** A file attached to a ticket. */
+    fun ticketFile(project: String, id: String, name: String, into: File) =
+        keep("ticket/file?project=" + q(project) + "&id=" + q(id) + "&name=" + q(name), into)
+
     private fun q(v: String) = java.net.URLEncoder.encode(v, "UTF-8")
 
     private fun keep(request: String, into: File) {

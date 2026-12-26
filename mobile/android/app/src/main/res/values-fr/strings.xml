@@ -247,4 +247,8 @@
     <string name="versioned_files">Fichiers versionnés</string>
     <string name="print">Imprimer</string>
     <string name="share">Partager</string>
+    <string name="attachments">Pièces jointes</string>
+    <string name="attach_replace">Une pièce jointe porte déjà ce nom. La remplacer ?</string>
+    <string name="attach_photo">Prendre une photo</string>
+    <string name="attach_file">Joindre un fichier</string>
 </resources>

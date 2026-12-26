@@ -155,5 +155,6 @@
     },
   };
   // a file of the project, to save: the hub sends it itself
-  window.hubFileURL = (project, ref, name) => '/admin/api/repo/' + (ref === ':uv' ? 'uv/file?' : 'download?') + new URLSearchParams({ project, ref: ref || '', name });
+  window.hubFileURL = (project, ref, name) => ref && ref.startsWith(':ticket:') ? '/admin/api/repo/ticket/file?' + new URLSearchParams({ project, id: ref.slice(8), name })
+    : '/admin/api/repo/' + (ref === ':uv' ? 'uv/file?' : 'download?') + new URLSearchParams({ project, ref: ref || '', name });
 })();

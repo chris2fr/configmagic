@@ -96,6 +96,7 @@ type rights struct {
 	// writing tickets, each only for someone who may read them
 	NewTicket     bool `json:"ticket_new"`     // n
 	CommentTicket bool `json:"ticket_comment"` // c
+	Attach        bool `json:"ticket_attach"`  // c and b: files added to a ticket
 	EditTicket    bool `json:"ticket_edit"`    // w
 	// writing wiki pages, each only for someone who may read them
 	WikiNew  bool `json:"wiki_new"`  // f
@@ -124,7 +125,7 @@ func visitorRights(us []User) rights {
 }
 
 func rightsOf(us []User, email string, global bool) rights {
-	every := rights{true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true}
+	every := rights{true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true}
 	if global {
 		return every
 	}
@@ -150,7 +151,7 @@ func rightsOf(us []User, email string, global bool) rights {
 	j := has("j")
 	return rights{
 		Code: has("o"), UvWrite: has("o") && has("y"), Wiki: j, Tickets: r, Forum: has("2"), ForumPost: has("2") && (has("3") || has("4")), Chat: has("C"),
-		NewTicket: r && has("n"), CommentTicket: r && has("c"), EditTicket: r && has("w"),
+		NewTicket: r && has("n"), CommentTicket: r && has("c"), EditTicket: r && has("w"), Attach: r && has("c") && has("b"),
 		WikiNew: j && has("f"), WikiEdit: j && has("k"),
 		moderatesTickets: has("q"), moderatesWiki: has("l"), moderatesForum: has("5"),
 	}
@@ -391,7 +392,14 @@ func (r *repoReader) ticket(id string) (map[string]any, error) {
 		"FROM ticketchng c JOIN ticket t ON t.tkt_id=c.tkt_id WHERE t.tkt_uuid="+sqlText(id)+" AND coalesce(c.icomment,'')<>'' ORDER BY c.tkt_mtime", &remarks); err != nil {
 		remarks = []map[string]any{}
 	}
-	return map[string]any{"ticket": list[0], "remarks": remarks}, nil
+	files, err := r.attached(id)
+	if err != nil {
+		return nil, err
+	}
+	for i := range files {
+		files[i].Src = ""
+	}
+	return map[string]any{"ticket": list[0], "remarks": remarks, "files": files}, nil
 }
 
 // artifact reads the cards of a wiki page or forum post: title, mimetype, user and text.
@@ -705,7 +713,7 @@ func (s *Server) readRoutes(mux *http.ServeMux) {
 		}
 		allowed, known := map[string]bool{
 			"home": true, "wait": true, "socket": s.cfg.AlphaSocket, "history": true, "checkin": may.Code, "files": may.Code, "file": may.Code,
-			"download": may.Code, "branches": may.Code, "tags": may.Code, "tickets": may.Tickets, "ticket": may.Tickets,
+			"download": may.Code, "branches": may.Code, "tags": may.Code, "tickets": may.Tickets, "ticket": may.Tickets, "ticket/file": may.Tickets,
 			"uv": may.Code, "uv/file": may.Code, "wiki": may.Wiki, "page": may.Wiki, "forum": may.Forum, "thread": may.Forum, "chat": may.Chat,
 		}[what]
 		if !known || (what == "socket" && !s.cfg.AlphaSocket) {
@@ -737,6 +745,15 @@ func (s *Server) readRoutes(mux *http.ServeMux) {
 				return
 			}
 		}
+		if err == nil && what == "ticket/file" {
+			if err = r.sendAttached(w, q.Get("id"), q.Get("name")); err == nil {
+				return
+			}
+			if errors.Is(err, errTooBig) {
+				writeJSON(w, http.StatusRequestEntityTooLarge, map[string]any{"error": "this file is too big to download here"})
+				return
+			}
+		}
 		if err == nil && what == "download" {
 			ref := q.Get("ref")
 			if ref == "" {
@@ -751,7 +768,7 @@ func (s *Server) readRoutes(mux *http.ServeMux) {
 			}
 		}
 		var out any
-		if err == nil && what != "download" && what != "uv/file" {
+		if err == nil && what != "download" && what != "uv/file" && what != "ticket/file" {
 			ref := q.Get("ref")
 			if ref == "" {
 				ref = "trunk"

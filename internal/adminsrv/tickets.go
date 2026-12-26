@@ -149,6 +149,7 @@ type ticketChange struct {
 }
 
 func (s *Server) ticketRoutes(mux *http.ServeMux) {
+	mux.HandleFunc("/api/repo/ticket/attach", s.ticketAttach)
 	mux.HandleFunc("/api/repo/ticket/save", func(w http.ResponseWriter, req *http.Request) {
 		fail := func(code int, msg string) { writeJSON(w, code, map[string]any{"error": msg}) }
 		var c ticketChange

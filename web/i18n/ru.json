@@ -815,5 +815,8 @@
   "The ConfigMagic Hub you use; every address is made from this name. Empty uses configmagic.com.": "Хаб ConfigMagic, которым вы пользуетесь; из этого имени строятся все адреса. Пусто: configmagic.com.",
   "Set the Hub domain name in Settings.": "Укажите доменное имя хаба в настройках.",
   "Administration site": "Сайт администрирования",
-  "configmagic.com": "configmagic.com"
+  "configmagic.com": "configmagic.com",
+  "Attachments": "Вложения",
+  "Replace this attachment?": "Заменить это вложение?",
+  "Add a photo or file": "Добавить фото или файл"
 }
