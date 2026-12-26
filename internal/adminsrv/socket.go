@@ -64,7 +64,7 @@ func (s *Server) serveSocket(w http.ResponseWriter, req *http.Request, email, pr
 	// the token may have run out, the person may have been taken off the list
 	still := func() bool {
 		now, ok := s.identity(req)
-		return ok && strings.ToLower(now) == email && (s.mayReach(email, project) || s.visibility(project) == Public)
+		return ok && strings.ToLower(now) == email && (s.mayView(email, project) || s.visibility(project) == Public)
 	}
 
 	stamp := s.stamp(project)

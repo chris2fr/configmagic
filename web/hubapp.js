@@ -4,6 +4,9 @@
 'use strict';
 (() => {
   document.documentElement.classList.add('hubapp');
+  // /hub/wiki, /hub/tickets, /hub/forum, /hub/chat: the Hub's own project, under the Hub's menu
+  const own = (location.pathname.match(/^\/hub\/(wiki|tickets|forum|chat)\/?$/) || [])[1];
+  if (own) document.documentElement.classList.add('hubown');
   // the language is shared with the hub's other pages, in the cookie the Fossil skin keeps
   const asked = (location.search.match(/[?&]lang=(en|fr|es|ru|ar)(&|$)/) || [])[1] || (document.cookie.match(/(?:^|; )lang=(en|fr|es|ru|ar)(;|$)/) || [])[1];
   if (asked) localStorage.setItem('cm_lang', asked);
@@ -15,6 +18,9 @@
   style.textContent = '.hubapp :is(#menubar, #tab-changes, #panel-changes, #hubtabs [data-vis="local"], #paneacts [data-act]:not([data-act="hubnew"]):not(#refresh), #hubchange, #prefs, #managegone, [data-add="local"], [data-add="open"], [data-add="import"], #me-local, h2:has(+ #me-local), #clonelocal, #usefile, #sitelinks, #about-update) { display: none !important; }'
     // an application, not a page of the website: its own title bar, and no row of site links
     + ' .hubapp #topbar, .hubapp #apptools { background: var(--card); } .hubapp #topbar:not(:empty) { position: sticky; top: 0; z-index: 5; margin: 0; padding: 8px 0; box-shadow: 0 0 0 100vmax var(--card), 0 1px 0 100vmax var(--line); clip-path: inset(0 -100vmax -1px -100vmax); }';
+  // the Hub's own pages: its menu, a green line under it, and no other project in sight
+  style.textContent += ' #cm-hubbar { padding: 8px max(16px, calc(50% - 35rem)) 0; background: var(--card); border-bottom: 3px solid #2ea043; }'
+    + ' #cm-hubbar nav.hub-menu { border: 0; margin: 0; } .hubown :is(#side, #sidebar, aside, #backapp, #tab-settings, #apptools, .aside) { display: none !important; }';
   document.head.append(style);
 
   // it can be installed, and then opens in a window of its own
@@ -39,6 +45,7 @@
   const whoami = () => who || (who = must('whoami').catch(e => { who = null; throw e; }));
   const list = async () => {
     projects = (await must('projects')).projects.map(p => ({ name: p.name, path: p.name, description: p.description || '', url: p.clone_url || location.origin + '/f/' + p.name, visibility: p.visibility }));
+    if (own && !projects.some(p => p.name === 'hub')) projects.push({ name: 'hub', path: 'hub', description: '', url: location.origin + '/f/hub', visibility: 'group' });
     return { server: location.origin + '/f/', sign_in: false, projects, ask: [] };
   };
   const RECENT = 'cm_app_recent';
@@ -58,6 +65,11 @@
     prefs: async () => ({ sync_minutes: 15, inventory: false, orders: false, version: (await whoami()).version, clone_base: location.origin + '/f/' }),
     newversion: async () => ({}),
     startlink: async () => {
+      if (own) {
+        await list();
+        const page = new URLSearchParams(location.search).get('name');
+        return { link: { action: 'server', path: 'hub', view: own === 'wiki' && page ? 'page' : own, page } };
+      }
       const name = decodeURIComponent(location.pathname.replace(/^\/app\/?|\/$/g, ''));
       if (!name) return {};
       await list();
@@ -73,6 +85,7 @@
     },
     work: async p => {
       if (p.op === 'recent') {
+        if (own) return []; // the Hub's own pages are not among one's projects
         // the address says which project is open, so it can be kept and passed on
         if (p.body && p.body.server) history.replaceState(null, '', '/app/' + p.body.server.split('/').map(encodeURIComponent).join('/'));
         return recent(p.body && p.body.server);

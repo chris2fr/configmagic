@@ -400,7 +400,7 @@ Desde la v0.5.0 el hub tiene un proyecto propio, `hub`, que crea la primera vez 
 | `/hub/` | la lista de proyectos |
 | `/app/` | cómo usar las aplicaciones, y sus proyectos para abrirlos en el navegador (o la consola) |
 | `/hub/fossil/` | las páginas Fossil del proyecto; su inicio enumera los proyectos que usted puede ver |
-| `/wiki`, `/tickets`, `/forum`, `/chat` | su wiki, sus tickets, su foro y su chat |
+| `/hub/wiki`, `/hub/tickets`, `/hub/forum`, `/hub/chat` | su wiki, sus tickets, su foro y su chat, bajo el menú del Hub (`/wiki`, `/tickets`, `/forum`, `/chat` llevan allí) |
 | `/hub/setup` | su Setup de Fossil |
 | `/hub/admin/` | Hub Admin (de ConfigMagic, no de Fossil) |
 

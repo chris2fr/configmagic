@@ -54,7 +54,7 @@ func (s *Server) author(email, project string) (author, int, string) {
 	repo, err := s.repoFile(project)
 	// writing is for the people on the project's list, and in a published project for signed-in
 	// visitors, whose own few rights (tickets, forum) then decide
-	if err != nil || (!s.mayReach(email, project) && s.visitor(project, email) == "") {
+	if err != nil || (!s.mayView(email, project) && s.visitor(project, email) == "") {
 		return no(http.StatusForbidden, "no access to this project")
 	}
 	us, err := s.users(project)

@@ -6,6 +6,7 @@ package adminsrv
 // in the repository says the Hub made it: a project someone else had called "hub" is left alone.
 
 import (
+	"bytes"
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
@@ -18,6 +19,7 @@ import (
 
 	"github.com/chris2fr/configmagic/internal/auth"
 	"github.com/chris2fr/configmagic/internal/core"
+	"github.com/chris2fr/configmagic/internal/pagestyle"
 )
 
 // HubProject is the name of the Hub's own project.
@@ -132,6 +134,12 @@ func hubWelcomePage(dir, repo, user string) error {
 	}
 	_, err = core.RunFossil(dir, "wiki", "create", hubStartPage, f.Name(), "-M", "text/x-markdown", "-R", repo, "--user", user)
 	return err
+}
+
+// mayView says whether a signed-in person may look into a project's pages: its members, and,
+// for the Hub's own project, anyone signed in. What they may do there is still Fossil's to say.
+func (s *Server) mayView(email, project string) bool {
+	return s.mayReach(email, project) || email != "" && project != "" && project == s.hubProject()
 }
 
 // hubLogin is the name a signed-in person has in the Hub's project, so that Fossil knows them.
@@ -255,8 +263,41 @@ func (s *Server) hubUI(bin string) http.Handler {
 	})
 }
 
-// hubShortcuts are the Hub's own wiki, tickets, forum, chat and Setup, at short addresses.
-var hubShortcuts = map[string]string{"/wiki": "/wcontent", "/tickets": "/reportlist", "/forum": "/forum", "/chat": "/chat", "/hub/setup": "/setup"}
+// hubPages are the Hub's own wiki, tickets, forum and chat, at /hub/<view>: the app's views of
+// its project under the Hub's menu. The value is Fossil's page, for a visitor who is not signed in.
+var hubPages = map[string]string{"wiki": "/wcontent", "tickets": "/reportlist", "forum": "/forum", "chat": "/chat"}
+
+// hubOwnPage serves /hub/<view>.
+func (s *Server) hubOwnPage(view string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		p := s.hubProject()
+		if p == "" {
+			http.NotFound(w, r)
+			return
+		}
+		email, signed := s.identity(r)
+		if !signed {
+			// the app needs to know who one is: a public project's pages are still to be read
+			if s.visibility(p) == Public {
+				forward(w, r, HubUI+hubPages[view])
+				return
+			}
+			if ch, ok := s.cfg.Auth.(auth.Challenger); ok && ch.Challenge(w, r) {
+				return
+			}
+			http.Error(w, "sign in through the team's single sign-on", http.StatusUnauthorized)
+			return
+		}
+		s.hubLogin(email) // so that what they write is under their name
+		bar := `<div id="cm-hubbar">` + s.hubMenu("/hub/"+view, email, pagestyle.LangFor(w, r)) + `</div>`
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-store")
+		_, _ = w.Write(bytes.Replace(appIndex, []byte("<body>\n"), []byte("<body>\n"+bar+"\n"), 1))
+	}
+}
+
+// hubShortcuts are short addresses of the Hub's own pages.
+var hubShortcuts = map[string]string{"/wiki": "/hub/wiki", "/tickets": "/hub/tickets", "/forum": "/hub/forum", "/chat": "/hub/chat", "/hub/setup": HubUI + "/setup"}
 
 func (s *Server) hubProjectRoutes(mux *http.ServeMux, bin string) {
 	mux.Handle(HubUI+"/", s.hubUI(bin))
@@ -268,14 +309,14 @@ func (s *Server) hubProjectRoutes(mux *http.ServeMux, bin string) {
 				http.NotFound(w, r)
 				return
 			}
-			to := page
-			if from == "/wiki" && r.URL.Query().Get("name") != "" {
-				to = "/wiki"
-			}
-			forward(w, r, HubUI+to)
+			forward(w, r, page)
 		}
 		mux.HandleFunc(from, h)
 		mux.HandleFunc(from+"/{$}", h)
+	}
+	for view := range hubPages {
+		mux.HandleFunc("/hub/"+view, s.hubOwnPage(view))
+		mux.HandleFunc("/hub/"+view+"/{$}", s.hubOwnPage(view))
 	}
 	install := func(w http.ResponseWriter, r *http.Request) { forward(w, r, "/app/#install") }
 	mux.HandleFunc("/install", install)

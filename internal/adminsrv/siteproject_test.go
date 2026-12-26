@@ -123,10 +123,10 @@ func TestHubProject(t *testing.T) {
 			t.Error("listed with the projects")
 		}
 	}
-	if m := s.hubMenu("/hub/", "root@example.org", "en"); !strings.Contains(m, ">Wiki<") || !strings.Contains(m, ">Hub Setup<") || !strings.Contains(m, ">Fossil UI<") || !strings.Contains(m, `aria-label="Home"`) {
+	if m := s.hubMenu("/hub/", "root@example.org", "en"); !strings.Contains(m, ">Hub Wiki<") || !strings.Contains(m, ">Hub Setup<") || !strings.Contains(m, ">Hub Fossil<") || !strings.Contains(m, `aria-label="Home"`) {
 		t.Errorf("the administrator’s menu: %s", m)
 	}
-	if m := s.hubMenu("/hub/", "", "en"); strings.Contains(m, ">Wiki<") || strings.Contains(m, "/hub/admin/") {
+	if m := s.hubMenu("/hub/", "", "en"); strings.Contains(m, ">Hub Wiki<") || strings.Contains(m, "/hub/admin/") {
 		t.Errorf("a visitor’s menu: %s", m)
 	}
 	// a project someone else called "hub" is left alone

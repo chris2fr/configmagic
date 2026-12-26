@@ -662,7 +662,7 @@ func (s *Server) readRoutes(mux *http.ServeMux) {
 			denied()
 			return
 		}
-		if !s.mayReach(email, project) && s.visibility(project) != Public {
+		if !s.mayView(email, project) && s.visibility(project) != Public {
 			denied()
 			return
 		}

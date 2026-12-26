@@ -36,7 +36,7 @@ func (s *Server) hubMenu(path, email, lang string) string {
 		if address == "/www/" {
 			label, named = homeIcon, ` title="`+home+`" aria-label="`+home+`"`
 		}
-		if path == address || strings.HasPrefix(path, address) {
+		if path == address || strings.HasPrefix(path, strings.TrimSuffix(address, "/")+"/") {
 			b.WriteString(`<b aria-current="page"` + named + `>` + label + `</b>`)
 			return
 		}
@@ -61,27 +61,29 @@ func (s *Server) hubMenu(path, email, lang string) string {
 		}
 	}
 	if may.Wiki {
-		add("/wiki?name="+hubStartPage, "Wiki")
+		add("/hub/wiki", "Hub Wiki")
 	}
 	if may.Tickets {
-		add("/tickets", "Tickets")
+		add("/hub/tickets", "Hub Tickets")
 	}
 	if may.Forum {
-		add("/forum", "Forum")
+		add("/hub/forum", "Hub Forum")
 	}
 	if may.Chat {
-		add("/chat/", "Chat")
+		add("/hub/chat", "Hub Chat")
 	}
-	// what is for looking after the hub is under a gear
-	b.WriteString(`<details><summary title="Fossil UI, Setup, Admin" aria-label="Fossil UI, Setup, Admin">&#9881;</summary><div>`)
-	add("/hub/fossil/", "Fossil UI")
-	if setup && s.hubProject() != "" {
-		add("/hub/setup", "Hub Setup")
+	if email != "" || s.hubProject() != "" && s.visibility(s.hubProject()) == Public {
+		add(HubUI+"/", "Hub Fossil")
 	}
 	if global {
 		add("/hub/admin/", "Hub Admin")
 	}
-	b.WriteString(`</div></details>`)
+	// Fossil's own Setup of the Hub's project is for the few: under a gear
+	if setup && s.hubProject() != "" {
+		b.WriteString(`<details><summary title="Hub Setup" aria-label="Hub Setup">&#9881;</summary><div>`)
+		add("/hub/setup", "Hub Setup")
+		b.WriteString(`</div></details>`)
+	}
 	b.WriteString(`</nav>`)
 	return b.String()
 }

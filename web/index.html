@@ -769,6 +769,7 @@ function wireStart() {
 // repository or from the server (the same requests the phone app makes) ----
 const BASE_PAGES = [['home', 'Home'], ['tickets', 'Tickets'], ['wiki', 'Wiki'], ['forum', 'Forum'], ['uv', 'Downloads'], ['files', 'Files'], ['history', 'History'], ['branches', 'Branches'], ['tags', 'Tags'], ['cmdb', 'CMDB']];
 const BASE_RIGHT = { uv: 'files', files: 'files', branches: 'files', tags: 'files', tickets: 'tickets', wiki: 'wiki', forum: 'forum', chat: 'chat' };
+let wantView = null; // the view a link asked for, shown once the project has answered
 let base = null, baseSeq = 0, chatTimer = 0, liveSeq = 0, liveOk = false, chatLook = null;
 const el = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag);
@@ -1108,6 +1109,7 @@ async function baseWhere(where) {
     await signInAgain(new URL(home.signin).host, keep);
   }), { class: 'primary' })); return; }
   mine.can = home.can || {}; mine.ready = true;
+  if (wantView) { mine.stack = wantView; wantView = null; }
   // a view this side does not offer (no right, nothing of that kind): Home
   if (!mine.chat && mine.stack[0] && !baseButtons(mine, '', false).some(b => b.dataset.page === mine.stack[0].p)) mine.stack = [{ p: 'home' }];
   const named = full => { if (full && seq === baseSeq && mine === base && $('ptitle') && $('ptitle').dataset.id) setTitle($('ptitle').dataset.id, full); };
@@ -3077,7 +3079,13 @@ async function openStartLink() { try {
     return;
   }
   if (l.group) return select(l.group); // already here: open it
-  if (l.action === 'server') { await loadServerProjects(); return selectServer(l.path); } // the hub's /app/<project>
+  if (l.action === 'server') { // the hub's /app/<project>, and its own /hub/<view>
+    await loadServerProjects();
+    if (l.view && l.view !== 'chat') wantView = l.view === 'page' ? [{ p: 'wiki' }, { p: 'page', name: l.page }] : [{ p: l.view }];
+    await selectServer(l.path);
+    if (l.view === 'chat') showTab('chat');
+    return;
+  }
   goPage('clone'); urlTouched = true; $('cloneurl').value = l.url || ''; $('clonename').value = slug(l.name || '');
   $('cloneurl').focus(); toast(t('Check the address, then press Clone'));
 } catch (e) {} }
