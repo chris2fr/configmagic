@@ -2,6 +2,13 @@
 
 Things noticed and not done yet. Newest first. Delete a line when it is done.
 
+## Asked for after v0.5.5 (2026-12-26)
+
+- **Trash a project on the Hub.** Not built. To decide: a trash it can be taken back from, for how long, and what its people and clones are told.
+- **Trash a project on one’s computer.** The desktop app has “Delete the local copy…” (working files and `.fossil` together) and “Remove from the list”. To add: choosing the working copy and the `.fossil` file separately, and a system trash rather than deleting.
+- **Recent projects:** clear the list, or take one off it (desktop, web app, Android).
+- **Bring `/hub/fossil/` and the app’s views (`/hub/…`, `/app/<project>/…`) closer:** menu, names and looks.
+
 ## v0.5.0: the Hub's own project, one menu (decided 2026-12-26; built, not released)
 
 The hub makes a project of its own, `hub` (not listed; Setup for Hub Admins). `/www/` is made
