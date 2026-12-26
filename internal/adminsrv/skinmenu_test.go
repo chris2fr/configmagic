@@ -23,6 +23,10 @@ func TestSkinMenus(t *testing.T) {
 	if _, err := core.RunFossil(dir, "new", "--admin-user", "u", repo); err != nil {
 		t.Fatal(err)
 	}
+	// or Fossil may stay behind after a request, still writing when the folder is removed
+	if _, err := core.RunFossil(dir, "set", "backoffice-disable", "1", "-R", repo); err != nil {
+		t.Fatal(err)
+	}
 	header, err := os.ReadFile("../../skins/configmagic-multilingual/header.txt")
 	if err != nil {
 		t.Fatal(err)

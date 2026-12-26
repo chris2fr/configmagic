@@ -233,6 +233,10 @@ func TestSkinPagesHaveNoScriptError(t *testing.T) {
 	if out, err := exec.Command("fossil", "new", "--admin-user", "admin", repo).CombinedOutput(); err != nil {
 		t.Skip("fossil unavailable:", err, string(out))
 	}
+	// or Fossil may stay behind after a request, still writing when the folder is removed
+	if out, err := exec.Command("fossil", "set", "backoffice-disable", "1", "-R", repo).CombinedOutput(); err != nil {
+		t.Fatalf("%v %s", err, out)
+	}
 	if _, err := ApplySkin(d, repo, SkinOptions{}); err != nil {
 		t.Fatal(err)
 	}
