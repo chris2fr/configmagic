@@ -102,6 +102,7 @@ func NewHubService(prog string, args []string, out, errOut io.Writer) (*HubServi
 	var public, root, fileedit, consoleState, www, websites, localDir string
 	var newProjects, alphaSocket, local bool
 	var brandName, brandLogo, brandColor, brandURL string
+	var hostName, hostLogo, hostURL string
 	for _, a := range args {
 		local = local || a == "--localhost" || a == "-localhost"
 	}
@@ -126,6 +127,9 @@ func NewHubService(prog string, args []string, out, errOut io.Writer) (*HubServi
 		fs.StringVar(&brandLogo, "brand-logo", "", "white label: a picture (.svg, .png, .jpg, .webp) shown beside the name and in the browser tab")
 		fs.StringVar(&brandColor, "brand-color", "", "white label: the colour of the bars, such as #0a5c36")
 		fs.StringVar(&brandURL, "brand-url", "", "white label: where the name leads (default: the Hub's own front page)")
+		fs.StringVar(&hostName, "host-name", "", "who hosts the Hub: shown as \"hosted by …\" beside the name")
+		fs.StringVar(&hostLogo, "host-logo", "", "the host's picture (.svg, .png, .jpg, .webp)")
+		fs.StringVar(&hostURL, "host-url", "", "the host's website, an https:// address")
 		fs.StringVar(&fileedit, "new-projects-fileedit-glob", "", "files of a new project that may be edited in the browser, such as *.md,*.txt")
 	})
 	if err != nil {
@@ -192,6 +196,9 @@ func NewHubService(prog string, args []string, out, errOut io.Writer) (*HubServi
 	}
 	cfg.AlphaSocket = alphaSocket
 	if cfg.Brand, err = adminsrv.NewBrand(brandName, brandLogo, brandColor, brandURL); err != nil {
+		return nil, fmt.Errorf("%s: %w", prog, err)
+	}
+	if cfg.Brand, err = cfg.Brand.WithHost(hostName, hostLogo, hostURL); err != nil {
 		return nil, fmt.Errorf("%s: %w", prog, err)
 	}
 	cfg.RootFolder, cfg.NewProjects, cfg.FileeditGlob, cfg.WWWDir = root, newProjects, fileedit, www

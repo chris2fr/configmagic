@@ -51,3 +51,25 @@ func TestBrand(t *testing.T) {
 		}
 	}
 }
+
+func TestHostedBy(t *testing.T) {
+	b, err := Brand{}.WithHost("Les <Voisins>", "", "https://voisins.example")
+	if err != nil {
+		t.Fatal(err)
+	}
+	page := string(b.rewrite([]byte(pagestyle.Page("hub.example.org", "/hub/", "fr", "T", "")), "en"))
+	for _, want := range []string{`ConfigMagic</a><span class="cm-host">hébergé par <a href="https://voisins.example">Les &lt;Voisins&gt;</a></span>`, `href="https://www.configmagic.com/"`, ".cm-host{"} {
+		if !strings.Contains(page, want) {
+			t.Errorf("the page lacks %q", want)
+		}
+	}
+	app := string(b.rewrite([]byte(`<head></head><h1><button type="button" id="gohome">x</button></h1>`), "es-ES"))
+	if !strings.Contains(app, `</h1><p class="cm-host">alojado por `) {
+		t.Error("the app lacks the line:", app)
+	}
+	for _, bad := range [][3]string{{"", "", "https://x.example"}, {"X", "", "http://x.example"}, {"X", "a.gif", ""}} {
+		if _, err := (Brand{}).WithHost(bad[0], bad[1], bad[2]); err == nil {
+			t.Error("accepted", bad)
+		}
+	}
+}

@@ -436,6 +436,16 @@ Una página es Markdown (`.md`) o una plantilla de Go (`.tmpl`). La plantilla re
 
 Un archivo de tema también puede ser una plantilla de Go (`header.txt.tmpl`), convertida en TH1 o CSS al construir. Sus delimitadores son `<% %>`, recibe `.HubName`, `.HubURL` y `.Target` (`hub` o `app`), y `<% th1 .HubName %>` escribe un valor como una sola palabra de TH1. Úselo con moderación: el TH1 solo se sigue mejor.
 
+## Alojado por
+
+Cuando aloja ConfigMagic para otros, el producto conserva su nombre y usted aparece a su lado, en las páginas del Hub, la aplicación web y las páginas Fossil de los proyectos:
+
+```bash
+configmagic-hub --host-name "Les Grands Voisins" --host-logo /etc/host/logo.svg --host-url https://www.example.org …
+```
+
+`--host-logo` y `--host-url` son opcionales. Las aplicaciones de escritorio y de teléfono no lo muestran.
+
 ## Marca blanca
 
 Un Hub puede llevar su propio nombre y colores:

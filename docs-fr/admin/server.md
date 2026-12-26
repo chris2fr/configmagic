@@ -439,6 +439,16 @@ Une page est en Markdown (`.md`) ou un gabarit Go (`.tmpl`). Un gabarit reçoit 
 
 Un fichier de thème peut aussi être un gabarit Go (`header.txt.tmpl`), transformé en TH1 ou en CSS à la construction. Ses délimiteurs sont `<% %>`, il reçoit `.HubName`, `.HubURL` et `.Target` (`hub` ou `app`), et `<% th1 .HubName %>` écrit une valeur comme un seul mot TH1. À utiliser avec mesure : le TH1 seul se suit mieux.
 
+## Hébergé par
+
+Quand vous hébergez ConfigMagic pour d’autres, le produit garde son nom et vous êtes nommé à côté, sur les pages du Hub, l’application web et les pages Fossil des projets :
+
+```bash
+configmagic-hub --host-name "Les Grands Voisins" --host-logo /etc/host/logo.svg --host-url https://www.example.org …
+```
+
+`--host-logo` et `--host-url` sont facultatifs. Les applications de bureau et de téléphone ne l’affichent pas.
+
 ## Marque blanche
 
 Un Hub peut porter votre nom et vos couleurs :

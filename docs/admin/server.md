@@ -438,6 +438,16 @@ A page is Markdown (`.md`) or a Go template (`.tmpl`). A template gets `.Lang`, 
 
 A theme file may also be a Go template (`header.txt.tmpl`), turned into TH1 or CSS at build time. Its delimiters are `<% %>`, it gets `.HubName`, `.HubURL` and `.Target` (`hub` or `app`), and `<% th1 .HubName %>` writes a value as one TH1 word. Use it sparingly: TH1 alone is easier to follow.
 
+## Hosted by
+
+When you host ConfigMagic for others, the product keeps its name and you are named beside it, on the Hub’s pages, the web app and the projects’ Fossil pages:
+
+```bash
+configmagic-hub --host-name "Les Grands Voisins" --host-logo /etc/host/logo.svg --host-url https://www.example.org …
+```
+
+`--host-logo` and `--host-url` are optional. The desktop and phone apps do not show it.
+
 ## White label
 
 A Hub can wear your own name and colours:
