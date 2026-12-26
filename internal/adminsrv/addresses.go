@@ -4,12 +4,14 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+
+	"github.com/chris2fr/configmagic/internal/auth"
 )
 
 // The hub's addresses: a project's name is never at the top level.
 //
 //	/www/ the website          /hub/ the front page        /f/<name> the Fossil project
-//	/app/<name> the app        /admin/<name> its settings  /hub-admin/ ConfigMagic itself
+//	/app/<name> the app        /app/<name>/admin/ its accounts  /hub-admin/ ConfigMagic itself
 //	/admin/ the way in to the administrations
 //	/console/  /api/  /auth/  /.well-known/
 //
@@ -20,20 +22,52 @@ var adminOwn = map[string]bool{"p": true, "api": true, "connect": true, "permiss
 
 // adminProject says whether /admin/<name> is the page of a project.
 func (s *Server) adminProject(name string) bool {
-	if name == "" || adminOwn[firstSegment("/"+name)] || !projectPage("/"+name) {
+	if name == "" || adminOwn[firstSegment("/"+name)] && !s.isProject(name) || adminOwn[name] || !projectPage("/"+name) {
 		return false
 	}
 	_, err := s.repoFile(s.fullName(name))
 	return err == nil
 }
 
-// adminPath is where a project is administered; one named like a page of the hub stays under p/.
+// adminPath is where a project's accounts and rights are administered (Project-Admin).
 func (s *Server) adminPath(name string) string {
-	at := "/admin/"
-	if adminOwn[firstSegment("/"+name)] {
-		at += "p/"
+	return "/app/" + (&url.URL{Path: name}).EscapedPath() + "/admin/"
+}
+
+// appOrAdmin serves /app/<name>/admin/, the administration of one project, and leaves the
+// rest of /app/ to the app. admin is the handler of /admin/, whose page and API it is.
+func (s *Server) appOrAdmin(admin http.Handler) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		path := strings.Trim(strings.TrimPrefix(r.URL.Path, "/app/"), "/")
+		name, ok := strings.CutSuffix(path, "/admin")
+		if !ok || !projectPage("/"+name) || s.isProject(path) { // a project may end in "admin"
+			s.appPage(w, r)
+			return
+		}
+		email, signed := s.identity(r)
+		if !signed {
+			if ch, ok := s.cfg.Auth.(auth.Challenger); ok && ch.Challenge(w, r) {
+				return
+			}
+			http.Error(w, "sign in through the team's single sign-on", http.StatusUnauthorized)
+			return
+		}
+		// the same answer for a project that is not there as for one that is not theirs
+		if !s.isProject(name) || !s.MayAdminister(email, s.fullName(name)) {
+			http.Redirect(w, r, "/admin/permissions?project="+url.QueryEscape(name), http.StatusFound)
+			return
+		}
+		r2 := r.Clone(r.Context())
+		r2.URL.Path, r2.URL.RawPath = "/", ""
+		page := &buffered{header: http.Header{}, code: http.StatusOK}
+		admin.ServeHTTP(page, r2)
+		page.send(w, "/admin/")
 	}
-	return at + (&url.URL{Path: name}).EscapedPath()
+}
+
+func (s *Server) isProject(name string) bool {
+	_, err := s.repoFile(s.fullName(name))
+	return err == nil
 }
 
 // browses says whether a person's browser is asking for a page: programs keep the old answers.
@@ -54,11 +88,11 @@ func forward(w http.ResponseWriter, r *http.Request, at string) {
 func (s *Server) earlierAdmin(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if browses(r) {
-			if name, ok := strings.CutPrefix(r.URL.Path, "/admin/p/"); ok {
-				if name = strings.Trim(name, "/"); !strings.HasSuffix(name, "/permissions") && s.adminProject(name) {
-					forward(w, r, s.adminPath(name))
-					return
-				}
+			name := strings.TrimPrefix(r.URL.Path, "/admin/")
+			name = strings.Trim(strings.TrimPrefix(name, "p/"), "/")
+			if !strings.HasSuffix(name, "/permissions") && s.adminProject(name) {
+				forward(w, r, s.adminPath(name))
+				return
 			}
 		}
 		next.ServeHTTP(w, r)

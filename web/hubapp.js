@@ -87,6 +87,7 @@
     if (!e.target.closest || !e.target.closest('#tab-settings')) return;
     e.stopImmediatePropagation();
     const title = document.querySelector('#ptitle');
-    open('/admin/' + ((title && title.dataset.id) || '').split('/').map(encodeURIComponent).join('/'));
+    const id = (title && title.dataset.id) || '';
+    open(id ? '/app/' + id.split('/').map(encodeURIComponent).join('/') + '/admin/' : '/admin/');
   }, true);
 })();

@@ -190,7 +190,7 @@ func newHubConsole(state string, cfg adminsrv.Config, s *adminsrv.Server) (*cons
 		if cfg.PublicURL != "" {
 			l.Access = cfg.PublicURL + "/admin/permissions?project=" + url.QueryEscape(name)
 			if s.MayAdminister(email, project) {
-				l.Admin = cfg.PublicURL + "/admin/" + (&url.URL{Path: name}).EscapedPath()
+				l.Admin = cfg.PublicURL + "/app/" + (&url.URL{Path: name}).EscapedPath() + "/admin/"
 			}
 		}
 		return l

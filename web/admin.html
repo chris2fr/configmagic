@@ -215,6 +215,6 @@ async function loadAdmins(){try{const a=await j("api/admins"),rows=[...a.permane
 aa.onclick=async()=>{const e=na.value.trim();if(!e||!await ask(t("sure"),"<p>"+esc(t("add")+" "+e)+"</p>"))return;await act("api/admins/add",{email:e});na.value="";loadAdmins()};
 (async()=>{try{me=await j("api/whoami");goaccess.hidden=!me.hub;proj.innerHTML=me.projects.map(p=>"<option>"+esc(p)+"</option>").join("");
  // /<name> opens on that project; a server may keep it in a folder, such as fossil/<name>
- const want=decodeURIComponent(location.pathname.slice(new URL(document.baseURI).pathname.length).replace(/^p\/|\/+$/g,""));let missing=false;
+ const at=location.pathname.match(/^\/app\/(.+?)\/admin\/?$/),want=decodeURIComponent(at?at[1]:location.pathname.slice(new URL(document.baseURI).pathname.length).replace(/^p\/|\/+$/g,""));let missing=false;
  if(want){const m=me.projects.includes(want)?[want]:me.projects.filter(p=>p.endsWith("/"+want));if(m.length==1)proj.value=m[0];else{missing=true;proj.selectedIndex=-1}}panes();i18n();launch();homeHints();if(me.global){loadAdmins();loadProj()}if(!me.projects.length){document.querySelectorAll("#pane-proj>:not(.scope)").forEach(e=>e.hidden=true);who.after(errEl);errEl.className="";errEl.dataset.i="none";i18n();return}await load();if(missing&&me.projects.length)errEl.textContent=t("notyours")+" "+want}catch(x){errEl.textContent=x.message}})();
 </script></body></html>

@@ -98,7 +98,7 @@ func (s *Server) HubHandler(console http.Handler) (http.Handler, error) {
 	mux.HandleFunc("/admin", to("/admin/", http.StatusMovedPermanently))
 	mux.Handle("/hub-admin/", s.hubSection("/hub-admin", inner, isPage, s.mayUseAdminPage))
 	mux.HandleFunc("/hub-admin", to("/hub-admin/", http.StatusMovedPermanently))
-	mux.HandleFunc("/app/", s.appPage)
+	mux.HandleFunc("/app/", s.appOrAdmin(inner))
 	mux.HandleFunc("/app", to("/app/", http.StatusMovedPermanently))
 	if console != nil {
 		mux.Handle("/console/", s.hubSection("/console", console, projectPageOrRoot, nil))

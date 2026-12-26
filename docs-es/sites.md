@@ -43,7 +43,7 @@ Para su propio despliegue, inicie el hub con `--website-origin https://www.examp
 | `/hub/` | Sus proyectos |
 | `/f/<nombre>` | El proyecto (también la dirección que Fossil clona y sincroniza) |
 | `/app/<nombre>` | La interfaz de la aplicación para él |
-| `/admin/<nombre>` | Sus cuentas y permisos |
+| `/app/<nombre>/admin/` | Sus cuentas y permisos |
 | `/admin/` | Lo que usted administra: la entrada a cada administración |
 | `/hub-admin/` | La administración de ConfigMagic |
 | `/console/`, `/www/` | La consola, el sitio web |

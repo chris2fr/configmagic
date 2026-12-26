@@ -14,7 +14,7 @@ Las palabras de ConfigMagic para un proyecto.
 | Nombre | Qué abarca | Dónde |
 |---|---|---|
 | **Fossil-Admin** | Los usuarios, permisos y ajustes del propio repositorio | Las páginas de Fossil en `/f/<project-id>` |
-| **Project-Admin** | Las cuentas, listas de acceso y visibilidad de un proyecto | `/admin/<project-id>` |
+| **Project-Admin** | Las cuentas, listas de acceso y visibilidad de un proyecto | `/app/<project-id>/admin/` |
 | **Hub-Admin** | ConfigMagic en su conjunto: quién administra, los proyectos nuevos | `/hub-admin/` |
 
 Hoy una persona es Project-Admin de un proyecto cuando tiene en él el permiso Admin o Setup de Fossil, o cuando es Hub-Admin. La máquina donde corre el Hub y las cuentas del inicio de sesión único se gestionan fuera de ConfigMagic.

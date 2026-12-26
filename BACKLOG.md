@@ -11,7 +11,7 @@ Released as v0.4.8. `/static/` is reserved only: nothing is served there.
 A project's name never appears at the top level of the hub.
 
 - `/www/` the website; `/hub/` the hub's front page and the person's projects; `/` goes to `/www/` signed out, `/hub/` signed in.
-- `/f/<name>` the Fossil project (unchanged: sync addresses depend on it); `/app/<name>` the app interface for it; `/admin/<name>` its administration.
+- `/f/<name>` the Fossil project (unchanged: sync addresses depend on it); `/app/<name>` the app interface for it; `/app/<name>/admin/` its administration (`/admin/` is the way in).
 - `/hub-admin/` administration of ConfigMagic itself; `/console/`; `/api/`; `/static/`. `/auth/` and `/.well-known/` stay.
 - Keep forwarding the earlier addresses (`/admin/…`, `/<name>`), including those the apps use.
 - Refuse the reserved words as names of new projects, and list existing ones that clash (`Server.Shadowed`).

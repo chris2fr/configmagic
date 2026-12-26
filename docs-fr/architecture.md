@@ -57,7 +57,7 @@ flowchart LR
   root -->|"visiteur"| www["/www/<br/>site web"]
   hub --> f["/f/&lt;id&gt;<br/>pages Fossil, synchro"]
   hub --> app["/app/&lt;id&gt;<br/>interface de l’appli"]
-  hub --> adm["/admin/&lt;id&gt;<br/>comptes et droits"]
+  hub --> adm["/app/&lt;id&gt;/admin/<br/>comptes et droits"]
   hub --> hadm["/hub-admin/<br/>ConfigMagic lui-même"]
   hub --> con["/console/<br/>modifier des fichiers"]
   f --> repo[("project.fossil")]
