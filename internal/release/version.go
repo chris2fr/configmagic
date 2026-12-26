@@ -3,7 +3,7 @@
 package release
 
 // Number is that version; its release is tagged "v" + Number.
-const Number = "0.4.7"
+const Number = "0.4.8"
 
 // Dev is what a program built without the release's settings calls itself. The suffix keeps it
 // from being taken for the release, and from looking for updates.

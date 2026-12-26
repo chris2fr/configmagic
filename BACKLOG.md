@@ -6,7 +6,7 @@ Things noticed and not done yet. Newest first. Delete a line when it is done.
 
 Also in v0.4.8: the new-project form asks a description (required) right after the name; starting templates only with `--project-templates`; a glossary of Project ID, Hash, Name, Description.
 
-Built on the working branch (not yet released). `/static/` is reserved only: nothing is served there.
+Released as v0.4.8. `/static/` is reserved only: nothing is served there.
 
 A project's name never appears at the top level of the hub.
 
