@@ -34,6 +34,19 @@ cd terrafrik && configmagic commit -m "..." && configmagic sync
 
 `configmagic sso` liste vos connexions et `configmagic logout <hôte>` en supprime une. L'interface web et l'application de bureau utilisent la même connexion enregistrée pour cloner et synchroniser, mais la connexion elle-même se fait pour l'instant en ligne de commande.
 
+## Une seule connexion { #one-sign-in }
+
+Avec un hub, une seule connexion dans le navigateur sert aux pages web, à l’application de bureau, à `configmagic login` (en un clic : la page du hub demande d’approuver le programme), à l’application Android et, par la ligne de commande, à l’extension VS Code.
+
+Un code à saisir auprès du service de connexion ne sert que là où aucun navigateur de la même machine ne peut répondre (SSH, conteneur), ou pour un serveur qui n’est pas un hub. Pour n’avoir qu’**un seul client Keycloak**, là aussi, créez un unique client *public*, par exemple `configmagic` :
+
+- **Standard flow** activé, avec PKCE `S256`, adresse de retour `https://<hub>/auth/callback` ;
+- **OAuth 2.0 Device Authorization Grant** activé ;
+- un **mappeur d’audience** qui ajoute `configmagic` au jeton d’accès ;
+- sur le hub, `client_id: "configmagic"` pour le moyen `oidc`, et le même nom comme `audience` du moyen `bearer` et comme `discovery.client_id`.
+
+Un client public n’a pas de secret : la connexion web n’est alors protégée que par PKCE.
+
 ## Fonctionnement
 
 1. `login` exécute le **flux d'autorisation d'appareil** OAuth : vous approuvez un code court dans votre navigateur, donc aucune adresse de redirection n'est à déclarer.

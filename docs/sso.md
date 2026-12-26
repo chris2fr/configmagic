@@ -34,6 +34,19 @@ cd terrafrik && configmagic commit -m "..." && configmagic sync
 
 `configmagic sso` lists your logins and `configmagic logout <host>` removes one. The browser GUI and the desktop app use the same stored login for clone and sync, but the login itself is done from the command line for now.
 
+## One sign-in { #one-sign-in }
+
+With a hub, one sign-in in the browser serves the web pages, the desktop app, `configmagic login` (one click: the hub’s page asks to approve the program), the Android app and, through the command line, the VS Code extension.
+
+A code to type at the login service is used only where no browser on the same machine can answer (over SSH, in a container), or for a server that is not a hub. To have **one Keycloak client** for that too, set up a single *public* client, for example `configmagic`:
+
+- **Standard flow** on, with PKCE `S256`, redirect address `https://<hub>/auth/callback`;
+- **OAuth 2.0 Device Authorization Grant** on;
+- an **audience mapper** adding `configmagic` to the access token;
+- on the hub, `client_id: "configmagic"` for the `oidc` backend, and the same name as the `audience` of the `bearer` backend and as `discovery.client_id`.
+
+A public client has no secret: the web sign-in is then protected by PKCE alone.
+
 ## How it works
 
 1. `login` runs the OAuth **device authorization grant**: you approve a short code in your browser, so no redirect address needs registering.

@@ -34,6 +34,19 @@ cd terrafrik && configmagic commit -m "..." && configmagic sync
 
 `configmagic sso` lista sus sesiones y `configmagic logout <host>` quita una. La interfaz del navegador y la aplicación de escritorio usan la misma sesión para clonar y sincronizar, pero el acceso en sí se hace por ahora desde la línea de órdenes.
 
+## Un solo inicio de sesión { #one-sign-in }
+
+Con un hub, un solo inicio de sesión en el navegador sirve para las páginas web, la aplicación de escritorio, `configmagic login` (en un clic: la página del hub pide aprobar el programa), la aplicación Android y, mediante la línea de órdenes, la extensión de VS Code.
+
+Un código que teclear en el servicio de acceso solo se usa donde ningún navegador de la misma máquina puede responder (SSH, contenedor), o con un servidor que no es un hub. Para tener **un solo cliente Keycloak** también ahí, cree un único cliente *público*, por ejemplo `configmagic`:
+
+- **Standard flow** activado, con PKCE `S256`, dirección de retorno `https://<hub>/auth/callback`;
+- **OAuth 2.0 Device Authorization Grant** activado;
+- un **mapeador de audiencia** que añada `configmagic` al token de acceso;
+- en el hub, `client_id: "configmagic"` para el sistema `oidc`, y el mismo nombre como `audience` del sistema `bearer` y como `discovery.client_id`.
+
+Un cliente público no tiene secreto: el inicio de sesión web queda protegido solo por PKCE.
+
 ## Cómo funciona
 
 1. `login` ejecuta la **concesión de autorización de dispositivo** de OAuth: usted aprueba un código corto en el navegador, así que no hay que registrar ninguna dirección de retorno.

@@ -72,10 +72,44 @@ func runLogin(args []string) {
 		die(err)
 	}
 	st := core.SSOStore()
+	// Nothing about the login service said: a hub connects this program itself, so that the
+	// sign-in in the browser is the only one.
+	if *issuer == "" && *client == "" && *scopes == "" && *bearer == "" && *fuser == "" {
+		view, offered, err := core.StartAppSignIn(target, func(page string) {
+			fmt.Println("Approve this program in the browser:")
+			fmt.Println(page)
+			if !*noOpen {
+				openBrowser(page)
+			}
+		})
+		if err != nil {
+			die(err)
+		}
+		if offered {
+			if view.Active {
+				view = core.WaitLogin()
+			}
+			if !view.Done {
+				die(fmt.Errorf("%s", view.Error))
+			}
+			loggedIn(st, host)
+			return
+		}
+	}
 	e, _ := st.Get(host)
 	set := func(dst *string, v string) {
 		if v != "" {
 			*dst = v
+		}
+	}
+	// what the server says, before what the build carries
+	if (e.Issuer == "" && *issuer == "") || (e.ClientID == "" && *client == "") {
+		i, c := core.ServerSignIn(target)
+		if e.Issuer == "" {
+			e.Issuer = i
+		}
+		if e.ClientID == "" && i != "" && i == firstNonEmpty(*issuer, e.Issuer) {
+			e.ClientID = c
 		}
 	}
 	if e.Issuer == "" && *issuer == "" && host == hostOrEmpty(core.DefaultServer) {
@@ -115,6 +149,11 @@ func runLogin(args []string) {
 	if err != nil {
 		die(err)
 	}
+	loggedIn(st, host)
+}
+
+// loggedIn says that it worked, and where what was received is kept.
+func loggedIn(st *sso.Store, host string) {
 	fmt.Printf("Logged in to %s.\n", host)
 	switch st.Where(host) {
 	case "keychain":
