@@ -122,6 +122,12 @@ L'interface existe en anglais, en français, en russe et, à partir de la versio
 
 **« Accès refusé » au clonage ou à la synchronisation.** Le serveur a répondu, mais pas en votre faveur. L'application montre qui il a vu (votre e-mail et votre compte Fossil, d'après votre connexion), ce qui a été refusé (lire, copier, envoyer des changements) et une demande toute prête. **Copiez la demande** et envoyez-la à la personne qui gère ce serveur ; elle vous ajoute dans le [site d'administration](../admin/site.md). Si c'est la connexion qui n'a pas été acceptée, utilisez à nouveau **Mon compte**, et vérifiez votre mot de passe Fossil si vous en gardez un.
 
+## Imprimer, partager, inviter
+
+Dans un projet ouvert, l’icône d’imprimante ouvre la fenêtre d’impression de votre système (qui sait aussi enregistrer en PDF) ; ce que vous lisez s’imprime en noir sur blanc, sans les commandes. L’icône de partage envoie par e-mail l’adresse de cette vue sur le serveur, la copie ou la passe à une autre application : elle ne s’ouvre que pour les personnes qui peuvent lire le projet.
+
+Les administrateurs du projet y trouvent aussi **Inviter…**. Saisissez des noms ou des adresses e-mail ; un nom seul reçoit le domaine de votre propre adresse. Chaque personne reçoit un compte de **Lecteur** ou de **Développeur** (un compte existant garde son rôle), puis votre messagerie s’ouvre avec le message à envoyer.
+
 ## Mises à jour
 
 L’application cherche une nouvelle version une fois par jour (cela se désactive dans les **Réglages**) et affiche **Nouvelle version disponible**. Appuyez dessus, ou **Réglages → Vérifier les mises à jour maintenant** : la version est téléchargée depuis GitHub, comparée à sa liste de sommes de contrôle, puis installée. Sous Windows le programme d’installation s’ouvre ; sous Linux le programme est remplacé et redémarre. Quand ce n’est pas possible (copie portable sous Windows, installation pour tous les utilisateurs sous Linux, macOS), vous obtenez la page de téléchargement ou la commande à lancer. L’application Android fait de même, avec l’installateur d’Android.

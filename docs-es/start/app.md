@@ -121,6 +121,12 @@ La interfaz está en inglés, francés, ruso, árabe (desde la versión 0.3.0 en
 
 **«Acceso denegado» al clonar o sincronizar.** El servidor respondió, pero no para usted. La aplicación muestra a quién vio (su correo y cuenta de Fossil, por su sesión), qué se rechazó (leer, copiar, enviar cambios) y una solicitud preparada. **Copie la solicitud** y envíela a quien lleva ese servidor, que le añadirá en el [sitio de administración](../admin/site.md). Si en cambio dice que la sesión no se aceptó, use **Mi cuenta** de nuevo y compruebe su contraseña de Fossil si guarda una.
 
+## Imprimir, compartir, invitar
+
+En un proyecto abierto, el icono de impresora abre la ventana de impresión de su sistema (que también puede guardar en PDF); lo que está leyendo se imprime en negro sobre blanco, sin los controles. El icono de compartir envía por correo la dirección de esa vista en el servidor, la copia o la pasa a otra aplicación: solo se abre para quienes pueden leer el proyecto.
+
+Quienes administran el proyecto encuentran también **Invitar…**. Escriba nombres o direcciones de correo; un nombre solo recibe el dominio de su propia dirección. Cada persona recibe una cuenta de **Lector** o **Desarrollador** (una cuenta existente conserva su rol) y después se abre su programa de correo con el mensaje para enviar.
+
 ## Actualizaciones
 
 La aplicación busca una versión nueva una vez al día (se puede desactivar en **Ajustes**) y muestra que hay una versión nueva. Púlselo, o **Ajustes → Buscar actualizaciones ahora**: la versión se descarga de GitHub, se comprueba con su lista de sumas y se instala. En Windows se abre el instalador; en Linux el programa se sustituye y se reinicia. Donde no es posible (copia portátil en Windows, instalación para todos los usuarios en Linux, macOS), recibe la página de descarga o la orden que hay que ejecutar. La aplicación Android hace lo mismo, con el instalador de Android.
