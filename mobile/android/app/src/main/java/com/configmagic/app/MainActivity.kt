@@ -496,6 +496,7 @@ class MainActivity : AppCompatActivity() {
         if (admin) sub.add(R.string.cm_admin).setOnMenuItemClickListener { administration(name); true }
         sub.add(R.string.open_fossil).setOnMenuItemClickListener { openFossil(name); true }
         if (requestPage().isNotEmpty()) sub.add(R.string.ask_protected).setOnMenuItemClickListener { access(); true }
+        sub.add(R.string.language).setOnMenuItemClickListener { chooseLanguage(); true }
     }
 
     private fun baseOf(p: JSONObject) =

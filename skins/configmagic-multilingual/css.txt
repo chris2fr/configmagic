@@ -346,6 +346,7 @@ body:has(.cm-hubmark) .mainmenu.cm-fossilmenu a:hover, body:has(.cm-hubmark) .ma
 .cm-hubrow a.active { text-decoration: underline; text-underline-offset: 3px; }
 .cm-hubrow .cm-open { display: flex; flex-wrap: wrap; gap: .35rem; margin-inline-start: auto; }
 .cm-hubrow .cm-open a { border: 1px solid rgba(255,255,255,.55); }
+@media (max-width: 40rem) { .cm-hubrow .cm-open { flex: 1 1 100%; flex-wrap: nowrap; padding: .2rem 0; } .cm-hubrow .cm-open a { flex: 1; justify-content: center; text-align: center; font-size: .8rem; line-height: 1.2; } }
 @media (max-width: 40rem) { .cm-hubrow { gap: 0; padding: .2rem .25rem; } .cm-hubrow a { display: flex; align-items: center; min-height: 2.6rem; padding: 0 .6rem; font-size: .9rem; } }
 @media print { .cm-hubrow { display: none; } }
 .mainmenu details.cm-more { position: relative; margin-inline-start: auto; }
