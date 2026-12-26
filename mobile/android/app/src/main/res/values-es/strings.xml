@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ConfigMagic</string>
-    <string name="pitch">Un poco de magia para sus proyectos</string>
+    <string name="pitch">Tanta magia como quiera</string>
     <string name="pitch_text">Escríbalo una sola vez: servidores, ajustes, quién hace qué. Anote dónde se guarda cada secreto, nunca el secreto. Cada cambio queda registrado, así que siempre puede volver atrás.</string>
     <string name="menu">Menú</string>
     <string name="home">Inicio</string>
