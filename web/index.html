@@ -1506,7 +1506,7 @@ async function showAccount(name) {
   else if (a.signed_in) box.textContent = t('Signed in as') + ' ' + (a.who || t('(unnamed account)'));
   else {
     box.innerHTML = `<button type="button" id="rlogin">${esc(t('Sign in…'))}</button>`;
-    $('rlogin').onclick = guard(() => openSignin(a.address));
+    $('rlogin').onclick = guard(() => startSignin(a.address));
   }
 }
 // rights in plain words; the letters are Fossil's
@@ -2399,7 +2399,7 @@ $('clone').onclick = guard(async () => {
   resetClone(); toast(t('Cloned') + ' ' + name); await syncAfterClone(name, $('clone-sync').value); await loadGroups(); select(name);
 });
 $('clone-reload').onclick = guard(async () => { toast('Loading…'); await loadServerProjects(); });
-$('clone-signin-go').onclick = guard(() => openSignin(signinAt));
+$('clone-signin-go').onclick = guard(() => startSignin(signinAt));
 $('prefs').onclick = () => openSettings();
 $('gohome').onclick = $('backapp').onclick = () => showHome();
 // the project's name leads back to its Home
@@ -2548,7 +2548,7 @@ signinLabel();
 $('pick-local').onchange = e => { if (e.target.value) select(e.target.value); };
 $('pick-server').onchange = e => { if (e.target.value) selectServer(e.target.value); };
 document.querySelectorAll('#side [data-page], #apptools [data-page]').forEach(b => b.onclick = () => ({
-  add: () => ACTIONS.clone(), signin: guard(() => openSignin()),
+  add: () => ACTIONS.clone(), signin: guard(() => $('biglogin').hidden ? openSignin() : startSignin()),
 })[b.dataset.page]());
 // a checkout folder and a repository file are taken in the same way, each from its page
 // a project of this computer without a server: does the Hub have it already?
@@ -2990,7 +2990,13 @@ async function siPoll() {
 async function signInAgain(host, keep) {
   // nothing stored for this very host (a sibling site's sign-in served it) is no reason to stop
   if (!keep && host) { try { await api('ssologout', { host }, true); } catch (e) { console.warn('sign out:', e); } }
-  await openSignin('https://' + host + '/');
+  await startSignin('https://' + host + '/');
+}
+// A button that says Sign in signs in: the account page, and at once the approval in the browser.
+async function startSignin(address) {
+  await openSignin(address);
+  const to = $('si-address').value;
+  if (to) await signInTo(to, $('si-issuer').value, $('si-client').value);
 }
 async function openSignin(address) {
   siSeen = false; returnTo = cur; returnTab = tab;
@@ -3007,9 +3013,10 @@ async function openSignin(address) {
   siDefaults = v.defaults || {};
   // asked to sign in somewhere else than one of the team's sites: show those fields
   let host = ''; try { host = new URL(address || cloneBase).host; } catch (e) {}
-  const team = [siDefaults.server, 'https://configmagic.com/admin/'].some(u => { try { return new URL(u).host === host; } catch (e) { return false; } });
+  // its former names are the same server
+  const team = [siDefaults.server, 'https://configmagic.com/admin/', 'https://hub.configmagic.com/', 'https://fossil.configmagic.com/'].some(u => { try { return new URL(u).host === host; } catch (e) { return false; } });
   if (host && !team) { $('si-address').value = address || cloneBase; $('si-other').open = true; }
-  else if (!$('si-address').value) $('si-address').value = siDefaults.server || '';
+  else if (address || !$('si-address').value) $('si-address').value = siDefaults.server || '';
   siFillFor($('si-address').value);
   await siPoll();
 }
@@ -3034,7 +3041,7 @@ async function signInTo(address, issuer, client_id) {
 }
 $('si-go').onclick = guard(() => signInTo($('si-address').value, $('si-issuer').value, $('si-client').value));
 // one press from the start screen: the account page, and the approval in the browser
-$('biglogin').onclick = guard(async () => { await openSignin(signinAt); if ($('si-other').open) return; await signInTo(siDefaults.server, siDefaults.issuer, siDefaults.client_id); });
+$('biglogin').onclick = guard(() => startSignin(signinAt));
 $('hubchange').onclick = guard(() => PROJ.sethub());
 $('me-signin').onclick = guard(() => signInTo(siDefaults.server, siDefaults.issuer, siDefaults.client_id));
 $('me-signout').onclick = guard(async () => { await api('ssologout', { host: myHost }, true); toast('Signed out'); await siHosts(); });
