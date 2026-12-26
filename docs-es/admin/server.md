@@ -361,6 +361,21 @@ En el mismo cambio, desactive lo que servía esos nombres (los módulos `admin`,
 
 Para volver atrás, active de nuevo los módulos antiguos y quite estas líneas; el estado antiguo queda intacto. Los tokens hechos en el hub mientras tanto no funcionan en el sitio antiguo.
 
+### En su propia máquina { #localhost }
+
+Para probar o depurar un hub, sin dominio, certificado ni servicio de acceso:
+
+```bash
+configmagic-hub --localhost
+```
+
+- HTTPS solo en `127.0.0.1:8443`, con un certificado que el hub firma él mismo y conserva. El navegador avisa una vez.
+- El programa muestra un enlace. Seguirlo permite a ese navegador iniciar sesión con **cualquier** dirección: `admin@example.test` es el administrador; escriba otra para ver lo que ve un miembro o un desconocido. Trate el enlace como una contraseña.
+- Todo (proyectos, listas, certificado) está en `configmagic-hub-localhost`, en su carpeta de configuración, o en `--localhost-dir`.
+- A la línea de órdenes hay que indicarle el certificado, en Linux: `SSL_CERT_FILE=<carpeta>/localhost.crt configmagic login https://localhost:8443/`.
+
+Es para depurar, no para dar servicio a otras personas.
+
 ### El proyecto propio del Hub { #site-project }
 
 Desde la v0.5.0 el hub tiene un proyecto propio, `hub`, que crea la primera vez que arranca. No figura en la lista de proyectos. Los administradores del Hub tienen en él el Setup de Fossil; y cualquier cuenta con sesión iniciada puede leer su wiki, cuyo inicio enumera los proyectos que puede ver. Lo demás lo conceden ellos.

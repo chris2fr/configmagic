@@ -452,7 +452,7 @@ func (s *Server) serveFossilAt(w http.ResponseWriter, r *http.Request, bin, proj
 	r2 := r.Clone(r.Context())
 	r2.Header.Del("Authorization")
 	r2.Header.Del("Proxy-Authorization")
-	r2.Header.Set("Cookie", withoutCookies(r.Header.Get("Cookie"), "cm_session", "__Host-cm_session", "cm_flow"))
+	r2.Header.Set("Cookie", withoutCookies(r.Header.Get("Cookie"), "cm_session", "__Host-cm_session", "cm_flow", "__Host-cm_local", "__Host-cm_local_key"))
 	if r2.Header.Get("Cookie") == "" {
 		r2.Header.Del("Cookie")
 	}

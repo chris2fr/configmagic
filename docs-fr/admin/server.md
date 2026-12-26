@@ -364,6 +364,21 @@ Dans le même changement, désactiver ce qui servait ces noms (les modules `admi
 
 Pour revenir en arrière, réactiver les anciens modules et retirer ces lignes ; l’ancien état n’a pas été touché. Les jetons faits entre-temps sur le hub ne valent pas sur l’ancien site.
 
+### Sur votre propre machine { #localhost }
+
+Pour essayer ou déboguer un hub, sans domaine, certificat ni service de connexion :
+
+```bash
+configmagic-hub --localhost
+```
+
+- HTTPS sur `127.0.0.1:8443` seulement, avec un certificat que le hub signe lui-même et conserve. Le navigateur le signale une fois.
+- Le programme affiche un lien. Le suivre permet à ce navigateur de se connecter sous **n’importe quelle** adresse : `admin@example.test` est l’administrateur ; saisissez-en une autre pour voir ce que voit un membre ou un inconnu. Traitez ce lien comme un mot de passe.
+- Tout (projets, listes, certificat) est dans `configmagic-hub-localhost`, dans votre dossier de configuration, ou dans `--localhost-dir`.
+- Il faut indiquer le certificat à la ligne de commande, sous Linux : `SSL_CERT_FILE=<dossier>/localhost.crt configmagic login https://localhost:8443/`.
+
+C’est pour le débogage, pas pour faire tourner un hub pour d’autres.
+
 ### Le projet propre au Hub { #site-project }
 
 À partir de la v0.5.0, le hub a un projet à lui, `hub`, qu’il crée à son premier démarrage. Il ne figure pas dans la liste des projets. Les administrateurs du Hub y ont le Setup de Fossil ; et tout compte connecté peut lire son wiki, dont l’accueil liste les projets qu’il peut voir. Le reste, ce sont eux qui l’accordent.

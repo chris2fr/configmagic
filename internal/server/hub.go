@@ -2,6 +2,8 @@ package server
 
 import (
 	"context"
+	"crypto/sha256"
+	"crypto/tls"
 	"errors"
 	"flag"
 	"fmt"
@@ -24,6 +26,9 @@ import (
 // HubService is ConfigMagic Hub: the projects, the administration site and "access" behind one
 // address.
 type HubService struct {
+	local        *localSignIn // the localhost mode: its sign-in and certificate
+	cert         *tls.Certificate
+	certFile     string
 	cfg          adminsrv.Config
 	consoleState string // "" for no console
 	listen       string
@@ -63,7 +68,14 @@ func (h *HubService) Run(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	fmt.Fprintln(h.out, "configmagic hub on http://"+h.listen)
+	if h.local != nil {
+		_, port, _ := net.SplitHostPort(h.listen)
+		handler = localOnly(port, handler)
+		ln = tls.NewListener(ln, &tls.Config{Certificates: []tls.Certificate{*h.cert}, MinVersion: tls.VersionTLS12})
+		fmt.Fprintf(h.out, "configmagic hub, localhost mode: for trying it on this machine only\n  sign in:     %s\n  certificate: %s (self-signed, SHA-256 %x)\n", h.local.Link(), h.certFile, sha256.Sum256(h.cert.Certificate[0]))
+	} else {
+		fmt.Fprintln(h.out, "configmagic hub on http://"+h.listen)
+	}
 	if h.Started != nil {
 		h.Started <- ln.Addr().String()
 	}
@@ -87,9 +99,21 @@ func (h *HubService) Run(ctx context.Context) error {
 // NewHubService reads the flags of the hub: those of the administration site, plus
 // --public-url.
 func NewHubService(prog string, args []string, out, errOut io.Writer) (*HubService, error) {
-	var public, root, fileedit, consoleState, www, websites string
-	var newProjects, alphaSocket bool
+	var public, root, fileedit, consoleState, www, websites, localDir string
+	var newProjects, alphaSocket, local bool
+	for _, a := range args {
+		local = local || a == "--localhost" || a == "-localhost"
+	}
+	if local {
+		dir, all, err := localhostArgs(prog, args)
+		if err != nil {
+			return nil, err
+		}
+		localDir, args = dir, all
+	}
 	cfg, listen, err := adminFlags(prog, args, errOut, func(fs *flag.FlagSet) {
+		fs.BoolVar(&local, "localhost", local, "debugging on this machine only: HTTPS with a self-signed certificate, sign-in by a printed link, everything in one folder")
+		fs.String("localhost-dir", "", "the folder of --localhost (default: in your configuration folder)")
 		fs.StringVar(&www, "www-dir", "", "a built static site to serve at /www/, without signing in")
 		fs.StringVar(&consoleState, "console-state-dir", "", "turns the console on at /console/: the folder it keeps its working copies in")
 		fs.StringVar(&websites, "website-origin", "", "websites that show the signed-in person and their projects, such as https://www.example.org (comma-separated; same registered domain as the hub)")
@@ -101,6 +125,29 @@ func NewHubService(prog string, args []string, out, errOut io.Writer) (*HubServi
 	})
 	if err != nil {
 		return nil, err
+	}
+	var signIn *localSignIn
+	var cert *tls.Certificate
+	var certFile string
+	if local {
+		if localDir == "" {
+			return nil, fmt.Errorf("%s: write the flag as --localhost", prog)
+		}
+		host, port, err := net.SplitHostPort(listen)
+		if err != nil || (host != "127.0.0.1" && host != "localhost") || port == "0" {
+			return nil, fmt.Errorf("%s: --localhost listens on 127.0.0.1 only, with a port, not on %s", prog, listen)
+		}
+		public = "https://localhost:" + port
+		if signIn, err = newLocalSignIn(localDir, public); err != nil {
+			return nil, fmt.Errorf("%s: %w", prog, err)
+		}
+		c, file, err := selfSigned(localDir)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", prog, err)
+		}
+		cert, certFile = &c, file
+		// its own sign-in only, and the tokens the apps get from it
+		cfg.Auth = auth.Chain{signIn, &auth.Tokens{Store: &auth.TokenStore{Path: filepath.Join(localDir, "tokens.json")}}}
 	}
 	if cfg.StateDir == "" {
 		return nil, fmt.Errorf("%s: the hub needs --state-dir", prog)
@@ -157,7 +204,7 @@ func NewHubService(prog string, args []string, out, errOut io.Writer) (*HubServi
 			cfg.ConsoleURLs = []string{"*=" + public + "/console/*"}
 		}
 	}
-	return &HubService{cfg: cfg, consoleState: consoleState, listen: listen, out: out, errOut: errOut}, nil
+	return &HubService{cfg: cfg, consoleState: consoleState, listen: listen, out: out, errOut: errOut, local: signIn, cert: cert, certFile: certFile}, nil
 }
 
 // RunHub runs the hub and its background services until ctx is cancelled.

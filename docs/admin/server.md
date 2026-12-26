@@ -363,6 +363,21 @@ In the same change, turn off what served those names (the `admin`, `acces`, `con
 
 To go back, turn the old modules on again and take these lines out; the old state is left untouched. Tokens made on the hub meanwhile do not work on the old site.
 
+### On your own machine { #localhost }
+
+To try or debug a hub, without a domain, a certificate or a login service:
+
+```bash
+configmagic-hub --localhost
+```
+
+- HTTPS on `127.0.0.1:8443` only, with a certificate the hub signs itself and keeps. The browser warns about it once.
+- The program prints a link. Following it lets that browser sign in as **any** address: `admin@example.test` is the administrator; type another to see what a member or a stranger sees. Treat the link like a password.
+- Everything (projects, lists, certificate) is in `configmagic-hub-localhost` in your configuration folder, or `--localhost-dir`.
+- The command line needs to be told about the certificate, on Linux: `SSL_CERT_FILE=<folder>/localhost.crt configmagic login https://localhost:8443/`.
+
+It is for debugging: not a way to run a hub for other people.
+
 ### The Hub’s own project { #site-project }
 
 From v0.5.0 the hub has a project of its own, `hub`, which it makes the first time it starts. It is not listed with the other projects. Hub Admins have Fossil’s Setup of it, and any signed-in account can read its wiki, whose home lists the projects they may see. Anything more is for Hub Admins to give.
