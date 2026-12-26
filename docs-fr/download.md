@@ -132,6 +132,22 @@ configmagic gui
 
 La première fois, macOS peut refuser un programme non signé : autorisez-le comme décrit [plus haut](#signatures), ou lancez `xattr -d com.apple.quarantine ~/.local/bin/configmagic`.
 
+## Nix { #nix }
+
+Avec les flakes activés, ceci lance la ligne de commande, qui ouvre sa fenêtre, Fossil compris :
+
+```bash
+nix run github:chris2fr/configmagic
+```
+
+Pour essayer un Hub sur sa machine :
+
+```bash
+nix run github:chris2fr/configmagic#configmagic-hub -- --localhost
+```
+
+L’application de bureau n’est pas empaquetée pour Nix. Modules NixOS : [administration](admin/server.md).
+
 ## Vérifier votre téléchargement { #verifier }
 
 Téléchargez `SHA256SUMS.txt` à côté du fichier et lancez, dans le même dossier :

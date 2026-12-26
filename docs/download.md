@@ -132,6 +132,22 @@ configmagic gui
 
 The first time, macOS may refuse an unsigned program: allow it as described [above](#signatures), or run `xattr -d com.apple.quarantine ~/.local/bin/configmagic`.
 
+## Nix { #nix }
+
+With flakes enabled, this runs the command line, which opens its window, with Fossil included:
+
+```bash
+nix run github:chris2fr/configmagic
+```
+
+To try a Hub on your own machine:
+
+```bash
+nix run github:chris2fr/configmagic#configmagic-hub -- --localhost
+```
+
+The desktop app is not packaged for Nix. NixOS modules: [administration](admin/server.md).
+
 ## Check your download
 
 Download `SHA256SUMS.txt` next to the file and run, in the same folder:

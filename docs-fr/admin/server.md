@@ -318,6 +318,20 @@ Avant de l’activer :
 
 Les jetons de synchronisation et les clés d’accès faits sur un autre site d’administration ne sont pas repris : le hub a les siens.
 
+**Un seul client, et une ancienne adresse du hub.** Un seul client public peut servir au hub et aux programmes : on ne se connecte qu’une fois. `anciensNoms.hub` garde une ancienne adresse du hub en service : Fossil et l’API y répondent, tandis que les pages et la connexion du navigateur vont à la nouvelle adresse.
+
+```nix
+services.configmagic.hub = {
+  # …
+  clientId = "configmagic";
+  clientSecret = false;               # client public (PKCE) : pas de fichier secret
+  audiencesJetons = ["configmagic"];  # le même pour `configmagic login`
+  anciensNoms.hub = ["hub.example.org"];
+};
+```
+
+Le flake prend `nixpkgs` en entrée ; dans votre flake, `inputs.configmagic.inputs.nixpkgs.follows = "nixpkgs";` garde le vôtre.
+
 ### Faire tourner les deux un temps
 
 Le hub peut tourner à côté des sites séparés, sur les mêmes dépôts, listes et fichier des administrateurs, sous son seul nom (sans `anciensNoms` ni `reprendre`).

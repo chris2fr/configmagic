@@ -315,6 +315,20 @@ Antes de activarlo:
 
 Los tokens y claves hechos en otro sitio de administración no se heredan: el hub guarda los suyos.
 
+**Un solo cliente, y una dirección anterior del hub.** Un único cliente público puede servir al hub y a los programas: se inicia sesión una vez. `anciensNoms.hub` mantiene en servicio una dirección anterior del hub: Fossil y la API responden allí, mientras las páginas y el inicio de sesión del navegador van a la nueva.
+
+```nix
+services.configmagic.hub = {
+  # …
+  clientId = "configmagic";
+  clientSecret = false;               # cliente público (PKCE): sin archivo de secreto
+  audiencesJetons = ["configmagic"];  # el mismo para `configmagic login`
+  anciensNoms.hub = ["hub.example.org"];
+};
+```
+
+El flake toma `nixpkgs` como entrada; en su flake, `inputs.configmagic.inputs.nixpkgs.follows = "nixpkgs";` conserva el suyo.
+
 ### Ejecutar ambos un tiempo
 
 El hub puede convivir con los sitios separados, sobre los mismos repositorios, listas y archivo de administradores, solo bajo su propio nombre (deje sin fijar `anciensNoms` y `reprendre`).

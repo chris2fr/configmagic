@@ -317,6 +317,20 @@ Before switching it on:
 
 Sync tokens and access keys made on another administration site are not taken over: the hub keeps its own.
 
+**One client, and an address the hub had before.** A single public client can serve the hub and the programs, so people sign in once. `anciensNoms.hub` keeps a former address of the hub working: Fossil and the API are answered there, while browser pages and sign-in go to the new address.
+
+```nix
+services.configmagic.hub = {
+  # …
+  clientId = "configmagic";
+  clientSecret = false;               # a public client (PKCE): no secret file
+  audiencesJetons = ["configmagic"];  # the same one for `configmagic login`
+  anciensNoms.hub = ["hub.example.org"];
+};
+```
+
+The flake takes `nixpkgs` as an input; in your flake, `inputs.configmagic.inputs.nixpkgs.follows = "nixpkgs";` keeps yours.
+
 ### Running both for a while
 
 The hub can run beside the separate sites, on the same repositories, lists and administrators' file, under its own name only (leave `anciensNoms` and `reprendre` unset).
