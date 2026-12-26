@@ -71,6 +71,12 @@ func TestHubPaths(t *testing.T) {
 	if w := ask("/app/manifest.webmanifest", "", ""); w.Code != 200 || !strings.Contains(w.Body.String(), `"display":"standalone"`) || !strings.Contains(w.Body.String(), `"src":"data:image/svg+xml;base64,`) {
 		t.Errorf("manifest: %d %.200s", w.Code, w.Body)
 	}
+	// an app's "/admin/f/<project>" leads to the project's page, not to one that cannot load
+	for path, want := range map[string]string{"/admin/f/essai": "/app/essai/admin/", "/admin/f/nope": "/admin/"} {
+		if w := ask(path, "boss@example.org", ""); w.Code != 302 || w.Header().Get("Location") != want {
+			t.Errorf("%s: %d %q, want %q", path, w.Code, w.Header().Get("Location"), want)
+		}
+	}
 	// after signing in, back to a page of the hub or of a named website, nowhere else
 	for back, want := range map[string]int{"%2Ff%2Fessai%2Fhome": 302, "https%3A%2F%2Fwww.example.org%2F": 302, "%2F%2Fevil.example.org%2F": 400, "https%3A%2F%2Fevil.example.org%2F": 400, "%2F%5Cevil.example.org": 400, "evil": 400, "": 400} {
 		if w := ask("/site/login?back="+back, "boss@example.org", ""); w.Code != want {

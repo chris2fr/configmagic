@@ -291,8 +291,14 @@ func (s *Server) adminByName(inner http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		name := strings.Trim(r.URL.Path, "/")
 		if r.Method == http.MethodGet && name != "" && projectPage("/"+name) {
-			if _, err := s.repoFile(s.fullName(name)); err == nil {
-				http.Redirect(w, r, s.adminPath(name), http.StatusFound)
+			// earlier apps added the project's whole address, /f/<project>
+			bare, served := strings.CutPrefix(name, "f/")
+			if _, err := s.repoFile(s.fullName(bare)); err == nil {
+				http.Redirect(w, r, s.adminPath(bare), http.StatusFound)
+				return
+			}
+			if served { // the page under this address could not find its data
+				http.Redirect(w, r, "/admin/", http.StatusFound)
 				return
 			}
 		}

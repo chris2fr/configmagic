@@ -19,11 +19,13 @@ func adminPage(remote string) string {
 	if err != nil || !teamHost(u.Host) {
 		return ""
 	}
-	name := strings.Trim(u.EscapedPath(), "/")
+	// a hub serves its projects at /f/<name>; the administration goes by the name alone
+	name := strings.TrimPrefix(strings.Trim(u.EscapedPath(), "/"), "f/")
 	if name == "" {
 		return ""
 	}
-	return adminSite + name
+	// Project Admin's page on the hub: /app/<project>/admin/
+	return strings.TrimSuffix(adminSite, "/admin/") + "/app/" + name + "/admin/"
 }
 
 // AdminUIURL is the administration page of the project in dir.

@@ -162,7 +162,7 @@ func explainDenied(rawURL, output string) *AccessError {
 	if err != nil || u.Host == "" {
 		return nil
 	}
-	project := strings.Trim(u.Path, "/")
+	project := strings.TrimPrefix(strings.Trim(u.Path, "/"), "f/")
 	if h := u.Hostname(); project == "" && net.ParseIP(h) == nil && h != "localhost" {
 		project = strings.Split(h, ".")[0] // one project per sub-domain, as in configmagic.configmagic.com
 	}
