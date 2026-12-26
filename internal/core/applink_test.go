@@ -68,8 +68,8 @@ func TestStartLinkOfProjectHere(t *testing.T) {
 
 // The hub's own address, or a connect link, asks to sign in there; nothing is cloned.
 func TestConnectLink(t *testing.T) {
-	want := AppLink{Action: "connect", URL: "https://hub.configmagic.com"}
-	for _, raw := range []string{"configmagic://hub.configmagic.com", "configmagic://hub.configmagic.com/", "configmagic://connect?server=https%3A%2F%2Fhub.configmagic.com"} {
+	want := AppLink{Action: "connect", URL: "https://configmagic.com"}
+	for _, raw := range []string{"configmagic://configmagic.com", "configmagic://configmagic.com/", "configmagic://connect?server=https%3A%2F%2Fconfigmagic.com"} {
 		if l, err := ParseAppLink(raw); err != nil || l != want {
 			t.Errorf("%s: %+v %v", raw, l, err)
 		}

@@ -4,7 +4,7 @@ An AI assistant, or a script, can work in **one** Hub project for a short time w
 
 ## 1. Make a key
 
-Open the [administration site](https://hub.configmagic.com/admin/), choose the project, and under **Access keys** pick:
+Open the [administration site](https://configmagic.com/admin/), choose the project, and under **Access keys** pick:
 
 - **Read only** unless the agent has to change something;
 - the shortest life that will do: 1 hour, 1 day or 7 days;
@@ -18,10 +18,10 @@ A key is a password. Put it in the agent’s **secret store** or an environment 
 
 ## 3. What the agent does with it
 
-The agent needs [Fossil](https://fossil-scm.org) and the address `https://hub.configmagic.com/f/NAME`. With the key in `CM_KEY`:
+The agent needs [Fossil](https://fossil-scm.org) and the address `https://configmagic.com/f/NAME`. With the key in `CM_KEY`:
 
 ```bash
-fossil clone --httpauth "key:$CM_KEY" https://hub.configmagic.com/f/NAME NAME.fossil
+fossil clone --httpauth "key:$CM_KEY" https://configmagic.com/f/NAME NAME.fossil
 ```
 
 The clone holds everything the key may read: files, wiki, tickets and forum.
@@ -37,7 +37,7 @@ fossil wiki export "Page name" -R NAME.fossil
 To read one file without cloning:
 
 ```bash
-curl -fsS -u "key:$CM_KEY" "https://hub.configmagic.com/f/NAME/raw/README.md?ci=trunk"
+curl -fsS -u "key:$CM_KEY" "https://configmagic.com/f/NAME/raw/README.md?ci=trunk"
 ```
 
 With a **write** key, it changes its copy and sends the changes back. For a wiki page:

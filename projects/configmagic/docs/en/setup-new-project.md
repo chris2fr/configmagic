@@ -88,7 +88,7 @@ Sign-out link: when applying the skin, use `--sso-logout /logout` (the project h
 
 ## 8. The administration site
 
-Open `https://hub.configmagic.com/admin/`, pick `<name>`:
+Open `https://configmagic.com/admin/`, pick `<name>`:
 
 - **Users**: check that the first administrator is there with the right `s`; create other accounts if you want them before first sign-in. A generated password is shown once.
 - **Appearance**: choose the default language and **Apply the multilingual skin** if you have not done it in step 2.

@@ -242,8 +242,8 @@ func TestSkinPagesHaveNoScriptError(t *testing.T) {
 		t.Fatalf("%v %s", err, out)
 	}
 	for _, page := range []string{"/wiki?name=index", "/timeline"} {
-		cmd := exec.Command("fossil", "http", repo, "--localauth", "--nossl", "--ipaddr", "127.0.0.1", "--baseurl", "https://hub.configmagic.com/f/p")
-		cmd.Stdin = strings.NewReader("GET " + page + " HTTP/1.0\r\nHost: hub.configmagic.com\r\n\r\n")
+		cmd := exec.Command("fossil", "http", repo, "--localauth", "--nossl", "--ipaddr", "127.0.0.1", "--baseurl", "https://configmagic.com/f/p")
+		cmd.Stdin = strings.NewReader("GET " + page + " HTTP/1.0\r\nHost: configmagic.com\r\n\r\n")
 		out, err := cmd.Output()
 		if err != nil {
 			t.Fatalf("%s: %v", page, err)

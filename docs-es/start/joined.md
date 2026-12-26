@@ -1,6 +1,6 @@
 # Acabo de llegar
 
-No necesita instalar nada para leer y mejorar un proyecto. Solo un navegador y la dirección del proyecto, que le da la persona que lo lleva (por ejemplo `https://hub.configmagic.com/f/sviatlana`).
+No necesita instalar nada para leer y mejorar un proyecto. Solo un navegador y la dirección del proyecto, que le da la persona que lo lleva (por ejemplo `https://configmagic.com/f/sviatlana`).
 
 ![Cuatro pasos con un navegador: iniciar sesión, leer, editar la wiki, abrir un ticket](../img/diagram-join.svg)
 

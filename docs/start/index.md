@@ -18,7 +18,7 @@ Not sure which part to use? See [What each part can do](../features.md).
 
 ## The picture in one minute
 
-1. A project lives on a **server** (for example `https://hub.configmagic.com/f/sviatlana`). People sign in once with the team's single sign-on.
+1. A project lives on a **server** (for example `https://configmagic.com/f/sviatlana`). People sign in once with the team's single sign-on.
 2. In a **browser** you can read it and edit its **wiki** and **tickets**. That is all most people need.
 3. If you also want the **files** (configuration, scripts, documents), the ConfigMagic **app** copies the project to your computer. You change files, **Commit** (save a version with a message), then **Sync** (exchange changes with the server).
 4. History is never lost: every version is kept, and you can go back to any of them.

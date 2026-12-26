@@ -19,7 +19,7 @@ The apps are not code-signed yet, which is why the warnings appear. The download
 
 ## The window
 
-The start screen holds the projects in folder tabs: **Local** (this computer’s, each saying whether it syncs with a Hub project and how), **Public**, **Protected** and **Private** (the Hub’s; the last two once signed in). Each tab has what you can do there: **New project**, **Open Folder**, **Import File**, **Clone by address**, **Ask for a new project**. Above them is the Hub the app works with (hub.configmagic.com unless you change it). At the top right, the gear is **ConfigMagic Settings** and the person is **My account** (your projects and useful links). Until you sign in, a large **Log in to Hub** button is shown; the app works without it, better with it. Pointing at a button says what it does in the bar at the bottom.
+The start screen holds the projects in folder tabs: **Local** (this computer’s, each saying whether it syncs with a Hub project and how), **Public**, **Protected** and **Private** (the Hub’s; the last two once signed in). Each tab has what you can do there: **New project**, **Open Folder**, **Import File**, **Clone by address**, **Ask for a new project**. Above them is the Hub the app works with (configmagic.com unless you change it). At the top right, the gear is **ConfigMagic Settings** and the person is **My account** (your projects and useful links). Until you sign in, a large **Log in to Hub** button is shown; the app works without it, better with it. Pointing at a button says what it does in the bar at the bottom.
 
 A project has a start screen too: its views (tickets, wiki, files, history and so on, [below](#what-local-and-remote-show)) ; the project’s name leads back to it. The **gear** at the top right opens the project’s settings, with the tabs **General**, **Project Admin**, **Sync** and **Local settings**, with the **sync** icon beside it, and **← ConfigMagic** at the top left. At the top, **Remote** is the project on the server and **Local** the copy on this computer (a project opens on **Remote**). A project that is only on the server has **Clone** on its **Local** tab; one that has no server has **Link with Hub** on its **Remote** tab. **Open folder with**, to use another program for this project’s folder, is in the **Local settings** tab.
 
@@ -31,7 +31,7 @@ On the start screen, one list opens the projects cloned on this computer; a seco
 
 If the project is behind the team's sign-in, **sign in once first**: the large **Log in to Hub** button on the start screen, and approve in the browser. One sign-in serves all of ConfigMagic's sites. For another server, open **Another server** there.
 
-Your projects on the server are listed under **Public**, **Protected** and **Private** once you have signed in ([what the three mean](../admin/site.md#private-protected-or-public)). A project that is only on the server offers, on its **Local** tab, **Clone** and **Open existing .fossil file**, for a copy of it you already have; a file that turns out to be another project is added without a server address. To clone by address instead, type the project's name first: the address below is filled in for you (`https://hub.configmagic.com/f/` followed by the name, for instance `https://hub.configmagic.com/f/sviatlana`). Names become plain lower-case file names (letters, digits, `.` `_` `-`). To clone from another server, edit the address, or change the Hub in **Settings → Hub-Wide Settings → Hub domain name**. Then **Clone**; the project appears in the list.
+Your projects on the server are listed under **Public**, **Protected** and **Private** once you have signed in ([what the three mean](../admin/site.md#private-protected-or-public)). A project that is only on the server offers, on its **Local** tab, **Clone** and **Open existing .fossil file**, for a copy of it you already have; a file that turns out to be another project is added without a server address. To clone by address instead, type the project's name first: the address below is filled in for you (`https://configmagic.com/f/` followed by the name, for instance `https://configmagic.com/f/sviatlana`). Names become plain lower-case file names (letters, digits, `.` `_` `-`). To clone from another server, edit the address, or change the Hub in **Settings → Hub-Wide Settings → Hub domain name**. Then **Clone**; the project appears in the list.
 
 If a project’s folder or repository file disappears from your computer, open the project and go to its **Remote** tab. **Restore from the file** opens the folder again from the repository file when that is still there (with what you had not sent yet); else **Clone from server** fetches the project again.
 
@@ -43,9 +43,9 @@ On the **Remote** tab of a project that has no server yet, press **Link with Hub
 
 **The other way round.** For a project you started on your machine, open it, then under **gear → Sync** press **Create it on the server…**, and once it exists press **Push**: everything is sent. The project must be new on the server: Fossil refuses to send a project to a server project that has a different identity. To work on a project that already exists there, clone it instead.
 
-**Project Admin** has **Accounts**, **Access requests** and, for administrators, **Open in hub.configmagic.com/admin**. **Sync** has how the project syncs by itself, its address on the server, and **Push** and **Pull**.
+**Project Admin** has **Accounts**, **Access requests** and, for administrators, **Open in configmagic.com/admin**. **Sync** has how the project syncs by itself, its address on the server, and **Push** and **Pull**.
 
-**The server address.** **Sync** asks only for the project’s name on the server: the rest is made from the Hub’s domain name (**Settings → Hub-Wide Settings**, hub.configmagic.com unless you change it). Type a name and press **Set remote**.
+**The server address.** **Sync** asks only for the project’s name on the server: the rest is made from the Hub’s domain name (**Settings → Hub-Wide Settings**, configmagic.com unless you change it). Type a name and press **Set remote**.
 
 If you already have a project on your computer, use the **Open Folder** tab for a folder, or **Import File** for a `.fossil` file.
 
@@ -117,7 +117,7 @@ The interface is in English, French, Russian and, from version 0.3.0 on the desk
 
 **The project's look.** The ConfigMagic skin is applied from two places (preview first, restore any time): **gear → Local settings → Skin** changes the repository file on your computer only, and **gear → General → Skin**, for administrators, changes the project on the server for everyone. See [Skins](../admin/skins.md).
 
-**Managing people.** If your administrator has set it up, **gear → Project Admin → Accounts** lists who has an account, creates one, changes rights, gives a new password or deletes it, from the app itself. The administration site is `https://hub.configmagic.com/admin`, or `/admin` on the Hub named in **Settings** ([Administration site](../admin/site.md#from-the-desktop-app-and-the-browser-gui)). **gear → Project Admin → Access requests** lists who is waiting to get in, to accept or refuse. **Open in hub.configmagic.com/admin** shows the project on that site.
+**Managing people.** If your administrator has set it up, **gear → Project Admin → Accounts** lists who has an account, creates one, changes rights, gives a new password or deletes it, from the app itself. The administration site is `https://configmagic.com/admin`, or `/admin` on the Hub named in **Settings** ([Administration site](../admin/site.md#from-the-desktop-app-and-the-browser-gui)). **gear → Project Admin → Access requests** lists who is waiting to get in, to accept or refuse. **Open in configmagic.com/admin** shows the project on that site.
 
 **"Access denied" when I clone or sync.** The server answered, but not for you. The app shows who it saw (your e-mail and Fossil account, from your sign-in), what was refused (read, copy, send changes) and a ready-made request. **Copy the request** and send it to the person who runs that server; they add you in the [administration site](../admin/site.md). If instead it says the sign-in was not accepted, use **My account** again, and check your Fossil password if you keep one.
 
@@ -137,7 +137,7 @@ The app looks for a newer release once a day (this can be switched off in **Sett
 
 ## In the browser
 
-`https://hub.configmagic.com/app/` (from v0.4.6) is the same interface for your projects on the Hub, with nothing to install: the **Remote** side and **Chat**. What needs a copy on your computer is not there.
+`https://configmagic.com/app/` (from v0.4.6) is the same interface for your projects on the Hub, with nothing to install: the **Remote** side and **Chat**. What needs a copy on your computer is not there.
 
 ## What Local and Remote show
 

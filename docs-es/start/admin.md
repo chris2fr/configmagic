@@ -7,7 +7,7 @@ Para miembros del equipo técnico y administradores. Todo lo que hace la aplicac
 ## Chuleta
 
 ```bash
-configmagic clone https://hub.configmagic.com/f/sviatlana sviatlana   # copiar un proyecto aquí
+configmagic clone https://configmagic.com/f/sviatlana sviatlana   # copiar un proyecto aquí
 cd sviatlana
 configmagic status                  # qué cambió
 configmagic diff                    # ver los cambios

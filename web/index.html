@@ -352,7 +352,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   </div>
   <div class="actions browser"><button id="inbrowser" hidden>Open in browser</button></div>
   </div>
-  <p id="sitelinks" class="muted sites-row side-sites"><a href="https://www.configmagic.com/" data-site="site-www">www</a> | <a href="https://hub.configmagic.com/hub/" data-site="site-fossil">Hub</a> | <a href="https://hub.configmagic.com/admin/" data-site="site-admin">Admin</a> | <a href="https://hub.configmagic.com/console/" data-site="site-console">Console</a> | <a href="https://resdigita.com/" data-site="site-editor">resdigita.com</a></p>
+  <p id="sitelinks" class="muted sites-row side-sites"><a href="https://www.configmagic.com/" data-site="site-www">www</a> | <a href="https://configmagic.com/hub/" data-site="site-fossil">Hub</a> | <a href="https://configmagic.com/admin/" data-site="site-admin">Admin</a> | <a href="https://configmagic.com/console/" data-site="site-console">Console</a> | <a href="https://resdigita.com/" data-site="site-editor">resdigita.com</a></p>
 </main>
 </div>
 <div id="statusbar" aria-hidden="true"></div>
@@ -395,8 +395,8 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <p class="hint">What applies to the whole Hub (its administrators, requests for new projects, the skin of all projects) is managed on its administration pages.</p>
   <div class="row"><button type="button" id="s-openadmin">Open the Hub’s administration</button></div>
   <label for="s-hub">Hub domain name (optional)</label>
-  <input id="s-hub" placeholder="hub.configmagic.com" autocapitalize="off" spellcheck="false">
-  <p class="hint">The ConfigMagic Hub you use; every address is made from this name. Empty uses hub.configmagic.com.</p>
+  <input id="s-hub" placeholder="configmagic.com" autocapitalize="off" spellcheck="false">
+  <p class="hint">The ConfigMagic Hub you use; every address is made from this name. Empty uses configmagic.com.</p>
   </div>
   <div class="row end"><button id="s-cancel">Cancel</button><button class="primary" id="s-save">Save</button></div>
 </dialog>
@@ -432,7 +432,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <p id="about-version" class="muted"></p>
   <p>A shareable notebook for your projects, built on Fossil. Note where your secrets are kept, never the secrets themselves.</p>
   <p><a href="https://www.configmagic.com/" id="about-site">www.configmagic.com</a> · <a href="https://www.configmagic.com/sites/" id="about-sites">The ConfigMagic sites</a></p>
-  <p class="muted sites-row"><a href="https://www.configmagic.com/" data-site="site-www">www</a> | <a href="https://hub.configmagic.com/hub/" data-site="site-fossil">Hub</a> | <a href="https://hub.configmagic.com/admin/" data-site="site-admin">Admin</a> | <a href="https://hub.configmagic.com/console/" data-site="site-console">Console</a> | <a href="https://resdigita.com/" data-site="site-editor">resdigita.com</a></p>
+  <p class="muted sites-row"><a href="https://www.configmagic.com/" data-site="site-www">www</a> | <a href="https://configmagic.com/hub/" data-site="site-fossil">Hub</a> | <a href="https://configmagic.com/admin/" data-site="site-admin">Admin</a> | <a href="https://configmagic.com/console/" data-site="site-console">Console</a> | <a href="https://resdigita.com/" data-site="site-editor">resdigita.com</a></p>
   <div class="row end"><button type="button" id="about-update">Check for updates now</button><button class="primary" id="about-close">Close</button></div>
 </dialog>
 <div id="msg" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -1906,7 +1906,7 @@ const select = guard(async (name, keep) => {
     <p class="muted">${t('Neither button touches anything on the server.')}</p>
     <div class="row"><button type="button" id="droplist">${t('Remove from the list')}</button><button type="button" id="delcopy">${t('Delete the local copy…')}</button></div>
 `, `    <div id="remote-admin">
-    <div class="row subnav" role="group" aria-label="Remote"><button type="button" data-remote="accounts">Accounts</button><button type="button" data-remote="requests">${t('Access requests')}<b class="mark" id="mark-requests"></b></button><button type="button" id="adminui" title="This project on the administration site: people and access" hidden>Open in hub.configmagic.com/admin</button></div>
+    <div class="row subnav" role="group" aria-label="Remote"><button type="button" data-remote="accounts">Accounts</button><button type="button" data-remote="requests">${t('Access requests')}<b class="mark" id="mark-requests"></b></button><button type="button" id="adminui" title="This project on the administration site: people and access" hidden>Open in configmagic.com/admin</button></div>
     <div class="row" id="acrow" hidden><label for="acproj">Project on the administration site</label><select id="acproj"></select></div>
     <section class="pane" id="remote-accounts">
     <h2>Accounts</h2>
@@ -2024,7 +2024,7 @@ const select = guard(async (name, keep) => {
   $('publishnew').onclick = guard(async () => {
     const address = ((await api('remote', { group: name })).text.match(/https?:\/\/\S+/) || [''])[0];
     const wanted = $('rname').value.trim() || slug(name);
-    if (address && !hubPrefix(address, hub)) { openURL('https://hub.configmagic.com/admin/permissions/new?project=' + encodeURIComponent(nameOf(address))); return; }
+    if (address && !hubPrefix(address, hub)) { openURL('https://configmagic.com/admin/permissions/new?project=' + encodeURIComponent(nameOf(address))); return; }
     const w = bound ? null : window.open('', '_blank');
     try {
       const r = await api('askcreate', { group: name, name: wanted }, true);
@@ -2172,7 +2172,7 @@ function wireSkin(x, on) {
   info();
 }
 // how address starts on the server at hub: with its name, or with the one it had ('' if neither)
-const hubPrefix = (address, hub) => [hub, ...(hub === 'https://hub.configmagic.com/f/' ? ['https://fossil.configmagic.com/'] : [])].find(p => address.startsWith(p)) || '';
+const hubPrefix = (address, hub) => [hub, ...(hub === 'https://configmagic.com/f/' ? ['https://fossil.configmagic.com/'] : [])].find(p => address.startsWith(p)) || '';
 // The server's copy is reached through the administration site, for those who administer it:
 // {project}, or {why} not.
 async function serverProject(name, hub) {
@@ -2376,7 +2376,7 @@ document.addEventListener('input', e => {
   x.value = v; x.setSelectionRange(at, at);
 }, true);
 // Clone: the name comes first; the address starts as server + slug(name) until typed over.
-let cloneBase = 'https://hub.configmagic.com/f/', urlTouched = false, nameTouched = false;
+let cloneBase = 'https://configmagic.com/f/', urlTouched = false, nameTouched = false;
 const slug = (n) => n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9._]+/g, '-').replace(/^[-.]+|[-.]+$/g, '');
 function resetClone() { $('clonename').value = ''; $('cloneurl').value = cloneBase; urlTouched = nameTouched = false; }
 // which Hub the app works with, said on the start screen
@@ -2443,7 +2443,7 @@ if (bound) {
 }
 for (const b of $('addtabs').children) b.onclick = () => ACTIONS[b.dataset.add]();
 const PROJ = {
-  hubnew: () => openURL('https://hub.configmagic.com/admin/permissions/new'), // nothing is made here
+  hubnew: () => openURL('https://configmagic.com/admin/permissions/new'), // nothing is made here
   localnew: () => showNewProject(),
   sethub: async () => { await openSettings(); settingsTab('hub'); $('s-hub').focus(); },
   setroot: async () => { await openSettings(); $('s-root').focus(); },
@@ -2640,8 +2640,8 @@ const ACTIONS = {
   'lang-en': () => setLang('en'), 'lang-fr': () => setLang('fr'), 'lang-ru': () => setLang('ru'), 'lang-ar': () => setLang('ar'), 'lang-es': () => setLang('es'),
   'theme-system': () => setTheme('system'), 'theme-light': () => setTheme('light'), 'theme-dark': () => setTheme('dark'),
   docs: () => openURL(SITE + lang + '/'), sites: () => openURL(SITE + lang + '/sites/'),
-  'site-admin': async () => { let u = ''; try { u = (await api('prefs')).admin_site || ''; } catch (e) {} openURL(/^https:\/\//.test(u) ? u : 'https://hub.configmagic.com/admin/'); },
-  'site-www': () => openURL('https://www.configmagic.com/'), 'site-public': () => openURL('https://hub.configmagic.com/public/'), 'site-fossil': () => openURL('https://hub.configmagic.com/hub/'),  'site-access': () => openURL('https://hub.configmagic.com/admin/permissions'), 'site-console': () => openURL('https://hub.configmagic.com/console/'), 'site-editor': () => openURL('https://resdigita.com/'), 'site-new': () => openURL('https://hub.configmagic.com/admin/permissions/new'), 'site-project': () => openURL('https://configmagic.configmagic.com/'), source: () => openURL(SRC),
+  'site-admin': async () => { let u = ''; try { u = (await api('prefs')).admin_site || ''; } catch (e) {} openURL(/^https:\/\//.test(u) ? u : 'https://configmagic.com/admin/'); },
+  'site-www': () => openURL('https://www.configmagic.com/'), 'site-public': () => openURL('https://configmagic.com/public/'), 'site-fossil': () => openURL('https://configmagic.com/hub/'),  'site-access': () => openURL('https://configmagic.com/admin/permissions'), 'site-console': () => openURL('https://configmagic.com/console/'), 'site-editor': () => openURL('https://resdigita.com/'), 'site-new': () => openURL('https://configmagic.com/admin/permissions/new'), 'site-project': () => openURL('https://configmagic.configmagic.com/'), source: () => openURL(SRC),
 };
 const doAction = a => guard(async () => { if (ACTIONS[a]) await ACTIONS[a](); })();
 function setTheme(v) { localStorage.setItem('cm_theme', v); applyTheme(v); }
@@ -3005,7 +3005,7 @@ async function openSignin(address) {
   siDefaults = v.defaults || {};
   // asked to sign in somewhere else than one of the team's sites: show those fields
   let host = ''; try { host = new URL(address || cloneBase).host; } catch (e) {}
-  const team = [siDefaults.server, 'https://hub.configmagic.com/admin/'].some(u => { try { return new URL(u).host === host; } catch (e) { return false; } });
+  const team = [siDefaults.server, 'https://configmagic.com/admin/'].some(u => { try { return new URL(u).host === host; } catch (e) { return false; } });
   if (host && !team) { $('si-address').value = address || cloneBase; $('si-other').open = true; }
   else if (!$('si-address').value) $('si-address').value = siDefaults.server || '';
   siFillFor($('si-address').value);

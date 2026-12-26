@@ -15,7 +15,7 @@ The Android app has been installed and used on real phones ([how to install it](
 
 ## Read and edit wiki and tickets
 
-Open your project's address (for example `https://hub.configmagic.com/f/sviatlana`) in the phone's browser and sign in. Fossil's own pages work on a small screen: timeline, wiki, tickets, files. Add the page to your home screen from the browser menu for one-tap access.
+Open your project's address (for example `https://configmagic.com/f/sviatlana`) in the phone's browser and sign in. Fossil's own pages work on a small screen: timeline, wiki, tickets, files. Add the page to your home screen from the browser menu for one-tap access.
 
 ## Administering a server
 

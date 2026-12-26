@@ -70,7 +70,7 @@ En las tablas, **Sí** significa que lo hace, **En parte** se explica en la nota
 | Reglas de seguridad (no se puede quitar el último administrador; solo los administradores globales tocan las cuentas de configuración) | No | Las aplica el sitio de administración | Sí | Las aplica el sitio de administración |
 | Registro de auditoría de cada cambio | No | Lo anota el sitio de administración | Sí | Lo anota el sitio de administración |
 
-**Escritorio y cuentas:** **engranaje → Administración del Hub → Cuentas** y **→ Solicitudes de acceso** funcionan a través del sitio de administración, porque las cuentas están en el servidor. Es `https://hub.configmagic.com/admin` salvo que los **Ajustes** nombren otro; inicie sesión una vez con el botón **Mi cuenta** (o `configmagic login`). Solo funciona cuando la puerta de acceso del sitio acepta el token de esa sesión; si no, la aplicación lo dice.
+**Escritorio y cuentas:** **engranaje → Administración del Hub → Cuentas** y **→ Solicitudes de acceso** funcionan a través del sitio de administración, porque las cuentas están en el servidor. Es `https://configmagic.com/admin` salvo que los **Ajustes** nombren otro; inicie sesión una vez con el botón **Mi cuenta** (o `configmagic login`). Solo funciona cuando la puerta de acceso del sitio acepta el token de esa sesión; si no, la aplicación lo dice.
 
 ## Su uso
 

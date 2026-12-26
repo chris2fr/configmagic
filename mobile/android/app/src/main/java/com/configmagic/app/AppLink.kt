@@ -17,7 +17,7 @@ fun appLinkAddress(raw: String): String? {
     if (slashes && '.' in host && '?' !in host && '#' !in host) {
         if ('?' in rest || '#' in rest) return null
         // the hub's own address alone asks the desktop app to sign in: it names no project
-        if (rest.trimEnd('/') == "hub.configmagic.com") return null
+        if (rest.trimEnd('/') == "configmagic.com") return null
         return plainHttps("https://" + rest.trimEnd('/'))
     }
     if (rest.substringBefore('?').trim('/') != "clone") return null
@@ -47,7 +47,7 @@ fun projectBase(cloneUrl: String?, hub: String, name: String): String {
         ?: (hub.trimEnd('/') + "/" + name.split("/").joinToString("/") { java.net.URLEncoder.encode(it, "UTF-8").replace("+", "%20") })
     val u = java.net.URL(address)
     // ConfigMagic Hub serves the folder "fossil" as part of /f itself
-    val hubbed = u.host == "hub.configmagic.com"
+    val hubbed = u.host == "configmagic.com"
     val folder = if (hubbed) "fossil" else u.host.substringBefore('.')
     val under = if (hubbed) "/f/" else "/"
     if (name.startsWith("$folder/") && u.path.startsWith("$under$folder/")) {

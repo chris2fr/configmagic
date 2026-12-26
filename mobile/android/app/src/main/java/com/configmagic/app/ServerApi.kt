@@ -13,9 +13,9 @@ import java.net.URL
  * "sign in first". Called off the main thread.
  */
 object ServerApi {
-    private const val DEFAULT_HUB = "https://hub.configmagic.com/f/"
-    private const val OWN_ADMIN = "https://hub.configmagic.com/admin"
-    private const val OWN_REQUEST = "https://hub.configmagic.com/admin/permissions"
+    private const val DEFAULT_HUB = "https://configmagic.com/f/"
+    private const val OWN_ADMIN = "https://configmagic.com/admin"
+    private const val OWN_REQUEST = "https://configmagic.com/admin/permissions"
     private const val LATEST = "https://api.github.com/repos/chris2fr/configmagic/releases/latest"
 
     private class Answer(val code: Int, val type: String, val body: String) {
@@ -55,7 +55,7 @@ object ServerApi {
         return "https://" + u.authority
     }
 
-    private fun ownSite(address: String) = URL(address).host.endsWith(".configmagic.com")
+    private fun ownSite(address: String) = URL(address).host.let { it == "configmagic.com" || it.endsWith(".configmagic.com") }
 
     /** The person's projects on the hub server, as its administration site lists them. */
     fun projects(hubAddress: String?): JSONObject {

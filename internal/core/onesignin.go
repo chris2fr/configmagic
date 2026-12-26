@@ -12,7 +12,7 @@ import (
 // ConfigMagic's own sites share one login service, so a sign-in to one serves them all.
 // Only these names are ever given another site's token, and only one obtained from the
 // login service this program is built for.
-var ownSites = []string{"hub.configmagic.com", "fossil.configmagic.com", "admin.configmagic.com", "acces.configmagic.com"}
+var ownSites = []string{"configmagic.com", "fossil.configmagic.com", "admin.configmagic.com", "acces.configmagic.com"}
 
 // siblings are the other sites whose sign-in may serve host.
 func siblings(host string) []string {

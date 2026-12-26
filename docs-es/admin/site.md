@@ -161,7 +161,7 @@ Indique al sitio dónde se sirve cada proyecto y la página muestra dos enlaces 
 
 ```sh
 configmagic-server admin --repos /var/fossil \
-  --project-url 'fossil/*=https://hub.configmagic.com/*' \
+  --project-url 'fossil/*=https://configmagic.com/*' \
   --project-url 'terrafrik=https://terrafrik.configmagic.com/'
 ```
 

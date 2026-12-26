@@ -2,23 +2,23 @@
 
 ConfigMagic fait tourner un site web et un serveur sous `configmagic.com`. Cette page dit où se trouve quoi.
 
-Le serveur, `hub.configmagic.com`, est un seul programme, `configmagic-hub` ([le programme serveur](admin/server.md)), avec une seule connexion pour tout ce qu’il sert.
+Le serveur, `configmagic.com`, est un seul programme, `configmagic-hub` ([le programme serveur](admin/server.md)), avec une seule connexion pour tout ce qu’il sert.
 
 | Adresse | Ce que c’est | Qui s’en sert |
 |---|---|---|
 | [www.configmagic.com](https://www.configmagic.com/) | Cette documentation, construite avec MkDocs (le hub la sert aussi, à `/www/`, ou [un site fait des fichiers du projet propre au Hub](admin/server.md#site-project)) | Tout le monde |
-| [hub.configmagic.com](https://hub.configmagic.com/hub/) | La liste de vos projets ; chacun est à `/f/<nom>/` | Les personnes ayant accès à un projet |
-| [hub.configmagic.com/public/](https://hub.configmagic.com/public/) | Les projets que tout le monde peut lire, sans connexion | Tout le monde |
-| `hub.configmagic.com/admin` | L’[administration](admin/site.md) : comptes, e-mails autorisés, demandes de permissions et habillages, pour chaque projet | Les administrateurs de projet |
-| `hub.configmagic.com/admin/permissions` | Demander l’accès à un projet, ou un nouveau projet | Toute personne connectée |
-| `hub.configmagic.com/console/` | Modifier les fichiers d’un projet dans un navigateur, sur une copie de travail commune à ceux qui peuvent y écrire ; elle reprend toutes les 15 minutes les validations des autres quand elle n’a rien de non validé | Les personnes qui peuvent écrire dans un projet |
+| [configmagic.com](https://configmagic.com/hub/) | La liste de vos projets ; chacun est à `/f/<nom>/` | Les personnes ayant accès à un projet |
+| [configmagic.com/public/](https://configmagic.com/public/) | Les projets que tout le monde peut lire, sans connexion | Tout le monde |
+| `configmagic.com/admin` | L’[administration](admin/site.md) : comptes, e-mails autorisés, demandes de permissions et habillages, pour chaque projet | Les administrateurs de projet |
+| `configmagic.com/admin/permissions` | Demander l’accès à un projet, ou un nouveau projet | Toute personne connectée |
+| `configmagic.com/console/` | Modifier les fichiers d’un projet dans un navigateur, sur une copie de travail commune à ceux qui peuvent y écrire ; elle reprend toutes les 15 minutes les validations des autres quand elle n’a rien de non validé | Les personnes qui peuvent écrire dans un projet |
 
 Tous commencent par la même barre : les liens entre ces lieux, celui où vous êtes en gras.
 
 ## Projets et permissions
 
-- Un projet est à `hub.configmagic.com/f/<nom>/`. C’est aussi l’adresse depuis laquelle le cloner.
-- Il faut être sur la liste autorisée du projet, ce qui donne un compte Fossil dans celui-ci. Ses administrateurs gèrent les deux à `hub.configmagic.com/admin/p/<nom>`.
+- Un projet est à `configmagic.com/f/<nom>/`. C’est aussi l’adresse depuis laquelle le cloner.
+- Il faut être sur la liste autorisée du projet, ce qui donne un compte Fossil dans celui-ci. Ses administrateurs gèrent les deux à `configmagic.com/admin/p/<nom>`.
 - Une personne refusée se voit proposer de **demander l’accès** : la demande apparaît chez les administrateurs du projet, qui l’acceptent ou la refusent ([Demandes d’accès](admin/site.md)). Accepter n’envoie aucun e-mail : prévenez la personne.
 
 ## Les anciennes adresses

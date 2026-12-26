@@ -1,7 +1,7 @@
 // Addresses of a ConfigMagic project: which one a page belongs to, and where its other views are.
 'use strict';
 const ConfigMagic = (() => {
-  const DEFAULTS = { fossil: 'https://hub.configmagic.com/f/', admin: 'https://hub.configmagic.com/admin/', console: 'https://hub.configmagic.com/console/' };
+  const DEFAULTS = { fossil: 'https://configmagic.com/f/', admin: 'https://configmagic.com/admin/', console: 'https://configmagic.com/console/' };
   // Fossil's own pages, by the name of the button
   const PAGES = [['home', 'home'], ['tickets', 'reportlist'], ['wiki', 'wcontent'], ['forum', 'forum'], ['files', 'dir?ci=trunk'],
     ['history', 'timeline'], ['branches', 'brlist'], ['tags', 'taglist'], ['chat', 'chat']];

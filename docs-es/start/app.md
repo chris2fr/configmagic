@@ -19,7 +19,7 @@ Las aplicaciones aún no están firmadas, de ahí los avisos. La descarga incluy
 
 ## La ventana
 
-La pantalla de inicio tiene los proyectos en pestañas: **Local** (los de este ordenador, cada uno diciendo si se sincroniza con un proyecto del Hub y cómo), **Público**, **Grupo** y **Privado** (los del Hub; los dos últimos tras iniciar sesión). Cada pestaña tiene lo que se puede hacer en ella: **Proyecto nuevo**, **Abrir carpeta**, **Importar archivo**, **Clonar por dirección**, **Pedir un proyecto nuevo**. Encima está el Hub con el que trabaja la aplicación (hub.configmagic.com salvo que lo cambie). Arriba a la derecha, el engranaje son los **Ajustes de ConfigMagic** y la persona es **Mi cuenta** (sus proyectos y enlaces útiles). Hasta que inicie sesión se muestra un gran botón **Iniciar sesión en el Hub**; la aplicación funciona sin él, y mejor con él. Al apuntar a un botón, la barra de abajo dice lo que hace.
+La pantalla de inicio tiene los proyectos en pestañas: **Local** (los de este ordenador, cada uno diciendo si se sincroniza con un proyecto del Hub y cómo), **Público**, **Grupo** y **Privado** (los del Hub; los dos últimos tras iniciar sesión). Cada pestaña tiene lo que se puede hacer en ella: **Proyecto nuevo**, **Abrir carpeta**, **Importar archivo**, **Clonar por dirección**, **Pedir un proyecto nuevo**. Encima está el Hub con el que trabaja la aplicación (configmagic.com salvo que lo cambie). Arriba a la derecha, el engranaje son los **Ajustes de ConfigMagic** y la persona es **Mi cuenta** (sus proyectos y enlaces útiles). Hasta que inicie sesión se muestra un gran botón **Iniciar sesión en el Hub**; la aplicación funciona sin él, y mejor con él. Al apuntar a un botón, la barra de abajo dice lo que hace.
 
 Un proyecto también tiene pantalla de inicio: sus vistas (tickets, wiki, archivos, historial, etc., [más abajo](#what-local-and-remote-show)); el nombre del proyecto lleva de vuelta a ella. El **engranaje** de arriba a la derecha abre los ajustes del proyecto, con las pestañas **General**, **Project Admin**, **Sincronizar** y **Ajustes locales**, con el icono **sincronizar** al lado, y **← ConfigMagic** arriba a la izquierda. Arriba, **Remoto** es el proyecto en el servidor y **Local** la copia de este ordenador (un proyecto se abre en **Remoto**). Un proyecto que solo está en el servidor tiene **Clonar** en su pestaña **Local**; uno sin servidor tiene **Enlazar con el Hub** en su pestaña **Remoto**. **Abrir carpeta con**, para usar otro programa con la carpeta de este proyecto, está en la pestaña **Ajustes locales**.
 
@@ -31,7 +31,7 @@ En la pantalla de inicio, una lista abre los proyectos clonados en este ordenado
 
 Si el proyecto está detrás del inicio de sesión del equipo, **inicie sesión una vez primero**: el gran botón **Iniciar sesión en el Hub** de la pantalla de inicio, y apruebe en el navegador. Una sesión sirve para todos los sitios de ConfigMagic. Para otro servidor, abra allí **Otro servidor**.
 
-Sus proyectos del servidor aparecen en **Público**, **Grupo** y **Privado** cuando ha iniciado sesión ([qué significan los tres](../admin/site.md#private-protected-or-public)). Un proyecto que solo está en el servidor ofrece, en su pestaña **Local**, **Clonar** y **Abrir un archivo .fossil existente**, para una copia que ya tenga; un archivo que resulte ser de otro proyecto se añade sin dirección de servidor. Para clonar por dirección, escriba antes el nombre del proyecto: la dirección de abajo se rellena sola (`https://hub.configmagic.com/f/` seguido del nombre, por ejemplo `https://hub.configmagic.com/f/sviatlana`). Los nombres pasan a ser nombres de archivo en minúsculas (letras, cifras, `.` `_` `-`). Para clonar de otro servidor, edite la dirección, o cambie de Hub en **Ajustes → Ajustes de todo el Hub → Nombre de dominio del Hub**. Después **Clonar**; el proyecto aparece en la lista.
+Sus proyectos del servidor aparecen en **Público**, **Grupo** y **Privado** cuando ha iniciado sesión ([qué significan los tres](../admin/site.md#private-protected-or-public)). Un proyecto que solo está en el servidor ofrece, en su pestaña **Local**, **Clonar** y **Abrir un archivo .fossil existente**, para una copia que ya tenga; un archivo que resulte ser de otro proyecto se añade sin dirección de servidor. Para clonar por dirección, escriba antes el nombre del proyecto: la dirección de abajo se rellena sola (`https://configmagic.com/f/` seguido del nombre, por ejemplo `https://configmagic.com/f/sviatlana`). Los nombres pasan a ser nombres de archivo en minúsculas (letras, cifras, `.` `_` `-`). Para clonar de otro servidor, edite la dirección, o cambie de Hub en **Ajustes → Ajustes de todo el Hub → Nombre de dominio del Hub**. Después **Clonar**; el proyecto aparece en la lista.
 
 Si la carpeta o el archivo de repositorio de un proyecto desaparece de su ordenador, abra el proyecto y vaya a su pestaña **Remoto**. **Restaurar desde el archivo** vuelve a abrir la carpeta a partir del archivo de repositorio cuando sigue ahí (con lo que aún no había enviado); si no, **Clonar desde el servidor** trae el proyecto de nuevo.
 
@@ -43,9 +43,9 @@ En la pestaña **Remoto** de un proyecto sin servidor, pulse **Enlazar con el Hu
 
 **En sentido contrario.** Para un proyecto empezado en su máquina, ábralo y en **engranaje → Sincronización** pulse **Crearlo en el servidor…**; cuando exista pulse **Enviar**: se manda todo. El proyecto debe ser nuevo en el servidor: Fossil se niega a enviar un proyecto a otro del servidor con distinta identidad. Para trabajar en un proyecto que ya existe allí, clónelo.
 
-**Project Admin** tiene **Cuentas**, **Solicitudes de acceso** y, para administradores, **Abrir en hub.configmagic.com/admin**. **Sincronizar** reúne la sincronización automática, la dirección del proyecto en el servidor, **Enviar** y **Recibir**.
+**Project Admin** tiene **Cuentas**, **Solicitudes de acceso** y, para administradores, **Abrir en configmagic.com/admin**. **Sincronizar** reúne la sincronización automática, la dirección del proyecto en el servidor, **Enviar** y **Recibir**.
 
-**La dirección del servidor.** **Sincronizar** solo pide el nombre del proyecto en el servidor: lo demás se forma a partir del nombre de dominio del Hub (**Ajustes → Ajustes de todo el Hub**, hub.configmagic.com salvo que lo cambie). Escriba un nombre y pulse **Fijar remoto**.
+**La dirección del servidor.** **Sincronizar** solo pide el nombre del proyecto en el servidor: lo demás se forma a partir del nombre de dominio del Hub (**Ajustes → Ajustes de todo el Hub**, configmagic.com salvo que lo cambie). Escriba un nombre y pulse **Fijar remoto**.
 
 Si ya tiene un proyecto en su ordenador, use la pestaña **Abrir carpeta** para una carpeta, o **Importar archivo** para un archivo `.fossil`.
 
@@ -117,7 +117,7 @@ La interfaz está en inglés, francés, ruso, árabe (desde la versión 0.3.0 en
 
 **El aspecto del proyecto.** El tema de ConfigMagic se aplica desde dos sitios (previsualice antes, restaure cuando quiera): **engranaje → Ajustes locales → Tema** cambia solo el archivo de repositorio de su ordenador, y **engranaje → General → Tema**, para administradores, cambia el proyecto del servidor para todos. Vea [Temas](../admin/skins.md).
 
-**Gestionar personas.** Si su administrador lo ha configurado, **engranaje → Project Admin → Cuentas** lista quién tiene cuenta, crea una, cambia permisos, da una contraseña nueva o la elimina, desde la propia aplicación. El sitio de administración es `https://hub.configmagic.com/admin`, o `/admin` en el Hub indicado en los **Ajustes** ([Sitio de administración](../admin/site.md#from-the-desktop-app-and-the-browser-gui)). **engranaje → Project Admin → Solicitudes de acceso** lista quién espera entrar, para aceptar o rechazar. **Abrir en hub.configmagic.com/admin** muestra el proyecto en ese sitio.
+**Gestionar personas.** Si su administrador lo ha configurado, **engranaje → Project Admin → Cuentas** lista quién tiene cuenta, crea una, cambia permisos, da una contraseña nueva o la elimina, desde la propia aplicación. El sitio de administración es `https://configmagic.com/admin`, o `/admin` en el Hub indicado en los **Ajustes** ([Sitio de administración](../admin/site.md#from-the-desktop-app-and-the-browser-gui)). **engranaje → Project Admin → Solicitudes de acceso** lista quién espera entrar, para aceptar o rechazar. **Abrir en configmagic.com/admin** muestra el proyecto en ese sitio.
 
 **«Acceso denegado» al clonar o sincronizar.** El servidor respondió, pero no para usted. La aplicación muestra a quién vio (su correo y cuenta de Fossil, por su sesión), qué se rechazó (leer, copiar, enviar cambios) y una solicitud preparada. **Copie la solicitud** y envíela a quien lleva ese servidor, que le añadirá en el [sitio de administración](../admin/site.md). Si en cambio dice que la sesión no se aceptó, use **Mi cuenta** de nuevo y compruebe su contraseña de Fossil si guarda una.
 
@@ -137,7 +137,7 @@ La aplicación busca una versión nueva una vez al día (se puede desactivar en 
 
 ## En el navegador
 
-`https://hub.configmagic.com/app/` (desde la v0.4.6) es la misma interfaz para sus proyectos del Hub, sin instalar nada: el lado **Remoto** y el **Chat**. Lo que necesita una copia en su equipo no está.
+`https://configmagic.com/app/` (desde la v0.4.6) es la misma interfaz para sus proyectos del Hub, sin instalar nada: el lado **Remoto** y el **Chat**. Lo que necesita una copia en su equipo no está.
 
 ## Lo que muestran Local y Remoto { #what-local-and-remote-show }
 

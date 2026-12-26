@@ -21,7 +21,7 @@ class AppLinkTest {
     @Test
     fun aListedProjectsAddress() {
         val hub = "https://fossil.configmagic.com/"
-        assertEquals("https://hub.configmagic.com/f/essai", projectBase("", "https://hub.configmagic.com/f/", "fossil/essai"))
+        assertEquals("https://configmagic.com/f/essai", projectBase("", "https://configmagic.com/f/", "fossil/essai"))
         assertEquals("https://fossil.configmagic.com/essai", projectBase("", hub, "fossil/essai"))
         assertEquals("https://fossil.configmagic.com/essai", projectBase("https://fossil.configmagic.com/fossil/essai", hub, "fossil/essai"))
         assertEquals("https://fossil.configmagic.com/essai", projectBase("https://fossil.configmagic.com/essai", hub, "fossil/essai"))

@@ -15,7 +15,7 @@ La aplicación Android se ha instalado y usado en teléfonos reales ([cómo inst
 
 ## Leer y editar la wiki y los tickets
 
-Abra la dirección de su proyecto (por ejemplo `https://hub.configmagic.com/f/sviatlana`) en el navegador del teléfono e inicie sesión. Las páginas de Fossil funcionan en una pantalla pequeña: cronología, wiki, tickets, archivos. Añada la página a la pantalla de inicio desde el menú del navegador para abrirla de un toque.
+Abra la dirección de su proyecto (por ejemplo `https://configmagic.com/f/sviatlana`) en el navegador del teléfono e inicie sesión. Las páginas de Fossil funcionan en una pantalla pequeña: cronología, wiki, tickets, archivos. Añada la página a la pantalla de inicio desde el menú del navegador para abrirla de un toque.
 
 ## Administrar un servidor
 

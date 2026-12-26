@@ -33,7 +33,7 @@ ConfigMagic
 │   │   └── Files → Working folder: Files · Add · Commit · Branches & tags
 │   └── The gear’s window
 │       ├── [General] ................ details, skin, this computer
-│       ├── [Project Admin] .......... Accounts · Access requests · Open in hub.configmagic.com/admin
+│       ├── [Project Admin] .......... Accounts · Access requests · Open in configmagic.com/admin
 │       ├── [Sync] ................... auto-sync and its check, server address, Push · Pull
 │       └── [Local settings] ......... repository file, default user, ignored files,
 │                                      open folder with, save a copy, move, use another

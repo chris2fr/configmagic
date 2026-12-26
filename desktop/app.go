@@ -326,7 +326,7 @@ func (a *App) SetPrefs(opener, workRoot, fossilPath, hubDomain string, syncMinut
 // repository and the administration site set in Settings are allowed; the page cannot open arbitrary addresses.
 func (a *App) OpenURL(u string) error {
 	allowed := []string{"https://www.configmagic.com/", "https://resdigita.com/", "https://github.com/chris2fr/configmagic",
-		"https://hub.configmagic.com/public/", "https://hub.configmagic.com/", "https://hub.configmagic.com/admin/", "https://admin.configmagic.com/", "https://fossil.configmagic.com/", "https://acces.configmagic.com/", "https://console.configmagic.com/", "https://configmagic.configmagic.com/"}
+		"https://configmagic.com/public/", "https://configmagic.com/", "https://configmagic.com/admin/", "https://admin.configmagic.com/", "https://fossil.configmagic.com/", "https://acces.configmagic.com/", "https://console.configmagic.com/", "https://configmagic.configmagic.com/"}
 	// the administration site the person set in Settings (plain https only)
 	if u, err := core.AdminSite(); err == nil && strings.HasPrefix(u, "https://") {
 		// its pages, and a project's administration beside it

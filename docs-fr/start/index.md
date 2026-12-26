@@ -18,7 +18,7 @@ Vous ne savez pas quelle partie utiliser ? Voyez [Ce que fait chaque partie](../
 
 ## L'image en une minute
 
-1. Un projet vit sur un **serveur** (par exemple `https://hub.configmagic.com/f/sviatlana`). On s'y connecte une fois avec l'authentification unique de l'équipe.
+1. Un projet vit sur un **serveur** (par exemple `https://configmagic.com/f/sviatlana`). On s'y connecte une fois avec l'authentification unique de l'équipe.
 2. Dans un **navigateur**, on peut le lire et modifier son **wiki** et ses **tickets**. C'est tout ce qu'il faut à la plupart des gens.
 3. Pour avoir aussi les **fichiers** (configuration, scripts, documents), l'**application** ConfigMagic copie le projet sur votre ordinateur. Vous modifiez des fichiers, vous **validez** (Commit : enregistrer une version avec un message), puis vous **synchronisez** (Sync : échanger les changements avec le serveur).
 4. L'historique n'est jamais perdu : chaque version est conservée et on peut revenir à n'importe laquelle.

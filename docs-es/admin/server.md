@@ -81,7 +81,7 @@ Las duraciones como `5m` deben ser de al menos un minuto. Una configuración que
   "emails_dir": "/etc/configmagic/emails",
   "admins": "/etc/configmagic/admins.txt",
   "audit": "/var/log/configmagic/audit.log",
-  "project_urls": ["fossil/*=https://hub.configmagic.com/*"],
+  "project_urls": ["fossil/*=https://configmagic.com/*"],
   "auth": [
     { "type": "header", "header": "X-Forwarded-Email", "trusted_proxies": ["127.0.0.1"] }
   ],

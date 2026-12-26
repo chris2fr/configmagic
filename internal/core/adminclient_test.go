@@ -53,7 +53,7 @@ func TestAdminOp(t *testing.T) {
 	u, _ := url.Parse(srv.URL)
 
 	// ConfigMagic's own site is the default, with ConfigMagic's server
-	if a, err := AdminSite(); err != nil || a != "https://hub.configmagic.com/admin" {
+	if a, err := AdminSite(); err != nil || a != "https://configmagic.com/admin" {
 		t.Fatalf("default: %q %v", a, err)
 	}
 	if err := SetPrefs(Prefs{HubDomain: srv.URL}); err != nil {

@@ -45,7 +45,7 @@ func RepositoryFile(dir string) (string, error) {
 
 // oldServers are names ConfigMagic's server had, which it still answers: existing working
 // copies have them as their remote.
-var oldServers = map[string]string{"fossil.configmagic.com": "hub.configmagic.com"}
+var oldServers = map[string]string{"fossil.configmagic.com": "configmagic.com", "hub.configmagic.com": "configmagic.com"}
 
 // isDefaultServer says whether host is the default server, under its name or an old one.
 func isDefaultServer(host string) bool {

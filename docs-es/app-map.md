@@ -33,7 +33,7 @@ ConfigMagic
 │   │   └── Archivos → Directorio de trabajo: Archivos · Añadir · Confirmar · Ramas y etiquetas
 │   └── La ventana del engranaje
 │       ├── [General] ................ detalles, tema, este ordenador
-│       ├── [Admin. del proyecto] .... Cuentas · Solicitudes de acceso · Abrir en hub.configmagic.com/admin
+│       ├── [Admin. del proyecto] .... Cuentas · Solicitudes de acceso · Abrir en configmagic.com/admin
 │       ├── [Sincronización] ......... sincronización automática y su comprobación, dirección del servidor,
 │       │                              Enviar · Recibir
 │       └── [Ajustes locales] ........ archivo de repositorio, usuario predeterminado, archivos ignorados,

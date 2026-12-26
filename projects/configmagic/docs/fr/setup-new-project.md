@@ -88,7 +88,7 @@ Lien de déconnexion : en appliquant le thème, utilisez `--sso-logout /logout` 
 
 ## 8. Le site d'administration
 
-Ouvrez `https://hub.configmagic.com/admin/`, choisissez `<nom>` :
+Ouvrez `https://configmagic.com/admin/`, choisissez `<nom>` :
 
 - **Utilisateurs** : vérifiez que le premier administrateur y figure avec le droit `s` ; créez d'autres comptes si vous les voulez avant la première connexion. Un mot de passe généré s'affiche une seule fois.
 - **Apparence** : choisissez la langue par défaut et **Appliquer le thème multilingue** si vous ne l'avez pas fait à l'étape 2.

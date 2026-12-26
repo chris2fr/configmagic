@@ -9,7 +9,7 @@
 
   var host = location.hostname;
   // the public website asks the hub; the copy the hub serves at /www/ asks where it is
-  var hub = host === "www.configmagic.com" || host === "configmagic.com" ? "https://hub.configmagic.com"
+  var hub = host === "www.configmagic.com" ? "https://configmagic.com"
     : location.pathname.indexOf("/www/") === 0 ? "" : null;
   if (hub === null) return;
 

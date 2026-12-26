@@ -4,7 +4,7 @@ Un asistente de IA, o un script, puede trabajar en **un** proyecto del Hub duran
 
 ## 1. Crear una clave
 
-Abra el [sitio de administración](https://hub.configmagic.com/admin/), elija el proyecto y en **Claves de acceso** escoja:
+Abra el [sitio de administración](https://configmagic.com/admin/), elija el proyecto y en **Claves de acceso** escoja:
 
 - **Solo lectura**, salvo que el asistente tenga que cambiar algo;
 - la duración más corta que sirva: 1 hora, 1 día o 7 días;
@@ -18,10 +18,10 @@ Una clave es una contraseña. Póngala en el **almacén de secretos** del asiste
 
 ## 3. Qué hace el asistente con ella
 
-El asistente necesita [Fossil](https://fossil-scm.org) y la dirección `https://hub.configmagic.com/f/NAME`. Con la clave en `CM_KEY`:
+El asistente necesita [Fossil](https://fossil-scm.org) y la dirección `https://configmagic.com/f/NAME`. Con la clave en `CM_KEY`:
 
 ```bash
-fossil clone --httpauth "key:$CM_KEY" https://hub.configmagic.com/f/NAME NAME.fossil
+fossil clone --httpauth "key:$CM_KEY" https://configmagic.com/f/NAME NAME.fossil
 ```
 
 El clon contiene todo lo que la clave puede leer: archivos, wiki, tickets y foro.
@@ -37,7 +37,7 @@ fossil wiki export "Nombre de la página" -R NAME.fossil
 Para leer un archivo sin clonar:
 
 ```bash
-curl -fsS -u "key:$CM_KEY" "https://hub.configmagic.com/f/NAME/raw/README.md?ci=trunk"
+curl -fsS -u "key:$CM_KEY" "https://configmagic.com/f/NAME/raw/README.md?ci=trunk"
 ```
 
 Con una clave de **escritura**, cambia su copia y devuelve los cambios. Para una página wiki:

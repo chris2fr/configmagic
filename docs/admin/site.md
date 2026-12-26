@@ -163,7 +163,7 @@ Tell the site where each project is served and the page shows two links next to 
 
 ```sh
 configmagic-server admin --repos /var/fossil \
-  --project-url 'fossil/*=https://hub.configmagic.com/*' \
+  --project-url 'fossil/*=https://configmagic.com/*' \
   --project-url 'terrafrik=https://terrafrik.configmagic.com/'
 ```
 

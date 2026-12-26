@@ -70,7 +70,7 @@ In the table, **Yes** means it does it, **Partly** is explained in the note, and
 | Safety rules (the last administrator cannot be removed; only global administrators touch setup accounts) | No | Applied by the administration site | Yes | Applied by the administration site |
 | Audit log of every change | No | The administration site logs it | Yes | The administration site logs it |
 
-**Desktop and accounts:** **gear → Hub Admin → Accounts** and **→ Access requests** work through the administration site, because the accounts live on the server. It is `https://hub.configmagic.com/admin` unless **Settings** names another; sign in once with the **My account** button (or `configmagic login`). It only works when the site’s sign-in gate accepts that login’s token; otherwise the app says so.
+**Desktop and accounts:** **gear → Hub Admin → Accounts** and **→ Access requests** work through the administration site, because the accounts live on the server. It is `https://configmagic.com/admin` unless **Settings** names another; sign in once with the **My account** button (or `configmagic login`). It only works when the site’s sign-in gate accepts that login’s token; otherwise the app says so.
 
 ## Using it
 

@@ -5,7 +5,7 @@ A ConfigMagic project is one Fossil repository file. Two questions say what kind
 ## Where it is: Local, on the Hub, or both
 
 - **Local:** a copy on your computer. It needs no account and no server, and nobody else sees it.
-- **On the Hub:** a project at `hub.configmagic.com` (or your own server). It is always **Public**, **Protected** or **Private**.
+- **On the Hub:** a project at `configmagic.com` (or your own server). It is always **Public**, **Protected** or **Private**.
 - **Both:** your Local copy is linked to a Hub project, and the two exchange changes:
     - **loosely**, when you press **Sync** (auto-sync off), or
     - **tightly**, on each commit and at an interval (auto-sync on).

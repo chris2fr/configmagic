@@ -1,6 +1,6 @@
 # I just joined
 
-You do not need to install anything to read and improve a project. You need only a browser and the project's address, which the person who runs it gives you (for example `https://hub.configmagic.com/f/sviatlana`).
+You do not need to install anything to read and improve a project. You need only a browser and the project's address, which the person who runs it gives you (for example `https://configmagic.com/f/sviatlana`).
 
 ![Four steps with a browser: sign in, read, edit the wiki, raise a ticket](../img/diagram-join.svg)
 

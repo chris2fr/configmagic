@@ -5,7 +5,7 @@
 [ConfigMagic](https://www.configmagic.com/) est un carnet partageable et disponible partout, pour une gestion de projet versionnée, fondé sur [Fossil-SCM](https://fossil-scm.org), un logiciel libre de qualité industrielle. L’objectif est une simplicité robuste, où tout tient en fin de compte dans un seul fichier qui est à vous et que vous maîtrisez. Tout sauf les secrets : notez où ils sont rangés, jamais les secrets eux-mêmes.
 
 <div class="cm-get" markdown="0">
-<a class="cm-dl" href="https://hub.configmagic.com/hub/"><strong>Ouvrir le Hub : vos projets en ligne</strong><span>hub.configmagic.com : les lire, les écrire et les gérer dans un navigateur</span></a>
+<a class="cm-dl" href="https://configmagic.com/hub/"><strong>Ouvrir le Hub : vos projets en ligne</strong><span>configmagic.com : les lire, les écrire et les gérer dans un navigateur</span></a>
 <a class="cm-dl" href="download/"><strong>⬇ Télécharger et installer</strong><span>Linux, macOS, Windows et votre téléphone</span></a>
 </div>
 
@@ -29,7 +29,7 @@ wget -qO- https://www.configmagic.com/install.sh | sh
 
 | Vous avez… | Utilisez |
 |---|---|
-| Seulement un navigateur | [Le Hub](https://hub.configmagic.com/hub/), ou [les projets publics](https://hub.configmagic.com/public/) sans vous connecter |
+| Seulement un navigateur | [Le Hub](https://configmagic.com/hub/), ou [les projets publics](https://configmagic.com/public/) sans vous connecter |
 | Un ordinateur | L’[application de bureau](start/app.md), la [ligne de commande](cli.md) ou l’[extension VS Code](start/vscode.md) |
 | Un téléphone | L’[application Android](start/phone.md) |
 | Des personnes à gérer | Les [pages d’administration](admin/site.md) |
@@ -39,4 +39,4 @@ wget -qO- https://www.configmagic.com/install.sh | sh
 
 Un projet est **Local** (sur votre ordinateur), ou sur le Hub : **Public**, **Protégé** ou **Privé** ([ce que chacun veut dire](projects.md)).
 
-Voyez les [projets publics](https://hub.configmagic.com/public/), ou connectez-vous à [hub.configmagic.com](https://hub.configmagic.com/hub/) pour les vôtres.
+Voyez les [projets publics](https://configmagic.com/public/), ou connectez-vous à [configmagic.com](https://configmagic.com/hub/) pour les vôtres.

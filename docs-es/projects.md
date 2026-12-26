@@ -5,7 +5,7 @@ Un proyecto de ConfigMagic es un archivo de repositorio Fossil. Dos preguntas di
 ## Dónde está: Local, en el Hub, o ambos
 
 - **Local:** una copia en su ordenador. No necesita cuenta ni servidor, y nadie más la ve.
-- **En el Hub:** un proyecto en `hub.configmagic.com` (o en su propio servidor). Siempre es **Público**, **Protegido** o **Privado**.
+- **En el Hub:** un proyecto en `configmagic.com` (o en su propio servidor). Siempre es **Público**, **Protegido** o **Privado**.
 - **Ambos:** su copia Local está enlazada con un proyecto del Hub, y los dos intercambian cambios:
     - **de forma suelta**, cuando pulsa **Sincronizar** (sincronización automática desactivada), o
     - **de forma estrecha**, en cada confirmación y cada cierto tiempo (sincronización automática activada).

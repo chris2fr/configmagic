@@ -151,7 +151,7 @@
  "Folder changed": "Папка изменена",
  "Folder for new working folders": "Папка для новых рабочих папок",
  "Folder…": "Папка…",
- "For ConfigMagic's own projects: https://hub.configmagic.com/admin/": "Для собственных проектов ConfigMagic: https://hub.configmagic.com/admin/",
+ "For ConfigMagic's own projects: https://configmagic.com/admin/": "Для собственных проектов ConfigMagic: https://configmagic.com/admin/",
  "For a spreadsheet:": "Для таблицы:",
  "For projects with auto-sync on, while ConfigMagic is open. Also sends wiki pages, tickets and forum posts.": "Для проектов с включённой автосинхронизацией, пока открыт ConfigMagic. Отправляет также страницы вики, тикеты и сообщения форума.",
  "Forget": "Забыть",
@@ -554,7 +554,7 @@
   "Your account does not have the chat on this project (Fossil’s right C).": "У вашей учётной записи нет чата в этом проекте (право C в Fossil).",
   "The server cannot show the chat here yet: it needs configmagic-server v0.3.0 or later.": "Сервер пока не может показать здесь чат: нужен configmagic-server v0.3.0 или новее.",
   "Open the chat in the browser": "Открыть чат в браузере",
-  "Open in hub.configmagic.com/admin": "Открыть в hub.configmagic.com/admin",
+  "Open in configmagic.com/admin": "Открыть в configmagic.com/admin",
   "Changes the repository file on this computer only: syncing does not carry the skin to the server.": "Изменяет только файл репозитория на этом компьютере: синхронизация не переносит оформление на сервер.",
   "Changes the project on the server, for everyone who uses it.": "Изменяет проект на сервере для всех, кто им пользуется.",
   "Change the skin of this project on the server, for everyone?": "Изменить оформление этого проекта на сервере для всех?",
@@ -803,8 +803,8 @@
   "Back to this project’s Home": "К главной странице проекта",
   "Commits": "Фиксации",
   "Hub domain name (optional)": "Доменное имя хаба (необязательно)",
-  "The ConfigMagic Hub you use; every address is made from this name. Empty uses hub.configmagic.com.": "Хаб ConfigMagic, которым вы пользуетесь; из этого имени строятся все адреса. Пусто: hub.configmagic.com.",
+  "The ConfigMagic Hub you use; every address is made from this name. Empty uses configmagic.com.": "Хаб ConfigMagic, которым вы пользуетесь; из этого имени строятся все адреса. Пусто: configmagic.com.",
   "Set the Hub domain name in Settings.": "Укажите доменное имя хаба в настройках.",
   "Administration site": "Сайт администрирования",
-  "hub.configmagic.com": "hub.configmagic.com"
+  "configmagic.com": "configmagic.com"
 }

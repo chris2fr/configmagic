@@ -18,7 +18,7 @@ Elija el camino que corresponde a lo que hace:
 
 ## La idea en un minuto
 
-1. Un proyecto vive en un **servidor** (por ejemplo `https://hub.configmagic.com/f/sviatlana`). Cada persona inicia sesión una vez con el inicio de sesión único del equipo.
+1. Un proyecto vive en un **servidor** (por ejemplo `https://configmagic.com/f/sviatlana`). Cada persona inicia sesión una vez con el inicio de sesión único del equipo.
 2. En un **navegador** puede leerlo y editar su **wiki** y sus **tickets**. Es todo lo que necesita la mayoría.
 3. Si además quiere los **archivos** (configuración, scripts, documentos), la **aplicación** ConfigMagic copia el proyecto a su ordenador. Cambia archivos, **confirma** (guarda una versión con un mensaje) y **sincroniza** (intercambia cambios con el servidor).
 4. El historial no se pierde nunca: se conservan todas las versiones y puede volver a cualquiera.

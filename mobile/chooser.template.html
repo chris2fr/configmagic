@@ -71,7 +71,7 @@ details input[type=url]{width:100%}
  <button class="add" id="a" type="submit"></button>
 </form>
 <details id="settings" hidden><summary id="hset"></summary>
- <label for="hub" id="hublab"></label><input id="hub" type="url" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="https://hub.configmagic.com/">
+ <label for="hub" id="hublab"></label><input id="hub" type="url" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="https://configmagic.com/">
  <div class="bar"><button type="button" id="savehub"></button></div>
  <label><input type="checkbox" id="upd"> <span id="updlab"></span></label>
 </details>
@@ -113,11 +113,11 @@ f.onsubmit=e=>{e.preventDefault();msg.textContent="";const url=clean(u.value);if
  const v=load();if(v.some(s=>s.url===url)){msg.textContent=T.dup;return}
  v.push({name:(n.value.trim()||new URL(url).hostname).slice(0,60),url});save(v);n.value=u.value="";draw()};
 // suggestions: ConfigMagic's own hosts; they only fill the form, nothing is added or opened
-sg.append(T.sug+" ");[[T.s1,"https://configmagic.configmagic.com/"],[T.s2,"https://hub.configmagic.com/"]].forEach(([k,v])=>{const b=document.createElement("button");b.type="button";b.className="sug";b.textContent=k;b.onclick=()=>{n.value=k;u.value=v};sg.append(b," ")});
+sg.append(T.sug+" ");[[T.s1,"https://configmagic.configmagic.com/"],[T.s2,"https://configmagic.com/"]].forEach(([k,v])=>{const b=document.createElement("button");b.type="button";b.className="sug";b.textContent=k;b.onclick=()=>{n.value=k;u.value=v};sg.append(b," ")});
 draw();
 // the ConfigMagic sites; we are in the app
 {const W="https://www.configmagic.com/"+(lang==="fr"||lang==="es"?lang:"en")+"/";
-[["www",W],["Hub","https://hub.configmagic.com/"],["Admin","https://hub.configmagic.com/admin/"],[lang==="ru"?"Консоль":lang==="es"?"Consola":"Console","https://hub.configmagic.com/console/"],["resdigita.com","https://resdigita.com/"]].forEach(([k,v])=>{const e=document.createElement(v?"a":"b");e.textContent=k;if(v)e.href=v;else e.setAttribute("aria-current","page");sites.append(e)})}
+[["www",W],["Hub","https://configmagic.com/"],["Admin","https://configmagic.com/admin/"],[lang==="ru"?"Консоль":lang==="es"?"Consola":"Console","https://configmagic.com/console/"],["resdigita.com","https://resdigita.com/"]].forEach(([k,v])=>{const e=document.createElement(v?"a":"b");e.textContent=k;if(v)e.href=v;else e.setAttribute("aria-current","page");sites.append(e)})}
 // options come as ?auto=0&error=... (Android) or #auto=0&error=... (iOS)
 const q=new URLSearchParams(location.search||location.hash.replace(/^#/,""));
 if(q.get("v"))appver.textContent="ConfigMagic "+String(q.get("v")).slice(0,30);

@@ -13,7 +13,7 @@
 
 **On Android?** Follow the [step-by-step instructions](#android): your phone will warn you.
 
-The downloads are **not signed yet**: here is [how to install them](#signatures). They include [Fossil](https://fossil-scm.org), so there is nothing else to install. The command line, the server and the checksums are on the [releases page](https://github.com/chris2fr/configmagic/releases). Extensions: [browser](start/browser.md), [VS Code](start/vscode.md); [phone](start/phone.md). Already installed? [Connect the app to hub.configmagic.com](configmagic://hub.configmagic.com).
+The downloads are **not signed yet**: here is [how to install them](#signatures). They include [Fossil](https://fossil-scm.org), so there is nothing else to install. The command line, the server and the checksums are on the [releases page](https://github.com/chris2fr/configmagic/releases). Extensions: [browser](start/browser.md), [VS Code](start/vscode.md); [phone](start/phone.md). Already installed? [Connect the app to configmagic.com](configmagic://configmagic.com).
 
 ## Installing the unsigned apps { #signatures }
 

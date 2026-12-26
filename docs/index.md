@@ -5,7 +5,7 @@
 [ConfigMagic](https://www.configmagic.com/) is a shareable, ubiquitous notebook for versioned project management, based on the industrial-strength, free and open-source [Fossil-SCM](https://fossil-scm.org). The goal is robust simplicity, where everything is ultimately in one file you own and master. Everything but the secrets: note where they are kept, never the secrets themselves.
 
 <div class="cm-get" markdown="0">
-<a class="cm-dl" href="https://hub.configmagic.com/hub/"><strong>Open the Hub: your projects online</strong><span>hub.configmagic.com: read, write and manage them in a browser</span></a>
+<a class="cm-dl" href="https://configmagic.com/hub/"><strong>Open the Hub: your projects online</strong><span>configmagic.com: read, write and manage them in a browser</span></a>
 <a class="cm-dl" href="download/"><strong>⬇ Download and install</strong><span>Linux, macOS, Windows and your phone</span></a>
 </div>
 
@@ -29,7 +29,7 @@ wget -qO- https://www.configmagic.com/install.sh | sh
 
 | You have… | Use |
 |---|---|
-| Only a browser | [The Hub](https://hub.configmagic.com/hub/), or [the public projects](https://hub.configmagic.com/public/) without signing in |
+| Only a browser | [The Hub](https://configmagic.com/hub/), or [the public projects](https://configmagic.com/public/) without signing in |
 | A computer | The [desktop app](start/app.md), the [command line](cli.md), or the [VS Code extension](start/vscode.md) |
 | A phone | The [Android app](start/phone.md) |
 | People to manage | The [administration pages](admin/site.md) |
@@ -39,4 +39,4 @@ wget -qO- https://www.configmagic.com/install.sh | sh
 
 A project is **Local** (on your computer), or on the Hub as **Public**, **Protected** or **Private**: [what each means](projects.md).
 
-See the [public projects](https://hub.configmagic.com/public/), or sign in to [hub.configmagic.com](https://hub.configmagic.com/hub/) for yours.
+See the [public projects](https://configmagic.com/public/), or sign in to [configmagic.com](https://configmagic.com/hub/) for yours.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Page « demander l'accès » (hub.configmagic.com/access), derrière une connexion Keycloak (n'importe quel compte).
+"""Page « demander l'accès » (configmagic.com/access), derrière une connexion Keycloak (n'importe quel compte).
 
 La personne, connectée, choisit un projet existant et peut laisser un court message; la demande est écrite dans un fichier JSON
 (ACCES_DATA/demandes/*.json, statut « attente »). Rien n'est ajouté à une liste ici: un administrateur du projet valide
@@ -14,12 +14,12 @@ from urllib.parse import parse_qs, quote, urlparse
 
 DEPOTS = os.environ["ACCES_DEPOTS"]
 DATA = os.environ["ACCES_DATA"]
-PUBLIC = os.environ.get("ACCES_PUBLIC", "")  # https://hub.configmagic.com/access (contrôle de l'Origin)
+PUBLIC = os.environ.get("ACCES_PUBLIC", "")  # https://configmagic.com/access (contrôle de l'Origin)
 PORT = int(os.environ.get("ACCES_PORT", "8093"))
 EMAILS = os.environ.get("ACCES_EMAILS", "")  # dossier des listes par projet (<projet avec / écrit ~>.txt), comme le site d'administration
 ADMINS = [x for x in os.environ.get("ACCES_ADMINS", "").split(":") if x]  # fichiers d'adresses des administrateurs globaux (voient tous les dépôts)
 NOUVEAUX = os.environ.get("ACCES_NOUVEAUX", "")  # dossier où naissent les nouveaux dépôts (<nom>.fossil); vide: création de projets désactivée
-PREFIXE_LISTE = os.environ.get("ACCES_PREFIXE_LISTE", "")  # préfixe du fichier de liste d'un nouveau projet (ex. « fossil~ » pour l'hôte dossier hub.configmagic.com)
+PREFIXE_LISTE = os.environ.get("ACCES_PREFIXE_LISTE", "")  # préfixe du fichier de liste d'un nouveau projet (ex. « fossil~ » pour l'hôte dossier configmagic.com)
 NOM_PROJET = re.compile(r"^[a-z0-9][a-z0-9-]{1,30}[a-z0-9]$")
 RESERVES = {"admin", "oauth2", "ping", "static", "doc", "index", "login", "logout", "xfer", "mes-depots", "nouveau", "projets", "fossil", "robots", "favicon"}
 VISIBILITES = ("private", "protected", "public")
@@ -212,7 +212,7 @@ CSS = (":root{--bg:#f6f7f9;--fg:#1b1f24;--muted:#667085;--card:#fff;--line:#dde1
        "button{background:var(--accent);border-color:var(--accent);color:#fff;margin-top:1rem;cursor:pointer}"
        ".haut{font-size:.9rem;color:var(--muted)}.haut a{margin-right:.6rem}")
 # Page de départ « Mes dépôts »
-MES_DEPOTS_URL = "https://hub.configmagic.com/"
+MES_DEPOTS_URL = "https://configmagic.com/"
 
 
 # Haut de page commun à tous les sites (barre violette et titre): le MÊME texte que `Bar` dans internal/pagestyle/pagestyle.go (un test le vérifie).
@@ -223,8 +223,8 @@ LOGO = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC
 # Barre de liens commune à tous les sites de la famille (même ordre partout): le site courant est en gras, avec un lien seulement hors de son accueil.
 def barre(lang, ici="", accueil=False):
     l = "en" if lang == "en" else "fr"
-    liens = (("www", f"https://www.configmagic.com/{l}/"), ("Hub", "https://hub.configmagic.com/"),
-             ("Admin", "https://hub.configmagic.com/admin/"), ("Console", "https://hub.configmagic.com/console/"), ("resdigita.com", "https://resdigita.com/"))
+    liens = (("www", f"https://www.configmagic.com/{l}/"), ("Hub", "https://configmagic.com/"),
+             ("Admin", "https://configmagic.com/admin/"), ("Console", "https://configmagic.com/console/"), ("resdigita.com", "https://resdigita.com/"))
     items = []
     for nom, url in liens:
         a = f'<a href="{html.escape(url)}">{html.escape(nom)}</a>'
@@ -402,7 +402,7 @@ class H(BaseHTTPRequestHandler):
             return self._envoi(401, "unauthorized", "text/plain; charset=utf-8")
         u = urlparse(self.path)
         if u.path == "/mes-depots":
-            # appelé par le nginx d'un hôte de dossier (racine de hub.configmagic.com): hôte et préfixe viennent d'en-têtes posés par CE nginx
+            # appelé par le nginx d'un hôte de dossier (racine de configmagic.com): hôte et préfixe viennent d'en-têtes posés par CE nginx
             hote = (self.headers.get("X-Accueil-Hote") or "").lower()
             prefixe = self.headers.get("X-Accueil-Prefixe") or ""
             if not HOTE.match(hote) or not PREFIXE.match(prefixe):

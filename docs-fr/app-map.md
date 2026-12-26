@@ -33,7 +33,7 @@ ConfigMagic
 │   │   └── Fichiers → Répertoire de travail : Fichiers · Ajouter · Valider · Branches et étiquettes
 │   └── La fenêtre de la roue
 │       ├── [Général] ................ détails, thème, cet ordinateur
-│       ├── [Admin. du projet] ....... Comptes · Demandes d’accès · Ouvrir dans hub.configmagic.com/admin
+│       ├── [Admin. du projet] ....... Comptes · Demandes d’accès · Ouvrir dans configmagic.com/admin
 │       ├── [Synchronisation] ........ synchronisation automatique et sa vérification, adresse du serveur,
 │       │                              Envoyer · Recevoir
 │       └── [Réglages locaux] ........ fichier de dépôt, utilisateur par défaut, fichiers ignorés,

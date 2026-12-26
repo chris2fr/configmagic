@@ -16,11 +16,13 @@ Open points:
   inside `/app/<project>`.
 - No search on `/www/`.
 
-## Next: one Keycloak client (Chris, 2026-12-26)
+## One sign-in, and the hub at configmagic.com (Chris, 2026-12-26; in v0.5.0)
 
-One sign-in for the web, the apps, the plugins and, if possible, the command line, instead of
-the clients `configmagic`, `configmagic-cli`, `configmagic-admin`. Code here, client settings on
-the sign-in server (flakeops).
+Built: `configmagic login` uses the hub's one-click sign-in like the apps; how one public
+Keycloak client serves the web and the code sign-in is in `docs/sso.md`. `configmagic.com`
+replaces `hub.configmagic.com`; `www.configmagic.com` stays the website. On the server
+(flakeops): `configmagic.com` as the hub (public address, Keycloak return address,
+certificate), and the one public client (the Nix module still asks for a secret file).
 
 ## v0.4.8: fixed addresses on the hub (decided 2026-12-26)
 

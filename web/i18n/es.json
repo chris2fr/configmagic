@@ -151,7 +151,7 @@
   "Folder changed": "Carpeta cambiada",
   "Folder for new working folders": "Carpeta para las nuevas carpetas de trabajo",
   "Folder…": "Carpeta…",
-  "For ConfigMagic's own projects: https://hub.configmagic.com/admin/": "Para los proyectos de ConfigMagic: https://hub.configmagic.com/admin/",
+  "For ConfigMagic's own projects: https://configmagic.com/admin/": "Para los proyectos de ConfigMagic: https://configmagic.com/admin/",
   "For a spreadsheet:": "Para una hoja de cálculo:",
   "For projects with auto-sync on, while ConfigMagic is open. Also sends wiki pages, tickets and forum posts.": "Para los proyectos con sincronización automática, mientras ConfigMagic está abierto. También envía las páginas wiki, los tickets y los mensajes del foro.",
   "Forget": "Olvidar",
@@ -554,7 +554,7 @@
   "Your account does not have the chat on this project (Fossil’s right C).": "Su cuenta no tiene acceso al chat en este proyecto (permiso C de Fossil).",
   "The server cannot show the chat here yet: it needs configmagic-server v0.3.0 or later.": "El servidor aún no puede mostrar el chat aquí: necesita configmagic-server v0.3.0 o posterior.",
   "Open the chat in the browser": "Abrir el chat en el navegador",
-  "Open in hub.configmagic.com/admin": "Abrir en hub.configmagic.com/admin",
+  "Open in configmagic.com/admin": "Abrir en configmagic.com/admin",
   "Changes the repository file on this computer only: syncing does not carry the skin to the server.": "Cambia solo el archivo de repositorio de este ordenador: la sincronización no lleva el tema al servidor.",
   "Changes the project on the server, for everyone who uses it.": "Cambia el proyecto en el servidor, para todos los que lo usan.",
   "Change the skin of this project on the server, for everyone?": "¿Cambiar el tema de este proyecto en el servidor, para todos?",
@@ -803,8 +803,8 @@
   "Back to this project’s Home": "Volver al inicio de este proyecto",
   "Commits": "Confirmaciones",
   "Hub domain name (optional)": "Nombre de dominio del Hub (opcional)",
-  "The ConfigMagic Hub you use; every address is made from this name. Empty uses hub.configmagic.com.": "El Hub ConfigMagic que usa; todas las direcciones se forman a partir de este nombre. Vacío: hub.configmagic.com.",
+  "The ConfigMagic Hub you use; every address is made from this name. Empty uses configmagic.com.": "El Hub ConfigMagic que usa; todas las direcciones se forman a partir de este nombre. Vacío: configmagic.com.",
   "Set the Hub domain name in Settings.": "Indique el nombre de dominio del Hub en los ajustes.",
   "Administration site": "Sitio de administración",
-  "hub.configmagic.com": "hub.configmagic.com"
+  "configmagic.com": "configmagic.com"
 }

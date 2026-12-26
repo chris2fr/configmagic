@@ -419,7 +419,7 @@ class MainActivity : AppCompatActivity() {
         val told = data.optString("request")
         if (told.isNotEmpty()) return told
         val hub = prefs.getString("hub", "") ?: ""
-        return if (hub.isEmpty() || Uri.parse(hub).host?.endsWith(".configmagic.com") == true) "https://hub.configmagic.com/admin/permissions" else ""
+        return if (hub.isEmpty() || Uri.parse(hub).host?.let { it == "configmagic.com" || it.endsWith(".configmagic.com") } == true) "https://configmagic.com/admin/permissions" else ""
     }
 
     private fun projects(): List<JSONObject> {
@@ -442,7 +442,7 @@ class MainActivity : AppCompatActivity() {
         openOutside(Uri.parse(baseOf(listed)))
     }
 
-    private fun adminServer() = data.optString("admin").ifEmpty { "https://hub.configmagic.com/admin" }
+    private fun adminServer() = data.optString("admin").ifEmpty { "https://configmagic.com/admin" }
 
     /** Open one repository, on its home screen, with its own menu. */
     fun open(name: String, administrator: Boolean) {
@@ -490,7 +490,7 @@ class MainActivity : AppCompatActivity() {
         val c = column(getString(R.string.settings))
         buildMenu()
         val server = c.field(R.string.server_address, prefs.getString("hub", "") ?: "", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
-        server.hint = "https://hub.configmagic.com/f/"
+        server.hint = "https://configmagic.com/f/"
         val updates = c.check(R.string.update_check, prefs.getBoolean("updates", true))
         c.button(R.string.save, true) {
             val typed = server.text.toString().trim()
@@ -762,16 +762,16 @@ class MainActivity : AppCompatActivity() {
         const val PAGE = 100
         const val PROJECT = 1000
         const val SITE = 100000
-        const val DEFAULT_HUB = "https://hub.configmagic.com/f/"
+        const val DEFAULT_HUB = "https://configmagic.com/f/"
         const val RELEASES = "https://github.com/chris2fr/configmagic/releases/latest"
         val SECTIONS get() = listOf(
             Page.Home, Page.History, Page.Files(), Page.Branches, Page.Tags, Page.Tickets, Page.Wiki, Page.Forum, Page.Chat, Page.Downloads,
         )
         val SITES = listOf(
             "www" to "https://www.configmagic.com/",
-            "Hub" to "https://hub.configmagic.com/",
-            "Admin" to "https://hub.configmagic.com/admin/",
-            "Console" to "https://hub.configmagic.com/console/",
+            "Hub" to "https://configmagic.com/",
+            "Admin" to "https://configmagic.com/admin/",
+            "Console" to "https://configmagic.com/console/",
             "resdigita.com" to "https://resdigita.com/",
         )
     }

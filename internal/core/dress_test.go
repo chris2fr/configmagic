@@ -32,7 +32,7 @@ func TestInitProjectNamesAndSkins(t *testing.T) {
 		t.Errorf("first page: %v %.200q", err, page)
 	}
 	out, err = RunFossil(dir, "sql", "SELECT value FROM config WHERE name IN ('email-url','index-page') ORDER BY name")
-	if err != nil || !strings.Contains(out, "https://hub.configmagic.com/f/acme.prod_1") || !strings.Contains(out, "/wiki?name=index") {
+	if err != nil || !strings.Contains(out, "https://configmagic.com/f/acme.prod_1") || !strings.Contains(out, "/wiki?name=index") {
 		t.Errorf("address and index page: %v %s", err, out)
 	}
 }

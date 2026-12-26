@@ -44,9 +44,9 @@ def _sites_line(output, lang, page):
     """ConfigMagic's name at the top of every page and the sites at its foot; the one we are on is bold, and a link only away from its own page."""
     home = "https://www.configmagic.com/%s/" % lang
     here = "www"
-    items = [("www", "www", home), ("hub", "Hub", "https://hub.configmagic.com/hub/"),
-             ("admin", "Hub Admin", "https://hub.configmagic.com/hub/admin/"),
-             ("console", "Console", "https://hub.configmagic.com/console/"),
+    items = [("www", "www", home), ("hub", "Hub", "https://configmagic.com/hub/"),
+             ("admin", "Hub Admin", "https://configmagic.com/hub/admin/"),
+             ("console", "Console", "https://configmagic.com/console/"),
              ("resdigita", "resdigita.com", "https://resdigita.com/")]
     links = []
     for key, name, url in items:
