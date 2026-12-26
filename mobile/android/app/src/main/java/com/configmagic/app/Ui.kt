@@ -162,12 +162,7 @@ class Column(context: Context) : LinearLayout(context) {
         minimumHeight = dp(48)
     })
 
-    fun animals() = put(ImageView(context).apply {
-        setImageResource(R.drawable.animals)
-        adjustViewBounds = true
-        maxHeight = dp(160)
-        contentDescription = null
-    }, 24)
+    fun animals() = put(Animals(context), 24)
 
     /**
      * Index cards: the tabs stick out of one card, and the open one is part of it. Gives the card,

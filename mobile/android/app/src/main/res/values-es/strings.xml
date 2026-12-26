@@ -239,4 +239,5 @@
     <string name="ask_new">Pedir un proyecto nuevo</string>
     <string name="account">Cuenta</string>
     <string name="language">Idioma</string>
+    <string name="woof">¡Guau!</string>
 </resources>
