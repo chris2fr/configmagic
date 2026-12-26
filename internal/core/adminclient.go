@@ -68,6 +68,7 @@ var adminOps = map[string]struct {
 	"whoami":         {"/api/whoami", false, nil},
 	"users":          {"/api/users", false, []string{"project"}},
 	"create":         {"/api/users/create", true, []string{"project", "email", "caps"}},
+	"email-add":      {"/api/emails/add", true, []string{"project", "email"}},
 	"caps":           {"/api/users/caps", true, []string{"project", "email", "caps"}},
 	"password":       {"/api/users/password", true, []string{"project", "email"}},
 	"delete":         {"/api/users/delete", true, []string{"project", "email"}},

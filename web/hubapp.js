@@ -81,6 +81,13 @@
       if (p.op === 'publicprojects') return [];
       throw new Error('this needs ConfigMagic on your computer');
     },
+    admin: async p => {
+      const what = { whoami: 'whoami', 'email-add': 'emails/add', create: 'users/create' }[p.op];
+      if (!what) throw new Error('this needs ConfigMagic on your computer');
+      const { status, data } = p.op === 'whoami' ? await api(what) : await api(what, null, { project: p.project, email: p.email, caps: p.caps });
+      if (status !== 200) throw new Error(data.error || 'the server refused the request');
+      return data;
+    },
     base: async p => {
       const c = p.body, what = c.what;
       const { status, data } = c.body ? await api('repo/' + what, null, { ...c.body, project: p.server }) : await api('repo/' + what, { ...c.params, project: p.server });

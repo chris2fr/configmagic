@@ -1,4 +1,5 @@
 {
+  "you do not administer this project": "usted no administra este proyecto",
   "%s did not accept the sign-in (%s). Sign in again; if you keep a Fossil password for this server, check that it is still right.": "%s no aceptó el inicio de sesión (%s). Vuelva a iniciar sesión; si guarda una contraseña de Fossil para este servidor, compruebe que sigue siendo correcta.",
   "%s did not send its list of projects (it answered %v)": "%s no envió su lista de proyectos (respondió %v)",
   "%s does not look like Fossil": "%s no parece ser Fossil",

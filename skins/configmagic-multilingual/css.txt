@@ -303,3 +303,15 @@ body.chat.chat-only-mode > .cm-bar { display: none; }
   /* the timeline and annotated files keep their shape and slide */
   .skincontent .content > pre, .skincontent table.numbered-lines { max-width: 100%; overflow-x: auto; }
 }
+
+/* on paper: the page alone, in black on white, without menus or buttons */
+@media print {
+  html, body { background: #fff !important; color: #000 !important; }
+  .cm-bar, .cm-foot, .header, .mainmenu, .submenu, #hbdrop, .footer, .cm-chat, .content form button, .content input[type=submit], .content input[type=button], .copy-button, .timelineModernDetail { display: none !important; }
+  .content { margin: 0 !important; padding: 0 !important; max-width: none !important; background: #fff !important; color: #000 !important; }
+  .content * { color: #000 !important; background-color: transparent !important; box-shadow: none !important; }
+  .content pre, .content code { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+  .content tr, .content li, .content pre, .content img { break-inside: avoid; }
+  .content h1, .content h2, .content h3 { break-after: avoid; }
+  a { text-decoration: underline; }
+}

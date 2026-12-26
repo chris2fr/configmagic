@@ -1,4 +1,5 @@
 {
+  "you do not administer this project": "أنت لا تدير هذا المشروع",
  "%s did not accept the sign-in (%s). Sign in again; if you keep a Fossil password for this server, check that it is still right.": "لم يقبل %s تسجيل الدخول (%s). سجّل الدخول من جديد؛ وإن كنت تحفظ كلمة مرور Fossil لهذا الخادم فتحقق أنها ما زالت صحيحة.",
  "%s did not send its list of projects (it answered %v)": "لم يرسل %s قائمة مشاريعه (أجاب %v)",
  "%s does not look like Fossil": "لا يبدو %s خادم Fossil",

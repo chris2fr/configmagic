@@ -194,6 +194,22 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   /* what people wrote, and names of files and pages: each in its own direction */
   .mdtable { overflow-x:auto; margin:10px 0; } .mdtable table { border-collapse:collapse; } .mdtable th, .mdtable td { border:1px solid var(--line); padding:4px 10px; text-align:start; vertical-align:top; } .mdtable th { background:var(--card); }
   [dir=rtl] :is(.crumbs, .tree li > :first-child, .history li > :first-child, .md p, .md li, .md h1, .md h2, .md h3) { unicode-bidi:plaintext; }
+  details.share { position:relative; } details.share > summary { display:flex; align-items:center; box-sizing:border-box; height:100%; min-height:40px; cursor:pointer; list-style:none; padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:var(--card); }
+  details.share > summary::-webkit-details-marker { display:none; }
+  details.share > div { position:absolute; inset-inline-end:0; top:110%; z-index:20; width:max-content; max-width:18rem; display:flex; flex-direction:column; gap:4px; padding:6px; background:var(--card); border:1px solid var(--line); border-radius:10px; box-shadow:0 6px 24px rgba(0,0,0,.25); }
+  details.share p { margin:2px 4px; font-size:13px; }
+  /* on paper: what is being read, in black on white, without the controls */
+  @media print {
+    :root, :root:not([data-theme=light]), html[data-theme=dark] { --bg:#fff; --fg:#000; --muted:#444; --card:#fff; --line:#bbb; --accent:#2e1f7a; color-scheme:light; }
+    html, body { background:#fff !important; color:#000; height:auto !important; overflow:visible !important; }
+    #menubar, #addtabs, .tabs, [role=tablist], #backapp, #projtools, #apptools, #basenav, #baseopen, #statusbar, #sitelinks, #msg, #appnav, button:not(.link), dialog, input, select, details.share { display:none !important; }
+    #app, #main, #view, #bview { display:block !important; margin:0 !important; padding:0 !important; max-width:none !important; height:auto !important; overflow:visible !important; }
+    #topbar { display:block !important; position:static !important; box-shadow:none !important; clip-path:none !important; margin:0 0 8px !important; }
+    a, button.link { color:#000 !important; text-decoration:underline; }
+    pre, code { white-space:pre-wrap; overflow-wrap:anywhere; }
+    li, tr, pre, img { break-inside:avoid; }
+    h1, h2, h3 { break-after:avoid; }
+  }
 </style>
 </head>
 <body>
@@ -500,6 +516,8 @@ const desktopCalls = {
   fossilui: (A, p) => A.OpenFossilUI(p.group),
   remoteui: (A, p) => A.OpenRemoteUI(p.group),
   adminui: (A, p) => A.OpenAdminUI(p.group),
+  print: A => A.Print(),
+  copytext: (A, p) => A.CopyText(p.text),
   autosynccheck: (A, p) => A.AutosyncCheck(p.group),
   account: (A, p) => A.Account(p.group),
   fossilaccount: (A, p) => A.SetFossilAccount(p.group, p.body.user, p.body.password),
@@ -954,6 +972,91 @@ async function headSync(name) {
     else select(name);
   });
 }
+// the system's own print window (which can also save as PDF)
+const printView = guard(async () => { if (bound) await api('print'); else window.print(); });
+// the server's address of what is being read
+function viewAddress(mine) {
+  const u = new URL(mine.remote), page = mine.stack[mine.stack.length - 1] || { p: 'home' }, id = encodeURIComponent(page.id || ''), name = encodeURIComponent(page.name || '');
+  const at = { page: '/wiki?name=' + name, ticket: '/tktview/' + id, thread: '/forumpost/' + id, checkin: '/info/' + id, wiki: '/wcontent', forum: '/forum', history: '/timeline',
+    files: '/dir?ci=' + encodeURIComponent(page.ref || 'tip'), file: '/file?name=' + name + '&ci=' + encodeURIComponent(page.ref || 'tip'), branches: '/brlist', tags: '/taglist', uv: '/uvlist', chat: '/chat' }[page.p] || '';
+  return u.origin + u.pathname.replace(/\/+$/, '') + at;
+}
+const PRINT_ICON = '<path d="M7 9V4h10v5"/><path d="M7 18H4.5v-8h15v8H17"/><path d="M7 14h10v6H7z"/>';
+function iconBtn(label, paths, onclick) {
+  const b = btn('', onclick, { class: 'icon', title: t(label), 'aria-label': t(label) });
+  b.innerHTML = lineIcon(paths);
+  return b;
+}
+// a name alone is completed with the domain of the person inviting
+function invited(text, domain) {
+  const all = text.split(/[\s,;]+/).filter(Boolean).map(a => (a.includes('@') || !domain ? a : a + '@' + domain).toLowerCase());
+  return [...new Set(all)];
+}
+// Invite: let addresses in, give them an account with a role, then write to them
+const invite = guard(async mine => {
+  const who = await api('admin', { op: 'whoami' });
+  const name = decodeURIComponent(new URL(mine.remote).pathname.replace(/^\/f\/|\/+$/g, ''));
+  const project = (who.projects || []).find(p => p === name || p.endsWith('/' + name));
+  if (!project) throw new Error('you do not administer this project');
+  const domain = String(who.email || '').split('@')[1] || '';
+  const people = el('textarea', { rows: '3', autocapitalize: 'none', autocomplete: 'off', spellcheck: 'false' });
+  const role = el('select', {}, el('option', { value: 'u' }, t('Reader')), el('option', { value: 'v' }, t('Developer')));
+  const d = el('dialog', {}, el('h2', {}, t('Invite to this project')),
+    el('label', {}, t('Names or e-mail addresses'), people),
+    el('p', { class: 'muted' }, domain ? t('A name alone gets @%s').replace('%s', domain) : ''),
+    el('label', {}, t('Role'), role));
+  const go = guard(async () => {
+    const list = invited(people.value, domain);
+    if (!list.length) return people.focus();
+    const done = [];
+    for (const email of list) {
+      try {
+        // a hub may keep no list of allowed addresses: the account alone is then the access
+        try { await api('admin', { op: 'email-add', project, email }, true); }
+        catch (e) { if (!/list is not configured/.test(e.message)) throw e; }
+        try { await api('admin', { op: 'create', project, email, caps: role.value }, true); }
+        catch (e) { if (!/already exists/.test(e.message)) throw e; } // their role stays as it is
+        done.push(email);
+      } catch (e) { toast(email + ' : ' + trErr(e.message), true); break; }
+    }
+    if (!done.length) return;
+    d.close();
+    const link = projectAdminAt(mine.remote).replace(/admin\/$/, '');
+    const enc = s => encodeURIComponent(s).replace(/[!'()*~]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+    openURL('mailto:?subject=' + enc(t('Invitation to %s').replace('%s', name)) + '&body=' + enc(t('You can now open the project with your own sign-in:') + ' ' + link) + '&to=' + enc(done.join(',')));
+    toast(t('Access given:') + ' ' + done.join(', '));
+  });
+  d.append(el('div', { class: 'row end' }, btn(t('Cancel'), () => d.close()), btn(t('Invite'), go, { class: 'primary' })));
+  d.onclose = () => d.remove();
+  document.body.append(d);
+  d.showModal();
+  people.focus();
+});
+// nothing is sent from here: the person's own mail program, clipboard or sharing does it
+function shareMenu(mine) {
+  const subject = () => (($('ptitle') && $('ptitle').dataset.id) || 'ConfigMagic');
+  // strict encoding: the desktop app's opener refuses brackets and the like
+  const enc = s => encodeURIComponent(s).replace(/[!'()*~]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+  const box = el('details', { class: 'share' });
+  const inviting = btn(t('Invite…'), () => { box.open = false; invite(mine); });
+  // what the person may do is known once the server has answered: looked at on opening
+  box.ontoggle = () => { inviting.hidden = !(mine.where === 'remote' && mine.can && mine.can.admin && projectAdminAt(mine.remote)); };
+  inviting.hidden = true;
+  const act = (label, run) => btn(t(label), guard(async () => { box.open = false; await run(viewAddress(mine)); }));
+  const head = el('summary', { title: t('Share'), 'aria-label': t('Share') });
+  head.innerHTML = lineIcon('<circle cx="6" cy="12" r="2.5"/><circle cx="17" cy="6" r="2.5"/><circle cx="17" cy="18" r="2.5"/><path d="M8.3 10.8l6.4-3.6M8.3 13.2l6.4 3.6"/>');
+  box.append(head, el('div', {},
+    act('By e-mail', url => openURL('mailto:?subject=' + enc(subject()) + '&body=' + enc(url))),
+    act('Copy link', async url => {
+      try { if (bound) await api('copytext', { text: url }); else await navigator.clipboard.writeText(url); toast('Link copied'); }
+      catch (e) { toast(url); }
+    }),
+    navigator.share ? act('Other apps…', url => navigator.share({ title: subject(), url }).catch(() => {})) : null,
+    // those who administer the project can also give someone access to it
+    inviting,
+    el('p', { class: 'muted' }, t('The link opens for those who may read the project.'))));
+  return box;
+}
 async function baseWhere(where) {
   const mine = base;
   // the Chat tab is the server's chat alone; leaving it gives back the view that was open
@@ -975,7 +1078,7 @@ async function baseWhere(where) {
   $('wherenote').textContent = where === 'remote' ? mine.remote : mine.remote ? t('This computer\'s copy, as of the last sync. The chat is only on the server.') : t('This computer\'s copy. The project has no server yet.');
   const open = where === 'remote' ? /^https?:\/\//.test(mine.remote || '') && btn(t('Fossil UI'), guard(() => mine.group ? openRemoteUI(mine.group) : openURL(mine.remote)))
     : mine.local && mine.group && btn(t('Fossil UI'), guard(() => openFossilUI(mine.group)));
-  $('baseopen').replaceChildren(...(open ? [open] : []));
+  $('baseopen').replaceChildren(...[iconBtn('Print', PRINT_ICON, printView), mine.remote && /^https?:\/\//.test(mine.remote) ? shareMenu(mine) : null, open || null].filter(Boolean));
   const seq = ++baseSeq;
   clearInterval(chatTimer);
   liveSeq++; liveOk = false;

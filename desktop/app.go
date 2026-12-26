@@ -332,6 +332,8 @@ func (a *App) OpenURL(u string) error {
 		// its pages, and a project's administration beside it
 		allowed = append(allowed, u, strings.TrimSuffix(u, "/admin")+"/app/")
 	}
+	// a new message in the person's own mail program, with nobody in it yet
+	allowed = append(allowed, "mailto:?subject=")
 	for _, ok := range allowed {
 		if strings.HasPrefix(u, ok) {
 			runtime.BrowserOpenURL(a.ctx, u)
@@ -471,6 +473,12 @@ func (a *App) OpenAdminUI(group string) (text, error) {
 	runtime.BrowserOpenURL(a.ctx, u)
 	return text{"url": u}, nil
 }
+
+// Print opens the system's print window for what the app shows.
+func (a *App) Print() { runtime.WindowPrint(a.ctx) }
+
+// CopyText puts text on the clipboard: the app's window cannot always do it itself.
+func (a *App) CopyText(text string) error { return runtime.ClipboardSetText(a.ctx, text) }
 
 // OpenEntry opens the page of one entry in the default browser.
 func (a *App) OpenEntry(group, id, where string) (text, error) {
