@@ -60,6 +60,7 @@
         if (!me.signed_in) { place(link(W[0], "/site/login?back=" + encodeURIComponent(location.pathname + location.search), "cm-signin")); return; }
         // names come as text: they are never read as HTML
         var box = el("details", "cm-account"), who = el("summary", "cm-signin", String(me.name).split("@")[0]), menu = el("div", "cm-account-menu");
+        who.insertAdjacentHTML("afterbegin", "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7\"/></svg>");
         var icons = { public: "🌐", protected: "👥", private: "🔒" };
         who.title = me.name;
         (me.projects || []).forEach(function(p) {
