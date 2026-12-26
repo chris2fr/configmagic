@@ -32,6 +32,9 @@
  "tags": {
   "message": "Метки"
  },
+  "downloads": {
+    "message": "Загрузки"
+  },
  "chat": {
   "message": "Чат"
  },

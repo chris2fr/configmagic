@@ -32,6 +32,9 @@
  "tags": {
   "message": "Etiquetas"
  },
+  "downloads": {
+    "message": "Descargas"
+  },
  "chat": {
   "message": "Chat"
  },

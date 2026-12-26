@@ -14,6 +14,14 @@ import java.net.URL
  */
 object ServerApi {
     private const val DEFAULT_HUB = "https://configmagic.com/f/"
+
+    private val FORMER_HUB = Regex("^(https://)?hub\\.configmagic\\.com(?=/|$)", RegexOption.IGNORE_CASE)
+    private val FORMER_FOSSIL = Regex("^(https://)?fossil\\.configmagic\\.com/?$", RegexOption.IGNORE_CASE)
+
+    /** A saved address of ConfigMagic's server under a name it had before, as it is today. */
+    fun today(address: String): String =
+        if (FORMER_FOSSIL.matches(address)) DEFAULT_HUB
+        else FORMER_HUB.replace(address) { it.groupValues[1] + "configmagic.com" }
     private const val OWN_ADMIN = "https://configmagic.com/admin"
     private const val OWN_REQUEST = "https://configmagic.com/admin/permissions"
     private const val LATEST = "https://api.github.com/repos/chris2fr/configmagic/releases/latest"
@@ -59,7 +67,7 @@ object ServerApi {
 
     /** The person's projects on the hub server, as its administration site lists them. */
     fun projects(hubAddress: String?): JSONObject {
-        val hub = plainHttps(hubAddress?.trim().orEmpty()) ?: DEFAULT_HUB
+        val hub = plainHttps(today(hubAddress?.trim().orEmpty())) ?: DEFAULT_HUB
         var admin = if (ownSite(hub)) OWN_ADMIN else origin(hub)
         var request = if (ownSite(hub)) OWN_REQUEST else ""
         try {

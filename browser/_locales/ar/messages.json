@@ -32,6 +32,9 @@
  "tags": {
   "message": "الوسوم"
  },
+  "downloads": {
+    "message": "التنزيلات"
+  },
  "chat": {
   "message": "الدردشة"
  },

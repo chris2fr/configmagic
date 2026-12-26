@@ -32,6 +32,9 @@
  "tags": {
   "message": "Tags"
  },
+  "downloads": {
+    "message": "Downloads"
+  },
  "chat": {
   "message": "Chat"
  },

@@ -72,6 +72,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        prefs.getString("hub", null)?.let { if (ServerApi.today(it) != it) prefs.edit().putString("hub", ServerApi.today(it)).apply() }
         setContentView(R.layout.main)
         drawer = findViewById(R.id.drawer)
         bar = findViewById(R.id.bar)

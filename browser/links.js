@@ -4,7 +4,14 @@ const ConfigMagic = (() => {
   const DEFAULTS = { fossil: 'https://configmagic.com/f/', admin: 'https://configmagic.com/admin/', console: 'https://configmagic.com/console/' };
   // Fossil's own pages, by the name of the button
   const PAGES = [['home', 'home'], ['tickets', 'reportlist'], ['wiki', 'wcontent'], ['forum', 'forum'], ['files', 'dir?ci=trunk'],
-    ['history', 'timeline'], ['branches', 'brlist'], ['tags', 'taglist'], ['chat', 'chat']];
+    ['history', 'timeline'], ['branches', 'brlist'], ['tags', 'taglist'], ['downloads', 'uvlist'], ['chat', 'chat']];
+
+  // the addresses ConfigMagic's server had before: what was saved under one is read as today's
+  const FORMER = { fossil: 'https://fossil.configmagic.com/', admin: 'https://admin.configmagic.com/', console: 'https://console.configmagic.com/' };
+  function today(which, address) {
+    if (address === FORMER[which]) return DEFAULTS[which];
+    return String(address).replace(/^https:\/\/hub\.configmagic\.com(?=\/|$)/, 'https://configmagic.com');
+  }
 
   // a server address as typed: https (or http on this computer), ending with one slash; else ''
   function base(address) {
@@ -60,6 +67,6 @@ const ConfigMagic = (() => {
     return b.endsWith('/f/') ? b.slice(0, -2) : b;
   }
 
-  return { hub, DEFAULTS, PAGES, base, validName, project, page, site, appLink };
+  return { hub, today, DEFAULTS, PAGES, base, validName, project, page, site, appLink };
 })();
 if (typeof module !== 'undefined') module.exports = ConfigMagic;

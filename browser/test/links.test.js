@@ -36,3 +36,11 @@ test('the public list sits beside the hub’s projects', () => {
   assert.strictEqual(c.hub(c.DEFAULTS), 'https://configmagic.com/');
   assert.strictEqual(c.hub({ fossil: 'https://own.example/' }), 'https://own.example/');
 });
+
+test('a saved former address is read as today\'s', () => {
+  assert.equal(c.today('fossil', 'https://hub.configmagic.com/f/'), 'https://configmagic.com/f/');
+  assert.equal(c.today('fossil', 'https://fossil.configmagic.com/'), 'https://configmagic.com/f/');
+  assert.equal(c.today('admin', 'https://admin.configmagic.com/'), 'https://configmagic.com/admin/');
+  assert.equal(c.today('fossil', 'https://hub.configmagic.com.example.org/'), 'https://hub.configmagic.com.example.org/');
+  assert.equal(c.today('console', ''), '');
+});

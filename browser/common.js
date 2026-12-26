@@ -8,4 +8,8 @@ function words() {
   document.documentElement.dir = lang.startsWith('ar') ? 'rtl' : 'ltr';
   for (const e of document.querySelectorAll('[data-i]')) e.textContent = t(e.dataset.i);
 }
-const settings = async () => Object.assign({}, ConfigMagic.DEFAULTS, await api.storage.local.get(Object.keys(ConfigMagic.DEFAULTS)));
+const settings = async () => {
+  const s = Object.assign({}, ConfigMagic.DEFAULTS, await api.storage.local.get(Object.keys(ConfigMagic.DEFAULTS)));
+  for (const n in s) s[n] = ConfigMagic.today(n, s[n]);
+  return s;
+};
