@@ -94,6 +94,7 @@ func (a *App) menu(lang string) *menu.Menu {
 	h.AddText(tr("The ConfigMagic sites"), nil, send("sites"))
 	h.AddText(tr("Source code"), nil, send("source"))
 	h.AddSeparator()
+	h.AddText(tr("Check for updates now"), nil, send("update"))
 	h.AddText(tr("About ConfigMagic"), nil, send("about"))
 	return m
 }

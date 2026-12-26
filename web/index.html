@@ -417,7 +417,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <p>A shareable notebook for your projects, built on Fossil. Note where your secrets are kept, never the secrets themselves.</p>
   <p><a href="https://www.configmagic.com/" id="about-site">www.configmagic.com</a> · <a href="https://www.configmagic.com/sites/" id="about-sites">The ConfigMagic sites</a></p>
   <p class="muted sites-row"><a href="https://www.configmagic.com/" data-site="site-www">www</a> | <a href="https://hub.configmagic.com/hub/" data-site="site-fossil">Hub</a> | <a href="https://hub.configmagic.com/admin/" data-site="site-admin">Admin</a> | <a href="https://hub.configmagic.com/console/" data-site="site-console">Console</a> | <a href="https://resdigita.com/" data-site="site-editor">resdigita.com</a></p>
-  <div class="row end"><button class="primary" id="about-close">Close</button></div>
+  <div class="row end"><button type="button" id="about-update">Check for updates now</button><button class="primary" id="about-close">Close</button></div>
 </dialog>
 <div id="msg" role="status" aria-live="polite" aria-atomic="true"></div>
 <script>
@@ -2498,7 +2498,7 @@ const ACTIONS = {
   remoteui: () => openRemoteUI(cur),
   home: () => showHome(), signin: () => $('signin').click(),
   new: () => showNewProject(), local: () => { goPage('local'); }, clone: () => { goPage('clone', 'clonename'); loadServerProjects(); }, open: () => openExisting(), import: () => goPage('import', 'importfile'),
-  browser: () => $('inbrowser').click(), settings: () => openSettings(), manage: () => openManage(), about: () => openAbout(),
+  browser: () => $('inbrowser').click(), settings: () => openSettings(), manage: () => openManage(), about: () => openAbout(), update: () => checkNow(),
   'lang-en': () => setLang('en'), 'lang-fr': () => setLang('fr'), 'lang-ru': () => setLang('ru'), 'lang-ar': () => setLang('ar'), 'lang-es': () => setLang('es'),
   'theme-system': () => setTheme('system'), 'theme-light': () => setTheme('light'), 'theme-dark': () => setTheme('dark'),
   docs: () => openURL(SITE + lang + '/'), sites: () => openURL(SITE + lang + '/sites/'),
@@ -2513,7 +2513,7 @@ const MENU = [
   ['File', [['New Local Project…', 'new'], ['Remote Projects…', 'clone'], ['Open Folder…', 'open'], ['Import file…', 'import'], '-', ['Open Local Fossil UI', 'fossilui'], ['Open Remote Fossil UI', 'remoteui'], ['Open in browser', 'browser'], '-', ['My account…', 'signin'], ['Manage projects…', 'manage'], ['Settings…', 'settings']]],
   ['View', [['Start screen', 'home'], '-', ['English', 'lang-en'], ['Français', 'lang-fr'], ['Русский', 'lang-ru'], ['العربية', 'lang-ar'], ['Español', 'lang-es'], '-', ['System', 'theme-system'], ['Light', 'theme-light'], ['Dark', 'theme-dark']]],
   ['Sites', [['www', 'site-www'], ['Hub', 'site-fossil'], ['Request access page', 'site-access'], ['Administration', 'site-admin'], ['Console (edit files)', 'site-console'], ['Create a project on the server', 'site-new'], ["ConfigMagic's own project", 'site-project'], ['resdigita.com', 'site-editor']]],
-  ['Help', [['Documentation', 'docs'], ['The ConfigMagic sites', 'sites'], ['Source code', 'source'], '-', ['About ConfigMagic', 'about']]],
+  ['Help', [['Documentation', 'docs'], ['The ConfigMagic sites', 'sites'], ['Source code', 'source'], '-', ['Check for updates now', 'update'], ['About ConfigMagic', 'about']]],
 ];
 function buildMenubar() {
   const bar = $('menubar'); bar.hidden = false;
@@ -2904,13 +2904,14 @@ $('si-cancel').onclick = guard(async () => { siShow(await api('ssocancel', {}, t
 async function openAbout() { const v = await api('prefs'); $('about-version').textContent = t('Version') + ' ' + v.version; $('about').showModal(); }
 $('about-close').onclick = () => $('about').close();
 $('newver').onclick = guard(installUpdate);
-$('s-updatenow').onclick = guard(async () => {
+const checkNow = guard(async () => {
   const v = (await api('newversion', { now: '1' })).version;
   showNewVersion(v);
   if (!v) return toast('You have the latest version.');
-  $('settings').close();
+  $('settings').close(); $('about').close();
   await installUpdate();
 });
+$('s-updatenow').onclick = $('about-update').onclick = checkNow;
 setInterval(checkNewVersion, 6 * 3600 * 1000);
 checkNewVersion();
 $('about-site').onclick = e => { e.preventDefault(); doAction('docs'); };
