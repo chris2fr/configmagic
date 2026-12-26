@@ -807,6 +807,7 @@
   "Project Settings: general, Project Admin, local": "Réglages du projet : généraux, Project Admin, locaux",
   "Write the front page": "Écrire la page d’accueil",
   "Back to this project’s Home": "Revenir à l’accueil de ce projet",
+  "more": "plus",
   "Commits": "Dépôts",
   "Hub domain name (optional)": "Nom de domaine du Hub (facultatif)",
   "The ConfigMagic Hub you use; every address is made from this name. Empty uses configmagic.com.": "Le Hub ConfigMagic que vous utilisez ; toutes les adresses sont formées à partir de ce nom. Vide : configmagic.com.",

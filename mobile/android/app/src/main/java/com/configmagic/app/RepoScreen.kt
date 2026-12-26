@@ -809,6 +809,7 @@ class RepoScreen(
                 for ((label, section, rows) in kinds) {
                     place.title(s(label)).setOnClickListener { into(section) }
                     rows.forEach { row -> place.row(row.title) { into(row.page) } }
+                    place.row("… " + s(R.string.more)) { into(section) } // the whole list
                 }
             }
         }

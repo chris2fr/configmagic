@@ -6,7 +6,7 @@
   document.documentElement.classList.add('hubapp');
   // a project's views have addresses: /app/<project>/wiki, and /hub/wiki for the Hub's own
   // project, which is shown under the Hub's menu
-  const VIEWS = ['wiki', 'tickets', 'forum', 'chat', 'uv', 'files'];
+  const VIEWS = ['wiki', 'tickets', 'forum', 'chat', 'uv', 'files', 'history'];
   const own = (location.pathname.match(new RegExp('^/hub/(' + VIEWS.join('|') + ')/?$')) || [])[1];
   const encoded = name => name.split('/').map(encodeURIComponent).join('/');
   let shownProject = '';

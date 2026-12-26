@@ -288,7 +288,7 @@ func (s *Server) hubUI(bin string) http.Handler {
 
 // hubPages are the Hub's own wiki, tickets, forum, chat, downloads and files, at /hub/<view>: the app's views of
 // its project under the Hub's menu. The value is Fossil's page, for a visitor who is not signed in.
-var hubPages = map[string]string{"wiki": "/wcontent", "tickets": "/reportlist", "forum": "/forum", "chat": "/chat", "uv": "/uvlist", "files": "/dir"}
+var hubPages = map[string]string{"wiki": "/wcontent", "tickets": "/reportlist", "forum": "/forum", "chat": "/chat", "uv": "/uvlist", "files": "/dir", "history": "/timeline"}
 
 // hubOwnPage serves /hub/<view>.
 func (s *Server) hubOwnPage(view string) http.HandlerFunc {
@@ -315,7 +315,7 @@ func (s *Server) hubOwnPage(view string) http.HandlerFunc {
 		// the same frame as the Hub's other pages, around the app's view
 		lang := pagestyle.LangFor(w, r)
 		style, top := pagestyle.Frame(r, lang, map[string]string{"wiki": "Hub Wiki", "tickets": "Hub Tickets", "forum": "Hub Forum",
-			"chat": "Hub Chat", "uv": "Hub Downloads", "files": "Hub Files"}[view], pagestyle.Account{Email: email, SignIn: "/?signin=1"})
+			"chat": "Hub Chat", "uv": "Hub Downloads", "files": "Hub Files", "history": "Hub History"}[view], pagestyle.Account{Email: email, SignIn: "/?signin=1"})
 		bar := top + `<div id="cm-hubbar" translate="no">` + s.hubMenu("/hub/"+view, email, lang) + `</div>`
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")

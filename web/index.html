@@ -1298,7 +1298,9 @@ const BASE_VIEWS = {
   home: a => [a.description ? el('p', { class: 'lead' }, a.description) : null,
     base.remote && base.can.chat ? btn('💬 ' + chatName(), () => showTab('chat'), { class: 'primary chatbig' }) : null,
     a.latest && a.latest.length ? el('div', { class: 'latest' }, a.latest.map(([p, label, rows]) => el('section', {},
-      el('h3', {}, btn(t(label), () => baseSection(p), { class: 'link' })), rowList(rows.map(([title, open]) => el('li', {}, open ? btn(title, open, { class: 'link' }) : el('span', {}, title))))))) : null,
+      el('h3', {}, btn(t(label), () => baseSection(p), { class: 'link' })), rowList(rows.map(([title, open]) => el('li', {}, open ? btn(title, open, { class: 'link' }) : el('span', {}, title)))),
+      // the whole list, on its own page
+      btn('… ' + t('more'), () => baseSection(p), { class: 'link more' })))) : null,
     ...(a.front && !a.front.too_big ? [markdown(a.front.text, a.front.mimetype), a.front.can && a.front.can.wiki_edit ? btn(t('Edit'), () => baseGo({ p: 'editpage', name: a.front.name })) : null]
       : [note(t('This project has no front page yet: a wiki page named “index” is shown here.')),
         a.wikiNew ? btn(t('Write the front page'), () => baseGo({ p: 'newpage', name: 'index' }), { class: 'primary' }) : null])],

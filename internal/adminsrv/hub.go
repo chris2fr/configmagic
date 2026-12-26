@@ -195,7 +195,7 @@ func (s *Server) publicView(path string) bool {
 	}
 	name, view, _ := cutLast(path, "/")
 	switch view {
-	case "wiki", "tickets", "forum", "uv", "files":
+	case "wiki", "tickets", "forum", "uv", "files", "history":
 		return public(name)
 	}
 	return false

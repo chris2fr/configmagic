@@ -807,6 +807,7 @@
   "Project Settings: general, Project Admin, local": "إعدادات المشروع: عام، Project Admin، محلية",
   "Write the front page": "اكتب الصفحة الرئيسية",
   "Back to this project’s Home": "العودة إلى الصفحة الرئيسية للمشروع",
+  "more": "المزيد",
   "Commits": "الإيداعات",
   "Hub domain name (optional)": "اسم نطاق المركز (اختياري)",
   "The ConfigMagic Hub you use; every address is made from this name. Empty uses configmagic.com.": "مركز ConfigMagic الذي تستخدمه؛ تُبنى كل العناوين من هذا الاسم. إن تُرك فارغاً: configmagic.com.",

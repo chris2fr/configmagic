@@ -240,5 +240,6 @@
     <string name="account">Compte</string>
     <string name="language">Langue</string>
     <string name="woof">Ouaf !</string>
+    <string name="more">plus</string>
     <string name="commits">Commits</string>
 </resources>

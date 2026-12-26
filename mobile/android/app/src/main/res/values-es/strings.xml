@@ -240,5 +240,6 @@
     <string name="account">Cuenta</string>
     <string name="language">Idioma</string>
     <string name="woof">¡Guau!</string>
+    <string name="more">más</string>
     <string name="commits">Confirmaciones</string>
 </resources>
