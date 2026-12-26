@@ -46,6 +46,34 @@ flowchart TB
 | Console | Modifie les fichiers dans un navigateur, sur une copie de travail que partagent ceux qui peuvent écrire |
 | Authentification unique | Dit qui est la personne. Le Hub ne garde pas de mots de passe pour cela |
 
+## À l’intérieur du Hub
+
+Le Hub est un seul programme. L’identifiant d’un projet ne vient jamais en tête d’une adresse ([Glossaire](glossary.md)) ; les anciennes adresses mènent à celles-ci.
+
+```mermaid
+flowchart LR
+  who["Un navigateur"] --> root["/"]
+  root -->|"connecté"| hub["/hub/<br/>vos projets"]
+  root -->|"visiteur"| www["/www/<br/>site web"]
+  hub --> f["/f/&lt;id&gt;<br/>pages Fossil, synchro"]
+  hub --> app["/app/&lt;id&gt;<br/>interface de l’appli"]
+  hub --> adm["/admin/&lt;id&gt;<br/>comptes et droits"]
+  hub --> hadm["/hub-admin/<br/>ConfigMagic lui-même"]
+  hub --> con["/console/<br/>modifier des fichiers"]
+  f --> repo[("project.fossil")]
+  app --> repo
+  adm --> repo
+  con --> repo
+```
+
+Les programmes utilisent `/api/`, `/admin/api/` et `/.well-known/configmagic` ; un assistant commence par `/llms.txt`.
+
+## Se connecter
+
+- **Une personne** se connecte une fois, par l’authentification unique. Le site web demande au Hub qui elle est, pour afficher son nom et ses projets.
+- **Les applications** se connectent par le navigateur et gardent un jeton.
+- **Un script ou un assistant d’IA** utilise une clé d’accès qui ouvre un seul projet.
+
 ## La synchronisation
 
 Chaque ordinateur travaille sur sa copie et échange avec le serveur quand il le peut.
@@ -75,6 +103,10 @@ flowchart LR
 ```
 
 Un projet ConfigMagic est un dépôt Fossil ordinaire : Fossil seul l'ouvre, et peut aussi le servir à d'autres ([Fossil sans ConfigMagic](without-configmagic.md)).
+
+## Mises à jour
+
+Les versions sont publiées sur GitHub avec une liste de sommes de contrôle. L’application de bureau, `configmagic gui` et l’application Android récupèrent une version plus récente et la vérifient avec cette liste. Le Hub et le site web sont déployés par qui les fait tourner.
 
 ## Pour aller plus loin
 

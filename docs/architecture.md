@@ -18,7 +18,7 @@ flowchart TB
     browser["Web browser"]
   end
   subgraph server["Server: ConfigMagic Hub"]
-    hub["configmagic-hub<br/>/f/ projects, /admin/, /public/, /console/"]
+    hub["configmagic-hub<br/>/hub/, /f/, /app/, /admin/, /hub-admin/, /console/"]
     remote[("project.fossil")]
     shared["console working copy"]
   end
@@ -45,6 +45,34 @@ flowchart TB
 | ConfigMagic Hub | Signs people in, decides who may see what, and has Fossil serve each project |
 | Console | Edits files in a browser, on a working copy the project's writers share |
 | Single sign-on | Says who a person is. The Hub keeps no passwords of its own for it |
+
+## Inside the Hub
+
+The Hub is one program. A project’s ID never comes first in an address ([Glossary](glossary.md)); earlier addresses lead to these.
+
+```mermaid
+flowchart LR
+  who["A browser"] --> root["/"]
+  root -->|"signed in"| hub["/hub/<br/>your projects"]
+  root -->|"visitor"| www["/www/<br/>website"]
+  hub --> f["/f/&lt;id&gt;<br/>Fossil’s pages, sync"]
+  hub --> app["/app/&lt;id&gt;<br/>app interface"]
+  hub --> adm["/admin/&lt;id&gt;<br/>accounts and rights"]
+  hub --> hadm["/hub-admin/<br/>ConfigMagic itself"]
+  hub --> con["/console/<br/>edit files"]
+  f --> repo[("project.fossil")]
+  app --> repo
+  adm --> repo
+  con --> repo
+```
+
+Programs use `/api/`, `/admin/api/` and `/.well-known/configmagic`; an assistant starts at `/llms.txt`.
+
+## Signing in
+
+- **A person** signs in once, with single sign-on. The website asks the Hub who they are, to show their name and projects.
+- **The apps** sign in through the browser and keep a token.
+- **A script or an AI assistant** uses an access key that opens one project.
 
 ## Synchronizing
 
@@ -75,6 +103,10 @@ flowchart LR
 ```
 
 A ConfigMagic project is an ordinary Fossil repository: plain Fossil opens it, and can also serve it to others ([Fossil without ConfigMagic](without-configmagic.md)).
+
+## Updates
+
+Releases are published on GitHub with a list of checksums. The desktop app, `configmagic gui` and the Android app fetch a newer release and check it against that list. The Hub and the website are deployed by whoever runs them.
 
 ## Going further
 

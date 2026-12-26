@@ -46,6 +46,34 @@ flowchart TB
 | Consola | Edita archivos en un navegador, en una copia de trabajo que comparten quienes escriben en el proyecto |
 | Inicio de sesión único | Dice quién es una persona. El Hub no guarda contraseñas propias para ello |
 
+## Dentro del Hub
+
+El Hub es un solo programa. El ID de un proyecto nunca va al principio de una dirección ([Glosario](glossary.md)); las direcciones anteriores llevan a estas.
+
+```mermaid
+flowchart LR
+  who["Un navegador"] --> root["/"]
+  root -->|"con sesión"| hub["/hub/<br/>sus proyectos"]
+  root -->|"visitante"| www["/www/<br/>sitio web"]
+  hub --> f["/f/&lt;id&gt;<br/>páginas de Fossil, sincronización"]
+  hub --> app["/app/&lt;id&gt;<br/>interfaz de la aplicación"]
+  hub --> adm["/admin/&lt;id&gt;<br/>cuentas y permisos"]
+  hub --> hadm["/hub-admin/<br/>ConfigMagic"]
+  hub --> con["/console/<br/>editar archivos"]
+  f --> repo[("project.fossil")]
+  app --> repo
+  adm --> repo
+  con --> repo
+```
+
+Los programas usan `/api/`, `/admin/api/` y `/.well-known/configmagic`; un asistente empieza por `/llms.txt`.
+
+## Iniciar sesión
+
+- **Una persona** inicia sesión una vez, con el inicio de sesión único. El sitio web pregunta al Hub quién es, para mostrar su nombre y sus proyectos.
+- **Las aplicaciones** inician sesión por el navegador y guardan un token.
+- **Un script o un asistente de IA** usa una clave de acceso que abre un solo proyecto.
+
 ## Sincronizar
 
 Cada ordenador trabaja en su copia e intercambia con el servidor cuando puede.
@@ -75,6 +103,10 @@ flowchart LR
 ```
 
 Un proyecto de ConfigMagic es un repositorio Fossil corriente: Fossil a secas lo abre, y también puede servirlo a otros ([Fossil sin ConfigMagic](without-configmagic.md)).
+
+## Actualizaciones
+
+Las versiones se publican en GitHub con una lista de sumas de comprobación. La aplicación de escritorio, `configmagic gui` y la aplicación Android descargan una versión más nueva y la comprueban con esa lista. El Hub y el sitio web los despliega quien los administra.
 
 ## Para saber más
 
