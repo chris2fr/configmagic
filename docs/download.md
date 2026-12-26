@@ -11,6 +11,8 @@
 <a class="cm-dl" href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-firefox.zip"><strong>⬇ Firefox extension</strong><span>ConfigMagic-firefox.zip (from v0.3.3): the same, for Firefox</span></a>
 </div>
 
+**On Android?** Follow the [step-by-step instructions](#android): your phone will warn you.
+
 The downloads are **not signed yet**: here is [how to install them](#signatures). They include [Fossil](https://fossil-scm.org), so there is nothing else to install. The command line, the server and the checksums are on the [releases page](https://github.com/chris2fr/configmagic/releases). Extensions: [browser](start/browser.md), [VS Code](start/vscode.md); [phone](start/phone.md). Already installed? [Connect the app to hub.configmagic.com](configmagic://hub.configmagic.com).
 
 ## Installing the unsigned apps { #signatures }
@@ -33,13 +35,20 @@ No **Run anyway** button means [Smart App Control](#smart-app-control) is on.
 
 For the command line, this does the same: `xattr -d com.apple.quarantine ~/.local/bin/configmagic`.
 
-### Android
+### Android { #android }
 
-1. Open `ConfigMagic-android.apk` on the phone.
-2. Allow your browser or file manager to **install unknown apps** when Android asks, then go back and install.
-3. If Play Protect warns, choose **More details** → **Install anyway**.
+ConfigMagic is not in an app store yet, so you install the file yourself and your phone warns you twice. **Use only the file from the [releases page](https://github.com/chris2fr/configmagic/releases/latest)** (or the button above).
 
-The app is signed with ConfigMagic’s own key, not the Play Store’s ([On your phone](start/phone.md)).
+1. In the phone’s browser, tap the **Android app** button above. When the download ends, tap **Open** (or find `ConfigMagic-android.apk` in **Downloads**).
+2. If Android says your browser may not install apps, tap **Settings**, turn on **Allow from this source**, then go back.
+3. Tap **Install**.
+4. **Google Play Protect** may stop it with **Harmful app blocked** (or *Unsafe app blocked*). Do **not** press **OK**, which cancels: tap **More details**, then **Install anyway**.
+5. Some phones add their own check. On Xiaomi (**Mi Protect**, *risky app, risky installation source*), tap **Scan**; when it finds no risk, tap **Open**.
+6. In ConfigMagic, tap **Log in to Hub**, or just open a public project.
+
+**Why the warnings?** The phone does not know the developer, since the app does not come from the Play Store. It is signed with ConfigMagic’s own key.
+
+**Updating:** the app offers new versions itself; Android asks you to confirm, and may warn again. If it says the app cannot be installed over the one you have, uninstall ConfigMagic, install again and sign in again.
 
 ### Linux
 

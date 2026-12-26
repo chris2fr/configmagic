@@ -11,7 +11,7 @@ The opening screen follows the desktop’s: **Log in to Hub** until you have, th
 - **Android:** download `ConfigMagic-android.apk` from the [releases page](https://github.com/chris2fr/configmagic/releases) and open it (Android asks you to allow installing from that source). It is not from the Play Store. From version 0.3.0 the app **updates itself**: when a new version is out, its home screen offers **Install it**, and **Settings → Check for updates** asks at any time. The app downloads it from GitHub, checks it against the release’s checksums, and Android asks you before installing. **Coming from 0.2.10 or earlier:** uninstall the old app once, then install the new one, and sign in again.
 - **iOS:** `ConfigMagic-ios-unsigned.ipa` is built only on request and is unsigned, so it cannot be installed as it is: re-sign it with your own Apple ID (for example with AltStore or Sideloadly) or build it from `mobile/ios` in Xcode. See `mobile/README.md` in the source.
 
-This is new and the author has checked the Android build but has not yet run either app on a real phone. Without the app, what works on a phone is the web:
+The Android app has been installed and used on real phones ([how to install it](../download.md#android)); the iOS app has not been run on a real phone. Without the app, what works on a phone is the web:
 
 ## Read and edit wiki and tickets
 

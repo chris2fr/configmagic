@@ -11,6 +11,8 @@
 <a class="cm-dl" href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-firefox.zip"><strong>⬇ Extensión de Firefox</strong><span>ConfigMagic-firefox.zip (desde la v0.3.3): lo mismo, para Firefox</span></a>
 </div>
 
+**¿En Android?** Siga las [instrucciones paso a paso](#android): su teléfono le avisará.
+
 Las descargas **aún no están firmadas**: vea [cómo instalarlas](#signatures). Incluyen [Fossil](https://fossil-scm.org), así que no hay que instalar nada más. La línea de órdenes, el servidor y las sumas de comprobación están en la [página de versiones](https://github.com/chris2fr/configmagic/releases). Extensiones: [navegador](start/browser.md), [VS Code](start/vscode.md); [teléfono](start/phone.md). ¿Ya lo tiene instalado? [Conecte la aplicación con hub.configmagic.com](configmagic://hub.configmagic.com).
 
 ## Instalar las aplicaciones sin firmar { #signatures }
@@ -33,13 +35,20 @@ Si no hay botón **Ejecutar de todas formas**, está activado el [Control inteli
 
 Para la línea de órdenes, esto hace lo mismo: `xattr -d com.apple.quarantine ~/.local/bin/configmagic`.
 
-### Android
+### Android { #android }
 
-1. Abra `ConfigMagic-android.apk` en el teléfono.
-2. Permita que su navegador o gestor de archivos **instale aplicaciones desconocidas** cuando Android lo pregunte, vuelva atrás e instale.
-3. Si Play Protect avisa, elija **Más detalles** → **Instalar de todos modos**.
+ConfigMagic aún no está en una tienda de aplicaciones: instala usted el archivo y el teléfono le avisa dos veces. **Use solo el archivo de la [página de versiones](https://github.com/chris2fr/configmagic/releases/latest)** (o el botón de arriba).
 
-La aplicación está firmada con la clave propia de ConfigMagic, no con la de Play Store ([En su teléfono](start/phone.md)).
+1. En el navegador del teléfono, toque el botón de la **aplicación Android** de arriba. Cuando termine la descarga, toque **Abrir** (o busque `ConfigMagic-android.apk` en **Descargas**).
+2. Si Android dice que su navegador no puede instalar aplicaciones, toque **Ajustes**, active **Permitir desde esta fuente** y vuelva atrás.
+3. Toque **Instalar**.
+4. **Google Play Protect** puede bloquearla como **aplicación dañina**. **No** pulse **Aceptar**, que cancela: toque **Más detalles** y luego **Instalar de todos modos**.
+5. Algunos teléfonos añaden su propio control. En Xiaomi (**Mi Protect**, aplicación de riesgo), toque **Analizar**; cuando no encuentre riesgos, toque **Abrir**.
+6. En ConfigMagic, toque el botón para conectarse al Hub, o abra simplemente un proyecto público.
+
+**¿Por qué los avisos?** El teléfono no conoce al desarrollador, porque la aplicación no viene de Play Store. Está firmada con la clave propia de ConfigMagic.
+
+**Actualizaciones:** la propia aplicación ofrece las versiones nuevas; Android le pide confirmar y puede avisar otra vez. Si dice que no puede instalarse sobre la que tiene, desinstale ConfigMagic, instálela de nuevo y vuelva a conectarse.
 
 ### Linux
 

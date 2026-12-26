@@ -11,7 +11,7 @@ La pantalla inicial sigue a la del escritorio: **Iniciar sesión en el Hub** mie
 - **Android:** descargue `ConfigMagic-android.apk` desde la [página de versiones](https://github.com/chris2fr/configmagic/releases) y ábralo (Android le pide permitir la instalación desde ese origen). No está en Play Store. Desde la versión 0.3.0 la aplicación **se actualiza sola**: cuando sale una versión nueva, su pantalla inicial ofrece **Instalarla**, y **Ajustes → Buscar actualizaciones** lo pregunta en cualquier momento. La descarga de GitHub, la comprueba con las sumas de la versión y Android le pregunta antes de instalar. **Si viene de la 0.2.10 o anterior:** desinstale una vez la aplicación antigua, instale la nueva y vuelva a iniciar sesión.
 - **iOS:** `ConfigMagic-ios-unsigned.ipa` solo se compila bajo petición y no está firmado, así que no se puede instalar tal cual: vuelva a firmarlo con su propio Apple ID (por ejemplo con AltStore o Sideloadly) o compílelo desde `mobile/ios` en Xcode. Vea `mobile/README.md` en el código.
 
-Esto es nuevo, y el autor ha comprobado la compilación de Android pero aún no ha ejecutado ninguna de las dos aplicaciones en un teléfono real. Sin la aplicación, lo que funciona en un teléfono es la web:
+La aplicación Android se ha instalado y usado en teléfonos reales ([cómo instalarla](../download.md#android)); la aplicación iOS no se ha ejecutado en un teléfono real. Sin la aplicación, lo que funciona en un teléfono es la web:
 
 ## Leer y editar la wiki y los tickets
 

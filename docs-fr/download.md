@@ -11,6 +11,8 @@
 <a class="cm-dl" href="https://github.com/chris2fr/configmagic/releases/latest/download/ConfigMagic-firefox.zip"><strong>⬇ Extension Firefox</strong><span>ConfigMagic-firefox.zip (à partir de v0.3.3) : la même, pour Firefox</span></a>
 </div>
 
+**Sur Android ?** Suivez le [pas à pas](#android) : votre téléphone va vous avertir.
+
 Les téléchargements **ne sont pas encore signés** : voici [comment les installer](#signatures). Ils contiennent [Fossil](https://fossil-scm.org), il n’y a rien d’autre à installer. La ligne de commande, le serveur et les sommes de contrôle sont sur la [page des versions](https://github.com/chris2fr/configmagic/releases). Extensions : [navigateur](start/browser.md), [VS Code](start/vscode.md) ; [téléphone](start/phone.md). Déjà installé ? [Reliez l’application à hub.configmagic.com](configmagic://hub.configmagic.com).
 
 ## Installer les applications non signées { #signatures }
@@ -33,13 +35,20 @@ S’il n’y a pas de bouton **Exécuter quand même**, c’est que [Smart App C
 
 Pour la ligne de commande, ceci fait de même : `xattr -d com.apple.quarantine ~/.local/bin/configmagic`.
 
-### Android
+### Android { #android }
 
-1. Ouvrez `ConfigMagic-android.apk` sur le téléphone.
-2. Autorisez votre navigateur ou gestionnaire de fichiers à **installer des applications inconnues** quand Android le demande, puis revenez et installez.
-3. Si Play Protect avertit, choisissez **Plus de détails** → **Installer quand même**.
+ConfigMagic n’est pas encore dans un magasin d’applications : vous installez le fichier vous-même et votre téléphone vous avertit deux fois. **N’utilisez que le fichier de la [page des versions](https://github.com/chris2fr/configmagic/releases/latest)** (ou le bouton ci-dessus).
 
-L’application est signée avec la clé de ConfigMagic, pas celle du Play Store ([Sur votre téléphone](start/phone.md)).
+1. Dans le navigateur du téléphone, touchez le bouton de l’**application Android** ci-dessus. Quand le téléchargement est fini, touchez **Ouvrir** (ou retrouvez `ConfigMagic-android.apk` dans **Téléchargements**).
+2. Si Android dit que votre navigateur ne peut pas installer d’applications, touchez **Paramètres**, activez **Autoriser cette source**, puis revenez.
+3. Touchez **Installer**.
+4. **Google Play Protect** peut bloquer : **Appli dangereuse bloquée**. N’appuyez **pas** sur **OK**, qui annule : touchez **Plus de détails**, puis **Installer quand même**.
+5. Certains téléphones ajoutent leur propre contrôle. Sur Xiaomi (**Mi Protect**, **Application risquée**, *source d’installation risquée*), touchez **Scanner** ; quand les **tests de sécurité** sont réussis, touchez **Ouvrir**.
+6. Dans ConfigMagic, touchez **Se connecter au Hub**, ou ouvrez simplement un projet public.
+
+**Pourquoi ces avertissements ?** Le téléphone ne connaît pas le développeur, puisque l’application ne vient pas du Play Store. Elle est signée avec la clé de ConfigMagic.
+
+**Mises à jour :** l’application propose elle-même les nouvelles versions ; Android vous demande de confirmer et peut avertir à nouveau. S’il dit que l’application ne peut pas être installée par-dessus l’ancienne, désinstallez ConfigMagic, réinstallez et reconnectez-vous.
 
 ### Linux
 

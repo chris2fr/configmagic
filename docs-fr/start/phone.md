@@ -11,7 +11,7 @@ L’écran d’accueil suit celui de l’ordinateur : **Se connecter au Hub** ta
 - **Android :** téléchargez `ConfigMagic-android.apk` sur la [page des versions](https://github.com/chris2fr/configmagic/releases) et ouvrez-le (Android demande d’autoriser l’installation depuis cette source). Elle ne vient pas du Play Store. À partir de la version 0.3.0, l’application **se met à jour elle-même** : quand une nouvelle version est sortie, son écran d’accueil propose de **l’installer**, et **Réglages → Chercher une mise à jour** vérifie à tout moment. L’application la télécharge depuis GitHub, la compare aux sommes de contrôle de la version, et Android vous demande votre accord avant d’installer. **En venant de la 0.2.10 ou d’avant :** désinstallez une fois l’ancienne application, installez la nouvelle et reconnectez-vous.
 - **iOS :** `ConfigMagic-ios-unsigned.ipa` n'est construit que sur demande et n'est pas signé : on ne peut pas l'installer tel quel. Resignez-le avec votre propre identifiant Apple (par exemple avec AltStore ou Sideloadly) ou compilez-le depuis `mobile/ios` dans Xcode. Voir `mobile/README.md` dans les sources.
 
-C'est nouveau : l'auteur a vérifié la construction Android mais n'a pas encore lancé les applications sur un vrai téléphone. Sans l'application, ce qui marche sur un téléphone, c'est le web :
+L’application Android a été installée et utilisée sur de vrais téléphones ([comment l’installer](../download.md#android)) ; l’application iOS n’a pas été lancée sur un vrai téléphone. Sans l'application, ce qui marche sur un téléphone, c'est le web :
 
 ## Lire et modifier le wiki et les tickets
 
