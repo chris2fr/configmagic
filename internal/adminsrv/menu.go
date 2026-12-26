@@ -95,10 +95,10 @@ func (s *Server) hubMenu(path, email, lang string) string {
 }
 
 var appWords = map[string]map[string]string{
-	"en": {"title": "The ConfigMagic app", "install": "Use it on your device", "windows": "Windows and Linux: install the desktop app.", "android": "Android: download the app and allow the installation.", "mac": "macOS: the command line program, then “configmagic gui”.", "web": "Nothing to install: open a project here, in the browser.", "download": "Download and instructions", "yours": "Your projects", "open": "Open", "none": "No project is open to you yet.", "signin": "Sign in to open your projects", "connect": "Connect the installed app to this Hub"},
-	"fr": {"title": "L’application ConfigMagic", "install": "L’utiliser sur votre appareil", "windows": "Windows et Linux : installez l’application de bureau.", "android": "Android : téléchargez l’application et autorisez l’installation.", "mac": "macOS : le programme en ligne de commande, puis « configmagic gui ».", "web": "Rien à installer : ouvrez un projet ici, dans le navigateur.", "download": "Téléchargement et instructions", "yours": "Vos projets", "open": "Ouvrir", "none": "Aucun projet ne vous est encore ouvert.", "signin": "Se connecter pour ouvrir vos projets", "connect": "Relier l’application installée à ce Hub"},
-	"es": {"title": "La aplicación ConfigMagic", "install": "Úsela en su dispositivo", "windows": "Windows y Linux: instale la aplicación de escritorio.", "android": "Android: descargue la aplicación y permita la instalación.", "mac": "macOS: el programa de línea de órdenes y luego «configmagic gui».", "web": "Nada que instalar: abra un proyecto aquí, en el navegador.", "download": "Descarga e instrucciones", "yours": "Sus proyectos", "open": "Abrir", "none": "Todavía no tiene ningún proyecto abierto.", "signin": "Inicie sesión para abrir sus proyectos", "connect": "Conectar la aplicación instalada a este Hub"},
-	"ru": {"title": "Приложение ConfigMagic", "install": "Как использовать на вашем устройстве", "windows": "Windows и Linux: установите настольное приложение.", "android": "Android: скачайте приложение и разрешите установку.", "mac": "macOS: программа командной строки, затем «configmagic gui».", "web": "Ничего устанавливать не нужно: откройте проект здесь, в браузере.", "download": "Загрузка и инструкции", "yours": "Ваши проекты", "open": "Открыть", "none": "Пока вам не открыт ни один проект.", "signin": "Войдите, чтобы открыть свои проекты", "connect": "Подключить установленное приложение к этому Hub"},
+	"en": {"title": "The ConfigMagic app", "install": "Use it on your device", "windows": "Windows and Linux: install the desktop app.", "android": "Android: download the app and allow the installation.", "mac": "macOS: the command line program, then “configmagic gui”.", "web": "Nothing to install: open a project here, in the browser.", "download": "Download and instructions", "yours": "Your projects", "remote": "Remote", "local": "Local", "none": "No project is open to you yet.", "signin": "Sign in to open your projects", "connect": "Connect the installed app to this Hub"},
+	"fr": {"title": "L’application ConfigMagic", "install": "L’utiliser sur votre appareil", "windows": "Windows et Linux : installez l’application de bureau.", "android": "Android : téléchargez l’application et autorisez l’installation.", "mac": "macOS : le programme en ligne de commande, puis « configmagic gui ».", "web": "Rien à installer : ouvrez un projet ici, dans le navigateur.", "download": "Téléchargement et instructions", "yours": "Vos projets", "remote": "Distant", "local": "Local", "none": "Aucun projet ne vous est encore ouvert.", "signin": "Se connecter pour ouvrir vos projets", "connect": "Relier l’application installée à ce Hub"},
+	"es": {"title": "La aplicación ConfigMagic", "install": "Úsela en su dispositivo", "windows": "Windows y Linux: instale la aplicación de escritorio.", "android": "Android: descargue la aplicación y permita la instalación.", "mac": "macOS: el programa de línea de órdenes y luego «configmagic gui».", "web": "Nada que instalar: abra un proyecto aquí, en el navegador.", "download": "Descarga e instrucciones", "yours": "Sus proyectos", "remote": "Remoto", "local": "Local", "none": "Todavía no tiene ningún proyecto abierto.", "signin": "Inicie sesión para abrir sus proyectos", "connect": "Conectar la aplicación instalada a este Hub"},
+	"ru": {"title": "Приложение ConfigMagic", "install": "Как использовать на вашем устройстве", "windows": "Windows и Linux: установите настольное приложение.", "android": "Android: скачайте приложение и разрешите установку.", "mac": "macOS: программа командной строки, затем «configmagic gui».", "web": "Ничего устанавливать не нужно: откройте проект здесь, в браузере.", "download": "Загрузка и инструкции", "yours": "Ваши проекты", "remote": "Удалённый", "local": "Локальный", "none": "Пока вам не открыт ни один проект.", "signin": "Войдите, чтобы открыть свои проекты", "connect": "Подключить установленное приложение к этому Hub"},
 }
 
 // appLanding is /app/: how to use the apps, readable by anyone, and, signed in, the projects.
@@ -144,6 +144,10 @@ func (s *Server) appLanding(w http.ResponseWriter, r *http.Request) {
 			}
 			heading, who = words[Public], ""
 		}
+		host := r.Host
+		if u, err := url.Parse(s.cfg.PublicURL); err == nil && u.Host != "" {
+			host = u.Host
+		}
 		b.WriteString(`<h2>` + heading + `</h2><ul class="list">`)
 		n := 0
 		for _, e := range s.Directory(who) {
@@ -153,7 +157,9 @@ func (s *Server) appLanding(w http.ResponseWriter, r *http.Request) {
 			n++
 			name := s.urlName(e.Name)
 			path := (&url.URL{Path: name}).EscapedPath()
-			b.WriteString(`<li><b>` + html.EscapeString(name) + `</b> · <a href="/app/` + path + `">` + t["open"] + `</a>`)
+			b.WriteString(`<li><b>` + html.EscapeString(name) + `</b> · <a href="/app/` + path + `">` + t["remote"] + `</a>` +
+				// the installed app: the project's copy on this computer, cloned if there is none yet
+				` · <a href="configmagic://` + html.EscapeString(host+"/f/"+path) + `">` + t["local"] + `</a>`)
 			if s.console && (e.Role == "contributor" || e.Role == "administrator") {
 				b.WriteString(` · <a href="/console/` + path + `">Console</a>`)
 			}
