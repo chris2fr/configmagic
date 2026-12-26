@@ -11,8 +11,15 @@ A Hub Admin names one project as the hub's site project, and `/www/` is served f
 - Only Hub Admins write to it: its pages are served from the hub's own address.
 - Set in Hub Admin. Unset, `/www/` stays as it is now (a built folder).
 - configmagic.com's own website stays in GitHub with mkdocs.
-- To settle when building: which check-in is published (latest trunk, or a tag), the menu,
-  and languages (`en/`, `fr/`, `es/` folders, following the language rule).
+- Publishes the latest trunk: a commit or a sync puts a page online at once.
+- Made from committed files only (Markdown and images), not from the wiki.
+- Menu from a `menu.md` file in the project, in its order; without it, the home page alone.
+- Languages in `en/`, `fr/`, `es/` folders (`/www/en/`…), following the language rule; a project
+  without them is served as one language.
+
+Proposed for the build, not yet confirmed: `index.md` is the home page of a folder; a page
+missing in a language falls back to English; only Markdown and ordinary images are served (SVG
+with scripts disabled), anything else is not found.
 
 ## v0.4.8: fixed addresses on the hub (decided 2026-12-26)
 
