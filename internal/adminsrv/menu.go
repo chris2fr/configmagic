@@ -123,17 +123,6 @@ func (s *Server) appLanding(w http.ResponseWriter, r *http.Request) {
 	download := "https://www.configmagic.com/" + site + "/download/"
 	var b strings.Builder
 	b.WriteString(s.hubMenu("/app/", email, lang))
-	if signed && s.hubProject() != "" {
-		b.WriteString(`<p class="hub-own">`)
-		for _, v := range [][2]string{{"wiki", "Hub Wiki"}, {"tickets", "Hub Tickets"}, {"forum", "Hub Forum"}, {"chat", "💬 Hub Chat"}} {
-			class := ""
-			if v[0] == "chat" {
-				class = ` class="chat"`
-			}
-			b.WriteString(`<a` + class + ` href="/hub/` + v[0] + `">` + v[1] + `</a>`)
-		}
-		b.WriteString(`</p>`)
-	}
 	// a visitor sees the public projects, to read; someone signed in, their own as well
 	{
 		heading, who := t["yours"], email
@@ -175,6 +164,17 @@ func (s *Server) appLanding(w http.ResponseWriter, r *http.Request) {
 	}
 	if !signed {
 		b.WriteString(`<p><a href="/app/?signin=1">` + t["signin"] + `</a></p>`)
+	}
+	if signed && s.hubProject() != "" {
+		b.WriteString(`<p class="hub-own">`)
+		for _, v := range [][2]string{{"wiki", "Hub Wiki"}, {"tickets", "Hub Tickets"}, {"forum", "Hub Forum"}, {"chat", "💬 Hub Chat"}} {
+			class := ""
+			if v[0] == "chat" {
+				class = ` class="chat"`
+			}
+			b.WriteString(`<a` + class + ` href="/hub/` + v[0] + `">` + v[1] + `</a>`)
+		}
+		b.WriteString(`</p>`)
 	}
 	b.WriteString(`<h2 id="install">` + t["install"] + `</h2><ul><li>` + t["web"] + `</li><li>` + t["windows"] + `</li><li>` + t["android"] + `</li><li>` + t["mac"] + `</li></ul>`)
 	b.WriteString(`<p><a href="` + download + `">` + t["download"] + `</a></p>`)

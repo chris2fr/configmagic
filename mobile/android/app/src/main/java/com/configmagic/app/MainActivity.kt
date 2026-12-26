@@ -306,11 +306,6 @@ class MainActivity : AppCompatActivity() {
             minHeight = (72 * resources.displayMetrics.density).toInt()
         }
         val hub = Uri.parse(answer.optString("hub").ifEmpty { prefs.getString("hub", "").orEmpty().ifEmpty { DEFAULT_HUB } }).host.orEmpty()
-        // the Hub's own wiki, tickets, forum and chat, pages of the Hub: in the browser
-        if (state == "ok" && hub.isNotEmpty()) for ((label, page) in listOf(R.string.hub_wiki to "wiki", R.string.hub_tickets to "tickets", R.string.hub_forum to "forum", R.string.hub_chat to "chat")) {
-            c.button(getString(label), page == "chat") { openOutside(Uri.parse("https://$hub/hub/$page")) }
-                .apply { if (page == "chat") setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_chat, 0, 0, 0) }
-        }
         c.text(getString(R.string.hub_line, hub)).apply {
             gravity = Gravity.CENTER_HORIZONTAL
             setTextIsSelectable(false)
@@ -324,6 +319,11 @@ class MainActivity : AppCompatActivity() {
                 c.button(R.string.reload) { home() }
                 c.button(R.string.sign_in) { logIn() }
             }
+        }
+        // the Hub's own wiki, tickets, forum and chat, pages of the Hub: in the browser
+        if (state == "ok" && hub.isNotEmpty()) for ((label, page) in listOf(R.string.hub_wiki to "wiki", R.string.hub_tickets to "tickets", R.string.hub_forum to "forum", R.string.hub_chat to "chat")) {
+            c.button(getString(label), page == "chat") { openOutside(Uri.parse("https://$hub/hub/$page")) }
+                .apply { if (page == "chat") setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_chat, 0, 0, 0) }
         }
         footer()
     }

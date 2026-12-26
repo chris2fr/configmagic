@@ -36,7 +36,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   #apptools { grid-column:3; justify-self:end; display:flex; gap:6px; } #apptools[hidden] { display:none; } #apptools > button, #apptools .lang summary { box-sizing:border-box; height:36px; min-height:36px; min-width:36px; justify-content:center; padding:0 6px; } #apptools button { display:flex; align-items:center; gap:6px; margin:0; padding:0 6px; } #signin-name[hidden] { display:none; }
   #biglogin { display:block; margin:18px auto 0; padding:18px 44px; font-size:1.45rem; font-weight:700; } #biglogin[hidden] { display:none; } #side #biglogin { order:1; }
   #hubline { text-align:center; margin:10px 0 0; } #hubline button { margin:0; padding:0 4px; } #side #hubline { order:1; }
-  #hubprojects { text-align:center; } #side #hubline, #side #hubprojects { order:1; } #hubprojects h2 { font-size:1rem; margin:14px 0 6px; } #hubprojects h2[hidden], #hubtabs[hidden] { display:none; } #hubtabs { justify-content:center; margin:12px 0 6px; } #hubtabs [aria-selected="true"] { font-weight:600; box-shadow:inset 0 -3px var(--accent); } #hublist { list-style:none; padding:0; margin:0; } #hublist li { margin:4px 0; } #hublist button { margin:0 2px; }
+  #hubprojects { text-align:center; } #side #hubline, #side #hubprojects { order:1; } #side #hubownbox { order:2; } #hubprojects h2 { font-size:1rem; margin:14px 0 6px; } #hubprojects h2[hidden], #hubtabs[hidden] { display:none; } #hubtabs { justify-content:center; margin:12px 0 6px; } #hubtabs [aria-selected="true"] { font-weight:600; box-shadow:inset 0 -3px var(--accent); } #hublist { list-style:none; padding:0; margin:0; } #hublist li { margin:4px 0; } #hublist button { margin:0 2px; }
   #recent { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; list-style:none; padding:0; margin:0; } #recent li { margin:0; } #recent button { margin:0; }
   #side .picks[hidden] { display:none; }
   #side .actions > #biglogin { flex:0 0 100%; width:100%; margin:8px 0; text-align:center; }
@@ -326,7 +326,6 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <nav class="actions" id="appnav" aria-label="Actions">
     <button type="button" data-page="add" id="newbtn" hidden>Projects</button>
     <button type="button" id="biglogin" class="primary" hidden>Log in to Hub</button>
-    <div class="row" id="hubown" hidden><button type="button" data-hub="wiki">Hub Wiki</button><button type="button" data-hub="tickets">Hub Tickets</button><button type="button" data-hub="forum">Hub Forum</button><button type="button" data-hub="chat" class="primary">💬 <span>Hub Chat</span></button></div>
     
     <div class="picks" hidden><div>
       <select id="pick-local" aria-label="Cloned projects"></select>
@@ -352,6 +351,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
     </div>
   </div>
   <div class="actions browser"><button id="inbrowser" hidden>Open in browser</button></div>
+  <div class="actions" id="hubownbox"><div class="row" id="hubown" hidden><button type="button" data-hub="wiki">Hub Wiki</button><button type="button" data-hub="tickets">Hub Tickets</button><button type="button" data-hub="forum">Hub Forum</button><button type="button" data-hub="chat" class="primary">💬 <span>Hub Chat</span></button></div></div>
   </div>
   <p id="sitelinks" class="muted sites-row side-sites"><a href="https://www.configmagic.com/" data-site="site-www">www</a> | <a href="https://configmagic.com/hub/" data-site="site-fossil">Hub</a> | <a href="https://configmagic.com/admin/" data-site="site-admin">Admin</a> | <a href="https://configmagic.com/console/" data-site="site-console">Console</a> | <a href="https://resdigita.com/" data-site="site-editor">resdigita.com</a></p>
 </main>
