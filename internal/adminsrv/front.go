@@ -288,7 +288,19 @@ a.big{display:inline-block;min-height:44px;padding:10px 20px;border-radius:8px;b
 // tab, and a group tab only when a protected project is listed.
 func (s *Server) frontHomePage(w http.ResponseWriter, r *http.Request, email string, list []DirectoryEntry) {
 	lang := pagestyle.LangFor(w, r)
+	body := homeCSS + s.hubMenu("/hub/", email, lang) + s.hubListing(lang, email, list, r.URL.Query().Get("tab"), "/")
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	_, _ = w.Write([]byte(pagestyle.PageFor(r, lang, firstOr(s.cfg.Discovery.Name, "ConfigMagic"), body, pagestyle.Account{Email: email, SignIn: "/?signin=1"})))
+}
+
+// hubListing is what the Hub offers this person, for /hub/ and for the website's front page:
+// ways in, then a tab for each kind of project. asked is the tab wanted, at the page's address.
+func (s *Server) hubListing(lang, email string, list []DirectoryEntry, asked, at string) string {
 	words := homeWords[lang]
+	if words == nil {
+		words = homeWords["en"]
+	}
 	of := map[string][]DirectoryEntry{}
 	for _, p := range list {
 		of[p.Visibility] = append(of[p.Visibility], p)
@@ -303,7 +315,7 @@ func (s *Server) frontHomePage(w http.ResponseWriter, r *http.Request, email str
 	// the tab asked for, else the first that holds something
 	tab := ""
 	for _, v := range tabs {
-		if v == r.URL.Query().Get("tab") {
+		if v == asked {
 			tab = v
 		}
 	}
@@ -317,8 +329,6 @@ func (s *Server) frontHomePage(w http.ResponseWriter, r *http.Request, email str
 	}
 
 	var b strings.Builder
-	b.WriteString(homeCSS)
-	b.WriteString(s.hubMenu("/hub/", email, lang))
 	if email == "" {
 		b.WriteString(`<p><a class="big" href="/?signin=1">` + words["signin"] + `</a></p>`)
 	}
@@ -339,7 +349,7 @@ func (s *Server) frontHomePage(w http.ResponseWriter, r *http.Request, email str
 		if v == tab {
 			cur = ` aria-current="page"`
 		}
-		b.WriteString(`<a href="/?tab=` + v + `"` + cur + `>` + words[v] + `</a>`)
+		b.WriteString(`<a href="` + at + `?tab=` + v + `"` + cur + `>` + words[v] + `</a>`)
 	}
 	b.WriteString(`</nav><p class="muted">` + words["h"+tab] + `</p><ul class="list">`)
 	for _, p := range of[tab] {
@@ -363,9 +373,7 @@ func (s *Server) frontHomePage(w http.ResponseWriter, r *http.Request, email str
 	if u := s.newProjectURL(); u != "" {
 		b.WriteString(`<p><a href="` + html.EscapeString(u) + `">` + words["new"] + `</a></p>`)
 	}
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	w.Header().Set("Cache-Control", "no-store")
-	_, _ = w.Write([]byte(pagestyle.PageFor(r, lang, firstOr(s.cfg.Discovery.Name, "ConfigMagic"), b.String(), pagestyle.Account{Email: email, SignIn: "/?signin=1"})))
+	return b.String()
 }
 
 // fossilHref is the link to a project from a page of this server.

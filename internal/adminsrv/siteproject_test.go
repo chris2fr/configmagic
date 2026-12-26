@@ -86,6 +86,39 @@ func TestSiteProject(t *testing.T) {
 		t.Errorf("not the latest: %s", w.Body)
 	}
 
+	// written in src/hub/www/ it is compiled from there, broken links are told, static/ is served
+	for name, body := range map[string]string{
+		"src/hub/www/en/index.md": "# Compiled\n\n![l](/static/logo.svg) [gone](nowhere.md)\n",
+		"src/static/logo.svg":     "<svg xmlns='http://www.w3.org/2000/svg'/>",
+		"src/hub/static/site.css": "h1{color:teal}",
+		"src/app/static/a.css":    "p{}",
+		"src/hub/static/run.js":   "alert(1)",
+	} {
+		p := filepath.Join(work, name)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	fossil(t, "add", work, "--force", "--chdir", work)
+	fossil(t, "commit", "--chdir", work, "-m", "src", "--no-warnings", "--nosign")
+	w := www("/www/en/", "")
+	if b := w.Body.String(); !strings.Contains(b, "Compiled") || !strings.Contains(b, `href="/static/site.css"`) || !strings.Contains(b, `class="tabs"`) || !strings.Contains(b, `href="/www/en/?tab=public"`) {
+		t.Errorf("front page: %d %s", w.Code, b[max(0, len(b)-1500):])
+	}
+	if c, _, _ := s.siteState(); c == nil || strings.Join(c.problems, ";") != "en/index.md → nowhere.md" {
+		t.Errorf("problems: %+v", c.problems)
+	}
+	for path, code := range map[string]int{"/static/site.css": 200, "/static/app/a.css": 200, "/static/logo.svg": 200, "/static/run.js": 404, "/static/../menu.md": 404} {
+		rec := httptest.NewRecorder()
+		s.siteStatic(rec, httptest.NewRequest("GET", "http://hub"+path, nil))
+		if rec.Code != code {
+			t.Errorf("%s: %d", path, rec.Code)
+		}
+	}
+
 	// somebody else may change the files: the project is no longer used
 	fossil(t, "user", "new", "dev@example.org", "x", "pw", "-R", repo)
 	fossil(t, "user", "capabilities", "dev@example.org", "v", "-R", repo)

@@ -1,7 +1,7 @@
 package adminsrv
 
 // /www/ is made from the Hub's own project (hubproject.go): its committed Markdown files and
-// images are the website, always as they are on trunk, once there is a README.md or an
+// images, in src/hub/www/ or at the top, are the website (sitecompile.go), always as they are on trunk, once there is a README.md or an
 // index.md. Nothing of the project is run: raw HTML and unsafe links are left out, and only
 // pages and ordinary images are served. Since the pages carry the hub's own address, the
 // project is used only while nobody but Hub Admins may change its files. What the project does
@@ -53,11 +53,15 @@ var siteMarkdown = goldmark.New(goldmark.WithExtensions(extension.GFM), goldmark
 // siteCache is what has been read of the project's trunk; stamp tells when the repository
 // changed. Its maps and reader are not changed once it is shared, but for data, under mu.
 type siteCache struct {
-	stamp  string
-	reader *repoReader
-	files  map[string]bool
-	mu     sync.Mutex
-	data   map[string][]byte
+	stamp    string
+	reader   *repoReader
+	root     string          // the folder the pages are written in: "src/hub/www/" or ""
+	files    map[string]bool // the site's files, named from root
+	all      map[string]bool // everything on trunk
+	pages    map[string]sitePaged
+	problems []string // what the compilation found wrong
+	mu       sync.Mutex
+	data     map[string][]byte
 }
 
 // read gives a committed file, asking Fossil only the first time: these pages are public.
@@ -65,6 +69,11 @@ func (c *siteCache) read(name string, limit int) ([]byte, error) {
 	if !c.files[name] {
 		return nil, errNotFound
 	}
+	return c.readFile(c.root+name, limit)
+}
+
+// readFile is read for a file named from the top of the project.
+func (c *siteCache) readFile(name string, limit int) ([]byte, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	b, ok := c.data[name]
@@ -156,10 +165,12 @@ func (s *Server) siteFiles(project string) (*siteCache, error) {
 	if err != nil {
 		return nil, err
 	}
-	c = &siteCache{stamp: stamp, reader: r, files: map[string]bool{}, data: map[string][]byte{}}
+	c = &siteCache{stamp: stamp, reader: r, all: map[string]bool{}, data: map[string][]byte{}}
 	for _, f := range list {
-		c.files[f] = true
+		c.all[f] = true
 	}
+	c.root, c.files = sourceOf(c.all)
+	c.compile()
 	s.mu.Lock()
 	s.site = c
 	s.mu.Unlock()
@@ -370,14 +381,9 @@ func (s *Server) sitePage(w http.ResponseWriter, r *http.Request, c *siteCache, 
 	}
 
 	code, title, body := http.StatusOK, "", ""
-	src, err := []byte(nil), errNotFound
-	if at != "" {
-		src, err = c.read(at, sitePageLimit)
-	}
-	if err == nil {
-		title, body, err = renderSite(src, "", true)
-	}
-	if err != nil {
+	if page, ok := c.pages[at]; ok && at != "" {
+		title, body = page.title, page.body
+	} else {
 		code, title = http.StatusNotFound, "404"
 		body = `<p>` + map[string]string{"en": "There is no such page.", "fr": "Cette page n’existe pas.", "es": "Esta página no existe.", "ru": "Такой страницы нет."}[shown] + `</p>`
 	}
@@ -414,12 +420,24 @@ func (s *Server) sitePage(w http.ResponseWriter, r *http.Request, c *siteCache, 
 	}
 
 	email, _ := s.identity(r)
+	own := ""
+	if c.all[staticFile(c.all, "site.css")] {
+		own = `<link rel="stylesheet" href="/static/site.css">`
+	}
+	// the front page is also the Hub's: the projects this person may see
+	hub := ""
+	if folder && rest == "" && code == http.StatusOK {
+		hub = homeCSS + s.hubListing(shown, email, s.Directory(email), r.URL.Query().Get("tab"), base)
+	}
 	h := w.Header()
 	h.Set("Content-Type", "text/html; charset=utf-8")
 	h.Set("Cache-Control", "no-cache")
-	h.Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+	if email != "" {
+		h.Set("Cache-Control", "no-store") // it names this person's projects
+	}
+	h.Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline' 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 	w.WriteHeader(code)
-	_, _ = w.Write([]byte(pagestyle.PageFor(r, shown, title, siteStyle+s.hubMenu("/www/", email, shown)+others+`<nav class="site-menu">`+menu+`</nav><article class="site-page">`+body+`</article>`, pagestyle.Account{Email: email, SignIn: "/?signin=1"})))
+	_, _ = w.Write([]byte(pagestyle.PageFor(r, shown, title, siteStyle+own+s.hubMenu("/www/", email, shown)+others+`<nav class="site-menu">`+menu+`</nav><article class="site-page">`+body+`</article>`+hub, pagestyle.Account{Email: email, SignIn: "/?signin=1"})))
 }
 
 // hasWebsite says whether /www/ has something to show.
@@ -427,6 +445,12 @@ func (s *Server) hasWebsite() bool {
 	if s.cfg.WWWDir != "" {
 		return true
 	}
+	c, _, _ := s.siteState()
+	return c != nil
+}
+
+// hasSiteProject says whether /www/ is made from the Hub's project.
+func (s *Server) hasSiteProject() bool {
 	c, _, _ := s.siteState()
 	return c != nil
 }
@@ -441,6 +465,10 @@ func (s *Server) siteRoutes(mux *http.ServeMux, who func(http.ResponseWriter, *h
 		if err != nil {
 			s.failed(HubProject, "read the website", err, "")
 		}
-		writeJSON(w, http.StatusOK, map[string]any{"project": s.hubProject(), "used": c != nil, "writers": append([]string{}, writers...)})
+		problems := []string{}
+		if c != nil {
+			problems = append(problems, c.problems...)
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"project": s.hubProject(), "used": c != nil, "writers": append([]string{}, writers...), "problems": problems})
 	})
 }

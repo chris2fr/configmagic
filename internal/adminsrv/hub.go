@@ -125,12 +125,18 @@ func (s *Server) HubHandler(console http.Handler) (http.Handler, error) {
 	mux.Handle(PublicPrefix+"/", s.publicHandler(bin))
 	mux.HandleFunc(PublicPrefix, to(PublicPrefix+"/", http.StatusMovedPermanently))
 	mux.Handle("/www/", s.wwwRoot())
+	mux.HandleFunc("/static/", s.siteStatic)
 	mux.HandleFunc("/www", to("/www/", http.StatusMovedPermanently))
 	mux.HandleFunc(FossilPrefix, to("/", http.StatusMovedPermanently))
 	mux.HandleFunc(FossilPrefix+"/{$}", to("/", http.StatusFound))
 	mux.HandleFunc("/hub/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/hub/" {
 			http.NotFound(w, r)
+			return
+		}
+		// having signed in from the website, back to it
+		if _, signed := s.identity(r); signed && r.URL.Query().Get("signin") != "" && s.hasSiteProject() {
+			forward(w, r, "/www/")
 			return
 		}
 		r2 := r.Clone(r.Context())

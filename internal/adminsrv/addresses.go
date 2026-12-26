@@ -109,7 +109,9 @@ func (s *Server) hubRoot(front http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/" && browses(r) {
 			at := "/hub/"
-			if _, signed := s.identity(r); !signed && s.hasWebsite() && r.URL.Query().Get("signin") == "" && r.URL.Query().Get("tab") == "" {
+			// the Hub's own website has the projects on its front page, so it serves those signed in too
+			_, signed := s.identity(r)
+			if r.URL.Query().Get("tab") == "" && (signed && s.hasSiteProject() || !signed && s.hasWebsite() && r.URL.Query().Get("signin") == "") {
 				at = "/www/"
 			}
 			forward(w, r, at)
