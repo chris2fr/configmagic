@@ -29,7 +29,7 @@
     set t_tickets "Tickets"
     set t_wiki "Wiki"
     set t_forum "Forum"
-    set t_chat "Chat"
+    set t_chat "App Chat"
     set t_admin "Fossil Setup"
     set t_downloads "Downloads"
     set t_commits "Commits"
@@ -51,7 +51,7 @@
     set t_tickets "التذاكر"
     set t_wiki "الويكي"
     set t_forum "المنتدى"
-    set t_chat "الدردشة"
+    set t_chat "App Chat"
     set t_admin "Fossil Setup"
     set t_downloads "التنزيلات"
     set t_commits "الإيداعات"
@@ -73,7 +73,7 @@
     set t_tickets "Tickets"
     set t_wiki "Wiki"
     set t_forum "Forum"
-    set t_chat "Chat"
+    set t_chat "App Chat"
     set t_admin "Fossil Setup"
     set t_downloads "Téléchargements"
     set t_commits "Dépôts"
@@ -138,11 +138,15 @@
       if {[hascap r]} { menulink /reportlist "Hub Tickets" }
       if {[hascap 2]} { menulink /forum "Hub Forum" }
       if {[hascap C]} { menulink /chat "Hub Chat" }
-      # the same items as the Hub's own menu, then what only Fossil's pages have
+      # the same items, in the same order, as the Hub's own menu
       menulink /home "Hub Fossil"
-      if {[hascap o]} { menulink /dir $t_files; menulink /timeline $t_timeline }
       if {[hascap a]} { html "<a href='/hub/admin/'>Hub Admin</a>" }
-      if {[hascap s]} { menulink /setup "Hub Setup" }
+      if {[hascap o] || [hascap s]} {
+        html "<details class='cm-more'><summary title='Hub Setup' aria-label='Hub Setup'>&#9881;</summary><div>"
+        if {[hascap o]} { menulink /dir "Hub Files"; menulink /timeline "Hub History" }
+        if {[hascap s]} { menulink /setup "Hub Setup" }
+        html "</div></details>"
+      }
     } else {
     # Home: the language's home page if the project has docs/<lang>/home.md, else /home
     if {[catch {artifact trunk docs/$lang/home.md} homedoc] || $homedoc eq ""} {

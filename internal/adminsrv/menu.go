@@ -13,7 +13,7 @@ import (
 	"github.com/chris2fr/configmagic/internal/pagestyle"
 )
 
-const menuStyle = `<style>p.hub-own{display:flex;flex-wrap:wrap;gap:.5rem}p.hub-own a{border:1px solid var(--line);border-radius:.5rem;padding:.55rem .9rem;text-decoration:none;background:var(--card)}p.hub-own a.chat{background:var(--accent);border-color:var(--accent);color:#fff}nav.hub-menu{display:flex;flex-wrap:wrap;gap:.25rem 1.1rem;max-width:none;border-bottom:1px solid var(--line);padding-bottom:.6rem;margin-bottom:1rem}nav.hub-menu b{font-weight:700}nav.hub-menu details{position:relative;margin-left:auto}nav.hub-menu summary{cursor:pointer;list-style:none}nav.hub-menu details>div{position:absolute;right:0;z-index:5;display:flex;flex-direction:column;gap:.4rem;white-space:nowrap;background:Canvas;color:CanvasText;border:1px solid var(--line);border-radius:.4rem;padding:.6rem .9rem}@media print{nav.hub-menu{display:none}}</style>`
+const menuStyle = `<style>p.hub-own{display:flex;flex-wrap:wrap;gap:.5rem}p.hub-own a{border:1px solid var(--line);border-radius:.5rem;padding:.55rem .9rem;text-decoration:none;background:var(--card)}p.hub-own a.chat{background:var(--accent);border-color:var(--accent);color:#fff}nav.hub-menu{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem;max-width:none;background:#0e6f68;border-radius:.5rem;padding:.4rem .5rem;margin-bottom:1rem}nav.hub-menu a,nav.hub-menu b,nav.hub-menu summary{color:#fff;text-decoration:none;font-size:.95rem;font-weight:400;padding:.35rem .75rem;border-radius:4px}nav.hub-menu a:hover,nav.hub-menu b,nav.hub-menu summary:hover{background:#083f3b;color:#fff}nav.hub-menu details{position:relative;margin-left:auto}nav.hub-menu summary{cursor:pointer;list-style:none}nav.hub-menu details>div{position:absolute;right:0;z-index:40;display:flex;flex-direction:column;white-space:nowrap;background:#0e6f68;border:1px solid #083f3b;border-radius:.4rem;padding:.3rem;box-shadow:0 6px 18px rgba(0,0,0,.25)}@media (max-width:40rem){nav.hub-menu a,nav.hub-menu b,nav.hub-menu summary{display:flex;align-items:center;min-height:2.6rem;padding:0 .6rem;font-size:.9rem}}@media print{nav.hub-menu{display:none}}</style>`
 
 // Home is a house; the others keep one name in every language.
 var homeWord = map[string]string{"en": "Home", "fr": "Accueil", "es": "Inicio", "ru": "Главная"}
@@ -78,10 +78,16 @@ func (s *Server) hubMenu(path, email, lang string) string {
 	if global {
 		add("/hub/admin/", "Hub Admin")
 	}
-	// Fossil's own Setup of the Hub's project is for the few: under a gear
-	if setup && s.hubProject() != "" {
+	// what only Fossil's pages have, and its Setup, which is for the few: under a gear
+	if s.hubProject() != "" && (may.Code || setup) {
 		b.WriteString(`<details><summary title="Hub Setup" aria-label="Hub Setup">&#9881;</summary><div>`)
-		add("/hub/setup", "Hub Setup")
+		if may.Code {
+			add(HubUI+"/dir", "Hub Files")
+			add(HubUI+"/timeline", "Hub History")
+		}
+		if setup {
+			add("/hub/setup", "Hub Setup")
+		}
 		b.WriteString(`</div></details>`)
 	}
 	b.WriteString(`</nav>`)

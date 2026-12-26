@@ -329,3 +329,8 @@ body:has(.cm-hubmark) { --bar: #083f3b; --head: #0c5f59; }
 body:has(.cm-hubmark) .project-name { color: #c7f0ea; }
 body:has(.cm-hubmark) .mainmenu { background: #0e6f68; }
 body:has(.cm-hubmark) .mainmenu a:hover, body:has(.cm-hubmark) .mainmenu a.active { background: #083f3b; color: #fff; }
+
+/* the Hub's menu: what only Fossil's pages have, and its Setup, under a gear */
+.mainmenu details.cm-more { position: relative; margin-inline-start: auto; }
+.mainmenu details.cm-more summary { cursor: pointer; list-style: none; color: #fff; padding: .35rem .75rem; border-radius: 4px; }
+.mainmenu details.cm-more > div { position: absolute; inset-inline-end: 0; z-index: 20; display: flex; flex-direction: column; white-space: nowrap; background: #0e6f68; border: 1px solid #083f3b; border-radius: .4rem; padding: .3rem; box-shadow: 0 6px 18px rgba(0,0,0,.25); }

@@ -771,7 +771,7 @@ function wireStart() {
 const BASE_PAGES = [['home', 'Home'], ['tickets', 'Tickets'], ['wiki', 'Wiki'], ['forum', 'Forum'], ['uv', 'Downloads'], ['files', 'Files'], ['history', 'History'], ['branches', 'Branches'], ['tags', 'Tags'], ['cmdb', 'CMDB']];
 const BASE_RIGHT = { uv: 'files', files: 'files', branches: 'files', tags: 'files', tickets: 'tickets', wiki: 'wiki', forum: 'forum', chat: 'chat' };
 // in the browser a project's chat is the app's, apart from the Hub's own
-const chatName = () => document.documentElement.classList.contains('hubown') ? 'Hub Chat' : window.hubCalls ? 'App Chat' : t('Chat');
+const chatName = () => document.documentElement.classList.contains('hubown') ? 'Hub Chat' : 'App Chat';
 let wantView = null; // the view a link asked for, shown once the project has answered
 let base = null, baseSeq = 0, chatTimer = 0, liveSeq = 0, liveOk = false, chatLook = null;
 const el = (tag, attrs = {}, ...kids) => {
