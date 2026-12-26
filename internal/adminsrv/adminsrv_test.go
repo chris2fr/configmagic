@@ -1761,7 +1761,7 @@ func TestVisitorOfPublicProject(t *testing.T) {
 		t.Fatal(err)
 	}
 	may := rightsOf(us, who, false)
-	if !may.NewTicket || !may.CommentTicket || !may.Forum || !may.ForumPost || may.EditTicket || may.WikiNew || may.WikiEdit || may.UvWrite || may.Chat || may.moderatesForum || may.admin {
+	if !may.NewTicket || !may.CommentTicket || !may.Forum || !may.ForumPost || may.EditTicket || may.WikiNew || may.WikiEdit || may.UvWrite || may.Chat || may.moderatesForum || may.Admin {
 		t.Errorf("a visitor's rights: %+v", may)
 	}
 	for _, u := range us {

@@ -329,7 +329,8 @@ func (a *App) OpenURL(u string) error {
 		"https://hub.configmagic.com/public/", "https://hub.configmagic.com/", "https://hub.configmagic.com/admin/", "https://admin.configmagic.com/", "https://fossil.configmagic.com/", "https://acces.configmagic.com/", "https://console.configmagic.com/", "https://configmagic.configmagic.com/"}
 	// the administration site the person set in Settings (plain https only)
 	if u, err := core.AdminSite(); err == nil && strings.HasPrefix(u, "https://") {
-		allowed = append(allowed, u)
+		// its pages, and a project's administration beside it
+		allowed = append(allowed, u, strings.TrimSuffix(u, "/admin")+"/app/")
 	}
 	for _, ok := range allowed {
 		if strings.HasPrefix(u, ok) {

@@ -105,7 +105,8 @@ type rights struct {
 	moderatesWiki    bool // l
 	// the forum: 5 approves what waits; an administrator may change anyone's post
 	moderatesForum bool
-	admin          bool
+	// a or s: the project’s administration is offered to them
+	Admin bool `json:"admin"`
 }
 
 func rightsOf(us []User, email string, global bool) rights {

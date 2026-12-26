@@ -71,7 +71,7 @@ type forumViewer struct {
 
 func viewerOf(us []User, email string) forumViewer {
 	may := rightsOf(us, email, false)
-	v := forumViewer{write: may.ForumPost, moderator: may.moderatesForum, admin: may.admin}
+	v := forumViewer{write: may.ForumPost, moderator: may.moderatesForum, admin: may.Admin}
 	for _, u := range us {
 		if strings.ToLower(u.Login) == email {
 			v.login = u.Login

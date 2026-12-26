@@ -1018,6 +1018,13 @@ function baseReplace(page) { base.stack[base.stack.length - 1] = page; drawBase(
 let adminPane = 'accounts';
 // The row of views. The server's copy always has all of them, greyed until it answers, and calls
 // its files the versioned ones; this computer's shows what its repository holds, and no chat.
+// Project Admin's page on the Hub, for a project served at address (<hub>/f/<name>)
+function projectAdminAt(address) {
+  try {
+    const u = new URL(address), name = u.pathname.match(/^\/f\/(.+?)\/*$/);
+    return name ? u.origin + '/app/' + name[1] + '/admin/' : '';
+  } catch (e) { return ''; }
+}
 function baseButtons(mine, section, admin) {
   const remote = mine.where === 'remote';
   const views = BASE_PAGES.filter(([p]) => p === 'cmdb' ? !remote && inventoryOn && mine.ready : remote || (mine.ready && (p === 'home' || p === 'history' || mine.can[BASE_RIGHT[p]])))
@@ -1030,7 +1037,11 @@ function baseButtons(mine, section, admin) {
       return b;
     });
   const [tabName, label] = remote ? ['hub', 'Project Admin'] : ['local', 'Local settings'];
-  if (!$('pstab-' + tabName)) return views;
+  if (!$('pstab-' + tabName)) {
+    // a project only on the server has no settings window: its administration is on the Hub
+    const at = remote && mine.can && mine.can.admin && projectAdminAt(mine.remote);
+    return at ? [...views, btn(t(label), () => openURL(at), { class: 'aside' })] : views;
+  }
   return [...views, btn(t(label), () => projectSettings(tabName), { class: 'aside' })];
 }
 async function drawBase(quiet = false) {

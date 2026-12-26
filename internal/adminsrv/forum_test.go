@@ -175,3 +175,14 @@ func TestForumAct(t *testing.T) {
 		t.Fatal("delete opening", p)
 	}
 }
+
+// The app offers a project's administration to those the server says administer it.
+func TestAdminRightSaid(t *testing.T) {
+	us := []User{{Login: "a@x.org", Caps: "a"}, {Login: "s@x.org", Caps: "s"}, {Login: "w@x.org", Caps: "ijok"}}
+	for who, want := range map[string]bool{"a@x.org": true, "s@x.org": true, "w@x.org": false, "nobody": false} {
+		b, _ := json.Marshal(rightsOf(us, who, false))
+		if got := strings.Contains(string(b), `"admin":true`); got != want {
+			t.Errorf("%s: %s", who, b)
+		}
+	}
+}
