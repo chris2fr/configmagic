@@ -331,6 +331,14 @@ body:has(.cm-hubmark) .mainmenu { background: #0e6f68; }
 body:has(.cm-hubmark) .mainmenu a:hover, body:has(.cm-hubmark) .mainmenu a.active { background: #083f3b; color: #fff; }
 
 /* the Hub's menu: what only Fossil's pages have, and its Setup, under a gear */
+body:has(.cm-hubmark) .mainmenu.cm-fossilmenu { background: #e3f1ef; border-bottom: 1px solid #b7d8d4; }
+body:has(.cm-hubmark) .mainmenu.cm-fossilmenu a { color: #083f3b; }
+body:has(.cm-hubmark) .mainmenu.cm-fossilmenu a:hover, body:has(.cm-hubmark) .mainmenu.cm-fossilmenu a.active { background: #c7e5e1; color: #083f3b; }
+@media (prefers-color-scheme: dark) {
+  body:has(.cm-hubmark) .mainmenu.cm-fossilmenu { background: #10302d; border-bottom-color: #1d4a45; }
+  body:has(.cm-hubmark) .mainmenu.cm-fossilmenu a, body:has(.cm-hubmark) .mainmenu.cm-fossilmenu a:hover, body:has(.cm-hubmark) .mainmenu.cm-fossilmenu a.active { color: #d5efec; }
+  body:has(.cm-hubmark) .mainmenu.cm-fossilmenu a:hover, body:has(.cm-hubmark) .mainmenu.cm-fossilmenu a.active { background: #1d4a45; }
+}
 .mainmenu details.cm-more { position: relative; margin-inline-start: auto; }
 .mainmenu details.cm-more summary { cursor: pointer; list-style: none; color: #fff; padding: .35rem .75rem; border-radius: 4px; }
 .mainmenu details.cm-more > div { position: absolute; inset-inline-end: 0; z-index: 20; display: flex; flex-direction: column; white-space: nowrap; background: #0e6f68; border: 1px solid #083f3b; border-radius: .4rem; padding: .3rem; box-shadow: 0 6px 18px rgba(0,0,0,.25); }

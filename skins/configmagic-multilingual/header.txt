@@ -176,6 +176,21 @@
   </th1>
 </nav>
 
+<th1>
+  # under the Hub's menu, the Hub's project has Fossil's own, as any project does
+  if {$cm_hub ne ""} {
+    html "<nav class='mainmenu cm-fossilmenu' aria-label='Fossil'>"
+    menulink /home $t_home
+    if {[hascap o]} { menulink /timeline $t_timeline; menulink /dir $t_files; menulink /brlist $t_branches; menulink /taglist $t_tags }
+    if {[hascap r]} { menulink /reportlist $t_tickets }
+    if {[hascap j]} { menulink /wcontent $t_wiki }
+    if {[hascap 2]} { menulink /forum $t_forum }
+    if {[hascap C]} { menulink /chat $t_chat }
+    if {[hascap s]} { menulink /setup $t_admin }
+    html "</nav>"
+  }
+</th1>
+
 <main class="skincontent" id="main" tabindex="-1">
 <th1>
   # on the home page: the chat, then the latest of each kind, for those who may read it
