@@ -3,9 +3,11 @@ package com.configmagic.app
 import android.animation.Keyframe
 import android.animation.ObjectAnimator
 import android.animation.PropertyValuesHolder
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.os.SystemClock
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -13,8 +15,10 @@ import android.widget.ImageView
 import android.widget.TextView
 
 /**
- * The dog with its paw on the mouse's device, the cat, the mouse and the ladybug. The first time
- * the app shows them they play one little story, the same as on the desktop, and then stay still.
+ * The dog with its paw on the mouse's device, the cat, the mouse and the ladybug. When the app
+ * starts they play one little story, the same as on the desktop, and then stay still; a tap has
+ * them play it again. The screen is drawn anew while the story runs (the Hub's answer arrives),
+ * so the new picture takes it up where the old one was.
  * With animations turned off in the phone's settings they simply stand there.
  */
 class Animals(context: Context) : ViewGroup(context) {
@@ -42,6 +46,7 @@ class Animals(context: Context) : ViewGroup(context) {
         clipChildren = false
         animals.forEach { addView(it) }
         addView(woof)
+        setOnClickListener { started = 0; play() }
     }
 
     private fun scale() = minOf(measuredWidth.toFloat() / WIDE, 160 * resources.displayMetrics.density / HIGH)
@@ -68,20 +73,26 @@ class Animals(context: Context) : ViewGroup(context) {
         }
         val at = (left + 300 * s).toInt()
         woof.layout(at, 0, at + woof.measuredWidth, woof.measuredHeight)
-        if (!played) {
-            played = true
+        if (!playing) {
+            playing = true
             post { play() }
         }
     }
 
+    private var playing = false // this picture has taken up the story
+    private val running = mutableListOf<ValueAnimator>()
+
     private fun play() {
+        if (started == 0L) started = SystemClock.uptimeMillis()
+        running.forEach { it.cancel() }
+        running.clear()
         val (dog, cat, mouse, bug) = animals
         // moves are fractions of each one's own size: time, across, down
         move(mouse, 800, 2800, listOf(f(0f), f(.08f, -.05f), f(.3f, .38f), f(.4f, .33f), f(.58f, .33f), f(.66f, .36f), f(.9f, -.04f), f(1f)))
         move(bug, 2000, 4500, listOf(f(0f), f(.24f, -.32f, -.61f), f(.42f, -1.04f, -.86f), f(.56f, -1.18f, -.39f), f(.72f, -.54f, -.68f), f(.9f, .03f, .03f), f(1f)))
         move(cat, 5000, 2200, listOf(f(0f), f(.22f, -.03f, .02f), f(.42f, .06f, -.06f), f(.6f, .09f, .09f), f(.88f, -.01f, -.02f), f(1f)))
         move(dog, 6800, 1600, listOf(f(0f), f(.36f, 0f, -.03f), f(.58f), f(.78f, 0f, -.02f), f(1f)))
-        ObjectAnimator.ofFloat(woof, View.ALPHA, 0f, 1f, 1f, 1f, 1f, 0f).apply { startDelay = 7000; duration = 3000; start() }
+        from(ObjectAnimator.ofFloat(woof, View.ALPHA, 0f, 1f, 1f, 1f, 1f, 0f), 7000, 3000)
     }
 
     private fun f(time: Float, x: Float = 0f, y: Float = 0f) = Triple(time, x, y)
@@ -90,13 +101,24 @@ class Animals(context: Context) : ViewGroup(context) {
         val x = steps.map { Keyframe.ofFloat(it.first, it.second * v.width) }.toTypedArray()
         val y = steps.map { Keyframe.ofFloat(it.first, it.third * v.height) }.toTypedArray()
         ObjectAnimator.ofPropertyValuesHolder(v, PropertyValuesHolder.ofKeyframe(View.TRANSLATION_X, *x), PropertyValuesHolder.ofKeyframe(View.TRANSLATION_Y, *y))
-            .apply { startDelay = after; duration = lasting; start() }
+            .let { from(it, after, lasting) }
+    }
+
+    /** Starts one move at its time in the story, which may already be under way or over. */
+    private fun from(move: ValueAnimator, after: Long, lasting: Long) {
+        val gone = SystemClock.uptimeMillis() - started
+        if (gone >= after + lasting) return
+        move.duration = lasting
+        move.startDelay = maxOf(0, after - gone)
+        move.start()
+        if (gone > after) move.currentPlayTime = gone - after
+        running += move
     }
 
     private companion object {
         const val WIDE = 1040
         const val HIGH = 400
         const val INK = 0xff0d2b1a.toInt()
-        var played = false // once each time the app is started
+        var started = 0L // when the story began, once each time the app is started
     }
 }
