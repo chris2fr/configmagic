@@ -137,9 +137,12 @@
       if {[hascap j]} { menulink /wiki?name=Welcome "Hub Wiki" }
       if {[hascap r]} { menulink /reportlist "Hub Tickets" }
       if {[hascap 2]} { menulink /forum "Hub Forum" }
-      if {[hascap C]} { menulink /chat "&#128172; Hub Chat" }
+      if {[hascap C]} { menulink /chat "Hub Chat" }
+      # the same items as the Hub's own menu, then what only Fossil's pages have
+      menulink /home "Hub Fossil"
       if {[hascap o]} { menulink /dir $t_files; menulink /timeline $t_timeline }
-      if {[hascap s]} { menulink /setup $t_admin; html "<a href='/hub/admin/'>Hub Admin</a>" }
+      if {[hascap a]} { html "<a href='/hub/admin/'>Hub Admin</a>" }
+      if {[hascap s]} { menulink /setup "Hub Setup" }
     } else {
     # Home: the language's home page if the project has docs/<lang>/home.md, else /home
     if {[catch {artifact trunk docs/$lang/home.md} homedoc] || $homedoc eq ""} {

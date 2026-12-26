@@ -119,6 +119,18 @@ func TestSiteProject(t *testing.T) {
 		}
 	}
 
+	// a template page is filled in for who reads it, and escapes what it shows
+	os.WriteFile(filepath.Join(work, "src", "hub", "www", "en", "who.tmpl"), []byte(`{{define "title"}}Who{{end}}<p>You: {{.Email}}{{range .Projects}} [{{.Name}}]{{end}} {{"<b>"}}</p>`), 0o644)
+	os.WriteFile(filepath.Join(work, "src", "hub", "www", "en", "bad.tmpl"), []byte("{{if}}"), 0o644)
+	fossil(t, "add", work, "--force", "--chdir", work)
+	fossil(t, "commit", "--chdir", work, "-m", "templates", "--no-warnings", "--nosign")
+	if b := www("/www/en/who", "").Body.String(); !strings.Contains(b, "<title>Who") || !strings.Contains(b, "You:  &lt;b&gt;") {
+		t.Errorf("template: %s", b[max(0, len(b)-900):])
+	}
+	if c, _, _ := s.siteState(); c == nil || !strings.Contains(strings.Join(c.problems, ";"), "en/bad.tmpl: ") {
+		t.Error("a bad template is not told")
+	}
+
 	// building takes the themes of the sources, for the Hub's project and for the others
 	s.cfg.StateDir = t.TempDir()
 	if err := os.MkdirAll(filepath.Join(work, "src", "hub", "skin"), 0o755); err != nil {

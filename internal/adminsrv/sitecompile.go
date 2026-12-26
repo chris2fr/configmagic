@@ -1,6 +1,8 @@
 package adminsrv
 
 import (
+	"bytes"
+	"html/template"
 	"net/http"
 	"net/url"
 	"path"
@@ -29,7 +31,48 @@ const (
 	sitePages     = 500 // the most pages that are compiled ahead
 )
 
-// sitePaged is one compiled page.
+// A page is Markdown (.md) or a Go template (.tmpl), which Go's html/template escapes and
+// which is filled in for each reader. {{define "title"}}…{{end}} gives it its title.
+
+// siteData is what a template page may show: the reader and the projects they may see.
+type siteData struct {
+	Lang, Email string
+	Projects    []pageProject
+}
+
+type pageProject struct{ Name, Description, Visibility, Role, URL string }
+
+// compileTemplate parses one template page.
+func (c *siteCache) compileTemplate(name string) {
+	src, err := c.read(name, sitePageLimit)
+	if err == nil {
+		var t *template.Template
+		if t, err = template.New("page").Parse(string(src)); err == nil {
+			c.templates[name] = t
+			return
+		}
+	}
+	c.problems = append(c.problems, name+": "+err.Error())
+}
+
+// execute fills a template page in.
+func execute(t *template.Template, data siteData) (title, body string, err error) {
+	var out bytes.Buffer
+	if err := t.Execute(&out, data); err != nil {
+		return "", "", err
+	}
+	body = out.String()
+	if t.Lookup("title") != nil {
+		var head bytes.Buffer
+		if err := t.ExecuteTemplate(&head, "title", data); err != nil {
+			return "", "", err
+		}
+		title = strings.TrimSpace(head.String())
+	}
+	return title, body, nil
+}
+
+// sitePaged is one compiled Markdown page.
 type sitePaged struct{ title, body string }
 
 // siteTypes are what static/ may hold besides images: nothing that a browser would run.
@@ -66,8 +109,12 @@ func sourceOf(all map[string]bool) (string, map[string]bool) {
 // compile renders every page and notes the links that lead nowhere.
 func (c *siteCache) compile() {
 	c.pages = map[string]sitePaged{}
+	c.templates = map[string]*template.Template{}
 	var names []string
 	for f := range c.files {
+		if strings.HasSuffix(f, ".tmpl") {
+			c.compileTemplate(f)
+		}
 		if strings.HasSuffix(f, ".md") && f != "menu.md" && !strings.HasSuffix(f, "/menu.md") {
 			names = append(names, f)
 		}
@@ -110,7 +157,7 @@ func (c *siteCache) broken(name string, src []byte) []string {
 			}
 		}
 		for _, t := range tries {
-			if c.files[t] || c.files[t+".md"] || siteHome(c.files, t) != "" {
+			if c.files[t] || c.files[t+".md"] || c.files[t+".tmpl"] || siteHome(c.files, t) != "" {
 				return true
 			}
 		}

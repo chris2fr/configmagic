@@ -16,6 +16,7 @@ import (
 	"errors"
 	"fmt"
 	"html"
+	"html/template"
 	"log"
 	"net/http"
 	"net/url"
@@ -53,15 +54,16 @@ var siteMarkdown = goldmark.New(goldmark.WithExtensions(extension.GFM), goldmark
 // siteCache is what has been read of the project's trunk; stamp tells when the repository
 // changed. Its maps and reader are not changed once it is shared, but for data, under mu.
 type siteCache struct {
-	stamp    string
-	reader   *repoReader
-	root     string          // the folder the pages are written in: "src/hub/www/" or ""
-	files    map[string]bool // the site's files, named from root
-	all      map[string]bool // everything on trunk
-	pages    map[string]sitePaged
-	problems []string // what the compilation found wrong
-	mu       sync.Mutex
-	data     map[string][]byte
+	stamp     string
+	reader    *repoReader
+	root      string          // the folder the pages are written in: "src/hub/www/" or ""
+	files     map[string]bool // the site's files, named from root
+	all       map[string]bool // everything on trunk
+	pages     map[string]sitePaged
+	templates map[string]*template.Template
+	problems  []string // what the compilation found wrong
+	mu        sync.Mutex
+	data      map[string][]byte
 }
 
 // read gives a committed file, asking Fossil only the first time: these pages are public.
@@ -89,7 +91,7 @@ func (c *siteCache) readFile(name string, limit int) ([]byte, error) {
 
 // siteHome is the page of a folder that the project has: index.md, else README.md; "" if none.
 func siteHome(files map[string]bool, folder string) string {
-	for _, n := range []string{"index.md", "README.md"} {
+	for _, n := range []string{"index.md", "index.tmpl", "README.md"} {
 		if files[path.Join(folder, n)] {
 			return path.Join(folder, n)
 		}
@@ -341,8 +343,10 @@ func (s *Server) sitePage(w http.ResponseWriter, r *http.Request, c *siteCache, 
 	}
 
 	home := func(dir string) string {
-		if at := find(path.Join(dir, "index.md")); at != "" {
-			return at
+		for _, n := range []string{"index.md", "index.tmpl"} {
+			if at := find(path.Join(dir, n)); at != "" {
+				return at
+			}
 		}
 		return find(path.Join(dir, "README.md"))
 	}
@@ -354,7 +358,9 @@ func (s *Server) sitePage(w http.ResponseWriter, r *http.Request, c *siteCache, 
 	if folder {
 		at = home(rest)
 	} else {
-		at = find(name)
+		if at = find(name); at == "" {
+			at = find(strings.TrimSuffix(name, ".md") + ".tmpl")
+		}
 	}
 	if at == "" && !folder && home(rest) != "" {
 		http.Redirect(w, r, (&url.URL{Path: r.URL.Path + "/"}).EscapedPath(), http.StatusMovedPermanently)
@@ -381,9 +387,28 @@ func (s *Server) sitePage(w http.ResponseWriter, r *http.Request, c *siteCache, 
 	}
 
 	code, title, body := http.StatusOK, "", ""
+	email, _ := s.identity(r)
+	var list []DirectoryEntry
+	t := c.templates[at]
+	if t != nil || folder && rest == "" {
+		list = s.Directory(email)
+	}
+	found := false
 	if page, ok := c.pages[at]; ok && at != "" {
-		title, body = page.title, page.body
-	} else {
+		title, body, found = page.title, page.body, true
+	} else if t != nil {
+		data := siteData{Lang: shown, Email: email}
+		for _, p := range list {
+			data.Projects = append(data.Projects, pageProject{s.urlName(p.Name), p.Description, p.Visibility, p.Role, s.fossilHref(s.urlName(p.Name))})
+		}
+		var err error
+		if title, body, err = execute(t, data); err != nil {
+			log.Printf("hub: /www/: %s: %v", at, err)
+		} else {
+			found = true
+		}
+	}
+	if !found {
 		code, title = http.StatusNotFound, "404"
 		body = `<p>` + map[string]string{"en": "There is no such page.", "fr": "Cette page n’existe pas.", "es": "Esta página no existe.", "ru": "Такой страницы нет."}[shown] + `</p>`
 	}
@@ -419,7 +444,6 @@ func (s *Server) sitePage(w http.ResponseWriter, r *http.Request, c *siteCache, 
 		others += `</span>`
 	}
 
-	email, _ := s.identity(r)
 	own := ""
 	if c.all[staticFile(c.all, "site.css")] {
 		own = `<link rel="stylesheet" href="/static/site.css">`
@@ -427,7 +451,7 @@ func (s *Server) sitePage(w http.ResponseWriter, r *http.Request, c *siteCache, 
 	// the front page is also the Hub's: the projects this person may see
 	hub := ""
 	if folder && rest == "" && code == http.StatusOK {
-		hub = homeCSS + s.hubListing(shown, email, s.Directory(email), r.URL.Query().Get("tab"), base)
+		hub = homeCSS + s.hubListing(shown, email, list, r.URL.Query().Get("tab"), base)
 	}
 	h := w.Header()
 	h.Set("Content-Type", "text/html; charset=utf-8")
