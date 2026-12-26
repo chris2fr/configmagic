@@ -40,9 +40,48 @@
 <script nonce="$nonce">
 (function() {
   var lang = document.documentElement.lang || "fr";
+  // the drop-downs of the top bar close on a click elsewhere and on Escape
+  function closeMenus(but) { document.querySelectorAll(".cm-tools details").forEach(function(d) { if (!but || !d.contains(but)) d.open = false; }); }
+  document.addEventListener("click", function(e) { closeMenus(e.target); });
+  document.addEventListener("keydown", function(e) { if (e.key === "Escape") closeMenus(); });
+  // On the Hub, who is signed in and their projects, at the end of the bar at the top. The Hub is asked at
+  // this same address; anywhere it does not answer, nothing is shown.
+  (function() {
+    var bar = document.querySelector("div.cm-bar:not(.cm-foot)");
+    if (!bar || location.pathname.indexOf("/f/") !== 0) return;
+    var W = {fr:["Se connecter","Se déconnecter","Aucun projet pour l’instant","Tous les projets"], en:["Sign in","Sign out","No projects yet","All projects"], ar:["تسجيل الدخول","تسجيل الخروج","لا مشاريع بعد","كل المشاريع"]}[lang] || ["Sign in","Sign out","No projects yet","All projects"];
+    function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+    function link(text, href, cls) { var a = el("a", cls, text); a.href = href; return a; }
+    function place(node) { var slot = el("div", "cm-slot"); slot.appendChild(node); (bar.querySelector(".cm-tools") || bar).appendChild(slot); }
+    fetch(location.origin + "/api/site", { credentials: "same-origin", headers: { Accept: "application/json" } })
+      .then(function(r) { return r.ok ? r.json() : null; })
+      .then(function(me) {
+        if (!me || typeof me.signed_in !== "boolean") return;
+        if (!me.signed_in) { place(link(W[0], "/site/login?back=" + encodeURIComponent(location.pathname + location.search), "cm-signin")); return; }
+        // names come as text: they are never read as HTML
+        var box = el("details", "cm-account"), who = el("summary", "cm-signin", String(me.name).split("@")[0]), menu = el("div", "cm-account-menu");
+        var icons = { public: "🌐", protected: "👥", private: "🔒" };
+        who.title = me.name;
+        (me.projects || []).forEach(function(p) {
+          if (String(p.path).indexOf("/f/") !== 0) return;
+          var a = link("", p.path), mark = el("span", "cm-mark", icons[p.visibility] || "");
+          mark.title = p.visibility;
+          a.appendChild(mark);
+          a.appendChild(document.createTextNode(p.name));
+          menu.appendChild(a);
+        });
+        if (!menu.firstChild) menu.appendChild(el("span", "cm-none", W[2]));
+        menu.appendChild(link(W[3], "/hub/", "cm-more"));
+        menu.appendChild(link(W[1], "/logout", "cm-more"));
+        box.appendChild(who);
+        box.appendChild(menu);
+        place(box);
+      })
+      .catch(function() {});
+  })();
   // the home page's newest forum threads, as Fossil's forum page lists them to this reader
   var threads = document.getElementById("cm-threads");
-  if (threads) fetch(threads.getAttribute("data-from"), { credentials: "same-origin" }).then(function(r) { return r.ok ? r.text() : ""; }).then(function(t) {
+  if (threads) fetch(location.origin + threads.getAttribute("data-from"), { credentials: "same-origin" }).then(function(r) { return r.ok ? r.text() : ""; }).then(function(t) {
     var links = new DOMParser().parseFromString(t, "text/html").querySelectorAll(".forumPosts a[href*='/forumpost/']");
     Array.prototype.slice.call(links, 0, 3).forEach(function(from) {
       var li = document.createElement("li"), a = document.createElement("a");

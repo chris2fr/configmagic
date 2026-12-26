@@ -2,9 +2,11 @@ package adminsrv
 
 import (
 	"bytes"
+	"encoding/json"
 	"html"
 	"net/http"
 	"net/url"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -147,6 +149,10 @@ func (s *Server) appPage(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-cache")
 		_, _ = w.Write(web.HubApp)
 		return
+	case "/app/manifest.webmanifest": // nothing of anyone's: it names the application
+		w.Header().Set("Content-Type", "application/manifest+json")
+		_, _ = w.Write(appManifest())
+		return
 	default:
 		// /app/ and /app/<project>
 		if name := strings.Trim(strings.TrimPrefix(r.URL.Path, "/app/"), "/"); name != "" && !projectPage("/"+name) {
@@ -167,6 +173,22 @@ func (s *Server) appPage(w http.ResponseWriter, r *http.Request) {
 }
 
 var appIndex = bytes.Replace(web.Index, []byte("<body>\n"), []byte("<body>\n<script src=\"/app/hubapp.js\"></script>\n"), 1)
+
+// appManifest lets /app/ be installed as an application, with the interface's own icon.
+func appManifest() []byte {
+	icon := ""
+	if m := appIcon.FindSubmatch(web.Index); m != nil {
+		icon = string(m[1])
+	}
+	b, _ := json.Marshal(map[string]any{
+		"name": "ConfigMagic", "short_name": "ConfigMagic", "start_url": "/app/", "scope": "/app/",
+		"display": "standalone", "theme_color": "#2e1f7a", "background_color": "#2e1f7a",
+		"icons": []map[string]string{{"src": icon, "sizes": "any", "type": "image/svg+xml"}},
+	})
+	return b
+}
+
+var appIcon = regexp.MustCompile(`<img class="brand"[^>]*src="(data:image/svg\+xml;base64,[^"]+)"`)
 
 func projectPageOrRoot(p string) bool { return p == "/" || projectPage(p) }
 

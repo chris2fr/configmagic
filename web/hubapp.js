@@ -12,8 +12,17 @@
     if (l) document.cookie = 'lang=' + l + ';path=/;max-age=31536000;samesite=lax';
   });
   const style = document.createElement('style');
-  style.textContent = '.hubapp :is(#menubar, #tab-changes, #panel-changes, #hubtabs [data-vis="local"], #paneacts [data-act]:not([data-act="hubnew"]):not(#refresh), #hubchange, #prefs, #managegone, [data-add="local"], [data-add="open"], [data-add="import"], #me-local, h2:has(+ #me-local), #clonelocal, #usefile) { display: none !important; }';
+  style.textContent = '.hubapp :is(#menubar, #tab-changes, #panel-changes, #hubtabs [data-vis="local"], #paneacts [data-act]:not([data-act="hubnew"]):not(#refresh), #hubchange, #prefs, #managegone, [data-add="local"], [data-add="open"], [data-add="import"], #me-local, h2:has(+ #me-local), #clonelocal, #usefile, #sitelinks) { display: none !important; }'
+    // an application, not a page of the website: its own title bar, and no row of site links
+    + ' .hubapp #topbar, .hubapp #apptools { background: var(--card); } .hubapp #topbar:not(:empty) { position: sticky; top: 0; z-index: 5; margin: 0; padding: 8px 0; box-shadow: 0 0 0 100vmax var(--card), 0 1px 0 100vmax var(--line); clip-path: inset(0 -100vmax -1px -100vmax); }';
   document.head.append(style);
+
+  // it can be installed, and then opens in a window of its own
+  const manifest = document.createElement('link');
+  manifest.rel = 'manifest'; manifest.href = '/app/manifest.webmanifest'; manifest.crossOrigin = 'use-credentials';
+  const theme = document.createElement('meta');
+  theme.name = 'theme-color'; theme.content = '#2e1f7a';
+  document.head.append(manifest, theme);
 
   const api = async (path, params, body) => {
     const q = new URLSearchParams(params || {}).toString();

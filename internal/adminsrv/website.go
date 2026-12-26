@@ -56,8 +56,10 @@ func (s *Server) siteAccount(w http.ResponseWriter, r *http.Request) {
 func (s *Server) siteLogin(w http.ResponseWriter, r *http.Request) {
 	back := r.URL.Query().Get("back")
 	u, err := url.Parse(back)
-	// only to a website that was named, or this would send people anywhere
-	if err != nil || u.User != nil || strings.ContainsAny(back, "\\\r\n") || !slices.Contains(s.cfg.WebsiteOrigins, u.Scheme+"://"+u.Host) {
+	// only to a page of this server (where its projects' pages are) or of a website that was
+	// named, or this would send people anywhere
+	here := err == nil && u.Scheme == "" && u.Host == "" && strings.HasPrefix(back, "/") && !strings.HasPrefix(back, "//")
+	if err != nil || u.User != nil || strings.ContainsAny(back, "\\\r\n") || (!here && !slices.Contains(s.cfg.WebsiteOrigins, u.Scheme+"://"+u.Host)) {
 		http.Error(w, "This address is not one of the project's websites.", http.StatusBadRequest)
 		return
 	}

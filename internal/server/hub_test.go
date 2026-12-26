@@ -67,6 +67,16 @@ func TestHubPaths(t *testing.T) {
 		handler.ServeHTTP(w, r)
 		return w
 	}
+	// /app/ installs as an application, with an icon
+	if w := ask("/app/manifest.webmanifest", "", ""); w.Code != 200 || !strings.Contains(w.Body.String(), `"display":"standalone"`) || !strings.Contains(w.Body.String(), `"src":"data:image/svg+xml;base64,`) {
+		t.Errorf("manifest: %d %.200s", w.Code, w.Body)
+	}
+	// after signing in, back to a page of the hub or of a named website, nowhere else
+	for back, want := range map[string]int{"%2Ff%2Fessai%2Fhome": 302, "https%3A%2F%2Fwww.example.org%2F": 302, "%2F%2Fevil.example.org%2F": 400, "https%3A%2F%2Fevil.example.org%2F": 400, "%2F%5Cevil.example.org": 400, "evil": 400, "": 400} {
+		if w := ask("/site/login?back="+back, "boss@example.org", ""); w.Code != want {
+			t.Errorf("back %q: %d %s", back, w.Code, w.Header().Get("Location"))
+		}
+	}
 	if w := ask("/api/site", "boss@example.org", "https://www.example.org"); w.Header().Get("Access-Control-Allow-Origin") != "https://www.example.org" || !strings.Contains(w.Body.String(), `"path":"/f/essai"`) {
 		t.Errorf("website: %v %s", w.Header(), w.Body)
 	}
