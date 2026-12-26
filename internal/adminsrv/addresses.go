@@ -10,6 +10,7 @@ import (
 //
 //	/www/ the website          /hub/ the front page        /f/<name> the Fossil project
 //	/app/<name> the app        /admin/<name> its settings  /hub-admin/ ConfigMagic itself
+//	/admin/ the way in to the administrations
 //	/console/  /api/  /auth/  /.well-known/
 //
 // Earlier addresses go on working: the apps use those under /admin/.
@@ -53,10 +54,6 @@ func forward(w http.ResponseWriter, r *http.Request, at string) {
 func (s *Server) earlierAdmin(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if browses(r) {
-			if r.URL.Path == "/admin/" {
-				forward(w, r, "/hub-admin/")
-				return
-			}
 			if name, ok := strings.CutPrefix(r.URL.Path, "/admin/p/"); ok {
 				if name = strings.Trim(name, "/"); !strings.HasSuffix(name, "/permissions") && s.adminProject(name) {
 					forward(w, r, s.adminPath(name))

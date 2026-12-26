@@ -332,7 +332,7 @@ func (s *Server) frontHomePage(w http.ResponseWriter, r *http.Request, email str
 		if s.console {
 			console = ` · <a href="/console/">Console</a>`
 		}
-		b.WriteString(`<p><a href="/hub-admin/">Admin</a> · <a href="/admin/permissions">` + words["access"] + `</a>` + console + `</p>`)
+		b.WriteString(`<p><a href="/admin/">Admin</a> · <a href="/admin/permissions">` + words["access"] + `</a>` + console + `</p>`)
 	}
 	b.WriteString(`<nav class="tabs" aria-label="` + words["kinds"] + `">`)
 	for _, v := range tabs {

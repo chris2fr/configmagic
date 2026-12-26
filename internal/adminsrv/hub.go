@@ -208,6 +208,13 @@ func (s *Server) mayUseAdminPage(w http.ResponseWriter, r *http.Request, email, 
 		s.connectPage(w, r, email)
 		return true
 	}
+	// /admin/ in a browser: the way in to each administration
+	if rest == "/" && browses(r) && strings.HasPrefix(r.URL.Path, "/admin/") {
+		if list, global := s.visible(email); global || len(list) > 0 {
+			s.adminPortal(w, r, email)
+			return true
+		}
+	}
 	at := "/admin/permissions"
 	name, ok := strings.CutPrefix(rest, "/p/")
 	if !ok && s.adminProject(strings.Trim(rest, "/")) {

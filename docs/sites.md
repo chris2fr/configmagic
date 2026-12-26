@@ -44,6 +44,7 @@ For your own deployment, start the hub with `--website-origin https://www.exampl
 | `/f/<name>` | The project (also the address Fossil clones and syncs) |
 | `/app/<name>` | The app’s interface for it |
 | `/admin/<name>` | Its accounts and rights |
+| `/admin/` | What you administer: the way in to each administration |
 | `/hub-admin/` | Administration of ConfigMagic |
 | `/console/`, `/www/` | The console, the website |
 
