@@ -77,6 +77,7 @@
     <string name="save">Сохранить</string>
     <string name="saved">Сохранено</string>
     <string name="update_check">Сообщать о новых версиях</string>
+    <string name="newer_menu">Вышла версия %s: см. начальный экран.</string>
     <string name="newer">Вышла версия %s. Установить</string>
     <string name="about">Версия %s</string>
     <string name="ask_protected">Доступ к закрытым проектам</string>

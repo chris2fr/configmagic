@@ -5,6 +5,9 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.SystemClock
+import android.os.Looper
+import android.os.Handler
 import android.provider.OpenableColumns
 import android.text.InputType
 import android.view.Gravity
@@ -86,7 +89,26 @@ class MainActivity : AppCompatActivity() {
         pull.setOnRefreshListener { refresh?.invoke() ?: run { pull.isRefreshing = false } }
         linked = link(intent)
         home()
-        if (prefs.getBoolean("updates", true)) checkVersion()
+    }
+
+    // a new version is looked for on coming to the front, and every few hours while open
+    private val ticker = Handler(Looper.getMainLooper())
+    private var looked = 0L
+    private val lookAgain = object : Runnable {
+        override fun run() {
+            val due = looked == 0L || SystemClock.elapsedRealtime() - looked >= LOOK_EVERY
+            if (due && prefs.getBoolean("updates", true)) {
+                looked = SystemClock.elapsedRealtime()
+                checkVersion()
+            }
+            ticker.postDelayed(this, LOOK_EVERY)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        ticker.removeCallbacks(lookAgain)
+        ticker.post(lookAgain)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -219,8 +241,11 @@ class MainActivity : AppCompatActivity() {
         thread {
             val latest = ServerApi.latest(current).optString("latest")
             if (isNewer(latest, current)) runOnUiThread {
+                val first = latest != newer
                 newer = latest
                 if (repo == null && signingIn == null && bar.title == getString(R.string.app_name)) draw(data)
+                // away from the opening screen, it is said once; the button waits there
+                else if (first) say(getString(R.string.newer_menu, latest))
             }
         }
     }
@@ -719,11 +744,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onPause() {
+        ticker.removeCallbacks(lookAgain)
         CookieManager.getInstance().flush() // keep the sign-in across restarts
         super.onPause()
     }
 
     private companion object {
+        const val LOOK_EVERY = 6 * 3600 * 1000L
         const val HOME = 1
         const val SETTINGS = 3
         const val SIGNIN = 4

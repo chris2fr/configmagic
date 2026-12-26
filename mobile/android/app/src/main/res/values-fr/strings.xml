@@ -77,6 +77,7 @@
     <string name="save">Enregistrer</string>
     <string name="saved">Enregistré</string>
     <string name="update_check">Signaler les nouvelles versions</string>
+    <string name="newer_menu">La version %s est sortie : voir l’écran d’accueil.</string>
     <string name="newer">La version %s est sortie. L’installer</string>
     <string name="about">Version %s</string>
     <string name="ask_protected">Accès aux projets protégés</string>

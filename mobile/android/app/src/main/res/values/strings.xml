@@ -77,6 +77,7 @@
     <string name="save">Save</string>
     <string name="saved">Saved</string>
     <string name="update_check">Say when a new version is out</string>
+    <string name="newer_menu">Version %s is out: see the opening screen.</string>
     <string name="newer">Version %s is out. Install it</string>
     <string name="about">Version %s</string>
     <string name="ask_protected">Access to protected projects</string>
