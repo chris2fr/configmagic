@@ -431,7 +431,6 @@
  "Chat": "الدردشة",
  "(deleted)": "(محذوف)",
  "Back": "رجوع",
- "Choose what to look at.": "اختر ما تريد الاطلاع عليه.",
  "Comment": "تعليق",
  "Delete the page": "حذف الصفحة",
  "Delete this page?": "هل تحذف هذه الصفحة؟",
@@ -673,7 +672,6 @@
  "This Hub cannot compare signatures yet: check that the project is not there already.": "لا يستطيع Hub هذا مقارنة التواقيع بعد: تحقق من أن المشروع غير موجود فيه.",
  "Link with Hub": "ربط بـ Hub",
  "Find this project on your Hub, or ask for it to be created there": "ابحث عن هذا المشروع على Hub أو اطلب إنشاءه هناك",
- "Back to this project’s start screen": "العودة إلى شاشة بداية المشروع",
  "Read the lists of projects again": "أعد قراءة قوائم المشاريع",
  "Change the language": "تغيير اللغة",
  "A newer version is out": "صدر إصدار أحدث",
@@ -787,5 +785,9 @@
   "Local settings": "الإعدادات المحلية",
   "General": "عام",
   "Project Admin": "Project Admin",
-  "Project Settings: general, Project Admin, local": "إعدادات المشروع: عام، Project Admin، محلية"
+  "Project Settings: general, Project Admin, local": "إعدادات المشروع: عام، Project Admin، محلية",
+  "Write the front page": "اكتب الصفحة الرئيسية",
+  "Lately": "مؤخرًا",
+  "All the history": "كل السجل",
+  "Back to this project’s Home": "العودة إلى الصفحة الرئيسية للمشروع"
 }

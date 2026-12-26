@@ -26,7 +26,6 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   .picks select { width:100%; } .actions .picks > button { width:auto; padding-inline:10px; text-align:center; }
   #addtabs[hidden] { display:none; }
   #psettings #rf-path { overflow-wrap:anywhere; } #psettings { position:fixed; inset:0; margin:auto; height:fit-content; max-height:86vh; overflow:auto; z-index:7; box-shadow:0 0 0 100vmax rgba(0,0,0,.45); }
-  #basenav.home { display:grid; grid-template-columns:repeat(auto-fill,minmax(11em,1fr)); gap:10px; margin:12px 0; } #basenav.home button { margin:0; min-height:4.5em; font-size:1.05em; } #basenav.home + #bview { display:none; }
   .projlist li { margin:6px 0; overflow-wrap:anywhere; } .projlist button { min-width:9em; margin-inline-end:8px; }
   .vh { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
   dialog button.x { float:inline-end; width:2.1em; height:2.1em; padding:0; border-radius:50%; line-height:1; font-size:18px; }
@@ -61,7 +60,6 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   #ptitle .pid { font-weight:400; font-size:15px; color:var(--muted); }
   #ptitle .pvis { display:inline-block; vertical-align:-3px; margin-inline-start:.3em; color:var(--muted); }
   .homebtn { display:inline-flex; align-items:center; justify-content:center; }
-  #basenav.home .homebtn svg { width:32px; height:32px; }
   #ptitle[hidden] { display:none; }
   h1 { font-size:18px; margin:0 0 12px; } h2 { font-size:14px; margin:20px 0 8px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
   .group { display:flex; justify-content:space-between; padding:8px 10px; border-radius:6px; cursor:pointer; }
@@ -811,7 +809,7 @@ function markdown(text, mime) {
   return box;
 }
 // Fossil's timeline comments write links as [hash|shown]
-const plain = s => String(s || '').replace(/\[[0-9a-f]{6,}\|([^\]]*)\]/g, '$1').replace(/\[([0-9a-f]{10})[0-9a-f]*\]/g, '$1');
+const plain = s => String(s || '').replace(/\[[0-9a-f]{6,}\|([^\]]*)\]/g, '$1').replace(/\[([0-9a-f]{10})[0-9a-f]*\]/g, '$1').replace(/<\/?i>/g, '');
 
 // what is typed and not yet sent is kept on this computer
 const baseKey = key => 'cm_base:' + JSON.stringify([base.group || '@' + base.server, base.where, key]);
@@ -883,6 +881,7 @@ function sendButton(label, what, body, done, attrs = { class: 'primary' }) {
 
 // group is a project of the list; server, instead, one of the server's that has no copy here
 async function loadBase(group, server = '', where = '') {
+  const opening = !base || base.group !== group || base.server !== server;
   if (!base || base.group !== group || base.server !== server) base = { group, server, where: '', remote: '', local: false, can: {}, stack: [] };
   const mine = base;
   const info = await api('baseinfo', { group, server });
@@ -891,6 +890,8 @@ async function loadBase(group, server = '', where = '') {
   // the chat is the server's: its tab is there only with a server
   if ($('tab-chat')) $('tab-chat').hidden = !mine.remote;
   if (!mine.remote && tab === 'chat') { showTab('server'); return; }
+  // without a server there is nothing on the other tab yet: open on this computer's copy
+  if (opening && !mine.remote && mine.local && tab === 'server') { showTab('changes'); return; }
   baseSync();
   baseWhere(where || (mine.remote || !mine.local ? 'remote' : 'local'));
 }
@@ -967,7 +968,7 @@ async function baseWhere(where) {
   } else if (mine.chat || mine.where !== where) {
     // the other side opens on the same view; CMDB (this computer only) gives Home
     mine.chat = false; mine.where = where;
-    mine.stack = had ? [{ p: had === 'cmdb' && where === 'remote' ? 'home' : had }] : [];
+    mine.stack = [{ p: !had || (had === 'cmdb' && where === 'remote') ? 'home' : had }];
     if (where === 'local' && had === 'files' && mine.group) rescan(mine.group);
   }
   $('basebox').classList.toggle('chatonly', chat);
@@ -1036,17 +1037,16 @@ async function drawBase(quiet = false) {
   localSides();
   const admin = false;
   $('baseopen').hidden = $('wherenote').hidden = admin;
+  if (!base.stack.length) base.stack = [{ p: 'home' }]; // Home is where a project opens
   const mine = base, seq = ++baseSeq, page = mine.stack[mine.stack.length - 1];
   clearInterval(chatTimer);
   const section = mine.stack[0] && mine.stack[0].p;
   $('basenav').replaceChildren(...baseButtons(mine, section, admin));
-  $('basenav').classList.toggle('home', !page); // nothing open yet: the project’s start screen
   chatMarks();
   const view = $('bview');
   // a field someone has changed says so itself: it goes away with the field
   view.oninput = view.onchange = e => { e.target.dataset.touched = '1'; };
   if (admin) { view.replaceChildren(); return; }
-  if (!page) { view.replaceChildren(note(t('Choose what to look at.'))); return; }
   if (page.p === 'chat' && !mine.can.chat) {
     view.replaceChildren(note('chat' in mine.can ? t('Your account does not have the chat on this project (Fossil’s right C).') : t('The server cannot show the chat here yet: it needs configmagic-server v0.3.0 or later.')),
       btn(t('Open the chat in the browser'), () => openURL(mine.remote.replace(/\/+$/, '') + '/chat')));
@@ -1057,7 +1057,7 @@ async function drawBase(quiet = false) {
   if (!quiet) view.replaceChildren(note('…'));
   // the records are read from the working folder on this computer, not asked of a server
   if (page.p === 'cmdb') {
-    if (!inventoryOn || mine.where !== 'local') { mine.stack = []; drawBase(); return; }
+    if (!inventoryOn || mine.where !== 'local') { mine.stack = []; drawBase(); return; } // Home
     let shown;
     try { shown = await cmdbView(mine.group); } catch (e) { shown = [note(trErr(e.message))]; }
     if (seq === baseSeq && mine === base) view.replaceChildren(...shown);
@@ -1077,10 +1077,16 @@ async function drawBase(quiet = false) {
   // the project's own front page, when its wiki has one and the person may read it
   if (page.p === 'home' && a.can && a.can.wiki) {
     try {
-      const names = (await baseAsk('wiki', {})).pages || [], title = ($('ptitle') && $('ptitle').dataset.id) || '';
+      const wiki = await baseAsk('wiki', {}), names = wiki.pages || [], title = ($('ptitle') && $('ptitle').dataset.id) || '';
       const found = [`${lang}/index`, 'index', 'en/index', title].map(w => names.find(n => n.toLowerCase() === w.toLowerCase())).find(Boolean);
       if (found) a.front = await baseAsk('page', { name: found });
+      a.wikiNew = !!(wiki.can && wiki.can.wiki_new);
     } catch (e) { console.warn('home page:', e); }
+    if (seq !== baseSeq || mine !== base) return;
+  }
+  // and the last few things that happened in it
+  if (page.p === 'home') {
+    try { a.lately = ((await baseAsk('history', {})).entries || []).slice(0, 5); } catch (e) { console.warn('lately:', e); }
     if (seq !== baseSeq || mine !== base) return;
   }
   // a server older than v0.3.0 sends the wiki's pages without dates: its history has them
@@ -1107,11 +1113,22 @@ function ticketPicks(a, ticket, field_) {
   sel.value = now || offered[0] || '';
   return sel;
 }
+// the history names a ticket by the start of its number: the list has the whole one
+async function openTicket(start) {
+  const mine = base, a = await baseAsk('tickets', {}), found = (a.tickets || []).find(x => x.id.startsWith(start));
+  if (mine !== base) return;
+  if (found) baseGo({ p: 'ticket', id: found.id }); else baseSection('tickets');
+}
+// one line of a project's history
+const ticketIn = comment => (plain(comment).match(/\b[0-9a-f]{10}\b/) || [''])[0];
+const entryRowOf = e => entryRow(e.type === 'w' && /^[+:-]/.test(e.comment) ? `${e.comment.slice(1)} (${t(CHANGES[{ '+': 'added', ':': 'changed', '-': 'removed' }[e.comment[0]]])})` : plain(e.comment) || e.id.slice(0, 10), `${e.date} UTC · ${t(KINDS[e.type] || 'Check-in')} · ${e.user}`, e.type === 'ci' ? () => baseGo({ p: 'checkin', id: e.id }) : e.type === 't' && ticketIn(e.comment) ? () => openTicket(ticketIn(e.comment)) : null);
 const BASE_VIEWS = {
-  home: a => [a.description ? el('p', {}, a.description) : null,
+  home: a => [a.description ? el('p', { class: 'lead' }, a.description) : null,
     ...(a.front && !a.front.too_big ? [markdown(a.front.text, a.front.mimetype), a.front.can && a.front.can.wiki_edit ? btn(t('Edit'), () => baseGo({ p: 'editpage', name: a.front.name })) : null]
-      : [note(t('This project has no front page yet: a wiki page named “index” is shown here.'))])],
-  history: a => rowList(a.entries.map(e => entryRow(e.type === 'w' && /^[+:-]/.test(e.comment) ? `${e.comment.slice(1)} (${t(CHANGES[{ '+': 'added', ':': 'changed', '-': 'removed' }[e.comment[0]]])})` : plain(e.comment) || e.id.slice(0, 10), `${e.date} UTC · ${t(KINDS[e.type] || 'Check-in')} · ${e.user}`, e.type === 'ci' ? () => baseGo({ p: 'checkin', id: e.id }) : null))),
+      : [note(t('This project has no front page yet: a wiki page named “index” is shown here.')),
+        a.wikiNew ? btn(t('Write the front page'), () => baseGo({ p: 'newpage', name: 'index' }), { class: 'primary' }) : null]),
+    ...(a.lately && a.lately.length ? [el('h3', {}, t('Lately')), rowList(a.lately.map(entryRowOf)), btn(t('All the history'), () => baseSection('history'))] : [])],
+  history: a => rowList(a.entries.map(entryRowOf)),
   checkin: a => [el('h3', {}, plain(a.entry.comment)), note(`${a.entry.date} UTC · ${a.entry.user} · ${a.entry.id.slice(0, 10)}`),
     rowList(a.files.map(f => entryRow(f.name, t(f.change))))],
   files: (a, page) => {
@@ -1194,9 +1211,10 @@ const BASE_VIEWS = {
     }
     return [a.can.wiki_new ? btn(t('New page'), () => baseGo({ p: 'newpage' }), { class: 'primary' }) : null, sort, a.pages.length > 8 ? find : null, rowList(all)];
   },
-  newpage: a => {
+  newpage: (a, page) => {
     if (!a.can.wiki_new) return note('');
     const name = line('newpage/name'), text = area('newpage/text', '', 14);
+    if (page.name && !name.value) name.value = page.name;
     return [el('h3', {}, t('New page')), field(t('Page name'), name), field(t('Text (Markdown)'), text),
       sendButton(t('Save'), 'wiki/save', () => ({ name: name.value.trim(), text: text.value, base: '' }), out => { forget('newpage/name', 'newpage/text'); baseReplace({ p: 'page', name: out.name }); })];
   },
@@ -1493,7 +1511,7 @@ const basePanel = () => `<div id="basebox">
     <div id="bview"></div>
     </div>`;
 // Local's section: the working folder sits beside Files, the repository file has its own
-// '' at the project's start screen, where no view is open yet
+// '' before any view is open
 const localSection = () => base && base.group === cur && base.where !== 'remote' && base.stack[0] ? base.stack[0].p : '';
 function localSides() {
   if (!$('local-work')) return;
@@ -2240,10 +2258,10 @@ $('clone-reload').onclick = guard(async () => { toast('Loading…'); await loadS
 $('clone-signin-go').onclick = guard(() => openSignin(signinAt));
 $('prefs').onclick = () => openSettings();
 $('gohome').onclick = $('backapp').onclick = () => showHome();
-// the project's name leads back to its start screen
+// the project's name leads back to its Home
 $('ptitle').onclick = () => {
   if (!base || !$('basebox')) return;
-  if (base.chat) { base.before = null; showTab('server'); } else { base.stack = []; drawBase(); }
+  if (base.chat) { base.before = null; showTab('server'); } else baseSection('home');
 };
 $('tab-settings').onclick = () => projectSettings('project');
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('psettings') && $('psettings').open && !document.querySelector('dialog:modal')) projectSettings(null); });
@@ -2277,7 +2295,7 @@ const HINTS = {
   '[data-page="branches"]': 'Separate lines of work', '[data-page="tags"]': 'Names given to versions', '[data-page="chat"]': 'Talk with the others on the server',
   '#commit': 'Save the changes as a new version, with a message', '#showdiff': 'See exactly what changed', '#track': 'Make the chosen files part of the project',
   '#push': 'Send only', '#pull': 'Receive only', '#checksync': 'Try each thing auto-sync needs, and say which fails',
-  '#ptitle': 'Back to this project’s start screen',
+  '#ptitle': 'Back to this project’s Home',
   '#refresh': 'Read the lists of projects again',
   '.lang button': 'Change the language',
   '#newver': 'A newer version is out',

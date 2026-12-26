@@ -431,7 +431,6 @@
   "Chat": "Chat",
   "(deleted)": "(eliminado)",
   "Back": "Atrás",
-  "Choose what to look at.": "Elija qué quiere ver.",
   "Comment": "Comentario",
   "Delete the page": "Eliminar la página",
   "Delete this page?": "¿Eliminar esta página?",
@@ -673,7 +672,6 @@
   "This Hub cannot compare signatures yet: check that the project is not there already.": "Este Hub aún no puede comparar firmas: compruebe que el proyecto no esté ya allí.",
   "Link with Hub": "Enlazar con el Hub",
   "Find this project on your Hub, or ask for it to be created there": "Buscar este proyecto en su Hub, o pedir que se cree allí",
-  "Back to this project’s start screen": "Volver a la pantalla de inicio de este proyecto",
   "Read the lists of projects again": "Volver a leer las listas de proyectos",
   "Change the language": "Cambiar el idioma",
   "A newer version is out": "Hay una versión más reciente",
@@ -787,5 +785,9 @@
   "Local settings": "Ajustes locales",
   "General": "General",
   "Project Admin": "Project Admin",
-  "Project Settings: general, Project Admin, local": "Ajustes del proyecto: generales, Project Admin, locales"
+  "Project Settings: general, Project Admin, local": "Ajustes del proyecto: generales, Project Admin, locales",
+  "Write the front page": "Escribir la portada",
+  "Lately": "Últimamente",
+  "All the history": "Todo el historial",
+  "Back to this project’s Home": "Volver al inicio de este proyecto"
 }

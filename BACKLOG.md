@@ -2,6 +2,12 @@
 
 Things noticed and not done yet. Newest first. Delete a line when it is done.
 
+## Landing page of the Fossil skin (noted 2026-12-26)
+
+Later: have more fun on a project's landing page in the skin (`/f/<project>`). `/f/` is
+Fossil's own interface and `/app/<project>` the ConfigMagic app: the two must stay easy to
+tell apart, so the skin does not copy the app's Home.
+
 ## v0.5.0: a site project on the hub (decided 2026-12-26)
 
 A Hub Admin names one project as the hub's site project, and `/www/` is served from it.

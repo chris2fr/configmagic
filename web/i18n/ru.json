@@ -431,7 +431,6 @@
   "Chat": "Чат",
   "(deleted)": "(удалено)",
   "Back": "Назад",
-  "Choose what to look at.": "Выберите, что посмотреть.",
   "Comment": "Комментарий",
   "Delete the page": "Удалить страницу",
   "Delete this page?": "Удалить эту страницу?",
@@ -673,7 +672,6 @@
  "This Hub cannot compare signatures yet: check that the project is not there already.": "Этот Hub ещё не умеет сравнивать подписи: проверьте, нет ли там уже этого проекта.",
  "Link with Hub": "Связать с Hub",
  "Find this project on your Hub, or ask for it to be created there": "Найти этот проект на Hub или попросить создать его там",
- "Back to this project’s start screen": "Вернуться на начальный экран проекта",
  "Read the lists of projects again": "Перечитать списки проектов",
  "Change the language": "Сменить язык",
  "A newer version is out": "Вышла новая версия",
@@ -787,5 +785,9 @@
   "Local settings": "Локальные настройки",
   "General": "Общие",
   "Project Admin": "Project Admin",
-  "Project Settings: general, Project Admin, local": "Настройки проекта: общие, Project Admin, локальные"
+  "Project Settings: general, Project Admin, local": "Настройки проекта: общие, Project Admin, локальные",
+  "Write the front page": "Написать главную страницу",
+  "Lately": "Недавнее",
+  "All the history": "Вся история",
+  "Back to this project’s Home": "К главной странице проекта"
 }
