@@ -13,6 +13,7 @@ import (
 
 	"github.com/chris2fr/configmagic/internal/auth"
 	"github.com/chris2fr/configmagic/internal/core"
+	"github.com/chris2fr/configmagic/internal/pagestyle"
 	"github.com/chris2fr/configmagic/web"
 )
 
@@ -318,7 +319,49 @@ func (s *Server) hubRequestPage(w http.ResponseWriter, r *http.Request, requests
 	}
 	page := &buffered{header: http.Header{}, code: http.StatusOK}
 	requests.ServeHTTP(page, r2)
+	if page.code == http.StatusOK && bytes.Contains(page.body.Bytes(), []byte(`<header class="cm-head">`)) {
+		s.frameRequestPage(w, r, page)
+	}
 	page.send(w, "/admin/")
+}
+
+var requestTitles = map[string][2]string{ // asking for access, asking for a new project
+	"en": {"Ask for access", "Create a project"}, "fr": {"Demander l’accès", "Créer un projet"}, "es": {"Solicitar acceso", "Crear un proyecto"},
+	"ru": {"Запросить доступ", "Создать проект"}, "ar": {"طلب الوصول", "إنشاء مشروع"},
+}
+
+// frameRequestPage puts the request page in the frame of the Hub's other pages: their bar with
+// the language and the account, their menu and their links at the foot, in place of its own.
+func (s *Server) frameRequestPage(w http.ResponseWriter, r *http.Request, page *buffered) {
+	lang := pagestyle.LangFor(w, r)
+	titles, ok := requestTitles[lang]
+	if !ok {
+		lang, titles = "en", requestTitles["en"]
+	}
+	title := titles[0]
+	if r.URL.Path == "/permissions/new" {
+		title = titles[1]
+	}
+	email, _ := s.identity(r)
+	// the address the person sees: this handler has it without /admin
+	seen := r.Clone(r.Context())
+	seen.URL.Path, seen.URL.RawPath = "/admin"+r.URL.Path, ""
+	style, top := pagestyle.Frame(seen, lang, title, pagestyle.Account{Email: email, SignIn: "/?signin=1"})
+	// the page's own script writes the title when the language changes
+	top = strings.Replace(top, "<h1>"+html.EscapeString(title)+"</h1>", `<h1><span data-i="title">`+html.EscapeString(title)+`</span></h1>`, 1)
+	doc := page.body.String()
+	from, to := strings.Index(doc, `<div class="cm-bar">`), strings.Index(doc, "<main>")
+	if from < 0 || to < from {
+		return
+	}
+	doc = doc[:from] + top + "<main>\n" + s.hubMenu(seen.URL.Path, email, lang) + doc[to+len("<main>"):]
+	doc = strings.Replace(doc, `"ConfigMagic "+d.version`, `"configmagic-hub "+d.version`, 1) // as the other pages of the Hub say it
+	if from, to := strings.Index(doc, "<script>function sites()"), strings.Index(doc, "</main><footer"); from >= 0 && to > from {
+		doc = doc[:from] + `</main><footer class="cm-bar cm-foot"><nav aria-label="ConfigMagic">` + pagestyle.Sites(lang, r.Host, seen.URL.Path) + "</nav></footer></body></html>\n"
+	}
+	doc = strings.Replace(doc, "</head>", style+"</head>", 1)
+	page.body.Reset()
+	page.body.WriteString(doc)
 }
 
 // adminByName sends /admin/<project>, the address clients make by adding a project's name to

@@ -111,6 +111,18 @@ func TestHubPaths(t *testing.T) {
 		handler.ServeHTTP(w, r)
 		return w
 	}
+	// the page where access is asked for stands in the same frame as the Hub's other pages
+	for path, title := range map[string]string{"/admin/permissions": "Ask for access", "/admin/permissions?lang=ar": "طلب الوصول"} {
+		body := get(path, "new@example.org").Body.String()
+		for _, want := range []string{`<span data-i="title">` + title + `</span>`, `class="cm-tools"`, `class="hub-menu"`, `href="/admin/permissions?lang=fr"`, `href="/logout"`} {
+			if !strings.Contains(body, want) {
+				t.Errorf("%s lacks %s", path, want)
+			}
+		}
+		if strings.Contains(body, `class="seg"`) || strings.Contains(body, "function sites()") || strings.Count(body, `<header class="cm-head">`) != 1 {
+			t.Errorf("%s keeps its own header or footer", path)
+		}
+	}
 	for _, c := range []struct {
 		path, who string
 		code      int
