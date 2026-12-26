@@ -266,7 +266,7 @@ func (s *Server) createProject(q *projectRequest, title, template, lang string) 
 		address = s.cfg.PublicURL + FossilPrefix + "/" + q.Name
 	}
 	if err := core.DressProject("", repo, core.NewProject{Title: title, Description: q.Description, Lang: lang, URL: address, User: q.Email,
-		Skin: core.SkinOptions{Lang: core.SkinLang(lang), SSOLogout: s.cfg.SkinSSOLogout}}); err != nil {
+		Skin: s.skinOpts(q.Name, core.SkinOptions{Lang: core.SkinLang(lang), SSOLogout: s.cfg.SkinSSOLogout})}); err != nil {
 		s.failed(q.Name, "name the project and apply the skin", err, "") // the project is there; the skin can be applied again
 	}
 	if s.cfg.FileeditGlob != "" {

@@ -19,7 +19,7 @@ import (
 //	src/hub/static/  the Hub's images, fonts and stylesheets, at /static/…
 //	src/static/      what the Hub and the projects share, at /static/… too
 //	src/app/static/  what is for the projects' pages, at /static/app/…
-//	src/hub/skin/, src/app/skin/  reserved for the themes; not read yet
+//	src/hub/skin/, src/app/skin/  the themes, built on request (skinsrc.go)
 
 const (
 	siteSource    = "src/hub/www/"

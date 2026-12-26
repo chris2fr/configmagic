@@ -19,6 +19,7 @@ const DefaultSkin = "configmagic-multilingual"
 type SkinOptions struct {
 	Name      string // a built-in skin; default DefaultSkin
 	Dir       string // or a folder of skin files (header.txt, footer.txt, css.txt, details.txt, wiki/...)
+	Overlay   string // a folder whose files take the place of the built-in skin's of the same name
 	Lang      string // default language of the pages: fr, en or ar
 	SSOLogout string // where the sign-in proxy signs people out; empty = Fossil's own login
 	Wiki      bool   // also create the starter wiki pages that do not exist yet
@@ -78,7 +79,31 @@ func skinFS(o SkinOptions) (fs.FS, error) {
 	if _, err := fs.Stat(sub, "header.txt"); err != nil {
 		return nil, errors.New("unknown skin")
 	}
+	if o.Overlay != "" {
+		return overlayFS{os.DirFS(o.Overlay), sub}, nil
+	}
 	return sub, nil
+}
+
+// overlayFS gives a file of top where it has one, else base's. Folders are base's.
+type overlayFS struct{ top, base fs.FS }
+
+func (o overlayFS) Open(name string) (fs.File, error) {
+	if st, err := fs.Stat(o.top, name); err == nil && st.Mode().IsRegular() {
+		if _, err := fs.Stat(o.base, name); err == nil {
+			return o.top.Open(name)
+		}
+	}
+	return o.base.Open(name)
+}
+
+// BundledSkinFile is a file of the built-in skin.
+func BundledSkinFile(name string) ([]byte, error) {
+	sf, err := skinFS(SkinOptions{})
+	if err != nil {
+		return nil, err
+	}
+	return fs.ReadFile(sf, name)
 }
 
 // tune sets the skin's own variables: its default language and sign-out address.

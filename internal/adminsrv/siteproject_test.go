@@ -119,6 +119,27 @@ func TestSiteProject(t *testing.T) {
 		}
 	}
 
+	// building takes the themes of the sources, for the Hub's project and for the others
+	s.cfg.StateDir = t.TempDir()
+	if err := os.MkdirAll(filepath.Join(work, "src", "hub", "skin"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	os.WriteFile(filepath.Join(work, "src", "hub", "skin", "extra.css"), []byte("body{color:teal}\n"), 0o644)
+	fossil(t, "add", work, "--force", "--chdir", work)
+	fossil(t, "commit", "--chdir", work, "-m", "skin", "--no-warnings", "--nosign")
+	if taken, err := s.buildSkins(); err != nil || strings.Join(taken, " ") != "src/hub/skin/extra.css" {
+		t.Fatalf("built %v %v", taken, err)
+	}
+	writeMu.Lock()
+	s.hubSkin(s.cfg.ReposDir, repo)
+	writeMu.Unlock()
+	if out, _ := core.RunFossil(s.cfg.ReposDir, "sql", "-R", repo, "SELECT value FROM config WHERE name='css'"); !strings.Contains(out, "body{color:teal}") || !strings.Contains(out, "cm-hubmark") {
+		t.Error("the Hub’s project does not wear its theme")
+	}
+	if o := s.skinOpts("another", core.SkinOptions{}); o.Overlay != "" {
+		t.Errorf("the projects took the Hub’s theme: %+v", o)
+	}
+
 	// somebody else may change the files: the project is no longer used
 	fossil(t, "user", "new", "dev@example.org", "x", "pw", "-R", repo)
 	fossil(t, "user", "capabilities", "dev@example.org", "v", "-R", repo)

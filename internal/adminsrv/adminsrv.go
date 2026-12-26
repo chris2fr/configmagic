@@ -443,7 +443,7 @@ func (s *Server) Handler() http.Handler {
 	}))
 	mux.HandleFunc("/api/skin", proj(func(w http.ResponseWriter, project string, us []User) {
 		f, _ := s.repoFile(project)
-		st, err := core.SkinStatus(filepath.Dir(f), f, core.SkinOptions{})
+		st, err := core.SkinStatus(filepath.Dir(f), f, s.skinOpts(project, core.SkinOptions{}))
 		if err != nil {
 			s.failed(project, "read skin", err, "")
 			writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "could not read the skin (details in the server log)"})

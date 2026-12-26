@@ -319,7 +319,7 @@ func (s *Server) writeRoutes(mux *http.ServeMux) {
 			return nil, 400, errors.New("the home page must be a path on the project starting with a single / (for example /wiki?name=en/Index)")
 		}
 		f := file(c.Project)
-		msg, err := core.ApplySkin(filepath.Dir(f), f, core.SkinOptions{Lang: c.Lang, SSOLogout: s.cfg.SkinSSOLogout, Wiki: c.Wiki, DryRun: c.DryRun, IndexPage: c.IndexPage})
+		msg, err := core.ApplySkin(filepath.Dir(f), f, s.skinOpts(c.Project, core.SkinOptions{Lang: c.Lang, SSOLogout: s.cfg.SkinSSOLogout, Wiki: c.Wiki, DryRun: c.DryRun, IndexPage: c.IndexPage}))
 		if err != nil {
 			return nil, 500, s.failed(c.Project, "apply skin", err, "could not apply the skin")
 		}
