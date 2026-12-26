@@ -60,6 +60,7 @@ nav:
         - Visión general: documentation.md
         - Por qué ConfigMagic: why.md
         - Local, Público, Protegido, Privado: projects.md
+        - Glosario: glossary.md
         - Arquitectura: architecture.md
         - Referencia:
             - Lo que hace cada parte: features.md

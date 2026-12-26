@@ -92,6 +92,7 @@ func adminFlags(prog string, args []string, errOut io.Writer, extra func(*flag.F
 	emails := fs.String("emails-dir", "", "folder holding <project>.txt, the allowed e-mails")
 	admins := fs.String("admins", "", "file with global administrators' e-mails, one per line")
 	hostList := fs.String("host-list", "", "file for a sign-in gate that reads one list: the union of the lists of projects in subfolders and the administrators (rewritten on every change and at start)")
+	projectTemplates := fs.Bool("project-templates", false, "offer a starting template on the page that asks for a new project")
 	requests := fs.String("requests-dir", "", "folder of access requests (JSON files left by the request page) that project administrators accept or refuse")
 	audit := fs.String("audit", "", "file where every change is logged")
 	logout := fs.String("skin-sso-logout", "", "sign-out address of the projects' sign-in proxy, used by applied skins")
@@ -290,7 +291,7 @@ func adminFlags(prog string, args []string, errOut io.Writer, extra func(*flag.F
 	if !isLoopbackAddr(*listen) && !explicit {
 		return adminsrv.Config{}, "", fmt.Errorf("%s: listening on %s, which is not this machine, needs --trusted-proxy (the addresses allowed to say who is signed in)", prog, *listen)
 	}
-	return adminsrv.Config{ProjectURLs: urlRules, ConsoleURLs: consoleRules, ReposDir: *repos, EmailsDir: *emails, AdminsFile: *admins, HostList: *hostList, RequestsDir: *requests, AuditFile: *audit, SkinSSOLogout: *logout, Auth: chain, Version: Version, Discovery: disc, AccountsEvery: *accEvery, AccountsRevoke: *accRevoke, RequestPageListen: *reqListen, FrontListen: *frontListen, FrontHTTPS: *frontHTTPS, FrontMaxProcs: *frontProcs, StateDir: *stateDir, HostListEvery: *hostEvery, Notify: notify}, *listen, nil
+	return adminsrv.Config{ProjectTemplates: *projectTemplates, ProjectURLs: urlRules, ConsoleURLs: consoleRules, ReposDir: *repos, EmailsDir: *emails, AdminsFile: *admins, HostList: *hostList, RequestsDir: *requests, AuditFile: *audit, SkinSSOLogout: *logout, Auth: chain, Version: Version, Discovery: disc, AccountsEvery: *accEvery, AccountsRevoke: *accRevoke, RequestPageListen: *reqListen, FrontListen: *frontListen, FrontHTTPS: *frontHTTPS, FrontMaxProcs: *frontProcs, StateDir: *stateDir, HostListEvery: *hostEvery, Notify: notify}, *listen, nil
 }
 
 // BuildAuth turns the configured backends into a chain. explicit says every header backend

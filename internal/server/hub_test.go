@@ -304,12 +304,12 @@ func TestHubRootFolderAndNewProject(t *testing.T) {
 	const ask = "/admin/api/request/new-project"
 	check(do("GET", "/admin/permissions/new", "new@example.org", ""), 200, `<base href="/admin/">`)
 	check(do("POST", ask, "new@example.org", `{"name":"admin","visibility":"private"}`), 400, "reserved")
-	check(do("POST", ask, "new@example.org", `{"name":"garage","visibility":"private","template":"servers","lang":"fr"}`), 200, `"accepted":false`)
-	check(do("POST", ask, "other@example.org", `{"name":"garage","visibility":"private"}`), 409, "taken")
+	check(do("POST", ask, "new@example.org", `{"name":"garage","description":"Le garage","visibility":"private","template":"servers","lang":"fr"}`), 200, `"accepted":false`)
+	check(do("POST", ask, "other@example.org", `{"name":"garage","description":"Le garage","visibility":"private"}`), 409, "taken")
 	if n := s.CreateProjects(); n != 0 {
 		t.Fatalf("made %d before anyone accepted", n)
 	}
-	check(do("POST", ask, "boss@example.org", `{"name":"atelier","visibility":"protected"}`), 200, `"accepted":true`)
+	check(do("POST", ask, "boss@example.org", `{"name":"atelier","description":"L atelier","visibility":"protected"}`), 200, `"accepted":true`)
 	if n := s.CreateProjects(); n != 1 {
 		t.Fatalf("made %d, wanted 1", n)
 	}
@@ -317,8 +317,10 @@ func TestHubRootFolderAndNewProject(t *testing.T) {
 		t.Fatalf("list: %q %v", b, err)
 	}
 	// an identifier with dots and underscores, a name and a description: both go in the repository, with the skin
-	check(do("POST", ask, "boss@example.org", `{"name":"acme.prod_1","title":"`+strings.Repeat("x", 129)+`","visibility":"private"}`), 400, "title")
+	check(do("POST", ask, "boss@example.org", `{"name":"acme.prod_1","title":"`+strings.Repeat("x", 129)+`","description":"d","visibility":"private"}`), 400, "title")
 	check(do("POST", ask, "boss@example.org", `{"name":"a..b","visibility":"private"}`), 400, "name")
+	check(do("POST", ask, "boss@example.org", `{"name":"nodesc","visibility":"private","description":"  "}`), 400, "description")
+	check(do("GET", ask, "boss@example.org", ""), 200, `"templates":[]`)
 	check(do("POST", ask, "boss@example.org", `{"name":"acme.prod_1","title":"Acme: l'été","description":"Les serveurs","visibility":"private"}`), 200, `"accepted":true`)
 	if n := s.CreateProjects(); n != 1 {
 		t.Fatalf("made %d, wanted 1", n)

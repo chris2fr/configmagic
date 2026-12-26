@@ -317,6 +317,11 @@ in {
       default = false;
       description = "Demander un projet sur /admin/permissions/new et créer ceux qui sont acceptés (`--new-projects`).";
     };
+    projectTemplates = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Proposer un modèle de départ à la demande d'un nouveau projet (`--project-templates`).";
+    };
     alphaWebSocket = lib.mkOption {
       type = lib.types.bool;
       default = false;
@@ -524,6 +529,7 @@ in {
           ++ lib.optionals cfg.console ["--console-state-dir" "${etat}/console"]
           ++ lib.optional cfg.nouveauxProjets "--new-projects"
           ++ lib.optional cfg.alphaWebSocket "--alpha-websocket"
+          ++ lib.optional cfg.projectTemplates "--project-templates"
           ++ lib.optionals (cfg.fileeditGlob != "") ["--new-projects-fileedit-glob" cfg.fileeditGlob]
           ++ lib.optionals (cfg.comptes != null) ["--accounts-every" cfg.comptes]
           ++ lib.optionals (cfg.fichierHote != null) ["--host-list" cfg.fichierHote]

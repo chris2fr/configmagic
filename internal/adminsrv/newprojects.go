@@ -86,8 +86,10 @@ func (s *Server) newProjectRoutes(mux *http.ServeMux, signedIn func(func(http.Re
 				lang = "en"
 			}
 			list := []map[string]string{}
-			for _, t := range core.Templates(lang) {
-				list = append(list, map[string]string{"id": t.ID, "name": t.Name, "about": t.About})
+			if s.cfg.ProjectTemplates {
+				for _, t := range core.Templates(lang) {
+					list = append(list, map[string]string{"id": t.ID, "name": t.Name, "about": t.About})
+				}
 			}
 			writeJSON(w, http.StatusOK, map[string]any{"enabled": s.mayCreateProjects(), "admin": admin, "templates": list})
 			return
@@ -117,7 +119,7 @@ func (s *Server) newProjectRoutes(mux *http.ServeMux, signedIn func(func(http.Re
 			fail(http.StatusBadRequest, "bad request")
 			return
 		}
-		if !templateIDRe.MatchString(in.Template) {
+		if !s.cfg.ProjectTemplates || !templateIDRe.MatchString(in.Template) {
 			in.Template = ""
 		}
 		if in.Lang != "fr" && in.Lang != "ru" {
@@ -126,6 +128,10 @@ func (s *Server) newProjectRoutes(mux *http.ServeMux, signedIn func(func(http.Re
 		desc := []rune(strings.Join(strings.Fields(cleanMessage(in.Description)), " "))
 		if len(desc) > maxDescriptionRunes {
 			desc = desc[:maxDescriptionRunes]
+		}
+		if len(desc) == 0 {
+			fail(http.StatusBadRequest, "description")
+			return
 		}
 		title := strings.Join(strings.Fields(cleanMessage(in.Title)), " ")
 		if len([]rune(title)) > core.MaxTitle {

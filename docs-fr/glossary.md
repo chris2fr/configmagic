@@ -1,0 +1,10 @@
+# Glossaire
+
+Les mots de ConfigMagic pour un projet.
+
+| Terme | Aussi écrit | Ce que c’est |
+|---|---|---|
+| **Identifiant du projet** (Project ID) | `project-id` | Le nom court qu’on lit et qu’on tape, de 3 à 32 caractères (minuscules, chiffres, `-` `_` `.`). Il fait partie des adresses du projet, comme `/f/<project-id>` : on le choisit une fois. |
+| **Empreinte du projet** (Project Hash) | le *project code* de Fossil | L’identifiant que Fossil-SCM donne au dépôt. Deux copies de même empreinte sont le même projet. Technique : rarement ou jamais montré. |
+| **Nom du projet** (Project Name) | `project-name` dans Fossil | Le titre long du projet, pour les personnes. Gardé dans Fossil et affiché par le Hub. |
+| **Description du projet** (Project Description) | `project-description` dans Fossil | Ce dont il s’agit. Gardée dans Fossil et affichée par le Hub. Obligatoire quand on demande un projet. |
