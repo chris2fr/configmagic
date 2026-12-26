@@ -411,8 +411,8 @@ func (s *Server) sitePage(w http.ResponseWriter, r *http.Request, c *siteCache, 
 		}
 	}
 	if !found {
-		code, title = http.StatusNotFound, "404"
-		body = `<p>` + map[string]string{"en": "There is no such page.", "fr": "Cette page n’existe pas.", "es": "Esta página no existe.", "ru": "Такой страницы нет.", "ar": "لا توجد صفحة كهذه."}[shown] + `</p>`
+		writeNotFound(w, r)
+		return
 	}
 	if title == "" {
 		title = "ConfigMagic Hub"
