@@ -147,7 +147,7 @@ func (s *Server) HubHandler(console http.Handler) (http.Handler, error) {
 	mux.HandleFunc("/llms.txt", s.llmsText)
 	s.hubProjectRoutes(mux, bin)
 	mux.Handle("/", s.hubRoot(front))
-	return branded(s.cfg.Brand, friendly404(mux)), nil
+	return branded(s.cfg.Brand, friendly404(s.notFound, mux)), nil
 }
 
 // appPage is /app/: the desktop app's interface for the projects on this hub.

@@ -6,6 +6,9 @@ package adminsrv
 
 import (
 	"bufio"
+	"crypto/sha256"
+	_ "embed"
+	"encoding/base64"
 	"errors"
 	"html"
 	"net"
@@ -19,12 +22,27 @@ import (
 	"github.com/chris2fr/configmagic/web"
 )
 
-var notFoundWords = map[string][5]string{ // title, sentence, home, hub, bark
-	"en": {"They have gone to the beach", "There is no such page.", "Home", "The Hub", "Woof!"},
-	"fr": {"Ils sont partis à la plage", "Cette page n’existe pas.", "Accueil", "Le Hub", "Ouaf !"},
-	"es": {"Se fueron a la playa", "Esta página no existe.", "Inicio", "El Hub", "¡Guau!"},
-	"ru": {"Они уехали на пляж", "Такой страницы нет.", "Главная", "Hub", "Гав!"},
-	"ar": {"لقد ذهبوا إلى الشاطئ", "لا توجد صفحة كهذه.", "الرئيسية", "الـHub", "هَو!"},
+var notFoundWords = map[string][7]string{ // title, sentence, home, hub, bark, play, stop
+	"en": {"They have gone to the beach", "There is no such page.", "Home", "The Hub", "Woof!", "Play the music", "Stop"},
+	"fr": {"Ils sont partis à la plage", "Cette page n’existe pas.", "Accueil", "Le Hub", "Ouaf !", "Écouter la musique", "Arrêter"},
+	"es": {"Se fueron a la playa", "Esta página no existe.", "Inicio", "El Hub", "¡Guau!", "Escuchar la música", "Parar"},
+	"ru": {"Они уехали на пляж", "Такой страницы нет.", "Главная", "Hub", "Гав!", "Включить музыку", "Стоп"},
+	"ar": {"لقد ذهبوا إلى الشاطئ", "لا توجد صفحة كهذه.", "الرئيسية", "الـHub", "هَو!", "شغّل الموسيقى", "إيقاف"},
+}
+
+//go:embed beach.js
+var beachTune string
+
+// beachTuneHash lets the page run that script and no other.
+var beachTuneHash = sync.OnceValue(func() string {
+	sum := sha256.Sum256([]byte(beachTune))
+	return "'sha256-" + base64.StdEncoding.EncodeToString(sum[:]) + "'"
+})
+
+// notFound is the 404 page for whoever is asking.
+func (s *Server) notFound(w http.ResponseWriter, r *http.Request) {
+	email, _ := s.identity(r)
+	writeNotFound(w, r, pagestyle.Account{Email: email, SignIn: "/?signin=1"}, s.hubMenu(r.URL.Path, email, pagestyle.LangFor(w, r)))
 }
 
 // animals are the drawings of the web app's opening screen, by name, as data: addresses.
@@ -76,7 +94,7 @@ var beach = sync.OnceValue(func() string {
 	return b.String()
 })
 
-const notFoundCSS = `*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;padding:1.25rem;background:#f6f7f9;color:#1d2433;font:1rem/1.5 system-ui,sans-serif;text-align:center}
+const notFoundCSS = `.nf{width:100%;margin-inline:auto;display:flex;flex-direction:column;align-items:center;gap:.4rem;text-align:center}.nf *{box-sizing:border-box}
 .scene{position:relative;width:100%;max-width:640px;aspect-ratio:600/300;border-radius:20px;overflow:hidden;direction:ltr}.scene>*{position:absolute;display:block}.scene>svg{inset:0;width:100%;height:100%}.scene img,.scene .in>svg{display:block;width:100%}
 .sky{fill:#cdebff}.sun{fill:#ffd54a}.sea{fill:#2f9fd0}.wave{fill:#1f86bd}.foam{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;opacity:.85}.sand{fill:#f2d79a}.deep{fill:#2f6b45}.trunk{fill:none;stroke:#8a5a33;stroke-width:9;stroke-linecap:round}.frond{fill:#3f9a55}.leaf{fill:#57b368}
 .stem{fill:none;stroke:#3f8f45;stroke-width:5;stroke-linecap:round}.petal{fill:#ffc81f}.seeds{fill:#6b4423}.flower{transform-origin:390px 266px}
@@ -85,12 +103,13 @@ const notFoundCSS = `*{box-sizing:border-box}body{margin:0;min-height:100vh;disp
 .woof{left:45%;top:36%;padding:.1em .6em;border:2px solid #0d2b1a;border-radius:999px;background:#fff;color:#0d2b1a;font-weight:700;font-size:clamp(.7rem,2.6vw,1rem);opacity:0}
 .surfer{left:69%;top:39%;width:27%}.surfer .in{position:relative;transform:rotate(-8deg)}.surfer .board{position:absolute;left:-2%;bottom:-4%;width:108%;height:17%;border-radius:50%;background:linear-gradient(#ff7a59 0 45%,#fff 45% 60%,#ff7a59 60%);border:2px solid #7a2e1d}.surfer img{position:relative}
 .mouse{left:22%;bottom:10%;width:9%;opacity:0;transform:scaleX(-1)}.bug{left:62%;top:58%;width:6%}
-h1{margin:.6rem 0 0;font-size:clamp(1.3rem,5vw,2rem);color:#4a32b0}p{margin:0}b{font-size:.85rem;opacity:.6;letter-spacing:.3em}
-nav{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;margin-top:.8rem}nav a{padding:.6rem 1.3rem;border-radius:999px;border:1px solid #5b3fd1;color:#4a32b0;text-decoration:none;font-weight:600}nav a:first-child{background:#5b3fd1;color:#fff}
-@media (prefers-color-scheme:dark){body{background:#14161a;color:#e6e8ee}.sky{fill:#1b2440}.sun{fill:#e8ecf8}.sea{fill:#17466b}.wave{fill:#1c5a86}.sand{fill:#8d7a52}.deep{fill:#123022}.frond{fill:#24603a}.leaf{fill:#2f7143}h1,nav a{color:#b4a5f5}nav a:first-child{color:#fff}}
+.nf p{margin:.4rem 0 0;font-size:1.1rem}.nf b{font-size:.85rem;opacity:.6;letter-spacing:.3em}
+.nf .ways{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;margin-top:.8rem}.nf .ways a{padding:.6rem 1.3rem;border-radius:999px;border:1px solid #5b3fd1;color:#4a32b0;text-decoration:none;font-weight:600}.nf .ways a:first-child{background:#5b3fd1;color:#fff}
+#music{margin-top:.7rem;padding:.4rem 1rem;border:0;border-radius:999px;background:transparent;color:inherit;opacity:.75;font:inherit;font-size:.9rem;cursor:pointer}#music:hover,#music:focus-visible{opacity:1;text-decoration:underline}
+@media (prefers-color-scheme:dark){.sky{fill:#1b2440}.sun{fill:#e8ecf8}.sea{fill:#17466b}.wave{fill:#1c5a86}.sand{fill:#8d7a52}.deep{fill:#123022}.frond{fill:#24603a}.leaf{fill:#2f7143}.nf .ways a{color:#b4a5f5}.nf .ways a:first-child{color:#fff}}
 @media (prefers-reduced-motion:no-preference){.woof{animation:woof 1.5s ease-out .3s 2}.dog{animation:bark .5s ease-in-out .3s 4}
 .mouse{animation:scurry 2.6s linear .9s 1 both}.open{animation:gape 2.7s linear 1.1s 1 both}.shut{animation:after .1s linear 3.5s 1 both}.meal{animation:swallow 1s ease-out 3.6s 1 both;transform-origin:70px 259px}
-.flower{animation:sprout 1.6s cubic-bezier(.3,1.5,.5,1) 2.4s 1 both}.bug{animation:flit 5.4s ease-in-out .2s 1 both}.surfer{animation:surf 4.6s ease-out .2s 1 both}}
+.flower{animation:sprout 1.6s cubic-bezier(.3,1.5,.5,1) 2.4s 1 both}.bug{animation:flit 5.4s ease-in-out .2s 1 both}.surfer{animation:surf 14s ease-in-out .2s 1 both}}
 @keyframes woof{0%,100%{opacity:0;transform:scale(.6)}15%,70%{opacity:1;transform:scale(1)}}
 @keyframes bark{40%{transform:translateY(-4%) rotate(2deg)}}
 @keyframes scurry{0%{opacity:1;transform:translate(190%,0) scaleX(-1)}25%{opacity:1;transform:translate(190%,-14%) scaleX(-1)}35%{opacity:1;transform:translate(180%,0) scaleX(-1)}92%{opacity:1;transform:translate(0,0) scaleX(-1)}100%{opacity:0;transform:translate(-30%,-10%) scaleX(-1) scale(.4)}}
@@ -98,19 +117,16 @@ nav{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;margin-top:.8re
 @keyframes swallow{0%{transform:translateX(34px) scale(0)}35%{transform:translateX(30px) scale(1.2)}100%{transform:none}}
 @keyframes sprout{from{transform:scale(0)}to{transform:none}}
 @keyframes flit{0%{transform:translate(-500%,-250%) rotate(40deg)}20%{transform:translate(120%,-380%) rotate(100deg)}40%{transform:translate(420%,-160%) rotate(190deg)}58%{transform:translate(-60%,-90%) rotate(280deg)}76%{transform:translate(-260%,-300%) rotate(330deg)}90%{transform:translate(20%,-90%) rotate(370deg)}100%{transform:rotate(360deg)}}
-@keyframes surf{0%{transform:translate(70%,10%) rotate(8deg)}35%{transform:translate(20%,-14%) rotate(-10deg)}60%{transform:translate(-14%,6%) rotate(6deg)}82%{transform:translate(4%,-6%) rotate(-3deg)}100%{transform:none}}`
+@keyframes surf{0%{transform:translate(70%,10%) scale(1,1) rotate(8deg)}9%{transform:translate(-6%,-4%) scale(1.05,1.05) rotate(-10deg)}18%{transform:translate(-24%,10%) scale(1.3,1.3) rotate(7deg)}22%{transform:translate(-29%,-1%) scale(1.31,1.31) rotate(-5deg)}22.01%{transform:translate(-29%,-1%) scale(-1.31,1.31) rotate(-5deg)}33%{transform:translate(-4%,-20%) scale(-0.7,0.7) rotate(10deg)}43%{transform:translate(3%,-24%) scale(-0.6,0.6) rotate(-5deg)}43.01%{transform:translate(3%,-24%) scale(0.6,0.6) rotate(-5deg)}57%{transform:translate(-38%,8%) scale(1.4,1.4) rotate(9deg)}66%{transform:translate(-48%,-6%) scale(1.42,1.42) rotate(-4deg)}66.01%{transform:translate(-48%,-6%) scale(-1.42,1.42) rotate(-4deg)}72%{transform:translate(-44%,6%) scale(-1.36,1.36) rotate(6deg)}83%{transform:translate(-4%,-15%) scale(-0.76,0.76) rotate(-8deg)}83.01%{transform:translate(-4%,-15%) scale(0.76,0.76) rotate(-8deg)}93%{transform:translate(3%,-5%) scale(1.08,1.08) rotate(-4deg)}100%{transform:translate(0%,0%) scale(1,1) rotate(0deg)}}`
 
 // wise is what the dog puts on for the beach: spectacles and white brows.
 const wise = `<svg viewBox="0 0 124 116"><path class="brow" d="M39 29 q9 -10 19 -2 q-10 -2 -19 2z M62 27 q10 -8 19 2 q-9 -4 -19 -2z"/><circle class="glasses" cx="49" cy="39" r="9.5"/><circle class="glasses" cx="71" cy="39" r="9.5"/><path class="glasses" d="M58.5 38 q1.5 -3 3 0 M39.5 37 l-8 -4 M80.5 37 l8 -4"/></svg>`
 
-// writeNotFound answers with the forest page, status 404.
-func writeNotFound(w http.ResponseWriter, r *http.Request) {
+// writeNotFound answers with the beach page, status 404, under the usual header and footer for
+// the reader, and above them the Hub's menu as that person may use it.
+func writeNotFound(w http.ResponseWriter, r *http.Request, who pagestyle.Account, menu string) {
 	lang := pagestyle.LangFor(w, r)
 	t := notFoundWords[lang]
-	dir := ""
-	if lang == "ar" {
-		dir = ` dir="rtl"`
-	}
 	a := animals()
 	img := func(name string) string {
 		if a[name] == "" {
@@ -124,12 +140,14 @@ func writeNotFound(w http.ResponseWriter, r *http.Request) {
 	if pagestyle.OnHub {
 		links = `<a href="/www/">` + html.EscapeString(t[2]) + `</a><a href="/hub/">` + html.EscapeString(t[3]) + `</a>`
 	}
-	page := `<!doctype html><html lang="` + lang + `"` + dir + `><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>404 · ` + html.EscapeString(t[0]) + `</title><style>` + notFoundCSS + `</style></head><body>` +
-		`<div class="scene" aria-hidden="true">` + beach() + art + `</div>` +
-		`<h1>` + html.EscapeString(t[0]) + `</h1><p>` + html.EscapeString(t[1]) + `</p><b>404</b><nav>` + links + `</nav></body></html>`
+	body := menu + `<style>` + notFoundCSS + `</style><div class="nf"><div class="scene" aria-hidden="true">` + beach() + art + `</div>` +
+		`<p>` + html.EscapeString(t[1]) + `</p><b>404</b><div class="ways">` + links + `</div>` +
+		`<button type="button" id="music" hidden data-play="` + html.EscapeString(t[5]) + `" data-stop="` + html.EscapeString(t[6]) + `"></button></div><script>` + beachTune + `</script>`
+	// the Hub's usual top and foot, with whoever is reading
+	page := pagestyle.PageFor(r, lang, t[0], body, who)
 	h := w.Header()
 	h.Set("Content-Type", "text/html; charset=utf-8")
-	h.Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; img-src data:")
+	h.Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src "+beachTuneHash())
 	h.Set("Cache-Control", "no-store")
 	h.Set("X-Content-Type-Options", "nosniff")
 	h.Del("Content-Length")
@@ -137,20 +155,21 @@ func writeNotFound(w http.ResponseWriter, r *http.Request) {
 	_, _ = w.Write([]byte(page))
 }
 
-// friendly404 puts the forest page in place of a plain-text 404 for a page a browser asked for.
-func friendly404(next http.Handler) http.Handler {
+// friendly404 puts the beach page in place of a plain-text 404 for a page a browser asked for.
+func friendly404(show func(http.ResponseWriter, *http.Request), next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet || r.Header.Get("Upgrade") != "" || !strings.Contains(r.Header.Get("Accept"), "text/html") || strings.HasPrefix(r.URL.Path, "/api/") {
 			next.ServeHTTP(w, r)
 			return
 		}
-		next.ServeHTTP(&notFoundWriter{ResponseWriter: w, r: r}, r)
+		next.ServeHTTP(&notFoundWriter{ResponseWriter: w, r: r, show: show}, r)
 	})
 }
 
 type notFoundWriter struct {
 	http.ResponseWriter
 	r              *http.Request
+	show           func(http.ResponseWriter, *http.Request)
 	wrote, swapped bool
 }
 
@@ -162,7 +181,7 @@ func (n *notFoundWriter) WriteHeader(code int) {
 	// what http.NotFound and http.Error write; a page with its own words stays as it is
 	if code == http.StatusNotFound && strings.HasPrefix(n.Header().Get("Content-Type"), "text/plain") {
 		n.swapped = true
-		writeNotFound(n.ResponseWriter, n.r)
+		n.show(n.ResponseWriter, n.r)
 		return
 	}
 	n.ResponseWriter.WriteHeader(code)

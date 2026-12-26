@@ -411,7 +411,7 @@ func (s *Server) sitePage(w http.ResponseWriter, r *http.Request, c *siteCache, 
 		}
 	}
 	if !found {
-		writeNotFound(w, r)
+		s.notFound(w, r)
 		return
 	}
 	if title == "" {
