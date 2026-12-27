@@ -545,7 +545,7 @@ func (s *Server) newProjectURL() string {
 		if base == "" || !s.mayCreateProjects() {
 			return ""
 		}
-		return strings.TrimRight(base, "/") + "/new"
+		return strings.TrimSuffix(strings.TrimRight(base, "/"), "/access") + "/new/"
 	}
 	u, err := url.Parse(base)
 	if base == "" || err != nil || u.Host == "" {

@@ -187,6 +187,7 @@ class AdminScreen(
         users(c, state)
         appearance(c, state)
         c.button(R.string.reload) { load() }
+        c.animal(R.drawable.animal_dog)
     }
 
     private fun Column.each(object_: JSONObject?, key: String, one: (JSONObject) -> Unit) {

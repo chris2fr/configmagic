@@ -230,15 +230,15 @@ kn.onclick=async()=>{kn.disabled=true;try{if(await act("api/keys/new",{write:kw.
    const cmd=d.url?"fossil clone --httpauth key:"+d.key+" "+d.url+" "+proj.value.split("/").pop()+".fossil":"";
    dno.hidden=true;await ask(t("keys"),"<p>"+esc(t("keyshown"))+"</p><p><code style=\"user-select:all;overflow-wrap:anywhere\">"+esc(d.key)+"</code></p>"+(cmd?"<p><code style=\"user-select:all;overflow-wrap:anywhere\">"+esc(cmd)+"</code></p>":""));dno.hidden=false;dbody.innerHTML="";window._last=null}}finally{kn.disabled=false}};
 // the trash, for the administrators of ConfigMagic
-async function loadTrash(){if(!me||!me.global)return;try{const r=await j("/api/trash");window._tr=r.trash;
+async function loadTrash(){if(!me||!me.global)return;try{const r=await j("api/trash");window._tr=r.trash;
   trashpick.replaceChildren(...me.projects.filter(p=>p!=="hub"&&!r.trash.some(x=>x.project===p)).map(p=>new Option(p,p)));
   trashl.innerHTML=r.trash.length?r.trash.map((x,i)=>"<div class=item><div class=main><b>"+esc(x.project)+"</b><div class=sub>"+esc(x.by)+" · "+esc(x.date.slice(0,10))+"</div></div><div class=acts><button type=button onclick=\"TR("+i+")\">"+esc(t("trashback"))+"</button></div></div>").join(""):"<p class=muted>"+esc(t("trashempty"))+"</p>"}catch(x){trashsec.hidden=true}}
 async function moved(path,body){errEl.textContent="";toast("");const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json","X-Requested-With":"configmagic"},body:JSON.stringify(body)});const d=await r.json();if(!r.ok){toast(d.error||r.status);return}location.reload()}
-window.TR=i=>moved("/api/trash/restore",{id:window._tr[i].id});
+window.TR=i=>moved("api/trash/restore",{id:window._tr[i].id});
 // the project's id has to be typed: OK stays closed until it is
 trashput.onclick=async()=>{const p=trashpick.value;if(!p)return;const answered=ask(t("trashput"),"<p>"+esc(t("trashconfirm").replace("{id}",p))+"</p><label><input id=trashname autocomplete=off autocapitalize=none spellcheck=false aria-label=\""+esc(p)+"\"></label>");
   dyes.disabled=true;trashname.oninput=()=>dyes.disabled=trashname.value.trim()!==p;const ok=await answered;dyes.disabled=false;
-  if(ok&&trashname.value.trim()===p)moved("/api/trash/put",{project:p,confirm:p})};
+  if(ok&&trashname.value.trim()===p)moved("api/trash/put",{project:p,confirm:p})};
 async function load(){loadReq();loadKeys();loadUv();if(me&&me.global){loadAdmins();loadProj();loadWww();loadTrash()}const p=proj.value;if(p||me&&me.projects.length)errEl.textContent="";if(!p){users.innerHTML=emails.innerHTML="";return}
  try{const u=await j("api/users?project="+encodeURIComponent(p));
  window._u=u.users;const row=(x,i)=>"<div class=item><div class=main><b>"+esc(x.login)+"</b><div class=sub>"+t("caps")+": "+esc(roleName(x.caps))+" <code class=muted>"+esc(x.caps)+"</code>"+(x.contact&&x.contact!=x.login?" · "+esc(x.contact):"")+"</div></div><div class=acts><button onclick=\"A('caps',"+i+")\">"+t("rights")+"</button><button onclick=\"A('pw',"+i+")\">"+t("reset")+"</button><button onclick=\"A('del',"+i+")\">"+t("del")+"</button></div></div>";const own=x=>["nobody","anonymous","developer","reader","cm-key-read","cm-key-write"].includes(x.login),rows=f=>u.users.map((x,i)=>f(x)?row(x,i):"").join("");

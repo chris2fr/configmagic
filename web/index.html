@@ -2824,7 +2824,13 @@ const theme = () => localStorage.getItem('cm_theme') || 'system';
 function applyTheme(v) { if (v === 'light' || v === 'dark') document.documentElement.dataset.theme = v; else delete document.documentElement.dataset.theme; }
 applyTheme(theme());
 const SITE = 'https://www.configmagic.com/', SRC = 'https://github.com/chris2fr/configmagic';
-async function openURL(u) { if (bound) await api('openurl', { url: u }); else window.open(u, '_blank', 'noopener'); }
+// In a browser on the Hub, its own screens follow one another in this tab.
+function sameTab(u) {
+  if (!window.hubCalls) return false;
+  const at = new URL(u, location.href);
+  return at.origin === location.origin && /^\/(hub\/(app|admin)\/|app\/)/.test(at.pathname);
+}
+async function openURL(u) { if (bound) await api('openurl', { url: u }); else if (sameTab(u)) location.assign(u); else window.open(u, '_blank', 'noopener'); }
 const focusField = id => { $(id).scrollIntoView({ block: 'center' }); $(id).focus(); };
 
 async function openFossilUI(name) {
@@ -2856,7 +2862,7 @@ const ACTIONS = {
   'theme-system': () => setTheme('system'), 'theme-light': () => setTheme('light'), 'theme-dark': () => setTheme('dark'),
   docs: () => openURL(SITE + lang + '/'), sites: () => openURL(SITE + lang + '/sites/'),
   'site-admin': async () => { let u = ''; try { u = (await api('prefs')).admin_site || ''; } catch (e) {} openURL(/^https:\/\//.test(u) ? u : hubAt() + '/admin/'); },
-  'site-www': () => openURL(hubAt() + '/www/'), 'site-public': () => openURL(hubAt() + '/public/'), 'site-fossil': () => openURL(hubAt() + '/hub/'),  'site-access': () => openURL(hubAt() + '/admin/permissions'), 'site-editor': () => openURL('https://resdigita.com/'), 'site-new': () => openURL('https://configmagic.com/admin/permissions/new'), 'site-project': () => openURL('https://configmagic.configmagic.com/'), source: () => openURL(SRC),
+  'site-www': () => openURL(hubAt() + '/www/'), 'site-public': () => openURL(hubAt() + '/public/'), 'site-fossil': () => openURL(hubAt() + '/hub/'),  'site-access': () => openRequests('rq-project'), 'site-editor': () => openURL('https://resdigita.com/'), 'site-new': () => openURL('https://configmagic.com/admin/permissions/new'), 'site-project': () => openURL('https://configmagic.configmagic.com/'), source: () => openURL(SRC),
 };
 const doAction = a => guard(async () => { if (ACTIONS[a]) await ACTIONS[a](); })();
 function setTheme(v) { localStorage.setItem('cm_theme', v); applyTheme(v); }
@@ -2865,7 +2871,7 @@ function setTheme(v) { localStorage.setItem('cm_theme', v); applyTheme(v); }
 const MENU = [
   ['File', [['New Local Project…', 'new'], ['Remote Projects…', 'clone'], ['Open Folder…', 'open'], ['Import file…', 'import'], ['Print…', 'print'], '-', ['Open Local Fossil UI', 'fossilui'], ['Open Remote Fossil UI', 'remoteui'], ['Open in browser', 'browser'], '-', ['My account…', 'signin'], ['Manage projects…', 'manage'], ['Settings…', 'settings']]],
   ['View', [['Start screen', 'home'], '-', ['English', 'lang-en'], ['Français', 'lang-fr'], ['Русский', 'lang-ru'], ['العربية', 'lang-ar'], ['Español', 'lang-es'], '-', ['System', 'theme-system'], ['Light', 'theme-light'], ['Dark', 'theme-dark']]],
-  ['Sites', [['www', 'site-www'], ['Hub', 'site-fossil'], ['Request access page', 'site-access'], ['Administration', 'site-admin'], ['Create a project on the server', 'site-new'], ["ConfigMagic's own project", 'site-project'], ['resdigita.com', 'site-editor']]],
+  ['Sites', [['www', 'site-www'], ['Hub', 'site-fossil'], ['Your requests', 'site-access'], ['Administration', 'site-admin'], ['Create a project on the server', 'site-new'], ["ConfigMagic's own project", 'site-project'], ['resdigita.com', 'site-editor']]],
   ['Help', [['Documentation', 'docs'], ['The ConfigMagic sites', 'sites'], ['Source code', 'source'], '-', ['Check for updates now', 'update'], ['About ConfigMagic', 'about']]],
 ];
 function buildMenubar() {

@@ -85,6 +85,7 @@ class AccessScreen(
             c.button(R.string.req_newlink) { create(new) }
         }
         c.button(R.string.reload) { load("") }
+        c.animal(R.drawable.animal_mouse)
     }
 
     /** What this person has asked for, and where each stands. */

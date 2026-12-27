@@ -228,6 +228,17 @@ class Column(context: Context) : LinearLayout(context) {
 
     fun animals() = put(Animals(context), 24)
 
+    /** One of them at the foot of a screen, at its far end: the cat by the projects, the mouse
+     * where one asks, the dog by the administration. An ornament: screen readers pass it by. */
+    fun animal(picture: Int) {
+        val view = ImageView(context).apply {
+            setImageResource(picture)
+            alpha = .75f
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+        addView(view, LayoutParams(dp(44), dp(34)).apply { topMargin = dp(20); gravity = Gravity.END })
+    }
+
     /**
      * Index cards: the tabs stick out of one card, and the open one is part of it. Gives the card,
      * to be filled like any column.

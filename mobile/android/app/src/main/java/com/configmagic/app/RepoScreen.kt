@@ -258,6 +258,7 @@ class RepoScreen(
                 shown = c
                 if (a == null) failed(c, failure) else {
                     draw(c, page, a)
+                    c.animal(R.drawable.animal_cat)
                     if (!watching) watch()
                 }
             }
@@ -330,6 +331,7 @@ class RepoScreen(
                 val c = blank()
                 shown = c
                 draw(c, page, answer)
+                c.animal(R.drawable.animal_cat)
                 scroll.post { scroll.scrollTo(0, y) }
             }
         }
@@ -348,6 +350,7 @@ class RepoScreen(
             else -> c.text(s(R.string.adm_failed, e?.message ?: ""))
         }
         c.button(R.string.reload) { show() }
+        c.animal(R.drawable.animal_cat)
     }
 
     private fun JSONObject.list(key: String): List<JSONObject> {

@@ -13,7 +13,7 @@ import (
 	"github.com/chris2fr/configmagic/internal/pagestyle"
 )
 
-const menuStyle = `<style>nav.hub-menu{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem;max-width:none;background:#0e6f68;border-radius:.5rem;padding:.4rem .5rem;margin-bottom:1rem}nav.hub-menu a,nav.hub-menu b,nav.hub-menu summary{color:#fff;text-decoration:none;font-size:.95rem;font-weight:400;padding:.35rem .75rem;border-radius:4px}nav.hub-menu a:hover,nav.hub-menu b,nav.hub-menu summary:hover{background:#083f3b;color:#fff}nav.hub-menu details{position:relative;margin-inline-start:auto}nav.hub-menu summary{cursor:pointer;list-style:none}nav.hub-menu details>div{position:absolute;inset-inline-end:0;z-index:40;display:flex;flex-direction:column;white-space:nowrap;background:#0e6f68;border:1px solid #083f3b;border-radius:.4rem;padding:.3rem;box-shadow:0 6px 18px rgba(0,0,0,.25)}@media (max-width:40rem){nav.hub-menu a,nav.hub-menu b,nav.hub-menu summary{display:flex;align-items:center;min-height:2.6rem;padding:0 .6rem;font-size:.9rem}}@media print{nav.hub-menu{display:none}}</style>`
+const menuStyle = `<style>nav.hub-menu{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem;max-width:none;background:#0e6f68;border-radius:.5rem;padding:.4rem .5rem;margin-bottom:1rem}nav.hub-menu a,nav.hub-menu b,nav.hub-menu summary{color:#fff;text-decoration:none;font-size:.95rem;font-weight:400;padding:.35rem .75rem;border-radius:4px}nav.hub-menu a:hover,nav.hub-menu a[aria-current],nav.hub-menu b,nav.hub-menu summary:hover{background:#083f3b;color:#fff}nav.hub-menu details{position:relative;margin-inline-start:auto}nav.hub-menu summary{cursor:pointer;list-style:none}nav.hub-menu details>div{position:absolute;inset-inline-end:0;z-index:40;display:flex;flex-direction:column;white-space:nowrap;background:#0e6f68;border:1px solid #083f3b;border-radius:.4rem;padding:.3rem;box-shadow:0 6px 18px rgba(0,0,0,.25)}@media (max-width:40rem){nav.hub-menu a,nav.hub-menu b,nav.hub-menu summary{display:flex;align-items:center;min-height:2.6rem;padding:0 .6rem;font-size:.9rem}}@media print{nav.hub-menu{display:none}}</style>`
 
 // Home is a house; the others keep one name in every language.
 var homeWord = map[string]string{"en": "Home", "fr": "Accueil", "es": "Inicio", "ru": "Главная", "ar": "الرئيسية"}
@@ -38,7 +38,11 @@ func (s *Server) hubMenu(path, email, lang string) string {
 		}
 		// the projects, under /hub/app/, are "App" in the menu, not "Hub"
 		if path == address || strings.HasPrefix(path, strings.TrimSuffix(address, "/")+"/") && !(address == "/hub/" && strings.HasPrefix(path, "/hub/app/")) {
-			b.WriteString(`<b aria-current="page"` + named + `>` + label + `</b>`)
+			if path == address || address == "/www/" {
+				b.WriteString(`<b aria-current="page"` + named + `>` + label + `</b>`)
+			} else { // somewhere under it: marked, and the way back up
+				b.WriteString(`<a aria-current="true" href="` + address + `"` + named + `>` + label + `</a>`)
+			}
 			return
 		}
 		b.WriteString(`<a href="` + address + `"` + named + `>` + label + `</a>`)

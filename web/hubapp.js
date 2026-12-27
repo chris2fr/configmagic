@@ -89,6 +89,11 @@
     if (location.pathname !== at) history.replaceState(null, '', at);
   };
 
+  // in a browser there is one list of projects, the Hub's: the way back goes there
+  addEventListener('click', e => {
+    if (!own && e.target.closest && e.target.closest('#backapp, #gohome')) { e.stopImmediatePropagation(); e.preventDefault(); location.assign('/hub/app/'); }
+  }, true);
+
   window.hubCalls = {
     groups: async () => [],
     serverprojects: list,
