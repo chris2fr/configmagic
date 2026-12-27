@@ -174,6 +174,17 @@ func (s *Server) appLanding(w http.ResponseWriter, r *http.Request, asked string
 		}
 		b.WriteString(`</ul>`)
 	}
+	if signed {
+		mine := mineWords[lang]
+		if mine == nil {
+			mine = mineWords["en"]
+		}
+		b.WriteString(`<p><a href="/hub/app/access/">` + mine["ask"] + `</a>`)
+		if s.mayCreateProjects() {
+			b.WriteString(` · <a href="/hub/app/new/">` + mine["new"] + `</a>`)
+		}
+		b.WriteString(` · <a href="/hub/app/requests/">` + mine["title"] + `</a></p>`)
+	}
 	if !signed {
 		b.WriteString(`<p><a href="/hub/app/?signin=1">` + t["signin"] + `</a></p>`)
 	}

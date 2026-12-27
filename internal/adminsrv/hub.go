@@ -172,6 +172,7 @@ func (s *Server) HubHandler(console http.Handler) (http.Handler, error) {
 //	/hub/app/{public,protected,private}/  those of one kind
 //	/hub/app/new/                         ask for a new one
 //	/hub/app/access/                      ask for access
+//	/hub/app/requests/                    what one has asked for, and where it stands
 func (s *Server) hubApps(requests http.Handler) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		rest := strings.TrimPrefix(r.URL.Path, "/hub/app/")
@@ -194,6 +195,13 @@ func (s *Server) hubApps(requests http.Handler) http.HandlerFunc {
 				return
 			}
 			s.appLanding(w, r, at)
+		case "requests":
+			email, signed := s.identity(r)
+			if !signed {
+				s.signInFirst(w, r)
+				return
+			}
+			s.myRequestsPage(w, r, email)
 		case "new", "access":
 			if _, signed := s.identity(r); !signed {
 				s.signInFirst(w, r)

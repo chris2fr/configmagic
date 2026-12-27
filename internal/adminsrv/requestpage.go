@@ -117,6 +117,9 @@ func (s *Server) RequestHandler() http.Handler {
 	mux.HandleFunc("/api/request/projects", signedIn(func(w http.ResponseWriter, r *http.Request, email string) {
 		writeJSON(w, http.StatusOK, map[string]any{"projects": s.requestable(email)})
 	}))
+	mux.HandleFunc("/api/request/mine", signedIn(func(w http.ResponseWriter, r *http.Request, email string) {
+		writeJSON(w, http.StatusOK, map[string]any{"requests": s.myRequests(email), "may_create": s.mayCreateProjects()})
+	}))
 	mux.HandleFunc("/api/request/match", signedIn(func(w http.ResponseWriter, r *http.Request, email string) {
 		writeJSON(w, http.StatusOK, map[string]any{"match": s.match(email, r.URL.Query().Get("code"))})
 	}))

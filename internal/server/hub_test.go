@@ -150,6 +150,10 @@ func TestHubPaths(t *testing.T) {
 		{"/hub/app/access/api/request/projects", "new@example.org", 200, `"projects":[]`},
 		{"/hub/app/access/nouveau", "new@example.org", 302, "/hub/app/new/"},
 		{"/hub/app/other", "boss@example.org", 404, ""},
+		{"/hub/app/requests/", "new@example.org", 200, "Your requests"},
+		{"/hub/app/requests/", "", 401, ""},
+		{"/admin/api/request/mine", "new@example.org", 200, `"requests":[]`},
+		{"/api/hub/request/mine", "new@example.org", 200, `"requests":[]`},
 		// the earlier addresses still lead to the new ones
 		{"/admin/permissions?project=essai", "new@example.org", 302, "/hub/app/access/?project=essai"},
 		{"/admin/permissions/new", "new@example.org", 302, "/hub/app/new/"},
@@ -419,6 +423,9 @@ func TestHubRootFolderAndNewProject(t *testing.T) {
 	check(do("POST", ask, "new@example.org", `{"name":"admin","visibility":"private"}`), 400, "reserved")
 	check(do("POST", ask, "new@example.org", `{"name":"garage","description":"Le garage","visibility":"private","template":"servers","lang":"fr"}`), 200, `"accepted":false`)
 	check(do("POST", ask, "other@example.org", `{"name":"garage","description":"Le garage","visibility":"private"}`), 409, "taken")
+	// each sees what they asked for, and nobody else's
+	check(do("GET", "/admin/api/request/mine", "new@example.org", ""), 200, `"name":"garage","state":"waiting"`)
+	check(do("GET", "/admin/api/request/mine", "other@example.org", ""), 200, `"requests":[]`)
 	if n := s.CreateProjects(); n != 0 {
 		t.Fatalf("made %d before anyone accepted", n)
 	}
@@ -576,7 +583,7 @@ func followLinks(t *testing.T, get func(path, who string) *httptest.ResponseReco
 		}
 	}
 	if who == "boss@example.org" {
-		for want, depth := range map[string]int{"/hub/app/": 1, "/hub/app/access/": 2, "/app/essai": 2, "/app/essai/admin/": 2, "/hub/admin/": 1} {
+		for want, depth := range map[string]int{"/hub/app/": 1, "/hub/app/access/": 2, "/hub/app/requests/": 2, "/app/essai": 2, "/app/essai/admin/": 2, "/hub/admin/": 1} {
 			if d, ok := seen[want]; !ok || d > depth {
 				t.Errorf("%s is %d clicks away (linked: %v), wanted %d", want, d, ok, depth)
 			}
