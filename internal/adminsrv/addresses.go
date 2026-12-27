@@ -40,7 +40,12 @@ func (s *Server) appOrAdmin(admin http.Handler) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		path := strings.Trim(strings.TrimPrefix(r.URL.Path, "/app/"), "/")
 		name, ok := strings.CutSuffix(path, "/admin")
-		for _, view := range []string{"users", "access", "downloads", "general"} {
+		// downloads are content, handled in the project itself
+		if n, v := strings.CutSuffix(path, "/admin/downloads"); v && !s.isProject(path) && projectPage("/"+n) {
+			forward(w, r, "/app/"+(&url.URL{Path: n}).EscapedPath()+"/uv")
+			return
+		}
+		for _, view := range []string{"users", "access", "general"} {
 			if n, v := strings.CutSuffix(path, "/admin/"+view); v {
 				name, ok = n, true
 			}

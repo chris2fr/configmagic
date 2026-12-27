@@ -138,6 +138,10 @@ func TestHubPaths(t *testing.T) {
 		{"/app/essai/admin/", "new@example.org", 302, "/admin/permissions?project=essai"},
 		{"/app/nothing/admin/", "new@example.org", 302, "/admin/permissions?project=nothing"},
 		{"/app/essai/admin/", "", 401, ""},
+		// downloads are handled in the project: the earlier address leads there
+		{"/app/essai/admin/downloads/", "boss@example.org", 302, "/app/essai/uv"},
+		// the list of projects leads to the administration of those one administers
+		{"/app/", "boss@example.org", 200, `href="/app/essai/admin/">Project Admin</a>`},
 		{"/admin/essai", "boss@example.org", 302, "/app/essai/admin/"},
 		{"/admin/essai", "new@example.org", 302, "/app/essai/admin/"},
 		{"/admin/essai", "", 302, "/app/essai/admin/"},

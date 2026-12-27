@@ -160,6 +160,9 @@ func (s *Server) appLanding(w http.ResponseWriter, r *http.Request) {
 			if s.console && (e.Role == "contributor" || e.Role == "administrator") {
 				b.WriteString(` · <a href="/console/` + path + `">Console</a>`)
 			}
+			if e.Role == "administrator" {
+				b.WriteString(` · <a href="` + html.EscapeString(s.adminPath(name)) + `">Project Admin</a>`)
+			}
 			if e.Description != "" {
 				b.WriteString(`<br><small>` + html.EscapeString(e.Description) + `</small>`)
 			}

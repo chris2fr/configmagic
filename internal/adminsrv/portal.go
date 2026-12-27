@@ -13,11 +13,11 @@ import (
 // (Hub Admin), of a project's accounts (Project Admin) and of its repository (Fossil Setup).
 
 var portalWords = map[string]map[string]string{
-	"ar": {"title": "الإدارة", "hub": "ConfigMagic ككل: المديرون والمشاريع الجديدة.", "projects": "مشاريعك", "hubprojects": "المشاريع", "ask": "طلبات الوصول", "hubpage": "العودة إلى المشاريع"},
-	"en": {"title": "Administration", "hub": "ConfigMagic as a whole: administrators, new projects.", "projects": "Your projects", "hubprojects": "Projects", "ask": "Access requests", "hubpage": "Back to the projects"},
-	"fr": {"title": "Administration", "hub": "ConfigMagic dans son ensemble : administrateurs, nouveaux projets.", "projects": "Vos projets", "hubprojects": "Projets", "ask": "Demandes d’accès", "hubpage": "Retour aux projets"},
-	"es": {"title": "Administración", "hub": "ConfigMagic en su conjunto: administradores, proyectos nuevos.", "projects": "Sus proyectos", "hubprojects": "Proyectos", "ask": "Solicitudes de acceso", "hubpage": "Volver a los proyectos"},
-	"ru": {"title": "Администрирование", "hub": "ConfigMagic в целом: администраторы, новые проекты.", "projects": "Ваши проекты", "hubprojects": "Проекты", "ask": "Запросы доступа", "hubpage": "К проектам"},
+	"ar": {"new": "مشروع جديد", "title": "الإدارة", "hub": "ConfigMagic ككل: المديرون والمشاريع الجديدة.", "projects": "مشاريعك", "hubprojects": "المشاريع", "ask": "طلبات الوصول", "hubpage": "العودة إلى المشاريع"},
+	"en": {"new": "New project", "title": "Administration", "hub": "ConfigMagic as a whole: administrators, new projects.", "projects": "Your projects", "hubprojects": "Projects", "ask": "Access requests", "hubpage": "Back to the projects"},
+	"fr": {"new": "Nouveau projet", "title": "Administration", "hub": "ConfigMagic dans son ensemble : administrateurs, nouveaux projets.", "projects": "Vos projets", "hubprojects": "Projets", "ask": "Demandes d’accès", "hubpage": "Retour aux projets"},
+	"es": {"new": "Proyecto nuevo", "title": "Administración", "hub": "ConfigMagic en su conjunto: administradores, proyectos nuevos.", "projects": "Sus proyectos", "hubprojects": "Proyectos", "ask": "Solicitudes de acceso", "hubpage": "Volver a los proyectos"},
+	"ru": {"new": "Новый проект", "title": "Администрирование", "hub": "ConfigMagic в целом: администраторы, новые проекты.", "projects": "Ваши проекты", "hubprojects": "Проекты", "ask": "Запросы доступа", "hubpage": "К проектам"},
 }
 
 // adminPortal answers for a signed-in person who administers something (the others have been
@@ -30,7 +30,7 @@ func (s *Server) adminPortal(w http.ResponseWriter, r *http.Request, email strin
 	// an earlier bookmark of the server pane
 	b.WriteString(`<script>if(location.hash==="#server")location.replace("/hub/admin/#server")</script>`)
 	if global {
-		b.WriteString(`<p><a class="big" href="/hub/admin/">Hub Admin</a></p><p class="muted">` + words["hub"] + `</p>`)
+		b.WriteString(`<p><a class="big" href="/hub/admin/">Hub Admin</a> · <a href="/hub/setup">Hub Setup</a> · <a href="/admin/permissions/new">` + words["new"] + `</a></p><p class="muted">` + words["hub"] + `</p>`)
 	}
 	if len(list) > 0 {
 		title := words["projects"]
@@ -41,7 +41,7 @@ func (s *Server) adminPortal(w http.ResponseWriter, r *http.Request, email strin
 		for _, p := range list {
 			name := s.urlName(p)
 			fossil := FossilPrefix + "/" + (&url.URL{Path: name}).EscapedPath() + "/setup/"
-			b.WriteString(`<li><strong>` + html.EscapeString(name) + `</strong> · <a href="` + html.EscapeString(s.adminPath(name)) + `">Project Admin</a> · <a href="` + html.EscapeString(fossil) + `">Fossil Setup</a></li>`)
+			b.WriteString(`<li><strong><a href="/app/` + html.EscapeString((&url.URL{Path: name}).EscapedPath()) + `">` + html.EscapeString(name) + `</a></strong> · <a href="` + html.EscapeString(s.adminPath(name)) + `">Project Admin</a> · <a href="` + html.EscapeString(fossil) + `">Fossil Setup</a></li>`)
 		}
 		b.WriteString(`</ul>`)
 	}
