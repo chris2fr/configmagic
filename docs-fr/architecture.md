@@ -66,7 +66,7 @@ flowchart LR
   con --> repo
 ```
 
-Les programmes utilisent `/api/` et `/.well-known/configmagic` ; un assistant commence par `/llms.txt`. L’API comprend `/api/me`, `/api/projects` (la partie d’un projet sous `/api/projects/<id>/`), `/api/hub/` et `/api/connect/` ; la connexion est sous `/auth/`. Les anciennes adresses, sous `/admin/api/` notamment, répondent toujours.
+Les programmes utilisent `/api/` et `/.well-known/configmagic` ; un assistant commence par `/llms.txt`. L’API comprend `/api/me`, `/api/www` (pour le site web), `/api/projects` (la partie d’un projet sous `/api/projects/<id>/`), `/api/hub/` et `/api/connect/` ; la connexion est sous `/auth/`. Les anciennes adresses, sous `/admin/api/` notamment, répondent toujours.
 
 ## Se connecter
 

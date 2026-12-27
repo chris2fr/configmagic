@@ -15,6 +15,7 @@ import (
 // The hub's API is under /api/, one project's part under /api/projects/<id>/:
 //
 //	/api/me                      who is signed in; /api/me/tokens their tokens
+//	/api/www                     what the website shows of who is signed in
 //	/api/projects                the list
 //	/api/projects/<id>/users     also access/…, settings/…, wiki, tickets, forum, chat, downloads
 //	/api/hub/…                   ConfigMagic itself: admins, trash, requests, the website
@@ -49,6 +50,8 @@ func (s *Server) apiAddresses(console bool, next http.Handler) http.Handler {
 		case p == "/auth/login" && r.URL.Query().Get("back") != "":
 			at = "/site/login"
 		case p == "/api/me":
+			at = "/admin/api/whoami"
+		case p == "/api/www":
 			at = "/api/site"
 		case p == "/api/me/tokens" || strings.HasPrefix(p, "/api/me/tokens/"):
 			at = "/admin/api" + strings.TrimPrefix(p, "/api/me")

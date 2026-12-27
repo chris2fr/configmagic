@@ -66,7 +66,7 @@ flowchart LR
   con --> repo
 ```
 
-Programs use `/api/` and `/.well-known/configmagic`; an assistant starts at `/llms.txt`. The API is `/api/me`, `/api/projects` (one project’s part under `/api/projects/<id>/`), `/api/hub/` and `/api/connect/`; sign-in is under `/auth/`. The earlier addresses, under `/admin/api/` among others, still answer.
+Programs use `/api/` and `/.well-known/configmagic`; an assistant starts at `/llms.txt`. The API is `/api/me`, `/api/www` (for the website), `/api/projects` (one project’s part under `/api/projects/<id>/`), `/api/hub/` and `/api/connect/`; sign-in is under `/auth/`. The earlier addresses, under `/admin/api/` among others, still answer.
 
 ## Signing in
 
