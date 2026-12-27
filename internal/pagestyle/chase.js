@@ -37,6 +37,6 @@
       requestAnimationFrame(step);
     });
   }
-  function later() { setTimeout(chase, 150000 + Math.random() * 300000); }
-  setTimeout(chase, 40000 + Math.random() * 80000);
+  function later() { setTimeout(chase, 100000 + Math.random() * 200000); }
+  setTimeout(chase, 30000 + Math.random() * 60000);
 })();
