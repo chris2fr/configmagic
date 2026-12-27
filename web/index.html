@@ -233,6 +233,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   #backapp, #backapp *, #ptitle { white-space:nowrap; }
   @media (max-width:26rem) { #backapp { font-size:.82rem; padding-inline:8px; } #ptitle { min-width:0; overflow:hidden; text-overflow:ellipsis; } }
 /*animals*/
+  #pabout { margin:0 auto 8px; max-width:42rem; text-align:center; font-size:.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 </style>
 </head>
 <body>
@@ -241,6 +242,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
 <div id="app">
 <main id="main" tabindex="-1">
   <div id="topbar"><button type="button" id="backapp" hidden>← ConfigMagic</button><h1 id="ptitle" hidden></h1><div id="projtools"><button type="button" id="tab-settings" class="icon" title="Project Settings" aria-label="Project Settings" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.600 14H3.500a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.700l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 10 3.6V3.500a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.700 1.100l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.700h.1a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.200.900z"/></svg><b class="mark" id="mark-settings"></b></button><div id="headsync" hidden><button type="button" id="hsync" class="icon" title="Sync" aria-label="Sync"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v5h5M4 13a8 8 0 0 0 14.9 3M20 20v-5h-5"/></svg></button><button type="button" id="hauto" class="link" hidden></button></div><button type="button" id="tab-me" class="icon" title="My account" aria-label="My account" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></button></div><div id="apptools"><details class="lang" id="langpick"><summary title="Language" aria-label="Language"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5.5h11M8 3v2.5M11.5 5.5C10.5 10 7 13.5 3 15M5.5 9c1.5 2.8 3.8 4.8 6.5 6"/><path d="M12 21l4.5-10L21 21M13.6 17.5h5.8"/></svg></summary><div><button id="lang-en" onclick="setLang('en')">English</button><button id="lang-fr" onclick="setLang('fr')">Français</button><button id="lang-ru" onclick="setLang('ru')">Русский</button><button id="lang-ar" onclick="setLang('ar')">العربية</button><button id="lang-es" onclick="setLang('es')">Español</button></div></details><button type="button" id="prefs" class="icon" title="ConfigMagic Settings" aria-label="ConfigMagic Settings"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.600 14H3.500a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.700l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 10 3.6V3.500a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.700 1.100l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.700h.1a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.200.900z"/></svg></button><button type="button" data-page="signin" id="signin" class="icon" title="My account" aria-label="My account"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span id="signin-name" hidden></span></button></div></div>
+  <p id="pabout" class="muted" hidden></p>
   <div id="addtabs" class="tabs" role="tablist" aria-label="Projects" hidden>
     <button type="button" role="tab" data-add="clone">Remote</button>
     <button type="button" role="tab" data-add="local">Local</button>
@@ -786,6 +788,7 @@ function showPage(id) {
   if (!inProject) psOpen = null;
   if (!inProject && $('as-ask').open) $('as-ask').close();
   $('ptitle').hidden = true; // only a project's view puts its name there
+  showAbout('');
   $('headsync').hidden = true;
   $('view').hidden = PAGES.includes(id);
   for (const p of PAGES) $('page-' + p).hidden = p !== id;
@@ -1283,6 +1286,8 @@ async function baseWhere(where) {
   // a view this side does not offer (no right, nothing of that kind): Home
   if (!mine.chat && mine.stack[0] && !baseButtons(mine, '', false).some(b => b.dataset.page === mine.stack[0].p)) mine.stack = [{ p: 'home' }];
   const named = full => { if (full && seq === baseSeq && mine === base && $('ptitle') && $('ptitle').dataset.id) setTitle($('ptitle').dataset.id, full); };
+  // Home says it in full, further down
+  if (seq === baseSeq && mine === base && $('ptitle').dataset.id) showAbout((mine.stack[mine.stack.length - 1] || {}).p === 'home' ? '' : home.description);
   if (home.title) named(home.title);
   // a server not yet updated does not say the long name: this computer's copy does
   else if (mine.local && mine.group) api('project', { group: mine.group }).then(r => named(r && r.name)).catch(() => {});
@@ -2401,6 +2406,8 @@ async function wireDetails(name, hub) {
   $('psave').onclick = guard(async () => {
     const d = { name: $('pname').value, description: $('pdesc').value };
     await api('project', { group: name, ...d }, true);
+    // the top of the open project says the new ones at once
+    if (cur === name && !$('ptitle').hidden) { setTitle($('ptitle').dataset.id, d.name.trim()); if (!$('pabout').hidden) showAbout(d.description); }
     const s = await also('details-set', d);
     say(s.ok ? t('Saved on this computer and on the server.') : s.text);
     toast(t('Saved'));
@@ -3091,8 +3098,14 @@ const VIS_ICONS = {
   local: '<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>',
 };
 const lineIcon = paths => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+// under the name, the start of what the project is for; the whole of it on hover
+function showAbout(text) {
+  const line = String(text || '').trim().split('\n')[0];
+  $('pabout').textContent = line; $('pabout').title = String(text || '').trim(); $('pabout').hidden = !line;
+}
 function setTitle(id, full = '') {
   const h = $('ptitle');
+  if (h.dataset.id !== id) showAbout('');
   h.dataset.id = id; h.hidden = false;
   h.replaceChildren(...(full && full !== id ? [el('span', { class: 'pfull' }, full), ' ', el('span', { class: 'pid' }, `(${id})`)] : [el('span', { class: 'pfull' }, id)]));
   showVisibility();

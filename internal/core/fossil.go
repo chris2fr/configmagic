@@ -476,6 +476,9 @@ func Transfer(dir, verb string) (string, error) {
 		return "", errors.New("unknown request")
 	}
 	out, err := syncGroup(dir, verb)
+	if err == nil && verb != "push" && !strings.Contains(strings.ToLower(out), "error:") {
+		pullAbout(dir)
+	}
 	// Fossil says so and still ends well: nothing was exchanged
 	if err == nil && strings.Contains(strings.ToLower(out), "error: wrong project") {
 		err = ErrWrongProject
@@ -489,6 +492,20 @@ func Transfer(dir, verb string) (string, error) {
 		recordSync(dir, err, time.Now())
 	}
 	return out, err
+}
+
+// pullAbout takes the project's name and description from the server: Fossil's sync leaves
+// them behind. The newer of the two wins, so what was changed here stays. It is a courtesy:
+// a server that will not give them changes nothing.
+func pullAbout(dir string) {
+	remote, _ := RunFossil(dir, "remote")
+	if route, ok := routeFor(remote); ok {
+		_, _ = route.withProxy(func(eff string) (string, error) {
+			return RunFossil(dir, "configuration", "pull", "project", eff)
+		})
+		return
+	}
+	_, _ = RunFossil(dir, "configuration", "pull", "project")
 }
 
 // SyncDownloads also exchanges the unversioned files, which a plain sync leaves where they are.
