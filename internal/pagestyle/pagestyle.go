@@ -44,17 +44,6 @@ const logo = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcv
 // The one the reader is on (host, path) is bold, and a link only away from its home page.
 func Sites(lang, host, path string) string {
 	www := "https://www.configmagic.com/en/"
-	console := "Console"
-	switch lang {
-	case "fr":
-		www = "https://www.configmagic.com/fr/"
-	case "es":
-		www, console = "https://www.configmagic.com/es/", "Consola"
-	case "ru":
-		console = "Консоль"
-	case "ar":
-		console = "وحدة التحكم"
-	}
 	host, _, _ = strings.Cut(host, ":")
 	base, wwwAt := "https://configmagic.com", www
 	if OnHub {
@@ -70,7 +59,7 @@ func Sites(lang, host, path string) string {
 		if after, ok := strings.CutPrefix(path, "/hub/admin"); ok { // Hub Admin
 			path = "/admin" + after
 		}
-		if sec, rest, _ := strings.Cut(strings.TrimPrefix(path, "/"), "/"); sec == "admin" || sec == "console" {
+		if sec, rest, _ := strings.Cut(strings.TrimPrefix(path, "/"), "/"); sec == "admin" {
 			host, home = host+"/"+sec, rest == "" || rest == "permissions"
 		}
 	}
@@ -79,7 +68,6 @@ func Sites(lang, host, path string) string {
 		{"www", wwwAt, "www.configmagic.com"},
 		{"Hub", base + "/hub/", "configmagic.com"},
 		{"Hub Admin", base + "/hub/admin/", "configmagic.com/admin"},
-		{console, base + "/console/", "configmagic.com/console"},
 		{"resdigita.com", "https://resdigita.com/", ""},
 	} {
 		link := `<a href="` + s[1] + `">` + s[0] + `</a>`

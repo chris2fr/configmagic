@@ -126,7 +126,7 @@ func NewHubService(prog string, args []string, out, errOut io.Writer) (*HubServi
 		fs.StringVar(&websites, "website-origin", "", "websites that show the signed-in person and their projects, such as https://www.example.org (comma-separated; same registered domain as the hub)")
 		fs.StringVar(&public, "public-url", "", "the address people reach the hub at, such as https://hub.example.org (told to the apps and used in refusals)")
 		fs.StringVar(&root, "root-folder", "", "a folder of --repos whose projects are served at /f/<name> (new projects are made there)")
-		fs.BoolVar(&newProjects, "new-projects", false, "let people ask for new projects at /admin/app/new and make the accepted ones (needs --requests-dir, a folder named demandes)")
+		fs.BoolVar(&newProjects, "new-projects", false, "let people ask for new projects at /hub/app/new/ and make the accepted ones (needs --requests-dir, a folder named demandes)")
 		fs.BoolVar(&alphaSocket, "alpha-websocket", false, "alpha: offer the apps a WebSocket for live updates and the chat (a web server in front must let the upgrade through)")
 		fs.StringVar(&brandName, "brand-name", "", "white label: the name shown at the top of every page, in place of ConfigMagic")
 		fs.StringVar(&brandLogo, "brand-logo", "", "white label: a picture (.svg, .png, .jpg, .webp) shown beside the name and in the browser tab")
@@ -218,7 +218,7 @@ func NewHubService(prog string, args []string, out, errOut io.Writer) (*HubServi
 			cfg.Discovery.AdminURL = public + "/admin/"
 		}
 		if cfg.Discovery.RequestURL == "" {
-			cfg.Discovery.RequestURL = public + "/admin/app"
+			cfg.Discovery.RequestURL = public + "/hub/app/access" // no slash: apps add to it
 		}
 		cfg.FrontHTTPS = cfg.FrontHTTPS || strings.HasPrefix(public, "https://")
 		if consoleState != "" && len(cfg.ConsoleURLs) == 0 {
@@ -256,7 +256,7 @@ func newHubConsole(state string, cfg adminsrv.Config, s *adminsrv.Server) (*cons
 		name := strings.TrimPrefix(project, cfg.RootFolder+"/")
 		l := console.Links{Fossil: s.ProjectURL(project), Visibility: s.Visibility(project)}
 		if cfg.PublicURL != "" {
-			l.Access = cfg.PublicURL + "/admin/app?project=" + url.QueryEscape(name)
+			l.Access = cfg.PublicURL + "/hub/app/access/?project=" + url.QueryEscape(name)
 			if s.MayAdminister(email, project) {
 				l.Admin = cfg.PublicURL + "/app/" + (&url.URL{Path: name}).EscapedPath() + "/admin/"
 			}

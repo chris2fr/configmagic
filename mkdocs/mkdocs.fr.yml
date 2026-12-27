@@ -84,6 +84,7 @@ nav:
             - Thèmes: admin/skins.md
             - Authentification unique: sso.md
             - Les sites de ConfigMagic: sites.md
+            - Les adresses: addresses.md
             - Déployer: admin/deploy.md
             - Exploitation: admin/operations.md
 

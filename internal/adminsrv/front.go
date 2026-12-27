@@ -264,19 +264,19 @@ func (s *Server) frontHome(w http.ResponseWriter, r *http.Request, email string)
 
 // homeWords are the words of the front page, the desktop's where it has the same thing.
 var homeWords = map[string]map[string]string{
-	"ar": {"here": "افتح ConfigMagic هنا", Public: "عامة", Protected: "المجموعة", Private: "خاصة", "h" + Public: "مشاريع على الـHub يستطيع أي شخص قراءتها", "h" + Protected: "مشاريع على الـHub مشتركة مع مجموعة من الأشخاص", "h" + Private: "مشاريع على الـHub لا يراها إلا من سُمّوا",
+	"ar": {"projects": "المشاريع", "here": "افتح ConfigMagic هنا", Public: "عامة", Protected: "المجموعة", Private: "خاصة", "h" + Public: "مشاريع على الـHub يستطيع أي شخص قراءتها", "h" + Protected: "مشاريع على الـHub مشتركة مع مجموعة من الأشخاص", "h" + Private: "مشاريع على الـHub لا يراها إلا من سُمّوا",
 		"signin": "تسجيل الدخول إلى الـHub", "signout": "تسجيل الخروج", "app": "افتح في ConfigMagic", "access": "الوصول", "ask": "طلب الوصول", "new": "إنشاء مشروع", "none": "لا شيء بعد.", "kinds": "أنواع المشاريع",
 		"reader": "قراءة", "contributor": "مساهمة", "administrator": "إدارة", "visitor": "ليس لك بعد"},
-	"en": {"here": "Open ConfigMagic here", Public: "Public", Protected: "Group", Private: "Private", "h" + Public: "Projects on the Hub anyone may read", "h" + Protected: "Projects on the Hub shared with a group of people", "h" + Private: "Projects on the Hub only named people may see",
+	"en": {"projects": "Projects", "here": "Open ConfigMagic here", Public: "Public", Protected: "Group", Private: "Private", "h" + Public: "Projects on the Hub anyone may read", "h" + Protected: "Projects on the Hub shared with a group of people", "h" + Private: "Projects on the Hub only named people may see",
 		"signin": "Log in to Hub", "signout": "Sign out", "app": "Open in ConfigMagic", "access": "Access", "ask": "Ask for access", "new": "Create a project", "none": "None yet.", "kinds": "Kinds of project",
 		"reader": "reader", "contributor": "contributor", "administrator": "administrator", "visitor": "not yet yours"},
-	"fr": {"here": "Ouvrir ConfigMagic ici", Public: "Public", Protected: "Groupe", Private: "Privés", "h" + Public: "Projets du Hub que tout le monde peut lire", "h" + Protected: "Projets du Hub partagés avec un groupe de personnes", "h" + Private: "Projets du Hub que seules les personnes nommées peuvent voir",
+	"fr": {"projects": "Projets", "here": "Ouvrir ConfigMagic ici", Public: "Public", Protected: "Groupe", Private: "Privés", "h" + Public: "Projets du Hub que tout le monde peut lire", "h" + Protected: "Projets du Hub partagés avec un groupe de personnes", "h" + Private: "Projets du Hub que seules les personnes nommées peuvent voir",
 		"signin": "Se connecter au Hub", "signout": "Se déconnecter", "app": "Ouvrir dans ConfigMagic", "access": "Accès", "ask": "Demander l’accès", "new": "Créer un projet", "none": "Aucun pour l’instant.", "kinds": "Sortes de projets",
 		"reader": "lecture", "contributor": "contribution", "administrator": "administration", "visitor": "pas encore à vous"},
-	"ru": {"here": "Открыть ConfigMagic здесь", Public: "Публичные", Protected: "Группа", Private: "Личные", "h" + Public: "Проекты на Hub, которые может читать любой", "h" + Protected: "Проекты на Hub, доступные группе людей", "h" + Private: "Проекты на Hub, видимые только названным людям",
+	"ru": {"projects": "Проекты", "here": "Открыть ConfigMagic здесь", Public: "Публичные", Protected: "Группа", Private: "Личные", "h" + Public: "Проекты на Hub, которые может читать любой", "h" + Protected: "Проекты на Hub, доступные группе людей", "h" + Private: "Проекты на Hub, видимые только названным людям",
 		"signin": "Войти в Hub", "signout": "Выйти", "app": "Открыть в ConfigMagic", "access": "Доступ", "ask": "Запросить доступ", "new": "Создать проект", "none": "Пока нет.", "kinds": "Виды проектов",
 		"reader": "чтение", "contributor": "участник", "administrator": "администратор", "visitor": "пока не ваш"},
-	"es": {"here": "Abrir ConfigMagic aquí", Public: "Público", Protected: "Grupo", Private: "Privado", "h" + Public: "Proyectos del Hub que cualquiera puede leer", "h" + Protected: "Proyectos del Hub compartidos con un grupo de personas", "h" + Private: "Proyectos del Hub que solo ven las personas designadas",
+	"es": {"projects": "Proyectos", "here": "Abrir ConfigMagic aquí", Public: "Público", Protected: "Grupo", Private: "Privado", "h" + Public: "Proyectos del Hub que cualquiera puede leer", "h" + Protected: "Proyectos del Hub compartidos con un grupo de personas", "h" + Private: "Proyectos del Hub que solo ven las personas designadas",
 		"signin": "Iniciar sesión en el Hub", "signout": "Cerrar sesión", "app": "Abrir en ConfigMagic", "access": "Acceso", "ask": "Pedir acceso", "new": "Crear un proyecto", "none": "Ninguno todavía.", "kinds": "Clases de proyectos",
 		"reader": "lectura", "contributor": "contribución", "administrator": "administración", "visitor": "aún no es suyo"},
 }
@@ -291,15 +291,42 @@ a.big{display:inline-block;min-height:44px;padding:10px 20px;border-radius:8px;b
 // tab, and a group tab only when a protected project is listed.
 func (s *Server) frontHomePage(w http.ResponseWriter, r *http.Request, email string, list []DirectoryEntry) {
 	lang := pagestyle.LangFor(w, r)
-	body := homeCSS + s.hubMenu("/hub/", email, lang) + s.hubListing(lang, email, list, r.URL.Query().Get("tab"), "/")
+	var body string
+	if !s.hub { // the server without the Hub's pages lists its projects here
+		body = s.listing(lang, email, list, r.URL.Query().Get("tab"))
+	} else {
+		body = s.hubMenu("/hub/", email, lang) + s.waysIn(lang, email)
+	}
+	body = homeCSS + body
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
 	_, _ = w.Write([]byte(pagestyle.PageFor(r, lang, firstOr(s.cfg.Discovery.Name, "ConfigMagic"), body, pagestyle.Account{Email: email, SignIn: "/?signin=1"})))
 }
 
-// hubListing is what the Hub offers this person, for /hub/ and for the website's front page:
-// ways in, then a tab for each kind of project. asked is the tab wanted, at the page's address.
-func (s *Server) hubListing(lang, email string, list []DirectoryEntry, asked, at string) string {
+// waysIn is what /hub/ and the website's front page offer this person. The projects
+// themselves are listed on one page only, /hub/app/.
+func (s *Server) waysIn(lang, email string) string {
+	words := homeWords[lang]
+	if words == nil {
+		words = homeWords["en"]
+	}
+	var b strings.Builder
+	at, label := "/hub/app/", words["projects"]
+	if email == "" {
+		b.WriteString(`<p><a class="big" href="/?signin=1">` + words["signin"] + `</a></p>`)
+		at, label = "/hub/app/public/", words["h"+Public]
+		b.WriteString(`<p><a href="` + at + `">` + label + `</a></p>`)
+	} else {
+		b.WriteString(`<p><a class="big" href="` + at + `">` + label + `</a></p>`)
+	}
+	if s.appSignIn() != "" {
+		b.WriteString(`<p><a href="configmagic://connect?server=` + html.EscapeString(url.QueryEscape(s.cfg.PublicURL)) + `">` + words["app"] + `</a></p>`)
+	}
+	return b.String()
+}
+
+// listing is the front page of a server without the Hub's pages: a tab for each kind of project.
+func (s *Server) listing(lang, email string, list []DirectoryEntry, asked string) string {
 	words := homeWords[lang]
 	if words == nil {
 		words = homeWords["en"]
@@ -312,14 +339,7 @@ func (s *Server) hubListing(lang, email string, list []DirectoryEntry, asked, at
 	if s.appSignIn() != "" {
 		b.WriteString(`<p><a href="configmagic://connect?server=` + html.EscapeString(url.QueryEscape(s.cfg.PublicURL)) + `">` + words["app"] + `</a></p>`)
 	}
-	if s.hub && email != "" {
-		b.WriteString(`<p><a class="big" href="/app/">` + words["here"] + `</a></p>`)
-		b.WriteString(`<p><a href="/admin/">Admin</a> · <a href="/admin/app">` + words["access"] + `</a></p>`)
-	}
-	if s.hub && at == "/" {
-		at = hubTabs
-	}
-	b.WriteString(kindTabs(words, tabs, tab, at))
+	b.WriteString(kindTabs(words, tabs, tab, "/"))
 	for _, p := range of[tab] {
 		name := s.urlName(p.Name)
 		b.WriteString(`<li><a href="` + s.fossilHref(name) + `">` + html.EscapeString(name) + `</a>`)
@@ -376,7 +396,7 @@ func byKind(email string, list []DirectoryEntry, asked string) (map[string][]Dir
 	return of, tabs, tab
 }
 
-const hubTabs = "/hub/"
+const hubTabs = "/hub/app/"
 
 // kindTabs is the row of tabs, and the line saying what the open one holds.
 func kindTabs(words map[string]string, tabs []string, tab, at string) string {
@@ -388,7 +408,7 @@ func kindTabs(words map[string]string, tabs []string, tab, at string) string {
 			cur = ` aria-current="page"`
 		}
 		href := at + "?tab=" + v
-		if at == hubTabs { // on the Hub each kind has an address of its own
+		if at == hubTabs { // in the list of projects each kind has an address of its own
 			href = at + v + "/"
 		}
 		b.WriteString(`<a href="` + href + `"` + cur + `>` + words[v] + `</a>`)

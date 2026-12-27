@@ -7,11 +7,11 @@ Le serveur, `configmagic.com`, est un seul programme, `configmagic-hub` ([le pro
 | Adresse | Ce que c’est | Qui s’en sert |
 |---|---|---|
 | [www.configmagic.com](https://www.configmagic.com/) | Cette documentation, construite avec MkDocs (le hub la sert aussi, à `/www/`, ou [un site fait des fichiers du projet propre au Hub](admin/server.md#site-project)) | Tout le monde |
-| [configmagic.com](https://configmagic.com/hub/) | La liste de vos projets ; chacun est à `/f/<nom>/` | Les personnes ayant accès à un projet |
+| [configmagic.com](https://configmagic.com/hub/app/) | La liste de vos projets ; chacun est à `/f/<nom>/` | Les personnes ayant accès à un projet |
 | [configmagic.com/hub/public/](https://configmagic.com/hub/public/) | Les projets que tout le monde peut lire, sans connexion | Tout le monde |
 | `configmagic.com/admin` | L’[administration](admin/site.md) : comptes, e-mails autorisés, demandes de permissions et habillages, pour chaque projet | Les administrateurs de projet |
-| `configmagic.com/admin/app` | Demander l’accès à un projet, ou un nouveau projet | Toute personne connectée |
-| `configmagic.com/console/` | Modifier les fichiers d’un projet dans un navigateur, sur une copie de travail commune à ceux qui peuvent y écrire ; elle reprend toutes les 15 minutes les validations des autres quand elle n’a rien de non validé | Les personnes qui peuvent écrire dans un projet |
+| `configmagic.com/hub/app/access/`, `/hub/app/new/` | Demander l’accès à un projet, ou un nouveau projet | Toute personne connectée |
+| `configmagic.com/app/<name>/console` | Modifier les fichiers d’un projet dans un navigateur, sur une copie de travail commune à ceux qui peuvent y écrire ; elle reprend toutes les 15 minutes les validations des autres quand elle n’a rien de non validé | Les personnes qui peuvent écrire dans un projet |
 
 Tous commencent par la même barre : les liens entre ces lieux, celui où vous êtes en gras.
 
@@ -37,15 +37,4 @@ Pour votre propre déploiement, lancez le hub avec `--website-origin https://www
 
 ## Les adresses du hub
 
-| Adresse | Ce que c’est |
-|---|---|
-| `/` | Connecté : `/hub/`. Sinon le site web, si le hub le sert |
-| `/hub/` | Vos projets |
-| `/f/<nom>` | Le projet (aussi l’adresse que Fossil clone et synchronise) |
-| `/app/<nom>` | L’interface de l’application pour lui |
-| `/app/<nom>/admin/` | Ses comptes et droits |
-| `/admin/` | Ce que vous administrez : l’entrée de chaque administration |
-| `/hub/admin/` | L’administration de ConfigMagic |
-| `/console/`, `/www/` | La console, le site web |
-
-Les anciennes adresses fonctionnent toujours. `?lang=fr` (en, es, ru, ar) choisit une langue, qui est retenue.
+Toutes les adresses sont dans [Les adresses](addresses.md). Les anciennes adresses fonctionnent toujours. `?lang=fr` (en, es, ru, ar) choisit une langue, qui est retenue.

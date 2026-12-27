@@ -4,7 +4,7 @@ Things noticed and not done yet. Newest first. Delete a line when it is done.
 
 ## Legacy addresses: remove at v0.7 or v1.0, whichever comes first (Chris, 2026-12-27)
 
-- To remove: `/public/`, `/console/`, `/site/`, `/access`, `/permissions`, `/hub-admin/`, `/wiki`, `/tickets`, `/forum`, `/chat`, `/install`, `/admin/permissions`, `/admin/connect`, `/admin/api/`, `/api/site`.
+- To remove: `/public/`, `/console/`, `/app/` (the list, now `/hub/app/`), `/site/`, `/access`, `/permissions`, `/hub-admin/`, `/wiki`, `/tickets`, `/forum`, `/chat`, `/install`, `/admin/permissions`, `/admin/connect`, `/admin/api/`, `/api/site`.
 - **At least one release before**: move what still calls them to the new ones: the desktop and Android apps and the command line (`/admin/api/`, `/admin/permissions/new`), the plugins, the hub's own pages (`/admin/api/`), `docs/js/account.js` and the skin (`/api/site`, `/site/login`).
 - Installed apps older than that release stop working with a hub that has removed them: say so in its release notes.
 

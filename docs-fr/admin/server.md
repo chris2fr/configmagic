@@ -401,7 +401,7 @@ C’est pour le débogage, pas pour faire tourner un hub pour d’autres.
 |---|---|
 | `/www/` | le site web, fait des fichiers du projet |
 | `/hub/` | la liste des projets |
-| `/app/` | comment utiliser les applications, et vos projets à ouvrir dans le navigateur (ou la console) |
+| `/hub/app/` | comment utiliser les applications, et vos projets à ouvrir dans le navigateur (ou la console) |
 | `/hub/fossil/` | les pages Fossil du projet ; son accueil liste les projets que vous pouvez voir |
 | `/hub/wiki`, `/hub/tickets`, `/hub/forum`, `/hub/chat`, `/hub/uv`, `/hub/files` | son wiki, ses tickets, son forum et son chat, sous le menu du Hub (`/wiki`, `/tickets`, `/forum`, `/chat` y mènent) |
 | `/hub/setup` | son Setup Fossil |

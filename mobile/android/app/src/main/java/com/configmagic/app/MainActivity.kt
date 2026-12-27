@@ -625,7 +625,7 @@ class MainActivity : AppCompatActivity() {
     private fun sites(): List<Pair<String, String>> {
         val chosen = data.optString("hub").ifEmpty { prefs.getString("hub", "").orEmpty().ifEmpty { DEFAULT_HUB } }
         val hub = "https://" + (Uri.parse(chosen).authority ?: "configmagic.com")
-        return listOf("www" to "$hub/www/", "Hub" to "$hub/hub/", "Hub Admin" to "$hub/hub/admin/", "Console" to "$hub/console/", "resdigita.com" to "https://resdigita.com/")
+        return listOf("www" to "$hub/www/", "Hub" to "$hub/hub/", "Hub Admin" to "$hub/hub/admin/", "resdigita.com" to "https://resdigita.com/")
     }
 
     private fun buildMenu() {

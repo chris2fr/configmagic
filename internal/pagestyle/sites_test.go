@@ -21,14 +21,13 @@ func TestSites(t *testing.T) {
 		{"/admin/p/essai", `<b><a href="https://configmagic.com/hub/admin/">Hub Admin</a></b>`},
 		{"/admin/permissions", `<b aria-current="page">Hub Admin</b>`},
 		{"/hub/admin/", `<b aria-current="page">Hub Admin</b>`},
-		{"/console/", `<b aria-current="page">Console</b>`},
 	} {
 		if got := Sites("en", "configmagic.com", c.path); !strings.Contains(got, c.want) || strings.Count(got, "<b") != 1 {
 			t.Errorf("%s: %s", c.path, got)
 		}
 	}
 	last := -1
-	for _, name := range []string{">www<", ">Hub<", ">Hub Admin<", ">Console<", ">resdigita.com<"} {
+	for _, name := range []string{">www<", ">Hub<", ">Hub Admin<", ">resdigita.com<"} {
 		s := Sites("en", "example.org", "/")
 		i := strings.Index(s, name)
 		if i <= last || strings.Contains(s, "<b") {

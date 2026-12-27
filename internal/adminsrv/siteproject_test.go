@@ -110,7 +110,7 @@ func TestSiteProject(t *testing.T) {
 	fossil(t, "add", work, "--force", "--chdir", work)
 	fossil(t, "commit", "--chdir", work, "-m", "src", "--no-warnings", "--nosign")
 	w := www("/www/en/", "")
-	if b := w.Body.String(); !strings.Contains(b, "Compiled") || !strings.Contains(b, `href="/static/site.css"`) || !strings.Contains(b, `class="tabs"`) || !strings.Contains(b, `href="/www/en/?tab=public"`) {
+	if b := w.Body.String(); !strings.Contains(b, "Compiled") || !strings.Contains(b, `href="/static/site.css"`) || !strings.Contains(b, `href="/hub/app/public/"`) {
 		t.Errorf("front page: %d %s", w.Code, b[max(0, len(b)-1500):])
 	}
 	if c, _, _ := s.siteState(); c == nil || strings.Join(c.problems, ";") != "en/index.md → nowhere.md" {

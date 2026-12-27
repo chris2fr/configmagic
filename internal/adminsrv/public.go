@@ -1,6 +1,6 @@
 package adminsrv
 
-// The hub's /hub/public/ and /www/: what anyone may read without signing in.
+// The hub's /public/ and /www/: what anyone may read without signing in.
 
 import (
 	"bytes"
@@ -16,12 +16,9 @@ import (
 	"github.com/chris2fr/configmagic/internal/pagestyle"
 )
 
-// PublicPrefix is where the hub shows the published projects, read only. earlierPublic is
-// where it did: programs that know it, a clone among them, are still answered there.
-const (
-	PublicPrefix  = "/hub/public"
-	earlierPublic = "/public"
-)
+// PublicPrefix is where the hub shows the published projects, read only. An earlier address:
+// the list is at /hub/app/public/, and /f/<id>/ is read by anyone when a project is public.
+const PublicPrefix = "/public"
 
 // publicRefused are Fossil's pages that sign in or administer: none has a place here.
 var publicRefused = regexp.MustCompile(`/(login|logout|register|forgot|resetpw|reqpwreset|ckout|setup[a-z_]*|admin_[a-z_]*|user_[a-z_]*|sqlr?|test[a-z_-]*)$`)
@@ -47,15 +44,15 @@ func (s *Server) published(project string) bool {
 	return nobody
 }
 
-// publicHandler serves PublicPrefix or earlierPublic, given as at: the list, and Fossil as
-// "nobody" for each published project, whoever asks. It sees the whole path.
-func (s *Server) publicHandler(bin, at string) http.Handler {
+// publicHandler serves /public/: the list, and Fossil as "nobody" for each published project,
+// whoever asks. It sees the whole path.
+func (s *Server) publicHandler(bin string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet && r.Method != http.MethodHead && r.Method != http.MethodPost {
 			http.Error(w, "Read only.", http.StatusMethodNotAllowed)
 			return
 		}
-		rest := strings.TrimPrefix(r.URL.Path, at)
+		rest := strings.TrimPrefix(r.URL.Path, PublicPrefix)
 		if rest == "/" {
 			s.publicPage(w, r)
 			return
@@ -71,7 +68,7 @@ func (s *Server) publicHandler(bin, at string) http.Handler {
 		}
 		r2 := r.Clone(r.Context())
 		r2.Header.Del("Cookie")
-		s.serveFossilAt(w, r2, bin, project, "", at+"/"+s.urlName(project))
+		s.serveFossilAt(w, r2, bin, project, "", PublicPrefix+"/"+s.urlName(project))
 	})
 }
 

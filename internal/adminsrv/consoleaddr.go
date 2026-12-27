@@ -51,7 +51,7 @@ func (s *Server) earlierConsole(next http.Handler) http.Handler {
 		if r.Method == http.MethodGet {
 			name := strings.Trim(strings.TrimPrefix(r.URL.Path, "/console/"), "/")
 			if name == "" {
-				forward(w, r, "/app/")
+				forward(w, r, "/hub/app/")
 				return
 			}
 			if projectPage("/"+name) && s.isProject(name) {
@@ -61,4 +61,28 @@ func (s *Server) earlierConsole(next http.Handler) http.Handler {
 		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+// consoleView is Fossil's page for one of the console's views: the console links to them,
+// and /app/<id>/console/<view> leads there.
+func consoleView(view string) (string, bool) {
+	page, ok := hubPages[view]
+	return page, ok && view != "chat"
+}
+
+// hubConsole is /hub/console/ and /hub/console/<view>.
+func (s *Server) hubConsole(console http.Handler) http.HandlerFunc {
+	page := s.consolePage(console, s.hubProject())
+	return func(w http.ResponseWriter, r *http.Request) {
+		view := strings.Trim(strings.TrimPrefix(r.URL.Path, "/hub/console/"), "/")
+		if view == "" {
+			page(w, r)
+			return
+		}
+		if at, ok := consoleView(view); ok {
+			forward(w, r, HubUI+at)
+			return
+		}
+		s.notFound(w, r)
+	}
 }

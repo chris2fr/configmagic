@@ -84,6 +84,7 @@ nav:
             - Temas: admin/skins.md
             - Inicio de sesión único: sso.md
             - Los sitios de ConfigMagic: sites.md
+            - Las direcciones: addresses.md
             - Despliegue: admin/deploy.md
             - Explotación: admin/operations.md
 

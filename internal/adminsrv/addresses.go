@@ -43,6 +43,13 @@ func (s *Server) appOrAdmin(admin, console http.Handler) http.HandlerFunc {
 			s.consolePage(console, s.fullName(n))(w, r)
 			return
 		}
+		if i := strings.LastIndex(path, "/console/"); i > 0 && console != nil && !s.isProject(path) {
+			n := path[:i]
+			if at, v := consoleView(path[i+len("/console/"):]); v && projectPage("/"+n) && s.isProject(n) {
+				forward(w, r, FossilPrefix+"/"+(&url.URL{Path: n}).EscapedPath()+at)
+				return
+			}
+		}
 		name, ok := strings.CutSuffix(path, "/admin")
 		// downloads are content, handled in the project itself
 		if n, v := strings.CutSuffix(path, "/admin/downloads"); v && !s.isProject(path) && projectPage("/"+n) {
@@ -68,7 +75,7 @@ func (s *Server) appOrAdmin(admin, console http.Handler) http.HandlerFunc {
 		}
 		// the same answer for a project that is not there as for one that is not theirs
 		if !s.isProject(name) || !s.MayAdminister(email, s.fullName(name)) {
-			http.Redirect(w, r, "/admin/app?project="+url.QueryEscape(name), http.StatusFound)
+			http.Redirect(w, r, "/hub/app/access/?project="+url.QueryEscape(name), http.StatusFound)
 			return
 		}
 		r2 := r.Clone(r.Context())

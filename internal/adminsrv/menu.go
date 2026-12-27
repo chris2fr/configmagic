@@ -13,7 +13,7 @@ import (
 	"github.com/chris2fr/configmagic/internal/pagestyle"
 )
 
-const menuStyle = `<style>p.hub-own{display:flex;flex-wrap:wrap;gap:.5rem}p.hub-own a{border:1px solid var(--line);border-radius:.5rem;padding:.55rem .9rem;text-decoration:none;background:var(--card)}p.hub-own a.chat{background:var(--accent);border-color:var(--accent);color:#fff}nav.hub-menu{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem;max-width:none;background:#0e6f68;border-radius:.5rem;padding:.4rem .5rem;margin-bottom:1rem}nav.hub-menu a,nav.hub-menu b,nav.hub-menu summary{color:#fff;text-decoration:none;font-size:.95rem;font-weight:400;padding:.35rem .75rem;border-radius:4px}nav.hub-menu a:hover,nav.hub-menu b,nav.hub-menu summary:hover{background:#083f3b;color:#fff}nav.hub-menu details{position:relative;margin-inline-start:auto}nav.hub-menu summary{cursor:pointer;list-style:none}nav.hub-menu details>div{position:absolute;inset-inline-end:0;z-index:40;display:flex;flex-direction:column;white-space:nowrap;background:#0e6f68;border:1px solid #083f3b;border-radius:.4rem;padding:.3rem;box-shadow:0 6px 18px rgba(0,0,0,.25)}@media (max-width:40rem){nav.hub-menu a,nav.hub-menu b,nav.hub-menu summary{display:flex;align-items:center;min-height:2.6rem;padding:0 .6rem;font-size:.9rem}}@media print{nav.hub-menu{display:none}}</style>`
+const menuStyle = `<style>nav.hub-menu{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem;max-width:none;background:#0e6f68;border-radius:.5rem;padding:.4rem .5rem;margin-bottom:1rem}nav.hub-menu a,nav.hub-menu b,nav.hub-menu summary{color:#fff;text-decoration:none;font-size:.95rem;font-weight:400;padding:.35rem .75rem;border-radius:4px}nav.hub-menu a:hover,nav.hub-menu b,nav.hub-menu summary:hover{background:#083f3b;color:#fff}nav.hub-menu details{position:relative;margin-inline-start:auto}nav.hub-menu summary{cursor:pointer;list-style:none}nav.hub-menu details>div{position:absolute;inset-inline-end:0;z-index:40;display:flex;flex-direction:column;white-space:nowrap;background:#0e6f68;border:1px solid #083f3b;border-radius:.4rem;padding:.3rem;box-shadow:0 6px 18px rgba(0,0,0,.25)}@media (max-width:40rem){nav.hub-menu a,nav.hub-menu b,nav.hub-menu summary{display:flex;align-items:center;min-height:2.6rem;padding:0 .6rem;font-size:.9rem}}@media print{nav.hub-menu{display:none}}</style>`
 
 // Home is a house; the others keep one name in every language.
 var homeWord = map[string]string{"en": "Home", "fr": "Accueil", "es": "Inicio", "ru": "Главная", "ar": "الرئيسية"}
@@ -36,7 +36,8 @@ func (s *Server) hubMenu(path, email, lang string) string {
 		if address == "/www/" {
 			label, named = homeIcon, ` title="`+home+`" aria-label="`+home+`"`
 		}
-		if path == address || strings.HasPrefix(path, strings.TrimSuffix(address, "/")+"/") {
+		// the projects, under /hub/app/, are "App" in the menu, not "Hub"
+		if path == address || strings.HasPrefix(path, strings.TrimSuffix(address, "/")+"/") && !(address == "/hub/" && strings.HasPrefix(path, "/hub/app/")) {
 			b.WriteString(`<b aria-current="page"` + named + `>` + label + `</b>`)
 			return
 		}
@@ -44,7 +45,7 @@ func (s *Server) hubMenu(path, email, lang string) string {
 	}
 	add("/www/", "")
 	add("/hub/", "Hub")
-	add("/app/", "App")
+	add("/hub/app/", "App")
 	global := email != "" && s.isGlobalAdmin(email)
 	setup := global
 	var may rights
@@ -105,7 +106,7 @@ var appWords = map[string]map[string]string{
 }
 
 // appLanding is /app/: how to use the apps, readable by anyone, and, signed in, the projects.
-func (s *Server) appLanding(w http.ResponseWriter, r *http.Request) {
+func (s *Server) appLanding(w http.ResponseWriter, r *http.Request, asked string) {
 	email, signed := s.identity(r)
 	if !signed && r.URL.Query().Get("signin") != "" {
 		if ch, ok := s.cfg.Auth.(auth.Challenger); ok && ch.Challenge(w, r) {
@@ -125,7 +126,7 @@ func (s *Server) appLanding(w http.ResponseWriter, r *http.Request) {
 	}
 	download := "https://www.configmagic.com/" + site + "/download/"
 	var b strings.Builder
-	b.WriteString(s.hubMenu("/app/", email, lang))
+	b.WriteString(s.hubMenu("/hub/app/", email, lang))
 	// a visitor sees the public projects, to read; someone signed in, their own as well
 	{
 		who, heading := email, t["yours"]
@@ -147,8 +148,8 @@ func (s *Server) appLanding(w http.ResponseWriter, r *http.Request) {
 				reach = append(reach, e)
 			}
 		}
-		of, tabs, tab := byKind(who, reach, r.URL.Query().Get("tab"))
-		b.WriteString(homeCSS + `<h2>` + heading + `</h2>` + kindTabs(words, tabs, tab, "/app/"))
+		of, tabs, tab := byKind(who, reach, asked)
+		b.WriteString(homeCSS + `<h2>` + heading + `</h2>` + kindTabs(words, tabs, tab, hubTabs))
 		n := 0
 		for _, e := range of[tab] {
 			n++
@@ -174,18 +175,7 @@ func (s *Server) appLanding(w http.ResponseWriter, r *http.Request) {
 		b.WriteString(`</ul>`)
 	}
 	if !signed {
-		b.WriteString(`<p><a href="/app/?signin=1">` + t["signin"] + `</a></p>`)
-	}
-	if signed && s.hubProject() != "" {
-		b.WriteString(`<p class="hub-own">`)
-		for _, v := range [][2]string{{"wiki", "Hub Wiki"}, {"tickets", "Hub Tickets"}, {"forum", "Hub Forum"}, {"chat", "💬 Hub Chat"}} {
-			class := ""
-			if v[0] == "chat" {
-				class = ` class="chat"`
-			}
-			b.WriteString(`<a` + class + ` href="/hub/` + v[0] + `">` + v[1] + `</a>`)
-		}
-		b.WriteString(`</p>`)
+		b.WriteString(`<p><a href="/hub/app/?signin=1">` + t["signin"] + `</a></p>`)
 	}
 	b.WriteString(`<h2 id="install">` + t["install"] + `</h2><ul><li>` + t["web"] + `</li><li>` + t["windows"] + `</li><li>` + t["android"] + `</li><li>` + t["mac"] + `</li></ul>`)
 	b.WriteString(`<p><a href="` + download + `">` + t["download"] + `</a></p>`)
@@ -194,5 +184,5 @@ func (s *Server) appLanding(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
-	_, _ = w.Write([]byte(pagestyle.PageFor(r, lang, t["title"], b.String(), pagestyle.Account{Email: email, SignIn: "/app/?signin=1"})))
+	_, _ = w.Write([]byte(pagestyle.PageFor(r, lang, t["title"], b.String(), pagestyle.Account{Email: email, SignIn: "/hub/app/?signin=1"})))
 }

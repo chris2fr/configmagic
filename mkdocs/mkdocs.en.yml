@@ -83,6 +83,7 @@ nav:
             - Skins: admin/skins.md
             - Single sign-on: sso.md
             - The ConfigMagic sites: sites.md
+            - Addresses: addresses.md
             - Deploying: admin/deploy.md
             - Operations: admin/operations.md
 

@@ -251,6 +251,8 @@ func (s *Server) wwwRoot() http.Handler {
 		switch {
 		case c == nil && built != nil:
 			built.ServeHTTP(w, r)
+		case c == nil && r.URL.Path == "/www/": // no website here: the menu's home is the Hub's
+			forward(w, r, "/hub/")
 		case c == nil:
 			http.NotFound(w, r)
 		case r.Method != http.MethodGet && r.Method != http.MethodHead:
@@ -437,7 +439,7 @@ func (s *Server) sitePage(w http.ResponseWriter, r *http.Request, c *siteCache, 
 	// itself (.Projects) and lays them out its own way.
 	hub := ""
 	if folder && rest == "" && code == http.StatusOK && t == nil {
-		hub = homeCSS + s.hubListing(shown, email, list, r.URL.Query().Get("tab"), base)
+		hub = homeCSS + s.waysIn(shown, email)
 	}
 	h := w.Header()
 	h.Set("Content-Type", "text/html; charset=utf-8")

@@ -7,11 +7,11 @@ El servidor, `configmagic.com`, es un solo programa, `configmagic-hub` ([el prog
 | Dirección | Qué es | Quién lo usa |
 |---|---|---|
 | [www.configmagic.com](https://www.configmagic.com/) | Esta documentación, construida con MkDocs (el hub también la sirve, en `/www/`, o [un sitio hecho con el proyecto propio del Hub](admin/server.md#site-project)) | Todos |
-| [configmagic.com](https://configmagic.com/hub/) | La lista de sus proyectos; cada uno está en `/f/<nombre>/` | Quienes tienen acceso a un proyecto |
+| [configmagic.com](https://configmagic.com/hub/app/) | La lista de sus proyectos; cada uno está en `/f/<nombre>/` | Quienes tienen acceso a un proyecto |
 | [configmagic.com/hub/public/](https://configmagic.com/hub/public/) | Los proyectos que cualquiera puede leer, sin iniciar sesión | Todos |
 | `configmagic.com/admin` | [Administración](admin/site.md): cuentas, correos admitidos, solicitudes de permiso y temas, de cada proyecto | Administradores de proyectos |
-| `configmagic.com/admin/app` | Pedir acceso a un proyecto, o uno nuevo | Cualquiera con sesión iniciada |
-| `configmagic.com/console/` | Cambiar en un navegador los archivos de un proyecto, en una copia de trabajo que comparten quienes escriben en él; recoge las confirmaciones de los demás cada 15 minutos cuando no hay nada sin confirmar | Quienes pueden escribir en un proyecto |
+| `configmagic.com/hub/app/access/`, `/hub/app/new/` | Pedir acceso a un proyecto, o uno nuevo | Cualquiera con sesión iniciada |
+| `configmagic.com/app/<name>/console` | Cambiar en un navegador los archivos de un proyecto, en una copia de trabajo que comparten quienes escriben en él; recoge las confirmaciones de los demás cada 15 minutos cuando no hay nada sin confirmar | Quienes pueden escribir en un proyecto |
 
 Todos empiezan con la misma barra: los enlaces entre estos lugares, con el actual en negrita.
 
@@ -37,15 +37,4 @@ Para su propio despliegue, inicie el hub con `--website-origin https://www.examp
 
 ## Las direcciones del hub
 
-| Dirección | Qué es |
-|---|---|
-| `/` | Con sesión: `/hub/`. Si no, el sitio web, si el hub lo sirve |
-| `/hub/` | Sus proyectos |
-| `/f/<nombre>` | El proyecto (también la dirección que Fossil clona y sincroniza) |
-| `/app/<nombre>` | La interfaz de la aplicación para él |
-| `/app/<nombre>/admin/` | Sus cuentas y permisos |
-| `/admin/` | Lo que usted administra: la entrada a cada administración |
-| `/hub/admin/` | La administración de ConfigMagic |
-| `/console/`, `/www/` | La consola, el sitio web |
-
-Las direcciones anteriores siguen funcionando. `?lang=fr` (en, es, ru, ar) elige un idioma, que se recuerda.
+Todas las direcciones están en [Las direcciones](addresses.md). Las direcciones anteriores siguen funcionando. `?lang=fr` (en, es, ru, ar) elige un idioma, que se recuerda.
