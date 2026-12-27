@@ -27,6 +27,12 @@ func Work(group, op string, args map[string]string) (any, error) {
 			return ForgetRecent(Recent{Name: group, Server: args["server"]}, args["clear"] == "1")
 		}
 		return RecentProjects(Recent{Name: group, Server: args["server"]})
+	case "myrequests":
+		return MyRequests()
+	case "askaccess":
+		return map[string]any{}, AskAccess(args["project"], args["message"])
+	case "asknew":
+		return map[string]any{}, AskNewProject(args["name"], args["description"], args["visibility"])
 	case "publicprojects":
 		return PublicProjects()
 	case "hubadmin":

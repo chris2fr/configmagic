@@ -1,4 +1,9 @@
 {
+  "name the project": "indiquez le projet",
+  "the Hub does not accept that name": "le Hub n’accepte pas ce nom",
+  "that name is taken": "ce nom est déjà pris",
+  "too many requests: try again later": "trop de demandes : réessayez plus tard",
+  "this Hub does not take that request": "ce Hub ne prend pas cette demande",
   "you do not administer this project": "vous n’administrez pas ce projet",
  "%s did not accept the sign-in (%s). Sign in again; if you keep a Fossil password for this server, check that it is still right.": "%s n’a pas accepté la connexion (%s). Reconnectez-vous ; si vous gardez un mot de passe Fossil pour ce serveur, vérifiez qu’il est toujours bon.",
  "%s did not send its list of projects (it answered %v)": "%s n’a pas envoyé la liste de ses projets (réponse %s)",

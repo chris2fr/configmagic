@@ -332,6 +332,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
       <div id="me-hubbox" hidden><h2>Projects on your Hub</h2><ul class="plain" id="me-hub"></ul></div>
       <h2>Useful links</h2>
       <div class="row" id="me-links">
+        <button type="button" data-me="requests">Your requests</button>
         <button type="button" data-me="hubnew">Ask for a new project</button>
         <button type="button" data-me="site-fossil">The projects on the server</button>
         <button type="button" data-me="site-admin" hidden>Administration</button>
@@ -339,6 +340,29 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
       </div>
     </div>
     <div class="row"><button id="si-close">Close</button></div>
+  </section>
+  <section class="page" id="page-requests" aria-labelledby="rq-title" hidden>
+    <h1 id="rq-title">Your requests</h1>
+    <ul class="plain" id="rq-list"></ul>
+    <div id="rq-forms">
+      <h2>Ask for access</h2>
+      <label for="rq-project">Project name</label>
+      <input id="rq-project" autocapitalize="none" spellcheck="false">
+      <label for="rq-message">Message (optional)</label>
+      <textarea id="rq-message" maxlength="500" rows="2"></textarea>
+      <div class="row"><button type="button" class="primary" id="rq-access">Send the request</button></div>
+      <div id="rq-newbox">
+        <h2>Ask for a new project</h2>
+        <label for="rq-name">Name (letters, digits, . _ -)</label>
+        <input id="rq-name" autocapitalize="none" spellcheck="false" maxlength="32">
+        <label for="rq-about">Description</label>
+        <input id="rq-about" maxlength="500">
+        <label for="rq-vis">Who may read it</label>
+        <select id="rq-vis"><option value="private">Private</option><option value="protected">Group</option><option value="public">Public</option></select>
+        <div class="row"><button type="button" class="primary" id="rq-new">Ask for this project</button></div>
+      </div>
+    </div>
+    <div id="rq-old" hidden><p class="hint">This Hub cannot list your requests yet.</p><div class="row"><button type="button" id="rq-browser">Open the request page in your browser</button></div></div>
   </section>
   <div id="side">
   <h1><button type="button" id="gohome" title="Start screen"><img class="brand" alt="" width="58" height="46" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xOCAxNTQgMzQxIDI3MCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsbGVkYnk9InQiPjx0aXRsZSBpZD0idCI+VGhlIGNhdDwvdGl0bGU+PGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InNreSIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM4ZmQzZmYiPjwvc3RvcD48c3RvcCBvZmZzZXQ9IjAuNyIgc3RvcC1jb2xvcj0iI2Q2ZjBmZiI+PC9zdG9wPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmZjRjZiI+PC9zdG9wPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0iZ2xvdyIgY3g9IjAuNSIgY3k9IjAuNSIgcj0iMC41Ij4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmNmMyIiBzdG9wLW9wYWNpdHk9Ii45NSI+PC9zdG9wPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmZDU0YSIgc3RvcC1vcGFjaXR5PSIwIj48L3N0b3A+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPGNsaXBQYXRoIGlkPSJjYXJkIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjEwNCI+PC9yZWN0PjwvY2xpcFBhdGg+CiAgPC9kZWZzPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEyMCAzMzApIj4KICAgICAgPCEtLSBmbG93aW5nIGdyZXkgY2xvYWsgLS0+CiAgICAgIDxwYXRoIGQ9Ik0tMzQgLTMwIFEtOTYgLTM2IC0xMjggLTQgUS0xMDAgMCAtMTEyIDI2IFEtNzggMTQgLTY0IDM0IFEtNDAgMjQgLTIyIDM2IFEtNiAtMiAtMzQgLTMweiIgZmlsbD0iIzZkNzU5MCIgc3Ryb2tlPSIjMmYzMzUwIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjwvcGF0aD4KICAgICAgPCEtLSB0YWlsIC0tPgogICAgICA8cGF0aCBkPSJNLTcwIDIwIFEtMTEyIDEwIC0xMDQgLTM4IFEtMTAwIC02MiAtNzYgLTY0IiBzdHJva2U9IiMyZjMzNTAiIHN0cm9rZS13aWR0aD0iMTYiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+PC9wYXRoPgogICAgICA8cGF0aCBkPSJNLTcwIDIwIFEtMTEyIDEwIC0xMDQgLTM4IFEtMTAwIC02MiAtNzYgLTY0IiBzdHJva2U9IiNhZWI1YzYiIHN0cm9rZS13aWR0aD0iMTAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+PC9wYXRoPgogICAgICA8cGF0aCBkPSJNLTcwIC03NiBsNCAxMiAxMiA0IC0xMiA0IC00IDEyIC00IC0xMiAtMTIgLTQgMTIgLTR6IiBmaWxsPSIjZmZlMjdhIj48L3BhdGg+CiAgICAgIDwhLS0gYmFjayBsZWdzIC0tPgogICAgICA8ZyBzdHJva2U9IiMyZjMzNTAiIHN0cm9rZS13aWR0aD0iMTUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSI+PHBhdGggZD0iTS00NCAyOCBsLTM0IDMwIj48L3BhdGg+PHBhdGggZD0iTS0yMCAzNCBsLTIwIDM2Ij48L3BhdGg+PC9nPgogICAgICA8ZyBzdHJva2U9IiNhZWI1YzYiIHN0cm9rZS13aWR0aD0iOSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNLTQ0IDI4IGwtMzQgMzAiPjwvcGF0aD48cGF0aCBkPSJNLTIwIDM0IGwtMjAgMzYiPjwvcGF0aD48L2c+CiAgICAgIDwhLS0gYm9keSAtLT4KICAgICAgPHBhdGggZD0iTS03NiA4IFEtNzAgLTM0IC0xMCAtMzQgUTUwIC0zNiA2MiA0IFE2NiA0MCAyMCA0NiBRLTQwIDU0IC03NiA4eiIgZmlsbD0iI2FlYjVjNiIgc3Ryb2tlPSIjMmYzMzUwIiBzdHJva2Utd2lkdGg9IjQiPjwvcGF0aD4KICAgICAgPHBhdGggZD0iTS0zMCAtMzAgcTYgMTAgMCAyMiBNLTggLTM0IHE2IDEwIDAgMjIgTTE0IC0zNCBxNiAxMCAwIDIyIiBzdHJva2U9IiM4YTkyYTgiIHN0cm9rZS13aWR0aD0iNSIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48L3BhdGg+CiAgICAgIDxwYXRoIGQ9Ik0tOCAzMCBRMzAgMzggNTYgMTQgUTUwIDQ0IDE0IDQ2IFEtMTQgNDYgLTggMzB6IiBmaWxsPSIjZWVmMGY3Ij48L3BhdGg+CiAgICAgIDwhLS0gZnJvbnQgbGVncyAtLT4KICAgICAgPGcgc3Ryb2tlPSIjMmYzMzUwIiBzdHJva2Utd2lkdGg9IjE2IiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiPjxwYXRoIGQ9Ik00MCAyOCBsMzQgMjIiPjwvcGF0aD48cGF0aCBkPSJNMjYgMzQgbDE0IDQwIj48L3BhdGg+PC9nPgogICAgICA8ZyBzdHJva2U9IiNhZWI1YzYiIHN0cm9rZS13aWR0aD0iOSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNNDAgMjggbDM0IDIyIj48L3BhdGg+PHBhdGggZD0iTTI2IDM0IGwxNCA0MCI+PC9wYXRoPjwvZz4KICAgICAgPGNpcmNsZSBjeD0iNzYiIGN5PSI1MiIgcj0iOCIgZmlsbD0iI2VlZjBmNyIgc3Ryb2tlPSIjMmYzMzUwIiBzdHJva2Utd2lkdGg9IjMiPjwvY2lyY2xlPgogICAgICA8Y2lyY2xlIGN4PSI0MCIgY3k9Ijc2IiByPSI4IiBmaWxsPSIjZWVmMGY3IiBzdHJva2U9IiMyZjMzNTAiIHN0cm9rZS13aWR0aD0iMyI+PC9jaXJjbGU+CiAgICAgIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQ4IC00NCkiPgogICAgICAgIDwhLS0gZWFycyAtLT4KICAgICAgICA8cGF0aCBkPSJNLTQyIC0yIEwtNDAgLTQ2IEwtMTQgLTI0eiIgZmlsbD0iI2FlYjVjNiIgc3Ryb2tlPSIjMmYzMzUwIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjwvcGF0aD4KICAgICAgICA8cGF0aCBkPSJNNDIgLTIgTDQwIC00NiBMMTQgLTI0eiIgZmlsbD0iI2FlYjVjNiIgc3Ryb2tlPSIjMmYzMzUwIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjwvcGF0aD4KICAgICAgICA8cGF0aCBkPSJNLTM3IC0xMiBMLTM2IC0zNiBMLTIyIC0yNHogTTM3IC0xMiBMMzYgLTM2IEwyMiAtMjR6IiBmaWxsPSIjZjJhNmJkIj48L3BhdGg+CiAgICAgICAgPGVsbGlwc2UgY3g9IjAiIGN5PSI4IiByeD0iNDAiIHJ5PSIzNCIgZmlsbD0iI2FlYjVjNiIgc3Ryb2tlPSIjMmYzMzUwIiBzdHJva2Utd2lkdGg9IjQiPjwvZWxsaXBzZT4KICAgICAgICA8cGF0aCBkPSJNLTEyIC0yMCBxNCA4IDAgMTQgTTAgLTIyIHE0IDggMCAxNCBNMTIgLTIwIHE0IDggMCAxNCIgc3Ryb2tlPSIjOGE5MmE4IiBzdHJva2Utd2lkdGg9IjQiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+PC9wYXRoPgogICAgICAgIDxlbGxpcHNlIGN4PSIwIiBjeT0iMjAiIHJ4PSIyMiIgcnk9IjE1IiBmaWxsPSIjZWVmMGY3Ij48L2VsbGlwc2U+CiAgICAgICAgPCEtLSBleWVzIC0tPgogICAgICAgIDxlbGxpcHNlIGN4PSItMTYiIGN5PSI2IiByeD0iOSIgcnk9IjEwIiBmaWxsPSIjZThmZjdhIiBzdHJva2U9IiMyZjMzNTAiIHN0cm9rZS13aWR0aD0iMi42Ij48L2VsbGlwc2U+CiAgICAgICAgPGVsbGlwc2UgY3g9IjE2IiBjeT0iNiIgcng9IjkiIHJ5PSIxMCIgZmlsbD0iI2U4ZmY3YSIgc3Ryb2tlPSIjMmYzMzUwIiBzdHJva2Utd2lkdGg9IjIuNiI+PC9lbGxpcHNlPgogICAgICAgIDxlbGxpcHNlIGN4PSItMTMiIGN5PSI2IiByeD0iMyIgcnk9IjgiIGZpbGw9IiMxYjEwMzAiPjwvZWxsaXBzZT48ZWxsaXBzZSBjeD0iMTkiIGN5PSI2IiByeD0iMyIgcnk9IjgiIGZpbGw9IiMxYjEwMzAiPjwvZWxsaXBzZT4KICAgICAgICA8IS0tIGJ1c2h5IHdoaXRlIGV5ZWJyb3dzIC0tPgogICAgICAgIDxwYXRoIGQ9Ik0tMzIgLTYgUS0yMiAtMjIgLTQgLTggUS0xNiAtMTIgLTMyIC02eiBNMzIgLTYgUTIyIC0yMiA0IC04IFExNiAtMTIgMzIgLTZ6IiBmaWxsPSIjZmZmIiBzdHJva2U9IiMyZjMzNTAiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48L3BhdGg+CiAgICAgICAgPHBhdGggZD0iTS00IDE2IGg4IGwtNCA1eiIgZmlsbD0iI2ZmN2FhMiI+PC9wYXRoPgogICAgICAgIDwhLS0gbG9uZyB3aGl0ZSB3aGlza2VycyB0aGF0IEFSRSB0aGUgYmVhcmQgLS0+CiAgICAgICAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwIDE4KSBzY2FsZSguODYgLjY2KSB0cmFuc2xhdGUoMCAtMTgpIj4KICAgICAgICAgIDxnIHN0cm9rZT0iIzJmMzM1MCIgc3Ryb2tlLXdpZHRoPSI3LjUiPjxwYXRoIGQ9Ik0tMjQgMTggQy01MiAzMCAtNDYgNjIgLTM0IDc4IEMtMzAgODQgLTI2IDg4IC0yOCA5NCI+PC9wYXRoPjxwYXRoIGQ9Ik0tMTggMjAgQy00MCA0MCAtMzAgNzAgLTIwIDg0IEMtMTYgOTIgLTE4IDk4IC0xNCAxMDQiPjwvcGF0aD48cGF0aCBkPSJNMTggMjAgQzM4IDQwIDMwIDcwIDIyIDg0IEMxOCA5MiAyMiA5OCAxOCAxMDQiPjwvcGF0aD48cGF0aCBkPSJNMjQgMTggQzUyIDMwIDQ2IDYyIDM0IDc4IEMzMCA4NCAzNCA4OCAzMCA5NCI+PC9wYXRoPjxwYXRoIGQ9Ik0tMjIgMTQgQy01MCAxMiAtNjAgMjIgLTY2IDQwIj48L3BhdGg+PHBhdGggZD0iTTIyIDE0IEM1MCAxMiA2MCAyMiA2NiA0MCI+PC9wYXRoPjxwYXRoIGQ9Ik0tMjIgMTkgQy01MiAyNCAtNjIgMzggLTY2IDU2Ij48L3BhdGg+PHBhdGggZD0iTTIyIDE5IEM1MiAyNCA2MiAzOCA2NiA1NiI+PC9wYXRoPjwvZz4KICAgICAgICAgIDxnIHN0cm9rZT0iI2ZiZmNmZiIgc3Ryb2tlLXdpZHRoPSI0Ij48cGF0aCBkPSJNLTI0IDE4IEMtNTIgMzAgLTQ2IDYyIC0zNCA3OCBDLTMwIDg0IC0yNiA4OCAtMjggOTQiPjwvcGF0aD48cGF0aCBkPSJNLTE4IDIwIEMtNDAgNDAgLTMwIDcwIC0yMCA4NCBDLTE2IDkyIC0xOCA5OCAtMTQgMTA0Ij48L3BhdGg+PHBhdGggZD0iTTE4IDIwIEMzOCA0MCAzMCA3MCAyMiA4NCBDMTggOTIgMjIgOTggMTggMTA0Ij48L3BhdGg+PHBhdGggZD0iTTI0IDE4IEM1MiAzMCA0NiA2MiAzNCA3OCBDMzAgODQgMzQgODggMzAgOTQiPjwvcGF0aD48cGF0aCBkPSJNLTIyIDE0IEMtNTAgMTIgLTYwIDIyIC02NiA0MCI+PC9wYXRoPjxwYXRoIGQ9Ik0yMiAxNCBDNTAgMTIgNjAgMjIgNjYgNDAiPjwvcGF0aD48cGF0aCBkPSJNLTIyIDE5IEMtNTIgMjQgLTYyIDM4IC02NiA1NiI+PC9wYXRoPjxwYXRoIGQ9Ik0yMiAxOSBDNTIgMjQgNjIgMzggNjYgNTYiPjwvcGF0aD48L2c+CiAgICAgICAgICAgICAgICAgIDwvZz4KICAgICAgICA8cGF0aCBkPSJNLTEyIDI4IHE2IDYgMTIgMCBxNiA2IDEyIDAiIHN0cm9rZT0iIzJmMzM1MCIgc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiPjwvcGF0aD4KICAgICAgICA8IS0tIHRhbGwgcmVkLWFuZC13aGl0ZSBzdHJpcGVkIGhhdCwgd2l0aCBhIGJyaW0gLS0+CiAgICAgICAgPGNsaXBQYXRoIGlkPSJoYXRib2R5Ij48cGF0aCBkPSJNLTMxIC0yMCBDLTM3IC01MCAtMzAgLTg4IC0yNSAtMTIwIEwyNSAtMTIwIEMzMSAtODggMzcgLTUwIDMxIC0yMHoiPjwvcGF0aD48L2NsaXBQYXRoPgogICAgICAgIDxnIGNsaXAtcGF0aD0idXJsKCNoYXRib2R5KSI+PHJlY3QgeD0iLTQ0IiB5PSItMTI0IiB3aWR0aD0iODgiIGhlaWdodD0iMTA2IiBmaWxsPSIjZmZmZGY2Ij48L3JlY3Q+CiAgICAgICAgICA8cmVjdCB4PSItNDQiIHk9Ii00MCIgd2lkdGg9Ijg4IiBoZWlnaHQ9IjE3IiBmaWxsPSIjZDYzYjNiIj48L3JlY3Q+PHJlY3QgeD0iLTQ0IiB5PSItNzQiIHdpZHRoPSI4OCIgaGVpZ2h0PSIxNyIgZmlsbD0iI2Q2M2IzYiI+PC9yZWN0PjxyZWN0IHg9Ii00NCIgeT0iLTEwOCIgd2lkdGg9Ijg4IiBoZWlnaHQ9IjE3IiBmaWxsPSIjZDYzYjNiIj48L3JlY3Q+PC9nPgogICAgICAgIDxwYXRoIGQ9Ik0tMzEgLTIwIEMtMzcgLTUwIC0zMCAtODggLTI1IC0xMjAgTDI1IC0xMjAgQzMxIC04OCAzNyAtNTAgMzEgLTIwIiBmaWxsPSJub25lIiBzdHJva2U9IiMyZjMzNTAiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PC9wYXRoPgogICAgICAgIDxlbGxpcHNlIGN4PSIwIiBjeT0iLTEyMCIgcng9IjI1IiByeT0iNiIgZmlsbD0iI2IzMmQyZCIgc3Ryb2tlPSIjMmYzMzUwIiBzdHJva2Utd2lkdGg9IjQiPjwvZWxsaXBzZT4KICAgICAgICA8ZWxsaXBzZSBjeD0iMCIgY3k9Ii0xNyIgcng9IjU1IiByeT0iMTAiIGZpbGw9IiNkNjNiM2IiIHN0cm9rZT0iIzJmMzM1MCIgc3Ryb2tlLXdpZHRoPSI0Ij48L2VsbGlwc2U+CiAgICAgICAgPHBhdGggZD0iTS00MCAtMTUgUTAgLTggNDAgLTE1IiBzdHJva2U9IiM5YzI2MjYiIHN0cm9rZS13aWR0aD0iMyIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48L3BhdGg+CiAgICAgIDwvZz4KICAgICAgPCEtLSBzdGFmZiB3aXRoIGEgZ2xvd2luZyBzdG9uZSAtLT4KICAgICAgPGc+CiAgICAgICAgPHBhdGggZD0iTTgwIDU2IFExMDQgMTAgMTMwIC0zNCBRMTQyIC01MiAxNTAgLTcwIiBzdHJva2U9IiMyYTE2MGEiIHN0cm9rZS13aWR0aD0iOSIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48L3BhdGg+CiAgICAgICAgPHBhdGggZD0iTTgwIDU2IFExMDQgMTAgMTMwIC0zNCBRMTQyIC01MiAxNTAgLTcwIiBzdHJva2U9IiM4YTVhMmIiIHN0cm9rZS13aWR0aD0iNSIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48L3BhdGg+CiAgICAgICAgPHBhdGggZD0iTTE0MiAtNTYgcS0xNCAtMTAgLTggLTI0IHE4IC0xNCAyMiAtOCBxOCA2IDIgMTQiIHN0cm9rZT0iIzJhMTYwYSIgc3Ryb2tlLXdpZHRoPSI3IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiPjwvcGF0aD4KICAgICAgICA8cGF0aCBkPSJNMTQyIC01NiBxLTE0IC0xMCAtOCAtMjQgcTggLTE0IDIyIC04IHE4IDYgMiAxNCIgc3Ryb2tlPSIjOGE1YTJiIiBzdHJva2Utd2lkdGg9IjMuNCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48L3BhdGg+CiAgICAgICAgPGNpcmNsZSBjeD0iMTUwIiBjeT0iLTg4IiByPSIzNCIgZmlsbD0idXJsKCNnbG93KSI+PC9jaXJjbGU+CiAgICAgICAgPHBhdGggZD0iTTE1MCAtMTA2IGw3IDEyIC03IDE4IC03IC0xOHoiIGZpbGw9IiNmZmY2YzIiIHN0cm9rZT0iI2ZmZDU0YSIgc3Ryb2tlLXdpZHRoPSIyLjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjwvcGF0aD4KICAgICAgICA8ZyBmaWxsPSIjZmZlMjdhIj48Y2lyY2xlIGN4PSIxODIiIGN5PSItMTAwIiByPSIzLjQiPjwvY2lyY2xlPjxjaXJjbGUgY3g9IjE5MCIgY3k9Ii03NiIgcj0iMi42Ij48L2NpcmNsZT48Y2lyY2xlIGN4PSIxNzQiIGN5PSItMTIyIiByPSIyLjQiPjwvY2lyY2xlPjxjaXJjbGUgY3g9IjExOCIgY3k9Ii0xMTAiIHI9IjIuNiI+PC9jaXJjbGU+PC9nPgogICAgICA8L2c+CiAgICA8L2c+PC9zdmc+Cg=="> ConfigMagic</button></h1>
@@ -749,7 +773,7 @@ async function syncAfterClone(group, mode) {
 
 // The left column's buttons each open a page on the right.
 // "Open Existing" is the open screen itself; the others are pages beside it.
-const PAGES = ['clone', 'local', 'folder', 'import', 'signin', 'entry'];
+const PAGES = ['clone', 'local', 'folder', 'import', 'signin', 'entry', 'requests'];
 // the tabs of "Projects": the page each one shows; the new-project form keeps the tab it came from
 const ADD = { clone: 'clone', local: 'local', open: 'folder', import: 'import' };
 let projTab = 'clone';
@@ -2634,7 +2658,7 @@ if (bound) {
 }
 for (const b of $('addtabs').children) b.onclick = () => ACTIONS[b.dataset.add]();
 const PROJ = {
-  hubnew: () => openURL(hubAt() + '/admin/permissions/new'), // nothing is made here
+  hubnew: () => openRequests('rq-name'), // nothing is made here
   localnew: () => showNewProject(),
   sethub: async () => { await openSettings(); settingsTab('hub'); $('s-hub').focus(); },
   setroot: async () => { await openSettings(); $('s-root').focus(); },
@@ -2667,7 +2691,7 @@ const HINTS = {
   '[data-site="site-resdigita"]': 'The publisher of ConfigMagic',
   '#list-remote button': 'Open this project of the Hub',
   '#list-local button': 'Open this project of this computer',
-  '[data-proj="hubnew"]': 'Ask the Hub for a new project, in your browser',
+  '[data-proj="hubnew"]': 'Ask the Hub for a new project',
   '[data-proj="localnew"]': 'Start a new project',
   '[data-proj="sethub"]': 'Choose which Hub the app works with',
   '[data-proj="setroot"]': 'Choose where new copies are put',
@@ -2713,14 +2737,14 @@ const HINTS = {
   '#s-cancel': 'Close without changing anything',
   '#psave': 'Save the title and description',
   '#rsync': 'When this project synchronizes by itself',
-  '.me-open': 'Open this project', '[data-me="add"]': 'Start, copy, open or import a project', '[data-me="hubnew"]': 'Ask the Hub for a new project, in your browser',
+  '.me-open': 'Open this project', '[data-me="add"]': 'Start, copy, open or import a project', '[data-me="hubnew"]': 'Ask the Hub for a new project', '[data-me="requests"]': 'What you asked the Hub for, and where it stands',
   '[data-me="site-fossil"]': 'The projects on the server', '[data-me="site-admin"]': 'Accounts, rights and requests', '[data-me="docs"]': 'How to use ConfigMagic',
   '#rsync': 'How this project synchronizes by itself',
   '#biglogin': 'Sign in, and see your projects on the server', '#hubown': 'The wiki, tickets, forum and chat of the Hub itself', '#hubchange': 'Choose which Hub the app works with',
   '#hubtabs [data-vis="public"]': 'Projects on the Hub anyone may read', '#hubtabs [data-vis="protected"]': 'Projects on the Hub shared with a group of people', '#hubtabs [data-vis="private"]': 'Projects on the Hub only named people may see',
   '#hubtabs [data-vis="local"]': 'Projects on this computer, synced with a Hub or not',
   '[data-act="localnew"]': 'Start a new project', '[data-act="open"]': 'Open a project folder already on this computer', '[data-act="import"]': 'Start from a .fossil file you have',
-  '[data-act="setroot"]': 'Choose where new copies are put', '[data-act="hubnew"]': 'Ask the Hub for a new project, in your browser', '[data-act="byaddress"]': 'Copy the project at an address to this computer',
+  '[data-act="setroot"]': 'Choose where new copies are put', '[data-act="hubnew"]': 'Ask the Hub for a new project', '[data-act="byaddress"]': 'Copy the project at an address to this computer',
   '.hub-open': 'Open this project', '.hub-ask': 'Ask to join this project', '.hub-clone': 'Copy this project to this computer', '#hubweb': 'Projects anyone may read',
   '#droplist': 'Forget the project here; its files stay', '#delcopy': 'Delete its files from this computer, after checking what would be lost',
 };
@@ -3133,6 +3157,30 @@ async function siHosts() {
   box.querySelectorAll('[data-fill]').forEach(b => b.onclick = () => { const h = hs.find(x => x.host === b.dataset.fill); $('si-address').value = 'https://' + h.host + '/'; $('si-issuer').value = h.issuer || ''; $('si-client').value = h.client_id || ''; });
   box.querySelectorAll('[data-out]').forEach(b => b.onclick = guard(async () => { await api('ssologout', { host: b.dataset.out }, true); toast('Signed out'); await siHosts(); }));
 }
+// what one has asked of the Hub, and the two ways to ask
+const rqKind = { access: 'Access to', project: 'New project' }, rqState = { waiting: 'waiting', accepted: 'accepted', refused: 'refused', failed: 'could not be made' };
+async function openRequests(field) {
+  goPage('requests');
+  await loadRequests();
+  if (field && !$(field).closest('[hidden]')) $(field).focus();
+}
+async function loadRequests() {
+  const r = await api('work', { group: '', op: 'myrequests', body: {} }, true);
+  $('rq-old').hidden = !r.unsupported; $('rq-forms').hidden = !!r.unsupported;
+  $('rq-newbox').hidden = !r.may_create;
+  const list = r.requests || [];
+  $('rq-list').replaceChildren(...list.map(q => el('li', {}, t(rqKind[q.kind]) + ' ', el('b', {}, q.name), ' · ' + t(rqState[q.state]) + ' ', el('span', { class: 'muted' }, q.date.slice(0, 10)))));
+  if (!list.length && !r.unsupported) $('rq-list').replaceChildren(el('li', { class: 'muted' }, t('You have asked for nothing yet.')));
+}
+async function sendRequest(op, body, fields) {
+  await api('work', { group: '', op, body }, true);
+  for (const f of fields) $(f).value = '';
+  toast(t('Request sent.'));
+  await loadRequests();
+}
+$('rq-access').onclick = guard(() => sendRequest('askaccess', { project: $('rq-project').value, message: $('rq-message').value }, ['rq-project', 'rq-message']));
+$('rq-new').onclick = guard(() => sendRequest('asknew', { name: $('rq-name').value, description: $('rq-about').value, visibility: $('rq-vis').value }, ['rq-name', 'rq-about']));
+$('rq-browser').onclick = () => openURL(hubAt() + '/admin/permissions/new');
 // below who you are: the projects and the places a person goes to next
 function fillAccount() {
   if ($('page-signin').hidden) return;
@@ -3147,6 +3195,7 @@ function fillAccount() {
 document.querySelectorAll('[data-me]').forEach(b => b.onclick = guard(async () => {
   const a = b.dataset.me;
   if (a === 'hubnew') return PROJ.hubnew();
+  if (a === 'requests') return openRequests();
   return doAction(a);
 }));
 function siShow(v) {

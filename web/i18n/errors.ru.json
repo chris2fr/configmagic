@@ -1,4 +1,9 @@
 {
+  "name the project": "укажите проект",
+  "the Hub does not accept that name": "Hub не принимает это имя",
+  "that name is taken": "это имя занято",
+  "too many requests: try again later": "слишком много запросов: повторите позже",
+  "this Hub does not take that request": "этот Hub не принимает такой запрос",
   "you do not administer this project": "вы не администрируете этот проект",
  "%s did not accept the sign-in (%s). Sign in again; if you keep a Fossil password for this server, check that it is still right.": "%s не принял вход (%s). Войдите снова; если вы храните для этого сервера пароль Fossil, проверьте, что он всё ещё верен.",
  "%s did not send its list of projects (it answered %v)": "%s не прислал список проектов (ответ %s)",

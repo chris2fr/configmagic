@@ -139,6 +139,9 @@
       }
       if (p.op === 'hubadmin') { const w = await whoami(); return { admin: w.global || w.projects.length > 0 }; }
       if (p.op === 'publicprojects') return [];
+      if (p.op === 'myrequests') return must('request/mine');
+      if (p.op === 'askaccess') return must('request', null, { project: p.body.project, message: p.body.message, service: '' });
+      if (p.op === 'asknew') return must('request/new-project', null, { name: p.body.name, description: p.body.description, visibility: p.body.visibility });
       throw new Error('this needs ConfigMagic on your computer');
     },
     admin: async p => {
