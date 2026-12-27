@@ -10,7 +10,7 @@ The server, `configmagic.com`, is one program, `configmagic-hub` ([the server pr
 | [configmagic.com](https://configmagic.com/hub/) | The list of your projects; each one is at `/f/<name>/` | People with access to a project |
 | [configmagic.com/public/](https://configmagic.com/public/) | The projects anyone may read, without signing in | Everyone |
 | `configmagic.com/admin` | [Administration](admin/site.md): accounts, allowed e-mails, permission requests and skins, for each project | Project administrators |
-| `configmagic.com/admin/permissions` | Ask for access to a project, or for a new one | Anyone signed in |
+| `configmagic.com/admin/app` | Ask for access to a project, or for a new one | Anyone signed in |
 | `configmagic.com/console/` | Change a project's files in a browser, on a working copy its writers share; it takes in other people’s commits every 15 minutes when nothing in it is uncommitted | People who may write to a project |
 
 All of them start with the same bar: the links between these places, with the one you are on in bold.

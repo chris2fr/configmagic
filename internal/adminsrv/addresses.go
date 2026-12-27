@@ -18,7 +18,7 @@ import (
 // Earlier addresses go on working: the apps use those under /admin/.
 
 // adminOwn are the words under /admin/ that are pages of the hub, not projects.
-var adminOwn = map[string]bool{"p": true, "api": true, "connect": true, "permissions": true, "access": true}
+var adminOwn = map[string]bool{"p": true, "api": true, "connect": true, "permissions": true, "access": true, "app": true}
 
 // adminProject says whether /admin/<name> is the page of a project.
 func (s *Server) adminProject(name string) bool {
@@ -64,7 +64,7 @@ func (s *Server) appOrAdmin(admin http.Handler) http.HandlerFunc {
 		}
 		// the same answer for a project that is not there as for one that is not theirs
 		if !s.isProject(name) || !s.MayAdminister(email, s.fullName(name)) {
-			http.Redirect(w, r, "/admin/permissions?project="+url.QueryEscape(name), http.StatusFound)
+			http.Redirect(w, r, "/admin/app?project="+url.QueryEscape(name), http.StatusFound)
 			return
 		}
 		r2 := r.Clone(r.Context())

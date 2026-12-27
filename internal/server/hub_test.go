@@ -112,9 +112,9 @@ func TestHubPaths(t *testing.T) {
 		return w
 	}
 	// the page where access is asked for stands in the same frame as the Hub's other pages
-	for path, title := range map[string]string{"/admin/permissions": "Ask for access", "/admin/permissions?lang=ar": "طلب الوصول"} {
+	for path, title := range map[string]string{"/admin/app": "Ask for access", "/admin/app?lang=ar": "طلب الوصول"} {
 		body := get(path, "new@example.org").Body.String()
-		for _, want := range []string{`<span data-i="title">` + title + `</span>`, `class="cm-tools"`, `class="hub-menu"`, `href="/admin/permissions?lang=fr"`, `href="/logout"`} {
+		for _, want := range []string{`<span data-i="title">` + title + `</span>`, `class="cm-tools"`, `class="hub-menu"`, `href="/admin/app?lang=fr"`, `href="/logout"`} {
 			if !strings.Contains(body, want) {
 				t.Errorf("%s lacks %s", path, want)
 			}
@@ -135,9 +135,26 @@ func TestHubPaths(t *testing.T) {
 		{"/hub/admin/", "new@example.org", 302, "/admin/"},
 		{"/hub/admin/", "", 401, ""},
 		{"/app/essai/admin/", "boss@example.org", 200, `<base href="/admin/">`},
-		{"/app/essai/admin/", "new@example.org", 302, "/admin/permissions?project=essai"},
-		{"/app/nothing/admin/", "new@example.org", 302, "/admin/permissions?project=nothing"},
+		{"/app/essai/admin/", "new@example.org", 302, "/admin/app?project=essai"},
+		{"/app/nothing/admin/", "new@example.org", 302, "/admin/app?project=nothing"},
 		{"/app/essai/admin/", "", 401, ""},
+		// the earlier addresses still lead to the new ones, and the new ones answer
+		{"/admin/permissions?project=essai", "new@example.org", 302, "/admin/app?project=essai"},
+		{"/admin/app", "new@example.org", 200, `<base href="/admin/">`},
+		{"/admin/app/api/request/projects", "new@example.org", 200, `"projects":[]`},
+		{"/auth/connect?port=1234&state=" + strings.Repeat("a", 43) + "&challenge=" + strings.Repeat("a", 43) + "&name=pc", "boss@example.org", 200, `"/api/connect/allow"`},
+		{"/api/me", "boss@example.org", 200, `"signed_in":true`},
+		{"/api/projects/essai/users", "boss@example.org", 200, `"users"`},
+		{"/api/projects/essai/users", "new@example.org", 403, ""},
+		{"/api/projects/essai/users", "", 401, ""},
+		{"/api/projects/essai/access/emails", "boss@example.org", 200, `"emails"`},
+		{"/api/projects/essai/settings/skin", "boss@example.org", 200, `"skin"`},
+		{"/api/projects/essai/history", "boss@example.org", 200, `"entries"`},
+		{"/api/projects/essai/downloads", "boss@example.org", 200, `"files"`},
+		{"/api/projects/nothing/users", "boss@example.org", 404, "unknown project"},
+		{"/api/hub/admins", "boss@example.org", 200, `"permanent"`},
+		{"/api/hub/admins", "new@example.org", 403, ""},
+		{"/api/hub/whoami", "boss@example.org", 404, ""},
 		// downloads are handled in the project: the earlier address leads there
 		{"/app/essai/admin/downloads/", "boss@example.org", 302, "/app/essai/uv"},
 		// the list of projects leads to the administration of those one administers
@@ -148,7 +165,7 @@ func TestHubPaths(t *testing.T) {
 		// earlier addresses lead to the present ones
 		{"/admin/", "boss@example.org", 200, `<a href="/f/essai/setup/">Fossil Setup</a>`},
 		{"/admin/", "boss@example.org", 200, `href="/hub/admin/">Hub Admin</a>`},
-		{"/admin/", "new@example.org", 302, "/admin/permissions"},
+		{"/admin/", "new@example.org", 302, "/admin/app"},
 		{"/app/essai/admin/access/", "boss@example.org", 200, `<base href="/admin/">`},
 		{"/hub/admin/access/", "boss@example.org", 200, `<base href="/hub/admin/">`},
 		{"/hub/admin/settings/", "new@example.org", 302, "/admin/"},
@@ -157,12 +174,12 @@ func TestHubPaths(t *testing.T) {
 		{"/admin/api/whoami", "boss@example.org", 200, `"essai"`},
 		{"/admin/icon.svg", "boss@example.org", 200, "<svg"},
 		{"/admin", "boss@example.org", 301, ""},
-		{"/admin/permissions", "new@example.org", 200, `<base href="/admin/">`},
+		{"/admin/app", "new@example.org", 200, `<base href="/admin/">`},
 		{"/admin/api/request/projects", "new@example.org", 200, `"projects":[]`},
 		{"/admin/permissions/api/request/projects", "new@example.org", 200, `"projects":[]`},
 		{"/admin/api/request/who", "new@example.org", 200, `"admin":false`},
 		{"/admin/api/request/who", "boss@example.org", 200, `"admin":true`},
-		{"/access/?project=essai", "new@example.org", 307, "/admin/permissions?project=essai"},
+		{"/access/?project=essai", "new@example.org", 307, "/admin/app?project=essai"},
 		{"/", "boss@example.org", 302, "/hub/"},
 		{"/hub/", "boss@example.org", 200, `href="/f/essai/"`},
 		{"/hub/", "boss@example.org", 200, `href="/admin/"`},
@@ -170,11 +187,11 @@ func TestHubPaths(t *testing.T) {
 		{"/hub/other", "boss@example.org", 404, ""},
 		{"/llms.txt", "", 200, "https://hub.example.org/.well-known/configmagic"},
 		{"/f/essai/home", "boss@example.org", 200, "boss@example.org"},
-		{"/f/essai/home", "stranger@example.org", 403, "https://hub.example.org/admin/permissions?project=essai"},
+		{"/f/essai/home", "stranger@example.org", 403, "https://hub.example.org/admin/app?project=essai"},
 		{"/essai/home", "boss@example.org", 404, ""},
 		{"/admin/p/essai/permissions", "boss@example.org", 302, "/app/essai/admin/"},
-		{"/admin/essai/permissions", "new@example.org", 302, "/admin/permissions?project=essai"},
-		{"/admin/access", "new@example.org", 307, "/admin/permissions"},
+		{"/admin/essai/permissions", "new@example.org", 302, "/admin/app?project=essai"},
+		{"/admin/access", "new@example.org", 307, "/admin/app"},
 		{"/admin/api/whoami", "", 401, ""},
 		// the desktop's interface over the hub's projects
 		{"/app/", "boss@example.org", 200, `href="/app/essai"`},

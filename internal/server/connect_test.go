@@ -131,6 +131,10 @@ func TestAppConnect(t *testing.T) {
 	if status, body, _ := browse("POST", ts.URL+"/admin/api/connect/token", `{"code":"`+code+`","verifier":"`+strings.Repeat("a", 43)+`"}`); status != 403 {
 		t.Errorf("second use: %d %s", status, body)
 	}
+	// an app told to sign in at /auth/connect asks for its token beside it
+	if status, _, _ := browse("POST", ts.URL+"/auth/api/connect/token", `{"code":"spent","verifier":"`+strings.Repeat("a", 43)+`"}`); status != 403 {
+		t.Errorf("token beside /auth/connect: %d", status)
+	}
 
 	host, _ := url.Parse(ts.URL)
 	raw, err := core.AdminOpAt(ts.URL+"/admin", "whoami", nil)

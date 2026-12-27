@@ -218,7 +218,7 @@ func NewHubService(prog string, args []string, out, errOut io.Writer) (*HubServi
 			cfg.Discovery.AdminURL = public + "/admin/"
 		}
 		if cfg.Discovery.RequestURL == "" {
-			cfg.Discovery.RequestURL = public + "/admin/permissions"
+			cfg.Discovery.RequestURL = public + "/admin/app"
 		}
 		cfg.FrontHTTPS = cfg.FrontHTTPS || strings.HasPrefix(public, "https://")
 		if consoleState != "" && len(cfg.ConsoleURLs) == 0 {
@@ -256,7 +256,7 @@ func newHubConsole(state string, cfg adminsrv.Config, s *adminsrv.Server) (*cons
 		name := strings.TrimPrefix(project, cfg.RootFolder+"/")
 		l := console.Links{Fossil: s.ProjectURL(project), Visibility: s.Visibility(project)}
 		if cfg.PublicURL != "" {
-			l.Access = cfg.PublicURL + "/admin/permissions?project=" + url.QueryEscape(name)
+			l.Access = cfg.PublicURL + "/admin/app?project=" + url.QueryEscape(name)
 			if s.MayAdminister(email, project) {
 				l.Admin = cfg.PublicURL + "/app/" + (&url.URL{Path: name}).EscapedPath() + "/admin/"
 			}

@@ -1,7 +1,7 @@
 package adminsrv
 
 // Connecting an app in one click (RFC 8252's loopback redirect, with PKCE). The app opens
-// /admin/connect in the person's browser, where the single sign-on has usually already signed
+// /auth/connect in the person's browser, where the single sign-on has usually already signed
 // them in. They press Allow; the page sends a one-time code to a port of their own machine;
 // the app trades it, with the secret only it holds, for a token of its own. Nothing else can
 // use the code, and the token is one of the person's sync tokens: listed and revocable.
@@ -86,7 +86,7 @@ func (s *Server) appSignIn() string {
 	if !s.hub || s.cfg.PublicURL == "" || auth.FindTokens(s.cfg.Auth) == nil {
 		return ""
 	}
-	return s.cfg.PublicURL + "/admin/connect"
+	return s.cfg.PublicURL + "/auth/connect"
 }
 
 func (s *Server) connectRoutes(mux *http.ServeMux) {
@@ -179,7 +179,7 @@ var connectWords = map[string][5]string{ // title, question, note, allow, refuse
 	"es": {"Conectar la aplicación", "¿Permitir que ConfigMagic en %s actúe como %s?", "Pulse Permitir solo si acaba de pedir a la aplicación que se conecte. Podrá revocarlo más tarde junto con sus tokens de sincronización.", "Permitir", "Este enlace está incompleto: empiece de nuevo desde la aplicación."},
 }
 
-// connectPage is /admin/connect. email is signed in.
+// connectPage is /auth/connect, and /admin/connect before it. email is signed in.
 func (s *Server) connectPage(w http.ResponseWriter, r *http.Request, email string) {
 	q := r.URL.Query()
 	lang := pagestyle.LangFor(w, r)
@@ -199,7 +199,7 @@ func (s *Server) connectPage(w http.ResponseWriter, r *http.Request, email strin
 		data, _ := json.Marshal(map[string]any{"port": port, "state": state, "challenge": challenge, "name": name})
 		body = `<p>` + ask + `</p><p class="muted">` + t[2] + `</p><p><button type="button" id="allow">` + t[3] + `</button></p><p id="out" role="alert"></p>
 <script>(function(){var d=` + string(data) + `,b=document.getElementById("allow");b.onclick=function(){b.disabled=true;
-fetch("/admin/api/connect/allow",{method:"POST",headers:{"Content-Type":"application/json","X-Requested-With":"configmagic"},body:JSON.stringify(d)}).then(function(r){return r.json()}).then(function(a){if(!a.code)throw new Error(a.error);
+fetch("/api/connect/allow",{method:"POST",headers:{"Content-Type":"application/json","X-Requested-With":"configmagic"},body:JSON.stringify(d)}).then(function(r){return r.json()}).then(function(a){if(!a.code)throw new Error(a.error);
 location.replace("http://127.0.0.1:"+d.port+"/callback?code="+encodeURIComponent(a.code)+"&state="+encodeURIComponent(d.state))}).catch(function(e){b.disabled=false;document.getElementById("out").textContent=e.message})}})()</script>`
 	}
 	h := w.Header()

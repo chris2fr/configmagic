@@ -318,7 +318,7 @@ func (s *Server) hubListing(lang, email string, list []DirectoryEntry, asked, at
 		if s.console {
 			console = ` · <a href="/console/">Console</a>`
 		}
-		b.WriteString(`<p><a href="/admin/">Admin</a> · <a href="/admin/permissions">` + words["access"] + `</a>` + console + `</p>`)
+		b.WriteString(`<p><a href="/admin/">Admin</a> · <a href="/admin/app">` + words["access"] + `</a>` + console + `</p>`)
 	}
 	b.WriteString(kindTabs(words, tabs, tab, at))
 	for _, p := range of[tab] {

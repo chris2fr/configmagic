@@ -66,7 +66,7 @@ flowchart LR
   con --> repo
 ```
 
-Los programas usan `/api/`, `/admin/api/` y `/.well-known/configmagic`; un asistente empieza por `/llms.txt`.
+Los programas usan `/api/` y `/.well-known/configmagic`; un asistente empieza por `/llms.txt`. La API es `/api/me`, `/api/projects` (la parte de un proyecto bajo `/api/projects/<id>/`), `/api/hub/` y `/api/connect/`; la sesión está bajo `/auth/`. Las direcciones anteriores, bajo `/admin/api/` entre otras, siguen respondiendo.
 
 ## Iniciar sesión
 

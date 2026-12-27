@@ -10,7 +10,7 @@ El servidor, `configmagic.com`, es un solo programa, `configmagic-hub` ([el prog
 | [configmagic.com](https://configmagic.com/hub/) | La lista de sus proyectos; cada uno está en `/f/<nombre>/` | Quienes tienen acceso a un proyecto |
 | [configmagic.com/public/](https://configmagic.com/public/) | Los proyectos que cualquiera puede leer, sin iniciar sesión | Todos |
 | `configmagic.com/admin` | [Administración](admin/site.md): cuentas, correos admitidos, solicitudes de permiso y temas, de cada proyecto | Administradores de proyectos |
-| `configmagic.com/admin/permissions` | Pedir acceso a un proyecto, o uno nuevo | Cualquiera con sesión iniciada |
+| `configmagic.com/admin/app` | Pedir acceso a un proyecto, o uno nuevo | Cualquiera con sesión iniciada |
 | `configmagic.com/console/` | Cambiar en un navegador los archivos de un proyecto, en una copia de trabajo que comparten quienes escriben en él; recoge las confirmaciones de los demás cada 15 minutos cuando no hay nada sin confirmar | Quienes pueden escribir en un proyecto |
 
 Todos empiezan con la misma barra: los enlaces entre estos lugares, con el actual en negrita.

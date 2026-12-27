@@ -20,7 +20,7 @@ import (
 // ConfigMagic Hub: every part of the server behind one address. The front door answers at the
 // root (the list of projects) and Fossil itself at /f/<project>/; the administration site,
 // with the requests for access, is under /admin/ (one project: /admin/p/<project>, asking:
-// /admin/permissions); the console, where it is turned on, under /console/<project>. One sign-in
+// /admin/app); the console, where it is turned on, under /console/<project>. One sign-in
 // covers them all.
 
 // FossilPrefix is where the hub serves the projects themselves.
@@ -75,14 +75,19 @@ func (s *Server) HubHandler(console http.Handler) (http.Handler, error) {
 	// one handler for /admin/: it sees paths without the prefix
 	both := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch p := r.URL.Path; {
-		case p == "/permissions" || p == "/permissions/" || p == "/app/new":
+		case p == "/app" || p == "/app/" || p == "/app/new":
 			s.hubRequestPage(w, r, requests)
 		// the earlier addresses of the new-project form, which installed programs still open
-		case p == "/permissions/new" || p == "/permissions/nouveau":
+		// apps make /nouveau from the address they are told to ask access at
+		case p == "/permissions/new" || p == "/permissions/nouveau" || p == "/app/nouveau":
 			to("/admin/app/new", http.StatusFound)(w, r)
+		case p == "/permissions" || p == "/permissions/":
+			to("/admin/app", http.StatusFound)(w, r)
 		case p == "/api/request" || strings.HasPrefix(p, "/api/request/"):
 			requests.ServeHTTP(w, r)
-		case strings.HasPrefix(p, "/permissions/api/request"): // apps take the request page's address as their base
+		case strings.HasPrefix(p, "/app/api/request"): // apps take the request page's address as their base
+			http.StripPrefix("/app", requests).ServeHTTP(w, r)
+		case strings.HasPrefix(p, "/permissions/api/request"):
 			http.StripPrefix("/permissions", requests).ServeHTTP(w, r)
 		default:
 			admin.ServeHTTP(w, r)
@@ -116,8 +121,8 @@ func (s *Server) HubHandler(console http.Handler) (http.Handler, error) {
 		mux.HandleFunc("/console", to("/console/", http.StatusMovedPermanently))
 	}
 	// shorter and earlier addresses of the same pages
-	for from, at := range map[string]string{"/access": "/admin/permissions", "/access/{$}": "/admin/permissions", "/access/new": "/admin/app/new", "/access/nouveau": "/admin/app/new",
-		"/permissions": "/admin/permissions", "/permissions/{$}": "/admin/permissions", "/admin/access": "/admin/permissions", "/admin/access/{$}": "/admin/permissions", "/admin/access/new": "/admin/app/new"} {
+	for from, at := range map[string]string{"/access": "/admin/app", "/access/{$}": "/admin/app", "/access/new": "/admin/app/new", "/access/nouveau": "/admin/app/new",
+		"/permissions": "/admin/app", "/permissions/{$}": "/admin/app", "/admin/access": "/admin/app", "/admin/access/{$}": "/admin/app", "/admin/access/new": "/admin/app/new"} {
 		mux.HandleFunc(from, to(at, http.StatusTemporaryRedirect))
 	}
 	bin, err := core.FossilPath()
@@ -149,7 +154,7 @@ func (s *Server) HubHandler(console http.Handler) (http.Handler, error) {
 	mux.HandleFunc("/llms.txt", s.llmsText)
 	s.hubProjectRoutes(mux, bin)
 	mux.Handle("/", s.hubRoot(front))
-	return branded(s.cfg.Brand, friendly404(s.notFound, mux)), nil
+	return branded(s.cfg.Brand, friendly404(s.notFound, s.apiAddresses(console != nil, mux))), nil
 }
 
 // appPage is /app/: the desktop app's interface for the projects on this hub.
@@ -251,7 +256,7 @@ func (s *Server) projectPermissions(inner http.Handler) http.Handler {
 						http.Error(w, "sign in through the team's single sign-on", http.StatusUnauthorized)
 						return
 					}
-					at := "/admin/permissions?project=" + url.QueryEscape(name)
+					at := "/admin/app?project=" + url.QueryEscape(name)
 					if s.MayAdminister(email, s.fullName(name)) {
 						at = s.adminPath(name)
 					}
@@ -278,7 +283,7 @@ func (s *Server) mayUseAdminPage(w http.ResponseWriter, r *http.Request, email, 
 			return true
 		}
 	}
-	at := "/admin/permissions"
+	at := "/admin/app"
 	name, ok := strings.CutPrefix(rest, "/p/")
 	if !ok && s.adminProject(strings.Trim(rest, "/")) {
 		name, ok = rest, true
