@@ -20,6 +20,11 @@ const (
 //go:embed animals/*.svg
 var animals embed.FS
 
+// ChaseJS lets the cat and the mouse go after the pointer now and then.
+//
+//go:embed chase.js
+var ChaseJS string
+
 // AnimalURL is one of the drawings as an address that needs no request.
 func AnimalURL(name string) string {
 	b, err := animals.ReadFile("animals/" + name + ".svg")
@@ -30,7 +35,7 @@ func AnimalURL(name string) string {
 }
 
 // animalCSS keeps it small, at the far end of the view, above the foot; never on paper.
-const animalCSS = `.cm-animal{display:block;height:34px;width:auto;margin-top:1.5rem;margin-inline-start:auto;opacity:.75}@media print{.cm-animal{display:none}}`
+const animalCSS = `.cm-animal{display:block;height:34px;width:auto;margin-top:1.5rem;margin-inline-start:auto;opacity:.75;position:relative;z-index:30;pointer-events:none}@media print{.cm-animal{display:none}}`
 
 // Animal is the drawing to put at the end of a view: an ornament, unread by screen readers.
 func Animal(name string) string {
@@ -38,7 +43,11 @@ func Animal(name string) string {
 	if u == "" {
 		return ""
 	}
-	return `<style>` + animalCSS + `</style><img class="cm-animal" src="` + u + `" alt="" aria-hidden="true">`
+	chases, script := "", ""
+	if name == Cat || name == Mouse {
+		chases, script = " data-chases", `<script>`+ChaseJS+`</script>`
+	}
+	return `<style>` + animalCSS + `</style><img class="cm-animal"` + chases + ` src="` + u + `" alt="" aria-hidden="true">` + script
 }
 
 // animalFor picks by what the page at path is for; "" for a page that has none, or has all.

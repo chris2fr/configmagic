@@ -10,6 +10,7 @@ Cada dirección del Hub dice primero **dónde** (el Hub mismo, o un proyecto) y 
 /hub/app/public/          … protected/  private/
 /hub/app/new/             pedir un proyecto nuevo
 /hub/app/access/          pedir acceso a un proyecto
+/hub/app/requests/        lo que usted ha pedido y en qué punto está
 /hub/admin/               administrar el Hub
 /hub/{wiki,tickets,forum,chat,uv,files,history,branches,tags}
 /hub/fossil/…             las páginas de Fossil del proyecto del Hub

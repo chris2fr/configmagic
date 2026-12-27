@@ -10,6 +10,7 @@ Every address on the Hub says **where** first (the Hub itself, or one project), 
 /hub/app/public/          … protected/  private/
 /hub/app/new/             ask for a new project
 /hub/app/access/          ask for access to one
+/hub/app/requests/        what you have asked for, and where it stands
 /hub/admin/               run the Hub
 /hub/{wiki,tickets,forum,chat,uv,files,history,branches,tags}
 /hub/fossil/…             Fossil’s own pages for the Hub’s project
