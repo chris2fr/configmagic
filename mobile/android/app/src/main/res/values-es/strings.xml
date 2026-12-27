@@ -251,4 +251,21 @@
     <string name="attach_replace">Ya hay un adjunto con este nombre. ¿Reemplazarlo?</string>
     <string name="attach_photo">Hacer una foto</string>
     <string name="attach_file">Adjuntar un archivo</string>
+    <string name="req_mine">Sus peticiones</string>
+    <string name="req_none">Todavía no ha pedido nada.</string>
+    <string name="req_kind_access">Acceso a</string>
+    <string name="req_kind_project">Proyecto nuevo</string>
+    <string name="req_st_waiting">en espera</string>
+    <string name="req_st_accepted">aceptada</string>
+    <string name="req_st_refused">rechazada</string>
+    <string name="req_st_failed">no se pudo crear</string>
+    <string name="req_new_name">Nombre (letras, cifras, . _ -)</string>
+    <string name="req_new_about">Descripción</string>
+    <string name="req_vis_private">Privado</string>
+    <string name="req_vis_group">Grupo</string>
+    <string name="req_vis_public">Público</string>
+    <string name="req_new_send">Pedir este proyecto</string>
+    <string name="req_new_sent">Petición enviada.</string>
+    <string name="req_badname">Ese nombre no se admite.</string>
+    <string name="req_taken">Ese nombre ya está en uso.</string>
 </resources>

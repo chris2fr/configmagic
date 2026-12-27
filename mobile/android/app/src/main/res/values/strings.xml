@@ -255,4 +255,21 @@
     <string name="attach_replace">There is already an attachment of this name. Replace it?</string>
     <string name="attach_photo">Take a photo</string>
     <string name="attach_file">Attach a file</string>
+    <string name="req_mine">Your requests</string>
+    <string name="req_none">You have asked for nothing yet.</string>
+    <string name="req_kind_access">Access to</string>
+    <string name="req_kind_project">New project</string>
+    <string name="req_st_waiting">waiting</string>
+    <string name="req_st_accepted">accepted</string>
+    <string name="req_st_refused">refused</string>
+    <string name="req_st_failed">could not be made</string>
+    <string name="req_new_name">Name (letters, digits, . _ -)</string>
+    <string name="req_new_about">Description</string>
+    <string name="req_vis_private">Private</string>
+    <string name="req_vis_group">Group</string>
+    <string name="req_vis_public">Public</string>
+    <string name="req_new_send">Ask for this project</string>
+    <string name="req_new_sent">Request sent.</string>
+    <string name="req_badname">That name is not accepted.</string>
+    <string name="req_taken">That name is taken.</string>
 </resources>

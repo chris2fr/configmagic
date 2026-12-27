@@ -251,4 +251,21 @@
     <string name="attach_replace">Une pièce jointe porte déjà ce nom. La remplacer ?</string>
     <string name="attach_photo">Prendre une photo</string>
     <string name="attach_file">Joindre un fichier</string>
+    <string name="req_mine">Vos demandes</string>
+    <string name="req_none">Vous n’avez encore rien demandé.</string>
+    <string name="req_kind_access">Accès à</string>
+    <string name="req_kind_project">Nouveau projet</string>
+    <string name="req_st_waiting">en attente</string>
+    <string name="req_st_accepted">acceptée</string>
+    <string name="req_st_refused">refusée</string>
+    <string name="req_st_failed">n’a pas pu être créé</string>
+    <string name="req_new_name">Nom (lettres, chiffres, . _ -)</string>
+    <string name="req_new_about">Description</string>
+    <string name="req_vis_private">Privé</string>
+    <string name="req_vis_group">Groupe</string>
+    <string name="req_vis_public">Public</string>
+    <string name="req_new_send">Demander ce projet</string>
+    <string name="req_new_sent">Demande envoyée.</string>
+    <string name="req_badname">Ce nom n’est pas accepté.</string>
+    <string name="req_taken">Ce nom est déjà pris.</string>
 </resources>

@@ -251,4 +251,21 @@
     <string name="attach_replace">يوجد مرفق بهذا الاسم. هل تستبدله؟</string>
     <string name="attach_photo">التقط صورة</string>
     <string name="attach_file">أرفق ملفاً</string>
+    <string name="req_mine">طلباتك</string>
+    <string name="req_none">لم تطلب شيئًا بعد.</string>
+    <string name="req_kind_access">الوصول إلى</string>
+    <string name="req_kind_project">مشروع جديد</string>
+    <string name="req_st_waiting">قيد الانتظار</string>
+    <string name="req_st_accepted">مقبول</string>
+    <string name="req_st_refused">مرفوض</string>
+    <string name="req_st_failed">تعذّر إنشاؤه</string>
+    <string name="req_new_name">الاسم (أحرف وأرقام و . _ -)</string>
+    <string name="req_new_about">الوصف</string>
+    <string name="req_vis_private">خاص</string>
+    <string name="req_vis_group">مجموعة</string>
+    <string name="req_vis_public">عام</string>
+    <string name="req_new_send">اطلب هذا المشروع</string>
+    <string name="req_new_sent">أُرسل الطلب.</string>
+    <string name="req_badname">هذا الاسم غير مقبول.</string>
+    <string name="req_taken">هذا الاسم مستخدم.</string>
 </resources>

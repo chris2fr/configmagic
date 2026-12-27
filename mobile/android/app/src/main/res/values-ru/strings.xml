@@ -251,4 +251,21 @@
     <string name="attach_replace">Вложение с таким именем уже есть. Заменить?</string>
     <string name="attach_photo">Сделать фото</string>
     <string name="attach_file">Прикрепить файл</string>
+    <string name="req_mine">Ваши запросы</string>
+    <string name="req_none">Вы ещё ничего не запрашивали.</string>
+    <string name="req_kind_access">Доступ к</string>
+    <string name="req_kind_project">Новый проект</string>
+    <string name="req_st_waiting">ожидает</string>
+    <string name="req_st_accepted">принят</string>
+    <string name="req_st_refused">отклонён</string>
+    <string name="req_st_failed">не удалось создать</string>
+    <string name="req_new_name">Имя (буквы, цифры, . _ -)</string>
+    <string name="req_new_about">Описание</string>
+    <string name="req_vis_private">Личный</string>
+    <string name="req_vis_group">Группа</string>
+    <string name="req_vis_public">Публичный</string>
+    <string name="req_new_send">Запросить этот проект</string>
+    <string name="req_new_sent">Запрос отправлен.</string>
+    <string name="req_badname">Это имя не принимается.</string>
+    <string name="req_taken">Это имя занято.</string>
 </resources>

@@ -37,10 +37,12 @@ class AccessScreen(
         thread {
             var who = JSONObject()
             var projects = JSONObject()
+            var mine: JSONObject? = null // null: a server too old to tell
             var failure: IOException? = null
             try {
                 who = api.get("/api/request/who")
                 projects = api.get("/api/request/projects")
+                mine = try { api.get("/api/request/mine") } catch (e: AdminApi.Refused) { if (e.missing) null else throw e }
             } catch (e: IOException) {
                 failure = e
             }
@@ -53,15 +55,16 @@ class AccessScreen(
                     if (problem is AdminApi.Refused && problem.signIn) c.button(R.string.sign_in, true) { signIn() }
                     c.button(R.string.reload) { load() }
                 } else {
-                    draw(c, who, projects)
+                    draw(c, who, projects, mine)
                     if (ask.isNotEmpty()) request(ask)
                 }
             }
         }
     }
 
-    private fun draw(c: Column, who: JSONObject, projects: JSONObject) {
+    private fun draw(c: Column, who: JSONObject, projects: JSONObject, mine: JSONObject?) {
         c.text(s(R.string.req_signed) + " " + who.optString("email"), true)
+        if (mine != null) asked(c, mine)
         c.title(s(R.string.req_all))
         val list = projects.optJSONArray("projects")
         (0 until (list?.length() ?: 0)).mapNotNull { list?.optJSONObject(it) }.forEach { p ->
@@ -75,11 +78,62 @@ class AccessScreen(
             }
         }
         val new = who.optString("new_url")
-        if (new.isNotEmpty()) {
+        if (mine?.optBoolean("may_create") == true) {
+            newProject(c)
+        } else if (new.isNotEmpty()) {
             c.text(s(R.string.req_newq))
             c.button(R.string.req_newlink) { create(new) }
         }
         c.button(R.string.reload) { load("") }
+    }
+
+    /** What this person has asked for, and where each stands. */
+    private fun asked(c: Column, mine: JSONObject) {
+        c.title(s(R.string.req_mine))
+        val list = mine.optJSONArray("requests")
+        val all = (0 until (list?.length() ?: 0)).mapNotNull { list?.optJSONObject(it) }
+        if (all.isEmpty()) c.text(s(R.string.req_none), true)
+        all.forEach { q ->
+            val kind = if (q.optString("kind") == "project") R.string.req_kind_project else R.string.req_kind_access
+            val state = when (q.optString("state")) {
+                "accepted" -> R.string.req_st_accepted
+                "refused" -> R.string.req_st_refused
+                "failed" -> R.string.req_st_failed
+                else -> R.string.req_st_waiting
+            }
+            c.text(s(kind) + " " + q.optString("name") + " · " + s(state))
+            c.text(q.optString("date").take(10), true)
+        }
+    }
+
+    private fun newProject(c: Column) {
+        c.title(s(R.string.req_newlink))
+        val name = c.field(R.string.req_new_name)
+        val about = c.field(R.string.req_new_about, type = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
+        val kinds = listOf("private", "protected", "public")
+        val who = c.choice(listOf(s(R.string.req_vis_private), s(R.string.req_vis_group), s(R.string.req_vis_public)))
+        c.button(R.string.req_new_send) {
+            val body = JSONObject().put("name", name.text.toString().trim()).put("description", about.text.toString())
+                .put("visibility", kinds[who.selectedItemPosition.coerceAtLeast(0)])
+            thread {
+                val error = try {
+                    api.post("/api/request/new-project", body)
+                    null
+                } catch (e: IOException) {
+                    e.message ?: ""
+                }
+                activity.runOnUiThread {
+                    val said = when (error) {
+                        null -> s(R.string.req_new_sent)
+                        "name", "reserved" -> s(R.string.req_badname)
+                        "taken" -> s(R.string.req_taken)
+                        else -> s(R.string.req_fail) + " " + error
+                    }
+                    MaterialAlertDialogBuilder(activity).setMessage(said).setPositiveButton(R.string.adm_ok, null).show()
+                    if (error == null) load("")
+                }
+            }
+        }
     }
 
     private fun request(project: String) {
