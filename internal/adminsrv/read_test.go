@@ -131,7 +131,8 @@ func TestReadingAProject(t *testing.T) {
 	one := read(admin, "ticket", "&id="+id, 200)
 	has(one, "avant mars")
 	lacks(one, "cache@example.org", "private_contact")
-	has(read(admin, "forum", "", 200), `"threads":[]`)
+	// the apps offer "New thread" and the reply box from what the answer says they may do
+	has(read(admin, "forum", "", 200), `"threads":[]`, `"forum_post":true`)
 	// a hostile name is only a name
 	read(admin, "page", "&name="+url.QueryEscape("x' OR 1=1 --"), 404)
 	read(admin, "file", "&ref="+url.QueryEscape("'); DROP TABLE user; --")+"&name=logo.bin", 404)

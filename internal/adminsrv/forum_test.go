@@ -120,6 +120,10 @@ func TestForumAct(t *testing.T) {
 	ok(save("boss", `"title":"Sujet","text":"Ouverture"`))
 	_, out := call("boss", "GET", "/api/repo/forum?project=sviatlana", "")
 	thread = out["threads"].([]any)[0].(map[string]any)["id"].(string)
+	// the reply box of the apps is offered from the thread's own answer
+	if _, t_ := call("boss", "GET", "/api/repo/thread?project=sviatlana&id="+thread, ""); t_["can"].(map[string]any)["forum_post"] != true {
+		t.Error("no right to post said with the thread", t_["can"])
+	}
 	first := posts("boss")[0]
 	if !can(first, "edit") || !can(first, "delete") || can(first, "approve") {
 		t.Fatal("own post", first)

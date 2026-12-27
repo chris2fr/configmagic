@@ -863,9 +863,13 @@ func (s *Server) readRoutes(mux *http.ServeMux) {
 			case "forum":
 				var list []map[string]any
 				list, err = r.forum()
-				out = map[string]any{"threads": list}
+				out = map[string]any{"threads": list, "can": may}
 			case "thread":
-				out, err = r.thread(q.Get("id"))
+				var t map[string]any
+				if t, err = r.thread(q.Get("id")); err == nil {
+					t["can"] = may
+					out = t
+				}
 			case "chat":
 				var list []chatMessage
 				list, err = r.chat()
