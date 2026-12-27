@@ -127,7 +127,7 @@ En la puerta principal, `/` lista lo que el visitante puede ver, en las pestaña
 
 **Dónde se ve cada uno en las aplicaciones.** La pantalla de inicio del escritorio tiene las pestañas **Público**, **Grupo** y **Privado** (las dos últimas tras iniciar sesión), la aplicación Android las mismas sin **Local**, y un proyecto abierto dice cuál es bajo su nombre. Un proyecto protegido en el que no está aparece en **Grupo** con un botón para pedir entrar.
 
-**Leer sin iniciar sesión.** `/public/` y `/api/public` listan los proyectos que alguien ha *publicado*: `nobody` tiene exactamente esos permisos de lectura y `anonymous` ninguno. Un repositorio legible solo porque Fossil lo hizo así no aparece, aunque Fossil deja leerlo hasta que se haga privado o se mantenga público en la página de administración.
+**Leer sin iniciar sesión.** `/hub/public/` y `/api/public` listan los proyectos que alguien ha *publicado*: `nobody` tiene exactamente esos permisos de lectura y `anonymous` ninguno. Un repositorio legible solo porque Fossil lo hizo así no aparece, aunque Fossil deja leerlo hasta que se haga privado o se mantenga público en la página de administración.
 
 ## Un repositorio abierto a todos
 

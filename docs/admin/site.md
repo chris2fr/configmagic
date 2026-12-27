@@ -128,7 +128,7 @@ On the front door, `/` lists what the visitor may see: for someone who is not si
 
 **Where each shows in the apps.** The desktop start screen has the tabs **Public**, **Protected** and **Private** (the last two once signed in), the Android app the same without **Local**, and an open project says which it is under its name. A protected project you are not on appears in **Protected** with a button to ask to join.
 
-**Read without signing in.** `/public/` and `/api/public` list the projects somebody *published*: `nobody` holds exactly those read rights and `anonymous` nothing. A repository that is readable only because plain Fossil made it so is not listed there, though Fossil itself lets anyone read it until it is made private or kept public on the administration page.
+**Read without signing in.** `/hub/public/` and `/api/public` list the projects somebody *published*: `nobody` holds exactly those read rights and `anonymous` nothing. A repository that is readable only because plain Fossil made it so is not listed there, though Fossil itself lets anyone read it until it is made private or kept public on the administration page.
 
 ## A repository open to everyone
 

@@ -133,8 +133,22 @@ func (s *Server) HubHandler(console http.Handler) (http.Handler, error) {
 	if err != nil {
 		return nil, err
 	}
-	mux.Handle(PublicPrefix+"/", s.publicHandler(bin))
+	mux.Handle(PublicPrefix+"/", s.hubKind(front, Public, s.publicHandler(bin, PublicPrefix)))
 	mux.HandleFunc(PublicPrefix, to(PublicPrefix+"/", http.StatusMovedPermanently))
+	for _, kind := range []string{Protected, Private} {
+		mux.Handle("/hub/"+kind+"/", s.hubKind(front, kind, http.NotFoundHandler()))
+		mux.HandleFunc("/hub/"+kind, to("/hub/"+kind+"/", http.StatusMovedPermanently))
+	}
+	// a browser goes on to the new address; a clone made from the earlier one still syncs
+	earlier := s.publicHandler(bin, earlierPublic)
+	mux.HandleFunc(earlierPublic+"/", func(w http.ResponseWriter, r *http.Request) {
+		if browses(r) {
+			forward(w, r, "/hub"+r.URL.EscapedPath())
+			return
+		}
+		earlier.ServeHTTP(w, r)
+	})
+	mux.HandleFunc(earlierPublic, to(PublicPrefix+"/", http.StatusFound))
 	mux.Handle("/www/", s.wwwRoot())
 	mux.HandleFunc("/static/", s.siteStatic)
 	mux.HandleFunc("/www", to("/www/", http.StatusMovedPermanently))
@@ -159,6 +173,29 @@ func (s *Server) HubHandler(console http.Handler) (http.Handler, error) {
 	s.hubProjectRoutes(mux, bin)
 	mux.Handle("/", s.hubRoot(front))
 	return branded(s.cfg.Brand, friendly404(s.notFound, s.apiAddresses(console != nil, mux))), nil
+}
+
+// hubKind is /hub/<kind>/: the Hub's front page at the tab of that kind of project, for
+// somebody signed in. A visitor has the public list, and signs in for the others. under
+// serves what lies beneath the address.
+func (s *Server) hubKind(front http.Handler, kind string, under http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/hub/"+kind+"/" {
+			under.ServeHTTP(w, r)
+			return
+		}
+		if _, signed := s.identity(r); !signed {
+			if kind == Public {
+				under.ServeHTTP(w, r)
+				return
+			}
+			s.signInFirst(w, r)
+			return
+		}
+		r2 := r.Clone(r.Context())
+		r2.URL.Path, r2.URL.RawPath, r2.URL.RawQuery = "/", "", "tab="+kind
+		front.ServeHTTP(w, r2)
+	})
 }
 
 // appPage is /app/: the desktop app's interface for the projects on this hub.

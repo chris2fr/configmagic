@@ -226,7 +226,7 @@ func TestHubPaths(t *testing.T) {
 		}
 	}
 	// the front page has the desktop's tabs; a visitor has no private one
-	if w := get("/hub/?tab=private", "boss@example.org"); w.Code != 200 || !strings.Contains(w.Body.String(), `<a href="/?tab=private" aria-current="page">Private</a>`) || !strings.Contains(w.Body.String(), `href="/f/essai/"`) {
+	if w := get("/hub/?tab=private", "boss@example.org"); w.Code != 200 || !strings.Contains(w.Body.String(), `<a href="/hub/private/" aria-current="page">Private</a>`) || !strings.Contains(w.Body.String(), `href="/f/essai/"`) {
 		t.Errorf("private tab: %d %.300s", w.Code, w.Body.String())
 	}
 	if w := get("/hub/?tab=public", "boss@example.org"); strings.Contains(w.Body.String(), `href="/f/essai/"`) || !strings.Contains(w.Body.String(), "None yet.") {
@@ -241,27 +241,39 @@ func TestHubPaths(t *testing.T) {
 	if w.Code != http.StatusUnauthorized {
 		t.Errorf("/ for a program: %d", w.Code)
 	}
-	// /public/: only what somebody published, read only
-	if w := get("/public/", ""); w.Code != 200 || strings.Contains(w.Body.String(), "essai") {
+	// /hub/public/: only what somebody published, read only
+	if w := get("/hub/public/", ""); w.Code != 200 || strings.Contains(w.Body.String(), "essai") {
 		t.Errorf("private project listed: %d %.300s", w.Code, w.Body.String())
 	}
-	if w := get("/public/essai/home", "boss@example.org"); w.Code != 404 {
-		t.Errorf("private project read through /public/: %d", w.Code)
+	if w := get("/hub/public/essai/home", "boss@example.org"); w.Code != 404 {
+		t.Errorf("private project read through /hub/public/: %d", w.Code)
 	}
 	if out, err := exec.Command(bin, "user", "capabilities", "nobody", "gjhorz", "-R", filepath.Join(repos, "essai.fossil")).CombinedOutput(); err != nil {
 		t.Fatalf("%v %s", err, out)
 	}
 	time.Sleep(5100 * time.Millisecond) // rights are remembered that long
-	if w := get("/public/", ""); w.Code != 200 || !strings.Contains(w.Body.String(), `href="/public/essai/"`) {
+	if w := get("/hub/public/", ""); w.Code != 200 || !strings.Contains(w.Body.String(), `href="/hub/public/essai/"`) {
 		t.Errorf("published project not listed: %d %.300s", w.Code, w.Body.String())
 	}
-	if w := get("/public/essai/home", "boss@example.org"); w.Code != 200 || strings.Contains(w.Body.String(), "boss@example.org") {
-		t.Errorf("/public/ must read as nobody: %d %.300s", w.Code, w.Body.String())
+	if w := get("/hub/public/essai/home", "boss@example.org"); w.Code != 200 || strings.Contains(w.Body.String(), "boss@example.org") {
+		t.Errorf("/hub/hub/public/ must read as nobody: %d %.300s", w.Code, w.Body.String())
 	}
-	for _, p := range []string{"/public/essai/login", "/public/essai/setup"} {
+	for _, p := range []string{"/hub/public/essai/login", "/hub/public/essai/setup"} {
 		if w := get(p, ""); w.Code != 403 {
 			t.Errorf("%s: %d, want 403", p, w.Code)
 		}
+	}
+	// the earlier address still answers a program
+	if w := get("/public/essai/home", ""); w.Code != 302 || w.Header().Get("Location") != "/hub/public/essai/home" {
+		t.Errorf("/public/ in a browser: %d %s", w.Code, w.Header().Get("Location"))
+	}
+	for _, kind := range []string{"public", "protected", "private"} {
+		if w := get("/hub/"+kind+"/", "boss@example.org"); w.Code != 200 || !strings.Contains(w.Body.String(), `href="/hub/private/"`) {
+			t.Errorf("/hub/%s/: %d", kind, w.Code)
+		}
+	}
+	if w := get("/hub/private/", ""); w.Code != 401 {
+		t.Errorf("/hub/private/ to a visitor: %d", w.Code)
 	}
 }
 

@@ -316,6 +316,9 @@ func (s *Server) hubListing(lang, email string, list []DirectoryEntry, asked, at
 		b.WriteString(`<p><a class="big" href="/app/">` + words["here"] + `</a></p>`)
 		b.WriteString(`<p><a href="/admin/">Admin</a> · <a href="/admin/app">` + words["access"] + `</a></p>`)
 	}
+	if s.hub && at == "/" {
+		at = hubTabs
+	}
 	b.WriteString(kindTabs(words, tabs, tab, at))
 	for _, p := range of[tab] {
 		name := s.urlName(p.Name)
@@ -373,6 +376,8 @@ func byKind(email string, list []DirectoryEntry, asked string) (map[string][]Dir
 	return of, tabs, tab
 }
 
+const hubTabs = "/hub/"
+
 // kindTabs is the row of tabs, and the line saying what the open one holds.
 func kindTabs(words map[string]string, tabs []string, tab, at string) string {
 	var b strings.Builder
@@ -382,7 +387,11 @@ func kindTabs(words map[string]string, tabs []string, tab, at string) string {
 		if v == tab {
 			cur = ` aria-current="page"`
 		}
-		b.WriteString(`<a href="` + at + `?tab=` + v + `"` + cur + `>` + words[v] + `</a>`)
+		href := at + "?tab=" + v
+		if at == hubTabs { // on the Hub each kind has an address of its own
+			href = at + v + "/"
+		}
+		b.WriteString(`<a href="` + href + `"` + cur + `>` + words[v] + `</a>`)
 	}
 	b.WriteString(`</nav><p class="muted">` + words["h"+tab] + `</p><ul class="list">`)
 	return b.String()

@@ -29,7 +29,7 @@ wget -qO- https://www.configmagic.com/install.sh | sh
 
 | You have… | Use |
 |---|---|
-| Only a browser | [The Hub](https://configmagic.com/hub/), or [the public projects](https://configmagic.com/public/) without signing in |
+| Only a browser | [The Hub](https://configmagic.com/hub/), or [the public projects](https://configmagic.com/hub/public/) without signing in |
 | A computer | The [desktop app](start/app.md), the [command line](cli.md), or the [VS Code extension](start/vscode.md) |
 | A phone | The [Android app](start/phone.md) |
 | People to manage | The [administration pages](admin/site.md) |
@@ -39,4 +39,4 @@ wget -qO- https://www.configmagic.com/install.sh | sh
 
 A project is **Local** (on your computer), or on the Hub as **Public**, **Protected** or **Private**: [what each means](projects.md).
 
-See the [public projects](https://configmagic.com/public/), or sign in to [configmagic.com](https://configmagic.com/hub/) for yours.
+See the [public projects](https://configmagic.com/hub/public/), or sign in to [configmagic.com](https://configmagic.com/hub/) for yours.

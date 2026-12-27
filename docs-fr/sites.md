@@ -8,7 +8,7 @@ Le serveur, `configmagic.com`, est un seul programme, `configmagic-hub` ([le pro
 |---|---|---|
 | [www.configmagic.com](https://www.configmagic.com/) | Cette documentation, construite avec MkDocs (le hub la sert aussi, à `/www/`, ou [un site fait des fichiers du projet propre au Hub](admin/server.md#site-project)) | Tout le monde |
 | [configmagic.com](https://configmagic.com/hub/) | La liste de vos projets ; chacun est à `/f/<nom>/` | Les personnes ayant accès à un projet |
-| [configmagic.com/public/](https://configmagic.com/public/) | Les projets que tout le monde peut lire, sans connexion | Tout le monde |
+| [configmagic.com/hub/public/](https://configmagic.com/hub/public/) | Les projets que tout le monde peut lire, sans connexion | Tout le monde |
 | `configmagic.com/admin` | L’[administration](admin/site.md) : comptes, e-mails autorisés, demandes de permissions et habillages, pour chaque projet | Les administrateurs de projet |
 | `configmagic.com/admin/app` | Demander l’accès à un projet, ou un nouveau projet | Toute personne connectée |
 | `configmagic.com/console/` | Modifier les fichiers d’un projet dans un navigateur, sur une copie de travail commune à ceux qui peuvent y écrire ; elle reprend toutes les 15 minutes les validations des autres quand elle n’a rien de non validé | Les personnes qui peuvent écrire dans un projet |

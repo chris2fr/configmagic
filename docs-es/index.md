@@ -29,7 +29,7 @@ wget -qO- https://www.configmagic.com/install.sh | sh
 
 | Si tiene… | Use |
 |---|---|
-| Solo un navegador | [El Hub](https://configmagic.com/hub/), o [los proyectos públicos](https://configmagic.com/public/) sin iniciar sesión |
+| Solo un navegador | [El Hub](https://configmagic.com/hub/), o [los proyectos públicos](https://configmagic.com/hub/public/) sin iniciar sesión |
 | Un ordenador | La [aplicación de escritorio](start/app.md), la [línea de órdenes](cli.md) o la [extensión de VS Code](start/vscode.md) |
 | Un teléfono | La [aplicación Android](start/phone.md) |
 | Personas que gestionar | Las [páginas de administración](admin/site.md) |
@@ -39,4 +39,4 @@ wget -qO- https://www.configmagic.com/install.sh | sh
 
 Un proyecto es **Local** (en su ordenador), o está en el Hub como **Público**, **Protegido** o **Privado**: [qué significa cada uno](projects.md).
 
-Vea los [proyectos públicos](https://configmagic.com/public/), o inicie sesión en [configmagic.com](https://configmagic.com/hub/) para ver los suyos.
+Vea los [proyectos públicos](https://configmagic.com/hub/public/), o inicie sesión en [configmagic.com](https://configmagic.com/hub/) para ver los suyos.

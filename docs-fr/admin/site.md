@@ -124,7 +124,7 @@ Sur la porte d’entrée, `/` liste ce que la personne peut voir : pour qui n’
 
 **Où chacun paraît dans les applications.** L’écran d’accueil du bureau a les onglets **Publics**, **Protégés** et **Privés** (les deux derniers une fois connecté), l’application Android les mêmes sans **Locaux**, et un projet ouvert dit ce qu’il est sous son nom. Un projet protégé dont vous n’êtes pas paraît dans **Protégés** avec un bouton pour demander à y entrer.
 
-**Lire sans se connecter.** `/public/` et `/api/public` listent les projets que quelqu’un a *publiés* : `nobody` a exactement ces droits de lecture et `anonymous` rien. Un dépôt lisible seulement parce que Fossil seul l’a fait ainsi n’y est pas listé, bien que Fossil laisse tout le monde le lire tant qu’il n’est pas rendu privé ou laissé public sur la page d’administration.
+**Lire sans se connecter.** `/hub/public/` et `/api/public` listent les projets que quelqu’un a *publiés* : `nobody` a exactement ces droits de lecture et `anonymous` rien. Un dépôt lisible seulement parce que Fossil seul l’a fait ainsi n’y est pas listé, bien que Fossil laisse tout le monde le lire tant qu’il n’est pas rendu privé ou laissé public sur la page d’administration.
 
 ## Un dépôt ouvert à tout le monde
 
