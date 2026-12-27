@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="242 288 168 98" role="img" aria-labelledby="t"><title id="t">The mouse: you, the user</title><defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8fd3ff"></stop><stop offset="0.7" stop-color="#d6f0ff"></stop><stop offset="1" stop-color="#fff4cf"></stop>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff6c2" stop-opacity=".95"></stop><stop offset="1" stop-color="#ffd54a" stop-opacity="0"></stop>
+    </radialGradient>
+    <clipPath id="card"><rect width="512" height="512" rx="104"></rect></clipPath>
+  </defs><g transform="translate(0 -22)"><g transform="translate(330 368)">
+      <!-- tail -->
+      <path d="M-44 6 Q-70 -4 -66 -30 Q-62 -46 -78 -48" stroke="#ff9db8" stroke-width="5" fill="none" stroke-linecap="round"></path>
+      <!-- legs -->
+      <g stroke="#6a6f80" stroke-width="5" stroke-linecap="round">
+        <path d="M-22 14 l-14 12 M-8 16 l-4 14 M14 16 l10 14 M26 12 l14 8"></path>
+      </g>
+      <!-- body -->
+      <ellipse cx="0" cy="0" rx="40" ry="24" fill="#cfd4e2" stroke="#3a3d55" stroke-width="3.2"></ellipse>
+      <ellipse cx="2" cy="10" rx="28" ry="12" fill="#eef0f7"></ellipse>
+      <!-- head, looking back at the cat -->
+      <ellipse cx="38" cy="-4" rx="20" ry="16" fill="#cfd4e2" stroke="#3a3d55" stroke-width="3.2"></ellipse>
+      <circle cx="26" cy="-22" r="13" fill="#ff9db8" stroke="#3a3d55" stroke-width="3.2"></circle>
+      <circle cx="26" cy="-22" r="6" fill="#ffd1df"></circle>
+      <circle cx="56" cy="2" r="4.2" fill="#ff7aa2" stroke="#3a3d55" stroke-width="2"></circle>
+      <!-- eyes wide, brows up -->
+      <circle cx="42" cy="-9" r="6.5" fill="#fff" stroke="#3a3d55" stroke-width="2.2"></circle>
+      <circle cx="40" cy="-9" r="3" fill="#2a2640"></circle>
+      <path d="M36 -19 q6 -6 12 -2" stroke="#3a3d55" stroke-width="2.4" fill="none" stroke-linecap="round"></path>
+      <path d="M48 8 q4 3 8 0" stroke="#3a3d55" stroke-width="2.2" fill="none" stroke-linecap="round"></path>
+      <g stroke="#3a3d55" stroke-width="1.6" stroke-linecap="round"><path d="M56 4 l14 -3 M56 6 l14 4"></path></g>
+      <path d="M-4 -34 q3 6 0 8 q-4 -2 0 -8z" fill="#bfe9ff"></path>
+    </g></g></svg>

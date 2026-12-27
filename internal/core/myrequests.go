@@ -9,7 +9,7 @@ import (
 
 // MyRequest is something the person asked of the Hub, and where it stands.
 type MyRequest struct {
-	Kind  string `json:"kind"`  // "access" or "project"
+	Kind  string `json:"kind"` // "access" or "project"
 	Name  string `json:"name"`
 	State string `json:"state"` // "waiting", "accepted", "refused" or "failed"
 	Date  string `json:"date"`

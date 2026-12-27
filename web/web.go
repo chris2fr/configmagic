@@ -7,6 +7,8 @@ import (
 	"encoding/json"
 	"io/fs"
 	"testing/fstest"
+
+	"github.com/chris2fr/configmagic/internal/pagestyle"
 )
 
 //go:embed index.html admin.html admin-icon.svg hubapp.js console.html request.html vendor/markdown-it.min.js i18n/fr.json i18n/ru.json i18n/ar.json i18n/es.json i18n/errors.fr.json i18n/errors.ru.json i18n/errors.ar.json i18n/errors.es.json
@@ -53,6 +55,7 @@ var Index = func() []byte {
 	page = bytes.Replace(page, []byte("/*errors*/{}"), e, 1)
 	// the Markdown parser travels in the page: it is one file everywhere, and nothing is fetched
 	lib, _ := assets.ReadFile("vendor/markdown-it.min.js")
+	page = bytes.Replace(page, []byte("/*animals*/"), []byte(animalStyle()), 1)
 	return bytes.Replace(page, []byte("/*markdown-it*/"), lib, 1)
 }()
 
@@ -77,4 +80,24 @@ var FS fs.FS = fstest.MapFS{
 	"admin.html":     {Data: Admin},
 	"admin-icon.svg": {Data: AdminIcon},
 	"request.html":   {Data: Request},
+}
+
+// animalStyle gives each view of the app its animal, as pagestyle gives each page: the cat
+// with the projects, the mouse where one asks, the dog with one's account and the rights.
+// The start screen has all four already.
+func animalStyle() string {
+	at := func(who string) string { return `url("` + pagestyle.AnimalURL(who) + `")` }
+	return `.page::after,body:has(#side[hidden]) #view::after{content:"";display:block;height:34px;margin-top:1.5rem;opacity:.75;pointer-events:none;background:` +
+		at(pagestyle.Cat) + ` right center/contain no-repeat}[dir=rtl] .page::after,[dir=rtl] #view::after{background-position:left center}` +
+		`#page-requests::after{background-image:` + at(pagestyle.Mouse) + `}#page-signin::after{background-image:` + at(pagestyle.Dog) + `}` +
+		`@media print{.page::after,#view::after{display:none!important}}`
+}
+
+// Each of the other pages says where its animal goes.
+func init() {
+	for _, page := range []*[]byte{&Admin, &Request, &Console} {
+		for _, who := range []string{pagestyle.Dog, pagestyle.Mouse, pagestyle.Cat} {
+			*page = bytes.Replace(*page, []byte("<!--animal:"+who+"-->"), []byte(pagestyle.Animal(who)), 1)
+		}
+	}
 }
