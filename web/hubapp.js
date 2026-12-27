@@ -54,6 +54,8 @@
   const whoami = () => who || (who = api('whoami').then(({ status, data }) => {
     if (status === 401) return { email: '', global: false, projects: [] };
     if (status !== 200) throw new Error(data.error || 'the server refused the request');
+    // the project's gear leads to its console, for those who may write there
+    window.hubConsole = name => (data.consoles || {})[name];
     return data;
   }).catch(e => { who = null; throw e; }));
   const list = async () => {

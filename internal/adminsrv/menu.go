@@ -158,7 +158,7 @@ func (s *Server) appLanding(w http.ResponseWriter, r *http.Request) {
 				// the installed app: the project's copy on this computer, cloned if there is none yet
 				` · <a href="configmagic://` + html.EscapeString(host+"/f/"+path) + `">` + t["local"] + `</a>`)
 			if s.console && (e.Role == "contributor" || e.Role == "administrator") {
-				b.WriteString(` · <a href="/console/` + path + `">Console</a>`)
+				b.WriteString(` · <a href="/app/` + path + `/console">Console</a>`)
 			}
 			if e.Role == "administrator" {
 				b.WriteString(` · <a href="` + html.EscapeString(s.adminPath(name)) + `">Project Admin</a>`)

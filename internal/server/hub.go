@@ -122,7 +122,7 @@ func NewHubService(prog string, args []string, out, errOut io.Writer) (*HubServi
 		fs.BoolVar(&local, "localhost", local, "debugging on this machine only: HTTPS with a self-signed certificate, sign-in by a printed link, everything in one folder")
 		fs.String("localhost-dir", "", "the folder of --localhost (default: in your configuration folder)")
 		fs.StringVar(&www, "www-dir", "", "a built static site to serve at /www/, without signing in")
-		fs.StringVar(&consoleState, "console-state-dir", "", "turns the console on at /console/: the folder it keeps its working copies in")
+		fs.StringVar(&consoleState, "console-state-dir", "", "turns the console on, at /app/<project>/console: the folder it keeps its working copies in")
 		fs.StringVar(&websites, "website-origin", "", "websites that show the signed-in person and their projects, such as https://www.example.org (comma-separated; same registered domain as the hub)")
 		fs.StringVar(&public, "public-url", "", "the address people reach the hub at, such as https://hub.example.org (told to the apps and used in refusals)")
 		fs.StringVar(&root, "root-folder", "", "a folder of --repos whose projects are served at /f/<name> (new projects are made there)")
@@ -222,7 +222,7 @@ func NewHubService(prog string, args []string, out, errOut io.Writer) (*HubServi
 		}
 		cfg.FrontHTTPS = cfg.FrontHTTPS || strings.HasPrefix(public, "https://")
 		if consoleState != "" && len(cfg.ConsoleURLs) == 0 {
-			cfg.ConsoleURLs = []string{"*=" + public + "/console/*"}
+			cfg.ConsoleURLs = []string{"*=" + public + "/app/*/console"}
 		}
 	}
 	return &HubService{cfg: cfg, consoleState: consoleState, listen: listen, out: out, errOut: errOut, local: signIn, cert: cert, certFile: certFile}, nil

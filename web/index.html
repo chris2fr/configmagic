@@ -2597,6 +2597,8 @@ function gearItems() {
   if ($('psettings') && !window.hubCalls) items.push(['Project Settings', () => projectSettings('project')]);
   // in the Hub's own app the page is on the same site: go there, and its links lead back
   if (at && base.can && base.can.admin) items.push(['Project Admin', () => window.hubCalls ? location.assign(at) : $('pstab-hub') ? projectSettings('hub') : openURL(at)]);
+  const console_ = window.hubConsole && window.hubConsole(base.server);
+  if (console_) items.push(['Console', () => location.assign(console_)]);
   // on the Hub's own /app/: hand this project to the app installed on the device
   if (window.hubCalls && at) items.push(['Open in the ConfigMagic app', () => { location.href = 'configmagic://' + remote.replace(/^https?:\/\//, '').replace(/\/*$/, '/'); }]);
   if (!items.length && remote) items.push(['Open Remote Fossil UI', () => openURL(remote)]);

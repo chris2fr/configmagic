@@ -319,15 +319,19 @@ func TestHubConsole(t *testing.T) {
 			t.Fatalf("%d, wanted %d holding %q\n%.400s", w.Code, code, holds, w.Body.String())
 		}
 	}
-	check(do("GET", "/console/", "boss@example.org", ""), 200, `<base href="/console/">`)
-	check(do("GET", "/console/essai", "boss@example.org", ""), 200, `<base href="/console/">`)
-	check(do("GET", "/console/", "", ""), 401, "")
+	check(do("GET", "/app/essai/console", "boss@example.org", ""), 200, `<meta name="cm-project" content="essai">`)
+	check(do("GET", "/hub/console", "boss@example.org", ""), 200, `<meta name="cm-project" content="hub">`)
+	check(do("GET", "/app/essai/console", "", ""), 401, "")
+	// the earlier addresses lead there
+	check(do("GET", "/console/", "boss@example.org", ""), 302, "/app/")
+	check(do("GET", "/console/essai", "boss@example.org", ""), 302, "/app/essai/console")
+	check(do("GET", "/console/api/projects", "", ""), 401, "")
 	check(do("GET", "/console/api/projects", "boss@example.org", ""), 200, `"admin":"https://hub.example.org/app/essai/admin/"`)
 	check(do("POST", "/console/api/open", "boss@example.org", `{"project":"essai","area":"shared"}`), 200, "")
 	check(do("POST", "/console/api/save", "boss@example.org", `{"project":"essai","area":"shared","path":"note.txt","text":"one","base":""}`), 200, "")
 	check(do("GET", "/console/api/files?project=essai&area=shared", "boss@example.org", ""), 200, "note.txt")
-	check(do("GET", "/admin/api/whoami", "boss@example.org", ""), 200, `"essai":"https://hub.example.org/console/essai"`)
-	check(do("GET", "/hub/", "boss@example.org", ""), 200, `href="/console/"`)
+	check(do("GET", "/admin/api/whoami", "boss@example.org", ""), 200, `"essai":"https://hub.example.org/app/essai/console"`)
+	check(do("GET", "/app/", "boss@example.org", ""), 200, `href="/app/essai/console">Console</a>`)
 }
 
 // Projects in the root folder are at /f/<name>; a new one is asked for, made and then opened.

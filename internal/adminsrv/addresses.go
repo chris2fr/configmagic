@@ -36,9 +36,13 @@ func (s *Server) adminPath(name string) string {
 
 // appOrAdmin serves /app/<name>/admin/, the administration of one project, and leaves the
 // rest of /app/ to the app. admin is the handler of /admin/, whose page and API it is.
-func (s *Server) appOrAdmin(admin http.Handler) http.HandlerFunc {
+func (s *Server) appOrAdmin(admin, console http.Handler) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		path := strings.Trim(strings.TrimPrefix(r.URL.Path, "/app/"), "/")
+		if n, v := strings.CutSuffix(path, "/console"); v && console != nil && !s.isProject(path) && projectPage("/"+n) && s.isProject(n) {
+			s.consolePage(console, s.fullName(n))(w, r)
+			return
+		}
 		name, ok := strings.CutSuffix(path, "/admin")
 		// downloads are content, handled in the project itself
 		if n, v := strings.CutSuffix(path, "/admin/downloads"); v && !s.isProject(path) && projectPage("/"+n) {

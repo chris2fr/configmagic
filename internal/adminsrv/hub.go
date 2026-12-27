@@ -20,7 +20,7 @@ import (
 // ConfigMagic Hub: every part of the server behind one address. The front door answers at the
 // root (the list of projects) and Fossil itself at /f/<project>/; the administration site,
 // with the requests for access, is under /admin/ (one project: /admin/p/<project>, asking:
-// /admin/app); the console, where it is turned on, under /console/<project>. One sign-in
+// /admin/app); the console, where it is turned on, at /app/<project>/console. One sign-in
 // covers them all.
 
 // FossilPrefix is where the hub serves the projects themselves.
@@ -114,10 +114,14 @@ func (s *Server) HubHandler(console http.Handler) (http.Handler, error) {
 	mux.HandleFunc("/hub-admin/", func(w http.ResponseWriter, r *http.Request) { // its address while being built
 		forward(w, r, "/hub/admin/"+strings.TrimPrefix(r.URL.EscapedPath(), "/hub-admin/"))
 	})
-	mux.HandleFunc("/app/", s.appOrAdmin(inner))
+	mux.HandleFunc("/app/", s.appOrAdmin(inner, console))
 	mux.HandleFunc("/app", to("/app/", http.StatusMovedPermanently))
 	if console != nil {
-		mux.Handle("/console/", s.hubSection("/console", console, projectPageOrRoot, nil))
+		mux.Handle("/console/", s.earlierConsole(s.hubSection("/console", console, projectPageOrRoot, nil)))
+		if s.hubProject() != "" {
+			mux.HandleFunc("/hub/console", s.consolePage(console, s.hubProject()))
+			mux.HandleFunc("/hub/console/{$}", s.consolePage(console, s.hubProject()))
+		}
 		mux.HandleFunc("/console", to("/console/", http.StatusMovedPermanently))
 	}
 	// shorter and earlier addresses of the same pages
