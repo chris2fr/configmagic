@@ -60,7 +60,7 @@ for(const l of LG)if($(l))$(l).onclick=()=>{lang=l;document.cookie="lang="+l+";p
 let projects=[];
 const isNew=location.pathname.endsWith("/new");
 // on the hub this page is part of the administration site, at permissions
-if(/\/admin\/permissions(\/|$)/.test(location.pathname))document.querySelector('[data-i="back"]').href="permissions";
+if(/\/admin\/(permissions|app\/new)(\/|$)/.test(location.pathname))document.querySelector('[data-i="back"]').href="permissions";
 const keyType=v=>v.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,"-").replace(/[^a-z0-9._-]/g,"");
 if(isNew){const p=new URLSearchParams(location.search);document.getElementById("npn").value=keyType(p.get("project")||"").slice(0,32);document.getElementById("npt").value=(p.get("title")||"").slice(0,128);document.getElementById("npd").value=(p.get("description")||"").slice(0,300)}
 function newProject(){document.title=t("newlink");document.querySelector('[data-i="title"]').textContent=t("newlink");$("f").hidden=$("all").hidden=$("newp").hidden=true;$("back").hidden=false;

@@ -118,7 +118,7 @@
     },
     socketoffer: async () => ({ offered: false }),
     openurl: async p => open(p.url),
-    requestopen: async () => open('/admin/permissions/new'),
+    requestopen: async () => open('/admin/app/new'),
     baseinfo: async p => {
       const found = projects.find(x => x.path === p.server);
       return { remote: found ? found.url : '', local: false };

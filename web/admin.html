@@ -194,7 +194,7 @@ function viewPath(v){return inApp?"/app/"+(proj.value?proj.value.split("/").map(
 function showView(v){view=v;document.querySelectorAll("[data-view]").forEach(e=>e.hidden=e.dataset.view!==v);viewbar.querySelectorAll("a[data-v]").forEach(a=>{a.href=viewPath(a.dataset.v);a.setAttribute("aria-current",a.dataset.v===v?"page":"false")});history.replaceState(null,"",viewPath(v)+location.search)}
 const encodedProj=()=>(proj.value||inApp&&decodeURIComponent(inApp[1])||"").split("/").map(encodeURIComponent).join("/");
 // the other places an administration leads to: each is a page of its own
-function others(){return inApp?[["fossilsetup","/f/"+encodedProj()+"/setup/"]]:[["requests","/admin/permissions"],["newproject","/admin/permissions/new"],["hubsetup","/hub/setup"]]}
+function others(){return inApp?[["fossilsetup","/f/"+encodedProj()+"/setup/"]]:[["requests","/admin/permissions"],["newproject","/admin/app/new"],["hubsetup","/hub/setup"]]}
 function views(){if(!VIEWS.length)return;crumbs.hidden=false;viewbar.hidden=false;if(inApp)projpick.hidden=true;
  viewbar.innerHTML=VIEWS.map(v=>'<a data-v="'+v+'" data-i="'+(inHub&&v==="access"?"vadmins":"v"+v)+'"></a>').join("")+(inHub?' <span id="hubwait" class="badge" hidden></span>':"")+others().map(o=>'<a class="out" data-i="'+o[0]+'" href="'+o[1]+'"></a>').join("");
  viewbar.querySelectorAll("a[data-v]").forEach(a=>a.onclick=e=>{e.preventDefault();showView(a.dataset.v)});showView(view)}

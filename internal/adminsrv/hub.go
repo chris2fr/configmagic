@@ -75,10 +75,11 @@ func (s *Server) HubHandler(console http.Handler) (http.Handler, error) {
 	// one handler for /admin/: it sees paths without the prefix
 	both := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch p := r.URL.Path; {
-		case p == "/permissions" || p == "/permissions/" || p == "/permissions/new":
+		case p == "/permissions" || p == "/permissions/" || p == "/app/new":
 			s.hubRequestPage(w, r, requests)
-		case p == "/permissions/nouveau": // the address the programs ask a new project at
-			to("/admin/permissions/new", http.StatusFound)(w, r)
+		// the earlier addresses of the new-project form, which installed programs still open
+		case p == "/permissions/new" || p == "/permissions/nouveau":
+			to("/admin/app/new", http.StatusFound)(w, r)
 		case p == "/api/request" || strings.HasPrefix(p, "/api/request/"):
 			requests.ServeHTTP(w, r)
 		case strings.HasPrefix(p, "/permissions/api/request"): // apps take the request page's address as their base
@@ -115,8 +116,8 @@ func (s *Server) HubHandler(console http.Handler) (http.Handler, error) {
 		mux.HandleFunc("/console", to("/console/", http.StatusMovedPermanently))
 	}
 	// shorter and earlier addresses of the same pages
-	for from, at := range map[string]string{"/access": "/admin/permissions", "/access/{$}": "/admin/permissions", "/access/new": "/admin/permissions/new", "/access/nouveau": "/admin/permissions/new",
-		"/permissions": "/admin/permissions", "/permissions/{$}": "/admin/permissions", "/admin/access": "/admin/permissions", "/admin/access/{$}": "/admin/permissions", "/admin/access/new": "/admin/permissions/new"} {
+	for from, at := range map[string]string{"/access": "/admin/permissions", "/access/{$}": "/admin/permissions", "/access/new": "/admin/app/new", "/access/nouveau": "/admin/app/new",
+		"/permissions": "/admin/permissions", "/permissions/{$}": "/admin/permissions", "/admin/access": "/admin/permissions", "/admin/access/{$}": "/admin/permissions", "/admin/access/new": "/admin/app/new"} {
 		mux.HandleFunc(from, to(at, http.StatusTemporaryRedirect))
 	}
 	bin, err := core.FossilPath()
@@ -314,7 +315,7 @@ func (s *Server) mayUseHubAdmin(w http.ResponseWriter, r *http.Request, email, r
 func (s *Server) hubRequestPage(w http.ResponseWriter, r *http.Request, requests http.Handler) {
 	r2 := r.Clone(r.Context())
 	r2.URL.Path, r2.URL.RawPath = "/", ""
-	if r.URL.Path == "/permissions/new" {
+	if r.URL.Path == "/app/new" {
 		r2.URL.Path = "/new"
 	}
 	page := &buffered{header: http.Header{}, code: http.StatusOK}
@@ -339,7 +340,7 @@ func (s *Server) frameRequestPage(w http.ResponseWriter, r *http.Request, page *
 		lang, titles = "en", requestTitles["en"]
 	}
 	title := titles[0]
-	if r.URL.Path == "/permissions/new" {
+	if r.URL.Path == "/app/new" {
 		title = titles[1]
 	}
 	email, _ := s.identity(r)
