@@ -330,6 +330,17 @@ body:has(.cm-hubmark) .project-name { color: #c7f0ea; }
 body:has(.cm-hubmark) .mainmenu { background: #0e6f68; }
 body:has(.cm-hubmark) .mainmenu a:hover, body:has(.cm-hubmark) .mainmenu a.active { background: #083f3b; color: #fff; }
 
+/* the Hub's pages, a row under "Hub" */
+body:has(.cm-hubmark) .mainmenu.cm-hubsub { background: #e3f1ef; border-bottom: 1px solid #b7d8d4; }
+body:has(.cm-hubmark) .mainmenu.cm-hubsub a, body:has(.cm-hubmark) .mainmenu.cm-hubsub details.cm-more summary { color: #083f3b; }
+body:has(.cm-hubmark) .mainmenu.cm-hubsub a:hover, body:has(.cm-hubmark) .mainmenu.cm-hubsub a.active { background: #c7e5e1; color: #083f3b; }
+.mainmenu.cm-hubsub details.cm-more > div { background: #e3f1ef; border-color: #b7d8d4; }
+@media (prefers-color-scheme: dark) {
+  body:has(.cm-hubmark) .mainmenu.cm-hubsub { background: #10302d; border-bottom-color: #1d4a45; }
+  body:has(.cm-hubmark) .mainmenu.cm-hubsub a, body:has(.cm-hubmark) .mainmenu.cm-hubsub details.cm-more summary { color: #d5efec; }
+  body:has(.cm-hubmark) .mainmenu.cm-hubsub a:hover, body:has(.cm-hubmark) .mainmenu.cm-hubsub a.active { background: #1d4a45; color: #d5efec; }
+  .mainmenu.cm-hubsub details.cm-more > div { background: #10302d; border-color: #1d4a45; }
+}
 /* the Hub's menu: what only Fossil's pages have, and its Setup, under a gear */
 body:has(.cm-hubmark) .mainmenu.cm-fossilmenu { background: #e3f1ef; border-bottom: 1px solid #b7d8d4; }
 body:has(.cm-hubmark) .mainmenu.cm-fossilmenu a { color: #083f3b; }

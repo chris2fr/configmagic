@@ -13,7 +13,7 @@ import (
 	"github.com/chris2fr/configmagic/internal/pagestyle"
 )
 
-const menuStyle = `<style>nav.hub-menu{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem;max-width:none;background:#0e6f68;border-radius:.5rem;padding:.4rem .5rem;margin-bottom:1rem}nav.hub-menu a,nav.hub-menu b,nav.hub-menu summary{color:#fff;text-decoration:none;font-size:.95rem;font-weight:400;padding:.35rem .75rem;border-radius:4px}nav.hub-menu a:hover,nav.hub-menu a[aria-current],nav.hub-menu b,nav.hub-menu summary:hover{background:#083f3b;color:#fff}nav.hub-menu details{position:relative;margin-inline-start:auto}nav.hub-menu summary{cursor:pointer;list-style:none}nav.hub-menu details>div{position:absolute;inset-inline-end:0;z-index:40;display:flex;flex-direction:column;white-space:nowrap;background:#0e6f68;border:1px solid #083f3b;border-radius:.4rem;padding:.3rem;box-shadow:0 6px 18px rgba(0,0,0,.25)}@media (max-width:40rem){nav.hub-menu a,nav.hub-menu b,nav.hub-menu summary{display:flex;align-items:center;min-height:2.6rem;padding:0 .6rem;font-size:.9rem}}@media print{nav.hub-menu{display:none}}</style>`
+const menuStyle = `<style>nav.hub-menu{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem;max-width:none;background:#0e6f68;border-radius:.5rem;padding:.4rem .5rem;margin-bottom:1rem}nav.hub-menu a,nav.hub-menu b,nav.hub-menu summary{color:#fff;text-decoration:none;font-size:.95rem;font-weight:400;padding:.35rem .75rem;border-radius:4px}nav.hub-menu a:hover,nav.hub-menu a[aria-current],nav.hub-menu b,nav.hub-menu summary:hover{background:#083f3b;color:#fff}nav.hub-menu details{position:relative;margin-inline-start:auto}nav.hub-menu summary{cursor:pointer;list-style:none}nav.hub-menu details>div{position:absolute;inset-inline-end:0;z-index:40;display:flex;flex-direction:column;white-space:nowrap;background:#0e6f68;border:1px solid #083f3b;border-radius:.4rem;padding:.3rem;box-shadow:0 6px 18px rgba(0,0,0,.25)}@media (max-width:40rem){nav.hub-menu a,nav.hub-menu b,nav.hub-menu summary{display:flex;align-items:center;min-height:2.6rem;padding:0 .6rem;font-size:.9rem}}nav.hub-menu.hub-sub{background:#e3f1ef;border-bottom:1px solid #b7d8d4;margin-top:-.75rem}nav.hub-sub a,nav.hub-sub b,nav.hub-sub summary{color:#083f3b}nav.hub-sub a:hover,nav.hub-sub a[aria-current],nav.hub-sub b,nav.hub-sub summary:hover{background:#c7e5e1;color:#083f3b}nav.hub-sub details>div{background:#e3f1ef;border-color:#b7d8d4}@media (prefers-color-scheme:dark){nav.hub-menu.hub-sub{background:#10302d;border-bottom-color:#1d4a45}nav.hub-sub a,nav.hub-sub b,nav.hub-sub summary{color:#d5efec}nav.hub-sub a:hover,nav.hub-sub a[aria-current],nav.hub-sub b,nav.hub-sub summary:hover{background:#1d4a45;color:#d5efec}nav.hub-sub details>div{background:#10302d;border-color:#1d4a45}}@media print{nav.hub-menu{display:none}}</style>`
 
 // Home is a house; the others keep one name in every language.
 var homeWord = map[string]string{"en": "Home", "fr": "Accueil", "es": "Inicio", "ru": "Главная", "ar": "الرئيسية"}
@@ -36,8 +36,7 @@ func (s *Server) hubMenu(path, email, lang string) string {
 		if address == "/www/" {
 			label, named = homeIcon, ` title="`+home+`" aria-label="`+home+`"`
 		}
-		// the projects, under /hub/app/, are "App" in the menu, not "Hub"
-		if path == address || strings.HasPrefix(path, strings.TrimSuffix(address, "/")+"/") && !(address == "/hub/" && strings.HasPrefix(path, "/hub/app/")) {
+		if path == address || strings.HasPrefix(path, strings.TrimSuffix(address, "/")+"/") {
 			if path == address || address == "/www/" {
 				b.WriteString(`<b aria-current="page"` + named + `>` + label + `</b>`)
 			} else { // somewhere under it: marked, and the way back up
@@ -65,6 +64,13 @@ func (s *Server) hubMenu(path, email, lang string) string {
 			}
 		}
 	}
+	b.WriteString(`</nav>`)
+	// the Hub's pages are a row of their own under "Hub", shown when one is there
+	if path != "/hub" && !strings.HasPrefix(path, "/hub/") {
+		return b.String()
+	}
+	b.WriteString(`<nav class="hub-menu hub-sub" aria-label="Hub">`)
+	add("/hub/app/", "Hub Projects")
 	if may.Wiki {
 		add("/hub/wiki", "Hub Wiki")
 	}
@@ -74,11 +80,11 @@ func (s *Server) hubMenu(path, email, lang string) string {
 	if may.Forum {
 		add("/hub/forum", "Hub Forum")
 	}
-	if may.Chat {
-		add("/hub/chat", "Hub Chat")
-	}
 	if email != "" || s.hubProject() != "" && s.visibility(s.hubProject()) == Public {
 		add(HubUI+"/", "Hub Fossil")
+	}
+	if may.Chat {
+		add("/hub/chat", "Hub Chat")
 	}
 	if s.hubProject() != "" && may.Code {
 		add(HubUI+"/dir", "Hub Files")

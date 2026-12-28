@@ -61,6 +61,11 @@ func TestSkinMenus(t *testing.T) {
 	if p := page("/hub/fossil", "CM_HUB=1", "CM_PROJECTS=public alpha"); !strings.Contains(p, "cm-hubmark' hidden") || strings.Contains(p, "class='cm-hubrow'") {
 		t.Error("the Hub's own project")
 	}
+	// the Hub's pages are a row of their own under "Hub"
+	own := page("/hub/fossil", "CM_HUB=1", "CM_PROJECTS=public alpha")
+	if at := strings.Index(own, "cm-hubsub' aria-label='Hub'><a href='/hub/app/'>Hub Projects</a>"); at < 0 || at < strings.Index(own, "href='/hub/'>Hub</a>") {
+		t.Error("no second row for the Hub's pages")
+	}
 	if p := page("/p"); strings.Contains(p, "cm-hubmark' hidden") || strings.Contains(p, "class='cm-hubrow'") {
 		t.Error("a plain Fossil shows the Hub's menu")
 	}
