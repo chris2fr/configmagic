@@ -366,15 +366,20 @@ func (s *Server) writeRoutes(mux *http.ServeMux) {
 			return nil, 403, errors.New("only a global administrator may open a list to everyone or to a whole domain")
 		}
 		list := s.allowedEmails(c.Project)
+		present := false
 		for _, e := range list {
-			if e == c.Email {
-				return map[string]any{"ok": true}, 200, nil
+			present = present || e == c.Email
+		}
+		if !present {
+			if err := s.saveEmails(c.Project, append(list, c.Email)); err != nil {
+				return nil, 500, err
 			}
+			s.audit(actor, c.Project, "email-add", c.Email)
 		}
-		if err := s.saveEmails(c.Project, append(list, c.Email)); err != nil {
-			return nil, 500, err
+		// one person gets their account in Fossil at once; a pattern names nobody in particular
+		if !isWildcard(c.Email) && s.local == nil && !s.ensureAccount(c.Project, c.Email, actor, us) {
+			return nil, 500, errors.New("the address was added, but its account could not be created: create it under Users")
 		}
-		s.audit(actor, c.Project, "email-add", c.Email)
 		return map[string]any{"ok": true}, 200, nil
 	}))
 	mux.HandleFunc("/api/emails/remove", s.post(func(c change, actor string, g bool, us []User) (any, int, error) {

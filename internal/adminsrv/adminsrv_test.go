@@ -186,6 +186,13 @@ func TestEditing(t *testing.T) {
 	if !strings.Contains(get(s, "/api/emails?project=sviatlana", "root@example.org").Body.String(), "zed@example.org") {
 		t.Error("email not added")
 	}
+	// the person has their account in Fossil at once, ready for rights; adding them again changes nothing
+	if u := get(s, "/api/users?project=sviatlana", "root@example.org").Body.String(); !strings.Contains(u, `"login":"zed@example.org","caps":"v"`) {
+		t.Errorf("no account with the address: %s", u)
+	}
+	if c := post(s, "/api/emails/add", "root@example.org", b("zed@example.org", ""), true).Code; c != 200 {
+		t.Errorf("add again %d", c)
+	}
 	if c := post(s, "/api/emails/remove", "root@example.org", b("zed@example.org", ""), true).Code; c != 200 {
 		t.Errorf("remove %d", c)
 	}
@@ -1529,6 +1536,9 @@ func TestDomainPatterns(t *testing.T) {
 	}
 	if w := post(s, "/api/emails/add", "root@example.org", `{"project":"sviatlana","email":"*@gv.je"}`, true); w.Code != 200 {
 		t.Fatalf("global add 2: %d %s", w.Code, w.Body)
+	}
+	if u := get(s, "/api/users?project=sviatlana", "root@example.org").Body.String(); strings.Contains(u, `"login":"*@`) {
+		t.Errorf("a pattern was given an account: %s", u)
 	}
 	if w := post(s, "/api/emails/add", "root@example.org", `{"project":"sviatlana","email":"*@"}`, true); w.Code != 400 {
 		t.Errorf("a broken pattern: %d", w.Code)
