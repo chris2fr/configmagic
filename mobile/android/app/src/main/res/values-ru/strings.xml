@@ -268,4 +268,9 @@
     <string name="req_new_sent">Запрос отправлен.</string>
     <string name="req_badname">Это имя не принимается.</string>
     <string name="req_taken">Это имя занято.</string>
+    <string name="req_new_title">Название (необязательно)</string>
+    <string name="req_new_template">Основа</string>
+    <string name="req_new_empty">Пустой проект</string>
+    <string name="req_new_needabout">Укажите, для чего этот проект.</string>
+    <string name="req_new_accepted">Принято. Проект появится через несколько минут.</string>
 </resources>

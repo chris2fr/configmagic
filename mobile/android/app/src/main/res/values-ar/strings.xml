@@ -268,4 +268,9 @@
     <string name="req_new_sent">أُرسل الطلب.</string>
     <string name="req_badname">هذا الاسم غير مقبول.</string>
     <string name="req_taken">هذا الاسم مستخدم.</string>
+    <string name="req_new_title">العنوان (اختياري)</string>
+    <string name="req_new_template">البدء من</string>
+    <string name="req_new_empty">مشروع فارغ</string>
+    <string name="req_new_needabout">اذكر الغرض من المشروع.</string>
+    <string name="req_new_accepted">تم القبول. سيظهر المشروع خلال دقائق.</string>
 </resources>

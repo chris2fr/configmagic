@@ -4,6 +4,7 @@ import android.text.InputFilter
 import android.text.InputType
 import android.widget.EditText
 import android.widget.ScrollView
+import android.widget.Spinner
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import org.json.JSONObject
@@ -23,6 +24,8 @@ class AccessScreen(
     private val wanted: String,
     private val signIn: () -> Unit,
     private val create: (String) -> Unit,
+    /** Only the form for a new project. */
+    private val onlyNew: Boolean = false,
 ) {
     private fun s(id: Int, vararg args: Any) = activity.getString(id, *args)
 
@@ -38,11 +41,13 @@ class AccessScreen(
             var who = JSONObject()
             var projects = JSONObject()
             var mine: JSONObject? = null // null: a server too old to tell
+            var templates: List<JSONObject> = listOf()
             var failure: IOException? = null
             try {
                 who = api.get("/api/request/who")
                 projects = api.get("/api/request/projects")
                 mine = try { api.get("/api/request/mine") } catch (e: AdminApi.Refused) { if (e.missing) null else throw e }
+                if (mine?.optBoolean("may_create") == true) templates = templates()
             } catch (e: IOException) {
                 failure = e
             }
@@ -54,15 +59,34 @@ class AccessScreen(
                     c.text(s(R.string.adm_failed, problem.message ?: ""))
                     if (problem is AdminApi.Refused && problem.signIn) c.button(R.string.sign_in, true) { signIn() }
                     c.button(R.string.reload) { load() }
+                } else if (onlyNew) {
+                    // a server that cannot make projects itself has a page of its own for asking
+                    if (mine?.optBoolean("may_create") == true) newProject(c, templates) else elsewhere(c, who)
+                    c.animal(R.drawable.animal_mouse)
                 } else {
-                    draw(c, who, projects, mine)
+                    draw(c, who, projects, mine, templates)
                     if (ask.isNotEmpty()) request(ask)
                 }
             }
         }
     }
 
-    private fun draw(c: Column, who: JSONObject, projects: JSONObject, mine: JSONObject?) {
+    /** What a new project may start from, in the reader's language; none on a server without them. */
+    private fun templates(): List<JSONObject> = try {
+        val lang = activity.resources.configuration.locales[0].language
+        val a = api.get("/api/request/new-project?lang=$lang").optJSONArray("templates")
+        (0 until (a?.length() ?: 0)).mapNotNull { a?.optJSONObject(it) }
+    } catch (e: IOException) {
+        listOf()
+    }
+
+    private fun elsewhere(c: Column, who: JSONObject) {
+        val page = who.optString("new_url")
+        c.text(s(R.string.req_newq))
+        if (page.isNotEmpty()) c.button(R.string.req_newlink) { create(page) }
+    }
+
+    private fun draw(c: Column, who: JSONObject, projects: JSONObject, mine: JSONObject?, templates: List<JSONObject>) {
         c.text(s(R.string.req_signed) + " " + who.optString("email"), true)
         if (mine != null) asked(c, mine)
         c.title(s(R.string.req_all))
@@ -77,12 +101,10 @@ class AccessScreen(
                 else -> c.button(s(R.string.req_ask) + " · " + name) { request(name) }
             }
         }
-        val new = who.optString("new_url")
         if (mine?.optBoolean("may_create") == true) {
-            newProject(c)
-        } else if (new.isNotEmpty()) {
-            c.text(s(R.string.req_newq))
-            c.button(R.string.req_newlink) { create(new) }
+            newProject(c, templates)
+        } else if (who.optString("new_url").isNotEmpty()) {
+            elsewhere(c, who)
         }
         c.button(R.string.reload) { load("") }
         c.animal(R.drawable.animal_mouse)
@@ -107,25 +129,39 @@ class AccessScreen(
         }
     }
 
-    private fun newProject(c: Column) {
+    private fun newProject(c: Column, templates: List<JSONObject>) {
         c.title(s(R.string.req_newlink))
         val name = c.field(R.string.req_new_name)
+        val title = c.field(R.string.req_new_title, type = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
         val about = c.field(R.string.req_new_about, type = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
         val kinds = listOf("private", "protected", "public")
         val who = c.choice(listOf(s(R.string.req_vis_private), s(R.string.req_vis_group), s(R.string.req_vis_public)))
-        c.button(R.string.req_new_send) {
+        var start: Spinner? = null
+        if (templates.isNotEmpty()) {
+            c.text(s(R.string.req_new_template), true)
+            start = c.choice(listOf(s(R.string.req_new_empty)) + templates.map { it.optString("name") })
+        }
+        c.button(R.string.req_new_send, true) {
+            if (about.text.toString().isBlank()) {
+                about.error = s(R.string.req_new_needabout)
+                return@button
+            }
             val body = JSONObject().put("name", name.text.toString().trim()).put("description", about.text.toString())
+                .put("title", title.text.toString().trim())
                 .put("visibility", kinds[who.selectedItemPosition.coerceAtLeast(0)])
+                .put("template", templates.getOrNull((start?.selectedItemPosition ?: 0) - 1)?.optString("id") ?: "")
+                .put("lang", activity.resources.configuration.locales[0].language)
             thread {
+                var accepted = false
                 val error = try {
-                    api.post("/api/request/new-project", body)
+                    accepted = api.post("/api/request/new-project", body).optBoolean("accepted")
                     null
                 } catch (e: IOException) {
                     e.message ?: ""
                 }
                 activity.runOnUiThread {
                     val said = when (error) {
-                        null -> s(R.string.req_new_sent)
+                        null -> s(if (accepted) R.string.req_new_accepted else R.string.req_new_sent)
                         "name", "reserved" -> s(R.string.req_badname)
                         "taken" -> s(R.string.req_taken)
                         else -> s(R.string.req_fail) + " " + error

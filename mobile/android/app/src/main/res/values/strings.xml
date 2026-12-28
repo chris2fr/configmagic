@@ -272,4 +272,9 @@
     <string name="req_new_sent">Request sent.</string>
     <string name="req_badname">That name is not accepted.</string>
     <string name="req_taken">That name is taken.</string>
+    <string name="req_new_title">Title (optional)</string>
+    <string name="req_new_template">Starting from</string>
+    <string name="req_new_empty">An empty project</string>
+    <string name="req_new_needabout">Say what the project is for.</string>
+    <string name="req_new_accepted">Accepted. The project will appear in a few minutes.</string>
 </resources>

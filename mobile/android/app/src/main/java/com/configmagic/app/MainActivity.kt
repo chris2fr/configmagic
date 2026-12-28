@@ -393,7 +393,21 @@ class MainActivity : AppCompatActivity() {
         card.button(R.string.reload) { home() }
     }
 
-    private fun newProject() = openOutside(Uri.parse(data.optString("request").trimEnd('/')).buildUpon().appendPath("nouveau").build())
+    /** A new project is asked for here, in the app. */
+    private fun newProject() {
+        val server = requestPage().trimEnd('/')
+        if (server.isEmpty()) return say(getString(R.string.adm_rqoff))
+        column(getString(R.string.new_project))
+        buildMenu()
+        val screen = AccessScreen(
+            this, scroll, adminApi(server), "",
+            { signIn(server, "/api/request/who") { newProject() } },
+            { openOutside(Uri.parse(it)) },
+            true,
+        )
+        refresh = { pull.isRefreshing = false; screen.load("") }
+        screen.load()
+    }
 
     /** Up to six projects opened lately, those the server still offers. */
     private fun recent(c: Column) {

@@ -268,4 +268,9 @@
     <string name="req_new_sent">Petición enviada.</string>
     <string name="req_badname">Ese nombre no se admite.</string>
     <string name="req_taken">Ese nombre ya está en uso.</string>
+    <string name="req_new_title">Título (opcional)</string>
+    <string name="req_new_template">Partir de</string>
+    <string name="req_new_empty">Un proyecto vacío</string>
+    <string name="req_new_needabout">Diga para qué sirve el proyecto.</string>
+    <string name="req_new_accepted">Aceptado. El proyecto aparecerá en unos minutos.</string>
 </resources>
