@@ -1,4 +1,6 @@
 {
+  "Auto-sync is off. Sync with the server now?": "La synchronisation automatique est désactivée. Synchroniser avec le serveur maintenant ?",
+  "Sync now": "Synchroniser",
   "Ask for access": "Demander l’accès",
   "Ask for this project": "Demander ce projet",
   "Message (optional)": "Message (facultatif)",

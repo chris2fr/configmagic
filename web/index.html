@@ -37,6 +37,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   #biglogin { display:block; margin:18px auto 0; padding:18px 44px; font-size:1.45rem; font-weight:700; } #biglogin[hidden] { display:none; } #side #biglogin { order:1; }
   #hubline { text-align:center; margin:10px 0 0; } #hubline button { margin:0; padding:0 4px; } #side #hubline { order:1; }
   #hubprojects { text-align:center; } #side #hubline, #side #hubprojects { order:1; } #side #hubownbox { order:2; } #hubprojects h2 { font-size:1rem; margin:14px 0 6px; } #hubprojects h2[hidden], #hubtabs[hidden] { display:none; } #hubtabs { justify-content:center; margin:12px 0 6px; } #hubtabs [aria-selected="true"] { font-weight:600; box-shadow:inset 0 -3px var(--accent); } #hublist { list-style:none; padding:0; margin:0; } #hublist li { margin:4px 0; } #hublist button { margin:0 2px; }
+  #hublist li > span.muted { display:block; margin:3px 4px 0; }
   #recent { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; list-style:none; padding:0; margin:0; } #recent li { margin:0; } #recent button { margin:0; } #recent li { display:flex; align-items:center; border:0; padding:0; } #recent li button { width:auto; flex:none; min-width:0; } #recent li button.recent-drop { border:0; background:none; padding-inline:.4em; color:var(--muted, #666); }
   #side .picks[hidden] { display:none; }
   #side .actions > #biglogin { flex:0 0 100%; width:100%; margin:8px 0; text-align:center; }
@@ -2146,15 +2147,32 @@ function localState() {
   return { msg: $('cmsg') ? $('cmsg').value : '', ticked: [...document.querySelectorAll('#panel-changes .pick:checked')].map(x => x.value),
     at: !was ? '' : was.id ? '#' + was.id : was.dataset.work ? `[data-work="${was.dataset.work}"]` : was.dataset.page ? `#basenav [data-page="${was.dataset.page}"]` : '' };
 }
+// A project just opened syncs with its server: by itself with auto-sync on, else only with a yes.
+// With auto-sync off, its settings are offered for a change either way.
+async function syncOnOpen(name) {
+  if (cur !== name || !$('headsync') || $('headsync').hidden) return;
+  let mode;
+  try { mode = (await api('syncmode', { group: name })).mode; } catch (e) { console.warn('syncmode:', e); return; }
+  if (cur !== name) return;
+  if (mode === 'off') {
+    const yes = await sure(t('Auto-sync is off. Sync with the server now?'), t('Sync now'));
+    if (cur !== name) return;
+    if (yes) $('hsync').click(); else askAutosync(name, Promise.resolve()); // the press asks about the settings too
+    return;
+  }
+  try { await api('sync', { group: name }, true); } catch (e) { showSyncState(name); return; } // not connected: the mark says so
+  if (cur === name && base && base.stack.length === 1 && base.stack[0].p === 'home' && baseShown() !== null) drawBase(true);
+}
 const select = guard(async (name, keep) => {
   showPage(null);
+  const opening = name !== cur;
   if (name !== cur) { tab = 'server'; if (base) base.stack = []; workView = 'files'; workPath = ''; remoteView = adminPane = 'accounts'; syncFailed = false; asking = 0; psOpen = null; }
   cur = name; curServer = ''; loadGroups();
   const state = await api('work', { group: name, op: 'state' }, true);
   if (cur !== name) return;
   recentProjects({ name });
   if (state.missing) { showGone(name, state); return; }
-  headSync(name);
+  headSync(name).then(() => opening && syncOnOpen(name)).catch(e => console.warn('sync on opening:', e));
   const [st, br] = await Promise.all([api('status', { group: name }), api('branches', { group: name })]);
   const curBranch = (br.find(b => b.current) || {}).name || '';
   const opts = list => list.length ? list.map(b => `<option>${esc(b.name)}</option>`).join('') : `<option>${t('no other branch')}</option>`;
