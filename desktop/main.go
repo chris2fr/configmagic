@@ -22,19 +22,28 @@ var appIcon []byte
 func main() {
 	// A configmagic:// link on the command line only prefills the Clone form.
 	takeLink(os.Args[1:])
-	app := &App{}
+	app := &App{window: windowArg(os.Args[1:])}
+	title, lock := "ConfigMagic", "com.configmagic.desktop"
+	if w := app.window; w != nil {
+		name := w.Group
+		if name == "" {
+			name = w.Path
+		}
+		title, lock = "ConfigMagic - "+name, w.lockID()
+	}
 	err := wails.Run(&options.App{
-		Title:  "ConfigMagic",
+		Title:  title,
 		Width:  1100,
 		Height: 760,
 		AssetServer: &assetserver.Options{
 			Assets: web.FS,
 		},
-		Menu:       app.menu(startLang()),
-		OnStartup:  app.startup,
-		OnShutdown: app.shutdown,
+		Menu:          app.menu(startLang()),
+		OnStartup:     app.startup,
+		OnShutdown:    app.shutdown,
+		OnBeforeClose: app.beforeClose,
 		// a configmagic:// link clicked while the app is open comes to this window
-		SingleInstanceLock: &options.SingleInstanceLock{UniqueId: "com.configmagic.desktop", OnSecondInstanceLaunch: app.secondInstance},
+		SingleInstanceLock: &options.SingleInstanceLock{UniqueId: lock, OnSecondInstanceLaunch: app.secondInstance},
 		Bind:               []interface{}{app},
 		// ProgramName is the GTK application id: it matches ConfigMagic.desktop (and the program's file name, which GTK announces otherwise), so the
 		// dock and the task switcher show the cat, not a generic icon. Setting Linux at all
@@ -67,6 +76,12 @@ func (a *App) secondInstance(d options.SecondInstanceData) {
 	}
 	if takeLink(d.Args) {
 		runtime.EventsEmit(a.ctx, "link")
+	}
+	if w := windowArg(d.Args); w != nil && w.View != "" {
+		windowMu.Lock()
+		asked = w
+		windowMu.Unlock()
+		runtime.EventsEmit(a.ctx, "window")
 	}
 	runtime.WindowUnminimise(a.ctx)
 	runtime.WindowShow(a.ctx)

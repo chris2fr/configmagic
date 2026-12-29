@@ -22,9 +22,13 @@ import (
 // window.go.main.App.<Method>. Paths are never taken from the page: groups are
 // resolved through the registry, exactly like the browser GUI.
 type App struct {
-	ctx context.Context
-	mu  sync.Mutex
-	web *guiserver.Running
+	ctx    context.Context
+	window *ProjectWindow // the one project this window shows; nil in the main window
+	// closing is set once the person has answered; asked is when they were last asked
+	closing bool
+	asked   time.Time
+	mu      sync.Mutex
+	web     *guiserver.Running
 }
 
 // StartLink gives the configmagic:// link the app was opened with, once (nil when none).
@@ -69,6 +73,7 @@ func (a *App) SelfUpdate() (core.Updated, error) {
 	if err := core.RunAfterQuit(next); err != nil {
 		return u, err
 	}
+	a.closing = true // an update was asked for: nothing more to ask
 	go func() {
 		time.Sleep(500 * time.Millisecond) // the answer reaches the window first
 		runtime.Quit(a.ctx)

@@ -41,28 +41,41 @@ func (a *App) menu(lang string) *menu.Menu {
 		return func(*menu.CallbackData) { runtime.EventsEmit(a.ctx, "menu", action) }
 	}
 	m := menu.NewMenu()
+	// each window offers what applies to it: the main one starts and opens projects, a
+	// project's one acts on its project
+	inProject := a.window != nil
 	f := m.AddSubmenu(tr("File"))
-	f.AddText(tr("New Local Project…"), keys.CmdOrCtrl("n"), send("new"))
-	f.AddText(tr("Remote Projects…"), nil, send("clone"))
-	f.AddText(tr("Open Folder…"), keys.CmdOrCtrl("o"), send("open"))
-	f.AddText(tr("Import file…"), nil, send("import"))
+	if !inProject {
+		f.AddText(tr("New Local Project…"), keys.CmdOrCtrl("n"), send("new"))
+		f.AddText(tr("Remote Projects…"), nil, send("clone"))
+		f.AddText(tr("Open Folder…"), keys.CmdOrCtrl("o"), send("open"))
+		f.AddText(tr("Import file…"), nil, send("import"))
+	}
 	f.AddText(tr("Print…"), keys.CmdOrCtrl("p"), send("print"))
 	f.AddSeparator()
-	f.AddText(tr("Open Local Fossil UI"), keys.CmdOrCtrl("u"), send("fossilui"))
-	f.AddText(tr("Open Remote Fossil UI"), keys.Combo("u", keys.CmdOrCtrlKey, keys.ShiftKey), send("remoteui"))
-	f.AddText(tr("Open in browser"), nil, send("browser"))
-	f.AddSeparator()
+	if inProject {
+		f.AddText(tr("Open Local Fossil UI"), keys.CmdOrCtrl("u"), send("fossilui"))
+		f.AddText(tr("Open Remote Fossil UI"), keys.Combo("u", keys.CmdOrCtrlKey, keys.ShiftKey), send("remoteui"))
+		f.AddText(tr("Open in browser"), nil, send("browser"))
+		f.AddSeparator()
+	}
 	f.AddText(tr("My account…"), nil, send("signin"))
-	f.AddText(tr("Manage projects…"), nil, send("manage"))
+	if !inProject {
+		f.AddText(tr("Manage projects…"), nil, send("manage"))
+	}
 	f.AddText(tr("Settings…"), keys.CmdOrCtrl(","), send("settings"))
 	f.AddSeparator()
-	// one window, so closing it ends the program
-	f.AddText(tr("Close window"), keys.CmdOrCtrl("w"), func(*menu.CallbackData) { runtime.Quit(a.ctx) })
-	f.AddText(tr("Quit"), keys.CmdOrCtrl("q"), func(*menu.CallbackData) { runtime.Quit(a.ctx) })
+	quit := func(*menu.CallbackData) { runtime.Quit(a.ctx) }
+	f.AddText(tr("Close window"), keys.CmdOrCtrl("w"), quit)
+	if !inProject {
+		f.AddText(tr("Quit"), keys.CmdOrCtrl("q"), quit)
+	}
 
 	v := m.AddSubmenu(tr("View"))
-	v.AddText(tr("Start screen"), nil, send("home"))
-	v.AddSeparator()
+	if !inProject {
+		v.AddText(tr("Start screen"), nil, send("home"))
+		v.AddSeparator()
+	}
 	l := v.AddSubmenu(tr("Language"))
 	l.AddText("English", nil, send("lang-en"))
 	l.AddText("Français", nil, send("lang-fr"))

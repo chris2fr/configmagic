@@ -248,9 +248,12 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   }
   #backapp, #backapp *, #ptitle { white-space:nowrap; }
   @media (max-width:26rem) { #backapp { font-size:.82rem; padding-inline:8px; } #ptitle { min-width:0; overflow:hidden; text-overflow:ellipsis; } }
+  #me-dlg { width:min(34rem, 94vw); max-height:90vh; } #me-dlg .page { margin:0; padding:0; }
   /* every icon of the top row is the same box */
   #topbar :is(#projtools, #apptools) > button:not([hidden]), #topbar :is(#projtools, #apptools) > details:not([hidden]) > summary { box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; gap:6px; position:relative; height:40px; min-height:40px; min-width:40px; margin:0; padding:0 8px; border-radius:8px; line-height:1; }
   #topbar button.chat .mark:empty { display:none; } #topbar button.chat:has(.mark:empty) { gap:0; }
+  #topbar #headsync { display:contents; } #topbar #headsync[hidden] { display:none; }
+  #topbar #headsync > button:not([hidden]) { box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; gap:6px; height:40px; min-height:40px; min-width:40px; margin:0; padding:0 8px; border-radius:8px; }
   /* the two chats are told apart by colour and name: the Hub's in teal, a project's in purple */
   #topbar button.chat, #chatfloat { background:#5b3fd1; border-color:#5b3fd1; color:#fff; }
   #topbar button.chat.hub, #chatfloat.hub { background:#0e6f68; border-color:#0e6f68; }
@@ -482,7 +485,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
 </dialog>
 <dialog id="close-ask" aria-labelledby="close-ask-q">
   <p id="close-ask-q"></p>
-  <div class="row end"><button type="button" id="close-no">Cancel</button><button type="button" class="primary" id="close-yes">Close project</button></div>
+  <div class="row end"><button type="button" id="close-no">Cancel</button><button type="button" class="primary" id="close-yes">Close project</button><button type="button" class="primary" id="close-sync" hidden>Sync and close</button></div>
 </dialog>
 <dialog id="signed-dlg" aria-labelledby="sd-title">
   <h1 id="sd-title">✓ <span>Signed in</span></h1>
@@ -2094,6 +2097,7 @@ function showRemoteOnly({ title, remote, note: said, clone, label, needs, file }
 const selectServer = path => {
   const p = serverList.find(x => x.path === path);
   if (!p) return;
+  if (elsewhere('', path)) return;
   if (curServer !== path) { tab = 'server'; psOpen = null; }
   cur = null; curServer = path; loadGroups();
   recentProjects({ name: p.name, server: path });
@@ -2185,6 +2189,7 @@ async function syncOnOpen(name) {
   if (cur === name && base && base.stack.length === 1 && base.stack[0].p === 'home' && baseShown() !== null) drawBase(true);
 }
 const select = guard(async (name, keep) => {
+  if (elsewhere(name, '')) return;
   showPage(null);
   const opening = name !== cur;
   if (name !== cur) { tab = 'server'; if (base) base.stack = []; workView = 'files'; workPath = ''; remoteView = adminPane = 'accounts'; syncFailed = false; asking = 0; psOpen = null; }
@@ -2769,14 +2774,63 @@ $('gohome').onclick = $('backapp').onclick = () => showHome();
 function askClose() {
   const h = $('ptitle'), id = (h && h.dataset.id) || cur || '', name = (h && h.querySelector('.pfull')?.textContent) || id;
   $('close-ask-q').textContent = t('Close project %s?').replace('%s', name && name !== id ? `${name} (${id})` : id);
-  $('close-ask').showModal();
+  // a copy here with a server can send its changes on the way out
+  const group = base && base.group, sync = !window.hubCalls && !!(group && base.local && /^https?:\/\//.test(base.remote || ''));
+  $('close-sync').hidden = !sync; $('close-yes').classList.toggle('primary', !sync);
+  $('close-sync').dataset.group = sync ? group : '';
+  if (!$('close-ask').open) $('close-ask').showModal();
 }
 $('closeproj').onclick = askClose;
+// a failed synchronisation keeps the project open, with the reason
+$('close-sync').onclick = guard(async () => {
+  const b = $('close-sync');
+  b.disabled = true; toast(t('Synchronising…'));
+  try { await api('sync', { group: b.dataset.group }, true); } finally { b.disabled = false; }
+  $('close-yes').click();
+});
+// the window's own close button and Ctrl+W ask the same question
+if (window.runtime && window.runtime.EventsOn) window.runtime.EventsOn('askclose', askClose);
 $('close-no').onclick = () => $('close-ask').close();
 $('close-yes').onclick = () => {
   $('close-ask').close();
-  if (window.hubCalls) location.assign('/hub/app/'); else showHome();
+  if (window.hubCalls) location.assign('/hub/app/'); else if (myWindow) bound.CloseWindow(); else showHome();
 };
+// The desktop gives each project a window of its own; the browser stays in its one page. In the
+// main window a project is opened elsewhere, and in a project's window another project is.
+const windows = !!(bound && bound.OpenWindow);
+let myWindow = null; // the project of this window, in a project's window
+const windowReady = windows ? bound.Window().then(w => { myWindow = w; }) : Promise.resolve();
+function elsewhere(group, path) {
+  if (!windows) return false;
+  const listed = serverList.find(p => group ? p.local === group : p.path === path);
+  path = path || (listed && listed.path) || '';
+  group = group || (listed && listed.local) || '';
+  if (myWindow && (group && group === myWindow.group || path && path === myWindow.path)) {
+    // cloned here: the window now has both its names
+    myWindow.group = myWindow.group || group; myWindow.path = myWindow.path || path;
+    return false;
+  }
+  const view = wantView && wantView[wantView.length - 1];
+  const w = { key: path || group, group, path, view: view ? view.p : '', page: view && view.name || '' };
+  wantView = null;
+  recentProjects(path ? { name: (listed && listed.name) || path, server: path } : { name: group });
+  bound.OpenWindow(w).catch(e => toast(trErr(e.message || String(e)), true));
+  if (!myWindow && !$('closeproj').hidden) showHome();
+  $('pick-local').value = ''; if ($('pick-server')) $('pick-server').value = '';
+  return true;
+}
+const wanted = w => w.view && w.view !== 'chat' ? (w.view === 'page' ? [{ p: 'wiki' }, { p: 'page', name: w.page }] : [{ p: w.view }]) : null;
+// what this window was opened for, or asked while open
+async function showWindow(w) {
+  wantView = wanted(w);
+  await loadGroups();
+  if (w.group) await select(w.group);
+  else { await loadServerProjects(); await selectServer(w.path); }
+  if (w.view === 'chat') openChat(w.group, w.path, `${chatName()} · ${w.group || w.path}`);
+}
+if (window.runtime && window.runtime.EventsOn) window.runtime.EventsOn('window', guard(async () => { const w = await bound.WindowAsked(); if (w) await showWindow(w); }));
+// the projects opened from here in other windows are among the recent ones
+if (windows) addEventListener('focus', () => { if (!myWindow && $('recent-box')) recentProjects(); });
 // the project's name leads back to its Home
 $('ptitle').onclick = () => {
   if (!base || !$('basebox')) return;
@@ -3399,7 +3453,7 @@ async function siPoll() {
   if (v.active) { siSeen = true; siTimer = setTimeout(guard(siPoll), 1500); }
   else if (v.done && siSeen) {
     // approved in the browser: close the dialog and say so; the message stays, the person is still over there
-    siSeen = false; if (!$('page-signin').hidden) { if (returnTo) { tab = returnTab || 'changes'; cur = returnTo; select(returnTo); } else if (curServer) selectServer(curServer); else showHome(); }
+    siSeen = false; if (!$('page-signin').hidden) { meDlg.close(); if (returnTo) { tab = returnTab || 'changes'; cur = returnTo; select(returnTo); } else if (curServer) selectServer(curServer); else showHome(); }
     $('sd-host').textContent = v.host || ''; $('signed-dlg').showModal();
     loadServerProjects(); if (cur) showSyncState(cur);
   }
@@ -3419,7 +3473,8 @@ async function startSignin(address) {
 }
 async function openSignin(address) {
   siSeen = false; returnTo = cur; returnTab = tab;
-  goPage('signin');
+  // inside a project the account opens over it: only × leaves a project
+  if ($('closeproj').hidden) goPage('signin'); else meOver();
   $('si-other').open = false;
   fillAccount();
   await siHosts();
@@ -3452,7 +3507,18 @@ function siFillFor(address) {
 }
 $('si-address').addEventListener('change', () => siFillFor($('si-address').value));
 $('sd-ok').onclick = () => $('signed-dlg').close();
-$('si-close').onclick = () => showHome();
+$('si-close').onclick = () => meDlg.open ? meDlg.close() : showHome();
+const meDlg = el('dialog', { id: 'me-dlg', 'aria-labelledby': 'si-title' });
+const meSpot = document.createComment('account'); // where the account page goes back to
+document.body.append(meDlg);
+function meOver() {
+  const page = $('page-signin');
+  if (!meSpot.parentNode) page.before(meSpot);
+  meDlg.append(page); page.hidden = false;
+  $('me-lists').hidden = true; // its links lead out of the project
+  if (!meDlg.open) meDlg.showModal();
+}
+meDlg.addEventListener('close', () => { $('page-signin').hidden = true; $('me-lists').hidden = false; meSpot.after($('page-signin')); });
 async function signInTo(address, issuer, client_id) {
   $('si-error').hidden = true;
   const v = await api('ssologin', { body: { address, issuer, client_id, fossil_user: '', fossil_password: '' } }, true);
@@ -3525,6 +3591,8 @@ async function keepLanguage() {
 }
 // Opened from a configmagic:// link: open the project, or prefill the form; never clone by itself.
 async function openStartLink() { try {
+  await windowReady;
+  if (myWindow) return showWindow(myWindow);
   const r = await api('startlink'); const l = r && r.link; if (!l) return;
   if (l.action === 'connect') { // never sign in by itself either
     if (l.signed_in) return loadServerProjects(); // already signed in: coming forward is all
@@ -3535,9 +3603,9 @@ async function openStartLink() { try {
   if (l.group) return select(l.group); // already here: open it
   if (l.action === 'server') { // the hub's /app/<project>, and its own /hub/<view>
     await loadServerProjects();
-    if (l.view && l.view !== 'chat') wantView = l.view === 'page' ? [{ p: 'wiki' }, { p: 'page', name: l.page }] : [{ p: l.view }];
+    if (l.view && (windows || l.view !== 'chat')) wantView = l.view === 'page' ? [{ p: 'wiki' }, { p: 'page', name: l.page }] : [{ p: l.view }];
     await selectServer(l.path);
-    if (l.view === 'chat') { if (document.documentElement.classList.contains('hubown')) showTab('chat'); else openChat('', l.path, `${chatName()} · ${l.path}`); }
+    if (l.view === 'chat' && !windows) { if (document.documentElement.classList.contains('hubown')) showTab('chat'); else openChat('', l.path, `${chatName()} · ${l.path}`); }
     return;
   }
   goPage('clone'); urlTouched = true; $('cloneurl').value = l.url || ''; $('clonename').value = slug(l.name || '');

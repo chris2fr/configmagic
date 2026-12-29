@@ -21,7 +21,7 @@
     if (l) document.cookie = 'lang=' + l + ';path=/;max-age=31536000;samesite=lax';
   });
   const style = document.createElement('style');
-  style.textContent = '.hubapp :is(#menubar, #tab-changes, #panel-changes, #hubtabs [data-vis="local"], #paneacts [data-act]:not([data-act="hubnew"]):not(#refresh), #hubchange, #prefs, #managegone, [data-add="local"], [data-add="open"], [data-add="import"], #me-local, h2:has(+ #me-local), #clonelocal, #usefile, #sitelinks, #about-update) { display: none !important; }'
+  style.textContent = '.hubapp #si-other { display: none !important; } .hubapp :is(#menubar, #tab-changes, #panel-changes, #hubtabs [data-vis="local"], #paneacts [data-act]:not([data-act="hubnew"]):not(#refresh), #hubchange, #prefs, #managegone, [data-add="local"], [data-add="open"], [data-add="import"], #me-local, h2:has(+ #me-local), #clonelocal, #usefile, #sitelinks, #about-update) { display: none !important; }'
     // an application, not a page of the website: its own title bar, and no row of site links
     + ' .hubapp #topbar, .hubapp #apptools { background: var(--card); } .hubapp #topbar:not(:empty) { position: sticky; top: 0; z-index: 5; margin: 0; padding: 8px 0; box-shadow: 0 0 0 100vmax var(--card), 0 1px 0 100vmax var(--line); clip-path: inset(0 -100vmax -1px -100vmax); } .hubapp #topbar:has(details[open]) { clip-path: none; box-shadow: 0 1px 0 var(--line); }';
   // the Hub's own pages: its menu, a green line under it, and no other project in sight
@@ -104,6 +104,7 @@
     ssologout: async () => { location.href = '/logout'; return {}; },
     prefs: async () => ({ sync_minutes: 15, inventory: false, orders: false, version: (await whoami()).version, clone_base: location.origin + '/f/' }),
     newversion: async () => ({}),
+    ssoprogress: async () => ({}), // the browser's own sign-in: there is nothing to follow
     startlink: async () => {
       if (own) {
         await list();
