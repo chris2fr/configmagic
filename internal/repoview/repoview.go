@@ -18,6 +18,8 @@ import (
 	"github.com/chris2fr/configmagic/internal/core"
 )
 
+const hubProject = "hub" // as adminsrv.HubProject
+
 // What may be asked: true for what changes something.
 var requests = map[string]bool{
 	"home": false, "history": false, "checkin": false, "files": false, "file": false, "branches": false,
@@ -46,6 +48,11 @@ type Target struct{ Dir, Web string }
 func Resolve(group, server string) (Target, error) {
 	if server != "" {
 		p, ok := core.ListedProject(server)
+		// the Hub's own project, for its chat: everyone signed in may read it there, listed
+		// or not, and the Hub decides what they may do
+		if !ok && server == hubProject {
+			return Target{Web: strings.TrimRight(core.CloneBase(), "/") + "/" + hubProject}, nil
+		}
 		if !ok {
 			return Target{}, errors.New("the server does not list this project for your account")
 		}

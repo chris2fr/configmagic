@@ -3531,7 +3531,7 @@ $('hubchange').onclick = guard(() => PROJ.sethub());
 // the Hub's chat, at the top of every view; someone not signed in is asked to sign in
 $('hubchattop').onclick = guard(() => {
   if (!signedIn) { toast(t('Sign in to join the Hub chat.')); $('biglogin').click(); return; }
-  if (window.hubCalls) openChat('', 'hub', 'Hub Chat'); else return openURL(new URL('/hub/chat', cloneBase).href);
+  openChat('', 'hub', 'Hub Chat');
 });
 // the same chat floats at the bottom right: the project's inside a project, else the Hub's
 const chatFloat = el('button', { type: 'button', id: 'chatfloat' });
@@ -3546,7 +3546,7 @@ function placeChat() {
 new MutationObserver(placeChat).observe($('topbar'), { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'title'] });
 placeChat();
 // the Hub's own pages: in the browser app the same window, else the person's browser
-document.querySelectorAll('#hubown [data-hub]').forEach(b => b.onclick = guard(() => { const at = '/hub/' + b.dataset.hub; if (window.hubCalls && b.dataset.hub === 'chat') openChat('', 'hub', 'Hub Chat'); else if (window.hubCalls) location.assign(at); else return openURL(new URL(at, cloneBase).href); }));
+document.querySelectorAll('#hubown [data-hub]').forEach(b => b.onclick = guard(() => { const at = '/hub/' + b.dataset.hub; if (b.dataset.hub === 'chat') openChat('', 'hub', 'Hub Chat'); else if (window.hubCalls) location.assign(at); else return openURL(new URL(at, cloneBase).href); }));
 $('me-signin').onclick = guard(() => signInTo(siDefaults.server, siDefaults.issuer, siDefaults.client_id));
 $('me-signout').onclick = guard(async () => { await api('ssologout', { host: myHost }, true); toast('Signed out'); await siHosts(); });
 $('si-open').onclick = guard(async () => { await api('ssoopen', {}, true); });
