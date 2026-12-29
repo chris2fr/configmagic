@@ -58,6 +58,36 @@ class Column(context: Context) : LinearLayout(context) {
 
     fun dp(n: Int) = (n * context.resources.displayMetrics.density).toInt()
 
+    /** Sections as icons, each with its name under it, so many to a row. */
+    fun tiles(items: List<Triple<Int, CharSequence, () -> Unit>>, across: Int = 4) {
+        val touched = android.util.TypedValue()
+        context.theme.resolveAttribute(android.R.attr.selectableItemBackground, touched, true)
+        items.chunked(across).forEach { line ->
+            val row = put(LinearLayout(context).apply { orientation = HORIZONTAL }, 4)
+            line.forEach { (icon, name, action) ->
+                row.addView(LinearLayout(context).apply {
+                    orientation = VERTICAL
+                    gravity = Gravity.CENTER_HORIZONTAL
+                    minimumHeight = dp(72)
+                    setPadding(dp(2), dp(10), dp(2), dp(6))
+                    setBackgroundResource(touched.resourceId)
+                    contentDescription = name
+                    setOnClickListener { action() }
+                    addView(ImageView(context).apply { setImageResource(icon) })
+                    addView(TextView(context).apply {
+                        text = name
+                        textSize = 11f
+                        gravity = Gravity.CENTER
+                        maxLines = 2
+                        hyphenationFrequency = android.text.Layout.HYPHENATION_FREQUENCY_NORMAL
+                    })
+                }, LayoutParams(0, WRAP_CONTENT, 1f))
+            }
+            // a short last line keeps the columns of the others
+            repeat(across - line.size) { row.addView(View(context), LayoutParams(0, 1, 1f)) }
+        }
+    }
+
     private fun <T : View> put(v: T, top: Int = 8): T {
         addView(v, LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(top) })
         return v

@@ -965,20 +965,22 @@ class RepoScreen(
                 }
                 c.button("Fossil UI") { fossil() }.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { gravity = android.view.Gravity.END }
                 if (a.optString("description").isNotEmpty()) c.text(a.optString("description"))
-                a.optJSONObject("can")?.let { can ->
-                    rights(can)
-                    // the order of the desktop app's buttons
-                    if (can.optBoolean("tickets")) c.row(s(R.string.tickets)) { into(Page.Tickets) }
-                    if (can.optBoolean("wiki")) c.row(s(R.string.wiki)) { into(Page.Wiki) }
-                    if (can.optBoolean("forum")) c.row(s(R.string.forum)) { into(Page.Forum) }
-                    if (can.optBoolean("files")) c.row(s(R.string.downloads)) { into(Page.Downloads) }
-                    if (can.optBoolean("files")) c.row(s(R.string.versioned_files)) { into(Page.Files()) }
+                val can = a.optJSONObject("can")
+                if (can != null) rights(can)
+                // the order of the desktop app's buttons, as icons
+                val sections = mutableListOf<Triple<Int, CharSequence, () -> Unit>>()
+                fun section(right: String?, icon: Int, name: Int, to: Page) {
+                    if (right == null || can?.optBoolean(right) == true) sections.add(Triple(icon, s(name)) { into(to) })
                 }
-                c.row(s(R.string.history)) { into(Page.History) }
-                a.optJSONObject("can")?.let { can ->
-                    if (can.optBoolean("files")) c.row(s(R.string.branches)) { into(Page.Branches) }
-                    if (can.optBoolean("files")) c.row(s(R.string.tags)) { into(Page.Tags) }
-                }
+                section("tickets", R.drawable.ic_sec_tickets, R.string.tickets, Page.Tickets)
+                section("wiki", R.drawable.ic_sec_wiki, R.string.wiki, Page.Wiki)
+                section("forum", R.drawable.ic_sec_forum, R.string.forum, Page.Forum)
+                section("files", R.drawable.ic_sec_downloads, R.string.downloads, Page.Downloads)
+                section("files", R.drawable.ic_sec_files, R.string.versioned_files, Page.Files())
+                section(null, R.drawable.ic_sec_history, R.string.history, Page.History)
+                section("files", R.drawable.ic_sec_branches, R.string.branches, Page.Branches)
+                section("files", R.drawable.ic_sec_tags, R.string.tags, Page.Tags)
+                c.tiles(sections)
                 latest(c, a.optJSONObject("can") ?: JSONObject())
                 if (a.optJSONObject("can")?.optBoolean("wiki") == true) frontPage(c, short)
             }
