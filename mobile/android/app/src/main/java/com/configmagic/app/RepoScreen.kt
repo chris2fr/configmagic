@@ -951,6 +951,25 @@ class RepoScreen(
         }
     }
 
+    /** The sections not in sight, in a drawer from the bottom. */
+    private fun drawer(items: List<Triple<Int, CharSequence, () -> Unit>>) {
+        val sheet = com.google.android.material.bottomsheet.BottomSheetDialog(activity)
+        val list = Column(activity)
+        items.forEach { (icon, name, action) ->
+            list.row(name) {
+                sheet.dismiss()
+                action()
+            }.let { row ->
+                val words = row.getChildAt(0) as TextView
+                words.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0)
+                words.compoundDrawablePadding = list.dp(16)
+            }
+        }
+        list.setPadding(list.dp(16), list.dp(8), list.dp(16), list.dp(16))
+        sheet.setContentView(list)
+        sheet.show()
+    }
+
     private fun draw(c: Column, page: Page, a: JSONObject) {
         when (page) {
             Page.Home -> {
@@ -968,19 +987,22 @@ class RepoScreen(
                 val can = a.optJSONObject("can")
                 if (can != null) rights(can)
                 // the order of the desktop app's buttons, as icons
+                // the most used in sight, the rest in the drawer behind "…"
                 val sections = mutableListOf<Triple<Int, CharSequence, () -> Unit>>()
-                fun section(right: String?, icon: Int, name: Int, to: Page) {
-                    if (right == null || can?.optBoolean(right) == true) sections.add(Triple(icon, s(name)) { into(to) })
+                val more = mutableListOf<Triple<Int, CharSequence, () -> Unit>>()
+                fun section(right: String?, icon: Int, name: Int, to: Page, list: MutableList<Triple<Int, CharSequence, () -> Unit>> = sections) {
+                    if (right == null || can?.optBoolean(right) == true) list.add(Triple(icon, s(name)) { into(to) })
                 }
                 section("tickets", R.drawable.ic_sec_tickets, R.string.tickets, Page.Tickets)
                 section("wiki", R.drawable.ic_sec_wiki, R.string.wiki, Page.Wiki)
                 section("forum", R.drawable.ic_sec_forum, R.string.forum, Page.Forum)
-                section("files", R.drawable.ic_sec_downloads, R.string.downloads, Page.Downloads)
                 section("files", R.drawable.ic_sec_files, R.string.versioned_files, Page.Files())
-                section(null, R.drawable.ic_sec_history, R.string.history, Page.History)
-                section("files", R.drawable.ic_sec_branches, R.string.branches, Page.Branches)
-                section("files", R.drawable.ic_sec_tags, R.string.tags, Page.Tags)
-                c.tiles(sections)
+                section("files", R.drawable.ic_sec_downloads, R.string.downloads, Page.Downloads, more)
+                section(null, R.drawable.ic_sec_history, R.string.history, Page.History, more)
+                section("files", R.drawable.ic_sec_branches, R.string.branches, Page.Branches, more)
+                section("files", R.drawable.ic_sec_tags, R.string.tags, Page.Tags, more)
+                if (more.isNotEmpty()) sections.add(Triple(R.drawable.ic_sec_more, s(R.string.more)) { drawer(more) })
+                c.tiles(sections, 5)
                 latest(c, a.optJSONObject("can") ?: JSONObject())
                 if (a.optJSONObject("can")?.optBoolean("wiki") == true) frontPage(c, short)
             }
