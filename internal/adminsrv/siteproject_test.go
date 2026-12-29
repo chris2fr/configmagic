@@ -224,7 +224,7 @@ func TestHubProject(t *testing.T) {
 			t.Error("listed with the projects")
 		}
 	}
-	if m := s.hubMenu("/hub/", "root@example.org", "en"); !strings.Contains(m, ">Hub Wiki<") || !strings.Contains(m, ">Hub Setup<") || !strings.Contains(m, ">Hub Fossil<") || !strings.Contains(m, `aria-label="Home"`) {
+	if m := s.hubMenu("/hub/", "root@example.org", "en"); !strings.Contains(m, ">Hub Wiki<") || !strings.Contains(m, ">Hub Setup<") || !strings.Contains(m, ">Hub Fossil<") {
 		t.Errorf("the administrator’s menu: %s", m)
 	}
 	if m := s.hubMenu("/hub/", "", "en"); strings.Contains(m, ">Hub Wiki<") || strings.Contains(m, "/hub/admin/") {

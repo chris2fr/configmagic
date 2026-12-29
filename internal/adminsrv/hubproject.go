@@ -320,7 +320,7 @@ func (s *Server) hubOwnPage(view string) http.HandlerFunc {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
 		page := bytes.Replace(appIndex, []byte("</head>"), []byte(style+"</head>"), 1)
-		_, _ = w.Write(bytes.Replace(page, []byte("<body>\n"), []byte("<body>\n"+bar+"\n"), 1))
+		_, _ = w.Write([]byte(pagestyle.ToFooter(string(bytes.Replace(page, []byte("<body>\n"), []byte("<body>\n"+bar+"\n"), 1)))))
 	}
 }
 

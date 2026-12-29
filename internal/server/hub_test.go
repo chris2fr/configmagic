@@ -116,7 +116,7 @@ func TestHubPaths(t *testing.T) {
 	// the page where access is asked for stands in the same frame as the Hub's other pages
 	for path, title := range map[string]string{"/hub/app/access/": "Ask for access", "/hub/app/access/?lang=ar": "طلب الوصول"} {
 		body := get(path, "new@example.org").Body.String()
-		for _, want := range []string{`<span data-i="title">` + title + `</span>`, `class="cm-tools"`, `class="hub-menu"`, `href="/hub/app/access/?lang=fr"`, `href="/logout"`} {
+		for _, want := range []string{`<span data-i="title">` + title + `</span>`, `class="cm-tools"`, `class="hub-links"`, `href="/hub/app/access/?lang=fr"`, `href="/logout"`} {
 			if !strings.Contains(body, want) {
 				t.Errorf("%s lacks %s", path, want)
 			}

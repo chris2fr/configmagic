@@ -175,25 +175,8 @@
     # the Hub's own project, seen through the Hub: the Hub's menu in place of a project's
     set cm_hub [getParameter CM_HUB ""]
     if {$cm_hub ne ""} {
-      html "<span class='cm-hubmark' hidden></span><a href='/www/' title='$t_home' aria-label='$t_home'>&#8962;</a><a class='active' href='/hub/'>Hub</a><a href='/app/'>Projects</a>"
-      # the Hub's pages are a row of their own under "Hub"
-      html "</nav><nav class='mainmenu cm-hubsub' aria-label='Hub'>"
-      # the same items, in the same order, as the Hub's own menu
-      menulink /home "Hub Fossil"
-      if {[hascap C]} { menulink /chat "Hub Chat" }
-      if {[hascap o]} { menulink /dir "Hub Files" }
-      if {[hascap a]} { html "<a href='/hub/admin/'>Hub Admin</a>" }
-      # in sight, not behind the gear, for whoever may set this project up
-      if {[hascap s]} { menulink /setup "Hub Setup" }
-      # the Hub's own wiki, tickets and forum are not a project's: they stay out of the way
-      if {[hascap j] || [hascap r] || [hascap 2] || [hascap o]} {
-        html "<details class='cm-more'><summary title='Hub Fossil' aria-label='Hub Fossil'>&#9881;</summary><div>"
-        if {[hascap j]} { menulink /wcontent "Hub Wiki" }
-        if {[hascap r]} { menulink /reportlist "Hub Tickets" }
-        if {[hascap 2]} { menulink /forum "Hub Forum" }
-        if {[hascap o]} { menulink /timeline "Hub History" }
-        html "</div></details>"
-      }
+      # no Hub menu here: its links are at the foot of the page, and Fossil's own menu comes next
+      html "<span class='cm-hubmark' hidden></span>"
     } else {
     # Home: the language's home page if the project has docs/<lang>/home.md, else /home
     if {[catch {artifact trunk docs/$lang/home.md} homedoc] || $homedoc eq ""} {
@@ -222,7 +205,7 @@
 </nav>
 
 <th1>
-  # under the Hub's menu, the Hub's project has Fossil's own, as any project does
+  # the Hub's project has Fossil's own menu, as any project does
   if {$cm_hub ne ""} {
     html "<nav class='mainmenu cm-fossilmenu' aria-label='Fossil'>"
     menulink /home $t_home

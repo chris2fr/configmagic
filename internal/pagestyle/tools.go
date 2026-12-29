@@ -87,6 +87,30 @@ func Frame(r *http.Request, lang, title string, who Account) (style, top string)
 	return `<style>` + Bar + toolsCSS + `</style>`, page[from:to]
 }
 
+// ToFooter moves a page's Hub links (nav class "hub-links") into its footer, or to its end
+// when it has none.
+func ToFooter(page string) string {
+	from := strings.Index(page, `<nav class="hub-links"`)
+	if from < 0 {
+		return page
+	}
+	n := strings.Index(page[from:], `</nav>`)
+	if n < 0 {
+		return page
+	}
+	nav := page[from : from+n+len(`</nav>`)]
+	page = page[:from] + page[from+len(nav):]
+	at := strings.LastIndex(page, `</footer>`)
+	if at < 0 {
+		nav = `<footer class="cm-bar cm-foot">` + nav + `</footer>`
+		at = strings.LastIndex(page, `</body>`)
+	}
+	if at < 0 {
+		return page + nav
+	}
+	return page[:at] + nav + page[at:]
+}
+
 // PageFor is Page with the language menu and the reader's sign-in at the top right.
 func PageFor(r *http.Request, lang, title, body string, who Account) string {
 	if _, ok := toolWords[lang]; !ok {
@@ -94,5 +118,5 @@ func PageFor(r *http.Request, lang, title, body string, who Account) string {
 	}
 	page := Page(r.Host, r.URL.Path, lang, title, body)
 	page = strings.Replace(page, "</style>", toolsCSS+"</style>", 1)
-	return strings.Replace(page, "ConfigMagic</a></div>", "ConfigMagic</a>"+tools(r, lang, who)+"</div>", 1)
+	return ToFooter(strings.Replace(page, "ConfigMagic</a></div>", "ConfigMagic</a>"+tools(r, lang, who)+"</div>", 1))
 }

@@ -13,41 +13,51 @@ import (
 	"github.com/chris2fr/configmagic/internal/pagestyle"
 )
 
-const menuStyle = `<style>nav.hub-menu{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem;max-width:none;background:#0e6f68;border-radius:.5rem;padding:.4rem .5rem;margin-bottom:1rem}nav.hub-menu a,nav.hub-menu b,nav.hub-menu summary{color:#fff;text-decoration:none;font-size:.95rem;font-weight:400;padding:.35rem .75rem;border-radius:4px}nav.hub-menu a:hover,nav.hub-menu a[aria-current],nav.hub-menu b,nav.hub-menu summary:hover{background:#083f3b;color:#fff}nav.hub-menu details{position:relative;margin-inline-start:auto}nav.hub-menu summary{cursor:pointer;list-style:none}nav.hub-menu details>div{position:absolute;inset-inline-end:0;z-index:40;display:flex;flex-direction:column;white-space:nowrap;background:#0e6f68;border:1px solid #083f3b;border-radius:.4rem;padding:.3rem;box-shadow:0 6px 18px rgba(0,0,0,.25)}@media (max-width:40rem){nav.hub-menu a,nav.hub-menu b,nav.hub-menu summary{display:flex;align-items:center;min-height:2.6rem;padding:0 .6rem;font-size:.9rem}}nav.hub-menu.hub-sub{background:#e3f1ef;border-bottom:1px solid #b7d8d4;margin-top:-.75rem}nav.hub-sub a,nav.hub-sub b,nav.hub-sub summary{color:#083f3b}nav.hub-sub a:hover,nav.hub-sub a[aria-current],nav.hub-sub b,nav.hub-sub summary:hover{background:#c7e5e1;color:#083f3b}nav.hub-sub details>div{background:#e3f1ef;border-color:#b7d8d4}@media (prefers-color-scheme:dark){nav.hub-menu.hub-sub{background:#10302d;border-bottom-color:#1d4a45}nav.hub-sub a,nav.hub-sub b,nav.hub-sub summary{color:#d5efec}nav.hub-sub a:hover,nav.hub-sub a[aria-current],nav.hub-sub b,nav.hub-sub summary:hover{background:#1d4a45;color:#d5efec}nav.hub-sub details>div{background:#10302d;border-color:#1d4a45}}@media print{nav.hub-menu{display:none}}</style>`
+// The Hub's pages have no menu on top: their links sit in the footer, and the Hub's chat is a
+// button at the bottom right.
+const menuStyle = `<style>.cm-foot nav.hub-links{width:100%;justify-content:center;margin:0 0 .3rem}.hub-chat{position:fixed;inset-inline-end:14px;bottom:14px;z-index:35;display:inline-flex;align-items:center;gap:.4rem;background:#5b3fd1;color:#fff !important;border-radius:999px;padding:.65rem 1.1rem;font-weight:600;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.3)}dialog.hub-chat-d{position:fixed;inset:auto 14px 14px auto;margin:0;width:min(26rem,calc(100vw - 28px));padding:0;border:1px solid #8884;border-radius:12px;overflow:hidden;background:Canvas;color:CanvasText;box-shadow:0 10px 30px rgba(0,0,0,.35)}[dir=rtl] dialog.hub-chat-d{inset:auto auto 14px 14px}dialog.hub-chat-d header{display:flex;justify-content:space-between;align-items:center;padding:.4rem .8rem;border-bottom:1px solid #8884;font-weight:600}dialog.hub-chat-d header button{border:0;background:none;color:inherit;font-size:1.3rem;cursor:pointer}dialog.hub-chat-d iframe{display:block;border:0;width:100%;height:min(70vh,34rem)}dialog.hub-chat-d p{padding:0 1rem}@media print{.hub-chat{display:none}}</style>`
 
-// Home is a house; the others keep one name in every language.
-var homeWord = map[string]string{"en": "Home", "fr": "Accueil", "es": "Inicio", "ru": "Главная", "ar": "الرئيسية"}
+// what the chat button's window says, and asks of someone who has not signed in
+var chatWords = map[string][3]string{ // close, invitation, sign in
+	"en": {"Close", "Sign in to join the Hub chat.", "Sign in"},
+	"fr": {"Fermer", "Connectez-vous pour participer à la discussion du Hub.", "Se connecter"},
+	"es": {"Cerrar", "Inicie sesión para participar en el chat del Hub.", "Iniciar sesión"},
+	"ru": {"Закрыть", "Войдите, чтобы участвовать в чате Hub.", "Войти"},
+	"ar": {"إغلاق", "سجّل الدخول للمشاركة في دردشة الـHub.", "تسجيل الدخول"},
+}
 
-const homeIcon = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-6h4v6"/></svg>`
+// hubChat is the button that opens the Hub's chat in a window over the page. Without scripts it
+// is a plain link.
+func hubChat(signed bool, lang string) string {
+	w, ok := chatWords[lang]
+	if !ok {
+		w = chatWords["en"]
+	}
+	body := `<iframe title="Hub Chat" data-src="/hub/chat?modal=1"></iframe>`
+	at := "/hub/chat"
+	if !signed {
+		body = `<p>` + w[1] + `</p><p><a href="/?signin=1">` + w[2] + `</a></p>`
+		at = "/?signin=1"
+	}
+	return `<a class="hub-chat" href="` + at + `">&#128172; Hub Chat</a><dialog class="hub-chat-d" aria-label="Hub Chat"><header>Hub Chat<button type="button" aria-label="` + w[0] + `">&#215;</button></header>` + body + `</dialog>` +
+		`<script>(function(){var a=document.querySelector("a.hub-chat"),d=document.querySelector("dialog.hub-chat-d");if(!d.showModal)return;a.addEventListener("click",function(e){e.preventDefault();var f=d.querySelector("iframe");if(f&&!f.src)f.src=f.getAttribute("data-src");d.showModal()});d.querySelector("button").addEventListener("click",function(){d.close()})})()</script>`
+}
 
-// hubMenu is the menu as this person (email "" for a visitor) may use it, on the page at path.
+// hubMenu gives the Hub's links, for the foot of a page, and its chat button, as this person
+// (email "" for a visitor) may use them on the page at path. pagestyle.ToFooter places the links.
 func (s *Server) hubMenu(path, email, lang string) string {
 	if !s.hub {
 		return ""
 	}
-	home := homeWord[lang]
-	if home == "" {
-		home = homeWord["en"]
-	}
 	var b strings.Builder
-	b.WriteString(menuStyle + `<nav class="hub-menu" aria-label="ConfigMagic Hub">`)
+	b.WriteString(menuStyle + `<nav class="hub-links" aria-label="Hub">`)
 	add := func(address, label string) {
-		named := ""
-		if address == "/www/" {
-			label, named = homeIcon, ` title="`+home+`" aria-label="`+home+`"`
+		current := ""
+		if path == address {
+			current = ` aria-current="page"`
 		}
-		if path == address || strings.HasPrefix(path, strings.TrimSuffix(address, "/")+"/") {
-			if path == address || address == "/www/" {
-				b.WriteString(`<b aria-current="page"` + named + `>` + label + `</b>`)
-			} else { // somewhere under it: marked, and the way back up
-				b.WriteString(`<a aria-current="true" href="` + address + `"` + named + `>` + label + `</a>`)
-			}
-			return
-		}
-		b.WriteString(`<a href="` + address + `"` + named + `>` + label + `</a>`)
+		b.WriteString(`<a href="` + address + `"` + current + `>` + label + `</a>`)
 	}
-	add("/www/", "")
-	add("/hub/", "Hub")
 	add("/hub/app/", "Projects")
 	global := email != "" && s.isGlobalAdmin(email)
 	setup := global
@@ -64,28 +74,13 @@ func (s *Server) hubMenu(path, email, lang string) string {
 			}
 		}
 	}
-	b.WriteString(`</nav>`)
-	// the Hub's pages are a row of their own under "Hub", shown when one is there
-	if path != "/hub" && !strings.HasPrefix(path, "/hub/") {
-		return b.String()
-	}
-	b.WriteString(`<nav class="hub-menu hub-sub" aria-label="Hub">`)
 	if email != "" || s.hubProject() != "" && s.visibility(s.hubProject()) == Public {
 		add(HubUI+"/", "Hub Fossil")
 	}
-	if may.Chat {
-		add("/hub/chat", "Hub Chat")
-	}
-	if s.hubProject() != "" && may.Code {
-		add(HubUI+"/dir", "Hub Files")
-	}
-	if global {
-		add("/hub/admin/", "Hub Admin")
-	}
-	// what only Fossil's pages have, and its Setup, which is for the few: under a gear
-	if s.hubProject() != "" && (may.Code || setup || may.Wiki || may.Tickets || may.Forum) {
-		b.WriteString(`<details><summary title="Hub Setup" aria-label="Hub Setup">&#9881;</summary><div>`)
-		// the Hub's own wiki, tickets and forum are not a project's: they stay out of the way
+	if s.hubProject() != "" {
+		if may.Code {
+			add(HubUI+"/dir", "Hub Files")
+		}
 		if may.Wiki {
 			add("/hub/wiki", "Hub Wiki")
 		}
@@ -101,9 +96,13 @@ func (s *Server) hubMenu(path, email, lang string) string {
 		if setup {
 			add("/hub/setup", "Hub Setup")
 		}
-		b.WriteString(`</div></details>`)
 	}
 	b.WriteString(`</nav>`)
+	// not on the chat's own page, nor on the website, which runs no script; a visitor is invited
+	// to sign in
+	if path != "/hub/chat" && !strings.HasPrefix(path, "/www") && s.hubProject() != "" && (email == "" || may.Chat) {
+		b.WriteString(hubChat(email != "", lang))
+	}
 	return b.String()
 }
 

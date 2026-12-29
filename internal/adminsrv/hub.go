@@ -426,7 +426,7 @@ func (s *Server) frameRequestPage(w http.ResponseWriter, r *http.Request, page *
 	if from, to := strings.Index(doc, "<script>function sites()"), strings.Index(doc, "</main><footer"); from >= 0 && to > from {
 		doc = doc[:from] + `</main><footer class="cm-bar cm-foot"><nav aria-label="ConfigMagic">` + pagestyle.Sites(lang, r.Host, seen.URL.Path) + "</nav></footer></body></html>\n"
 	}
-	doc = strings.Replace(doc, "</head>", style+"</head>", 1)
+	doc = pagestyle.ToFooter(strings.Replace(doc, "</head>", style+"</head>", 1))
 	page.body.Reset()
 	page.body.WriteString(doc)
 }

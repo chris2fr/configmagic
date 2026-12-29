@@ -11,6 +11,8 @@
   const encoded = name => name.split('/').map(encodeURIComponent).join('/');
   let shownProject = '';
   if (own) document.documentElement.classList.add('hubown');
+  // the Hub's chat in the window another of its pages opens: the chat alone
+  if (/[?&]modal=1(&|$)/.test(location.search)) document.documentElement.classList.add('hubmodal');
   // the language is shared with the hub's other pages, in the cookie the Fossil skin keeps
   const asked = (location.search.match(/[?&]lang=(en|fr|es|ru|ar)(&|$)/) || [])[1] || (document.cookie.match(/(?:^|; )lang=(en|fr|es|ru|ar)(;|$)/) || [])[1];
   if (asked) localStorage.setItem('cm_lang', asked);
@@ -28,6 +30,7 @@
   style.textContent += ' .hubown body { display: block; min-height: 0; } .hubown #cm-hubbar, .hubown main { box-sizing: border-box; max-width: 72rem; width: 100%; margin: 0 auto; }'
     + ' .hubown #cm-hubbar { padding: 16px 16px 0; } .hubown #cm-hubbar nav.hub-menu { margin: 0; } .hubown main { padding: 16px; }'
     + ' .hubown :is(#side, #sidebar, aside, #backapp, #tab-settings, #apptools, .aside, #topbar, #view > .tabs, #panel-server > .row:first-child, #basenav, #baseopen, #wherenote, #statusbar) { display: none !important; }';
+  style.textContent += ' .hubown footer.cm-foot { margin-top: 1.5rem; } .hubmodal :is(.cm-bar, .cm-head, #cm-hubbar, footer, .hub-chat) { display: none !important; } .hubmodal main { padding: 8px !important; }';
   document.head.append(style);
   fetch('/admin/api/whoami').then(r => { if (r.status === 401) document.documentElement.classList.add('cm-visitor'); }, () => {});
 
