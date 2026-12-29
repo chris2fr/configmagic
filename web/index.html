@@ -2094,13 +2094,15 @@ function showRemoteOnly({ title, remote, note: said, clone, label, needs, file }
   wireProjectSettings(title);
   wireTabs();
 }
+// the Hub's own project is in nobody's list but its members'
+const hubOwn = () => ({ name: 'hub', path: 'hub', url: cloneBase.replace(/\/?$/, '/') + 'hub', description: '' });
 const selectServer = path => {
-  const p = serverList.find(x => x.path === path);
+  const p = serverList.find(x => x.path === path) || (path === 'hub' && hubOwn());
   if (!p) return;
   if (elsewhere('', path)) return;
   if (curServer !== path) { tab = 'server'; psOpen = null; }
   cur = null; curServer = path; loadGroups();
-  recentProjects({ name: p.name, server: path });
+  if (path !== 'hub') recentProjects({ name: p.name, server: path });
   const get = async () => {
     toast('Cloning…'); await api('clone', { group: p.name, url: p.url }, true);
     toast(t('Cloned') + ' ' + p.name); await syncAfterClone(p.name, '15'); await loadGroups(); loadServerProjects(); select(p.name);
@@ -2110,6 +2112,8 @@ const selectServer = path => {
     ACTIONS.import(); $('importname').value = slug(p.name); $('importurl').value = p.url; $('importask').checked = false;
     if (bound) $('browse3').click();
   };
+  // the Hub's own project, asked for by someone it is not listed to: to read, not to copy
+  if (!serverList.includes(p)) return showRemoteOnly({ title: 'Hub', remote: p.url, note: '', needs: [] });
   showRemoteOnly({ title: p.name, remote: p.url, note: t('This project is on the server and not yet on this computer.'), clone: get, label: 'Clone', file: fromFile,
     needs: [['No working copy on this computer.', 'Clone from server', get], ['No repository file on this computer.', 'Clone from server', get]] });
 };
@@ -2813,7 +2817,7 @@ function elsewhere(group, path) {
   const view = wantView && wantView[wantView.length - 1];
   const w = { key: path || group, group, path, view: view ? view.p : '', page: view && view.name || '' };
   wantView = null;
-  recentProjects(path ? { name: (listed && listed.name) || path, server: path } : { name: group });
+  if (path !== 'hub') recentProjects(path ? { name: (listed && listed.name) || path, server: path } : { name: group });
   bound.OpenWindow(w).catch(e => toast(trErr(e.message || String(e)), true));
   if (!myWindow && !$('closeproj').hidden) showHome();
   $('pick-local').value = ''; if ($('pick-server')) $('pick-server').value = '';
@@ -3546,7 +3550,7 @@ function placeChat() {
 new MutationObserver(placeChat).observe($('topbar'), { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'title'] });
 placeChat();
 // the Hub's own pages: in the browser app the same window, else the person's browser
-document.querySelectorAll('#hubown [data-hub]').forEach(b => b.onclick = guard(() => { const at = '/hub/' + b.dataset.hub; if (b.dataset.hub === 'chat') openChat('', 'hub', 'Hub Chat'); else if (window.hubCalls) location.assign(at); else return openURL(new URL(at, cloneBase).href); }));
+document.querySelectorAll('#hubown [data-hub]').forEach(b => b.onclick = guard(() => { const at = '/hub/' + b.dataset.hub; if (b.dataset.hub === 'chat') openChat('', 'hub', 'Hub Chat'); else if (!window.hubCalls) { wantView = [{ p: b.dataset.hub }]; return selectServer('hub'); } else if (window.hubCalls) location.assign(at); else return openURL(new URL(at, cloneBase).href); }));
 $('me-signin').onclick = guard(() => signInTo(siDefaults.server, siDefaults.issuer, siDefaults.client_id));
 $('me-signout').onclick = guard(async () => { await api('ssologout', { host: myHost }, true); toast('Signed out'); await siHosts(); });
 $('si-open').onclick = guard(async () => { await api('ssoopen', {}, true); });

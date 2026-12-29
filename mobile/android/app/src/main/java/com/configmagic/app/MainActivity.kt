@@ -49,6 +49,9 @@ import org.json.JSONObject
  * page. The list of projects, a repository's history, files, tickets, wiki and forum, its
  * administration and the access requests are Android screens, fed by the server's API.
  */
+/** The Hub's own project, as the server names it. */
+private const val HUB_PROJECT = "hub"
+
 class MainActivity : AppCompatActivity() {
 
     private lateinit var drawer: DrawerLayout
@@ -322,15 +325,14 @@ class MainActivity : AppCompatActivity() {
                 c.button(R.string.sign_in) { logIn() }
             }
         }
-        // the Hub's own pages open in the browser: its chat in sight, the rest behind one button
+        // the Hub's own project, on the app's screens: its chat in sight, the rest behind one button
         if (state == "ok" && hub.isNotEmpty()) {
-            fun visit(page: String) = openOutside(Uri.parse("https://$hub/hub/$page"))
-            c.button(getString(R.string.hub_chat), true) { visit("chat") }
+            c.button(getString(R.string.hub_chat), true) { openHub(Page.Chat) }
                 .setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_hubchat, 0, 0, 0)
             c.button(R.string.hub_more) {
                 val names = arrayOf(getString(R.string.hub_wiki), getString(R.string.hub_tickets), getString(R.string.hub_forum))
                 MaterialAlertDialogBuilder(this).setTitle(R.string.hub_more)
-                    .setItems(names) { _, i -> visit(listOf("wiki", "tickets", "forum")[i]) }.show()
+                    .setItems(names) { _, i -> openHub(listOf(Page.Wiki, Page.Tickets, Page.Forum)[i]) }.show()
             }
         }
         footer()
@@ -349,7 +351,7 @@ class MainActivity : AppCompatActivity() {
         val hub = hubHost(answer)
         if (answer.optString("state") == "ok" && hub.isNotEmpty()) bar.menu.add(R.string.hub_chat).setIcon(R.drawable.ic_hubchat)
             .apply { setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS) }
-            .setOnMenuItemClickListener { openOutside(Uri.parse("https://$hub/hub/chat")); true }
+            .setOnMenuItemClickListener { openHub(Page.Chat); true }
         helpButton(R.drawable.animal_bug)
         bar.menu.add(R.string.language).setIcon(R.drawable.ic_language).apply { setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS) }
             .setOnMenuItemClickListener { chooseLanguage(); true }
@@ -443,6 +445,7 @@ class MainActivity : AppCompatActivity() {
 
     /** A project's name, with who may read it as the Hub says. */
     private fun named(name: String): String {
+        if (name == HUB_PROJECT) return "Hub"
         val short = name.substringAfterLast('/')
         val word = when (projects().firstOrNull { it.optString("name") == name }?.optString("visibility")) {
             "public" -> R.string.adm_vispub
@@ -488,7 +491,7 @@ class MainActivity : AppCompatActivity() {
     private fun openFossil(name: String) = openOutside(Uri.parse(fossilBase(name)))
 
     private fun fossilBase(name: String) =
-        baseOf((projects() + all("public")).firstOrNull { it.optString("name") == name } ?: JSONObject().put("name", name))
+        if (name == HUB_PROJECT) "https://" + hubHost(data) + "/hub/fossil" else baseOf((projects() + all("public")).firstOrNull { it.optString("name") == name } ?: JSONObject().put("name", name))
 
     /** Kept until the printer has its pages: a WebView nobody holds may be thrown away. */
     private var paper: WebView? = null
@@ -520,10 +523,17 @@ class MainActivity : AppCompatActivity() {
 
     private fun adminServer() = data.optString("admin").ifEmpty { "https://configmagic.com/admin" }
 
+    /** A view of the Hub's own project, in the app like any project's. */
+    private fun openHub(page: Page) {
+        open(HUB_PROJECT, false)
+        repo?.open(page)
+    }
+
     /** Open one repository, on its home screen, with its own menu. */
     fun open(name: String, administrator: Boolean) {
         column(named(name))
-        remember(name)
+        // the Hub's own project is not among one's projects
+        if (name != HUB_PROJECT) remember(name)
         linked = null
         admin = administrator
         can = JSONObject()
@@ -585,6 +595,7 @@ class MainActivity : AppCompatActivity() {
     /** Leaving a project takes two taps: the cross (or back), then yes. */
     private fun closeProject() {
         val name = repo?.project?.substringAfterLast('/') ?: return home()
+        if (repo?.project == HUB_PROJECT) return home() // nothing to leave: these are the Hub's own views
         MaterialAlertDialogBuilder(this).setMessage(getString(R.string.close_ask, name))
             .setPositiveButton(R.string.close_repo) { _, _ -> home() }.setNegativeButton(android.R.string.cancel, null).show()
     }
