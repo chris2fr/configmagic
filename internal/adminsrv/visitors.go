@@ -6,11 +6,13 @@ import (
 	"strings"
 )
 
-// A public project takes tickets and forum posts from anyone who signs in, under their own
-// name: a visitor. The files and the wiki stay with the people on its list.
+// A public project takes tickets, forum posts and chat messages from anyone who signs in, under
+// their own name: a visitor. The files and the wiki stay with the people on its list. Who has
+// not signed in ("nobody") only reads, and has no chat: Fossil's one chat right also posts.
 const (
-	// open a ticket (n), comment on one (c), read the forum (2), post there with approval (3)
-	visitorCaps = "23nc"
+	// open a ticket (n), comment on one (c), read the forum (2), post there with approval (3),
+	// read and write the chat (C)
+	visitorCaps = "23ncC"
 	// 4: a moderator said this person's posts no longer wait for approval
 	visitorMayHold = visitorCaps + "4"
 )

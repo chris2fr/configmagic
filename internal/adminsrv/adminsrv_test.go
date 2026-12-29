@@ -1771,13 +1771,16 @@ func TestVisitorOfPublicProject(t *testing.T) {
 		t.Fatal(err)
 	}
 	may := rightsOf(us, who, false)
-	if !may.NewTicket || !may.CommentTicket || !may.Forum || !may.ForumPost || may.EditTicket || may.WikiNew || may.WikiEdit || may.UvWrite || may.Chat || may.moderatesForum || may.Admin {
+	if !may.NewTicket || !may.CommentTicket || !may.Forum || !may.ForumPost || may.EditTicket || may.WikiNew || may.WikiEdit || may.UvWrite || !may.Chat || may.moderatesForum || may.Admin {
 		t.Errorf("a visitor's rights: %+v", may)
 	}
 	for _, u := range us {
 		if u.Login == who && strings.ContainsAny(u.Caps, "iuvas45") {
 			t.Errorf("caps %q", u.Caps)
 		}
+	}
+	if visitorRights(us).Chat {
+		t.Error("someone who has not signed in has the chat")
 	}
 	// someone whose account holds more than a visitor's is not let in with it
 	f, _ := s.repoFile("sviatlana")
