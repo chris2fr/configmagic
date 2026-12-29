@@ -606,17 +606,18 @@ class MainActivity : AppCompatActivity() {
     private fun settings() {
         val c = column(getString(R.string.settings))
         buildMenu()
-        val server = c.field(R.string.server_address, prefs.getString("hub", "") ?: "", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
-        server.hint = "https://configmagic.com/f/"
+        val server = c.field(R.string.server_address, prefs.getString("hub", "").orEmpty().ifEmpty { DEFAULT_HUB }, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
         val updates = c.check(R.string.update_check, prefs.getBoolean("updates", true))
         c.button(R.string.save, true) {
             val typed = server.text.toString().trim()
             if (typed.isNotEmpty() && plainHttps(typed) == null) return@button say(getString(R.string.bad_address))
-            prefs.edit().putString("hub", typed).putBoolean("updates", updates.isChecked).apply()
+            // the usual address is not kept, so that it stays the usual one
+            prefs.edit().putString("hub", if (typed == DEFAULT_HUB) "" else typed).putBoolean("updates", updates.isChecked).apply()
             say(getString(R.string.saved))
             home()
         }
         c.button(R.string.update_now) { lookForUpdate() }
+        c.button(R.string.back_home) { home() }
         c.text(getString(R.string.about, version()), true).gravity = Gravity.CENTER_HORIZONTAL
     }
 
@@ -731,7 +732,7 @@ class MainActivity : AppCompatActivity() {
     private fun chosen(id: Int) {
         when {
             // the websites are websites: they open in the phone's browser
-            id >= SITE -> if (sites()[id - SITE].first == "Access") access() else openOutside(Uri.parse(sites()[id - SITE].second))
+            id >= SITE -> if (sites()[id - SITE].first == "Access") access() else if (sites()[id - SITE].first == "Hub") home() else openOutside(Uri.parse(sites()[id - SITE].second))
             id >= PROJECT -> openListed(projects()[id - PROJECT])
             id >= PAGE -> repo?.let {
                 if (signingIn != null) closeSignIn()

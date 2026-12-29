@@ -106,7 +106,10 @@
     if {[getParameter CM_HUB ""] ne ""} {
       html "<a class='cm-hubchat hub' href='/hub/chat'>💬 Hub Chat</a>"
     } elseif {[hascap C]} {
-      html "<a class='cm-hubchat' href='$home/chat'>💬 [htmlize $t_chat]</a>"
+      # everything at the top leads to the web app, where the project has one
+      set cm_chat "$home/chat"
+      if {[string first /f/ $home] == 0} { set cm_chat "/app/[string range $home 3 end]/chat" }
+      html "<a class='cm-hubchat' href='[htmlize $cm_chat]'>💬 [htmlize $t_chat]</a>"
     }
   </th1><details class="cm-lang lang-switch"><summary title="$<t_langs>" aria-label="$<t_langs>"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5.5h11M8 3v2.5M11.5 5.5C10.5 10 7 13.5 3 15M5.5 9c1.5 2.8 3.8 4.8 6.5 6"/><path d="M12 21l4.5-10L21 21M13.6 17.5h5.8"/></svg></summary><div class="cm-menu"><a href="?lang=fr" lang="fr" hreflang="fr">Français</a><a href="?lang=en" lang="en" hreflang="en">English</a><a href="?lang=ar" lang="ar" hreflang="ar">العربية</a></div></details></div></div>
 <header class="header">

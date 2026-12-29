@@ -76,6 +76,7 @@
     <string name="branches">Branches</string>
     <string name="server_address">Adresse du serveur</string>
     <string name="bad_address">Saisissez une adresse https:// complète.</string>
+    <string name="back_home">Retour à ConfigMagic</string>
     <string name="save">Enregistrer</string>
     <string name="saved">Enregistré</string>
     <string name="update_check">Signaler les nouvelles versions</string>

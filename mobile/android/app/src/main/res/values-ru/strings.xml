@@ -76,6 +76,7 @@
     <string name="branches">Ветки</string>
     <string name="server_address">Адрес сервера</string>
     <string name="bad_address">Введите полный адрес https://.</string>
+    <string name="back_home">Вернуться в ConfigMagic</string>
     <string name="save">Сохранить</string>
     <string name="saved">Сохранено</string>
     <string name="update_check">Сообщать о новых версиях</string>

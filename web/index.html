@@ -3088,7 +3088,7 @@ const ACTIONS = {
   'theme-system': () => setTheme('system'), 'theme-light': () => setTheme('light'), 'theme-dark': () => setTheme('dark'),
   docs: () => openURL(SITE + lang + '/'), sites: () => openURL(SITE + lang + '/sites/'),
   'site-admin': async () => { let u = ''; try { u = (await api('prefs')).admin_site || ''; } catch (e) {} openURL(/^https:\/\//.test(u) ? u : hubAt() + '/admin/'); },
-  'site-www': () => openURL(hubAt() + '/www/'), 'site-public': () => openURL(hubAt() + '/public/'), 'site-fossil': () => openURL(hubAt() + '/hub/'),  'site-access': () => openRequests('rq-project'), 'site-editor': () => openURL('https://resdigita.com/'), 'site-new': () => openURL('https://configmagic.com/admin/permissions/new'), 'site-project': () => openURL('https://configmagic.configmagic.com/'), source: () => openURL(SRC),
+  'site-www': () => openURL(hubAt() + '/www/'), 'site-public': () => openURL(hubAt() + '/public/'), 'site-fossil': () => myWindow ? bound.OpenMain() : window.hubCalls ? location.assign('/hub/app/') : showHome(),  'site-access': () => openRequests('rq-project'), 'site-editor': () => openURL('https://resdigita.com/'), 'site-new': () => openURL('https://configmagic.com/admin/permissions/new'), 'site-project': () => openURL('https://configmagic.configmagic.com/'), source: () => openURL(SRC),
 };
 const doAction = a => guard(async () => { if (ACTIONS[a]) await ACTIONS[a](); })();
 function setTheme(v) { localStorage.setItem('cm_theme', v); applyTheme(v); }
@@ -3140,7 +3140,7 @@ async function openSettings() {
   // alpha: only where the server offers it
   $('s-websocket').checked = !!p.websocket; $('s-websocket').disabled = true; $('s-websocket-note').hidden = false;
   api('socketoffer').then(o => { $('s-websocket').disabled = !o.offered; $('s-websocket-note').hidden = !!o.offered; }).catch(() => {});
-  $('s-opener').value = p.opener || ''; $('s-fossil').value = p.fossil_path || ''; $('s-hub').value = p.hub_domain || '';
+  $('s-opener').value = p.opener || ''; $('s-fossil').value = p.fossil_path || ''; $('s-hub').value = p.hub_domain || 'configmagic.com';
   const f = v.fossil;
   $('s-fossil-now').textContent = t('Fossil in use:') + ' ' + (f.source === 'missing' ? t('not found') : `${f.version.split('\n')[0].replace(/^This is /, '').replace(/ \[.*$/, '')} (${t(fossilWhere[f.source])})`);
   $('s-home').textContent = t('Data folder:') + ' ' + v.home;
@@ -3215,7 +3215,7 @@ $('stab-local').onclick = () => settingsTab('local');
 $('stab-hub').onclick = () => settingsTab('hub');
 $('s-openadmin').onclick = guard(() => ACTIONS['site-admin']());
 $('s-save').onclick = guard(async () => {
-  await api('prefs', { opener: $('s-opener').value, work_root: $('s-root').value, fossil_path: $('s-fossil').value, hub_domain: $('s-hub').value, websocket: $('s-websocket').checked ? '1' : '', sync_minutes: $('s-sync').value, no_update_check: $('s-update').checked ? '' : '1', inventory: $('s-inventory').checked ? '1' : '', orders: $('s-orders').checked ? '1' : '' }, true);
+  await api('prefs', { opener: $('s-opener').value, work_root: $('s-root').value, fossil_path: $('s-fossil').value, hub_domain: $('s-hub').value.trim() === 'configmagic.com' ? '' : $('s-hub').value, websocket: $('s-websocket').checked ? '1' : '', sync_minutes: $('s-sync').value, no_update_check: $('s-update').checked ? '' : '1', inventory: $('s-inventory').checked ? '1' : '', orders: $('s-orders').checked ? '1' : '' }, true);
   checkNewVersion();
   setTheme($('s-theme').value);
   $('settings').close(); toast('Saved'); await loadCloneBase(); publicList = null; loadServerProjects();

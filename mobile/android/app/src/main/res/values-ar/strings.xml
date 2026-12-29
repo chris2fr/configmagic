@@ -76,6 +76,7 @@
     <string name="branches">الفروع</string>
     <string name="server_address">عنوان الخادم</string>
     <string name="bad_address">أدخل عنوانًا كاملًا يبدأ بـ https://.</string>
+    <string name="back_home">العودة إلى ConfigMagic</string>
     <string name="save">حفظ</string>
     <string name="saved">حُفظ</string>
     <string name="update_check">أعلِمني عند صدور إصدار جديد</string>

@@ -81,6 +81,11 @@ func (a *App) OpenWindow(w ProjectWindow) error {
 	if w.Key == "" || (w.Group == "" && w.Path == "") || len(w.arg()) > 4000 {
 		return errors.New("no such project")
 	}
+	return launch(w.arg())
+}
+
+// launch starts the program again; a window that is already there takes over.
+func launch(args ...string) error {
 	exe := os.Getenv("APPIMAGE")
 	if exe == "" {
 		var err error
@@ -88,13 +93,16 @@ func (a *App) OpenWindow(w ProjectWindow) error {
 			return err
 		}
 	}
-	cmd := exec.Command(exe, w.arg())
+	cmd := exec.Command(exe, args...)
 	if err := cmd.Start(); err != nil {
 		return err
 	}
 	go func() { _ = cmd.Wait() }()
 	return nil
 }
+
+// OpenMain brings the main window forward, or opens it: it is one of its kind.
+func (a *App) OpenMain() error { return launch() }
 
 // CloseWindow is the close button of a project's window.
 func (a *App) CloseWindow() {
