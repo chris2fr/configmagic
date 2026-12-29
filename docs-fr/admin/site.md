@@ -196,8 +196,22 @@ Le site donne à chaque compte l’un des noms de Fossil ; les lettres de Fossil
 
 Ce que peuvent les développeurs et les lecteurs se règle **dans chaque projet**, sur ses comptes `developer` et `reader`, et change d’un coup pour tout le monde. Quand l’un a encore sa valeur de départ de Fossil, ConfigMagic le remplit à sa première utilisation, car sinon un projet privé ne donne rien à lire :
 
-- `reader` : `ghjorzp`, lire et copier le projet, changer son mot de passe ;
-- `developer` : `fghijkmnoprwc234`, aussi déposer des fichiers, écrire des pages de wiki et des tickets, publier sur le forum sans modération. Retirez `4` pour que les messages soient d’abord vérifiés.
+- `reader` : `ghjorzpC23`, lire et copier le projet, changer son mot de passe, discuter, lire le forum et y publier (les messages sont d’abord vérifiés) ;
+- `developer` : `fghijkmnoprwc234ubC`, tout ce que peut un lecteur, et aussi déposer des fichiers, écrire des pages de wiki et des tickets, publier sur le forum sans modération, joindre des fichiers et discuter. Retirez `4` pour que les messages soient d’abord vérifiés.
+
+Un développeur comprend donc le lecteur, et un modérateur est un développeur qui modère le forum.
+
+Pour vérifier tous les projets d’un coup, et mettre à jour ceux qui ont encore une valeur antérieure, lancez sur le Hub, sous l’utilisateur qui possède les projets (la commande lit `/etc/configmagic/hub.json` ; sinon donnez `--repos`) :
+
+```bash
+configmagic-server rights
+```
+
+```bash
+configmagic-server rights --fix
+```
+
+Les tickets ont une catégorie : `app`, `www`, `com`, `admin`, `sysadmin`, `net`, `org`, `misc`. Pour donner cette liste à tous les projets existants, à la place de la leur, ajoutez `--categories` à la seconde commande. Un projet choisit sa propre liste dans les réglages des tickets de Fossil (`ticket-common`, `subsystem_choices`).
 
 Une valeur que vous avez réglée n’est jamais modifiée. Les comptes qui ont leurs propres lettres les gardent : choisissez à nouveau le rôle pour les mettre à jour.
 

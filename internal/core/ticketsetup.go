@@ -4,6 +4,7 @@ import (
 	_ "embed"
 	"encoding/hex"
 	"fmt"
+	"regexp"
 	"strings"
 )
 
@@ -35,6 +36,7 @@ var fossilLists = []string{
 	"set type_choices {Code_Defect Build_Problem Documentation Feature_Request Incident}",
 	"set severity_choices {Critical Severe Important Minor Cosmetic}",
 	"set priority_choices {Immediate High Medium Low Zero}",
+	"set subsystem_choices {}",
 }
 
 // Fossil's "All Tickets" report as a new repository has it, recognised by what it selects.
@@ -51,12 +53,51 @@ const ticketReport = `SELECT
   substr(tkt_uuid,1,10) AS '#',
   title AS 'Title',
   type AS 'Type',
+  subsystem AS 'Category',
   status AS 'Status',
   severity AS 'Importance',
   priority AS 'Urgency',
   date(tkt_mtime) AS 'Changed'
 FROM ticket
 ORDER BY status IN ('Closed','Fixed','Tested'), priority, severity, tkt_mtime DESC`
+
+var categoriesLineRe = regexp.MustCompile(`(?m)^set subsystem_choices .*$`)
+
+// DefaultCategories replaces the project's ticket categories with ConfigMagic's list and
+// brings its ticket pages up to date. A project may choose its own again in Fossil's ticket
+// settings (ticket-common).
+func DefaultCategories(repo string) error {
+	run := projectRunner("", repo)
+	out, err := run("sql", "SELECT hex(value) FROM config WHERE name='"+ticketCommonKey+"'")
+	if err != nil {
+		return err
+	}
+	old, err := hex.DecodeString(strings.Trim(strings.TrimSpace(out), "'"))
+	if err != nil {
+		return err
+	}
+	if len(old) > 0 { // none: setUpTickets writes the whole of it
+		line := categoriesLineRe.FindString(ticketScript(ticketTypes))
+		text := categoriesLineRe.ReplaceAllLiteralString(string(old), line)
+		if !categoriesLineRe.Match(old) {
+			text = strings.TrimRight(text, "\n") + "\n" + line + "\n"
+		}
+		if _, err := run("sql", setConfig(ticketCommonKey, text)); err != nil {
+			return err
+		}
+	}
+	_, err = setUpTickets(run)
+	return err
+}
+
+// beforeCategories is a ticket page as up to v0.6.4, where the category was a "Subsystem".
+func beforeCategories(page string) string {
+	return strings.NewReplacer(
+		"  # the category starts as \"misc\", where the project's list has it\n  if {![info exists subsystem]} {if {[lsearch $subsystem_choices misc] >= 0} {set subsystem misc}}\n", "",
+		"[T {Category:} {Catégorie :} {الفئة:}]", "[T {Subsystem:} {Sous-système :} {المكوّن:}]",
+		"[T {What is it about?} {De quoi s’agit-il ?} {بماذا يتعلق؟}]", "[T {Which subsystem is affected?} {Quel sous-système est concerné ?} {ما المكوّن المعني؟}]",
+	).Replace(page)
+}
 
 // setUpTickets writes those of the ticket settings that the project has not set itself: what
 // somebody chose under /tktsetup, or a template, is never replaced. In a ticket-common that is
@@ -92,6 +133,12 @@ func setUpTickets(run func(args ...string) (string, error)) ([]string, error) {
 		if new != old {
 			want[ticketCommonKey] = new
 			delete(have, ticketCommonKey)
+		}
+	}
+	// a page as ConfigMagic wrote it before the categories is brought up to date
+	for _, k := range keys[1:] {
+		if have[k] == beforeCategories(want[k]) {
+			delete(have, k)
 		}
 	}
 	var sql strings.Builder

@@ -275,4 +275,13 @@
     <string name="req_new_empty">Пустой проект</string>
     <string name="req_new_needabout">Укажите, для чего этот проект.</string>
     <string name="req_new_accepted">Принято. Проект появится через несколько минут.</string>
+    <string name="category">Категория</string>
+    <string name="cat_app">Приложение</string>
+    <string name="cat_www">Сайт</string>
+    <string name="cat_com">Коммерция</string>
+    <string name="cat_admin">Администрирование</string>
+    <string name="cat_sysadmin">Системное администрирование</string>
+    <string name="cat_net">Компьютеры и сети</string>
+    <string name="cat_org">Организация</string>
+    <string name="cat_misc">Разное</string>
 </resources>

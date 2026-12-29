@@ -843,5 +843,13 @@
   "Attachments": "Adjuntos",
   "Replace this attachment?": "¿Reemplazar este adjunto?",
   "Add a photo or file": "Añadir una foto o un archivo",
-  "Open this address with the program your computer has for it?": "¿Abrir esta dirección con el programa que su ordenador le asocia?"
+  "Open this address with the program your computer has for it?": "¿Abrir esta dirección con el programa que su ordenador le asocia?",
+  "Category": "Categoría",
+  "Website": "Sitio web",
+  "Communication": "Comunicación",
+  "Application": "Aplicación",
+  "Organisation": "Organización",
+  "Commercial": "Comercial",
+  "System administration": "Administración de sistemas",
+  "Computers and networks": "Equipos y redes"
 }

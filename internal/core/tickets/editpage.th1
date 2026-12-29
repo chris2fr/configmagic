@@ -52,7 +52,7 @@
 <th1>combobox resolution $resolution_choices 1</th1>
 </td></tr>
 
-<tr><td class="tktDspLabel"><th1>puts [T {Subsystem:} {Sous-système :} {المكوّن:}]</th1></td><td>
+<tr><td class="tktDspLabel"><th1>puts [T {Category:} {Catégorie :} {الفئة:}]</th1></td><td>
 <th1>combobox subsystem $subsystem_choices 1</th1>
 </td></tr>
 

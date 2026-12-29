@@ -400,7 +400,18 @@ class RepoScreen(
         return { spinner.selectedItem?.toString() ?: "" }
     }
 
-    /** What the person may do to a ticket: comment, and change its title, status and type. */
+    /** A ticket's category (Fossil's "subsystem"), in the reader's language; none may be chosen. */
+    private fun Column.category(a: JSONObject, now: String): () -> String {
+        val offered = a.optJSONObject("choices")?.names("subsystem") ?: listOf()
+        val values = listOf("") + (if (now.isEmpty() || now in offered) offered else listOf(now) + offered)
+        val words = mapOf("app" to R.string.cat_app, "www" to R.string.cat_www, "com" to R.string.cat_com, "admin" to R.string.cat_admin, "sysadmin" to R.string.cat_sysadmin, "net" to R.string.cat_net, "org" to R.string.cat_org, "misc" to R.string.cat_misc)
+        val labels = values.map { v -> words[v]?.let { "$v – ${s(it)}" } ?: v.ifEmpty { "—" } }
+        text(s(R.string.category), true)
+        val spinner = choice(labels, values.indexOf(now).coerceAtLeast(0))
+        return { values.getOrElse(spinner.selectedItemPosition) { "" } }
+    }
+
+    /** What the person may do to a ticket: comment, and change its title, status, type and category. */
     private fun changes(c: Column, id: String, t: JSONObject, a: JSONObject) {
         val can = a.optJSONObject("can") ?: return
         val edit = can.optBoolean("ticket_edit")
@@ -410,12 +421,14 @@ class RepoScreen(
         val title = if (edit && t.has("title")) c.draft("$id/title", R.string.ticket_title, now("title")) else null
         val status = if (edit && t.has("status")) c.pick(R.string.status, a, "status", now("status")) else null
         val type = if (edit && t.has("type")) c.pick(R.string.type, a, "type", now("type")) else null
+        val category = if (edit && a.optJSONObject("choices")?.has("subsystem") == true) c.category(a, now("subsystem")) else null
         c.saveTicket { body ->
             body.put("id", id).put("comment", comment.text.toString())
             // only what was changed is sent, so that someone else's change is not undone
             title?.text?.toString()?.let { if (it != now("title")) body.put("title", it) }
             status?.invoke()?.let { if (it != now("status")) body.put("status", it) }
             type?.invoke()?.let { if (it != now("type")) body.put("type", it) }
+            category?.invoke()?.let { if (it != now("subsystem")) body.put("subsystem", it) }
         }
     }
 
@@ -423,8 +436,9 @@ class RepoScreen(
         if (a.optJSONObject("can")?.optBoolean("ticket_new") != true) return
         val title = c.draft("new/title", R.string.ticket_title)
         val type = c.pick(R.string.type, a, "type", "")
+        val category = if (a.optJSONObject("choices")?.has("subsystem") == true) c.category(a, "") else null
         val comment = c.draft("new/comment", R.string.description, type = MULTILINE)
-        c.saveTicket { body -> body.put("title", title.text.toString()).put("type", type()).put("comment", comment.text.toString()) }
+        c.saveTicket { body -> body.put("title", title.text.toString()).put("type", type()).put("subsystem", category?.invoke() ?: "").put("comment", comment.text.toString()) }
     }
 
     /** A new thread of the forum, for someone who may post. */

@@ -1792,3 +1792,42 @@ func TestVisitorOfPublicProject(t *testing.T) {
 		t.Errorf("a developer's account was used for a visitor: %q", got)
 	}
 }
+
+// A moderator's right includes posting, as in Fossil, and a developer includes the reader.
+func TestForumAndCategoryRights(t *testing.T) {
+	for _, caps := range []string{"5", "6", "3", "4"} {
+		may := rightsOf([]User{{Login: "m@example.org", Caps: caps}}, "m@example.org", false)
+		if !may.Forum || !may.ForumPost || may.moderatesForum != (caps >= "5") {
+			t.Errorf("%s: %+v", caps, may)
+		}
+	}
+	if may := rightsOf([]User{{Login: "r@example.org", Caps: "2"}}, "r@example.org", false); !may.Forum || may.ForumPost {
+		t.Errorf("2: %+v", may)
+	}
+	us := []User{{Login: "d@example.org", Caps: "v5lq"}, {Login: "developer", Caps: core.DeveloperCategory}, {Login: "reader", Caps: "C"}}
+	if may := rightsOf(us, "d@example.org", false); !may.ForumPost || !may.moderatesForum || !may.Chat {
+		t.Errorf("a moderator: %+v", may)
+	}
+}
+
+func TestRightsUpdate(t *testing.T) {
+	s := setup(t)
+	said, ok := s.Rights(false, false)
+	if !ok || !strings.Contains(strings.Join(said, "\n"), "sviatlana: developer would be updated") {
+		t.Fatal(said)
+	}
+	repo, err := s.repoFile("sviatlana")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := core.RunFossil(filepath.Dir(repo), "user", "capabilities", "developer", "fghijkmnoprwc234", "-R", repo); err != nil {
+		t.Fatal(err)
+	}
+	said, ok = s.Rights(true, true)
+	if !ok || !strings.Contains(strings.Join(said, "\n"), `sviatlana: developer updated from "fghijkmnoprwc234"`) {
+		t.Fatal(said)
+	}
+	if said, _ = s.Rights(false, false); !strings.Contains(strings.Join(said, "\n"), "sviatlana: developer ok") {
+		t.Fatal(said)
+	}
+}

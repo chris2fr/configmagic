@@ -247,6 +247,7 @@ func InitProject(name, dir, template, lang, title, description string) (string, 
 		title = name
 	}
 	_ = DressProject(dir, "", NewProject{Title: title, Description: description, Lang: lang, URL: strings.TrimRight(CloneBase(), "/") + "/" + Slug(name), Skin: SkinOptions{Lang: SkinLang(lang)}})
+	_ = FillCategories(repo) // the reader and developer rights, so they travel with the file
 	reg[name] = dir
 	if err := saveRegistry(reg); err != nil {
 		return "", err

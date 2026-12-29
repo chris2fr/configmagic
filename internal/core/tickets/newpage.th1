@@ -19,6 +19,8 @@
   if {$severity eq ""} {set severity 3}
   if {![info exists priority]} {set priority 3}
   if {$priority eq ""} {set priority 3}
+  # the category starts as "misc", where the project's list has it
+  if {![info exists subsystem]} {if {[lsearch $subsystem_choices misc] >= 0} {set subsystem misc}}
   if {[info exists submit] || [info exists submitandnew]} {
      set status Open
      # who is signed in is already known: their address is the contact
@@ -66,9 +68,9 @@
      html {<td align="left">}; puts [T {How soon must it be dealt with?} {Dans quel délai faut-il le traiter ?} {متى يجب التعامل معه؟}]; html {</td></tr>}
 
      if {[llength $subsystem_choices] > 0} {
-     html {<tr><td class="tktDspLabel">}; puts [T {Subsystem:} {Sous-système :} {المكوّن:}]; html {</td><td>}
+     html {<tr><td class="tktDspLabel">}; puts [T {Category:} {Catégorie :} {الفئة:}]; html {</td><td>}
      combobox subsystem $subsystem_choices 1
-     html {<td align="left">}; puts [T {Which subsystem is affected?} {Quel sous-système est concerné ?} {ما المكوّن المعني؟}]; html {</td></tr>}
+     html {<td align="left">}; puts [T {What is it about?} {De quoi s’agit-il ?} {بماذا يتعلق؟}]; html {</td></tr>}
      }
   }
 </th1>

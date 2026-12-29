@@ -49,7 +49,7 @@ $<severity>
 <td class="tktDspLabel"><th1>puts [T {Urgency:} {Urgence :} {الاستعجال:}]</th1></td><td class="tktDspValue">
 $<priority>
 </td></tr>
-<tr><td class="tktDspLabel"><th1>puts [T {Subsystem:} {Sous-système :} {المكوّن:}]</th1></td><td class="tktDspValue">
+<tr><td class="tktDspLabel"><th1>puts [T {Category:} {Catégorie :} {الفئة:}]</th1></td><td class="tktDspValue">
 $<subsystem>
 </td>
 <td class="tktDspLabel"><th1>puts [T {Resolution:} {Résolution :} {المعالجة:}]</th1></td><td class="tktDspValue">

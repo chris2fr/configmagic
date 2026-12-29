@@ -843,5 +843,13 @@
   "Attachments": "المرفقات",
   "Replace this attachment?": "هل تستبدل هذا المرفق؟",
   "Add a photo or file": "أضف صورة أو ملفاً",
-  "Open this address with the program your computer has for it?": "هل تريد فتح هذا العنوان بالبرنامج المخصص له على حاسوبك؟"
+  "Open this address with the program your computer has for it?": "هل تريد فتح هذا العنوان بالبرنامج المخصص له على حاسوبك؟",
+  "Category": "الفئة",
+  "Website": "الموقع",
+  "Communication": "التواصل",
+  "Application": "التطبيق",
+  "Organisation": "التنظيم",
+  "Commercial": "التجاري",
+  "System administration": "إدارة الأنظمة",
+  "Computers and networks": "الحواسيب والشبكات"
 }

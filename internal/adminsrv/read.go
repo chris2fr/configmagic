@@ -137,11 +137,12 @@ func rightsOf(us []User, email string, global bool) rights {
 	if email != "nobody" && email != "anonymous" {
 		all += caps[email]
 	}
-	if strings.Contains(all, "u") {
-		all += caps["reader"]
-	}
+	// developer first: it may itself include the reader
 	if strings.Contains(all, "v") {
 		all += caps["developer"]
+	}
+	if strings.Contains(all, "u") {
+		all += caps["reader"]
 	}
 	if strings.ContainsAny(all, "as") {
 		return every
@@ -149,11 +150,21 @@ func rightsOf(us []User, email string, global bool) rights {
 	has := func(c string) bool { return strings.Contains(all, c) }
 	r := has("r")
 	j := has("j")
+	// as in Fossil, each forum right includes those before it: 2 read, 3 post, 4 post
+	// unmoderated, 5 moderate, 6 administer
+	forum := func(least rune) bool {
+		for _, c := range all {
+			if c >= least && c <= '6' {
+				return true
+			}
+		}
+		return false
+	}
 	return rights{
-		Code: has("o"), UvWrite: has("o") && has("y"), Wiki: j, Tickets: r, Forum: has("2"), ForumPost: has("2") && (has("3") || has("4")), Chat: has("C"),
+		Code: has("o"), UvWrite: has("o") && has("y"), Wiki: j, Tickets: r, Forum: forum('2'), ForumPost: forum('3'), Chat: has("C"),
 		NewTicket: r && has("n"), CommentTicket: r && has("c"), EditTicket: r && has("w"), Attach: r && has("c") && has("b"),
 		WikiNew: j && has("f"), WikiEdit: j && has("k"),
-		moderatesTickets: has("q"), moderatesWiki: has("l"), moderatesForum: has("5"),
+		moderatesTickets: has("q"), moderatesWiki: has("l"), moderatesForum: forum('5'),
 	}
 }
 

@@ -275,4 +275,13 @@
     <string name="req_new_empty">Un proyecto vacío</string>
     <string name="req_new_needabout">Diga para qué sirve el proyecto.</string>
     <string name="req_new_accepted">Aceptado. El proyecto aparecerá en unos minutos.</string>
+    <string name="category">Categoría</string>
+    <string name="cat_app">Aplicación</string>
+    <string name="cat_www">Sitio web</string>
+    <string name="cat_com">Comercial</string>
+    <string name="cat_admin">Administración</string>
+    <string name="cat_sysadmin">Administración de sistemas</string>
+    <string name="cat_net">Equipos y redes</string>
+    <string name="cat_org">Organización</string>
+    <string name="cat_misc">Varios</string>
 </resources>

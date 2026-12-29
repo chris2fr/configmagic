@@ -255,6 +255,9 @@ func (s *Server) createProject(q *projectRequest, title, template, lang string) 
 			return fmt.Errorf("the rights of %s could not be set", user)
 		}
 	}
+	if err := core.FillCategories(repo); err != nil {
+		s.failed(q.Name, "fill the reader and developer categories", err, "") // done again when such a right is given
+	}
 	// without it nothing can be found in the project
 	_, _ = core.RunFossil(dir, "fts-config", "enable", "check-in", "document", "ticket", "wiki", "technote", "forum", "-R", repo)
 	if templateIDRe.MatchString(template) { // a failure here leaves the project empty, not undone

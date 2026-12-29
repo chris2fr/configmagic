@@ -843,5 +843,13 @@
   "Attachments": "Вложения",
   "Replace this attachment?": "Заменить это вложение?",
   "Add a photo or file": "Добавить фото или файл",
-  "Open this address with the program your computer has for it?": "Открыть этот адрес программой, которую для него использует ваш компьютер?"
+  "Open this address with the program your computer has for it?": "Открыть этот адрес программой, которую для него использует ваш компьютер?",
+  "Category": "Категория",
+  "Website": "Сайт",
+  "Communication": "Коммуникация",
+  "Application": "Приложение",
+  "Organisation": "Организация",
+  "Commercial": "Коммерция",
+  "System administration": "Системное администрирование",
+  "Computers and networks": "Компьютеры и сети"
 }

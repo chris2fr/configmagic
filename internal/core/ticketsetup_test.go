@@ -2,6 +2,7 @@ package core
 
 import (
 	"encoding/hex"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -39,5 +40,42 @@ func TestSetUpTickets(t *testing.T) {
 	}
 	if strings.Contains(ticketNewPage+ticketEditPage+ticketViewPage, "foundin") {
 		t.Fatal("the version is asked for")
+	}
+}
+
+// A project set up before the categories gets them, unless it chose its own.
+func TestTicketCategoriesUpgrade(t *testing.T) {
+	d := t.TempDir()
+	t.Setenv("HOME", d)
+	t.Setenv("USER", "tester")
+	repo := filepath.Join(d, "r.fossil")
+	if out, err := RunFossil(d, "new", repo); err != nil {
+		t.Fatal(out, err)
+	}
+	run := projectRunner("", repo)
+	old := strings.Replace(ticketScript(ticketTypes), "{app www com admin sysadmin net org misc}", "{}", 1)
+	if _, err := run("sql", setConfig(ticketCommonKey, old)+setConfig(ticketPageKey, beforeCategories(ticketNewPage))); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := setUpTickets(run); err != nil {
+		t.Fatal(err)
+	}
+	out, err := run("sql", "SELECT value FROM config WHERE name IN ('ticket-common','ticket-newpage')")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out, "set subsystem_choices {app www com admin sysadmin net org misc}") || strings.Contains(out, "Subsystem:") {
+		t.Error("not brought up to date:", out)
+	}
+	// asked for, the default list replaces whatever the project had
+	if _, err := run("sql", setConfig(ticketCommonKey, "set type_choices {A}\nset subsystem_choices {mine}\n")); err != nil {
+		t.Fatal(err)
+	}
+	if err := DefaultCategories(repo); err != nil {
+		t.Fatal(err)
+	}
+	out, err = run("sql", "SELECT value FROM config WHERE name='ticket-common'")
+	if err != nil || !strings.Contains(out, "{app www com admin sysadmin net org misc}") || strings.Contains(out, "mine") || !strings.Contains(out, "set type_choices {A}") {
+		t.Error("the categories were not replaced, or more was:", out, err)
 	}
 }

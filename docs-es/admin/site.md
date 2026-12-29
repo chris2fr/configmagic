@@ -198,8 +198,22 @@ El sitio da a cada cuenta uno de los nombres propios de Fossil; las letras de Fo
 
 Lo que pueden hacer desarrolladores y lectores se fija **en cada proyecto**, en sus cuentas `developer` y `reader`, y cambia para todos a la vez. Donde una aún tiene el valor inicial de Fossil, ConfigMagic lo rellena la primera vez que se usa, porque de otro modo en un proyecto privado nadie podría leer:
 
-- `reader`: `ghjorzp`, leer y copiar el proyecto, cambiar su contraseña;
-- `developer`: `fghijkmnoprwc234`, además confirmar archivos, escribir páginas wiki y tickets, publicar en el foro sin moderación. Quite `4` para que los mensajes se revisen antes.
+- `reader`: `ghjorzpC23`, leer y copiar el proyecto, cambiar su contraseña, chatear, leer el foro y publicar en él (los mensajes se revisan antes);
+- `developer`: `fghijkmnoprwc234ubC`, todo lo que puede un lector, y además confirmar archivos, escribir páginas wiki y tickets, publicar en el foro sin moderación, adjuntar archivos y chatear. Quite `4` para que los mensajes se revisen antes.
+
+Un desarrollador incluye así al lector, y un moderador es un desarrollador que modera el foro.
+
+Para comprobar todos los proyectos a la vez, y actualizar los que aún tienen un valor anterior, ejecute en el Hub, con el usuario propietario de los proyectos (lee `/etc/configmagic/hub.json`; si no, indique `--repos`):
+
+```bash
+configmagic-server rights
+```
+
+```bash
+configmagic-server rights --fix
+```
+
+Los tickets tienen una categoría: `app`, `www`, `com`, `admin`, `sysadmin`, `net`, `org`, `misc`. Para dar esa lista a todos los proyectos existentes, en lugar de la suya, añada `--categories` al segundo comando. Un proyecto elige su propia lista en los ajustes de tickets de Fossil (`ticket-common`, `subsystem_choices`).
 
 Un valor que haya fijado usted nunca se cambia. Las cuentas que ya tienen sus letras las conservan: elija la función de nuevo para cambiarlas.
 

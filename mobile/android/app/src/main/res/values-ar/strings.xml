@@ -275,4 +275,13 @@
     <string name="req_new_empty">مشروع فارغ</string>
     <string name="req_new_needabout">اذكر الغرض من المشروع.</string>
     <string name="req_new_accepted">تم القبول. سيظهر المشروع خلال دقائق.</string>
+    <string name="category">الفئة</string>
+    <string name="cat_app">التطبيق</string>
+    <string name="cat_www">الموقع</string>
+    <string name="cat_com">التجاري</string>
+    <string name="cat_admin">الإدارة</string>
+    <string name="cat_sysadmin">إدارة الأنظمة</string>
+    <string name="cat_net">الحواسيب والشبكات</string>
+    <string name="cat_org">التنظيم</string>
+    <string name="cat_misc">متنوع</string>
 </resources>

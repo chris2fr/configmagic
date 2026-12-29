@@ -279,4 +279,13 @@
     <string name="req_new_empty">An empty project</string>
     <string name="req_new_needabout">Say what the project is for.</string>
     <string name="req_new_accepted">Accepted. The project will appear in a few minutes.</string>
+    <string name="category">Category</string>
+    <string name="cat_app">Application</string>
+    <string name="cat_www">Website</string>
+    <string name="cat_com">Commercial</string>
+    <string name="cat_admin">Administration</string>
+    <string name="cat_sysadmin">System administration</string>
+    <string name="cat_net">Computers and networks</string>
+    <string name="cat_org">Organisation</string>
+    <string name="cat_misc">Other</string>
 </resources>

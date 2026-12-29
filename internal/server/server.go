@@ -121,6 +121,8 @@ func Main(version string, args []string, stdout, stderr io.Writer) int {
 			return 2
 		}
 		return AccountsSync(args[2:], stdout, stderr)
+	case "rights":
+		return RightsCommand(args[1:], stdout, stderr)
 	case "users":
 		return UsersCommand(args[1:], os.Stdin, stdout, stderr)
 	case "check":
@@ -155,6 +157,7 @@ const usage = `configmagic-server: the server side of ConfigMagic, one program (
   template [flags] fill a new repository with starting pages and files (--repo, --user, --template, --lang); alone, lists them
   accounts sync    one pass of the accounts service now (--dry-run, --revoke), for cron or CI
   hostlist write   write the --host-list file now (only when it differs), for cron or CI
+  rights [--fix]   check the reader and developer rights of every project; --fix updates them, --categories resets ticket categories
   users add|passwd|remove|list FILE [EMAIL]   manage the users file of the password sign-in
   check [flags]    read the configuration as run would, look at what it points to, start nothing
   guard            check web edits (/fileedit) for secrets in front of a Fossil server

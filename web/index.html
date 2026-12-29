@@ -1538,10 +1538,15 @@ function ticketFiles(a, id) {
   }
   return out;
 }
+// a ticket's category is a short word, the same in every language, with its meaning beside it
+const CATEGORY = { app: 'Application', www: 'Website', com: 'Commercial', admin: 'Administration', sysadmin: 'System administration', net: 'Computers and networks', org: 'Organisation', misc: 'Other' };
+const categoryName = v => CATEGORY[v] ? `${v} – ${t(CATEGORY[v])}` : v;
 function ticketPicks(a, ticket, field_) {
   const offered = (a.choices && a.choices[field_]) || [], now = ticket[field_] || '';
-  const sel = el('select', {}, (now && !offered.includes(now) ? [now, ...offered] : offered).map(v => el('option', { value: v }, v)));
-  sel.value = now || offered[0] || '';
+  const sel = el('select', {}, (now && !offered.includes(now) ? [now, ...offered] : offered).map(v => el('option', { value: v }, field_ === 'subsystem' ? categoryName(v) : v)));
+  // a category is not required
+  if (field_ === 'subsystem' && !now) sel.prepend(el('option', { value: '' }, '—'));
+  sel.value = now || (field_ === 'subsystem' ? '' : offered[0]) || '';
   return sel;
 }
 // the three newest of each kind, for Home: [its view, its name, [title, how to open it]]
@@ -1630,23 +1635,25 @@ const BASE_VIEWS = {
   newticket: a => {
     if (!a.can.ticket_new) return note('');
     const title = line('new/title'), type = ticketPicks(a, {}, 'type'), comment = area('new/comment');
-    return [el('h3', {}, t('New ticket')), field(t('Title'), title), field(t('Type'), type), field(t('Description'), comment),
-      sendButton(t('Save'), 'ticket/save', () => ({ title: title.value, type: type.value, comment: comment.value }), out => { forget('new/title', 'new/comment'); baseReplace({ p: 'ticket', id: out.id }); })];
+    const category = a.choices && a.choices.subsystem ? ticketPicks(a, {}, 'subsystem') : null;
+    return [el('h3', {}, t('New ticket')), field(t('Title'), title), field(t('Type'), type), category && field(t('Category'), category), field(t('Description'), comment),
+      sendButton(t('Save'), 'ticket/save', () => ({ title: title.value, type: type.value, subsystem: category ? category.value : '', comment: comment.value }), out => { forget('new/title', 'new/comment'); baseReplace({ p: 'ticket', id: out.id }); })];
   },
   ticket: (a, page) => {
     const k = a.ticket, can = a.can, edit = can.ticket_edit;
     const out = [el('h3', {}, k.title || page.id.slice(0, 10)),
-      linkify(el('table', { class: 'fields' }, Object.entries(k).filter(([n, v]) => v && n !== 'id' && n !== 'title' && n !== 'comment').map(([n, v]) => el('tr', {}, el('th', {}, n), el('td', {}, String(v)))))),
+      linkify(el('table', { class: 'fields' }, Object.entries(k).filter(([n, v]) => v && n !== 'id' && n !== 'title' && n !== 'comment').map(([n, v]) => el('tr', {}, el('th', {}, n === 'subsystem' ? t('Category') : n), el('td', {}, n === 'subsystem' ? categoryName(String(v)) : String(v)))))),
       k.comment ? markdown(String(k.comment), 'text/x-markdown', { ref: ':ticket:' + page.id }) : null,
       ...a.remarks.map(r => el('div', { class: 'post' }, note(`${r.user} · ${r.date} UTC`), markdown(r.text, /markdown|fossil-wiki/.test(r.mimetype) ? r.mimetype : 'text/plain', { ref: ':ticket:' + page.id }))), ...ticketFiles(a, page.id)];
     if (!edit && !can.ticket_comment) return out;
     const comment = area(page.id + '/comment');
     const title = edit && 'title' in k ? line(page.id + '/title', k.title || '') : null;
     const status = edit && 'status' in k ? ticketPicks(a, k, 'status') : null, type = edit && 'type' in k ? ticketPicks(a, k, 'type') : null;
+    const category = edit && a.choices && a.choices.subsystem ? ticketPicks(a, k, 'subsystem') : null;
     // only what was changed is sent, so that someone else's change is not undone
     const changed = (input, name) => input && input.value !== (k[name] || '') ? input.value : '';
-    return [...out, field(t('Comment'), comment), title && field(t('Title'), title), status && field(t('Status'), status), type && field(t('Type'), type),
-      sendButton(t('Save'), 'ticket/save', () => ({ id: page.id, comment: comment.value, title: changed(title, 'title'), status: changed(status, 'status'), type: changed(type, 'type') }),
+    return [...out, field(t('Comment'), comment), title && field(t('Title'), title), status && field(t('Status'), status), type && field(t('Type'), type), category && field(t('Category'), category),
+      sendButton(t('Save'), 'ticket/save', () => ({ id: page.id, comment: comment.value, title: changed(title, 'title'), status: changed(status, 'status'), type: changed(type, 'type'), subsystem: changed(category, 'subsystem') }),
         () => { forget(page.id + '/comment', page.id + '/title'); drawBase(); })];
   },
   wiki: a => {

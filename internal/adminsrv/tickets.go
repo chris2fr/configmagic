@@ -90,15 +90,18 @@ var (
 )
 
 var typeChoicesRe = regexp.MustCompile(`(?s)set\s+type_choices\s+\{((?:[^{}]|\{[^{}]*\})*)\}`)
+var categoryChoicesRe = regexp.MustCompile(`(?s)set\s+subsystem_choices\s+\{((?:[^{}]|\{[^{}]*\})*)\}`)
 var listWordRe = regexp.MustCompile(`\{([^{}]*)\}|(\S+)`)
 
 // ownTicketTypes are the types this project has chosen in Fossil's ticket settings.
-func (r *repoReader) ownTicketTypes() []string {
+func (r *repoReader) ownTicketTypes() []string { return r.ownList(typeChoicesRe) }
+
+func (r *repoReader) ownList(re *regexp.Regexp) []string {
 	var conf []string
 	_ = r.rows("SELECT json_quote(value) AS j FROM config WHERE name='ticket-common'", &conf)
 	out := []string{}
 	for _, c := range conf {
-		if m := typeChoicesRe.FindStringSubmatch(c); m != nil {
+		if m := re.FindStringSubmatch(c); m != nil {
 			for _, w := range listWordRe.FindAllStringSubmatch(m[1], -1) {
 				if v := strings.TrimSpace(w[1] + w[2]); v != "" {
 					out = append(out, v)
@@ -127,6 +130,10 @@ func (r *repoReader) choices() map[string][]string {
 		}
 		out[field] = list
 	}
+	// the categories are Fossil's "subsystem", offered when the project lists some
+	if list := r.ownList(categoryChoicesRe); len(list) > 0 {
+		out["subsystem"] = list
+	}
 	return out
 }
 
@@ -140,12 +147,13 @@ func quoteValue(v string) string {
 }
 
 type ticketChange struct {
-	Project string `json:"project"`
-	ID      string `json:"id"` // empty: a new ticket
-	Title   string `json:"title"`
-	Status  string `json:"status"`
-	Type    string `json:"type"`
-	Comment string `json:"comment"`
+	Project  string `json:"project"`
+	ID       string `json:"id"` // empty: a new ticket
+	Title    string `json:"title"`
+	Status   string `json:"status"`
+	Type     string `json:"type"`
+	Category string `json:"subsystem"`
+	Comment  string `json:"comment"`
 }
 
 func (s *Server) ticketRoutes(mux *http.ServeMux) {
@@ -214,7 +222,7 @@ func (s *Server) ticketRoutes(mux *http.ServeMux) {
 			}
 		}
 		changed := false
-		for _, f := range [][2]string{{"title", c.Title}, {"status", c.Status}, {"type", c.Type}} {
+		for _, f := range [][2]string{{"title", c.Title}, {"status", c.Status}, {"type", c.Type}, {"subsystem", c.Category}} {
 			now, _ := old[f[0]].(string)
 			if f[1] == "" || f[1] == now {
 				continue

@@ -200,8 +200,22 @@ The site gives each account one of Fossil’s own names; Fossil’s letters are 
 
 What developers and readers may do is set **in each project**, on its `developer` and `reader` accounts, and changes for everyone at once. Where one still has Fossil’s starting value, ConfigMagic fills it the first time it is used, because a private project lets nobody read otherwise:
 
-- `reader`: `ghjorzp`, read and copy the project, change their own password;
-- `developer`: `fghijkmnoprwc234`, also check in files, write wiki pages and tickets, post to the forum without moderation. Take away `4` to have forum posts checked first.
+- `reader`: `ghjorzpC23`, read and copy the project, change their own password, chat, read the forum and post to it (posts are checked first);
+- `developer`: `fghijkmnoprwc234ubC`, everything a reader may, and also check in files, write wiki pages and tickets, post to the forum without moderation, attach files and chat. Take away `4` to have forum posts checked first.
+
+A developer therefore includes the reader, and a moderator is a developer who moderates the forum.
+
+To check every project at once, and to bring those still at an earlier value up to date, run on the Hub, as the user that owns the projects (it reads `/etc/configmagic/hub.json`; otherwise give `--repos`):
+
+```bash
+configmagic-server rights
+```
+
+```bash
+configmagic-server rights --fix
+```
+
+New tickets have a category: `app`, `www`, `com`, `admin`, `sysadmin`, `net`, `org`, `misc`. To give every existing project that list, replacing its own, add `--categories` to the second command. A project chooses its own list in Fossil’s ticket settings (`ticket-common`, `subsystem_choices`).
 
 A value you have set yourself is never changed. Accounts that already have their own letters keep them: choose the role again to move them.
 
