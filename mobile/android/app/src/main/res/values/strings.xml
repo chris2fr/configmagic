@@ -19,7 +19,9 @@
     <string name="new_project">New project</string>
     <string name="request_access">Request access</string>
     <string name="settings">Settings</string>
-    <string name="close_repo">Close repository</string>
+    <string name="close_repo">Close project</string>
+    <string name="close_ask">Close project %s?</string>
+    <string name="hub_more">More on the Hub</string>
     <string name="wiki">Wiki</string>
     <string name="tickets">Tickets</string>
     <string name="forum">Forum</string>

@@ -321,10 +321,16 @@ class MainActivity : AppCompatActivity() {
                 c.button(R.string.sign_in) { logIn() }
             }
         }
-        // the Hub's own wiki, tickets, forum and chat, pages of the Hub: in the browser
-        if (state == "ok" && hub.isNotEmpty()) for ((label, page) in listOf(R.string.hub_wiki to "wiki", R.string.hub_tickets to "tickets", R.string.hub_forum to "forum", R.string.hub_chat to "chat")) {
-            c.button(getString(label), page == "chat") { openOutside(Uri.parse("https://$hub/hub/$page")) }
-                .apply { if (page == "chat") setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_chat, 0, 0, 0) }
+        // the Hub's own pages open in the browser: its chat in sight, the rest behind one button
+        if (state == "ok" && hub.isNotEmpty()) {
+            fun visit(page: String) = openOutside(Uri.parse("https://$hub/hub/$page"))
+            c.button(getString(R.string.hub_chat), true) { visit("chat") }
+                .setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_chat, 0, 0, 0)
+            c.button(R.string.hub_more) {
+                val names = arrayOf(getString(R.string.hub_wiki), getString(R.string.hub_tickets), getString(R.string.hub_forum))
+                MaterialAlertDialogBuilder(this).setTitle(R.string.hub_more)
+                    .setItems(names) { _, i -> visit(listOf("wiki", "tickets", "forum")[i]) }.show()
+            }
         }
         footer()
     }
@@ -376,7 +382,7 @@ class MainActivity : AppCompatActivity() {
         val kinds = if (signed) listOf("public", "protected", "private") else listOf("public")
         if (pane !in kinds) pane = "public"
         val labels = mapOf("public" to R.string.adm_vispub, "protected" to R.string.tab_group, "private" to R.string.adm_vispriv)
-        val card = c.cards(kinds.map { getString(labels.getValue(it)) }, kinds.indexOf(pane)) { pane = kinds[it]; draw(data) }
+        val card = c.cards(kinds.map { getString(labels.getValue(it)) }, kinds.indexOf(pane), folders = true) { pane = kinds[it]; draw(data) }
         // a server that does not say how a project is open: only its own people see it here
         val list = if (signed) projects().filter { it.optString("visibility").ifEmpty { "private" } == pane } else all("public")
         if (!signed && data.isNull("public")) card.button(R.string.public_web) {
@@ -387,6 +393,7 @@ class MainActivity : AppCompatActivity() {
             val visitor = signed && p.optString("role") == "visitor" && p.optString("visibility") != "public"
             val about = listOf(if (visitor) getString(R.string.request_access) else "", p.optString("description")).filter { it.isNotEmpty() }.joinToString(" · ")
             val line = card.row(p.optString("name"), about) { if (signed) openListed(p) else open(p.optString("name"), false) }
+            card.file(line)
             card.striped(line, i)
         }
         if (signed && pane != "public" && data.optString("request").isNotEmpty()) card.button(R.string.ask_new) { newProject() }
@@ -553,6 +560,15 @@ class MainActivity : AppCompatActivity() {
         sub.add(R.string.share).setOnMenuItemClickListener { shareScreen(name); true }
         if (requestPage().isNotEmpty()) sub.add(R.string.ask_protected).setOnMenuItemClickListener { access(); true }
         sub.add(R.string.language).setOnMenuItemClickListener { chooseLanguage(); true }
+        bar.menu.add(R.string.close_repo).setIcon(R.drawable.ic_close).apply { setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS) }
+            .setOnMenuItemClickListener { closeProject(); true }
+    }
+
+    /** Leaving a project takes two taps: the cross (or back), then yes. */
+    private fun closeProject() {
+        val name = repo?.project?.substringAfterLast('/') ?: return home()
+        MaterialAlertDialogBuilder(this).setMessage(getString(R.string.close_ask, name))
+            .setPositiveButton(R.string.close_repo) { _, _ -> home() }.setNegativeButton(android.R.string.cancel, null).show()
     }
 
     private fun baseOf(p: JSONObject) =
@@ -619,7 +635,7 @@ class MainActivity : AppCompatActivity() {
                     contentDescription = getString(R.string.close_repo)
                     setOnClickListener {
                         drawer.closeDrawer(GravityCompat.START)
-                        home()
+                        closeProject()
                     }
                 },
                 LinearLayout.LayoutParams(dp(48), dp(48)),
@@ -854,7 +870,7 @@ class MainActivity : AppCompatActivity() {
                 refresh = { open.show() }
                 open.show()
             }
-            open != null -> if (!open.back()) home()
+            open != null -> if (!open.back()) closeProject()
             bar.title != getString(R.string.app_name) -> home()
             else -> super.onBackPressed()
         }

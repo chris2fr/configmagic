@@ -19,7 +19,9 @@
     <string name="new_project">مشروع جديد</string>
     <string name="request_access">طلب الوصول</string>
     <string name="settings">الإعدادات</string>
-    <string name="close_repo">إغلاق المستودع</string>
+    <string name="close_repo">إغلاق المشروع</string>
+    <string name="close_ask">إغلاق المشروع %s؟</string>
+    <string name="hub_more">المزيد على الـHub</string>
     <string name="wiki">الويكي</string>
     <string name="tickets">التذاكر</string>
     <string name="forum">المنتدى</string>
@@ -217,7 +219,7 @@
     <string name="post_waiting">في انتظار الموافقة</string>
     <string name="post_deleted">مشاركة محذوفة</string>
     <string name="posts_waiting">%1$d في انتظار الموافقة</string>
-    <string name="chat">دردشة التطبيق</string>
+    <string name="chat">دردشة المشروع</string>
     <string name="chat_message">رسالة</string>
     <string name="chat_send">إرسال</string>
     <string name="update_now">التحقق من التحديثات</string>

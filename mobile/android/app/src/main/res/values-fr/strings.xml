@@ -19,7 +19,9 @@
     <string name="new_project">Nouveau projet</string>
     <string name="request_access">Demander un accès</string>
     <string name="settings">Réglages</string>
-    <string name="close_repo">Fermer le dépôt</string>
+    <string name="close_repo">Fermer le projet</string>
+    <string name="close_ask">Fermer le projet %s ?</string>
+    <string name="hub_more">Plus sur le Hub</string>
     <string name="wiki">Wiki</string>
     <string name="tickets">Tickets</string>
     <string name="forum">Forum</string>

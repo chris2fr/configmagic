@@ -19,7 +19,9 @@
     <string name="new_project">Новый проект</string>
     <string name="request_access">Запросить доступ</string>
     <string name="settings">Настройки</string>
-    <string name="close_repo">Закрыть репозиторий</string>
+    <string name="close_repo">Закрыть проект</string>
+    <string name="close_ask">Закрыть проект %s?</string>
+    <string name="hub_more">Ещё на Hub</string>
     <string name="wiki">Вики</string>
     <string name="tickets">Тикеты</string>
     <string name="forum">Форум</string>

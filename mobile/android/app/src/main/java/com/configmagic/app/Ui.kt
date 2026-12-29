@@ -158,6 +158,17 @@ class Column(context: Context) : LinearLayout(context) {
         }
     }, 0)
 
+    /** Makes a line of a list a project's file: its icon, and ".fossil" after its name. */
+    fun file(row: LinearLayout) {
+        val title = row.getChildAt(0) as TextView
+        val name = title.text
+        val text = android.text.SpannableString("$name.fossil")
+        text.setSpan(android.text.style.ForegroundColorSpan(androidx.core.graphics.ColorUtils.setAlphaComponent(title.currentTextColor, 150)), name.length, text.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        title.text = text
+        title.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_fossil, 0, 0, 0)
+        title.compoundDrawablePadding = dp(10)
+    }
+
     /** Shades every other line of a list: [at] is the line's place in it, from 0. */
     fun striped(row: View, at: Int) {
         row.setPadding(dp(12), dp(8), dp(12), dp(8))
@@ -243,7 +254,7 @@ class Column(context: Context) : LinearLayout(context) {
      * Index cards: the tabs stick out of one card, and the open one is part of it. Gives the card,
      * to be filled like any column.
      */
-    fun cards(tabs: List<String>, selected: Int, choose: (Int) -> Unit): Column {
+    fun cards(tabs: List<String>, selected: Int, folders: Boolean = false, choose: (Int) -> Unit): Column {
         val round = dp(14).toFloat()
         val accent = context.getColor(R.color.accent)
         val paper = context.getColor(R.color.card)
@@ -259,6 +270,13 @@ class Column(context: Context) : LinearLayout(context) {
                 text = name
                 gravity = Gravity.CENTER
                 isSelected = i == selected
+                if (folders) {
+                    // each kind is a folder, the open one shown open
+                    val folder = context.getDrawable(if (i == selected) R.drawable.ic_folder_open else R.drawable.ic_folder)!!.mutate()
+                    folder.setTintList(android.content.res.ColorStateList.valueOf(if (i == selected) accent else currentTextColor))
+                    setCompoundDrawablesRelativeWithIntrinsicBounds(null, folder, null, null)
+                    setPadding(0, dp(6), 0, dp(4))
+                }
                 setTypeface(typeface, android.graphics.Typeface.BOLD)
                 if (i == selected) setTextColor(accent)
                 background = shape(if (i == selected) paper else faded, true)
