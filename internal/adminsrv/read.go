@@ -639,6 +639,14 @@ func (r *repoReader) forum() ([]map[string]any, error) {
 	}
 	out := []map[string]any{}
 	for _, t := range order {
+		// the opening post's hash, as Fossil's own addresses have it (/forumpost/<hash>)
+		var hash []string
+		if err := r.rows("SELECT json_quote(uuid) AS j FROM blob WHERE rid="+strconv.Itoa(t.root), &hash); err != nil {
+			return nil, err
+		}
+		if len(hash) == 0 {
+			continue
+		}
 		// the title is the one of the newest version of the opening post
 		title := ""
 		for _, p := range list {
@@ -647,14 +655,21 @@ func (r *repoReader) forum() ([]map[string]any, error) {
 				break
 			}
 		}
-		out = append(out, map[string]any{"id": strconv.Itoa(t.root), "title": title, "date": t.last.Date, "posts": t.count, "waiting": t.waiting})
+		out = append(out, map[string]any{"id": hash[0], "title": title, "date": t.last.Date, "posts": t.count, "waiting": t.waiting})
 	}
 	return out, nil
 }
 
 func (r *repoReader) thread(id string) (map[string]any, error) {
+	// a post's hash, or the number threads went by up to v0.6.4
 	root, err := strconv.Atoi(id)
-	if err != nil {
+	if len(id) >= 10 {
+		var of []int
+		if err := r.rows("SELECT p.froot AS j FROM forumpost p JOIN blob b ON b.rid=p.fpid WHERE b.uuid="+sqlText(id), &of); err != nil || len(of) == 0 {
+			return nil, errNotFound
+		}
+		root = of[0]
+	} else if err != nil {
 		return nil, errNotFound
 	}
 	list, err := r.posts()

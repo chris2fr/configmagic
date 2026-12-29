@@ -48,6 +48,10 @@ func TestForumPost(t *testing.T) {
 		return out["posts"].([]any)
 	}
 	first := read()[0].(map[string]any)
+	// the thread goes by the opening post's hash, so that /forumpost/<id> opens it in Fossil
+	if threads[0].(map[string]any)["id"] != first["id"] {
+		t.Error("the thread's id is not its opening post's", threads[0], first["id"])
+	}
 	if first["text"] != "Premier *message* & suite" || first["user"] != "boss@example.org" {
 		t.Fatal(first)
 	}
