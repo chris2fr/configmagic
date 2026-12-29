@@ -15,7 +15,7 @@ import (
 
 // The Hub's pages have no menu on top: their links sit in the footer, and the Hub's chat is a
 // button at the bottom right.
-const menuStyle = `<style>.cm-foot nav.hub-links{width:100%;justify-content:center;margin:0 0 .3rem}.hub-chat{position:fixed;inset-inline-end:14px;bottom:14px;z-index:35;display:inline-flex;align-items:center;gap:.4rem;background:#5b3fd1;color:#fff !important;border-radius:999px;padding:.65rem 1.1rem;font-weight:600;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.3)}dialog.hub-chat-d{position:fixed;inset:auto 14px 14px auto;margin:0;width:min(26rem,calc(100vw - 28px));padding:0;border:1px solid #8884;border-radius:12px;overflow:hidden;background:Canvas;color:CanvasText;box-shadow:0 10px 30px rgba(0,0,0,.35)}[dir=rtl] dialog.hub-chat-d{inset:auto auto 14px 14px}dialog.hub-chat-d header{display:flex;justify-content:space-between;align-items:center;padding:.4rem .8rem;border-bottom:1px solid #8884;font-weight:600}dialog.hub-chat-d header button{border:0;background:none;color:inherit;font-size:1.3rem;cursor:pointer}dialog.hub-chat-d iframe{display:block;border:0;width:100%;height:min(70vh,34rem)}dialog.hub-chat-d p{padding:0 1rem}@media print{.hub-chat{display:none}}</style>`
+const menuStyle = `<style>nav.hub-top{display:flex;flex-wrap:wrap;gap:8px;max-width:none;margin:0 0 1rem}nav.hub-top a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);text-decoration:none}.cm-foot nav.hub-links{width:100%;justify-content:center;margin:0 0 .3rem}.hub-chat{position:fixed;inset-inline-end:14px;bottom:14px;z-index:35;display:inline-flex;align-items:center;gap:.4rem;background:#5b3fd1;color:#fff !important;border-radius:999px;padding:.65rem 1.1rem;font-weight:600;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.3)}dialog.hub-chat-d{position:fixed;inset:auto 14px 14px auto;margin:0;width:min(26rem,calc(100vw - 28px));padding:0;border:1px solid #8884;border-radius:12px;overflow:hidden;background:Canvas;color:CanvasText;box-shadow:0 10px 30px rgba(0,0,0,.35)}[dir=rtl] dialog.hub-chat-d{inset:auto auto 14px 14px}dialog.hub-chat-d header{display:flex;justify-content:space-between;align-items:center;padding:.4rem .8rem;border-bottom:1px solid #8884;font-weight:600}dialog.hub-chat-d header button{border:0;background:none;color:inherit;font-size:1.3rem;cursor:pointer}dialog.hub-chat-d iframe{display:block;border:0;width:100%;height:min(70vh,34rem)}dialog.hub-chat-d p{padding:0 1rem}@media (max-width:40rem){body:has(a.hub-chat) footer.cm-foot{padding-bottom:4.5rem}}@media print{.hub-chat{display:none}}</style>`
 
 // what the chat button's window says, and asks of someone who has not signed in
 var chatWords = map[string][3]string{ // close, invitation, sign in
@@ -50,15 +50,14 @@ func (s *Server) hubMenu(path, email, lang string) string {
 		return ""
 	}
 	var b strings.Builder
-	b.WriteString(menuStyle + `<nav class="hub-links" aria-label="Hub">`)
+	var links strings.Builder
 	add := func(address, label string) {
 		current := ""
 		if path == address {
 			current = ` aria-current="page"`
 		}
-		b.WriteString(`<a href="` + address + `"` + current + `>` + label + `</a>`)
+		links.WriteString(`<a href="` + address + `"` + current + `>` + label + `</a>`)
 	}
-	add("/hub/app/", "Projects")
 	global := email != "" && s.isGlobalAdmin(email)
 	setup := global
 	var may rights
@@ -97,10 +96,14 @@ func (s *Server) hubMenu(path, email, lang string) string {
 			add("/hub/setup", "Hub Setup")
 		}
 	}
-	b.WriteString(`</nav>`)
-	// not on the chat's own page, nor on the website, which runs no script; a visitor is invited
-	// to sign in
-	if path != "/hub/chat" && !strings.HasPrefix(path, "/www") && s.hubProject() != "" && (email == "" || may.Chat) {
+	b.WriteString(menuStyle + `<nav class="hub-links" aria-label="Hub"><a href="/hub/app/">Projects</a>` + links.String() + `</nav>`)
+	// the Hub's front page shows them near its top as well
+	if path == "/hub/" && links.Len() > 0 {
+		b.WriteString(`<nav class="hub-top" aria-label="Hub">` + links.String() + `</nav>`)
+	}
+	// always in sight, but not on the chat's own page, nor on the website, which runs no script;
+	// a visitor is invited to sign in
+	if path != "/hub/chat" && !strings.HasPrefix(path, "/www") && s.hubProject() != "" {
 		b.WriteString(hubChat(email != "", lang))
 	}
 	return b.String()
@@ -136,7 +139,29 @@ func (s *Server) appLanding(w http.ResponseWriter, r *http.Request, asked string
 	download := "https://www.configmagic.com/" + site + "/download/"
 	var b strings.Builder
 	b.WriteString(s.hubMenu("/hub/app/", email, lang))
-	// a visitor sees the public projects, to read; someone signed in, their own as well
+	b.WriteString(s.yourProjects(r, lang, email, signed, asked, hubTabs))
+	if !signed {
+		b.WriteString(`<p><a href="/hub/app/?signin=1">` + t["signin"] + `</a></p>`)
+	}
+	b.WriteString(`<h2 id="install">` + t["install"] + `</h2><ul><li>` + t["web"] + `</li><li>` + t["windows"] + `</li><li>` + t["android"] + `</li><li>` + t["mac"] + `</li></ul>`)
+	b.WriteString(`<p><a href="` + download + `">` + t["download"] + `</a></p>`)
+	if s.appSignIn() != "" {
+		b.WriteString(`<p><a href="configmagic://connect?server=` + html.EscapeString(url.QueryEscape(s.cfg.PublicURL)) + `">` + t["connect"] + `</a></p>`)
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	_, _ = w.Write([]byte(pagestyle.PageFor(r, lang, t["title"], b.String(), pagestyle.Account{Email: email, SignIn: "/hub/app/?signin=1"})))
+}
+
+// yourProjects is the list of projects as /hub/app/ and /hub/ show it: a tab for each kind,
+// whose addresses start at at, and, signed in, the ways to ask for more. A visitor sees the
+// public projects, to read; someone signed in, their own as well.
+func (s *Server) yourProjects(r *http.Request, lang, email string, signed bool, asked, at string) string {
+	t := appWords[lang]
+	if t == nil {
+		t = appWords["en"]
+	}
+	var b strings.Builder
 	{
 		who, heading := email, t["yours"]
 		words := homeWords[lang]
@@ -158,7 +183,7 @@ func (s *Server) appLanding(w http.ResponseWriter, r *http.Request, asked string
 			}
 		}
 		of, tabs, tab := byKind(who, reach, asked)
-		b.WriteString(homeCSS + `<h2>` + heading + `</h2>` + kindTabs(words, tabs, tab, hubTabs))
+		b.WriteString(homeCSS + `<h2>` + heading + `</h2>` + kindTabs(words, tabs, tab, at))
 		n := 0
 		for _, e := range of[tab] {
 			n++
@@ -194,15 +219,5 @@ func (s *Server) appLanding(w http.ResponseWriter, r *http.Request, asked string
 		}
 		b.WriteString(` · <a href="/hub/app/requests/">` + mine["title"] + `</a></p>`)
 	}
-	if !signed {
-		b.WriteString(`<p><a href="/hub/app/?signin=1">` + t["signin"] + `</a></p>`)
-	}
-	b.WriteString(`<h2 id="install">` + t["install"] + `</h2><ul><li>` + t["web"] + `</li><li>` + t["windows"] + `</li><li>` + t["android"] + `</li><li>` + t["mac"] + `</li></ul>`)
-	b.WriteString(`<p><a href="` + download + `">` + t["download"] + `</a></p>`)
-	if s.appSignIn() != "" {
-		b.WriteString(`<p><a href="configmagic://connect?server=` + html.EscapeString(url.QueryEscape(s.cfg.PublicURL)) + `">` + t["connect"] + `</a></p>`)
-	}
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	w.Header().Set("Cache-Control", "no-store")
-	_, _ = w.Write([]byte(pagestyle.PageFor(r, lang, t["title"], b.String(), pagestyle.Account{Email: email, SignIn: "/hub/app/?signin=1"})))
+	return b.String()
 }

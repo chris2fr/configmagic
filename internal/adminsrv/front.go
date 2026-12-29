@@ -300,7 +300,19 @@ func (s *Server) frontHomePage(w http.ResponseWriter, r *http.Request, email str
 	if !s.hub { // the server without the Hub's pages lists its projects here
 		body = s.listing(lang, email, list, r.URL.Query().Get("tab"))
 	} else {
-		body = s.hubMenu("/hub/", email, lang) + s.waysIn(lang, email)
+		words := homeWords[lang]
+		if words == nil {
+			words = homeWords["en"]
+		}
+		// the Hub's own links, the installed app, then the projects as /hub/app/ lists them
+		body = s.hubMenu("/hub/", email, lang)
+		if email == "" {
+			body += `<p><a class="big" href="/?signin=1">` + words["signin"] + `</a></p>`
+		}
+		if s.appSignIn() != "" {
+			body += `<p><a class="big" href="configmagic://connect?server=` + html.EscapeString(url.QueryEscape(s.cfg.PublicURL)) + `">` + words["app"] + `</a></p>`
+		}
+		body += s.yourProjects(r, lang, email, email != "", r.URL.Query().Get("tab"), "/hub/")
 	}
 	body = homeCSS + body
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
