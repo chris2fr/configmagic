@@ -204,6 +204,14 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   #bview .post { border-bottom:1px solid var(--line); padding:4px 0 6px; } #bview .post p { margin:.3rem 0; }
   #bview table.fields th { text-align:start; vertical-align:top; padding:2px 12px 2px 0; color:var(--muted); font-weight:600; } #bview table.fields td { white-space:pre-wrap; overflow-wrap:anywhere; }
   .chatlist { max-height:44vh; overflow:auto; border:1px solid var(--line); border-radius:8px; padding:0 10px; }
+  #chatdock { position:fixed; inset-inline-end:12px; bottom:28px; z-index:31; display:flex; align-items:flex-end; gap:10px; max-width:calc(100vw - 24px); pointer-events:none; }
+  .chatwin { pointer-events:auto; width:320px; min-width:0; display:flex; flex-direction:column; background:var(--card); border:1px solid var(--line); border-radius:12px 12px 8px 8px; box-shadow:0 8px 24px rgba(0,0,0,.25); }
+  .chatwin header { display:flex; align-items:center; gap:4px; padding:4px 6px; border-bottom:1px solid var(--line); } .chatwin header button { border:0; background:none; margin:0; }
+  .chattitle { flex:1; min-width:0; display:flex; gap:6px; align-items:center; text-align:start; font-weight:600; } .chattitle span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  .chatwin .chatlist { height:min(40vh, 22rem); border:0; border-radius:0; font-size:14px; } .chatform { display:flex; gap:6px; padding:6px; align-items:flex-end; } .chatform[hidden] { display:none; } .chatform textarea { flex:1; min-width:0; resize:none; } .chatform button { margin:0; }
+  .chatwin.folded { width:auto; max-width:220px; } .chatwin.folded header { border:0; } .chatwin.folded :is(.chatlist, .chatform) { display:none; }
+  @media (max-width:700px) { #chatdock { inset-inline:8px; flex-direction:column; align-items:stretch; max-width:none; } .chatwin, .chatwin.folded { width:auto; max-width:none; } }
+  @media print { #chatdock { display:none; } }
   @media (max-width: 720px) {
     #app { flex-direction: column; }
     #menubar { flex-wrap: wrap; }
@@ -690,6 +698,8 @@ function chatMarks() {
   fillPicks();
   markRemote();
   markTab('chat', cur && chatNew[cur] ? String(chatNew[cur]) : '', t('New chat message'));
+  for (const w of chatWins.values()) if (chatNew[w.group]) w.count.textContent = String(chatNew[w.group]);
+  if ($('chatmark')) $('chatmark').textContent = base && chatNew[base.group] ? String(chatNew[base.group]) : '';
 }
 // asks each project's server in turn. One that has no chat for us (no server, no right, not
 // signed in, too old) is left alone for ten minutes.
@@ -705,7 +715,7 @@ async function watchChat() {
       if (!out || !out.messages) { chatRest[name] = Date.now() + 600000; continue; }
       const seen = localStorage.getItem(chatSeenKey(name));
       // the chat on screen is being read
-      const watching = cur === name && !document.hidden && $('bview') && $('bview').offsetParent && base && base.where === 'remote' && base.stack[0] && base.stack[0].p === 'chat';
+      const watching = chatOnScreen(name);
       if (seen === null || watching) { chatRead(name, out.messages); continue; }
       const fresh = out.messages.filter(m => m.id > +seen && m.user !== out.me);
       if (!fresh.length) continue;
@@ -715,6 +725,86 @@ async function watchChat() {
       chatMarks();
     }
   } catch (e) { console.warn('chat:', e); } finally { chatBusy = false; }
+}
+// Chat windows: docked at the bottom, beside whatever is being read. Each is one project's chat
+// and stays open from view to view until it is closed; folding leaves only its title.
+const chatWins = new Map(), CHATWINS = 'cm_chatwins';
+const chatKey = (group, server) => group || 'server:' + server;
+const chatSave = () => sessionStorage.setItem(CHATWINS, JSON.stringify([...chatWins.values()].map(w => ({ group: w.group, server: w.server, title: w.title, folded: w.box.classList.contains('folded') }))));
+const chatOnScreen = key => { const w = chatWins.get(key); return !!w && !document.hidden && !w.box.classList.contains('folded'); };
+function openChat(group, server, title, folded = false) {
+  const key = chatKey(group, server);
+  let w = chatWins.get(key);
+  if (w) { w.fold(false); w.text.focus(); return; }
+  const ask = (what, body = null) => api('base', { group, server, body: { where: 'remote', what, params: {}, body } }, true);
+  const list = el('div', { class: 'chatlist', 'aria-live': 'polite' });
+  const draft = 'cm_chatdraft:' + key, text = el('textarea', { rows: 2, 'aria-label': t('Message'), placeholder: t('Message') });
+  text.value = localStorage.getItem(draft) || '';
+  text.oninput = () => text.value ? localStorage.setItem(draft, text.value) : localStorage.removeItem(draft);
+  const send = btn(t('Send'), guard(async () => {
+    const said = text.value;
+    if (!said.trim()) return;
+    send.disabled = true;
+    try {
+      const out = await ask('chat/send', { text: said });
+      if (out.signin) { toast(t('Sign in to the server to see this project there.'), true); return; }
+      text.value = ''; localStorage.removeItem(draft); mark = '';
+      await w.look(true);
+    } finally { send.disabled = false; }
+  }), { class: 'primary' });
+  const form = el('div', { class: 'chatform' }, text, send);
+  const count = el('b', { class: 'mark' });
+  const head = el('button', { type: 'button', class: 'chattitle', 'aria-expanded': 'true', onclick: () => w.fold(!w.box.classList.contains('folded')) }, el('span', {}, '💬 ' + title), count);
+  const shut = btn('×', () => { chatWins.delete(key); w.box.remove(); chatSave(); }, { class: 'chatx', title: t('Close'), 'aria-label': t('Close') });
+  const box = el('section', { class: 'chatwin', 'aria-label': title }, el('header', {}, head, shut), list, form);
+  let mark = '';
+  const fill = messages => {
+    const now = messages.length + ':' + (messages.length ? messages[messages.length - 1].id : 0);
+    if (now === mark) return;
+    const follow = !mark || list.scrollHeight - list.scrollTop - list.clientHeight < 40;
+    mark = now;
+    list.replaceChildren(...(messages.length ? messages.map(m => el('div', { class: 'post' }, note(`${m.user} · ${m.date} UTC`), m.text ? markdown(m.text, 'text/x-markdown') : null, m.file ? note('📎 ' + m.file) : null)) : [note(t('Nothing yet.'))]));
+    if (follow) requestAnimationFrame(() => { list.scrollTop = list.scrollHeight; });
+  };
+  const say = (words, ...more) => { mark = ''; form.hidden = true; list.replaceChildren(note(words), ...more); };
+  w = { group, server, title, box, text, count, at: 0, seen: 0,
+    fold(on) { box.classList.toggle('folded', on); head.setAttribute('aria-expanded', String(!on)); chatSave(); if (!on) w.look(true); },
+    async look(now) {
+      // folded, it is asked less often, only to say how much is new
+      const open = chatOnScreen(key);
+      if (document.hidden || (!now && Date.now() - w.at < (open ? 4000 : 30000))) return;
+      w.at = Date.now();
+      let out;
+      try { out = await ask('chat'); } catch (e) { if (!mark) say(trErr(e.message)); return; }
+      if (out.signin) { say(t('Sign in to the server to see this project there.')); return; }
+      if (!out.messages) { say(t('Your account does not have the chat on this project (Fossil’s right C).')); return; }
+      form.hidden = false;
+      const last = out.messages.length ? out.messages[out.messages.length - 1].id : 0;
+      if (!chatOnScreen(key)) {
+        const fresh = w.seen ? out.messages.filter(m => m.id > w.seen && m.user !== out.me).length : 0;
+        if (!w.seen) w.seen = last;
+        count.textContent = fresh ? String(fresh) : '';
+        return;
+      }
+      w.seen = last; count.textContent = '';
+      fill(out.messages);
+      chatRead(group, out.messages);
+    } };
+  text.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!send.disabled) send.click(); } });
+  chatWins.set(key, w);
+  let dock = $('chatdock');
+  if (!dock) { dock = el('div', { id: 'chatdock' }); document.body.append(dock); }
+  dock.append(box);
+  // a narrow screen has room for one unfolded window
+  if (!folded && matchMedia('(max-width: 700px)').matches) for (const o of chatWins.values()) if (o !== w) o.fold(true);
+  w.fold(folded);
+  chatMarks();
+}
+setInterval(() => { for (const w of chatWins.values()) w.look(); }, 5000);
+function restoreChats() {
+  let kept = [];
+  try { kept = JSON.parse(sessionStorage.getItem(CHATWINS)) || []; } catch (e) {}
+  for (const w of kept) openChat(w.group, w.server, w.title, w.folded);
 }
 const loadGroups = guard(async () => {
   const gs = await api('groups');
@@ -1050,6 +1140,7 @@ async function watchProject() {
     const changed = out.stamp !== since;
     // the first answer too refreshes the chat: something may have come while the page was read
     if (changed) await liveRefresh(!since).catch(e => console.warn('live:', e)); // a page that fails to draw does not end the watching
+    if (changed) for (const w of chatWins.values()) if (w.group === mine.group && w.server === mine.server) w.look(true);
     since = out.stamp;
     if (out.busy || (!changed && Date.now() - asked < 1000)) await rest(5000);
   }
@@ -1271,7 +1362,9 @@ async function baseWhere(where) {
   $('wherenote').textContent = where === 'remote' ? mine.remote : mine.remote ? t('This computer\'s copy, as of the last sync. The chat is only on the server.') : t('This computer\'s copy. The project has no server yet.');
   const open = where === 'remote' ? /^https?:\/\//.test(mine.remote || '') && btn(t('Fossil UI'), guard(() => mine.group ? openRemoteUI(mine.group) : openURL(mine.remote)))
     : mine.local && mine.group && btn(t('Fossil UI'), guard(() => openFossilUI(mine.group)));
-  $('baseopen').replaceChildren(...[iconBtn('Print', PRINT_ICON, printView), mine.remote && /^https?:\/\//.test(mine.remote) ? shareMenu(mine) : null, open || null].filter(Boolean));
+  const talk = mine.remote && !document.documentElement.classList.contains('hubown') && btn('💬', () => chatFor(mine), { id: 'chatbtn', class: 'icon', title: chatName(), 'aria-label': chatName(), hidden: true });
+  if (talk) talk.append(el('b', { class: 'mark', id: 'chatmark' }));
+  $('baseopen').replaceChildren(...[talk || null, iconBtn('Print', PRINT_ICON, printView), mine.remote && /^https?:\/\//.test(mine.remote) ? shareMenu(mine) : null, open || null].filter(Boolean));
   const seq = ++baseSeq;
   clearInterval(chatTimer);
   liveSeq++; liveOk = false;
@@ -1294,6 +1387,7 @@ async function baseWhere(where) {
     await signInAgain(new URL(home.signin).host, keep);
   }), { class: 'primary' })); return; }
   mine.can = home.can || {}; mine.ready = true;
+  if ($('chatbtn')) $('chatbtn').hidden = !mine.can.chat;
   if (wantView) { mine.stack = wantView; wantView = null; }
   // a view this side does not offer (no right, nothing of that kind): Home
   if (!mine.chat && mine.stack[0] && !baseButtons(mine, '', false).some(b => b.dataset.page === mine.stack[0].p)) mine.stack = [{ p: 'home' }];
@@ -1477,7 +1571,6 @@ const ticketIn = comment => (plain(comment).match(/\b[0-9a-f]{10}\b/) || [''])[0
 const entryRowOf = e => entryRow(e.type === 'w' && /^[+:-]/.test(e.comment) ? `${e.comment.slice(1)} (${t(CHANGES[{ '+': 'added', ':': 'changed', '-': 'removed' }[e.comment[0]]])})` : plain(e.comment) || e.id.slice(0, 10), `${e.date} UTC · ${t(KINDS[e.type] || 'Check-in')} · ${e.user}`, e.type === 'ci' ? () => baseGo({ p: 'checkin', id: e.id }) : e.type === 't' && ticketIn(e.comment) ? () => openTicket(ticketIn(e.comment)) : null);
 const BASE_VIEWS = {
   home: a => [a.description ? el('p', { class: 'lead' }, a.description) : null,
-    base.remote && base.can.chat ? btn('💬 ' + chatName(), () => showTab('chat'), { class: 'primary chatbig' }) : null,
     a.latest && a.latest.length ? el('div', { class: 'latest' }, a.latest.map(([p, label, rows]) => el('section', {},
       el('h3', {}, btn(t(label), () => baseSection(p), { class: 'link' })), rowList(rows.map(([title, open]) => el('li', {}, open ? btn(title, open, { class: 'link' }) : el('span', {}, title)))),
       // the whole list, on its own page
@@ -1667,6 +1760,11 @@ const BASE_VIEWS = {
   },
 };
 // the project view's tabs; the chosen one is kept while the same project is shown
+// the Hub's own chat is a page of its own there; a project's is a window over its views
+const onHubPages = () => document.documentElement.classList.contains('hubown');
+const hubChatTab = () => onHubPages() ? `<button role="tab" id="tab-chat" aria-controls="panel-chat" hidden><span>${chatName()}</span><b class="mark" id="mark-chat"></b></button>` : '';
+const hubChatPanel = () => onHubPages() ? '<div class="panel" role="tabpanel" id="panel-chat" aria-labelledby="tab-chat" tabindex="0" hidden><div id="chat-base"></div></div>' : '';
+const chatFor = mine => openChat(mine.group, mine.server, `${chatName()} · ${mine.group || mine.server}`);
 const TABS = ['server', 'changes', 'chat'];
 let tab = 'changes';
 function showTab(id, focus) {
@@ -1950,9 +2048,9 @@ function showRemoteOnly({ title, remote, note: said, clone, label, needs, file }
     <div class="tabs" role="tablist" aria-label="${t('Project')}">
       <button role="tab" id="tab-server" aria-controls="panel-server"><span>Remote</span></button>
       <button role="tab" id="tab-changes" aria-controls="panel-changes"><span>Local</span></button>
-      <button role="tab" id="tab-chat" aria-controls="panel-chat" hidden><span>${chatName()}</span><b class="mark" id="mark-chat"></b></button>
+      ${hubChatTab()}
     </div>
-    <div class="panel" role="tabpanel" id="panel-chat" aria-labelledby="tab-chat" tabindex="0" hidden><div id="chat-base"></div></div>
+    ${hubChatPanel()}
     <div class="panel" role="tabpanel" id="panel-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
     <p>${esc(said)}</p>
     <div class="row">${clone ? `<button type="button" class="primary" id="clonelocal">${t(label || 'Clone from server')}</button>` : ''}${file ? `<button type="button" id="usefile">${t('Open existing .fossil file')}</button>` : ''}</div>
@@ -2073,9 +2171,9 @@ const select = guard(async (name, keep) => {
     <div class="tabs" role="tablist" aria-label="${t('Project')}">
       <button role="tab" id="tab-server" aria-controls="panel-server"><span>Remote</span><b class="mark" id="mark-server"></b></button>
       <button role="tab" id="tab-changes" aria-controls="panel-changes"><span>Local</span></button>
-      <button role="tab" id="tab-chat" aria-controls="panel-chat" hidden><span>${chatName()}</span><b class="mark" id="mark-chat"></b></button>
+      ${hubChatTab()}
     </div>
-    <div class="panel" role="tabpanel" id="panel-chat" aria-labelledby="tab-chat" tabindex="0" hidden><div id="chat-base"></div></div>
+    ${hubChatPanel()}
     <div class="panel" role="tabpanel" id="panel-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
     <div id="local-base">${basePanel()}</div>
     <div id="local-work">
@@ -3326,7 +3424,7 @@ $('si-go').onclick = guard(() => signInTo($('si-address').value, $('si-issuer').
 $('biglogin').onclick = guard(() => startSignin(signinAt));
 $('hubchange').onclick = guard(() => PROJ.sethub());
 // the Hub's own pages: in the browser app the same window, else the person's browser
-document.querySelectorAll('#hubown [data-hub]').forEach(b => b.onclick = guard(() => { const at = '/hub/' + b.dataset.hub; if (window.hubCalls) location.assign(at); else return openURL(new URL(at, cloneBase).href); }));
+document.querySelectorAll('#hubown [data-hub]').forEach(b => b.onclick = guard(() => { const at = '/hub/' + b.dataset.hub; if (window.hubCalls && b.dataset.hub === 'chat') openChat('', 'hub', 'Hub Chat'); else if (window.hubCalls) location.assign(at); else return openURL(new URL(at, cloneBase).href); }));
 $('me-signin').onclick = guard(() => signInTo(siDefaults.server, siDefaults.issuer, siDefaults.client_id));
 $('me-signout').onclick = guard(async () => { await api('ssologout', { host: myHost }, true); toast('Signed out'); await siHosts(); });
 $('si-open').onclick = guard(async () => { await api('ssoopen', {}, true); });
@@ -3383,13 +3481,14 @@ async function openStartLink() { try {
     await loadServerProjects();
     if (l.view && l.view !== 'chat') wantView = l.view === 'page' ? [{ p: 'wiki' }, { p: 'page', name: l.page }] : [{ p: l.view }];
     await selectServer(l.path);
-    if (l.view === 'chat') showTab('chat');
+    if (l.view === 'chat') { if (document.documentElement.classList.contains('hubown')) showTab('chat'); else openChat('', l.path, `${chatName()} · ${l.path}`); }
     return;
   }
   goPage('clone'); urlTouched = true; $('cloneurl').value = l.url || ''; $('clonename').value = slug(l.name || '');
   $('cloneurl').focus(); toast(t('Check the address, then press Clone'));
 } catch (e) {} }
 openStartLink();
+restoreChats();
 </script>
 </body>
 </html>
