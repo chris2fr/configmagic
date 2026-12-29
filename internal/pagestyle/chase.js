@@ -9,7 +9,7 @@
   // the one on screen: a drawing of the page's, or the app's on the view that is shown
   function quarry() {
     var img = document.querySelector('img.cm-animal[data-chases]');
-    if (img) return { el: img, box: img.getBoundingClientRect(), move: function (x, y, s) { img.style.transform = x || y ? 'translate(' + x + 'px,' + y + 'px) scaleX(' + s + ')' : ''; } };
+    if (img) return { el: img, box: img.getBoundingClientRect(), move: function (x, y, s) { img.style.transform = x || y ? 'translate(' + x + 'px,' + y + 'px) scaleX(' + s + ')' : ''; img.style.pointerEvents = x || y ? 'none' : ''; } };
     // or a view of the app, or of Fossil's skin
     var view = document.querySelector('.page:not([hidden])') || document.querySelector('#view:not([hidden])') || document.querySelector('body:not(.setup):not(.admin) div.content');
     if (!view || view.id === 'page-signin') return null;

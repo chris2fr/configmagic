@@ -12,6 +12,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -1339,7 +1340,7 @@ func TestVisibility(t *testing.T) {
 		t.Fatalf("after protect: %s", v)
 	}
 	// protected: everyone sees it in the list, only its people open it
-	if code, body, _ := frontGet(t, srv, "/", "", nil); code != 200 || !strings.Contains(body, "sviatlana") || strings.Contains(body, "other") {
+	if code, body, _ := frontGet(t, srv, "/", "", nil); code != 200 || !strings.Contains(body, "sviatlana") || strings.Contains(scriptRe.ReplaceAllString(body, ""), "other") {
 		t.Errorf("visitor listing: %d %s", code, body)
 	}
 	if code, _, _ := frontGet(t, srv, "/sviatlana/", "", nil); code != 401 {
@@ -1831,3 +1832,6 @@ func TestRightsUpdate(t *testing.T) {
 		t.Fatal(said)
 	}
 }
+
+// a page's scripts (the help pages are in one) are not what it lists
+var scriptRe = regexp.MustCompile(`(?s)<script>.*?</script>`)

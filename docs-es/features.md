@@ -92,6 +92,10 @@ En las tablas, **Sí** significa que lo hace, **En parte** se explica en la nota
 - Los programas para Windows sobre Arm no se han ejecutado en equipos Arm reales, y el autor no ha probado las compilaciones de macOS y Windows en esos sistemas.
 - Nadie ha usado un lector de pantalla en ninguna de ellas.
 
+## Ayuda
+
+Cada vista tiene su animal, y cada animal una página corta: la mariquita para empezar, el gato para un proyecto, el ratón para pedir, el perro para la administración. Pulse **F1**, use **?** en la barra de arriba o toque el animal. En español, inglés y francés; en el ordenador la página se abre en una ventana propia (desde v0.6.5).
+
 ## ¿Cuál debo usar?
 
 - Leer o escribir la wiki, los tickets o el foro: **Fossil nativo** en un navegador, la pestaña **Local** o **Remoto** de la aplicación de **Escritorio**, o la aplicación **Móvil**.

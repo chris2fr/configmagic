@@ -288,4 +288,5 @@
     <string name="cat_net">Computers and networks</string>
     <string name="cat_org">Organisation</string>
     <string name="cat_misc">Other</string>
+    <string name="help">Help</string>
 </resources>

@@ -45,6 +45,8 @@ class Animals(context: Context) : ViewGroup(context) {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         clipChildren = false
         animals.forEach { addView(it) }
+        // the ladybug says how to begin
+        animals.last().setOnClickListener { help(context, R.drawable.animal_bug) }
         addView(woof)
         setOnClickListener { started = 0; play() }
     }

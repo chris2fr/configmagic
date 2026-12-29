@@ -3,7 +3,10 @@ package pagestyle
 import (
 	"embed"
 	"encoding/base64"
+	"encoding/json"
 	"strings"
+
+	"github.com/chris2fr/configmagic/internal/help"
 )
 
 // Each animal has one job, so where it sits says something: the ladybug welcomes, the cat
@@ -24,6 +27,19 @@ var animals embed.FS
 //
 //go:embed chase.js
 var ChaseJS string
+
+//go:embed help.js
+var helpJS string
+
+// HelpScript makes the animals open their pages (internal/help).
+func HelpScript() string {
+	urls := map[string]string{}
+	for _, a := range help.Animals {
+		urls[a] = AnimalURL(a)
+	}
+	b, _ := json.Marshal(urls)
+	return `<script>window.cmAnimals=` + string(b) + `;window.cmHelpPages=` + help.JSON() + `;` + helpJS + `</script>`
+}
 
 // AnimalURL is one of the drawings as an address that needs no request.
 func AnimalURL(name string) string {
@@ -47,7 +63,7 @@ func Animal(name string) string {
 	if name == Cat || name == Mouse {
 		chases, script = " data-chases", `<script>`+ChaseJS+`</script>`
 	}
-	return `<style>` + animalCSS + `</style><img class="cm-animal"` + chases + ` src="` + u + `" alt="" aria-hidden="true">` + script
+	return `<style>` + animalCSS + `</style><img class="cm-animal" data-who="` + name + `"` + chases + ` src="` + u + `" alt="" aria-hidden="true">` + script + HelpScript()
 }
 
 // animalFor picks by what the page at path is for; "" for a page that has none, or has all.

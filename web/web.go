@@ -56,6 +56,7 @@ var Index = func() []byte {
 	// the Markdown parser travels in the page: it is one file everywhere, and nothing is fetched
 	lib, _ := assets.ReadFile("vendor/markdown-it.min.js")
 	page = bytes.Replace(page, []byte("/*animals*/"), []byte(animalStyle()), 1)
+	page = bytes.Replace(page, []byte("<!--help-->"), []byte(pagestyle.HelpScript()), 1)
 	page = bytes.Replace(page, []byte("/*markdown-it*/"), lib, 1)
 	i := bytes.LastIndex(page, []byte("</body>"))
 	if i < 0 {
@@ -92,7 +93,7 @@ var FS fs.FS = fstest.MapFS{
 // The start screen has all four already.
 func animalStyle() string {
 	at := func(who string) string { return `url("` + pagestyle.AnimalURL(who) + `")` }
-	return `.page::after,body:has(#side[hidden]) #view::after{content:"";display:block;height:34px;margin-top:1.5rem;opacity:.75;pointer-events:none;position:relative;z-index:30;transform:translate(var(--cm-x,0),var(--cm-y,0));background:` +
+	return `.page::after,body:has(#side[hidden]) #view::after{content:"";display:block;height:34px;margin-top:1.5rem;opacity:.75;position:relative;z-index:30;transform:translate(var(--cm-x,0),var(--cm-y,0));background:` +
 		at(pagestyle.Cat) + ` right center/contain no-repeat}[dir=rtl] .page::after,[dir=rtl] #view::after{background-position:left center}` +
 		`#page-requests::after{background-image:` + at(pagestyle.Mouse) + `}#page-signin::after{background-image:` + at(pagestyle.Dog) + `}` +
 		`@media print{.page::after,#view::after{display:none!important}}`

@@ -30,6 +30,9 @@ android {
         keyPassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
     }
 
+    // the pages the animals open, written once for every application
+    sourceSets.getByName("main").assets.srcDir("../../../internal/help/pages")
+
     buildTypes {
         release {
             isMinifyEnabled = false

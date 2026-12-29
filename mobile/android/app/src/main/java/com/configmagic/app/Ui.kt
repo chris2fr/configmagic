@@ -240,12 +240,13 @@ class Column(context: Context) : LinearLayout(context) {
     fun animals() = put(Animals(context), 24)
 
     /** One of them at the foot of a screen, at its far end: the cat by the projects, the mouse
-     * where one asks, the dog by the administration. An ornament: screen readers pass it by. */
+     * where one asks, the dog by the administration. A touch opens its page. */
     fun animal(picture: Int) {
         val view = ImageView(context).apply {
             setImageResource(picture)
             alpha = .75f
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            contentDescription = context.getString(R.string.help)
+            setOnClickListener { help(context, picture) }
         }
         addView(view, LayoutParams(dp(44), dp(34)).apply { topMargin = dp(20); gravity = Gravity.END })
     }

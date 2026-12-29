@@ -92,6 +92,10 @@ In the table, **Yes** means it does it, **Partly** is explained in the note, and
 - The programs for Windows on Arm have not run on real Arm hardware, and the macOS and Windows builds have not been tested by the author on those systems.
 - Nobody has used a screen reader on any of them.
 
+## Help
+
+Each view has an animal, and each animal a short page: the ladybug on getting started, the cat on a project, the mouse on asking, the dog on administration. Press **F1**, use **?** in the top bar, or touch the animal. In English, French and Spanish; on the computer the page opens in a window of its own (from v0.6.5).
+
 ## Which one should I use?
 
 - Read or write the wiki, tickets or forum: **Native Fossil** in a browser, the **Desktop** app's **Local** or **Remote** tab, or the **Mobile app**.

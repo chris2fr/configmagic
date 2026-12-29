@@ -26,11 +26,14 @@ func TestAnimals(t *testing.T) {
 // Only the cat and the mouse chase, and the skin's copy of the script is this one.
 func TestChase(t *testing.T) {
 	for name, chases := range map[string]bool{Cat: true, Mouse: true, Dog: false, Ladybug: false} {
-		if strings.Contains(Animal(name), "<script>") != chases {
+		if strings.Contains(Animal(name), ChaseJS) != chases {
 			t.Errorf("%s: chases %v", name, !chases)
 		}
 	}
 	footer, err := os.ReadFile("../../skins/configmagic-multilingual/footer.txt")
+	if help := strings.TrimPrefix(HelpScript(), "<script>"); err != nil || !strings.Contains(string(footer), help) || strings.Contains(help, "$") {
+		t.Error("the skin does not carry the help script as it is now (copy HelpScript into footer.txt)")
+	}
 	if err != nil || !strings.Contains(string(footer), ChaseJS) || strings.Contains(ChaseJS, "$") {
 		t.Error("the skin does not carry the chase script (TH1 would read a dollar sign)")
 	}

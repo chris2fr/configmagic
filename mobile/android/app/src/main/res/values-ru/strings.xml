@@ -284,4 +284,5 @@
     <string name="cat_net">Компьютеры и сети</string>
     <string name="cat_org">Организация</string>
     <string name="cat_misc">Разное</string>
+    <string name="help">Помощь</string>
 </resources>

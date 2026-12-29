@@ -93,6 +93,10 @@ Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqu�
 - Les programmes pour Windows sur Arm n’ont pas tourné sur un vrai matériel Arm, et les versions macOS et Windows n’ont pas été testées par l’auteur sur ces systèmes.
 - Personne n’a utilisé de lecteur d’écran sur aucune d’elles.
 
+## Aide
+
+Chaque vue a son animal, et chaque animal une courte page : la coccinelle pour commencer, le chat pour un projet, la souris pour demander, le chien pour l’administration. Appuyez sur **F1**, utilisez **?** dans la barre du haut, ou touchez l’animal. En français, anglais et espagnol ; sur l’ordinateur, la page s’ouvre dans sa propre fenêtre (depuis v0.6.5).
+
 ## Laquelle utiliser ?
 
 - Lire ou écrire le wiki, les tickets ou le forum : **Fossil natif** dans un navigateur, l’onglet **Local** ou **Distant** de l’application de **Bureau**, ou l’**application mobile**.

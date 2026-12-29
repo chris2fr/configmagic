@@ -35,6 +35,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.material.appbar.MaterialToolbar
+import android.view.KeyEvent
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.navigation.NavigationView
@@ -349,6 +350,7 @@ class MainActivity : AppCompatActivity() {
         if (answer.optString("state") == "ok" && hub.isNotEmpty()) bar.menu.add(R.string.hub_chat).setIcon(R.drawable.ic_chat)
             .apply { setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS) }
             .setOnMenuItemClickListener { openOutside(Uri.parse("https://$hub/hub/chat")); true }
+        helpButton(R.drawable.animal_bug)
         bar.menu.add(R.string.language).setIcon(R.drawable.ic_language).apply { setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS) }
             .setOnMenuItemClickListener { chooseLanguage(); true }
         bar.menu.add(R.string.settings).setIcon(R.drawable.ic_settings).apply { setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS) }
@@ -545,8 +547,24 @@ class MainActivity : AppCompatActivity() {
         screen.show()
     }
 
+    /** The page F1 and the "?" open: that of the animal of the screen. */
+    private var helpPicture = R.drawable.animal_bug
+
+    private fun helpButton(picture: Int) {
+        helpPicture = picture
+        bar.menu.add(R.string.help).setIcon(R.drawable.ic_help).apply { setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS) }
+            .setOnMenuItemClickListener { help(this, picture); true }
+    }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        if (keyCode != KeyEvent.KEYCODE_F1) return super.onKeyDown(keyCode, event)
+        help(this, helpPicture)
+        return true
+    }
+
     private fun gear(name: String) {
         bar.menu.clear()
+        helpButton(R.drawable.animal_cat)
         // the chat has a button of its own at the top, as in the desktop app, where the server offers it
         if (can.optBoolean("chat")) {
             bar.menu.add(R.string.chat).setIcon(R.drawable.ic_chat).setOnMenuItemClickListener { repo?.open(Page.Chat); true }
