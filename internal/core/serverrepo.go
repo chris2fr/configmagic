@@ -73,6 +73,16 @@ func adminSiteFor(address *url.URL) string {
 	return ""
 }
 
+// HubRepo is the Hub's own project, asked for by name: its chat is everyone's, while the
+// server lists the project only to its members.
+func HubRepo(web string) (ServerRepo, error) {
+	u, err := url.Parse(web)
+	if err != nil || (u.Scheme != "https" && !isLoopbackHost(u.Hostname())) || adminSiteFor(u) == "" {
+		return ServerRepo{}, ErrNotListed
+	}
+	return ServerRepo{Site: adminSiteFor(u), Project: "hub"}, nil
+}
+
 // FindServerRepo finds the checkout's project on its server.
 func FindServerRepo(dir string) (ServerRepo, error) {
 	web, err := RemoteUIURL(dir)

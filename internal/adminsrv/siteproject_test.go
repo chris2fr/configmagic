@@ -257,6 +257,42 @@ func TestHubProject(t *testing.T) {
 	}
 }
 
+// The Hub's chat is for everyone signed in, without having opened a page first, as the apps
+// ask for it; a project's chat stays its own.
+func TestHubChatForEveryone(t *testing.T) {
+	s := setup(t)
+	s.hub = true
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("USER", "root@example.org")
+	if err := s.ensureHubProject(); err != nil {
+		t.Fatal(err)
+	}
+	const stranger = "stranger@example.org"
+	if w := get(s, "/api/repo/chat?project=hub", stranger); w.Code != 200 {
+		t.Fatalf("read: %d %s", w.Code, w.Body)
+	}
+	if w := post(s, "/api/repo/chat/send", stranger, `{"project":"hub","text":"hello"}`, true); w.Code != 200 {
+		t.Fatalf("write: %d %s", w.Code, w.Body)
+	}
+	// an account made before this gets the chat on its next visit, also when only writing
+	const old = "old@example.org"
+	if _, _, err := s.createAccount(HubProject, old, hubVisitorOld, "x1234567890"); err != nil {
+		t.Fatal(err)
+	}
+	s.mu.Lock()
+	delete(s.cache, HubProject)
+	s.mu.Unlock()
+	if w := post(s, "/api/repo/chat/send", old, `{"project":"hub","text":"again"}`, true); w.Code != 200 {
+		t.Fatalf("older account: %d %s", w.Code, w.Body)
+	}
+	if w := get(s, "/api/repo/chat?project=hub", ""); w.Code != 401 {
+		t.Errorf("without a sign-in: %d", w.Code)
+	}
+	if w := get(s, "/api/repo/chat?project=sviatlana", stranger); w.Code != 403 {
+		t.Errorf("another project's chat: %d", w.Code)
+	}
+}
+
 // What the Hub hands the skin: each person's own list, and nothing that can break out of it.
 func TestTH1Projects(t *testing.T) {
 	s := setup(t)

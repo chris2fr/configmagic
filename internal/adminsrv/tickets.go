@@ -57,6 +57,9 @@ func (s *Server) author(email, project string) (author, int, string) {
 	if err != nil || (!s.mayView(email, project) && s.visitor(project, email) == "") {
 		return no(http.StatusForbidden, "no access to this project")
 	}
+	if project == s.hubProject() {
+		s.hubLogin(email)
+	}
 	us, err := s.users(project)
 	if err != nil {
 		return no(http.StatusForbidden, "no access to this project")

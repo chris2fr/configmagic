@@ -20,6 +20,8 @@ import (
 
 const hubProject = "hub" // as adminsrv.HubProject
 
+func hubWeb() string { return strings.TrimRight(core.CloneBase(), "/") + "/" + hubProject }
+
 // What may be asked: true for what changes something.
 var requests = map[string]bool{
 	"home": false, "history": false, "checkin": false, "files": false, "file": false, "branches": false,
@@ -51,7 +53,7 @@ func Resolve(group, server string) (Target, error) {
 		// the Hub's own project, for its chat: everyone signed in may read it there, listed
 		// or not, and the Hub decides what they may do
 		if !ok && server == hubProject {
-			return Target{Web: strings.TrimRight(core.CloneBase(), "/") + "/" + hubProject}, nil
+			return Target{Web: hubWeb()}, nil
 		}
 		if !ok {
 			return Target{}, errors.New("the server does not list this project for your account")
@@ -185,6 +187,9 @@ func ask(t Target, where, what string, params map[string]string, body map[string
 			repo, err = core.FindServerRepo(t.Dir)
 		} else {
 			repo, err = core.FindServerRepoAt(t.Web)
+			if errors.Is(err, core.ErrNotListed) && t.Web == hubWeb() {
+				repo, err = core.HubRepo(t.Web)
+			}
 		}
 		if err != nil {
 			return 0, "", nil, err

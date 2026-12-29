@@ -165,9 +165,26 @@ func (s *Server) mayView(email, project string) bool {
 	return s.mayReach(email, project) || email != "" && project != "" && project == s.hubProject()
 }
 
+// What every signed-in account may do in the Hub's project: read its wiki and use its chat.
+const hubVisitorCaps, hubVisitorOld = "jC", "j"
+
+// hubCaps sets an account's rights in the Hub's project. The caller holds writeMu.
+func (s *Server) hubCaps(login, caps string) bool {
+	repo, err := s.repoFile(HubProject)
+	if err != nil {
+		return false
+	}
+	if _, err := core.RunFossil(s.cfg.ReposDir, "user", "capabilities", login, caps, "-R", repo); err != nil {
+		return false
+	}
+	s.mu.Lock()
+	delete(s.cache, HubProject)
+	s.mu.Unlock()
+	return true
+}
+
 // hubLogin is the name a signed-in person has in the Hub's project, so that Fossil knows them.
-// The account made the first time may only read the wiki, as anyone here may (Fossil does not
-// know an account with no right at all): Setup gives the others.
+// The account made the first time may read the wiki and use the chat: Setup gives the others.
 func (s *Server) hubLogin(email string) string {
 	email = strings.ToLower(email)
 	if !emailRe.MatchString(email) || len(email) > 254 || strings.HasPrefix(email, "-") {
@@ -181,10 +198,14 @@ func (s *Server) hubLogin(email string) string {
 	}
 	for _, u := range us {
 		if strings.ToLower(u.Login) == email {
+			// an account made before the chat was everyone's gets it now
+			if u.Caps == hubVisitorOld && s.hubCaps(u.Login, hubVisitorCaps) {
+				s.audit(email, HubProject, "visitor-chat", "")
+			}
 			return u.Login
 		}
 	}
-	if _, _, err := s.createAccount(HubProject, email, "j", randomPassword()); err != nil {
+	if _, _, err := s.createAccount(HubProject, email, hubVisitorCaps, randomPassword()); err != nil {
 		return ""
 	}
 	s.mu.Lock()

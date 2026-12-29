@@ -733,6 +733,9 @@ func (s *Server) readRoutes(mux *http.ServeMux) {
 			denied()
 			return
 		}
+		if signed && project == s.hubProject() {
+			s.hubLogin(email)
+		}
 		us, err := s.users(project)
 		if err != nil {
 			denied()
