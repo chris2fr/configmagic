@@ -44,6 +44,10 @@
 </th1></nav></div>
 
 <script nonce="$nonce">
+  // leaving a project takes two clicks: the cross, then yes
+  Array.prototype.forEach.call(document.querySelectorAll("a.cm-close"), function(x) {
+    x.addEventListener("click", function(e) { if (!window.confirm(x.getAttribute("data-ask"))) e.preventDefault(); });
+  });
 (function() {
   var lang = document.documentElement.lang || "fr";
   // the drop-downs of the top bar close on a click elsewhere and on Escape
@@ -73,7 +77,7 @@
       menu.appendChild(link(G[1], "configmagic://" + location.host + home + "/"));
       if (me.hub_admin) menu.appendChild(link("Hub Admin", "/hub/admin/", "cm-more"));
       // the Hub’s menu
-      [["\u2302 " + G[2], "/www/"], ["Hub", "/hub/"], ["App", "/app/"], ["Fossil UI", "/hub/fossil/"]].forEach(function(e, i) { menu.appendChild(link(e[0], e[1], i ? "" : "cm-more")); });
+      [["\u2302 " + G[2], "/www/"], ["Hub", "/hub/"], ["Projects", "/app/"], ["Fossil UI", "/hub/fossil/"]].forEach(function(e, i) { menu.appendChild(link(e[0], e[1], i ? "" : "cm-more")); });
       box.appendChild(sum);
       box.appendChild(menu);
       place(box);

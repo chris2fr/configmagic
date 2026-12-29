@@ -48,7 +48,7 @@ func (s *Server) hubMenu(path, email, lang string) string {
 	}
 	add("/www/", "")
 	add("/hub/", "Hub")
-	add("/hub/app/", "App")
+	add("/hub/app/", "Projects")
 	global := email != "" && s.isGlobalAdmin(email)
 	setup := global
 	var may rights
@@ -70,16 +70,6 @@ func (s *Server) hubMenu(path, email, lang string) string {
 		return b.String()
 	}
 	b.WriteString(`<nav class="hub-menu hub-sub" aria-label="Hub">`)
-	add("/hub/app/", "Hub Projects")
-	if may.Wiki {
-		add("/hub/wiki", "Hub Wiki")
-	}
-	if may.Tickets {
-		add("/hub/tickets", "Hub Tickets")
-	}
-	if may.Forum {
-		add("/hub/forum", "Hub Forum")
-	}
 	if email != "" || s.hubProject() != "" && s.visibility(s.hubProject()) == Public {
 		add(HubUI+"/", "Hub Fossil")
 	}
@@ -93,8 +83,18 @@ func (s *Server) hubMenu(path, email, lang string) string {
 		add("/hub/admin/", "Hub Admin")
 	}
 	// what only Fossil's pages have, and its Setup, which is for the few: under a gear
-	if s.hubProject() != "" && (may.Code || setup) {
+	if s.hubProject() != "" && (may.Code || setup || may.Wiki || may.Tickets || may.Forum) {
 		b.WriteString(`<details><summary title="Hub Setup" aria-label="Hub Setup">&#9881;</summary><div>`)
+		// the Hub's own wiki, tickets and forum are not a project's: they stay out of the way
+		if may.Wiki {
+			add("/hub/wiki", "Hub Wiki")
+		}
+		if may.Tickets {
+			add("/hub/tickets", "Hub Tickets")
+		}
+		if may.Forum {
+			add("/hub/forum", "Hub Forum")
+		}
 		if may.Code {
 			add(HubUI+"/timeline", "Hub History")
 		}

@@ -360,6 +360,11 @@ body:has(.cm-hubmark) .mainmenu.cm-fossilmenu a:hover, body:has(.cm-hubmark) .ma
 @media (max-width: 40rem) { .cm-hubrow .cm-open { flex: 1 1 100%; flex-wrap: nowrap; padding: .2rem 0; } .cm-hubrow .cm-open a { flex: 1; justify-content: center; text-align: center; font-size: .8rem; line-height: 1.2; } }
 @media (max-width: 40rem) { .cm-hubrow { gap: 0; padding: .2rem .25rem; } .cm-hubrow a { display: flex; align-items: center; min-height: 2.6rem; padding: 0 .6rem; font-size: .9rem; } }
 @media print { .cm-hubrow { display: none; } }
+/* Fossil's own menu is the submenu of "Fossil UI" */
+.cm-hubrow + .mainmenu { background: #e9e6fb; font-size: .9rem; }
+.cm-hubrow + .mainmenu a { color: #2e1f7a; }
+.cm-hubrow + .mainmenu a:hover, .cm-hubrow + .mainmenu a.active { background: #d5cef7; color: #2e1f7a; }
+@media (prefers-color-scheme: dark) { .cm-hubrow + .mainmenu { background: #241a5c; } .cm-hubrow + .mainmenu a, .cm-hubrow + .mainmenu a:hover, .cm-hubrow + .mainmenu a.active { color: #e0d9ff; } .cm-hubrow + .mainmenu a:hover, .cm-hubrow + .mainmenu a.active { background: #3a2c8a; } }
 .mainmenu details.cm-more { position: relative; margin-inline-start: auto; }
 .mainmenu details.cm-more summary { cursor: pointer; list-style: none; color: #fff; padding: .35rem .75rem; border-radius: 4px; }
 .mainmenu details.cm-more > div { position: absolute; inset-inline-end: 0; z-index: 20; display: flex; flex-direction: column; white-space: nowrap; background: #0e6f68; border: 1px solid #083f3b; border-radius: .4rem; padding: .3rem; box-shadow: 0 6px 18px rgba(0,0,0,.25); }

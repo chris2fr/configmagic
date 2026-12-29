@@ -284,7 +284,12 @@ var homeWords = map[string]map[string]string{
 const homeCSS = `<style>.tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:2px solid var(--accent);margin-top:1rem}
 .tabs a{display:inline-block;min-height:44px;padding:10px 18px;border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;background:var(--card);color:var(--fg);text-decoration:none}
 .tabs a[aria-current]{background:var(--accent);border-color:var(--accent);color:#fff}
-a.big{display:inline-block;min-height:44px;padding:10px 20px;border-radius:8px;background:var(--accent);color:#fff;text-decoration:none}</style>`
+a.big{display:inline-block;min-height:44px;padding:10px 20px;border-radius:8px;background:var(--accent);color:#fff;text-decoration:none}
+.tabs a{--folder:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 5a2 2 0 0 1 2-2h5l2.5 3H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z'/%3E%3C/svg%3E")}
+.tabs a[aria-current]{--folder:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 5a2 2 0 0 1 2-2h5l2.5 3H19a2 2 0 0 1 2 2v1H6.5L3 19a2 2 0 0 1-1-2zM7.6 10.5H24l-3 9.1a2 2 0 0 1-1.9 1.4H4z'/%3E%3C/svg%3E")}
+.tabs a::before{content:'';display:inline-block;width:22px;height:18px;margin-inline-end:8px;vertical-align:-3px;background:currentColor;-webkit-mask:var(--folder) center/contain no-repeat;mask:var(--folder) center/contain no-repeat}
+.tabs+p+ul.list>li>b:first-child::before{content:'';display:inline-block;width:18px;height:22px;margin-inline-end:7px;vertical-align:-5px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24'%3E%3Cpath d='M2 1h11l5 5v17H2z' fill='%23fff' stroke='%232f3350' stroke-width='1.5'/%3E%3Cpath d='M6 11l2 2.5h4L14 11v6a4 4 0 0 1-8 0z' fill='%232f1f7a'/%3E%3Cpath d='M8.3 16h.1M11.7 16h.1' stroke='%23e8ff7a' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.tabs+p+ul.list>li>b:first-child::after{content:'.fossil';font-weight:400;opacity:.65}</style>`
 
 // frontHomePage writes the listing as the desktop's start screen has it: a tab for each kind
 // of project (?tab=). email is empty for a visitor who is not signed in, who has no private

@@ -45,6 +45,13 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   #hubtabs [role=tab] { flex:1; min-width:0; margin:0; padding:8px 6px; border:0; border-radius:14px 14px 0 0; background:color-mix(in srgb, var(--accent) 24%, var(--card)); color:var(--fg); font-weight:600; box-shadow:inset 0 -7px 7px -7px rgba(0,0,0,.35); }
   #hubtabs [role=tab][aria-selected=true] { position:relative; z-index:2; padding:13px 6px 11px; margin-bottom:-2px; background:var(--card); color:var(--accent); box-shadow:0 -3px 10px rgba(0,0,0,.12); }
   #hubpanel { position:relative; z-index:1; border:0; border-radius:0 0 16px 16px; background:var(--card); box-shadow:0 8px 24px rgba(0,0,0,.14); padding:12px 16px 14px; text-align:start; }
+  /* folders of .fossil files: the tab is a folder, open when chosen, and each project a file */
+  #hubtabs [role=tab]::before { content:''; display:block; width:30px; height:24px; margin:0 auto 2px; background:currentColor; -webkit-mask:var(--folder) center/contain no-repeat; mask:var(--folder) center/contain no-repeat; }
+  #hubtabs { --folder:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 5a2 2 0 0 1 2-2h5l2.5 3H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z'/%3E%3C/svg%3E"); }
+  #hubtabs [role=tab][aria-selected=true] { --folder:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 5a2 2 0 0 1 2-2h5l2.5 3H19a2 2 0 0 1 2 2v1H6.5L3 19a2 2 0 0 1-1-2zM7.6 10.5H24l-3 9.1a2 2 0 0 1-1.9 1.4H4z'/%3E%3C/svg%3E"); }
+  #hublist .hub-open::before { content:''; display:inline-block; width:18px; height:22px; margin-inline-end:7px; vertical-align:-5px; background:var(--file) center/contain no-repeat; }
+  #hublist .hub-open::after { content:'.fossil'; font-weight:400; opacity:.65; }
+  #hublist { --file:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24'%3E%3Cpath d='M2 1h11l5 5v17H2z' fill='%23fff' stroke='%232f3350' stroke-width='1.5'/%3E%3Cpath d='M6 11l2 2.5h4L14 11v6a4 4 0 0 1-8 0z' fill='%232f1f7a'/%3E%3Cpath d='M8.3 16h.1M11.7 16h.1' stroke='%23e8ff7a' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
   #paneacts { justify-content:flex-start; flex-wrap:wrap; margin-top:12px; } #paneacts [hidden] { display:none; }
   #side.signed .actions.browser { display:none; }
   #me-lists h2 { font-size:1rem; margin:18px 0 6px; } #me-lists ul.plain { list-style:none; padding:0; margin:0; } #me-lists li { margin:4px 0; } #me-lists .me-open { margin:0; } #me-links { flex-wrap:wrap; }
@@ -241,7 +248,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
 <nav id="menubar" aria-label="Menu" hidden></nav>
 <div id="app">
 <main id="main" tabindex="-1">
-  <div id="topbar"><button type="button" id="backapp" hidden>← ConfigMagic</button><h1 id="ptitle" hidden></h1><div id="projtools"><button type="button" id="tab-settings" class="icon" title="Project Settings" aria-label="Project Settings" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.600 14H3.500a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.700l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 10 3.6V3.500a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.700 1.100l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.700h.1a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.200.900z"/></svg><b class="mark" id="mark-settings"></b></button><div id="headsync" hidden><button type="button" id="hsync" class="icon" title="Sync" aria-label="Sync"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v5h5M4 13a8 8 0 0 0 14.9 3M20 20v-5h-5"/></svg></button><button type="button" id="hauto" class="link" hidden></button></div><button type="button" id="tab-me" class="icon" title="My account" aria-label="My account" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></button></div><div id="apptools"><details class="lang" id="langpick"><summary title="Language" aria-label="Language"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5.5h11M8 3v2.5M11.5 5.5C10.5 10 7 13.5 3 15M5.5 9c1.5 2.8 3.8 4.8 6.5 6"/><path d="M12 21l4.5-10L21 21M13.6 17.5h5.8"/></svg></summary><div><button id="lang-en" onclick="setLang('en')">English</button><button id="lang-fr" onclick="setLang('fr')">Français</button><button id="lang-ru" onclick="setLang('ru')">Русский</button><button id="lang-ar" onclick="setLang('ar')">العربية</button><button id="lang-es" onclick="setLang('es')">Español</button></div></details><button type="button" id="prefs" class="icon" title="ConfigMagic Settings" aria-label="ConfigMagic Settings"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.600 14H3.500a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.700l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 10 3.6V3.500a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.700 1.100l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.700h.1a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.200.900z"/></svg></button><button type="button" data-page="signin" id="signin" class="icon" title="My account" aria-label="My account"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span id="signin-name" hidden></span></button></div></div>
+  <div id="topbar"><button type="button" id="backapp" hidden>← ConfigMagic</button><h1 id="ptitle" hidden></h1><div id="projtools"><button type="button" id="closeproj" class="icon" title="Close project" aria-label="Close project" hidden>✕</button><button type="button" id="tab-settings" class="icon" title="Project Settings" aria-label="Project Settings" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.600 14H3.500a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.700l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 10 3.6V3.500a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.700 1.100l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.700h.1a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.200.900z"/></svg><b class="mark" id="mark-settings"></b></button><div id="headsync" hidden><button type="button" id="hsync" class="icon" title="Sync" aria-label="Sync"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v5h5M4 13a8 8 0 0 0 14.9 3M20 20v-5h-5"/></svg></button><button type="button" id="hauto" class="link" hidden></button></div><button type="button" id="tab-me" class="icon" title="My account" aria-label="My account" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></button></div><div id="apptools"><details class="lang" id="langpick"><summary title="Language" aria-label="Language"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5.5h11M8 3v2.5M11.5 5.5C10.5 10 7 13.5 3 15M5.5 9c1.5 2.8 3.8 4.8 6.5 6"/><path d="M12 21l4.5-10L21 21M13.6 17.5h5.8"/></svg></summary><div><button id="lang-en" onclick="setLang('en')">English</button><button id="lang-fr" onclick="setLang('fr')">Français</button><button id="lang-ru" onclick="setLang('ru')">Русский</button><button id="lang-ar" onclick="setLang('ar')">العربية</button><button id="lang-es" onclick="setLang('es')">Español</button></div></details><button type="button" id="prefs" class="icon" title="ConfigMagic Settings" aria-label="ConfigMagic Settings"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.600 14H3.500a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.700l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 10 3.6V3.500a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.700 1.100l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.700h.1a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.200.900z"/></svg></button><button type="button" data-page="signin" id="signin" class="icon" title="My account" aria-label="My account"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span id="signin-name" hidden></span></button></div></div>
   <p id="pabout" class="muted" hidden></p>
   <div id="addtabs" class="tabs" role="tablist" aria-label="Projects" hidden>
     <button type="button" role="tab" data-add="clone">Remote</button>
@@ -400,7 +407,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
     </div>
   </div>
   <div class="actions browser"><button id="inbrowser" hidden>Open in browser</button></div>
-  <div class="actions" id="hubownbox"><div class="row" id="hubown" hidden><button type="button" data-hub="wiki">Hub Wiki</button><button type="button" data-hub="tickets">Hub Tickets</button><button type="button" data-hub="forum">Hub Forum</button><button type="button" data-hub="chat" class="primary">💬 <span>Hub Chat</span></button></div></div>
+  <div class="actions" id="hubownbox"><div class="row" id="hubown" hidden><button type="button" data-hub="chat" class="primary">💬 <span>Hub Chat</span></button><details class="hubmore"><summary>More on the Hub</summary><button type="button" data-hub="wiki">Hub Wiki</button><button type="button" data-hub="tickets">Hub Tickets</button><button type="button" data-hub="forum">Hub Forum</button></details></div></div>
   </div>
   <p id="sitelinks" class="muted sites-row side-sites"><a href="https://www.configmagic.com/" data-site="site-www">www</a> | <a href="https://configmagic.com/hub/" data-site="site-fossil">Hub</a> | <a href="https://configmagic.com/admin/" data-site="site-admin">Hub Admin</a> | <a href="https://resdigita.com/" data-site="site-editor">resdigita.com</a></p>
 </main>
@@ -455,6 +462,10 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <p class="muted">The list of projects this app knows (groups.json). Changing it never moves or deletes files.</p>
   <div id="mg-list"></div>
   <div class="row end"><button class="primary" id="mg-close">Close</button></div>
+</dialog>
+<dialog id="close-ask" aria-labelledby="close-ask-q">
+  <p id="close-ask-q"></p>
+  <div class="row end"><button type="button" id="close-no">Cancel</button><button type="button" class="primary" id="close-yes">Close project</button></div>
 </dialog>
 <dialog id="signed-dlg" aria-labelledby="sd-title">
   <h1 id="sd-title">✓ <span>Signed in</span></h1>
@@ -784,7 +795,8 @@ function showPage(id) {
   // two interfaces: ConfigMagic's, and an open project's (id null)
   const inProject = id === null;
   $('side').hidden = id !== 'open'; // the start screen holds what a side column would
-  $('backapp').hidden = id === 'open'; $('tab-settings').hidden = !inProject; $('tab-me').hidden = !inProject; $('apptools').hidden = inProject;
+  // a project is left by its × and a confirmation; the other pages have their way back
+  $('backapp').hidden = id === 'open' || inProject; $('closeproj').hidden = !inProject; $('tab-settings').hidden = !inProject; $('tab-me').hidden = !inProject; $('apptools').hidden = inProject;
   if (!inProject) psOpen = null;
   if (!inProject && $('as-ask').open) $('as-ask').close();
   $('ptitle').hidden = true; // only a project's view puts its name there
@@ -834,7 +846,7 @@ function wireStart() {
 const BASE_PAGES = [['home', 'Home'], ['tickets', 'Tickets'], ['wiki', 'Wiki'], ['forum', 'Forum'], ['uv', 'Downloads'], ['files', 'Files'], ['history', 'History'], ['branches', 'Branches'], ['tags', 'Tags'], ['cmdb', 'CMDB']];
 const BASE_RIGHT = { uv: 'files', files: 'files', branches: 'files', tags: 'files', tickets: 'tickets', wiki: 'wiki', forum: 'forum', chat: 'chat' };
 // in the browser a project's chat is the app's, apart from the Hub's own
-const chatName = () => document.documentElement.classList.contains('hubown') ? 'Hub Chat' : 'App Chat';
+const chatName = () => document.documentElement.classList.contains('hubown') ? 'Hub Chat' : 'Project Chat';
 let wantView = null; // the view a link asked for, shown once the project has answered
 let base = null, baseSeq = 0, chatTimer = 0, liveSeq = 0, liveOk = false, chatLook = null;
 const el = (tag, attrs = {}, ...kids) => {
@@ -2616,6 +2628,18 @@ $('clone-reload').onclick = guard(async () => { toast('Loading…'); await loadS
 $('clone-signin-go').onclick = guard(() => startSignin(signinAt));
 $('prefs').onclick = () => openSettings();
 $('gohome').onclick = $('backapp').onclick = () => showHome();
+// closing a project takes two clicks: nobody leaves one by a slip
+function askClose() {
+  const h = $('ptitle'), id = (h && h.dataset.id) || cur || '', name = (h && h.querySelector('.pfull')?.textContent) || id;
+  $('close-ask-q').textContent = t('Close project %s?').replace('%s', name && name !== id ? `${name} (${id})` : id);
+  $('close-ask').showModal();
+}
+$('closeproj').onclick = askClose;
+$('close-no').onclick = () => $('close-ask').close();
+$('close-yes').onclick = () => {
+  $('close-ask').close();
+  if (window.hubCalls) location.assign('/hub/app/'); else showHome();
+};
 // the project's name leads back to its Home
 $('ptitle').onclick = () => {
   if (!base || !$('basebox')) return;
@@ -2862,7 +2886,7 @@ async function openRemoteUI(name) {
 const ACTIONS = {
   fossilui: () => openFossilUI(cur),
   remoteui: () => openRemoteUI(cur),
-  home: () => showHome(), signin: () => $('signin').click(),
+  home: () => $('closeproj').hidden ? showHome() : askClose(), signin: () => $('signin').click(),
   new: () => showNewProject(), local: () => { goPage('local'); }, clone: () => { goPage('clone', 'clonename'); loadServerProjects(); }, open: () => openExisting(), import: () => goPage('import', 'importfile'),
   browser: () => $('inbrowser').click(), settings: () => openSettings(), manage: () => openManage(), about: () => openAbout(), update: () => checkNow(), print: () => printView(),
   'lang-en': () => setLang('en'), 'lang-fr': () => setLang('fr'), 'lang-ru': () => setLang('ru'), 'lang-ar': () => setLang('ar'), 'lang-es': () => setLang('es'),

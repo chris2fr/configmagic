@@ -29,7 +29,7 @@
     set t_tickets "Tickets"
     set t_wiki "Wiki"
     set t_forum "Forum"
-    set t_chat "App Chat"
+    set t_chat "Project Chat"
     set t_admin "Fossil Setup"
     set t_downloads "Downloads"
     set t_commits "Commits"
@@ -51,7 +51,7 @@
     set t_tickets "التذاكر"
     set t_wiki "الويكي"
     set t_forum "المنتدى"
-    set t_chat "App Chat"
+    set t_chat "Project Chat"
     set t_admin "Fossil Setup"
     set t_downloads "التنزيلات"
     set t_commits "الإيداعات"
@@ -73,7 +73,7 @@
     set t_tickets "Tickets"
     set t_wiki "Wiki"
     set t_forum "Forum"
-    set t_chat "App Chat"
+    set t_chat "Project Chat"
     set t_admin "Fossil Setup"
     set t_downloads "Téléchargements"
     set t_commits "Dépôts"
@@ -135,17 +135,33 @@
         set cm_name [getParameter name ""]
         if {[string match "wiki*" $current_page] && $cm_name ne ""} { set cm_to "$cm_to?name=[httpize $cm_name]" }
         set cm_local "Open in local App"
-        set cm_web "Open in Hub App"
+        set cm_versioned "Versioned Files"
+        set cm_close "Close project"
+        set cm_ask "Close this project?"
         if {$lang eq "fr"} {
           set cm_local "Ouvrir dans l’application locale"
-          set cm_web "Ouvrir dans l’application du Hub"
+          set cm_versioned "Fichiers versionnés"
+          set cm_close "Fermer le projet"
+          set cm_ask "Fermer ce projet ?"
         } elseif {$lang eq "ar"} {
           set cm_local "فتح في التطبيق المحلي"
-          set cm_web "فتح في تطبيق الـHub"
+          set cm_versioned "الملفات ذات الإصدارات"
+          set cm_close "إغلاق المشروع"
+          set cm_ask "إغلاق هذا المشروع؟"
         }
         # the installed app knows a project by the server's name and its path
         set cm_u [string range $baseurl [expr {[string first // $baseurl] + 2}] end]
-        html "<nav class='cm-hubrow' aria-label='ConfigMagic Hub'><a href='/www/' title='$t_home' aria-label='$t_home'>&#8962;</a><a href='/hub/'>Hub</a><a href='/app/'>App</a><a class='active' aria-current='page' href='$home/home'>Fossil UI</a><span class='cm-open'><a href='configmagic://[htmlize $cm_u]/'>$cm_local</a><a href='[htmlize $cm_to]'>$cm_web</a></span></nav>"
+        # the web app's own menu for a project, with these pages marked as its "Fossil UI"; Fossil's
+        # menu comes under it. The way out is the cross, which asks before leaving.
+        set cm_app "/app/[string range $home 3 end]"
+        html "<nav class='cm-hubrow' aria-label='ConfigMagic'><a href='[htmlize $cm_app]' title='$t_home' aria-label='$t_home'>&#8962;</a>"
+        foreach {cm_cap cm_view cm_label} [list r tickets $t_tickets j wiki $t_wiki 2 forum $t_forum o uv $t_downloads o files $cm_versioned o history $t_timeline o branches $t_branches o tags $t_tags] {
+          # the section of the page being read leads to that same page there
+          set cm_at "$cm_app/$cm_view"
+          if {$cm_to eq $cm_at || [string match "$cm_at?*" $cm_to]} { set cm_at $cm_to }
+          if {[hascap $cm_cap]} { html "<a href='[htmlize $cm_at]'>$cm_label</a>" }
+        }
+        html "<a class='active' aria-current='page' href='$home/home'>Fossil UI</a><span class='cm-open'><a href='configmagic://[htmlize $cm_u]/'>$cm_local</a><a class='cm-close' href='/hub/app/' data-ask='$cm_ask' title='$cm_close' aria-label='$cm_close'>&#10005;</a></span></nav>"
   }
 </th1>
 <nav class="mainmenu cm-line" aria-label="$<t_menu>">
@@ -159,12 +175,9 @@
     # the Hub's own project, seen through the Hub: the Hub's menu in place of a project's
     set cm_hub [getParameter CM_HUB ""]
     if {$cm_hub ne ""} {
-      html "<span class='cm-hubmark' hidden></span><a href='/www/' title='$t_home' aria-label='$t_home'>&#8962;</a><a class='active' href='/hub/'>Hub</a><a href='/app/'>App</a>"
+      html "<span class='cm-hubmark' hidden></span><a href='/www/' title='$t_home' aria-label='$t_home'>&#8962;</a><a class='active' href='/hub/'>Hub</a><a href='/app/'>Projects</a>"
       # the Hub's pages are a row of their own under "Hub"
-      html "</nav><nav class='mainmenu cm-hubsub' aria-label='Hub'><a href='/hub/app/'>Hub Projects</a>"
-      if {[hascap j]} { menulink /wcontent "Hub Wiki" }
-      if {[hascap r]} { menulink /reportlist "Hub Tickets" }
-      if {[hascap 2]} { menulink /forum "Hub Forum" }
+      html "</nav><nav class='mainmenu cm-hubsub' aria-label='Hub'>"
       # the same items, in the same order, as the Hub's own menu
       menulink /home "Hub Fossil"
       if {[hascap C]} { menulink /chat "Hub Chat" }
@@ -172,9 +185,13 @@
       if {[hascap a]} { html "<a href='/hub/admin/'>Hub Admin</a>" }
       # in sight, not behind the gear, for whoever may set this project up
       if {[hascap s]} { menulink /setup "Hub Setup" }
-      if {[hascap o]} {
+      # the Hub's own wiki, tickets and forum are not a project's: they stay out of the way
+      if {[hascap j] || [hascap r] || [hascap 2] || [hascap o]} {
         html "<details class='cm-more'><summary title='Hub Fossil' aria-label='Hub Fossil'>&#9881;</summary><div>"
-        menulink /timeline "Hub History"
+        if {[hascap j]} { menulink /wcontent "Hub Wiki" }
+        if {[hascap r]} { menulink /reportlist "Hub Tickets" }
+        if {[hascap 2]} { menulink /forum "Hub Forum" }
+        if {[hascap o]} { menulink /timeline "Hub History" }
         html "</div></details>"
       }
     } else {
