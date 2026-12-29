@@ -91,7 +91,9 @@ func SetPrefs(p Prefs) error {
 		if _, err := exec.LookPath(p.FossilPath); err != nil {
 			return errors.New("Fossil program not found: " + p.FossilPath)
 		}
-		out, err := exec.Command(p.FossilPath, "version").CombinedOutput()
+		cmd := exec.Command(p.FossilPath, "version")
+		hideWindow(cmd)
+		out, err := cmd.CombinedOutput()
 		if err != nil || !strings.Contains(strings.ToLower(string(out)), "fossil") {
 			return errors.New(p.FossilPath + " does not look like Fossil")
 		}
@@ -123,7 +125,9 @@ func WhichFossil() FossilInfo {
 	if path == "" {
 		return FossilInfo{Source: "missing"}
 	}
-	out, _ := exec.Command(path, "version").CombinedOutput()
+	cmd := exec.Command(path, "version")
+	hideWindow(cmd)
+	out, _ := cmd.CombinedOutput()
 	return FossilInfo{Source: src, Path: path, Version: strings.TrimSpace(string(out))}
 }
 

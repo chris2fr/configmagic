@@ -66,6 +66,7 @@ func runFossil(dir string, args ...string) (string, error) {
 		args, input = longSQL(args)
 	}
 	cmd := exec.Command(bin, args...)
+	hideWindow(cmd)
 	cmd.Dir = dir
 	cmd.Env = withFossilUser(os.Environ())
 	if input != "" {

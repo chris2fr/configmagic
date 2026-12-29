@@ -45,6 +45,7 @@ func StartFossilUI(dir string) (string, error) {
 		return "", err
 	}
 	cmd := exec.Command(bin, "ui", "--nobrowser", "--port", fmt.Sprint(port))
+	hideWindow(cmd)
 	cmd.Dir = dir
 	if err := cmd.Start(); err != nil {
 		return "", err
