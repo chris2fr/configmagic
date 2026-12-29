@@ -101,8 +101,11 @@ func (s *Server) hubMenu(path, email, lang string) string {
 	if path == "/hub/" && links.Len() > 0 {
 		b.WriteString(`<nav class="hub-top" aria-label="Hub">` + links.String() + `</nav>`)
 	}
-	// always in sight, but not on the chat's own page, nor on the website, which runs no script;
-	// a visitor is invited to sign in
+	// the website runs no script: a plain link there
+	if strings.HasPrefix(path, "/www") && s.hubProject() != "" {
+		b.WriteString(`<a class="hub-chat" href="/hub/chat">💬 Hub Chat</a>`)
+	}
+	// always in sight, but not on the chat's own page; a visitor is invited to sign in
 	if path != "/hub/chat" && !strings.HasPrefix(path, "/www") && s.hubProject() != "" {
 		b.WriteString(hubChat(email != "", lang))
 	}

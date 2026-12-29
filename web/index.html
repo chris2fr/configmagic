@@ -248,7 +248,15 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   }
   #backapp, #backapp *, #ptitle { white-space:nowrap; }
   @media (max-width:26rem) { #backapp { font-size:.82rem; padding-inline:8px; } #ptitle { min-width:0; overflow:hidden; text-overflow:ellipsis; } }
-/*animals*/
+  /* every icon of the top row is the same box */
+  #topbar :is(#projtools, #apptools) > button:not([hidden]), #topbar :is(#projtools, #apptools) > details:not([hidden]) > summary { box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; gap:6px; position:relative; height:40px; min-height:40px; min-width:40px; margin:0; padding:0 8px; border-radius:8px; line-height:1; }
+  #topbar button.chat .mark:empty { display:none; } #topbar button.chat:has(.mark:empty) { gap:0; }
+  /* the two chats are told apart by colour and name: the Hub's in teal, a project's in purple */
+  #topbar button.chat, #chatfloat { background:#5b3fd1; border-color:#5b3fd1; color:#fff; }
+  #topbar button.chat.hub, #chatfloat.hub { background:#0e6f68; border-color:#0e6f68; }
+  #chatfloat { position:fixed; z-index:15; inset-inline-end:16px; bottom:48px; min-height:48px; margin:0; padding:0 18px; border-radius:24px; font-weight:600; box-shadow:0 4px 14px #0006; }
+  #chatfloat[hidden], .hubown #chatfloat, .hubmodal #chatfloat, body:has(#basebox.chatonly) #chatfloat { display:none; }
+  /*animals*/
   #pabout { margin:0 auto 8px; max-width:42rem; text-align:center; font-size:.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 </style>
 </head>
@@ -257,7 +265,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
 <nav id="menubar" aria-label="Menu" hidden></nav>
 <div id="app">
 <main id="main" tabindex="-1">
-  <div id="topbar"><button type="button" id="backapp" hidden>← ConfigMagic</button><h1 id="ptitle" hidden></h1><div id="projtools"><button type="button" id="closeproj" class="icon" title="Close project" aria-label="Close project" hidden>✕</button><button type="button" id="tab-settings" class="icon" title="Project Settings" aria-label="Project Settings" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.600 14H3.500a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.700l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 10 3.6V3.500a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.700 1.100l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.700h.1a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.200.900z"/></svg><b class="mark" id="mark-settings"></b></button><div id="headsync" hidden><button type="button" id="hsync" class="icon" title="Sync" aria-label="Sync"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v5h5M4 13a8 8 0 0 0 14.9 3M20 20v-5h-5"/></svg></button><button type="button" id="hauto" class="link" hidden></button></div><button type="button" id="tab-me" class="icon" title="My account" aria-label="My account" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></button></div><div id="apptools"><details class="lang" id="langpick"><summary title="Language" aria-label="Language"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5.5h11M8 3v2.5M11.5 5.5C10.5 10 7 13.5 3 15M5.5 9c1.5 2.8 3.8 4.8 6.5 6"/><path d="M12 21l4.5-10L21 21M13.6 17.5h5.8"/></svg></summary><div><button id="lang-en" onclick="setLang('en')">English</button><button id="lang-fr" onclick="setLang('fr')">Français</button><button id="lang-ru" onclick="setLang('ru')">Русский</button><button id="lang-ar" onclick="setLang('ar')">العربية</button><button id="lang-es" onclick="setLang('es')">Español</button></div></details><button type="button" id="prefs" class="icon" title="ConfigMagic Settings" aria-label="ConfigMagic Settings"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.600 14H3.500a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.700l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 10 3.6V3.500a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.700 1.100l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.700h.1a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.200.900z"/></svg></button><button type="button" data-page="signin" id="signin" class="icon" title="My account" aria-label="My account"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span id="signin-name" hidden></span></button></div></div>
+  <div id="topbar"><button type="button" id="backapp" hidden>← ConfigMagic</button><h1 id="ptitle" hidden></h1><div id="projtools"><button type="button" id="closeproj" class="icon" title="Close project" aria-label="Close project" hidden>✕</button><button type="button" id="tab-settings" class="icon" title="Project Settings" aria-label="Project Settings" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.600 14H3.500a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.700l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 10 3.6V3.500a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.700 1.100l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.700h.1a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.200.900z"/></svg><b class="mark" id="mark-settings"></b></button><div id="headsync" hidden><button type="button" id="hsync" class="icon" title="Sync" aria-label="Sync"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v5h5M4 13a8 8 0 0 0 14.9 3M20 20v-5h-5"/></svg></button><button type="button" id="hauto" class="link" hidden></button></div><button type="button" id="tab-me" class="icon" title="My account" aria-label="My account" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></button></div><div id="apptools"><button type="button" id="hubchattop" class="icon chat hub" title="Hub Chat" aria-label="Hub Chat"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h12v9H8l-3 3v-3H3zM18 9h3v8h-2v3l-3-3h-5v-1"/></svg></button><details class="lang" id="langpick"><summary title="Language" aria-label="Language"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5.5h11M8 3v2.5M11.5 5.5C10.5 10 7 13.5 3 15M5.5 9c1.5 2.8 3.8 4.8 6.5 6"/><path d="M12 21l4.5-10L21 21M13.6 17.5h5.8"/></svg></summary><div><button id="lang-en" onclick="setLang('en')">English</button><button id="lang-fr" onclick="setLang('fr')">Français</button><button id="lang-ru" onclick="setLang('ru')">Русский</button><button id="lang-ar" onclick="setLang('ar')">العربية</button><button id="lang-es" onclick="setLang('es')">Español</button></div></details><button type="button" id="prefs" class="icon" title="ConfigMagic Settings" aria-label="ConfigMagic Settings"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.600 14H3.500a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.700l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 10 3.6V3.500a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.700 1.100l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.700h.1a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.200.900z"/></svg></button><button type="button" data-page="signin" id="signin" class="icon" title="My account" aria-label="My account"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span id="signin-name" hidden></span></button></div></div>
   <p id="pabout" class="muted" hidden></p>
   <div id="addtabs" class="tabs" role="tablist" aria-label="Projects" hidden>
     <button type="button" role="tab" data-add="clone">Remote</button>
@@ -891,6 +899,7 @@ function showPage(id) {
   $('side').hidden = id !== 'open'; // the start screen holds what a side column would
   // a project is left by its × and a confirmation; the other pages have their way back
   $('backapp').hidden = id === 'open' || inProject; $('closeproj').hidden = !inProject; $('tab-settings').hidden = !inProject; $('tab-me').hidden = !inProject; $('apptools').hidden = inProject;
+  if (!inProject && $('chatbtn')) $('chatbtn').remove();
   if (!inProject) psOpen = null;
   if (!inProject && $('as-ask').open) $('as-ask').close();
   $('ptitle').hidden = true; // only a project's view puts its name there
@@ -1366,9 +1375,11 @@ async function baseWhere(where) {
   $('wherenote').textContent = where === 'remote' ? mine.remote : mine.remote ? t('This computer\'s copy, as of the last sync. The chat is only on the server.') : t('This computer\'s copy. The project has no server yet.');
   const open = where === 'remote' ? /^https?:\/\//.test(mine.remote || '') && btn(t('Fossil UI'), guard(() => mine.group ? openRemoteUI(mine.group) : openURL(mine.remote)))
     : mine.local && mine.group && btn(t('Fossil UI'), guard(() => openFossilUI(mine.group)));
-  const talk = mine.remote && !document.documentElement.classList.contains('hubown') && btn('💬', () => chatFor(mine), { id: 'chatbtn', class: 'icon', title: chatName(), 'aria-label': chatName(), hidden: true });
-  if (talk) talk.append(el('b', { class: 'mark', id: 'chatmark' }));
-  $('baseopen').replaceChildren(...[talk || null, iconBtn('Print', PRINT_ICON, printView), mine.remote && /^https?:\/\//.test(mine.remote) ? shareMenu(mine) : null, open || null].filter(Boolean));
+  if ($('chatbtn')) $('chatbtn').remove();
+  const talk = mine.remote && !document.documentElement.classList.contains('hubown') && btn('', () => chatFor(mine), { id: 'chatbtn', class: 'icon chat', title: chatName(), 'aria-label': chatName(), hidden: where === 'remote' });
+  if (talk) { talk.innerHTML = $('hubchattop').innerHTML; talk.append(el('b', { class: 'mark', id: 'chatmark' })); }
+  if (talk) $('projtools').insertBefore(talk, $('tab-me'));
+  $('baseopen').replaceChildren(...[iconBtn('Print', PRINT_ICON, printView), mine.remote && /^https?:\/\//.test(mine.remote) ? shareMenu(mine) : null, open || null].filter(Boolean));
   const seq = ++baseSeq;
   clearInterval(chatTimer);
   liveSeq++; liveOk = false;
@@ -1391,7 +1402,7 @@ async function baseWhere(where) {
     await signInAgain(new URL(home.signin).host, keep);
   }), { class: 'primary' })); return; }
   mine.can = home.can || {}; mine.ready = true;
-  if ($('chatbtn')) $('chatbtn').hidden = !mine.can.chat;
+  if ($('chatbtn')) $('chatbtn').hidden = where === 'remote' && !mine.can.chat;
   if (wantView) { mine.stack = wantView; wantView = null; }
   // a view this side does not offer (no right, nothing of that kind): Home
   if (!mine.chat && mine.stack[0] && !baseButtons(mine, '', false).some(b => b.dataset.page === mine.stack[0].p)) mine.stack = [{ p: 'home' }];
@@ -3451,6 +3462,23 @@ $('si-go').onclick = guard(() => signInTo($('si-address').value, $('si-issuer').
 // one press from the start screen: the account page, and the approval in the browser
 $('biglogin').onclick = guard(() => startSignin(signinAt));
 $('hubchange').onclick = guard(() => PROJ.sethub());
+// the Hub's chat, at the top of every view; someone not signed in is asked to sign in
+$('hubchattop').onclick = guard(() => {
+  if (!signedIn) { toast(t('Sign in to join the Hub chat.')); $('biglogin').click(); return; }
+  if (window.hubCalls) openChat('', 'hub', 'Hub Chat'); else return openURL(new URL('/hub/chat', cloneBase).href);
+});
+// the same chat floats at the bottom right: the project's inside a project, else the Hub's
+const chatFloat = el('button', { type: 'button', id: 'chatfloat' });
+chatFloat.onclick = () => ($('closeproj').hidden ? $('hubchattop') : $('chatbtn')).click();
+document.body.append(chatFloat);
+function placeChat() {
+  const inProject = !$('closeproj').hidden, talk = $('chatbtn');
+  const hidden = inProject && (!talk || talk.hidden), name = inProject && talk ? talk.title : 'Hub Chat';
+  chatFloat.hidden = hidden; chatFloat.classList.toggle('hub', !inProject);
+  if (chatFloat.textContent !== '💬 ' + name) chatFloat.textContent = '💬 ' + name;
+}
+new MutationObserver(placeChat).observe($('topbar'), { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'title'] });
+placeChat();
 // the Hub's own pages: in the browser app the same window, else the person's browser
 document.querySelectorAll('#hubown [data-hub]').forEach(b => b.onclick = guard(() => { const at = '/hub/' + b.dataset.hub; if (window.hubCalls && b.dataset.hub === 'chat') openChat('', 'hub', 'Hub Chat'); else if (window.hubCalls) location.assign(at); else return openURL(new URL(at, cloneBase).href); }));
 $('me-signin').onclick = guard(() => signInTo(siDefaults.server, siDefaults.issuer, siDefaults.client_id));

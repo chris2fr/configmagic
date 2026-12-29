@@ -326,7 +326,7 @@ class MainActivity : AppCompatActivity() {
         if (state == "ok" && hub.isNotEmpty()) {
             fun visit(page: String) = openOutside(Uri.parse("https://$hub/hub/$page"))
             c.button(getString(R.string.hub_chat), true) { visit("chat") }
-                .setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_chat, 0, 0, 0)
+                .setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_hubchat, 0, 0, 0)
             c.button(R.string.hub_more) {
                 val names = arrayOf(getString(R.string.hub_wiki), getString(R.string.hub_tickets), getString(R.string.hub_forum))
                 MaterialAlertDialogBuilder(this).setTitle(R.string.hub_more)
@@ -347,7 +347,7 @@ class MainActivity : AppCompatActivity() {
         bar.menu.clear()
         // the Hub's own chat, one tap away, for whoever is signed in
         val hub = hubHost(answer)
-        if (answer.optString("state") == "ok" && hub.isNotEmpty()) bar.menu.add(R.string.hub_chat).setIcon(R.drawable.ic_chat)
+        if (answer.optString("state") == "ok" && hub.isNotEmpty()) bar.menu.add(R.string.hub_chat).setIcon(R.drawable.ic_hubchat)
             .apply { setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS) }
             .setOnMenuItemClickListener { openOutside(Uri.parse("https://$hub/hub/chat")); true }
         helpButton(R.drawable.animal_bug)

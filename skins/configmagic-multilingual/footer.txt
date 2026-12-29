@@ -414,7 +414,7 @@
   var style = document.createElement('style');
   style.textContent = 'img.cm-animal[data-who]{pointer-events:auto;cursor:help}.page::after,#view::after,div.content::after{cursor:help}' +
     '.cm-help-b{display:block;margin:12px;width:36px;height:36px;min-height:0;padding:0;border-radius:50%;border:1px solid #8884;background:#5b3fd1;color:#fff;font:bold 17px system-ui;cursor:help;opacity:.85}' +
-    '.cm-help-b.in{margin:0;align-self:center;width:40px;height:40px;min-width:40px;border-radius:8px;border:1px solid currentColor;background:none;color:inherit;opacity:.85}' +
+    'body:has(#apptools:not([hidden])) #projtools .cm-help-b{display:none}.cm-help-b.in{margin:0;align-self:center;width:40px;height:40px;min-width:40px;border-radius:8px;border:1px solid var(--line,#ffffff55);background:none;color:inherit}' +
     '.cm-help-d{max-width:min(32rem,92vw);max-height:85vh;overflow:auto;border:1px solid #8886;border-radius:12px;padding:18px 20px;text-align:start}.cm-help-d::backdrop{background:#0008}' +
     '.cm-help-d h2{text-transform:none;letter-spacing:0;font-size:1.3rem;color:inherit;margin:.6rem 0}.cm-help-d>img{height:56px;width:auto}.cm-help-x{float:inline-end;min-height:0;border:0;background:none;color:inherit;font-size:24px;cursor:pointer}@media print{.cm-help-b,.cm-help-d{display:none}}';
   document.head.appendChild(style);
@@ -424,8 +424,18 @@
     b.setAttribute('aria-label', words[lang()][0]); b.title = words[lang()][0];
     b.onclick = function () { open(who()); };
     // with the page's own tools; a page without any has it at its end
-    var bar = document.querySelector('#projtools, .cm-tools, .cm-head .tools');
-    if (bar) { b.className = 'cm-help-b in'; bar.insertBefore(b, bar.firstChild); } else document.body.appendChild(b);
+    // (the app has two rows of icons, one for its start screen and one for a project, and
+    // only one of them shows)
+    var app = document.querySelectorAll('#apptools, #projtools');
+    var bar = app.length ? app[0] : document.querySelector('.cm-tools, .cm-head .tools');
+    if (!bar) { document.body.appendChild(b); return; }
+    b.className = 'cm-help-b in';
+    bar.insertBefore(b, bar.firstChild);
+    for (var i = 1; i < app.length; i++) {
+      var again = b.cloneNode(true);
+      again.onclick = b.onclick;
+      app[i].insertBefore(again, app[i].firstChild);
+    }
   }
   if (document.body) start(); else addEventListener('DOMContentLoaded', start);
   // F1 is help, here rather than the browser's own

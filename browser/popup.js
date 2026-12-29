@@ -39,5 +39,8 @@
   };
   $('server').hidden = !ConfigMagic.hub(s);
   $('server').onclick = () => go(ConfigMagic.hub(s));
+  // a project's views have its own chat, among its pages
+  $('hubchat').hidden = !ConfigMagic.hub(s) || !!current;
+  $('hubchat').onclick = () => go(ConfigMagic.hub(s) + 'hub/chat');
   $('options').onclick = () => api.runtime.openOptionsPage();
 })();
