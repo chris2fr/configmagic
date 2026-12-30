@@ -92,7 +92,7 @@ const APPVIEW={"":"",ticket:"/tickets",wcontent:"/wiki",forum:"/forum",uvlist:"/
 function views(){const n=$("views"),l=links[proj.value]||{},f=l.fossil,there=$("there"),g=$("glinks");named();n.textContent=there.textContent=g.textContent="";n.setAttribute("aria-label",t("views"));
  // for one project, the links lead to its own screens in the app, in this tab
  const app="/p/"+proj.value.split("/").map(encodeURIComponent).join("/");
- if(inProject&&f){for(const [k,page] of [["v_home",""],...VIEWS]){const v=link(k,app+APPVIEW[page],1,"s_view");if(!page){v.textContent="⌂";v.title=t("v_home");v.setAttribute("aria-label",t("v_home"))}n.append(v)}
+ if(f&&(inProject||proj.value==="hub")){for(const [k,page] of [["v_home",""],...VIEWS]){const v=link(k,app+APPVIEW[page],1,"s_view");if(!page){v.textContent="⌂";v.title=t("v_home");v.setAttribute("aria-label",t("v_home"))}n.append(v)}
   const here=link("v_console",location.pathname,1);here.setAttribute("aria-current","page");n.append(here);
   if(l.admin){const a=link("v_admin",app+"/admin/",1);a.classList.add("aside");n.append(a)}
   const fui=link("v_fossil",f.replace(/\/+$/,"")+"/home",1);fui.classList.add("aside");const logo=document.createElement("img");logo.className="fossillogo";logo.alt="";logo.src=FOSSIL_LOGO;fui.prepend(logo);n.append(fui);n.hidden=false;return}
