@@ -86,6 +86,7 @@ func (s *Server) discoveryRoutes(mux *http.ServeMux) {
 // DirectoryEntry is one project a person may reach.
 type DirectoryEntry struct {
 	Name        string `json:"name"`
+	Title       string `json:"title,omitempty"` // Fossil's project name, when it says more than the id
 	Description string `json:"description,omitempty"`
 	Role        string `json:"role"` // "administrator", "contributor" or "reader"
 	Account     bool   `json:"account"`
@@ -118,7 +119,7 @@ func (s *Server) Directory(email string) []DirectoryEntry {
 			if vis = s.visibility(p); vis == Private {
 				continue // not mentioned, and no Fossil is asked about them
 			}
-			out = append(out, DirectoryEntry{Name: p, Description: s.projectDescription(p), Role: "visitor", CloneURL: s.projectURL(p), Visibility: vis})
+			out = append(out, DirectoryEntry{Name: p, Title: s.projectTitle(p), Description: s.projectDescription(p), Role: "visitor", CloneURL: s.projectURL(p), Visibility: vis})
 			continue
 		}
 		role, account := "reader", false
@@ -152,7 +153,7 @@ func (s *Server) Directory(email string) []DirectoryEntry {
 				}
 			}
 		}
-		out = append(out, DirectoryEntry{Name: p, Description: s.projectDescription(p), Role: role, Account: account, CloneURL: s.projectURL(p), Visibility: s.visibility(p)})
+		out = append(out, DirectoryEntry{Name: p, Title: s.projectTitle(p), Description: s.projectDescription(p), Role: role, Account: account, CloneURL: s.projectURL(p), Visibility: s.visibility(p)})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	return out
@@ -163,10 +164,24 @@ type cachedText struct {
 	text string
 }
 
-// projectDescription reads Fossil's own project description (cached for a minute).
+// projectDescription reads Fossil's own project description.
 func (s *Server) projectDescription(project string) string {
+	return s.projectText(project, "project-description")
+}
+
+// projectTitle is Fossil's project name, the long one; "" when it is only the id again.
+func (s *Server) projectTitle(project string) string {
+	if t := s.projectText(project, "project-name"); t != project[strings.LastIndex(project, "/")+1:] {
+		return t
+	}
+	return ""
+}
+
+// projectText reads one of the project's own settings (cached for a minute).
+func (s *Server) projectText(project, setting string) string {
+	key := project + "\x00" + setting
 	s.mu.Lock()
-	if c, ok := s.descs[project]; ok && time.Since(c.at) < time.Minute {
+	if c, ok := s.descs[key]; ok && time.Since(c.at) < time.Minute {
 		s.mu.Unlock()
 		return c.text
 	}
@@ -176,7 +191,7 @@ func (s *Server) projectDescription(project string) string {
 		return ""
 	}
 	out, err := core.RunFossil(s.cfg.ReposDir, "sql", "--readonly", "-R", f,
-		"SELECT json_quote(coalesce((SELECT value FROM config WHERE name='project-description'),''))")
+		"SELECT json_quote(coalesce((SELECT value FROM config WHERE name='"+setting+"'),''))")
 	text := ""
 	if err == nil {
 		out = strings.TrimSpace(out)
@@ -195,7 +210,7 @@ func (s *Server) projectDescription(project string) string {
 	if s.descs == nil {
 		s.descs = map[string]cachedText{}
 	}
-	s.descs[project] = cachedText{time.Now(), text}
+	s.descs[key] = cachedText{time.Now(), text}
 	s.mu.Unlock()
 	return text
 }

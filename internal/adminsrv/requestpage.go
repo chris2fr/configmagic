@@ -234,6 +234,7 @@ func (s *Server) fileRequest(email, project, service, message string) error {
 // requestableProject is one line of the request page's list.
 type requestableProject struct {
 	Name        string `json:"name"`
+	Title       string `json:"title,omitempty"`
 	Description string `json:"description,omitempty"`
 	Allowed     bool   `json:"allowed"` // already on its list
 	Asked       bool   `json:"asked"`   // a request of theirs is waiting
@@ -265,7 +266,7 @@ func (s *Server) requestable(email string) []requestableProject {
 		}
 		e.Refused = !e.Allowed && !e.Asked && strings.HasSuffix(last[p], " "+statRefused)
 		if e.Allowed || s.visibility(p) != Private {
-			e.Description = s.projectDescription(p)
+			e.Title, e.Description = s.projectTitle(p), s.projectDescription(p)
 		}
 		out = append(out, e)
 	}

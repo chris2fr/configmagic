@@ -19,6 +19,7 @@ const DefaultAdminSite = "https://configmagic.com/admin/"
 type ServerProject struct {
 	Name        string `json:"name"` // the name it would have here
 	Path        string `json:"path"` // its name on the server
+	Title       string `json:"title,omitempty"`
 	Description string `json:"description,omitempty"`
 	URL         string `json:"url"`
 	Local       string `json:"local,omitempty"`      // the name of its copy on this computer, "" for none
@@ -113,6 +114,7 @@ func ListServerProjects() ServerProjects {
 		var list struct {
 			Projects []struct {
 				Name        string `json:"name"`
+				Title       string `json:"title"`
 				Description string `json:"description"`
 				Role        string `json:"role"`
 				Visibility  string `json:"visibility"`
@@ -134,7 +136,7 @@ func ListServerProjects() ServerProjects {
 			}
 			taken[name] = true
 			if name != "" && p.Role == "visitor" && p.Visibility == "protected" {
-				out.Ask = append(out.Ask, ServerProject{Name: name, Path: p.Name, Description: p.Description, Visibility: p.Visibility})
+				out.Ask = append(out.Ask, ServerProject{Name: name, Path: p.Name, Title: p.Title, Description: p.Description, Visibility: p.Visibility})
 			}
 			if name == "" || (p.Role == "visitor" && p.Visibility != "public") {
 				continue // listed only so that access can be asked for
@@ -147,7 +149,7 @@ func ListServerProjects() ServerProjects {
 			if local == "" && have[name] != "" {
 				continue // another project of that name is here: it is under "Local", to be linked
 			}
-			found := ServerProject{Name: name, Path: p.Name, Description: p.Description, URL: address, Local: local, Visibility: p.Visibility}
+			found := ServerProject{Name: name, Path: p.Name, Title: p.Title, Description: p.Description, URL: address, Local: local, Visibility: p.Visibility}
 			listed.Store(found.Path, found)
 			out.Projects = append(out.Projects, found)
 		}
@@ -281,6 +283,7 @@ func PublicProjects() ([]ServerProject, error) {
 	var list struct {
 		Projects []struct {
 			Name        string `json:"name"`
+			Title       string `json:"title"`
 			Description string `json:"description"`
 			CloneURL    string `json:"clone_url"`
 		} `json:"projects"`
@@ -295,7 +298,7 @@ func PublicProjects() ([]ServerProject, error) {
 		if name == "" || checkURL(address) != nil {
 			continue
 		}
-		out = append(out, ServerProject{Name: name, Path: p.Name, Description: p.Description, URL: address, Visibility: "public"})
+		out = append(out, ServerProject{Name: name, Path: p.Name, Title: p.Title, Description: p.Description, URL: address, Visibility: "public"})
 	}
 	return out, nil
 }
