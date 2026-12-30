@@ -149,3 +149,44 @@ func TestAccessKeys(t *testing.T) {
 		t.Error("a revoked key still opens", code)
 	}
 }
+
+// One key for several projects is a Hub Admin's to make; a refused key says what it opens.
+func TestAccessKeyForSeveralProjects(t *testing.T) {
+	s := setup(t)
+	store := &auth.TokenStore{Path: filepath.Join(t.TempDir(), "tokens.json")}
+	s.cfg.Auth = auth.Chain{auth.TrustEveryone("X-Forwarded-Email"), &auth.Tokens{Store: store}}
+	s.hub = true
+	if err := s.ensureHubProject(); err != nil {
+		t.Fatal(err)
+	}
+	body := `{"project":"sviatlana","write":true,"hours":1,"more":["hub","hub"]}`
+	if c := post(s, "/api/keys/new", "boss@example.org", body, true).Code; c != 403 {
+		t.Fatal("a project's administrator made a key for several:", c)
+	}
+	if c := post(s, "/api/keys/new", "root@example.org", `{"project":"sviatlana","hours":1,"more":["nope"]}`, true).Code; c != 404 {
+		t.Fatal("an unknown project:", c)
+	}
+	w := post(s, "/api/keys/new", "root@example.org", body, true)
+	var made struct{ Key string }
+	if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &made) != nil || made.Key == "" {
+		t.Fatal(w.Code, w.Body)
+	}
+	for path, project := range map[string]string{"/f/sviatlana/timeline": "sviatlana", "/f/hub/timeline": "hub"} {
+		if login, p, code := s.keyLogin(made.Key, path); code != 0 || p != project || login != keyWriter {
+			t.Error(path, login, p, code)
+		}
+	}
+	if _, _, code := s.keyLogin(made.Key, "/f/other/timeline"); code != 403 {
+		t.Error("a project not named:", code)
+	}
+	if said := s.keyRefusal(made.Key); !strings.Contains(said, "sviatlana") || !strings.Contains(said, "hub") || !strings.Contains(said, "read and write") {
+		t.Error(said)
+	}
+	if said := s.keyRefusal(auth.KeyPrefix + "nothing"); strings.Contains(said, "sviatlana") || !strings.Contains(said, "unknown") {
+		t.Error("an unknown key learns:", said)
+	}
+	// it shows on each project it opens
+	if l, err := s.keyStore().List("hub"); err != nil || len(l) != 1 {
+		t.Error(l, err)
+	}
+}

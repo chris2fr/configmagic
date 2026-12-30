@@ -66,7 +66,7 @@ func (s *Server) checkKey(w http.ResponseWriter, r *http.Request, key string) {
 		if code == http.StatusUnauthorized {
 			w.Header().Set("WWW-Authenticate", `Basic realm="configmagic", charset="UTF-8"`)
 		}
-		w.WriteHeader(code)
+		http.Error(w, s.keyRefusal(key), code)
 		return
 	}
 	w.Header().Set("X-Auth-Request-Email", login)
@@ -89,20 +89,58 @@ func (s *Server) keyLogin(key, path string) (login, project string, refused int)
 	if i := strings.IndexAny(p, "?#"); i >= 0 {
 		p = p[:i]
 	}
-	if p == "" || strings.ContainsAny(p, `%\`) || strings.Contains(p, "//") || strings.Contains(p+"/", "/../") || strings.Contains(p+"/", "/./") || s.projectOfPath(p) != k.Project {
+	if p == "" || strings.ContainsAny(p, `%\`) || strings.Contains(p, "//") || strings.Contains(p+"/", "/../") || strings.Contains(p+"/", "/./") {
 		return "", "", http.StatusForbidden
 	}
-	// the key stops when the person who made it no longer administers the project
-	if !s.isGlobalAdmin(k.By) {
-		us, err := s.users(k.Project)
-		if err != nil || !isProjectAdmin(us, k.By) {
-			return "", "", http.StatusForbidden
-		}
+	if project = s.projectOfPath(p); !k.Opens(project) || !s.keyBacked(k) {
+		return "", "", http.StatusForbidden
 	}
 	if k.Write {
-		return keyWriter, k.Project, 0
+		return keyWriter, project, 0
 	}
-	return keyReader, k.Project, 0
+	return keyReader, project, 0
+}
+
+// keyBacked says whether the person who made the key still may: a key stops with their rights.
+// One for several projects takes an administrator of every project.
+func (s *Server) keyBacked(k auth.AccessKey) bool {
+	if s.isGlobalAdmin(k.By) {
+		return true
+	}
+	if len(k.More) > 0 {
+		return false
+	}
+	us, err := s.users(k.Project)
+	return err == nil && isProjectAdmin(us, k.By)
+}
+
+// keyRefusal is what a refused key is told. Only somebody who holds a live key learns what it
+// opens, so that a key saved for the wrong place shows itself at once.
+func (s *Server) keyRefusal(key string) string {
+	const no = "This access key does not open this address."
+	store := s.keyStore()
+	if store == nil {
+		return no
+	}
+	k, ok := store.Find(key)
+	switch {
+	case !ok:
+		return "This access key is unknown or has expired."
+	case !s.keyBacked(k):
+		return "This access key no longer works: the person who made it has lost the right to."
+	}
+	opens := []string{}
+	for _, p := range k.Projects() {
+		if u := s.projectURL(p); u != "" {
+			p = u
+		}
+		opens = append(opens, p)
+	}
+	rights := "read only"
+	if k.Write {
+		rights = "read and write"
+	}
+	return no + " It opens " + strings.Join(opens, ", ") + " (" + rights + ")."
 }
 
 func (s *Server) keyRoutes(mux *http.ServeMux) {
@@ -145,11 +183,35 @@ func (s *Server) keyRoutes(mux *http.ServeMux) {
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"enabled": true, "keys": l, "url": s.projectURL(project)})
 	}))
-	mux.HandleFunc("/api/keys/new", human(s.post(func(c change, actor string, _ bool, us []User) (any, int, error) {
-		if err := s.keyAccount(c.Project, c.Write, us); err != nil {
-			return nil, 500, err
+	mux.HandleFunc("/api/keys/new", human(s.post(func(c change, actor string, global bool, us []User) (any, int, error) {
+		if len(c.More) > 0 && !global {
+			return nil, 403, errors.New("only a Hub Admin makes a key for several projects")
 		}
-		key, rec, err := store.Mint(c.Project, c.Write, c.Hours, c.Label, actor)
+		if len(c.More) >= auth.MaxKeyProjects {
+			return nil, 400, errors.New("one key opens ten projects at most")
+		}
+		// every project is looked at before anything is made in any of them
+		users := map[string][]User{c.Project: us}
+		for _, p := range c.More {
+			if _, err := s.repoFile(p); err != nil {
+				return nil, 404, errors.New("unknown project")
+			}
+			if _, done := users[p]; done {
+				continue
+			}
+			u, err := s.users(p)
+			if err != nil {
+				return nil, 502, err
+			}
+			users[p] = u
+		}
+		for p, u := range users {
+			if err := s.keyAccount(p, c.Write, u); err != nil {
+				return nil, 500, err
+			}
+			s.invalidate(p)
+		}
+		key, rec, err := store.Mint(c.Project, c.Write, c.Hours, c.Label, actor, c.More...)
 		if err != nil {
 			return nil, 400, err
 		}
@@ -157,7 +219,9 @@ func (s *Server) keyRoutes(mux *http.ServeMux) {
 		if rec.Write {
 			what = "write"
 		}
-		s.audit(actor, c.Project, "key-new", rec.ID+" "+what+" until "+time.Unix(rec.Expires, 0).UTC().Format(time.RFC3339))
+		for _, p := range rec.Projects() {
+			s.audit(actor, p, "key-new", rec.ID+" "+what+" until "+time.Unix(rec.Expires, 0).UTC().Format(time.RFC3339))
+		}
 		// the only time the key is shown
 		return map[string]any{"key": key, "id": rec.ID, "expires": rec.Expires, "url": s.projectURL(c.Project)}, 200, nil
 	})))

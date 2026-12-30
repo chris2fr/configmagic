@@ -72,7 +72,8 @@ Programs use `/api/` and `/.well-known/configmagic`; an assistant starts at `/ll
 
 - **A person** signs in once, with single sign-on. The website asks the Hub who they are, to show their name and projects.
 - **The apps** sign in through the browser and keep a token.
-- **A script or an AI assistant** uses an access key that opens one project.
+- **A script or an AI assistant** uses an access key that opens one project, or a few that a
+  Hub Admin has named.
 
 ## Synchronizing
 

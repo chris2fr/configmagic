@@ -9,12 +9,14 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"time"
 )
 
-// Access keys: a short-lived secret for one project, to hand to a script or an assistant.
+// Access keys: a short-lived secret for one project, or for a few named ones, to hand to a
+// script or an assistant.
 // Unlike a sync token it is nobody's sign-in: only the gate in front of Fossil looks at it
 // (/auth/check), so it opens neither the administration site nor anything else. It has its own
 // prefix, so the sign-in backends never take it for a token. Only the SHA-256 is stored.
@@ -29,13 +31,27 @@ const MaxKeyHours = 7 * 24
 type AccessKey struct {
 	ID      string `json:"id"`
 	Project string `json:"project"`
-	Write   bool   `json:"write"`
-	Label   string `json:"label"`
-	By      string `json:"by"` // who made it; it stops with their rights
-	Hash    string `json:"hash,omitempty"`
-	Created int64  `json:"created"`
-	Expires int64  `json:"expires"`
+	// More names the other projects the key opens, with the same rights. Only an
+	// administrator of every project makes such a key.
+	More    []string `json:"more,omitempty"`
+	Write   bool     `json:"write"`
+	Label   string   `json:"label"`
+	By      string   `json:"by"` // who made it; it stops with their rights
+	Hash    string   `json:"hash,omitempty"`
+	Created int64    `json:"created"`
+	Expires int64    `json:"expires"`
 }
+
+// MaxKeyProjects is how many projects one key may open.
+const MaxKeyProjects = 10
+
+// Opens says whether this key is for the project.
+func (k AccessKey) Opens(project string) bool {
+	return project != "" && (k.Project == project || slices.Contains(k.More, project))
+}
+
+// Projects are all the projects the key opens.
+func (k AccessKey) Projects() []string { return append([]string{k.Project}, k.More...) }
 
 // KeyStore is the file of access keys, kept beside the sync tokens.
 type KeyStore struct {
@@ -88,13 +104,22 @@ func (s *KeyStore) save(l []AccessKey) error {
 	return writeShared(s.Path, b)
 }
 
-// Mint makes a key for one project, valid for hours (1 to MaxKeyHours). It is returned once.
-func (s *KeyStore) Mint(project string, write bool, hours int, label, by string) (string, AccessKey, error) {
+// Mint makes a key for a project, and for the others named, valid for hours (1 to MaxKeyHours). It is returned once.
+func (s *KeyStore) Mint(project string, write bool, hours int, label, by string, more ...string) (string, AccessKey, error) {
 	if project == "" || by == "" {
 		return "", AccessKey{}, errors.New("a key needs a project and a person")
 	}
 	if hours < 1 || hours > MaxKeyHours {
 		return "", AccessKey{}, errors.New("an access key lives from 1 hour to 7 days")
+	}
+	var others []string
+	for _, p := range more {
+		if p != "" && p != project && !slices.Contains(others, p) {
+			others = append(others, p)
+		}
+	}
+	if len(others) >= MaxKeyProjects {
+		return "", AccessKey{}, errors.New("one key opens ten projects at most")
 	}
 	label = strings.Join(strings.Fields(label), " ")
 	if r := []rune(label); len(r) > 60 {
@@ -109,7 +134,7 @@ func (s *KeyStore) Mint(project string, write bool, hours int, label, by string)
 	}
 	key := KeyPrefix + base64.RawURLEncoding.EncodeToString(raw)
 	now := s.now()
-	rec := AccessKey{ID: hex.EncodeToString(id), Project: project, Write: write, Label: label, By: strings.ToLower(by),
+	rec := AccessKey{ID: hex.EncodeToString(id), Project: project, More: others, Write: write, Label: label, By: strings.ToLower(by),
 		Hash: hashToken(key), Created: now.Unix(), Expires: now.Add(time.Duration(hours) * time.Hour).Unix()}
 	keysMu.Lock()
 	defer keysMu.Unlock()
@@ -132,14 +157,14 @@ func (s *KeyStore) Mint(project string, write bool, hours int, label, by string)
 	return key, rec, nil
 }
 
-// List gives the live keys of one project (without hashes).
+// List gives the live keys that open a project (without hashes).
 func (s *KeyStore) List(project string) ([]AccessKey, error) {
 	keysMu.Lock()
 	defer keysMu.Unlock()
 	l, err := s.live()
 	out := []AccessKey{}
 	for _, k := range l {
-		if k.Project == project {
+		if k.Opens(project) {
 			k.Hash = ""
 			out = append(out, k)
 		}
@@ -147,7 +172,8 @@ func (s *KeyStore) List(project string) ([]AccessKey, error) {
 	return out, err
 }
 
-// Revoke removes one key of a project; it reports whether there was one.
+// Revoke removes one key that opens the project, for all the projects it opens; it reports
+// whether there was one.
 func (s *KeyStore) Revoke(project, id string) (bool, error) {
 	keysMu.Lock()
 	defer keysMu.Unlock()
@@ -161,7 +187,7 @@ func (s *KeyStore) Revoke(project, id string) (bool, error) {
 		return false, err
 	}
 	for i, k := range l {
-		if k.ID == id && k.Project == project {
+		if k.ID == id && k.Opens(project) {
 			return true, s.save(append(l[:i], l[i+1:]...))
 		}
 	}

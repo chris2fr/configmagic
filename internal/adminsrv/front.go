@@ -99,14 +99,14 @@ func (s *Server) FrontHandler() (http.Handler, error) {
 			http.NotFound(w, r)
 			return
 		}
-		// an access key (auth/keys.go) opens its one project, as the account it stands for
+		// an access key (auth/keys.go) opens its projects, as the account it stands for
 		if _, key, basic := r.BasicAuth(); basic && strings.HasPrefix(key, auth.KeyPrefix) {
 			login, project, code := s.keyLogin(key, r.URL.EscapedPath())
 			if code != 0 {
 				if code == http.StatusUnauthorized {
 					w.Header().Set("WWW-Authenticate", `Basic realm="configmagic", charset="UTF-8"`)
 				}
-				http.Error(w, "This access key does not open this address.", code)
+				http.Error(w, s.keyRefusal(key), code)
 				return
 			}
 			s.serveFossil(w, r, bin, project, login)
