@@ -56,7 +56,6 @@ func (a *App) menu(lang string) *menu.Menu {
 	if inProject {
 		f.AddText(tr("Open Local Fossil UI"), keys.CmdOrCtrl("u"), send("fossilui"))
 		f.AddText(tr("Open Remote Fossil UI"), keys.Combo("u", keys.CmdOrCtrlKey, keys.ShiftKey), send("remoteui"))
-		f.AddText(tr("Open in browser"), nil, send("browser"))
 		f.AddSeparator()
 	}
 	f.AddText(tr("My account…"), nil, send("signin"))
@@ -87,21 +86,26 @@ func (a *App) menu(lang string) *menu.Menu {
 	th.AddText(tr("Light"), nil, send("theme-light"))
 	th.AddText(tr("Dark"), nil, send("theme-dark"))
 
-	si := m.AddSubmenu(tr("Sites"))
-	si.AddText("www", nil, send("site-www"))
-	si.AddText("Hub", nil, send("site-fossil"))
-	si.AddText(tr("Request access page"), nil, send("site-access"))
-	si.AddText(tr("Administration site"), nil, send("site-admin"))
-	si.AddText(tr("Console (edit files)"), nil, send("site-console"))
-	si.AddText(tr("Create a project on the server"), nil, send("site-new"))
-	si.AddText(tr("ConfigMagic's own project"), nil, send("site-project"))
-	si.AddText("resdigita.com", nil, send("site-editor"))
+	// a project's window leads nowhere else: the websites are on the main one
+	if !inProject {
+		si := m.AddSubmenu(tr("Sites"))
+		si.AddText("www", nil, send("site-www"))
+		si.AddText("Hub", nil, send("site-fossil"))
+		si.AddText(tr("Request access page"), nil, send("site-access"))
+		si.AddText(tr("Administration site"), nil, send("site-admin"))
+		si.AddText(tr("Console (edit files)"), nil, send("site-console"))
+		si.AddText(tr("Create a project on the server"), nil, send("site-new"))
+		si.AddText(tr("ConfigMagic's own project"), nil, send("site-project"))
+		si.AddText("resdigita.com", nil, send("site-editor"))
+	}
 
 	h := m.AddSubmenu(tr("Help"))
-	h.AddText(tr("Documentation"), nil, send("docs"))
-	h.AddText(tr("The ConfigMagic sites"), nil, send("sites"))
-	h.AddText(tr("Source code"), nil, send("source"))
-	h.AddSeparator()
+	if !inProject {
+		h.AddText(tr("Documentation"), nil, send("docs"))
+		h.AddText(tr("The ConfigMagic sites"), nil, send("sites"))
+		h.AddText(tr("Source code"), nil, send("source"))
+		h.AddSeparator()
+	}
 	h.AddText(tr("Check for updates now"), nil, send("update"))
 	h.AddText(tr("About ConfigMagic"), nil, send("about"))
 	return m

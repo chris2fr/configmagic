@@ -347,8 +347,6 @@ class RepoScreen(
             refused?.signIn == true -> {
                 c.text(s(R.string.signin_first))
                 c.button(R.string.sign_in, true) { signIn() }
-                // a Hub that does not yet show public projects without a sign-in
-                c.button(R.string.open_fossil) { fossil() }
             }
             refused?.missing == true -> c.text(s(R.string.server_old))
             else -> c.text(s(R.string.adm_failed, e?.message ?: ""))
@@ -1000,7 +998,6 @@ class RepoScreen(
                     heading.compoundDrawablePadding = (8 * activity.resources.displayMetrics.density).toInt()
                     heading.contentDescription = "${heading.text}, ${s(word)}"
                 }
-                c.button("Fossil UI") { fossil() }.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { gravity = android.view.Gravity.END }
                 if (a.optString("description").isNotEmpty()) c.text(a.optString("description"))
                 val can = a.optJSONObject("can")
                 if (can != null) rights(can)

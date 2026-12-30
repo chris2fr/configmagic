@@ -588,16 +588,25 @@ class MainActivity : AppCompatActivity() {
         return true
     }
 
+    /** "Fossil UI" with Fossil's logo before it: a pop-up menu shows no icons of its own. */
+    private fun withFossil(): CharSequence {
+        val words = android.text.SpannableString("\u2003\u2002" + getString(R.string.open_fossil))
+        val logo = getDrawable(R.drawable.fossil_logo) ?: return getString(R.string.open_fossil)
+        val side = (22 * resources.displayMetrics.density).toInt()
+        logo.setBounds(0, 0, side, side)
+        words.setSpan(android.text.style.ImageSpan(logo), 0, 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        return words
+    }
+
     private fun gear(name: String) {
         bar.menu.clear()
         helpButton(R.drawable.animal_cat)
         val sub = bar.menu.addSubMenu(R.string.settings)
         sub.item.setIcon(R.drawable.ic_settings).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
         if (admin) sub.add(R.string.cm_admin).setOnMenuItemClickListener { administration(name); true }
-        sub.add(R.string.open_fossil).setOnMenuItemClickListener { openFossil(name); true }
+        sub.add(withFossil()).setOnMenuItemClickListener { openFossil(name); true }
         sub.add(R.string.print).setOnMenuItemClickListener { printScreen(); true }
         sub.add(R.string.share).setOnMenuItemClickListener { shareScreen(name); true }
-        if (requestPage().isNotEmpty()) sub.add(R.string.ask_protected).setOnMenuItemClickListener { access(); true }
         sub.add(R.string.language).setOnMenuItemClickListener { chooseLanguage(); true }
         bar.menu.add(R.string.close_repo).setIcon(R.drawable.ic_close).apply { setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS) }
             .setOnMenuItemClickListener { closeProject(); true }
@@ -702,6 +711,7 @@ class MainActivity : AppCompatActivity() {
     private fun buildMenu() {
         val m = menu.menu
         m.clear()
+        menu.itemIconTintList = null // Fossil's logo keeps its own colour
         if (menu.headerCount > 0) menu.removeHeaderView(menu.getHeaderView(0))
         val open = repo
         if (open != null) {
@@ -721,9 +731,8 @@ class MainActivity : AppCompatActivity() {
             section(PAGE + 3, R.string.branches, "files")
             section(PAGE + 4, R.string.tags, "files")
             m.add(1, PAGE + 10, Menu.NONE, R.string.search_project).setIcon(R.drawable.ic_search)
-            m.add(2, FOSSIL_UI, Menu.NONE, R.string.open_fossil)
+            m.add(2, FOSSIL_UI, Menu.NONE, R.string.open_fossil).setIcon(R.drawable.fossil_logo)
             if (admin) m.add(2, CM_ADMIN, Menu.NONE, R.string.cm_admin)
-            if (requestPage().isNotEmpty()) m.add(2, ASK, Menu.NONE, R.string.ask_protected)
             return
         }
         m.add(1, HOME, Menu.NONE, R.string.home)
