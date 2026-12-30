@@ -41,3 +41,18 @@ func TestTrash(t *testing.T) {
 		t.Fatal("its accounts were lost", err)
 	}
 }
+
+// The Hub's own project is listed like the others and can never be trashed.
+func TestTrashHubStays(t *testing.T) {
+	s := setup(t)
+	s.hub = true
+	if err := s.ensureHubProject(); err != nil {
+		t.Fatal(err)
+	}
+	if c := post(s, "/api/trash/put", "root@example.org", `{"project":"hub","confirm":"hub"}`, true).Code; c != 400 {
+		t.Fatal("the Hub’s project was not refused:", c)
+	}
+	if !s.isProject("hub") || len(s.inTrash()) != 0 {
+		t.Fatal("the Hub’s project is gone")
+	}
+}
