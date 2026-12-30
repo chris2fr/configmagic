@@ -415,4 +415,7 @@ body.setup div.content::after,body.admin div.content::after,body.setup_ucap div.
 .tktCommentEntry > .tktDspCommenter[role=button]::before { content: "\25BE  "; }
 .tktCommentEntry.cm-folded > .tktDspCommenter::before { content: "\25B8  "; }
 @media screen { .tktCommentEntry.cm-folded > :not(.tktDspCommenter) { display: none !important; } }
+.cm-foldall { text-align: right; font-size: .85rem; }
+.cm-foldall button { border: 0; background: none; color: inherit; opacity: .7; text-decoration: underline; cursor: pointer; padding: .2rem .4rem; }
+@media print { .cm-foldall { display: none !important; } }
 .cm-vis-private { color: var(--vis-private); } .cm-vis-public { color: var(--vis-public); } .cm-vis-protected { color: var(--vis-protected); }

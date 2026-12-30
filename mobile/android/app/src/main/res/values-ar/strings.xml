@@ -291,4 +291,6 @@
     <string name="cat_gov">الحكومة والتنظيمات</string>
     <string name="cat_misc">متنوع</string>
     <string name="help">مساعدة</string>
+    <string name="fold_all">طي الكل</string>
+    <string name="unfold_all">توسيع الكل</string>
 </resources>

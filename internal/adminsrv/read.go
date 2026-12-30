@@ -927,7 +927,7 @@ func (s *Server) readRoutes(mux *http.ServeMux) {
 		}
 		// the same read, as a Markdown file: the text for the apps, or the file to be saved
 		if md := q.Get("md"); err == nil && md != "" && exportable[what] {
-			name, text := markdownOf(what, q.Get("id"), q.Get("lang"), out)
+			name, text := markdownOf(what, q.Get("id"), q.Get("lang"), shareLink(s.projectURL(project), what, q.Get("id"), out), out)
 			if md == "file" {
 				sendMarkdown(w, name, text)
 				return

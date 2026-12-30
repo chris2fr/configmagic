@@ -21,7 +21,7 @@ import (
 )
 
 const (
-	lookPage = "configmagic.json"  // the wiki page of the project's settings
+	lookPage = "configmagic.json" // the wiki page of the project's settings
 	lookLogo = "configmagic-logo" // the unversioned file of its picture
 	logoMax  = 64 << 10           // a logo is sent with every list of projects
 )

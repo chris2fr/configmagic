@@ -295,4 +295,6 @@
     <string name="cat_gov">Government and regulation</string>
     <string name="cat_misc">Other</string>
     <string name="help">Help</string>
+    <string name="fold_all">Fold all</string>
+    <string name="unfold_all">Unfold all</string>
 </resources>

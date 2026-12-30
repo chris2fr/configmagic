@@ -7,25 +7,47 @@ import (
 	"fmt"
 	"mime"
 	"net/http"
+	"net/url"
 	"sort"
 	"strings"
 )
 
 // exportWords are the headings of an exported ticket: status, type, importance, urgency,
-// category, resolution, changed, description, remarks, attachments.
-var exportWords = map[string][10]string{
-	"en": {"Status", "Type", "Importance", "Urgency", "Category", "Resolution", "Changed", "Description", "Remarks", "Attachments"},
-	"fr": {"État", "Type", "Importance", "Urgence", "Catégorie", "Résolution", "Modifié le", "Description", "Remarques", "Pièces jointes"},
-	"es": {"Estado", "Tipo", "Importancia", "Urgencia", "Categoría", "Resolución", "Modificado", "Descripción", "Observaciones", "Adjuntos"},
-	"ru": {"Состояние", "Тип", "Важность", "Срочность", "Категория", "Решение", "Изменено", "Описание", "Замечания", "Вложения"},
-	"ar": {"الحالة", "النوع", "الأهمية", "الاستعجال", "الفئة", "الحل", "آخر تعديل", "الوصف", "ملاحظات", "المرفقات"},
+// category, resolution, changed, description, remarks, attachments, link.
+var exportWords = map[string][11]string{
+	"en": {"Status", "Type", "Importance", "Urgency", "Category", "Resolution", "Changed", "Description", "Remarks", "Attachments", "Link"},
+	"fr": {"État", "Type", "Importance", "Urgence", "Catégorie", "Résolution", "Modifié le", "Description", "Remarques", "Pièces jointes", "Lien"},
+	"es": {"Estado", "Tipo", "Importancia", "Urgencia", "Categoría", "Resolución", "Modificado", "Descripción", "Observaciones", "Adjuntos", "Enlace"},
+	"ru": {"Состояние", "Тип", "Важность", "Срочность", "Категория", "Решение", "Изменено", "Описание", "Замечания", "Вложения", "Ссылка"},
+	"ar": {"الحالة", "النوع", "الأهمية", "الاستعجال", "الفئة", "الحل", "آخر تعديل", "الوصف", "ملاحظات", "المرفقات", "الرابط"},
 }
 
 // exportable are the reads that can be had as Markdown.
 var exportable = map[string]bool{"ticket": true, "page": true, "thread": true}
 
-// markdownOf turns the answer to a read into a file's name and text.
-func markdownOf(what, id, lang string, out any) (name, text string) {
+// shareLink is the address that opens what was exported; "" where the project has none.
+func shareLink(projectURL, what, id string, out any) string {
+	if projectURL == "" {
+		return ""
+	}
+	m, _ := out.(map[string]any)
+	switch what {
+	case "page":
+		name, _ := m["name"].(string)
+		return projectURL + "/wiki?name=" + url.QueryEscape(name)
+	case "ticket":
+		if t, ok := m["ticket"].(map[string]any); ok {
+			if full, _ := t["id"].(string); full != "" {
+				id = full
+			}
+		}
+		return projectURL + "/tktview/" + url.PathEscape(id)
+	}
+	return projectURL + "/forumpost/" + url.PathEscape(id)
+}
+
+// markdownOf turns the answer to a read into a file's name and text, with its link if it has one.
+func markdownOf(what, id, lang, link string, out any) (name, text string) {
 	m, _ := out.(map[string]any)
 	str := func(m map[string]any, k string) string {
 		s, _ := m[k].(string)
@@ -37,6 +59,10 @@ func markdownOf(what, id, lang string, out any) (name, text string) {
 			b.WriteString("\n" + s + "\n")
 		}
 	}
+	w, ok := exportWords[lang]
+	if !ok {
+		w = exportWords["en"]
+	}
 	short := id
 	if len(short) > 10 {
 		short = short[:10]
@@ -45,11 +71,17 @@ func markdownOf(what, id, lang string, out any) (name, text string) {
 	case "page":
 		title := str(m, "name")
 		b.WriteString("# " + title + "\n")
+		if link != "" {
+			b.WriteString("\n" + w[10] + ": " + link + "\n")
+		}
 		block(str(m, "text"))
 		name = title
 	case "thread":
 		title := str(m, "title")
 		b.WriteString("# " + title + "\n")
+		if link != "" {
+			b.WriteString("\n" + w[10] + ": " + link + "\n")
+		}
 		posts, _ := m["posts"].([]map[string]any)
 		for _, p := range posts {
 			// what was deleted or still waits for approval is not part of the record
@@ -61,10 +93,6 @@ func markdownOf(what, id, lang string, out any) (name, text string) {
 		}
 		name = title
 	case "ticket":
-		w, ok := exportWords[lang]
-		if !ok {
-			w = exportWords["en"]
-		}
 		k, _ := m["ticket"].(map[string]any)
 		title := str(k, "title")
 		if title == "" {
@@ -75,6 +103,9 @@ func markdownOf(what, id, lang string, out any) (name, text string) {
 			if v := str(k, c); v != "" {
 				b.WriteString("- " + w[i] + ": " + v + "\n")
 			}
+		}
+		if link != "" {
+			b.WriteString("- " + w[10] + ": " + link + "\n")
 		}
 		if c := str(k, "comment"); c != "" {
 			b.WriteString("\n## " + w[7] + "\n")

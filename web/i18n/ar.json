@@ -879,5 +879,7 @@
   "On this computer and on the Hub": "على هذا الحاسوب وعلى الـ Hub",
   "Working folder on this computer": "مجلد عمل على هذا الحاسوب",
   "Repository": "مستودع",
-  "Periodic sync only runs while Configmagic is open.": "لا تعمل المزامنة الدورية إلا وConfigmagic مفتوح."
+  "Periodic sync only runs while Configmagic is open.": "لا تعمل المزامنة الدورية إلا وConfigmagic مفتوح.",
+  "Fold all": "طي الكل",
+  "Unfold all": "توسيع الكل"
 }

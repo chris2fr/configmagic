@@ -291,4 +291,6 @@
     <string name="cat_gov">Gobierno y normativa</string>
     <string name="cat_misc">Varios</string>
     <string name="help">Ayuda</string>
+    <string name="fold_all">Plegar todo</string>
+    <string name="unfold_all">Desplegar todo</string>
 </resources>

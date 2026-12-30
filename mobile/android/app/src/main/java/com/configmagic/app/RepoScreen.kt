@@ -168,13 +168,14 @@ class RepoScreen(
     }
 
     /** A remark folds away under its heading and comes back, at a touch. */
-    private fun fold(c: Column, head: TextView, body: List<View>) {
+    private fun fold(c: Column, head: TextView, body: List<View>): (Boolean) -> Unit {
         val name = head.text.toString().removePrefix("▾ ")
-        head.setOnClickListener {
-            val folding = body.firstOrNull()?.visibility == View.VISIBLE
+        val set = { folding: Boolean ->
             body.forEach { it.visibility = if (folding) View.GONE else View.VISIBLE; it.tag = if (folding) FOLDED else null }
             head.text = (if (folding) "▸ " else "▾ ") + name
         }
+        head.setOnClickListener { set(body.firstOrNull()?.visibility == View.VISIBLE) }
+        return set
     }
 
     /** The ticket, page or thread on screen as a Markdown file, saved where the person says. */
@@ -1185,12 +1186,18 @@ class RepoScreen(
                     if (v.isNotEmpty()) c.text("$k : $v", true)
                 }
                 if (!t.isNull("comment")) c.rich(t.optString("comment"), "text/x-markdown", At(":ticket:" + page.id))
+                val folds = mutableListOf<(Boolean) -> Unit>()
+                if (a.list("remarks").size >= 3) {
+                    for ((word, folding) in listOf(R.string.fold_all to true, R.string.unfold_all to false)) {
+                        c.text(s(word), true).apply { gravity = android.view.Gravity.END; setOnClickListener { folds.forEach { it(folding) } } }
+                    }
+                }
                 a.list("remarks").forEach { r ->
                     val who = c.title("▾ " + listOf(r.optString("user"), r.optString("date").take(16)).filter { it.isNotEmpty() }.joinToString(" · "))
                     val format = r.optString("mimetype")
                     val first = c.childCount
                     c.rich(r.optString("text"), if (format == "text/x-markdown" || format == "text/x-fossil-wiki") format else "text/plain", At(":ticket:" + page.id))
-                    fold(c, who, (first until c.childCount).map { c.getChildAt(it) })
+                    folds += fold(c, who, (first until c.childCount).map { c.getChildAt(it) })
                 }
                 attachments(c, page, a)
                 val before = c.childCount

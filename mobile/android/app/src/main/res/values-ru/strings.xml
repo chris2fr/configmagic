@@ -291,4 +291,6 @@
     <string name="cat_gov">Государство и регулирование</string>
     <string name="cat_misc">Разное</string>
     <string name="help">Помощь</string>
+    <string name="fold_all">Свернуть все</string>
+    <string name="unfold_all">Развернуть все</string>
 </resources>

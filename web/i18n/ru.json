@@ -879,5 +879,7 @@
   "On this computer and on the Hub": "На этом компьютере и в Hub",
   "Working folder on this computer": "Рабочая папка на этом компьютере",
   "Repository": "Репозиторий",
-  "Periodic sync only runs while Configmagic is open.": "Периодическая синхронизация идёт только при открытом Configmagic."
+  "Periodic sync only runs while Configmagic is open.": "Периодическая синхронизация идёт только при открытом Configmagic.",
+  "Fold all": "Свернуть все",
+  "Unfold all": "Развернуть все"
 }

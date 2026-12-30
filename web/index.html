@@ -296,6 +296,8 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   #ptitle .pvis[data-k=local], #hubtabs [data-vis=local]::before { color:var(--vis-local); }
   #minelist li.minehead { grid-column:1 / -1; list-style:none; text-align:start; font-weight:600; margin:8px 0 0; padding:0; border:0; background:none; }
   #hubtabs [role=tab][data-vis]::before { background:currentColor; }
+  .foldall { display:flex; justify-content:flex-end; gap:14px; font-size:.85rem; } .foldall button { min-height:0; margin:0; padding:2px; color:var(--muted); }
+  @media print { .foldall { display:none !important; } }
   details.fold > summary { cursor:pointer; color:var(--muted); font-size:.9rem; padding:6px 0; }
   /*animals*/
   #pabout { margin:0 auto 8px; max-width:42rem; text-align:center; font-size:.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -1341,6 +1343,11 @@ function viewAddress(mine) {
     files: '/dir?ci=' + encodeURIComponent(page.ref || 'tip'), file: '/file?name=' + name + '&ci=' + encodeURIComponent(page.ref || 'tip'), branches: '/brlist', tags: '/taglist', uv: '/uvlist', chat: '/chat' }[page.p] || '';
   return u.origin + u.pathname.replace(/\/+$/, '') + at;
 }
+// two quiet buttons above a long run of remarks
+function foldAll() {
+  const turn = open => e => e.target.closest('.foldall').parentNode.querySelectorAll('details.post.fold').forEach(d => { d.open = open; });
+  return el('div', { class: 'foldall' }, el('button', { type: 'button', class: 'link', onclick: turn(false) }, t('Fold all')), el('button', { type: 'button', class: 'link', onclick: turn(true) }, t('Unfold all')));
+}
 const PRINT_ICON = '<path d="M7 9V4h10v5"/><path d="M7 18H4.5v-8h15v8H17"/><path d="M7 14h10v6H7z"/>';
 function iconBtn(label, paths, onclick) {
   const b = btn('', onclick, { class: 'icon', title: t(label), 'aria-label': t(label) });
@@ -1751,6 +1758,7 @@ const BASE_VIEWS = {
     const out = [el('h3', {}, k.title || page.id.slice(0, 10)),
       linkify(el('table', { class: 'fields' }, Object.entries(k).filter(([n, v]) => v && n !== 'id' && n !== 'title' && n !== 'comment').map(([n, v]) => el('tr', {}, el('th', {}, n === 'subsystem' ? t('Category') : n), el('td', {}, n === 'subsystem' ? categoryName(String(v)) : String(v)))))),
       k.comment ? markdown(String(k.comment), 'text/x-markdown', { ref: ':ticket:' + page.id }) : null,
+      a.remarks.length >= 3 ? foldAll() : null,
       ...a.remarks.map(r => el('details', { class: 'post fold', open: true }, el('summary', {}, [r.user, `${r.date} UTC`].filter(Boolean).join(' · ')), markdown(r.text, /markdown|fossil-wiki/.test(r.mimetype) ? r.mimetype : 'text/plain', { ref: ':ticket:' + page.id }))), ...ticketFiles(a, page.id)];
     if (!edit && !can.ticket_comment) return out;
     const comment = area(page.id + '/comment');
