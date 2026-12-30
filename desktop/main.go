@@ -4,6 +4,7 @@ package main
 import (
 	_ "embed"
 	"os"
+	"strings"
 
 	"github.com/chris2fr/configmagic/internal/core"
 	"github.com/chris2fr/configmagic/web"
@@ -29,7 +30,7 @@ func main() {
 		if name == "" {
 			name = w.Path
 		}
-		title, lock = "ConfigMagic - "+name, w.lockID()
+		title, lock = "Cm: "+name[strings.LastIndex(name, "/")+1:], w.lockID()
 	}
 	err := wails.Run(&options.App{
 		Title:  title,

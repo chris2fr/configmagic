@@ -85,7 +85,7 @@ function link(label,u,here,hint){const a=document.createElement("a");a.className
 const inProject=!!mine&&!location.pathname.startsWith("/hub/");
 if(inProject)document.documentElement.classList.add("inproject");
 const APPVIEW={"":"",ticket:"/tickets",wcontent:"/wiki",forum:"/forum",uvlist:"/uv",dir:"/files",timeline:"/history",brlist:"/branches",taglist:"/tags"};
-function views(){const n=$("views"),l=links[proj.value]||{},f=l.fossil,there=$("there"),g=$("glinks");n.textContent=there.textContent=g.textContent="";n.setAttribute("aria-label",t("views"));
+function views(){const n=$("views"),l=links[proj.value]||{},f=l.fossil,there=$("there"),g=$("glinks");named();n.textContent=there.textContent=g.textContent="";n.setAttribute("aria-label",t("views"));
  // for one project, the links lead to its own screens in the app, in this tab
  const app="/app/"+proj.value.split("/").map(encodeURIComponent).join("/");
  if(inProject&&f){for(const [k,page] of [["v_home",""],...VIEWS]){const v=link(k,app+APPVIEW[page],1,"s_view");if(!page){v.textContent="⌂";v.title=t("v_home");v.setAttribute("aria-label",t("v_home"))}n.append(v)}
@@ -122,6 +122,8 @@ async function show(path){const state=(status.files.find(x=>x.path==path)||{}).s
  if(state=="deleted"){cur={path,binary:true,text:"",base:""}}else cur=await call("api/file?"+q({path}));
  name.textContent=path;text.value=cur.text;text.hidden=cur.binary;binary.hidden=!cur.binary||state=="deleted";save.hidden=cur.binary;down.hidden=rename.hidden=del.hidden=state=="deleted";down.href="api/download?"+q({path});discard.hidden=!state;diff.hidden=!state||state=="new";editor.hidden=false;editor.scrollIntoView()}
 async function seeDiff(path){const d=await call("api/diff?"+q(path?{path}:{}));out.textContent=d.diff||t("nodiff");out.hidden=false;out.scrollIntoView()}
+const named=()=>{document.title=proj.value&&proj.value!=="hub"?"Cm: "+proj.value.split("/").pop()+" · Console":"ConfigMagic Hub · Console"};
+proj.addEventListener("change",named);
 proj.onchange=()=>act(async()=>{hide();status=null;work.hidden=true;history.replaceState(null,"",mine?location.pathname:new URL(proj.value||".",document.baseURI));views();screen();if(!proj.value)return;$("err").textContent=t("loading");await call("api/open",{});(all.find(p=>p.name==proj.value)||{}).opened=true;await load();work.hidden=false;$("err").textContent=""});
 find.oninput=draw;refresh.onclick=()=>act(load);
 save.onclick=()=>act(async()=>{const d=await call("api/save",{path:cur.path,text:text.value,base:cur.base});cur.base=d.base;cur.text=text.value;await load();await show(cur.path)});
@@ -162,7 +164,7 @@ $("pfind").oninput=start;
 const hint=e=>{const x=e.target.closest&&e.target.closest("[data-s]");$("statusbar").textContent=x?t(x.dataset.s):""};addEventListener("mouseover",hint);addEventListener("focusin",hint);
 onbeforeunload=e=>{if(dirty())e.preventDefault()};
 for(const l in W)$(l).onclick=()=>{lang=l;(document.cookie="lang="+l+";path=/;max-age=31536000;samesite=lax",localStorage.cmlang=l);words()};
-(async()=>{try{const d=await call("api/projects");email=d.email;$("ver").textContent="ConfigMagic "+(d.version||"dev");proj.innerHTML="<option value=''></option>";all=d.projects;for(const p of d.projects){const o=document.createElement("option");o.value=o.textContent=p.name;links[p.name]=p.links||{};proj.append(o)}words();if(!d.projects.length)$("err").textContent=t("none");
+(async()=>{try{named();const d=await call("api/projects");email=d.email;$("ver").textContent="ConfigMagic "+(d.version||"dev");proj.innerHTML="<option value=''></option>";all=d.projects;for(const p of d.projects){const o=document.createElement("option");o.value=o.textContent=p.name;links[p.name]=p.links||{};proj.append(o)}words();if(!d.projects.length)$("err").textContent=t("none");
  // /<name> opens on that project; a server may keep it in a folder, such as fossil/<name>
  else{const want=mine||decodeURIComponent(location.pathname.slice(new URL(document.baseURI).pathname.length).replace(/^\/+|\/+$/g,"")),names=d.projects.map(p=>p.name),m=names.includes(want)?[want]:names.filter(p=>p.endsWith("/"+want));
   if(want&&m.length==1){proj.value=m[0];proj.onchange()}else if(want)$("err").textContent=t("notyours")+" "+want}}catch(e){words();$("err").textContent=e.message}})();

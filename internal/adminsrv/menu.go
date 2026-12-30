@@ -153,7 +153,9 @@ func (s *Server) appLanding(w http.ResponseWriter, r *http.Request, asked string
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
-	_, _ = w.Write([]byte(pagestyle.PageFor(r, lang, t["title"], b.String(), pagestyle.Account{Email: email, SignIn: "/hub/app/?signin=1"})))
+	// the tab is named for the Hub; the page's own heading says what it is
+	page := pagestyle.PageFor(r, lang, t["title"], b.String(), pagestyle.Account{Email: email, SignIn: "/hub/app/?signin=1"})
+	_, _ = w.Write([]byte(strings.Replace(page, "<title>"+t["title"]+"</title>", "<title>"+html.EscapeString(hubTitle(s.cfg.Discovery.Name))+"</title>", 1)))
 }
 
 // yourProjects is the list of projects as /hub/app/ and /hub/ show it: a tab for each kind,

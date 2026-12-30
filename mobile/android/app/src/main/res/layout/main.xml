@@ -19,6 +19,7 @@
             android:id="@+id/bar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
+            app:titleTextAppearance="@style/TextAppearance.Material3.TitleMedium"
             app:navigationContentDescription="@string/menu"
             app:navigationIcon="@drawable/ic_menu" />
 

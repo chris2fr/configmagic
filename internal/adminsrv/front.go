@@ -317,7 +317,7 @@ func (s *Server) frontHomePage(w http.ResponseWriter, r *http.Request, email str
 	body = homeCSS + body
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
-	_, _ = w.Write([]byte(pagestyle.PageFor(r, lang, firstOr(s.cfg.Discovery.Name, "ConfigMagic"), body, pagestyle.Account{Email: email, SignIn: "/?signin=1"})))
+	_, _ = w.Write([]byte(pagestyle.PageFor(r, lang, hubTitle(s.cfg.Discovery.Name), body, pagestyle.Account{Email: email, SignIn: "/?signin=1"})))
 }
 
 // waysIn is what /hub/ and the website's front page offer this person. The projects
@@ -611,3 +611,12 @@ func (s *Server) CheckinRight(email, project string) (login, repo string, ok boo
 
 // Projects names every project of the server.
 func (s *Server) Projects() []string { return s.projects() }
+
+// hubTitle is what a Hub calls its own pages: its name, followed by "Hub" when that is not said.
+func hubTitle(name string) string {
+	name = firstOr(name, "ConfigMagic")
+	if strings.HasSuffix(strings.ToLower(name), "hub") {
+		return name
+	}
+	return name + " Hub"
+}

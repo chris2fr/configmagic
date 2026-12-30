@@ -9,7 +9,7 @@
   const show = name => {
     $('project').hidden = false;
     $('none').hidden = true;
-    $('name').textContent = name;
+    $('name').textContent = 'Cm: ' + name.split('/').pop();
     // the tab hands the link to the app and stays where it is
     $('app').onclick = async () => { await api.tabs.update(tab.id, { url: ConfigMagic.appLink(name, s) }); window.close(); };
     $('app').hidden = !ConfigMagic.appLink(name, s);

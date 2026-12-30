@@ -3636,6 +3636,20 @@ async function openStartLink() { try {
 } catch (e) {} }
 openStartLink();
 restoreChats();
+// The title of the tab or the window: the name alone, the Hub's, or a project's by its id with the
+// view it is on: "Cm: atelier · Wiki". A white label keeps its own name.
+const BRAND = document.title;
+function retitle() {
+  const h = $('ptitle'), id = h && !h.hidden && h.dataset.id, own = document.documentElement.classList.contains('hubown');
+  const at = id && base && base.stack[0] && base.stack[0].p;
+  const label = !id ? '' : base && base.chat ? 'Chat' : at === 'search' ? 'Search' : at && at !== 'home' ? (BASE_PAGES.find(([p]) => p === at) || [])[1] : '';
+  const name = own || (!id && window.hubCalls) ? BRAND + ' Hub' : id ? `${BRAND === 'ConfigMagic' ? 'Cm' : BRAND}: ${id.split('/').pop()}` : BRAND;
+  const title = label ? `${name} · ${t(label)}` : name;
+  if (document.title === title) return;
+  document.title = title;
+  if (window.runtime && window.runtime.WindowSetTitle) window.runtime.WindowSetTitle(title);
+}
+new MutationObserver(retitle).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'aria-current', 'data-id'] });
 </script>
 <!--help-->
 </body>

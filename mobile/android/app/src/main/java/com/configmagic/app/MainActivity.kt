@@ -461,8 +461,8 @@ class MainActivity : AppCompatActivity() {
 
     /** A project's name, with who may read it as the Hub says. */
     private fun named(name: String): String {
-        if (name == HUB_PROJECT) return "Hub"
-        val short = name.substringAfterLast('/')
+        if (name == HUB_PROJECT) return "Cm.Hub"
+        val short = "Cm: " + name.substringAfterLast('/')
         val word = when (projects().firstOrNull { it.optString("name") == name }?.optString("visibility")) {
             "public" -> R.string.adm_vispub
             "protected" -> R.string.tab_group

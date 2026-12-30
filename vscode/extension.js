@@ -265,7 +265,7 @@ async function openInterface(source) {
   const local = new URL(address);
   // on a remote machine the editor forwards the port to this computer
   const outside = (await vscode.env.asExternalUri(vscode.Uri.parse(local.origin))).toString(true).replace(/\/$/, '');
-  const panel = vscode.window.createWebviewPanel('configmagic.interface', 'ConfigMagic', vscode.ViewColumn.Active, { enableScripts: true, retainContextWhenHidden: true });
+  const panel = vscode.window.createWebviewPanel('configmagic.interface', projects.size === 1 ? `Cm: ${path.basename([...projects.keys()][0])}` : 'ConfigMagic', vscode.ViewColumn.Active, { enableScripts: true, retainContextWhenHidden: true });
   shown = panel;
   panel.webview.html = cm.framePage(outside + local.pathname + local.search);
   panel.webview.onDidReceiveMessage((m) => {
