@@ -38,9 +38,6 @@
  "chat": {
   "message": "Chat"
  },
- "console": {
-  "message": "Consola"
- },
  "admin": {
   "message": "Administración"
  },
@@ -64,9 +61,6 @@
  },
  "adminAddress": {
   "message": "Administración"
- },
- "consoleAddress": {
-  "message": "Consola"
  },
  "save": {
   "message": "Guardar"

@@ -683,6 +683,14 @@ func TestWhoamiLinksTheConsole(t *testing.T) {
 	for _, who := range []string{"root@example.org", "boss@example.org"} {
 		req := httptest.NewRequest("GET", "/api/whoami", nil)
 		req.Header.Set("X-Forwarded-Email", who)
+		// a beta feature, hidden until asked for
+		quiet := httptest.NewRecorder()
+		s.console = true
+		s.Handler().ServeHTTP(quiet, req.Clone(req.Context()))
+		if strings.Contains(quiet.Body.String(), "console.example.org") {
+			t.Errorf("%s: the console is linked without being switched on: %s", who, quiet.Body)
+		}
+		req.AddCookie(&http.Cookie{Name: consoleCookie, Value: "1"})
 		rec := httptest.NewRecorder()
 		s.Handler().ServeHTTP(rec, req)
 		var d struct {

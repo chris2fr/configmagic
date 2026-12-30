@@ -2,15 +2,19 @@
   # Set by "configmagic skin apply --sso-logout URL": where the proxy signs people out.
   # Leave empty when people sign in with Fossil's own login.
   set sso_logout ""
-  # 1. Determine active language (default to 'fr')
-  set lang "fr"
+  # 1. The language, by the same rule as every other page of Configmagic: the one asked for,
+  # else the one remembered, else the browser's. getParameter is asked once per name,
+  # and never for a server variable such as Accept-Language: later ones would get its value.
+  set lang ""
   if {[info exists ::COOKIE(lang)]} {
     set lang $::COOKIE(lang)
   }
   set q [getParameter lang ""]
-  if {$q eq "en" || $q eq "fr" || $q eq "ar"} {
+  if {$q ne ""} {
     set lang $q
   }
+  # A Hub sends the browser's language as the cookie when none was chosen.
+  if {$lang ne "en" && $lang ne "fr" && $lang ne "es" && $lang ne "ru" && $lang ne "ar"} { set lang "en" }
 
   # 2. Set text direction
   set dir "ltr"
@@ -63,6 +67,50 @@
     set t_langs "اللغة"
     set t_search "بحث"
     set t_select "تحديد"
+  } elseif {$lang eq "es"} {
+    set t_home "Inicio"
+    set t_projects "Proyectos"
+    set t_timeline "Historial"
+    set t_files "Archivos"
+    set t_branches "Ramas"
+    set t_tags "Etiquetas"
+    set t_tickets "Tickets"
+    set t_wiki "Wiki"
+    set t_forum "Foro"
+    set t_chat "Project Chat"
+    set t_admin "Fossil Setup"
+    set t_downloads "Descargas"
+    set t_commits "Confirmaciones"
+    set t_login "Iniciar sesión"
+    set t_logout "Cerrar sesión"
+    set t_logged_in "Sesión de"
+    set t_skip "Ir al contenido"
+    set t_menu "Menú principal"
+    set t_langs "Idioma"
+    set t_search "Buscar"
+    set t_select "Seleccionar"
+  } elseif {$lang eq "ru"} {
+    set t_home "Главная"
+    set t_projects "Проекты"
+    set t_timeline "История"
+    set t_files "Файлы"
+    set t_branches "Ветки"
+    set t_tags "Метки"
+    set t_tickets "Заявки"
+    set t_wiki "Вики"
+    set t_forum "Форум"
+    set t_chat "Project Chat"
+    set t_admin "Fossil Setup"
+    set t_downloads "Загрузки"
+    set t_commits "Фиксации"
+    set t_login "Войти"
+    set t_logout "Выйти"
+    set t_logged_in "Вы вошли как"
+    set t_skip "К содержимому"
+    set t_menu "Главное меню"
+    set t_langs "Язык"
+    set t_search "Поиск"
+    set t_select "Выбрать"
   } else {
     set t_home "Accueil"
     set t_projects "Projets"
@@ -100,7 +148,11 @@
 <link rel="stylesheet" href="$stylesheet_url" type="text/css" />
 </head>
 <body>
-<a class="skip-link" href="#main">$<t_skip></a>
+<a class="skip-link" href="#main">$<t_skip></a><th1>
+  # the Hub says so where this person or this project switched the beta console on
+  set cm_console [getParameter cm_shows_console ""]
+  if {$cm_console ne ""} { html "<span class='cm-console' hidden></span>" }
+</th1>
 <div class="cm-bar" dir="ltr"><th1>
     # Home depends on where one is. In a project of a Hub the bar is a trail: the Hub, the project
     # in the app, then these pages, its "Fossil UI"
@@ -117,6 +169,8 @@
       set cm_word "Project"
       if {$lang eq "fr"} { set cm_word "Projet" }
       if {$lang eq "ar"} { set cm_word "مشروع" }
+      if {$lang eq "es"} { set cm_word "Proyecto" }
+      if {$lang eq "ru"} { set cm_word "Проект" }
       html "Configmagic Hub</a><span aria-hidden='true'>&#8250;</span><a href='/p/[htmlize $cm_id]'>$cm_word [htmlize $cm_id]</a><span aria-hidden='true'>&#8250;</span><a href='[htmlize $home]/' aria-current='location'>Fossil UI</a></span>"
     } elseif {$cm_own} {
       html "Configmagic Hub</a><span aria-hidden='true'>&#8250;</span><a href='/hub/fossil/' aria-current='location'>Fossil UI</a></span>"
@@ -131,9 +185,9 @@
       # everything at the top leads to the web app, where the project has one
       set cm_chat "$home/chat"
       if {[string first /f/ $home] == 0} { set cm_chat "/p/[string range $home 3 end]/chat" }
-      html "<a class='cm-hubchat' href='[htmlize $cm_chat]'>💬 [htmlize $t_chat]</a>"
+      html "<a class='cm-hubchat cm-chat' href='[htmlize $cm_chat]' title='[htmlize $t_chat]' aria-label='[htmlize $t_chat]'><svg viewBox='0 0 24 24' width='22' height='22' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 4h12v9H8l-3 3v-3H3zM18 9h3v8h-2v3l-3-3h-5v-1'/></svg></a>"
     }
-  </th1><details class="cm-lang lang-switch"><summary title="$<t_langs>" aria-label="$<t_langs>"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5.5h11M8 3v2.5M11.5 5.5C10.5 10 7 13.5 3 15M5.5 9c1.5 2.8 3.8 4.8 6.5 6"/><path d="M12 21l4.5-10L21 21M13.6 17.5h5.8"/></svg></summary><div class="cm-menu"><a href="?lang=fr" lang="fr" hreflang="fr">Français</a><a href="?lang=en" lang="en" hreflang="en">English</a><a href="?lang=ar" lang="ar" hreflang="ar">العربية</a></div></details></div></div>
+  </th1><details class="cm-lang lang-switch"><summary title="$<t_langs>" aria-label="$<t_langs>"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5.5h11M8 3v2.5M11.5 5.5C10.5 10 7 13.5 3 15M5.5 9c1.5 2.8 3.8 4.8 6.5 6"/><path d="M12 21l4.5-10L21 21M13.6 17.5h5.8"/></svg></summary><div class="cm-menu"><a href="?lang=fr" lang="fr" hreflang="fr">Français</a><a href="?lang=en" lang="en" hreflang="en">English</a><a href="?lang=es" lang="es" hreflang="es">Español</a><a href="?lang=ru" lang="ru" hreflang="ru">Русский</a><a href="?lang=ar" lang="ar" hreflang="ar">العربية</a></div></details></div></div>
 <header class="header">
   <div class="title">
     <div class="project-name">$<project_name><th1>
@@ -141,6 +195,8 @@
       if {[info exists project_description] && $project_description ne ""} {
         set cm_about "Description"
         if {$lang eq "ar"} { set cm_about "الوصف" }
+        if {$lang eq "es"} { set cm_about "Descripción" }
+        if {$lang eq "ru"} { set cm_about "Описание" }
         html "<details class='cm-about'><summary title='[htmlize $project_description]' aria-label='$cm_about'><svg viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' aria-hidden='true'><circle cx='12' cy='12' r='9'/><path d='M12 11v5.5M12 7.5v.5'/></svg></summary><p>[htmlize $project_description]</p></details>"
       }
     </th1></div>
@@ -187,6 +243,16 @@
           set cm_versioned "الملفات ذات الإصدارات"
           set cm_close "إغلاق المشروع"
           set cm_ask "إغلاق هذا المشروع؟"
+        } elseif {$lang eq "es"} {
+          set cm_local "Abrir en la aplicación local"
+          set cm_versioned "Archivos versionados"
+          set cm_close "Cerrar el proyecto"
+          set cm_ask "¿Cerrar este proyecto?"
+        } elseif {$lang eq "ru"} {
+          set cm_local "Открыть в локальном приложении"
+          set cm_versioned "Файлы с версиями"
+          set cm_close "Закрыть проект"
+          set cm_ask "Закрыть этот проект?"
         }
         # the installed app knows a project by the server's name and its path
         set cm_u [string range $baseurl [expr {[string first // $baseurl] + 2}] end]
@@ -200,6 +266,7 @@
           if {$cm_to eq $cm_at || [string match "$cm_at?*" $cm_to]} { set cm_at $cm_to }
           if {[hascap $cm_cap]} { html "<a href='[htmlize $cm_at]'>$cm_label</a>" }
         }
+        if {$cm_console ne "" && [hascap i]} { html "<a href='[htmlize $cm_app]/console'>Console</a>" }
         html "<a class='active' aria-current='page' href='$home/home'>Fossil UI</a><span class='cm-open'><a href='configmagic://[htmlize $cm_u]/'>$cm_local</a><a class='cm-close' href='/hub/p/' data-ask='$cm_ask' title='$cm_close' aria-label='$cm_close'>&#10005;</a></span></nav>"
   }
 </th1>

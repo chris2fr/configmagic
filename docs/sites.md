@@ -7,11 +7,11 @@ The server, `configmagic.com`, is one program, `configmagic-hub` ([the server pr
 | Address | What it is | Who uses it |
 |---|---|---|
 | [www.configmagic.com](https://www.configmagic.com/) | This documentation, built with MkDocs (the hub serves it too, at `/www/`, or [a website made from the Hub’s own project](admin/server.md#site-project)) | Everyone |
-| [configmagic.com](https://configmagic.com/hub/app/) | The list of your projects; each one is at `/f/<name>/` | People with access to a project |
+| [configmagic.com](https://configmagic.com/hub/p/) | The list of your projects; each one is at `/f/<name>/` | People with access to a project |
 | [configmagic.com/hub/public/](https://configmagic.com/hub/public/) | The projects anyone may read, without signing in | Everyone |
 | `configmagic.com/admin` | [Administration](admin/site.md): accounts, allowed e-mails, permission requests and skins, for each project | Project administrators |
-| `configmagic.com/hub/app/access/`, `/hub/app/new/` | Ask for access to a project, or for a new one | Anyone signed in |
-| `configmagic.com/app/<name>/console` | Change a project's files in a browser, on a working copy its writers share; it takes in other people’s commits every 15 minutes when nothing in it is uncommitted | People who may write to a project |
+| `configmagic.com/hub/p/access/`, `/hub/p/new/` | Ask for access to a project, or for a new one | Anyone signed in |
+| `configmagic.com/p/<name>/console` | Beta, hidden until you or the project switch it on: change a project's files in a browser, on a working copy its writers share; it takes in other people’s commits every 15 minutes when nothing in it is uncommitted | People who may write to a project |
 
 All of them start with the same bar: the links between these places, with the one you are on in bold.
 

@@ -1,13 +1,13 @@
 // Addresses of a ConfigMagic project: which one a page belongs to, and where its other views are.
 'use strict';
 const ConfigMagic = (() => {
-  const DEFAULTS = { fossil: 'https://configmagic.com/f/', admin: 'https://configmagic.com/admin/', console: 'https://configmagic.com/console/' };
+  const DEFAULTS = { fossil: 'https://configmagic.com/f/', admin: 'https://configmagic.com/admin/'};
   // Fossil's own pages, by the name of the button
   const PAGES = [['home', 'home'], ['tickets', 'reportlist'], ['wiki', 'wcontent'], ['forum', 'forum'], ['files', 'dir?ci=trunk'],
     ['history', 'timeline'], ['branches', 'brlist'], ['tags', 'taglist'], ['downloads', 'uvlist'], ['chat', 'chat']];
 
   // the addresses ConfigMagic's server had before: what was saved under one is read as today's
-  const FORMER = { fossil: 'https://fossil.configmagic.com/', admin: 'https://admin.configmagic.com/', console: 'https://console.configmagic.com/' };
+  const FORMER = { fossil: 'https://fossil.configmagic.com/', admin: 'https://admin.configmagic.com/' };
   function today(which, address) {
     if (address === FORMER[which]) return DEFAULTS[which];
     return String(address).replace(/^https:\/\/hub\.configmagic\.com(?=\/|$)/, 'https://configmagic.com');
@@ -32,7 +32,13 @@ const ConfigMagic = (() => {
     try { u = new URL(address); } catch (e) { return ''; }
     const here = u.origin + u.pathname;
     // the longest site first: on the hub, /admin/ is also under the projects' address
-    const sites = ['fossil', 'admin', 'console'].map(site => [site, base(settings[site])])
+    // a project's page in the Hub's app, <hub>/p/<name>
+    const app = hub(settings);
+    if (app && here.startsWith(app + 'p/')) {
+      const name = here.slice(app.length + 2).split('/')[0];
+      return validName(name) ? name : '';
+    }
+    const sites = ['fossil', 'admin'].map(site => [site, base(settings[site])])
       .filter(([, b]) => b && here.startsWith(b)).sort((x, y) => y[1].length - x[1].length);
     if (!sites.length) return '';
     const [site, b] = sites[0], parts = here.slice(b.length).split('/');

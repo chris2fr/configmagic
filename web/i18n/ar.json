@@ -857,5 +857,10 @@
   "Synchronising…": "جارٍ المزامنة…",
   "Search this project": "ابحث في هذا المشروع",
   "Search": "بحث",
-  "Resdigita": "Resdigita"
+  "Resdigita": "Resdigita",
+  "Console (beta)": "الطرفية (تجريبية)",
+  "Console (beta): turn on": "الطرفية (تجريبية): تفعيل",
+  "Console (beta): turn off": "الطرفية (تجريبية): إيقاف",
+  "The Console edits this project’s files on the server, in one working copy shared by everyone who may write. It is not the copy on this computer.": "تعدّل الطرفية ملفات المشروع على الخادم، في نسخة عمل واحدة يشترك فيها كل من يملك حق الكتابة. وهي ليست النسخة الموجودة على هذا الحاسوب.",
+  "Open the Console in your browser": "افتح الطرفية في المتصفح"
 }

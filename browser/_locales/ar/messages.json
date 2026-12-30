@@ -38,9 +38,6 @@
  "chat": {
   "message": "الدردشة"
  },
- "console": {
-  "message": "وحدة التحكم"
- },
  "admin": {
   "message": "الإدارة"
  },
@@ -64,9 +61,6 @@
  },
  "adminAddress": {
   "message": "الإدارة"
- },
- "consoleAddress": {
-  "message": "وحدة التحكم"
  },
  "save": {
   "message": "حفظ"

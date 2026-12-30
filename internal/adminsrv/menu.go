@@ -90,7 +90,7 @@ func (s *Server) hubMenu(path, email, lang string) string {
 		if may.Code {
 			add("/hub/uv", "Hub Downloads")
 		}
-		if s.console && may.Code {
+		if s.consoleForProject(s.hubProject()) && s.console && may.Code {
 			add("/hub/console", "Hub Console")
 		}
 	}
@@ -275,7 +275,7 @@ func (s *Server) yourProjects(r *http.Request, lang, email string, signed bool, 
 			b.WriteString(`<li><b>` + html.EscapeString(name) + `</b> · <a href="/p/` + path + `" target="_blank" rel="noopener">` + t["remote"] + `</a>` +
 				// the installed app: the project's copy on this computer, cloned if there is none yet
 				` · <a href="configmagic://` + html.EscapeString(host+"/f/"+path) + `">` + t["local"] + `</a>`)
-			if s.console && (e.Role == "contributor" || e.Role == "administrator") {
+			if (e.Role == "contributor" || e.Role == "administrator") && s.consoleWanted(r, e.Name) {
 				b.WriteString(` · <a href="/p/` + path + `/console">Console</a>`)
 			}
 			if e.Role == "administrator" {

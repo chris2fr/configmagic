@@ -857,5 +857,10 @@
   "Synchronising…": "Sincronizando…",
   "Search this project": "Buscar en este proyecto",
   "Search": "Buscar",
-  "Resdigita": "Resdigita"
+  "Resdigita": "Resdigita",
+  "Console (beta)": "Consola (beta)",
+  "Console (beta): turn on": "Consola (beta): activar",
+  "Console (beta): turn off": "Consola (beta): desactivar",
+  "The Console edits this project’s files on the server, in one working copy shared by everyone who may write. It is not the copy on this computer.": "La consola edita los archivos del proyecto en el servidor, en una sola copia de trabajo compartida por quienes pueden escribir. No es la copia de este equipo.",
+  "Open the Console in your browser": "Abrir la consola en el navegador"
 }

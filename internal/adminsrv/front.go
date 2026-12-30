@@ -524,6 +524,16 @@ func (s *Server) serveFossilAt(w http.ResponseWriter, r *http.Request, bin, proj
 	if r2.Header.Get("Cookie") == "" {
 		r2.Header.Del("Cookie")
 	}
+	// the language by the same rule as the Hub's own pages: with no choice remembered, the browser's
+	if c, err := r2.Cookie("lang"); err != nil || c.Value == "" {
+		r2.AddCookie(&http.Cookie{Name: "lang", Value: pagestyle.Lang(r.Header.Get("Accept-Language"))})
+	}
+	// the console's link, for those who switched the beta on; a cookie, not a server variable,
+	// which Fossil's getParameter would hand on to the next one asked
+	r2.Header.Set("Cookie", withoutCookies(r2.Header.Get("Cookie"), "cm_shows_console"))
+	if s.consoleWanted(r, project) {
+		r2.AddCookie(&http.Cookie{Name: "cm_shows_console", Value: "1"})
+	}
 	env := []string{"HOME=" + s.cfg.StateDir}
 	if email != "" {
 		env = append(env, "REMOTE_USER="+email)

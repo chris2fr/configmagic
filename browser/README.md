@@ -2,7 +2,7 @@
 
 A button in the browser's toolbar. On a Configmagic project page it opens the project in the
 Configmagic app, or goes to its tickets, wiki, forum, files, history, branches, tags, downloads, chat,
-console or administration page. Elsewhere, type a project's name. English, French, Spanish, Russian, Arabic.
+administration page. Elsewhere, type a project's name. English, French, Spanish, Russian, Arabic.
 
 It can read only the address of the tab you are on, and only when you press the button
 (`activeTab`). It keeps your server addresses (`storage`). It sends nothing anywhere.

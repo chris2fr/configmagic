@@ -38,9 +38,6 @@
  "chat": {
   "message": "Чат"
  },
- "console": {
-  "message": "Консоль"
- },
  "admin": {
   "message": "Admin"
  },
@@ -64,9 +61,6 @@
  },
  "adminAddress": {
   "message": "Администрирование"
- },
- "consoleAddress": {
-  "message": "Консоль"
  },
  "save": {
   "message": "Сохранить"

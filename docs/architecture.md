@@ -18,7 +18,7 @@ flowchart TB
     browser["Web browser"]
   end
   subgraph server["Server: Configmagic Hub"]
-    hub["configmagic-hub<br/>/hub/, /f/, /app/, /admin/, /hub/admin/, /console/"]
+    hub["configmagic-hub<br/>/hub/, /f/, /p/, /admin/, /hub/admin/, (console: beta)"]
     remote[("project.fossil")]
     shared["console working copy"]
   end
@@ -43,7 +43,7 @@ flowchart TB
 | App, command line, VS Code | Work on your own copy, offline too, and synchronize it |
 | Android app, browser | Keep no copy: they read and write on the server |
 | Configmagic Hub | Signs people in, decides who may see what, and has Fossil serve each project |
-| Console | Edits files in a browser, on a working copy the project's writers share |
+| Console (beta, hidden until switched on) | Edits files in a browser, on a working copy the project's writers share |
 | Single sign-on | Says who a person is. The Hub keeps no passwords of its own for it |
 
 ## Inside the Hub
@@ -56,10 +56,10 @@ flowchart LR
   root -->|"signed in"| hub["/hub/<br/>your projects"]
   root -->|"visitor"| www["/www/<br/>website"]
   hub --> f["/f/&lt;id&gt;<br/>Fossil’s pages, sync"]
-  hub --> app["/app/&lt;id&gt;<br/>app interface"]
-  hub --> adm["/app/&lt;id&gt;/admin/<br/>accounts and rights"]
+  hub --> app["/p/&lt;id&gt;<br/>app interface"]
+  hub --> adm["/p/&lt;id&gt;/admin/<br/>accounts and rights"]
   hub --> hadm["/hub/admin/<br/>Configmagic itself"]
-  hub --> con["/console/<br/>edit files"]
+  hub --> con["/p/&lt;id&gt;/console<br/>edit files (beta)"]
   f --> repo[("project.fossil")]
   app --> repo
   adm --> repo

@@ -22,7 +22,7 @@
       b.onclick = () => go(ConfigMagic.page(name, path, s));
       return b;
     }));
-    for (const which of ['console', 'admin']) {
+    for (const which of ['admin']) {
       const url = ConfigMagic.site(name, which, s);
       $(which).hidden = !url;
       $(which).onclick = () => go(url);

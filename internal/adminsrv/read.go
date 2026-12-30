@@ -820,6 +820,10 @@ func (s *Server) readRoutes(mux *http.ServeMux) {
 					title = named[0].Value
 				}
 				out = map[string]any{"title": title, "description": s.projectDescription(project), "can": may}
+				// where this project's console is, for the desktop's tab; the app decides whether to show it
+				if at := s.consoleRules.For(project); at != "" && may.Code {
+					out.(map[string]any)["console"], out.(map[string]any)["console_beta"] = at, s.consoleForProject(project)
+				}
 			case "search":
 				var hits []hit
 				hits, err = r.search(q.Get("q"), may)

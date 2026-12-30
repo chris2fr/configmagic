@@ -232,6 +232,7 @@ type change struct {
 	Visibility  string `json:"visibility"`
 	ID          string `json:"id"`
 	Write       bool   `json:"write"` // access keys
+	On          bool   `json:"on"`    // a switch
 	Hours       int    `json:"hours"`
 	Label       string `json:"label"`
 }

@@ -123,7 +123,7 @@ The interface is in English, French, Russian and, from version 0.3.0 on the desk
 
 ## The project’s gear
 
-In an open project, the gear offers its **settings**, **Project Admin** to those who administer it, and, on the Hub’s own `/app/` page, **Open in the Configmagic app**. The project’s own web pages (skin 30) have the same gear between the language and your account, with **Hub Admin** for Hub Admins.
+In an open project, the gear offers its **settings**, **Project Admin** to those who administer it, and, on the Hub’s own `/p/` page, **Open in the Configmagic app**. The project’s own web pages (skin 30) have the same gear between the language and your account, with **Hub Admin** for Hub Admins.
 
 ## Print, share, invite
 
@@ -137,7 +137,7 @@ The app looks for a newer release once a day (this can be switched off in **Sett
 
 ## In the browser
 
-`https://configmagic.com/app/` (from v0.4.6) is the same interface for your projects on the Hub, with nothing to install: the **Remote** side and **Chat**. What needs a copy on your computer is not there.
+`https://configmagic.com/p/` (from v0.4.6) is the same interface for your projects on the Hub, with nothing to install: the **Remote** side and **Chat**. What needs a copy on your computer is not there.
 
 ## What Local and Remote show
 

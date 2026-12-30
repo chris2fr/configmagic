@@ -274,7 +274,7 @@ In the apps, choosing anything but Off under **Auto-sync** (or `configmagic auto
 | `--public-url` | The address people reach the hub at |
 | `--root-folder fossil` | Serves `<repos>/fossil/<name>.fossil` at `/f/<name>/` |
 | `--www-dir` | Serves that folder, a built website, at `/www/` |
-| `--console-state-dir` | Turns the console on, keeping its working copies in this folder |
+| `--console-state-dir` | Turns the console (beta) on, keeping its working copies in this folder; its links stay hidden until a person or a project switches it on |
 | `--new-projects` | Lets people ask for a project, and creates the accepted ones (`--requests-dir` must be a folder named `demandes`) |
 | `--new-projects-fileedit-glob` | Files of a new project that may be edited in the browser |
 | `--alpha-websocket` | Alpha, off by default: offers the apps a WebSocket for live updates and the chat. A web server in front must let the connection upgrade through; each person still switches it on in the app’s Settings |
@@ -400,13 +400,13 @@ From v0.5.0 the hub has a project of its own, `hub`, which it makes the first ti
 |---|---|
 | `/www/` | the website, made from the project’s files |
 | `/hub/` | the list of projects |
-| `/hub/app/` | how to use the apps, and your projects to open in the browser (or the console) |
+| `/hub/p/` | how to use the apps, and your projects to open in the browser (or the console) |
 | `/hub/fossil/` | the project’s Fossil pages; its home lists the projects you may see |
 | `/hub/wiki`, `/hub/tickets`, `/hub/forum`, `/hub/chat`, `/hub/uv`, `/hub/files` | its wiki, tickets, forum and chat, under the Hub’s menu (`/wiki`, `/tickets`, `/forum`, `/chat` lead there) |
 | `/hub/setup` | its Fossil Setup |
 | `/hub/admin/` | Hub Admin (Configmagic’s own, not Fossil’s) |
 
-Any project has the same views at `/app/<project>/wiki`, `/tickets`, `/forum`, `/chat`, `/uv` and `/files`.
+Any project has the same views at `/p/<project>/wiki`, `/tickets`, `/forum`, `/chat`, `/uv` and `/files`.
 
 A copy of the Hub’s own project is named after the Hub, such as `configmagic.com_hub`: every Hub has one called `hub`.
 

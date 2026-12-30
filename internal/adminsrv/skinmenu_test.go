@@ -44,7 +44,7 @@ func TestSkinMenus(t *testing.T) {
 	}
 	page := func(at string, extra ...string) string {
 		cmd := exec.Command(bin, "cgi", script)
-		cmd.Env = append([]string{"HOME=" + dir, "SCRIPT_NAME=" + at, "PATH_INFO=/wiki", "QUERY_STRING=name=fr/Index", "REQUEST_METHOD=GET",
+		cmd.Env = append([]string{"HOME=" + dir, "SCRIPT_NAME=" + at, "PATH_INFO=/wiki", "QUERY_STRING=name=fr/Index", "REQUEST_METHOD=GET", "HTTP_COOKIE=lang=fr",
 			"GATEWAY_INTERFACE=CGI/1.1", "SERVER_PROTOCOL=HTTP/1.1", "HTTP_HOST=hub.example", "REMOTE_ADDR=127.0.0.1"}, extra...)
 		out, err := cmd.Output()
 		if err != nil {
@@ -53,6 +53,10 @@ func TestSkinMenus(t *testing.T) {
 		return string(out)
 	}
 	on := page("/f/p")
+	// the beta console's link comes as a cookie from the Hub, and leaves the trail alone
+	if with := page("/f/p", "HTTP_COOKIE=lang=fr; cm_shows_console=1"); !strings.Contains(with, "<a href='/p/p'>Projet p</a>") || !strings.Contains(with, "class='cm-hubrow'") || !strings.Contains(with, "cm-console") {
+		t.Error("with the console switched on, the project's bar is lost")
+	}
 	for _, want := range []string{"class='cm-hubrow'", "href='configmagic://hub.example/f/p/'", "href='/p/p/wiki?name=fr%2FIndex'"} {
 		if !strings.Contains(on, want) {
 			t.Errorf("on a Hub: lacks %q", want)

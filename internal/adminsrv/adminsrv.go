@@ -411,12 +411,12 @@ func (s *Server) Handler() http.Handler {
 			}
 			// only for those the console would let in: an administrator may lack the right to write
 			if u := s.consoleRules.For(p); u != "" {
-				if _, _, ok := s.CheckinRight(email, p); ok {
+				if _, _, ok := s.CheckinRight(email, p); ok && s.consoleWanted(r, p) {
 					consoles[p] = u
 				}
 			}
 		}
-		writeJSON(w, http.StatusOK, map[string]any{"email": email, "global": global, "projects": list, "urls": urls, "consoles": consoles,
+		writeJSON(w, http.StatusOK, map[string]any{"email": email, "global": global, "projects": list, "urls": urls, "consoles": consoles, "console_beta": s.console,
 			"version": s.cfg.Version, "skin_version": core.BundledSkinVersion(), "hub": s.hub})
 	}))
 	mux.HandleFunc("/api/users", proj(func(w http.ResponseWriter, project string, us []User) {
@@ -454,6 +454,7 @@ func (s *Server) Handler() http.Handler {
 		writeJSON(w, http.StatusOK, map[string]any{"project": project, "skin": st})
 	}))
 	s.detailsRoutes(mux, proj)
+	s.consoleBetaRoutes(mux, proj)
 	s.readRoutes(mux)
 	s.ticketRoutes(mux)
 	s.wikiRoutes(mux)

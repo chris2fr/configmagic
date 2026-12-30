@@ -857,5 +857,10 @@
   "Synchronising…": "Синхронизация…",
   "Search this project": "Поиск по проекту",
   "Search": "Искать",
-  "Resdigita": "Resdigita"
+  "Resdigita": "Resdigita",
+  "Console (beta)": "Консоль (бета)",
+  "Console (beta): turn on": "Консоль (бета): включить",
+  "Console (beta): turn off": "Консоль (бета): выключить",
+  "The Console edits this project’s files on the server, in one working copy shared by everyone who may write. It is not the copy on this computer.": "Консоль правит файлы проекта на сервере, в одной рабочей копии, общей для всех, кто может писать. Это не копия на этом компьютере.",
+  "Open the Console in your browser": "Открыть консоль в браузере"
 }

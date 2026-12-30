@@ -8,7 +8,7 @@ test('the project of a page', () => {
   for (const [address, name] of [
     ['https://configmagic.com/f/essai/home', 'essai'], ['https://configmagic.com/f/essai', 'essai'],
     ['https://configmagic.com/admin/essai#server', 'essai'],
-    ['https://configmagic.com/admin/p/essai', 'essai'], ['https://configmagic.com/admin/', ''], ['https://configmagic.com/admin/access', ''], ['https://configmagic.com/console/fossil~ann?x=1', 'fossil~ann'],
+    ['https://configmagic.com/admin/p/essai', 'essai'], ['https://configmagic.com/admin/', ''], ['https://configmagic.com/admin/access', ''], ['https://configmagic.com/p/fossil~ann/tickets?x=1', 'fossil~ann'], ['https://configmagic.com/hub/p/', ''],
     ['https://configmagic.com/', ''], ['https://example.org/essai', ''], ['https://configmagic.com.evil.example/f/essai', ''],
     ['not an address', ''], ['https://configmagic.com/f/%3Cb%3E', ''],
   ]) assert.strictEqual(c.project(address, s), name, address);
@@ -22,7 +22,7 @@ test('addresses built from a name', () => {
   assert.strictEqual(c.appLink('essai', { fossil: 'http://localhost:8080/' }),
     'configmagic://clone?url=http%3A%2F%2Flocalhost%3A8080%2Fessai&name=essai');
   assert.strictEqual(c.page('../x', 'home', s), '');
-  assert.strictEqual(c.site('essai', 'console', { console: '' }), '');
+  assert.strictEqual(c.site('essai', 'admin', { admin: '' }), '');
 });
 
 test('server addresses', () => {
@@ -42,5 +42,5 @@ test('a saved former address is read as today\'s', () => {
   assert.equal(c.today('fossil', 'https://fossil.configmagic.com/'), 'https://configmagic.com/f/');
   assert.equal(c.today('admin', 'https://admin.configmagic.com/'), 'https://configmagic.com/admin/');
   assert.equal(c.today('fossil', 'https://hub.configmagic.com.example.org/'), 'https://hub.configmagic.com.example.org/');
-  assert.equal(c.today('console', ''), '');
+  assert.equal(c.today('admin', ''), '');
 });

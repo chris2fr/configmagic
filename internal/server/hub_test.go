@@ -367,6 +367,8 @@ func TestHubConsole(t *testing.T) {
 	check(do("POST", "/console/api/open", "boss@example.org", `{"project":"essai","area":"shared"}`), 200, "")
 	check(do("POST", "/console/api/save", "boss@example.org", `{"project":"essai","area":"shared","path":"note.txt","text":"one","base":""}`), 200, "")
 	check(do("GET", "/console/api/files?project=essai&area=shared", "boss@example.org", ""), 200, "note.txt")
+	// links appear once the project, or the person, switched the beta console on
+	check(do("POST", "/admin/api/console-beta/set", "boss@example.org", `{"project":"essai","on":true}`), 200, "")
 	check(do("GET", "/admin/api/whoami", "boss@example.org", ""), 200, `"essai":"https://hub.example.org/p/essai/console"`)
 	check(do("GET", "/hub/p/", "boss@example.org", ""), 200, `href="/p/essai/console">Console</a>`)
 }

@@ -857,5 +857,10 @@
   "Synchronising…": "Synchronisation…",
   "Search this project": "Chercher dans ce projet",
   "Search": "Chercher",
-  "Resdigita": "Resdigita"
+  "Resdigita": "Resdigita",
+  "Console (beta)": "Console (bêta)",
+  "Console (beta): turn on": "Console (bêta) : activer",
+  "Console (beta): turn off": "Console (bêta) : désactiver",
+  "The Console edits this project’s files on the server, in one working copy shared by everyone who may write. It is not the copy on this computer.": "La console modifie les fichiers du projet sur le serveur, dans une seule copie de travail partagée par tous ceux qui peuvent écrire. Ce n’est pas la copie de cet ordinateur.",
+  "Open the Console in your browser": "Ouvrir la console dans le navigateur"
 }

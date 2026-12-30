@@ -271,6 +271,13 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   @media (max-width:40rem) { #chatfloat { width:44px; min-height:44px; padding:0; border-radius:50%; font-size:0; opacity:.85; } #chatfloat::before { content:'💬'; font-size:1.15rem; } }
   .fossillogo { height:1.2em; width:auto; vertical-align:-.2em; margin-inline-end:.35em; }
   #chatfloat[hidden], .hubown #chatfloat, .hubmodal #chatfloat, body:has(#basebox.chatonly) #chatfloat { display:none; }
+  /* on a phone the project's name has a line of its own, under the buttons */
+  @media (max-width:36rem) {
+    #topbar:has(#closeproj:not([hidden])) #ptitle { grid-column:1 / -1; grid-row:2; max-width:100%; margin-top:6px; }
+    #topbar:has(#closeproj:not([hidden])) #projtools { grid-column:1 / -1; }
+    #topbar > * { min-width:0; }
+    p#pabout { min-width:0; white-space:normal; }
+  }
   /*animals*/
   #pabout { margin:0 auto 8px; max-width:42rem; text-align:center; font-size:.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   /* text in the accent colour, lighter on a dark background */
@@ -475,6 +482,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <label><input type="checkbox" id="s-inventory"> CMDB (alpha)</label>
   <p class="hint">Adds a CMDB screen to Local, on this computer’s copy: computers, servers, changes and more. Still being tried out.</p>
   <label><input type="checkbox" id="s-orders"> Orders (alpha)</label>
+  <label><input type="checkbox" id="s-console"> Console (beta)</label>
   <label><input type="checkbox" id="s-websocket" disabled> Live updates over WebSocket (alpha)</label>
   <p class="muted" id="s-websocket-note">The server set here does not offer this.</p>
   <p class="hint">Adds orders to the CMDB screen: what a client has approved. They may later move to a separate tool.</p>
@@ -656,7 +664,7 @@ const desktopCalls = {
   askcreate: (A, p) => A.AskCreate(p.group, p.name || ''),
   cloneserver: (A, p) => A.SetCloneServer(p.url),
   opener: (A, p, post) => post ? A.SetOpener(p.group, p.command || '') : A.Opener(p.group),
-  prefs: (A, p, post) => post ? A.SetPrefs(p.opener || '', p.work_root || '', p.fossil_path || '', p.hub_domain || '', +p.sync_minutes || 0, p.no_update_check === '1', p.inventory === '1', p.orders === '1', p.websocket === '1') : A.Prefs(),
+  prefs: (A, p, post) => post ? A.SetPrefs(p.opener || '', p.work_root || '', p.fossil_path || '', p.hub_domain || '', +p.sync_minutes || 0, p.no_update_check === '1', p.inventory === '1', p.orders === '1', p.websocket === '1', p.console === '1') : A.Prefs(),
   socketoffer: A => A.SocketOffered(),
   syncstatus: (A, p) => A.SyncStatus(p.group),
   newversion: (A, p) => p.now ? A.CheckVersion() : A.NewVersion(),
@@ -1424,6 +1432,8 @@ async function baseWhere(where) {
     await signInAgain(new URL(home.signin).host, keep);
   }), { class: 'primary' })); return; }
   mine.can = home.can || {}; mine.ready = true;
+  mine.console = home.console || ''; mine.consoleBeta = !!home.console_beta;
+  consoleTab(mine);
   if ($('chatbtn')) $('chatbtn').hidden = where === 'remote' && !mine.can.chat;
   if (wantView) { mine.stack = wantView; wantView = null; }
   // a view this side does not offer (no right, nothing of that kind): Home
@@ -1470,6 +1480,9 @@ function baseButtons(mine, section, admin) {
   const find = btn('', () => baseSection('search'), { class: 'homebtn', 'aria-current': section === 'search' && !admin ? 'true' : null, 'data-page': 'search' });
   find.innerHTML = lineIcon('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>'); find.title = t('Search this project'); find.setAttribute('aria-label', find.title); find.disabled = !mine.ready;
   if (remote || mine.ready) views.push(find);
+  // on the Hub, the console is one more page of the project
+  const con = remote && window.hubConsole && window.hubConsole(mine.server);
+  if (con) views.push(btn(t('Console'), () => location.assign(con), { 'data-page': 'console' }));
   const [tabName, label] = remote ? ['hub', 'Project Admin'] : ['local', 'Local settings'];
   if (!$('pstab-' + tabName)) {
     // a project only on the server has no settings window: its administration is on the Hub
@@ -1825,7 +1838,20 @@ const onHubPages = () => document.documentElement.classList.contains('hubown');
 const hubChatTab = () => onHubPages() ? `<button role="tab" id="tab-chat" aria-controls="panel-chat" hidden><span>${chatName()}</span><b class="mark" id="mark-chat"></b></button>` : '';
 const hubChatPanel = () => onHubPages() ? '<div class="panel" role="tabpanel" id="panel-chat" aria-labelledby="tab-chat" tabindex="0" hidden><div id="chat-base"></div></div>' : '';
 const chatFor = mine => openChat(mine.group, mine.server, `${chatName()} · ${mine.group || mine.server}`);
-const TABS = ['server', 'changes', 'chat'];
+const TABS = ['server', 'changes', 'console', 'chat'];
+// The console, a beta feature, is a third tab beside Remote and Local in the desktop, for a
+// person who switched it on in Settings or in a project that did.
+let consoleMine = false; // the person's own switch
+function consoleTab(mine) {
+  if (window.hubCalls) return; // the Hub's app has it in its menu
+  const show = !!(mine.console && (consoleMine || mine.consoleBeta)), after = $('tab-changes');
+  if ($('tab-console')) { $('tab-console').remove(); $('panel-console').remove(); if (tab === 'console' && !show) showTab('server'); }
+  if (!show || !after) return;
+  after.after(el('button', { type: 'button', role: 'tab', id: 'tab-console', 'aria-controls': 'panel-console', 'aria-selected': String(tab === 'console'), tabindex: tab === 'console' ? '0' : '-1', onclick: () => showTab('console') }, el('span', { textContent: t('Console (beta)') })));
+  $('panel-changes').after(el('div', { class: 'panel', role: 'tabpanel', id: 'panel-console', 'aria-labelledby': 'tab-console', tabindex: '0', hidden: tab !== 'console' },
+    el('p', { textContent: t('The Console edits this project’s files on the server, in one working copy shared by everyone who may write. It is not the copy on this computer.') }),
+    btn(t('Open the Console in your browser'), () => openURL(mine.console), { class: 'primary' })));
+}
 let tab = 'changes';
 function showTab(id, focus) {
   tab = id;
@@ -2788,7 +2814,7 @@ const slug = (n) => n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,
 function resetClone() { $('clonename').value = ''; $('cloneurl').value = cloneBase; urlTouched = nameTouched = false; }
 // which Hub the app works with, said on the start screen
 function showHub() { let h = cloneBase; try { h = new URL(cloneBase).host || cloneBase; } catch (e) {} $('hubname').textContent = h; }
-async function loadCloneBase() { try { const v = await api('prefs'); if (v.version) $('side-version').textContent = 'Configmagic ' + v.version; cloneBase = v.clone_base || cloneBase; hubLinks(); showHub(); inventoryOn = !!(v.prefs && v.prefs.inventory); ordersOn = !!v.prefs?.orders; if (!urlTouched && !$('clonename').value) $('cloneurl').value = cloneBase; } catch (e) {} }
+async function loadCloneBase() { try { const v = await api('prefs'); consoleMine = !!(v.prefs && v.prefs.console); if (v.version) $('side-version').textContent = 'Configmagic ' + v.version; cloneBase = v.clone_base || cloneBase; hubLinks(); showHub(); inventoryOn = !!(v.prefs && v.prefs.inventory); ordersOn = !!v.prefs?.orders; if (!urlTouched && !$('clonename').value) $('cloneurl').value = cloneBase; } catch (e) {} }
 // the last part of an address, without the server's folder prefix (fossil~name)
 // (a hub's own project, /f/hub, is named after its hub: every hub has one)
 const hubCopy = url => { const m = /^https?:\/\/(?:[^/@]*@)?([^/:?#]+)(?::\d+)?(?:\/[^?#]*)?\/f\/hub(?:\.fossil)?\/*$/.exec(url); return m ? m[1].toLowerCase().replace(/^(hub|fossil)(?=\.configmagic\.com$)./, '') + '_hub' : ''; };
@@ -2885,6 +2911,11 @@ function gearItems() {
   if (at && base.can && base.can.admin) items.push(['Project Admin', () => window.hubCalls ? location.assign(at) : $('pstab-hub') ? projectSettings('hub') : openURL(at)]);
   const console_ = window.hubConsole && window.hubConsole(base.server);
   if (console_) items.push(['Console', () => location.assign(console_)]);
+  // the person's own switch for the console, a beta feature
+  if (window.hubConsoleBeta) {
+    const on = /(?:^|; )cm_console=1(;|$)/.test(document.cookie);
+    items.push([on ? 'Console (beta): turn off' : 'Console (beta): turn on', () => { document.cookie = 'cm_console=' + (on ? '0' : '1') + ';path=/;max-age=31536000;samesite=lax'; location.reload(); }]);
+  }
   if (!items.length && remote) items.push(['Open Remote Fossil UI', () => openURL(remote)]);
   return items;
 }
@@ -3169,7 +3200,7 @@ async function openSettings() {
   $('s-sync').value = String(p.sync_minutes || 0);
   if ($('s-sync').selectedIndex < 0) { $('s-sync').add(new Option(p.sync_minutes + ' min', p.sync_minutes)); $('s-sync').value = String(p.sync_minutes); }
   $('s-update').checked = !p.no_update_check;
-  $('s-inventory').checked = !!p.inventory; $('s-orders').checked = !!p.orders;
+  $('s-inventory').checked = !!p.inventory; $('s-orders').checked = !!p.orders; $('s-console').checked = consoleMine = !!p.console;
   // alpha: only where the server offers it
   $('s-websocket').checked = !!p.websocket; $('s-websocket').disabled = true; $('s-websocket-note').hidden = false;
   api('socketoffer').then(o => { $('s-websocket').disabled = !o.offered; $('s-websocket-note').hidden = !!o.offered; }).catch(() => {});
@@ -3248,7 +3279,7 @@ $('stab-local').onclick = () => settingsTab('local');
 $('stab-hub').onclick = () => settingsTab('hub');
 $('s-openadmin').onclick = guard(() => ACTIONS['site-admin']());
 $('s-save').onclick = guard(async () => {
-  await api('prefs', { opener: $('s-opener').value, work_root: $('s-root').value, fossil_path: $('s-fossil').value, hub_domain: $('s-hub').value.trim() === 'configmagic.com' ? '' : $('s-hub').value, websocket: $('s-websocket').checked ? '1' : '', sync_minutes: $('s-sync').value, no_update_check: $('s-update').checked ? '' : '1', inventory: $('s-inventory').checked ? '1' : '', orders: $('s-orders').checked ? '1' : '' }, true);
+  await api('prefs', { opener: $('s-opener').value, work_root: $('s-root').value, fossil_path: $('s-fossil').value, hub_domain: $('s-hub').value.trim() === 'configmagic.com' ? '' : $('s-hub').value, websocket: $('s-websocket').checked ? '1' : '', sync_minutes: $('s-sync').value, no_update_check: $('s-update').checked ? '' : '1', inventory: $('s-inventory').checked ? '1' : '', orders: $('s-orders').checked ? '1' : '', console: $('s-console').checked ? '1' : '' }, true);
   checkNewVersion();
   setTheme($('s-theme').value);
   $('settings').close(); toast('Saved'); await loadCloneBase(); publicList = null; loadServerProjects();

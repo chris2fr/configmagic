@@ -133,6 +133,11 @@ input[type=text], input[type=password], input[type=search], select, textarea { m
 .cm-tools { margin-inline-start: auto; display: flex; align-items: center; gap: .5rem; }
 .cm-slot, .cm-lang, .cm-gear { position: relative; }
 .cm-tools summary { cursor: pointer; list-style: none; }
+/* the app's order and size: help, close, language, settings, chat, account */
+.cm-tools > .cm-help-b { order: 0; } .cm-tools > .cm-close { order: 1; } .cm-tools > .cm-lang { order: 2; } .cm-tools > .cm-slot { order: 3; } .cm-tools > a.cm-hubchat { order: 4; }
+.cm-tools > .cm-slot ~ .cm-slot { order: 5; }
+.cm-tools > a.cm-close { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 1px solid #ffffff55; border-radius: 8px; color: #fff; text-decoration: none; font-weight: 700; }
+.cm-tools .cm-lang summary, .cm-tools .cm-gear summary { box-sizing: border-box; min-width: 40px; height: 40px; align-items: center; justify-content: center; }
 .cm-tools summary::-webkit-details-marker { display: none; }
 .cm-lang summary, .cm-gear summary { display: flex; padding: .25rem .4rem; border: 1px solid #6a5bb5; border-radius: .5rem; color: #fff; }
 .cm-bar .cm-slot a.cm-signin, .cm-bar .cm-slot summary { display: inline-flex; align-items: center; gap: .5rem; padding: .25rem .6rem; border: 1px solid #6a5bb5; border-radius: .5rem; color: #fff; text-decoration: none; }
@@ -393,3 +398,8 @@ body.setup div.content::after,body.admin div.content::after,body.setup_ucap div.
 .cm-about summary { list-style: none; cursor: pointer; display: inline-flex; min-width: 28px; min-height: 28px; align-items: center; justify-content: center; }
 .cm-about summary::-webkit-details-marker { display: none; }
 .cm-about p { position: absolute; z-index: 20; inset-inline-start: max(.8rem, calc(50% - 35rem)); margin: .2rem 0 0; box-sizing: border-box; width: min(24rem, calc(100vw - 1.6rem)); padding: .7rem .9rem; border-radius: 10px; background: #fff; color: #1b1f24; font-size: .9rem; font-weight: 400; box-shadow: 0 8px 24px rgba(0,0,0,.3); }
+
+.cm-tools a.cm-hubchat.cm-chat { width: 40px; padding: 0; background: #5b3fd1; border-color: #5b3fd1; }
+
+/* narrow screens: the buttons wrap rather than run off the edge */
+.cm-tools { flex-wrap: wrap; justify-content: flex-end; max-width: 100%; }

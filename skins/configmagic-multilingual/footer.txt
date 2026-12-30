@@ -50,6 +50,8 @@
 <script nonce="$nonce">
   // leaving a project takes two clicks: the cross, then yes
   Array.prototype.forEach.call(document.querySelectorAll("a.cm-close"), function(x) {
+    var top = document.querySelector(".cm-bar .cm-tools");
+    if (top) top.insertBefore(x, top.firstChild);
     x.addEventListener("click", function(e) { if (!window.confirm(x.getAttribute("data-ask"))) e.preventDefault(); });
   });
 (function() {
@@ -63,13 +65,13 @@
   (function() {
     var bar = document.querySelector("div.cm-bar:not(.cm-foot)");
     if (!bar || !/^\/(f|hub\/fossil)\//.test(location.pathname)) return;
-    var W = {fr:["Se connecter","Se déconnecter","Aucun projet pour l’instant","Tous les projets"], en:["Sign in","Sign out","No projects yet","All projects"], ar:["تسجيل الدخول","تسجيل الخروج","لا مشاريع بعد","كل المشاريع"]}[lang] || ["Sign in","Sign out","No projects yet","All projects"];
+    var W = {fr:["Se connecter","Se déconnecter","Aucun projet pour l’instant","Tous les projets"], en:["Sign in","Sign out","No projects yet","All projects"], ar:["تسجيل الدخول","تسجيل الخروج","لا مشاريع بعد","كل المشاريع"], es:["Iniciar sesión","Cerrar sesión","Aún no hay proyectos","Todos los proyectos"], ru:["Войти","Выйти","Пока нет проектов","Все проекты"]}[lang] || ["Sign in","Sign out","No projects yet","All projects"];
     function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
     function link(text, href, cls) { var a = el("a", cls, text); a.href = href; return a; }
     function place(node) { var slot = el("div", "cm-slot"); slot.appendChild(node); (bar.querySelector(".cm-tools") || bar).appendChild(slot); }
     var tools = bar.querySelector(".cm-tools"), home = (tools && tools.getAttribute("data-home") || "").replace(/\/+$/, "");
     if (home === "/hub/fossil") home = "/f/hub"; // the Hub’s own project
-    var G = {fr:["Réglages","Ouvrir dans l’application Configmagic","Accueil"], ar:["الإعدادات","افتح في تطبيق Configmagic","الرئيسية"]}[lang] || ["Settings","Open in the Configmagic app","Home"];
+    var G = {fr:["Réglages","Ouvrir dans l’application Configmagic","Accueil"], ar:["الإعدادات","افتح في تطبيق Configmagic","الرئيسية"], es:["Ajustes","Abrir en la aplicación Configmagic","Inicio"], ru:["Настройки","Открыть в приложении Configmagic","Главная"]}[lang] || ["Settings","Open in the Configmagic app","Home"];
     // the gear, between the language and the account: this project's administration and the app
     function gear(me) {
       if (home.indexOf("/f/") !== 0) return;
@@ -78,7 +80,7 @@
       sum.setAttribute("aria-label", G[0]);
       sum.innerHTML = "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1\"/><circle cx=\"12\" cy=\"12\" r=\"6.5\"/></svg>";
       if (me.project_admin) menu.appendChild(link("Project Admin", "/p/" + home.slice(3) + "/admin/"));
-      if (me.project_admin) menu.appendChild(link("Console", "/p/" + home.slice(3) + "/console"));
+      if (me.project_admin && document.querySelector(".cm-console")) menu.appendChild(link("Console", "/p/" + home.slice(3) + "/console"));
       menu.appendChild(link(G[1], "configmagic://" + location.host + home + "/"));
       if (me.hub_admin) menu.appendChild(link("Hub Admin", "/hub/admin/", "cm-more"));
       // the Hub’s menu
@@ -142,7 +144,7 @@
     if (asked !== lang && document.cookie.indexOf("lang=" + asked) !== -1) { location.reload(); return; }
   }
 
-  var T = {fr:["Rechercher","Sélectionner","Option","Contenu défilant"], en:["Search","Select","Option","Scrollable content"], ar:["بحث","تحديد","خيار","محتوى قابل للتمرير"]}[lang] || ["Search","Select","Option","Scrollable content"];
+  var T = {fr:["Rechercher","Sélectionner","Option","Contenu défilant"], en:["Search","Select","Option","Scrollable content"], ar:["بحث","تحديد","خيار","محتوى قابل للتمرير"], es:["Buscar","Seleccionar","Opción","Contenido desplazable"], ru:["Поиск","Выбрать","Вариант","Прокручиваемое содержимое"]}[lang] || ["Search","Select","Option","Scrollable content"];
   // Scrolling areas must be reachable by keyboard.
   var nscroll = 0;
   document.querySelectorAll("pre, table.captcha, table.login_out, .brlist").forEach(function(e){
@@ -311,7 +313,7 @@
         en: ["Show all languages (" + hiddenItems.length + " hidden)", "Hide other languages"],
         ar: ["عرض جميع اللغات (" + hiddenItems.length + " مخفية)", "إخفاء اللغات الأخرى"]
       };
-      var pair = labels[lang] || labels.fr;
+      var pair = labels[lang] || labels.en || labels.fr;
       var showingAll = false;
 
       var btn = document.createElement("button");
@@ -332,6 +334,15 @@
     }
   }
 })();
+</script>
+<script nonce="$nonce">// leaving a project by the logo asks first; the website and the Hub’s pages do not
+document.addEventListener("click", function (e) {
+  var a = e.target.closest && e.target.closest(".cm-brand");
+  if (!a || e.button || /^\/hub\//.test(location.pathname)) return;
+  var l = (document.documentElement.lang || "en").slice(0, 2);
+  var q = {fr: "Quitter ce projet ?", es: "¿Salir de este proyecto?", ru: "Выйти из этого проекта?", ar: "هل تريد مغادرة هذا المشروع؟"}[l] || "Leave this project?";
+  if (!window.confirm(q)) e.preventDefault();
+});
 </script>
 <script nonce="$nonce">
 // Now and then, for a few seconds, the cat or the mouse goes after the pointer, then goes home.

@@ -323,8 +323,8 @@ func (a *App) Prefs() (map[string]any, error) {
 
 // SetPrefs stores the settings: file manager, working-folder root, Fossil program and
 // the address of the administration site.
-func (a *App) SetPrefs(opener, workRoot, fossilPath, hubDomain string, syncMinutes int, noUpdateCheck, inventory, orders, webSocket bool) (map[string]any, error) {
-	err := core.SetPrefs(core.Prefs{SyncMinutes: syncMinutes, NoUpdateCheck: noUpdateCheck, Inventory: inventory, Orders: orders, WebSocket: webSocket, Opener: opener, WorkRoot: workRoot, FossilPath: fossilPath, HubDomain: hubDomain})
+func (a *App) SetPrefs(opener, workRoot, fossilPath, hubDomain string, syncMinutes int, noUpdateCheck, inventory, orders, webSocket, console bool) (map[string]any, error) {
+	err := core.SetPrefs(core.Prefs{SyncMinutes: syncMinutes, NoUpdateCheck: noUpdateCheck, Inventory: inventory, Orders: orders, WebSocket: webSocket, Console: console, Opener: opener, WorkRoot: workRoot, FossilPath: fossilPath, HubDomain: hubDomain})
 	return guiserver.PrefsView(), err
 }
 
