@@ -237,6 +237,7 @@
     <string name="download_too_big">كبير جدًا: 20 ميغابايت على الأكثر.</string>
     <string name="log_in_hub">تسجيل الدخول إلى Hub</string>
     <string name="hub_line">Hub: %s · تغيير</string>
+    <string name="export_markdown">تصدير بصيغة Markdown</string>
     <string name="my_projects">مشاريعي</string>
     <string name="tab_group">محمي</string>
     <string name="recent">المشاريع الأخيرة</string>

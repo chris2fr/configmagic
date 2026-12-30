@@ -871,5 +871,9 @@
   "My projects": "Мои проекты",
   "On this computer": "На этом компьютере",
   "Information and communication": "Информация и коммуникации",
-  "Government and regulation": "Государство и регулирование"
+  "Government and regulation": "Государство и регулирование",
+  "Export as Markdown": "Экспорт в Markdown",
+  "The server cannot export this yet: it needs a newer Configmagic.": "Сервер пока не умеет это экспортировать: нужен более новый Configmagic.",
+  "Saved:": "Сохранено:",
+  "Search in the text": "Искать в тексте"
 }

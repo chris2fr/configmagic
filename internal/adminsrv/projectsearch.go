@@ -17,8 +17,39 @@ type hit struct {
 	About string `json:"about,omitempty"`
 }
 
+// what a search reads of the files: text of these kinds, none bigger than this, so many at most
+const (
+	searchFileSize = 200_000
+	searchFileRead = 400
+)
+
+var searchFileKinds = []string{"md", "txt", "wiki", "yml", "yaml", "toml", "ini", "conf", "nix", "csv", "json", "sh"}
+
+// filesWith gives the trunk's text files that hold q, each with q as its text. The database
+// folds only ASCII letters, so q is also looked for as typed.
+func (r *repoReader) filesWith(q string) (map[string]string, error) {
+	found := map[string]string{}
+	id, err := r.tip("trunk")
+	if err != nil || id == "" {
+		return found, err
+	}
+	kinds := []string{}
+	for _, k := range searchFileKinds {
+		kinds = append(kinds, "lower(filename) LIKE '%."+k+"'")
+	}
+	var names []string
+	err = r.rows("SELECT json_quote(filename) AS j FROM (SELECT filename, uuid FROM files_of_checkin("+sqlText(id)+") WHERE ("+strings.Join(kinds, " OR ")+
+		") AND uuid IN (SELECT uuid FROM blob WHERE size<="+strconv.Itoa(searchFileSize)+") ORDER BY filename LIMIT "+strconv.Itoa(searchFileRead)+
+		") WHERE instr(lower(CAST(content(uuid) AS TEXT)),"+sqlText(q)+")>0 LIMIT "+strconv.Itoa(searchHits), &names)
+	for _, n := range names {
+		found[n] = q
+	}
+	return found, err
+}
+
 // search looks for q, whatever the case, in the parts of a project the person may read: the
-// tickets, the wiki, the forum, the names of the files and downloads, and the check-in comments.
+// tickets, the wiki, the forum, the files (names, and the text of text files), the names of the
+// downloads, and the check-in comments.
 func (r *repoReader) search(q string, may rights) ([]hit, error) {
 	out := []hit{}
 	q = strings.ToLower(strings.TrimSpace(q))
@@ -126,8 +157,12 @@ func (r *repoReader) search(q string, may rights) ([]hit, error) {
 		if err != nil {
 			files = nil // a project with nothing committed yet
 		}
+		text, err := r.filesWith(q)
+		if err != nil {
+			text = nil
+		}
 		for _, n := range files {
-			add(hit{Kind: "file", ID: n, Title: n}, n)
+			add(hit{Kind: "file", ID: n, Title: n}, n, text[n])
 		}
 		downloads, err := r.downloads()
 		if err != nil {

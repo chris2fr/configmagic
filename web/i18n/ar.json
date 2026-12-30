@@ -871,5 +871,9 @@
   "My projects": "مشاريعي",
   "On this computer": "على هذا الحاسوب",
   "Information and communication": "المعلومات والاتصال",
-  "Government and regulation": "الحكومة والتنظيمات"
+  "Government and regulation": "الحكومة والتنظيمات",
+  "Export as Markdown": "تصدير بصيغة Markdown",
+  "The server cannot export this yet: it needs a newer Configmagic.": "لا يستطيع الخادم التصدير بعد: يلزمه إصدار أحدث من Configmagic.",
+  "Saved:": "تم الحفظ:",
+  "Search in the text": "البحث داخل النص"
 }

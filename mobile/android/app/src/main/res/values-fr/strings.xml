@@ -237,6 +237,7 @@
     <string name="download_too_big">Trop gros : 20 Mo au plus.</string>
     <string name="log_in_hub">Se connecter au Hub</string>
     <string name="hub_line">Hub : %s · Changer</string>
+    <string name="export_markdown">Exporter en Markdown</string>
     <string name="my_projects">Mes projets</string>
     <string name="tab_group">Protégés</string>
     <string name="recent">Projets récents</string>

@@ -237,6 +237,7 @@
     <string name="download_too_big">Слишком большой: не более 20 МБ.</string>
     <string name="log_in_hub">Войти в Hub</string>
     <string name="hub_line">Hub: %s · Изменить</string>
+    <string name="export_markdown">Экспорт в Markdown</string>
     <string name="my_projects">Мои проекты</string>
     <string name="tab_group">Защищённые</string>
     <string name="recent">Недавние проекты</string>

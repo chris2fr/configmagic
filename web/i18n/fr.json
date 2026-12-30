@@ -871,5 +871,9 @@
   "My projects": "Mes projets",
   "On this computer": "Sur cet ordinateur",
   "Information and communication": "Information et communication",
-  "Government and regulation": "Gouvernement et réglementation"
+  "Government and regulation": "Gouvernement et réglementation",
+  "Export as Markdown": "Exporter en Markdown",
+  "The server cannot export this yet: it needs a newer Configmagic.": "Le serveur ne sait pas encore exporter ceci : il lui faut un Configmagic plus récent.",
+  "Saved:": "Enregistré :",
+  "Search in the text": "Chercher dans le texte"
 }

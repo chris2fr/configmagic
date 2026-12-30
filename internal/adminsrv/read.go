@@ -389,6 +389,18 @@ func (r *repoReader) tickets(id string) ([]map[string]any, error) {
 	return out, err
 }
 
+// wholeTicket completes a shortened ticket number, as Fossil's own addresses may carry one.
+func (r *repoReader) wholeTicket(id string) string {
+	if len(id) < 8 || len(id) >= 40 || strings.Trim(id, "0123456789abcdef") != "" {
+		return id
+	}
+	var all []string
+	if r.rows("SELECT json_quote(tkt_uuid) AS j FROM ticket WHERE tkt_uuid LIKE "+sqlText(id+"%")+" LIMIT 2", &all) == nil && len(all) == 1 {
+		return all[0]
+	}
+	return id
+}
+
 func (r *repoReader) ticket(id string) (map[string]any, error) {
 	list, err := r.tickets(id)
 	if err != nil {
@@ -858,7 +870,7 @@ func (s *Server) readRoutes(mux *http.ServeMux) {
 				out = map[string]any{"tickets": list, "can": may, "choices": r.choices()}
 			case "ticket":
 				var one map[string]any
-				if one, err = r.ticket(q.Get("id")); err == nil {
+				if one, err = r.ticket(r.wholeTicket(q.Get("id"))); err == nil {
 					one["can"], one["choices"] = may, r.choices()
 					out = one
 				}
@@ -912,6 +924,15 @@ func (s *Server) readRoutes(mux *http.ServeMux) {
 				list, err = r.chat()
 				out = map[string]any{"messages": list, "me": email}
 			}
+		}
+		// the same read, as a Markdown file: the text for the apps, or the file to be saved
+		if md := q.Get("md"); err == nil && md != "" && exportable[what] {
+			name, text := markdownOf(what, q.Get("id"), q.Get("lang"), out)
+			if md == "file" {
+				sendMarkdown(w, name, text)
+				return
+			}
+			out = map[string]any{"name": name, "markdown": text}
 		}
 		switch {
 		case errors.Is(err, errNotFound):

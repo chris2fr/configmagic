@@ -312,7 +312,7 @@ body.chat.chat-only-mode > .cm-bar { display: none; }
 /* on paper: the page alone, in black on white, without menus or buttons */
 @media print {
   html, body { background: #fff !important; color: #000 !important; }
-  .cm-bar, .cm-foot, .header .status, .mainmenu, .submenu, #hbdrop, .footer, .cm-chat, .content form button, .content input[type=submit], .content input[type=button], .copy-button, .timelineModernDetail { display: none !important; }
+  .cm-bar, .cm-foot, .header .status, .mainmenu, .submenu, #hbdrop, .footer, .cm-chat, .content form button, .content input[type=submit], .content input[type=button], .copy-button, .timelineModernDetail, .content form, .content fieldset, .content textarea, .content input, .content select, .content label, .forumpost-single-controls, .cm-md { display: none !important; }
   /* the project's name and the page's title head the paper */
   .header { display: block !important; background: #fff !important; color: #000 !important; margin: 0 0 1rem !important; padding: 0 0 .4rem !important; border-bottom: 1px solid #999 !important; }
   .header .title, .header .title * { color: #000 !important; background: transparent !important; text-align: start; }
@@ -409,3 +409,9 @@ body.setup div.content::after,body.admin div.content::after,body.setup_ucap div.
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--vis-private:#ff8a8a;--vis-public:#57d993;--vis-protected:#ffd24a;--vis-local:#fff}}:root[data-theme=dark]{--vis-private:#ff8a8a;--vis-public:#57d993;--vis-protected:#ffd24a;--vis-local:#fff}
 .cm-vis { display: inline-block; padding: 0 .2rem; border: 2px solid var(--vis-private); border-radius: .5rem; line-height: 1.4; }
 .cm-vis-public { border-color: var(--vis-public); } .cm-vis-protected { border-color: var(--vis-protected); }
+.content .cm-md { float: right; margin: 0 0 .4rem .6rem; padding: .25rem .7rem; border: 1px solid currentColor; border-radius: 999px; font-size: .85rem; text-decoration: none; }
+@media print { .content .cm-md { display: none !important; } }
+.tktCommentEntry > .tktDspCommenter[role=button] { cursor: pointer; display: inline-block; padding: .2rem 0; }
+.tktCommentEntry > .tktDspCommenter[role=button]::before { content: "\25BE  "; }
+.tktCommentEntry.cm-folded > .tktDspCommenter::before { content: "\25B8  "; }
+@media screen { .tktCommentEntry.cm-folded > :not(.tktDspCommenter) { display: none !important; } }

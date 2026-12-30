@@ -1,0 +1,34 @@
+package adminsrv
+
+import (
+	"strings"
+	"testing"
+)
+
+func TestMarkdownOf(t *testing.T) {
+	name, md := markdownOf("ticket", "0123456789abcdef", "fr", map[string]any{
+		"ticket":  map[string]any{"title": "Porte: cassée / bis", "status": "Open", "comment": "Le gond.\r\nIl grince."},
+		"remarks": []map[string]any{{"user": "ana", "date": "2026-01-02 03:04:05", "text": "Vu."}},
+		"files":   []ticketFile{{Name: "gond.jpg"}},
+		"choices": map[string]any{"status": []string{"Open", "Closed"}},
+	})
+	if name != "Porte- cassée - bis.md" {
+		t.Error("name:", name)
+	}
+	for _, want := range []string{"# Porte: cassée / bis", "- ID: 0123456789", "- État: Open", "## Description\n\nLe gond.\nIl grince.", "### ana · 2026-01-02 03:04:05 UTC", "- gond.jpg"} {
+		if !strings.Contains(md, want) {
+			t.Errorf("missing %q in:\n%s", want, md)
+		}
+	}
+	if strings.Contains(md, "Closed") {
+		t.Error("the form's choices are in the export:\n" + md)
+	}
+	_, md = markdownOf("thread", "x", "en", map[string]any{"title": "Hello", "posts": []map[string]any{
+		{"user": "a", "date": "d", "text": "kept"}, {"user": "b", "date": "d", "text": "held", "waiting": true}, {"user": "c", "date": "d", "text": "", "deleted": true}}})
+	if !strings.Contains(md, "kept") || strings.Contains(md, "held") || strings.Contains(md, "## c") {
+		t.Error("thread:\n" + md)
+	}
+	if name, _ = markdownOf("page", "", "en", map[string]any{"name": "..", "text": "t"}); name != "export.md" {
+		t.Error("a name of dots:", name)
+	}
+}

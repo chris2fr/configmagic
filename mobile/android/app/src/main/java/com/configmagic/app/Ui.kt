@@ -26,6 +26,8 @@ import com.google.android.material.textfield.TextInputLayout
  */
 /** Marks a view that is a title, for what goes to paper. */
 const val HEADING = "heading"
+/** Folded away on screen, still printed. */
+const val FOLDED = "folded"
 
 class Column(context: Context) : LinearLayout(context) {
     /** What a touched link does; by itself a web or mail address opens in another application. */

@@ -167,6 +167,40 @@ class RepoScreen(
         return column().also { scroll.addView(it) }
     }
 
+    /** A remark folds away under its heading and comes back, at a touch. */
+    private fun fold(c: Column, head: TextView, body: List<View>) {
+        val name = head.text.toString().removePrefix("▾ ")
+        head.setOnClickListener {
+            val folding = body.firstOrNull()?.visibility == View.VISIBLE
+            body.forEach { it.visibility = if (folding) View.GONE else View.VISIBLE; it.tag = if (folding) FOLDED else null }
+            head.text = (if (folding) "▸ " else "▾ ") + name
+        }
+    }
+
+    /** The ticket, page or thread on screen as a Markdown file, saved where the person says. */
+    private fun exportMarkdown(page: Page) {
+        val (what, params) = request(page)
+        val lang = activity.resources.configuration.locales[0].language
+        thread {
+            var file: File? = null
+            var failure: IOException? = null
+            try {
+                val answer = api.repo(what, project, *params, "md" to "1", "lang" to lang)
+                if (!answer.has("markdown")) throw IOException(s(R.string.server_old))
+                val folder = File(activity.cacheDir, "files").apply { mkdirs() }
+                val name = answer.optString("name").substringAfterLast('/').takeIf { it.endsWith(".md") } ?: "export.md"
+                file = File(folder, name).apply { writeText(answer.getString("markdown")) }
+            } catch (e: IOException) {
+                failure = e
+            }
+            activity.runOnUiThread {
+                val made = file
+                if (made != null) hand(made, true)
+                else android.widget.Toast.makeText(activity, s(R.string.adm_failed, failure?.message ?: ""), android.widget.Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
     private fun request(page: Page): Pair<String, Array<Pair<String, String>>> = when (page) {
         Page.Home -> "home" to arrayOf()
         Page.History -> "history" to arrayOf()
@@ -218,13 +252,16 @@ class RepoScreen(
     fun pieces(): List<Piece> {
         val found = mutableListOf<Piece>()
         fun walk(v: View) {
-            if (v.visibility != View.VISIBLE || v is TextInputLayout || v is Button || v is Spinner || v is Chip) return
+            if ((v.visibility != View.VISIBLE && v.tag != FOLDED) || v is TextInputLayout || v is Button || v is Spinner || v is Chip) return
             if (v is TextView) {
                 if (v.text.isNotBlank()) found.add(if (v.tag == HEADING) Piece.Heading(v.text.toString()) else Piece.Words(v.text.toString()))
                 return
             }
             if (v !is ViewGroup) return
-            val children = (0 until v.childCount).map { v.getChildAt(it) }
+            // a form is not printed: its boxes and lists, and the words that only name them
+            val children = (0 until v.childCount).map { v.getChildAt(it) }.let { all ->
+                all.filterIndexed { i, c -> c !is TextView || c is Button || all.getOrNull(i + 1).let { it !is TextInputLayout && it !is Spinner } }
+            }
             // a table's row: words side by side
             if (v is LinearLayout && v.orientation == LinearLayout.HORIZONTAL && children.size > 1 && children.all { it is TextView && it !is Button }) {
                 found.add(Piece.Cells(children.map { (it as TextView).text.toString() }))
@@ -993,6 +1030,8 @@ class RepoScreen(
         val tools = mutableListOf<Triple<Int, CharSequence, () -> Unit>>()
         add?.let { (word, action) -> tools.add(Triple(R.drawable.ic_add, s(word), action)) }
         edit?.let { (word, action) -> tools.add(Triple(R.drawable.ic_edit, s(word), action)) }
+        val at = stack.last()
+        if (at is Page.Ticket || at is Page.WikiPage || at is Page.Thread) tools.add(Triple(R.drawable.ic_markdown, s(R.string.export_markdown), { exportMarkdown(at) }))
         tools.add(Triple(R.drawable.ic_share, s(R.string.share), share))
         tools.add(Triple(R.drawable.ic_print, s(R.string.print), print))
         c.masthead(kind, name, tools)
@@ -1147,9 +1186,11 @@ class RepoScreen(
                 }
                 if (!t.isNull("comment")) c.rich(t.optString("comment"), "text/x-markdown", At(":ticket:" + page.id))
                 a.list("remarks").forEach { r ->
-                    c.title("${r.optString("user")} · ${r.optString("date").take(16)}")
+                    val who = c.title("▾ " + listOf(r.optString("user"), r.optString("date").take(16)).filter { it.isNotEmpty() }.joinToString(" · "))
                     val format = r.optString("mimetype")
+                    val first = c.childCount
                     c.rich(r.optString("text"), if (format == "text/x-markdown" || format == "text/x-fossil-wiki") format else "text/plain", At(":ticket:" + page.id))
+                    fold(c, who, (first until c.childCount).map { c.getChildAt(it) })
                 }
                 attachments(c, page, a)
                 val before = c.childCount

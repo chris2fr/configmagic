@@ -475,3 +475,35 @@ document.addEventListener("click", function (e) {
   });
 })();
 </script>
+<script nonce="$nonce">
+// a ticket, a wiki page or a forum thread as a Markdown file, asked of the Hub
+(function () {
+  // a ticket's remarks fold under their author and date
+  function folds() {
+    document.querySelectorAll('.tktCommentEntry > .tktDspCommenter').forEach(function (who) {
+      who.tabIndex = 0; who.setAttribute('role', 'button'); who.setAttribute('aria-expanded', 'true');
+      var turn = function () { who.setAttribute('aria-expanded', String(!who.parentNode.classList.toggle('cm-folded'))); };
+      who.addEventListener('click', turn);
+      who.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); turn(); } });
+    });
+  }
+  function start() {
+    folds();
+    var path = location.pathname, m = path.match(/^\/f\/([^\/]+)\/(tktview|wiki|forumpost|forumthread)(?:\/([0-9a-f]+))?/), project = m && decodeURIComponent(m[1]);
+    if (!m) { m = path.match(/^\/hub\/fossil\/(tktview|wiki|forumpost|forumthread)(?:\/([0-9a-f]+))?/); if (!m) return; m = [m[0], 'hub', m[1], m[2]]; project = 'hub'; }
+    var page = m[2], q = new URLSearchParams(location.search), name = q.get('name') || '', id = m[3] || '';
+    var what = page === 'tktview' ? 'ticket' : page === 'wiki' ? 'page' : 'thread';
+    if (what === 'page' && !name) return;
+    if (what !== 'page' && !(id = id || name)) return;
+    var content = document.querySelector('div.content');
+    if (!content) return;
+    var a = document.createElement('a');
+    a.className = 'cm-md';
+    a.textContent = '\u2913 Markdown';
+    a.href = '/admin/api/repo/' + what + '?' + new URLSearchParams({ project: project, id: id, name: what === 'page' ? name : '', md: 'file', lang: document.documentElement.lang || 'en' });
+    a.setAttribute('download', '');
+    content.insertBefore(a, content.firstChild);
+  }
+  if (document.body) start(); else addEventListener('DOMContentLoaded', start);
+})();
+</script>

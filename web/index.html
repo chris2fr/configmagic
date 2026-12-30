@@ -259,6 +259,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
     a, button.link { color:#000 !important; text-decoration:underline; }
     pre, code { white-space:pre-wrap; overflow-wrap:anywhere; }
     li, tr, pre, img { break-inside:avoid; }
+    #bview form, #bview textarea, #bview .field, #bview label.field { display:none !important; }
     h1, h2, h3 { break-after:avoid; }
   }
   #backapp, #backapp *, #ptitle { white-space:nowrap; }
@@ -293,6 +294,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   #ptitle .pvis[data-k=local], #hubtabs [data-vis=local]::before { color:var(--vis-local); }
   #minelist li.minehead { grid-column:1 / -1; list-style:none; text-align:start; font-weight:600; margin:8px 0 0; padding:0; border:0; background:none; }
   #hubtabs [role=tab][data-vis]::before { background:currentColor; }
+  details.fold > summary { cursor:pointer; color:var(--muted); font-size:.9rem; padding:6px 0; }
   /*animals*/
   #pabout { margin:0 auto 8px; max-width:42rem; text-align:center; font-size:.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   /* text in the accent colour, lighter on a dark background */
@@ -1311,10 +1313,24 @@ let printedAt = 0; // the menu's shortcut and the page's own may both arrive: on
 const printView = guard(async () => {
   if (Date.now() - printedAt < 1000) return;
   printedAt = Date.now();
+  document.querySelectorAll('details.fold:not([open])').forEach(d => { d.open = true; });
   if (bound) await api('print'); else window.print();
   printedAt = Date.now();
 });
+// paper gets everything, folded or not
+addEventListener('beforeprint', () => document.querySelectorAll('details.fold:not([open])').forEach(d => { d.open = true; }));
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'p') { e.preventDefault(); printView(); } });
+// the ticket, page or thread on screen as a Markdown file: what was written, no form
+const MARKDOWN_ICON = '<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 15V9l2.5 3L11 9v6M16.5 9v6M14.5 13l2 2 2-2"/>';
+const saveMarkdown = guard(async (mine, page) => {
+  const out = await api('base', { group: mine.group, server: mine.server, body: { where: mine.where, what: page.p,
+    params: { id: page.id || '', name: page.name || '', md: '1', lang: document.documentElement.lang || 'en' }, body: null } }, true);
+  if (typeof out.markdown !== 'string') throw new Error(t('The server cannot export this yet: it needs a newer Configmagic.'));
+  if (bound) { const r = await window.go.main.App.SaveText(out.name, out.markdown); if (r && r.saved) toast(t('Saved:') + ' ' + r.saved); return; }
+  const a = el('a', { href: URL.createObjectURL(new Blob([out.markdown], { type: 'text/markdown' })), download: out.name });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+});
 // the server's address of what is being read
 function viewAddress(mine) {
   const u = new URL(mine.remote), page = mine.stack[mine.stack.length - 1] || { p: 'home' }, id = encodeURIComponent(page.id || ''), name = encodeURIComponent(page.name || '');
@@ -1518,6 +1534,13 @@ async function drawBase(quiet = false) {
   const section = mine.stack[0] && mine.stack[0].p;
   if (window.hubShown && mine.ready && !wantView) window.hubShown(mine.chat ? 'chat' : section);
   $('basenav').replaceChildren(...baseButtons(mine, section, admin));
+  // what is on screen can be had as Markdown, beside Print
+  if ($('mdbtn')) $('mdbtn').remove();
+  if (['ticket', 'page', 'thread'].includes(page.p) && !mine.chat) {
+    const md = iconBtn('Export as Markdown', MARKDOWN_ICON, () => saveMarkdown(mine, page));
+    md.id = 'mdbtn';
+    $('baseopen').prepend(md);
+  }
   chatMarks();
   const view = $('bview');
   // a field someone has changed says so itself: it goes away with the field
@@ -1725,7 +1748,7 @@ const BASE_VIEWS = {
     const out = [el('h3', {}, k.title || page.id.slice(0, 10)),
       linkify(el('table', { class: 'fields' }, Object.entries(k).filter(([n, v]) => v && n !== 'id' && n !== 'title' && n !== 'comment').map(([n, v]) => el('tr', {}, el('th', {}, n === 'subsystem' ? t('Category') : n), el('td', {}, n === 'subsystem' ? categoryName(String(v)) : String(v)))))),
       k.comment ? markdown(String(k.comment), 'text/x-markdown', { ref: ':ticket:' + page.id }) : null,
-      ...a.remarks.map(r => el('div', { class: 'post' }, note(`${r.user} · ${r.date} UTC`), markdown(r.text, /markdown|fossil-wiki/.test(r.mimetype) ? r.mimetype : 'text/plain', { ref: ':ticket:' + page.id }))), ...ticketFiles(a, page.id)];
+      ...a.remarks.map(r => el('details', { class: 'post fold', open: true }, el('summary', {}, [r.user, `${r.date} UTC`].filter(Boolean).join(' · ')), markdown(r.text, /markdown|fossil-wiki/.test(r.mimetype) ? r.mimetype : 'text/plain', { ref: ':ticket:' + page.id }))), ...ticketFiles(a, page.id)];
     if (!edit && !can.ticket_comment) return out;
     const comment = area(page.id + '/comment');
     const title = edit && 'title' in k ? line(page.id + '/title', k.title || '') : null;
@@ -1742,14 +1765,27 @@ const BASE_VIEWS = {
     const order = dated ? localStorage.getItem('cm_wiki_order') || 'new' : 'name';
     const names = order === 'new' ? [...a.pages].sort((x, y) => (a.dates[y] || '').localeCompare(a.dates[x] || '')) : a.pages;
     const all = names.map(n => entryRow(n, a.dates && a.dates[n] ? a.dates[n] + ' UTC' : '', () => baseGo({ p: 'page', name: n })));
-    const find = el('input', { type: 'search', placeholder: t('Find a page'), 'aria-label': t('Find a page'), oninput: e => all.forEach((li, i) => { li.hidden = !names[i].toLowerCase().includes(e.target.value.toLowerCase()); }) });
+    // by name as one types; with the box ticked, in the pages' text too, asked of the search
+    let asked = 0, timer = 0;
+    const deep = el('input', { type: 'checkbox' });
+    const narrow = () => {
+      const q = find.value.trim().toLowerCase(), mine = ++asked;
+      const show = found => all.forEach((li, i) => { li.hidden = !names[i].toLowerCase().includes(q) && !found.has(names[i]); });
+      show(new Set());
+      clearTimeout(timer);
+      if (deep.checked && q.length >= 2) timer = setTimeout(async () => {
+        try { const r = await baseAsk('search', { q }); if (mine === asked) show(new Set(r.hits.filter(h => h.kind === 'page').map(h => h.id))); } catch (e) { toast(trErr(e.message), true); }
+      }, 300);
+    };
+    const find = el('input', { type: 'search', placeholder: t('Find a page'), 'aria-label': t('Find a page'), oninput: narrow });
+    deep.onchange = narrow;
     let sort = null;
     if (dated && a.pages.length > 1) {
       sort = el('select', { 'aria-label': t('Order') }, el('option', { value: 'new' }, t('Newest first')), el('option', { value: 'name' }, t('By name')));
       sort.value = order;
       sort.onchange = () => { localStorage.setItem('cm_wiki_order', sort.value); drawBase(); };
     }
-    return [a.can.wiki_new ? btn(t('New page'), () => baseGo({ p: 'newpage' }), { class: 'primary' }) : null, sort, a.pages.length > 8 ? find : null, rowList(all)];
+    return [a.can.wiki_new ? btn(t('New page'), () => baseGo({ p: 'newpage' }), { class: 'primary' }) : null, sort, find, el('label', { class: 'deep' }, deep, ' ' + t('Search in the text')), rowList(all)];
   },
   newpage: (a, page) => {
     if (!a.can.wiki_new) return note('');

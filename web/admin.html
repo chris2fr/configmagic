@@ -155,7 +155,8 @@ sr.onclick=async()=>{if(await ask(t("restoreskin"),"<p>"+esc(proj.value)+"</p>")
 // Every project this person administers whose Configmagic skin is older than the server's. Projects
 // without the skin, or with a newer one, are left alone; one edited by hand is replaced only if ticked.
 sa.onclick=async()=>{sa.disabled=true;errEl.textContent="";const old=[],bad=[];
- try{let n=0;for(const p of me.projects){sas.textContent=t("checking")+" "+(++n)+"/"+me.projects.length;
+ try{let n=0;const all=me.hub&&me.global&&!me.projects.includes("hub")?[...me.projects,"hub"]:me.projects; // the Hub’s own project lives apart
+   for(const p of all){sas.textContent=t("checking")+" "+(++n)+"/"+all.length;
    try{const k=(await j("api/skin?project="+encodeURIComponent(p))).skin;if(k.applied&&k.skin=="configmagic-multilingual"&&!k.up_to_date&&!k.newer)old.push({p,k})}catch(x){bad.push(p+" : "+t("unreadable"))}}
   const unread=bad.map(esc).join("<br>");
   if(!old.length){dno.hidden=true;await ask(t("updateall").replace("…",""),"<p>"+esc(t("nothingold"))+"</p><p class=muted>"+unread+"</p>");return}

@@ -48,6 +48,15 @@ func (a *App) PickSave(name string) (string, error) {
 		Filters: []runtime.FileFilter{{DisplayName: "Fossil repository (*.fossil)", Pattern: "*.fossil"}}})
 }
 
+// SaveText saves words the page made, a Markdown export, where the person says.
+func (a *App) SaveText(name, content string) (text, error) {
+	to, err := runtime.SaveFileDialog(a.ctx, runtime.SaveDialogOptions{DefaultFilename: filepath.Base(name)})
+	if err != nil || to == "" {
+		return text{}, err
+	}
+	return text{"saved": to}, os.WriteFile(to, []byte(content), 0o644)
+}
+
 // BaseImage is a picture among the project's files, as an address the page can show.
 func (a *App) BaseImage(group, server, where, ref, name string) (text, error) {
 	kind := pictureKinds[strings.ToLower(filepath.Ext(name))]
