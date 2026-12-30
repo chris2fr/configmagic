@@ -562,6 +562,8 @@ class MainActivity : AppCompatActivity() {
             hand = ::hand,
             choose = { then -> chosen = then; pickFile.launch(arrayOf("*/*")) },
             photo = ::takePhoto,
+            print = ::printScreen,
+            share = { shareScreen(name) },
             fossil = { openFossil(name) },
             site = { fossilBase(name) },
             access = accessIcon(name),

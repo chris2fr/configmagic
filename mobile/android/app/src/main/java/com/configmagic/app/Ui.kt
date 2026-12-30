@@ -93,6 +93,37 @@ class Column(context: Context) : LinearLayout(context) {
         return v
     }
 
+    /** The top of a page read on its own: its kind small in the middle, what can be done with it
+     *  as icons at the end, and its name large under them. */
+    fun masthead(kind: CharSequence, name: CharSequence, tools: List<Triple<Int, CharSequence, () -> Unit>>) {
+        val top = put(android.widget.FrameLayout(context), 0)
+        top.addView(TextView(context).apply {
+            text = kind
+            setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_LabelMedium)
+            alpha = 0.7f
+        }, android.widget.FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER))
+        val row = LinearLayout(context).apply { orientation = HORIZONTAL }
+        val touched = android.util.TypedValue()
+        context.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, touched, true)
+        tools.forEach { (icon, word, action) ->
+            row.addView(android.widget.ImageButton(context).apply {
+                setImageResource(icon)
+                setBackgroundResource(touched.resourceId)
+                contentDescription = word
+                tooltipText = word
+                setOnClickListener { action() }
+            }, LayoutParams(dp(44), dp(44)))
+        }
+        top.addView(row, android.widget.FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.END or Gravity.CENTER_VERTICAL))
+        put(TextView(context).apply {
+            text = name
+            tag = HEADING
+            gravity = Gravity.CENTER_HORIZONTAL
+            setTextIsSelectable(true)
+            setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_HeadlineMedium)
+        }, 4)
+    }
+
     fun title(text: CharSequence) = put(TextView(context).apply {
         this.text = text
         tag = HEADING

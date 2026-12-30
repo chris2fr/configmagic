@@ -84,6 +84,8 @@ class RepoScreen(
     /** The person takes a picture with the phone's camera; it comes back like a chosen file. */
     private val photo: ((Chosen) -> Unit) -> Unit,
     /** Fossil's own pages of the project, in the browser. */
+    private val print: () -> Unit,
+    private val share: () -> Unit,
     private val fossil: () -> Unit,
     /** The address of the project's own web pages. */
     private val site: () -> String,
@@ -1138,8 +1140,16 @@ class RepoScreen(
             }
             is Page.WikiPage -> {
                 val editable = a.optJSONObject("can")?.optBoolean("wiki_edit") == true && !a.optBoolean("too_big")
-                if (editable) c.button(R.string.edit_page) { into(Page.EditPage(page.name)) }
-                if (a.optBoolean("too_big")) c.text(s(R.string.too_big)) else c.rich(a.optString("text"), a.optString("mimetype"))
+                val tools = mutableListOf<Triple<Int, CharSequence, () -> Unit>>()
+                if (editable) tools.add(Triple(R.drawable.ic_edit, s(R.string.edit_page)) { into(Page.EditPage(page.name)) })
+                tools.add(Triple(R.drawable.ic_share, s(R.string.share), share))
+                tools.add(Triple(R.drawable.ic_print, s(R.string.print), print))
+                c.masthead(s(R.string.wiki), page.name, tools)
+                // a first line that only repeats the name is not said twice
+                var text = a.optString("text")
+                val first = text.trimStart().substringBefore('\n').trim()
+                if (first.startsWith("# ") && first.drop(2).trim().equals(page.name, ignoreCase = true)) text = text.trimStart().substringAfter('\n', "")
+                if (a.optBoolean("too_big")) c.text(s(R.string.too_big)) else c.rich(text, a.optString("mimetype"))
                 tidy(c, page.name, a)
             }
             is Page.EditPage, Page.NewPage -> editor(c, page, a)
