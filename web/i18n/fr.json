@@ -878,5 +878,6 @@
   "Search in the text": "Chercher dans le texte",
   "On this computer and on the Hub": "Sur cet ordinateur et sur le Hub",
   "Working folder on this computer": "Dossier de travail sur cet ordinateur",
-  "Repository": "Dépôt"
+  "Repository": "Dépôt",
+  "Periodic sync only runs while Configmagic is open.": "La synchronisation périodique n’a lieu que lorsque Configmagic est ouvert."
 }

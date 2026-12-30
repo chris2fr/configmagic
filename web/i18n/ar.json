@@ -878,5 +878,6 @@
   "Search in the text": "البحث داخل النص",
   "On this computer and on the Hub": "على هذا الحاسوب وعلى الـ Hub",
   "Working folder on this computer": "مجلد عمل على هذا الحاسوب",
-  "Repository": "مستودع"
+  "Repository": "مستودع",
+  "Periodic sync only runs while Configmagic is open.": "لا تعمل المزامنة الدورية إلا وConfigmagic مفتوح."
 }

@@ -56,6 +56,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   .phead .pbout[hidden] { display:none; }
   .pbout:hover, .pbout[aria-expanded=true] { color:var(--accent); }
   .pfoot { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:6px; font-size:.85rem; color:var(--muted); } .pfoot:empty { display:none; } .pfoot button { margin:0; }
+  .syncnote { text-align:center; font-size:.85rem; } .syncnote[hidden] { display:none; }
   .pchip { display:inline-flex; align-items:center; gap:5px; } .pchip svg { width:16px; height:16px; }
   .pinfo { margin:6px 0 0; font-size:.85rem; } .pinfo[hidden] { display:none; }
   #recent .pmark { width:20px; height:20px; vertical-align:-5px; margin-inline-end:6px; } #recent .pbadge { width:12px; height:14px; vertical-align:-2px; margin-inline-start:6px; }
@@ -470,6 +471,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
     </div>
   </div>
   <div class="actions browser"><button id="inbrowser" hidden>Open in browser</button></div>
+  <p class="muted syncnote" id="syncnote" hidden>* <span>Periodic sync only runs while Configmagic is open.</span></p>
   <div class="actions" id="hubownbox"><div class="row" id="hubown" hidden><button type="button" data-hub="chat" class="primary">💬 <span>Hub Chat</span></button><details class="hubmore"><summary>More on the Hub</summary><button type="button" data-hub="wiki">Hub Wiki</button><button type="button" data-hub="tickets">Hub Tickets</button><button type="button" data-hub="forum">Hub Forum</button></details></div></div>
   </div>
   <p id="sitelinks" class="muted sites-row side-sites"><a href="https://www.configmagic.com/" data-site="site-www">Configmagic</a> | <a href="https://configmagic.com/hub/" data-site="site-fossil">Hub</a> | <a href="https://resdigita.com/" data-site="site-editor">Resdigita</a></p>
@@ -3498,7 +3500,8 @@ function followSync(chip, group, remote) {
   api('syncmode', { group }).then(r => {
     const kind = r.mode === 'off' ? 'off' : r.mode === 'commit' ? 'commit' : 'every';
     const word = kind === 'off' ? t('by hand') : kind === 'commit' ? t('on commit') : `${r.mode} min`;
-    syncChip(chip, kind, word, from + ' · ' + (kind === 'every' ? `${t('every')} ${r.mode} min` : word));
+    syncChip(chip, kind, kind === 'every' ? word + '*' : word, from + ' · ' + (kind === 'every' ? `${t('every')} ${r.mode} min` : word));
+    if (kind === 'every') { $('syncnote').hidden = false; chip.title += '. ' + t('Periodic sync only runs while Configmagic is open.'); }
   }).catch(() => syncChip(chip, 'every', host, from));
 }
 function projectCard({ id, folder, local, path, title, about, tip, open, cls, foot }) {
