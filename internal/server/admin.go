@@ -139,6 +139,7 @@ func adminFlags(prog string, args []string, errOut io.Writer, extra func(*flag.F
 	var authList []AuthConfig
 	var disc adminsrv.Discovery
 	var notify adminsrv.Notify
+	var chatHook adminsrv.ChatHook
 	if *cfgPath != "" {
 		fc, err := LoadConfig(*cfgPath)
 		if err != nil {
@@ -157,6 +158,25 @@ func adminFlags(prog string, args []string, errOut io.Writer, extra func(*flag.F
 						return adminsrv.Config{}, "", fmt.Errorf("%s: %s: hub.%s: %w", prog, *cfgPath, strings.ReplaceAll(name, "-", "_"), err)
 					}
 				}
+			}
+		}
+		if fc.Hub != nil && fc.Hub.ChatHook != nil {
+			h := fc.Hub.ChatHook
+			chatHook = adminsrv.ChatHook{URL: h.URL, TokenFile: h.TokenFile, Headers: h.Headers, From: h.From}
+			if err := auth.CheckProviderURL(h.URL); err != nil {
+				return adminsrv.Config{}, "", fmt.Errorf("%s: hub.chat_hook.url: %w", prog, err)
+			}
+			for k := range h.Headers {
+				if strings.EqualFold(k, "Authorization") {
+					return adminsrv.Config{}, "", fmt.Errorf("%s: hub.chat_hook: the token goes in token_file, not in the headers", prog)
+				}
+			}
+			if h.Every != "" {
+				d, err := time.ParseDuration(h.Every)
+				if err != nil || d < time.Minute {
+					return adminsrv.Config{}, "", fmt.Errorf("%s: hub.chat_hook.every is a duration of a minute or more, such as 10m", prog)
+				}
+				chatHook.Every = d
 			}
 		}
 		pick("repos", repos, fc.Repos)
@@ -312,7 +332,7 @@ func adminFlags(prog string, args []string, errOut io.Writer, extra func(*flag.F
 	if !isLoopbackAddr(*listen) && !explicit {
 		return adminsrv.Config{}, "", fmt.Errorf("%s: listening on %s, which is not this machine, needs --trusted-proxy (the addresses allowed to say who is signed in)", prog, *listen)
 	}
-	return adminsrv.Config{ProjectTemplates: *projectTemplates, ProjectURLs: urlRules, ConsoleURLs: consoleRules, ReposDir: *repos, EmailsDir: *emails, AdminsFile: *admins, HostList: *hostList, RequestsDir: *requests, AuditFile: *audit, SkinSSOLogout: *logout, Auth: chain, Version: Version, Discovery: disc, AccountsEvery: *accEvery, AccountsRevoke: *accRevoke, RequestPageListen: *reqListen, FrontListen: *frontListen, FrontHTTPS: *frontHTTPS, FrontMaxProcs: *frontProcs, StateDir: *stateDir, HostListEvery: *hostEvery, Notify: notify}, *listen, nil
+	return adminsrv.Config{ProjectTemplates: *projectTemplates, ProjectURLs: urlRules, ConsoleURLs: consoleRules, ReposDir: *repos, EmailsDir: *emails, AdminsFile: *admins, HostList: *hostList, RequestsDir: *requests, AuditFile: *audit, SkinSSOLogout: *logout, Auth: chain, Version: Version, Discovery: disc, AccountsEvery: *accEvery, AccountsRevoke: *accRevoke, RequestPageListen: *reqListen, FrontListen: *frontListen, FrontHTTPS: *frontHTTPS, FrontMaxProcs: *frontProcs, StateDir: *stateDir, HostListEvery: *hostEvery, Notify: notify, ChatHook: chatHook}, *listen, nil
 }
 
 // BuildAuth turns the configured backends into a chain. explicit says every header backend

@@ -241,7 +241,26 @@ func RunHub(ctx context.Context, prog string, args []string, out, errOut io.Writ
 	if h.cfg.HostListEvery > 0 {
 		services = append(services, NewHostListService(h.cfg, out, errOut))
 	}
+	if h.cfg.ChatHook.URL != "" {
+		services = append(services, &chatHookService{cfg: h.cfg, out: out})
+	}
 	return RunServices(ctx, services...)
+}
+
+// chatHookService tells the configured address of new messages in the Hub chat.
+type chatHookService struct {
+	cfg adminsrv.Config
+	out io.Writer
+}
+
+// Name implements Service.
+func (c *chatHookService) Name() string { return "chat hook" }
+
+// Run implements Service.
+func (c *chatHookService) Run(ctx context.Context) error {
+	fmt.Fprintln(c.out, "configmagic chat hook on")
+	adminsrv.New(c.cfg).WatchChat(ctx, 30*time.Second)
+	return nil
 }
 
 // newHubConsole is the console as part of the hub: it asks s who may write, and links to the

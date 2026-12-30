@@ -468,6 +468,24 @@ configmagic-hub --host-name "Les Grands Voisins" --host-logo /etc/host/logo.svg 
 
 Its keys: `public_url`, `root_folder`, `www_dir`, `console_state_dir`, `website_origins`, `new_projects`, `project_templates`, `alpha_websocket`, `new_projects_fileedit_glob`, `brand` (`name`, `logo`, `color`, `url`), `host` (`name`, `logo`, `url`). Secrets are never written in it: only the paths of the files that hold them.
 
+### Telling a program about the Hub chat
+
+With `chat_hook` under `"hub"`, the Hub sends a `POST` to one address when somebody writes in the Hub chat. It says only that there is a new message: never the text, nor who wrote it. At most one call is made every 10 minutes (`every`), and only the Hub Admins’ messages call, unless `from` lists other accounts. The token is read from a file and sent as `Authorization: Bearer`.
+
+To start a Claude Code [routine](https://code.claude.com/docs/en/routines), add an API trigger to it, keep its token in a file only the Hub reads, and give its address and headers:
+
+```json
+"hub": {
+  "chat_hook": {
+    "url": "https://api.anthropic.com/v1/claude_code/routines/ROUTINE_ID/fire",
+    "token_file": "/etc/configmagic/chat-hook.token",
+    "headers": { "anthropic-version": "2023-06-01", "anthropic-beta": "experimental-cc-routine-2026-04-01" }
+  }
+}
+```
+
+Each call starts a new session, which needs its own access to the Hub to answer. Check the header values against the [current documentation](https://platform.claude.com/docs/en/api/claude-code/routines-fire): routines are a research preview.
+
 The console run on its own reads `/etc/configmagic/console.json` in the same way (inside the Hub, the console is set in `hub.json`):
 
 ```json

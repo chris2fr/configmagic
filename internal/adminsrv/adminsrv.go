@@ -62,6 +62,7 @@ type Config struct {
 	ProjectURLs       []string           // optional rules PATTERN=URL giving each project's public address (see projecturl.go)
 	ConsoleURLs       []string           // the same, for its page in the console
 	Notify            Notify             // optional: e-mail the administrators about access requests
+	ChatHook          ChatHook           // hub: optional: what to call when somebody writes in the Hub chat
 }
 
 // Server serves the administration site.

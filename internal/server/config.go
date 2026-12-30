@@ -80,6 +80,13 @@ type HubFileConfig struct {
 	NewProjectsFileedit string      `json:"new_projects_fileedit_glob"`
 	Brand               *NamedLooks `json:"brand"`
 	Host                *NamedLooks `json:"host"`
+	ChatHook            *struct {
+		URL       string            `json:"url"`
+		TokenFile string            `json:"token_file"`
+		Headers   map[string]string `json:"headers"`
+		Every     string            `json:"every"`
+		From      []string          `json:"from"`
+	} `json:"chat_hook"`
 }
 
 // NamedLooks is a name with its picture and link; color is the brand's only.
