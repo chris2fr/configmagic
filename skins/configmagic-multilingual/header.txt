@@ -357,7 +357,7 @@
         set cm_mark "&#128274;"
         if {$cm_vis eq "public"} { set cm_mark "&#127760;" }
         if {$cm_vis eq "protected"} { set cm_mark "&#128101;" }
-        html "<li><span title='[htmlize $cm_vis]'>$cm_mark</span> "
+        html "<li><span class='cm-vis cm-vis-[htmlize $cm_vis]' title='[htmlize $cm_vis]'>$cm_mark</span> "
         if {[lindex $cm_list [expr {$i + 2}]] eq "1"} {
           html "<a href='/f/[htmlize $cm_name]/'>[htmlize $cm_name]</a>"
         } else {

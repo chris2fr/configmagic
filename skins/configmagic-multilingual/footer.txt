@@ -104,7 +104,7 @@
         who.title = me.name;
         (me.projects || []).forEach(function(p) {
           if (String(p.path).indexOf("/f/") !== 0) return;
-          var a = link("", "/p/" + String(p.path).slice(3).replace(/\/+$/, "")), mark = el("span", "cm-mark", icons[p.visibility] || "");
+          var a = link("", "/p/" + String(p.path).slice(3).replace(/\/+$/, "")), mark = el("span", "cm-mark cm-vis cm-vis-" + (p.visibility || "private"), icons[p.visibility] || "");
           mark.title = p.visibility;
           a.appendChild(mark);
           a.appendChild(document.createTextNode(p.name));

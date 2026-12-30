@@ -368,7 +368,7 @@ func (s *Server) Handler() http.Handler {
 	s.discoveryRoutes(mux)
 	s.trashRoutes(mux)
 	mux.HandleFunc("/api/projects", signedIn(func(w http.ResponseWriter, r *http.Request, email string) {
-		writeJSON(w, http.StatusOK, map[string]any{"api": DiscoveryVersion, "projects": s.Directory(email)})
+		writeJSON(w, http.StatusOK, map[string]any{"api": DiscoveryVersion, "projects": s.withMine(email, s.Directory(email))})
 	}))
 	if m, ok := s.cfg.Auth.(auth.Router); ok {
 		m.Mount(mux) // a backend with sign-in pages of its own

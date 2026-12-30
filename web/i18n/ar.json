@@ -862,5 +862,12 @@
   "Console (beta): turn on": "الطرفية (تجريبية): تفعيل",
   "Console (beta): turn off": "الطرفية (تجريبية): إيقاف",
   "The Console edits this project’s files on the server, in one working copy shared by everyone who may write. It is not the copy on this computer.": "تعدّل الطرفية ملفات المشروع على الخادم، في نسخة عمل واحدة يشترك فيها كل من يملك حق الكتابة. وهي ليست النسخة الموجودة على هذا الحاسوب.",
-  "Open the Console in your browser": "افتح الطرفية في المتصفح"
+  "Open the Console in your browser": "افتح الطرفية في المتصفح",
+  "My private projects": "مشاريعي الخاصة",
+  "Private projects shared with me": "مشاريع خاصة مشتركة معي",
+  "My protected projects": "مشاريعي المحمية",
+  "Protected projects whose team I am on": "مشاريع محمية أنا في فريقها",
+  "Public projects whose team I am on": "مشاريع عامة أنا في فريقها",
+  "My projects": "مشاريعي",
+  "On this computer": "على هذا الحاسوب"
 }

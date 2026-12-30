@@ -237,6 +237,7 @@
     <string name="download_too_big">Demasiado grande: 20 MB como máximo.</string>
     <string name="log_in_hub">Iniciar sesión en el Hub</string>
     <string name="hub_line">Hub: %s · Cambiar</string>
+    <string name="my_projects">Mis proyectos</string>
     <string name="tab_group">Protegido</string>
     <string name="recent">Proyectos recientes</string>
     <string name="public_web">Ver los proyectos públicos en su navegador</string>

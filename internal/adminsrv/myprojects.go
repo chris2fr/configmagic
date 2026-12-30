@@ -22,6 +22,24 @@ const (
 	myGroupsEnd
 )
 
+// myGroupNames say the group to the apps.
+var myGroupNames = [myGroupsEnd]string{"private", "shared", "protected", "team", "public"}
+
+// withMine marks the projects on whose team the person is, for the apps' "Mine" tab.
+func (s *Server) withMine(email string, list []DirectoryEntry) []DirectoryEntry {
+	groups, _ := s.myGroupsOf(email, list)
+	mine := map[string]string{}
+	for g, in := range groups {
+		for _, e := range in {
+			mine[e.Name] = myGroupNames[g]
+		}
+	}
+	for i := range list {
+		list[i].Mine = mine[list[i].Name]
+	}
+	return list
+}
+
 // myWords are the five headings, then "Shared with", "Team" and "only you".
 var myWords = map[string][8]string{
 	"en": {"My private projects", "Private projects shared with me", "My protected projects", "Protected projects whose team I am on", "Public projects whose team I am on", "Shared with", "Team", "only you"},

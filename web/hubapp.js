@@ -64,7 +64,7 @@
   }).catch(e => { who = null; throw e; }));
   const list = async () => {
     const signed = !!(await whoami()).email;
-    projects = (signed ? await must('projects') : await (await fetch('/api/public')).json()).projects.map(p => ({ name: p.name, path: p.name, title: p.title || '', description: p.description || '', url: p.clone_url || location.origin + '/f/' + p.name, visibility: p.visibility }));
+    projects = (signed ? await must('projects') : await (await fetch('/api/public')).json()).projects.map(p => ({ name: p.name, path: p.name, title: p.title || '', description: p.description || '', url: p.clone_url || location.origin + '/f/' + p.name, visibility: p.visibility, mine: p.mine }));
     if (named_ && !projects.some(p => p.path === named_.path)) projects.push(named_);
     if (own && !projects.some(p => p.name === 'hub')) projects.push({ name: 'hub', path: 'hub', description: '', url: location.origin + '/f/hub', visibility: 'group' });
     return { server: location.origin + '/f/', sign_in: false, projects, ask: [] };

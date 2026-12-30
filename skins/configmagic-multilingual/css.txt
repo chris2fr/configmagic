@@ -403,3 +403,9 @@ body.setup div.content::after,body.admin div.content::after,body.setup_ucap div.
 
 /* narrow screens: the buttons wrap rather than run off the edge */
 .cm-tools { flex-wrap: wrap; justify-content: flex-end; max-width: 100%; }
+
+/* who may read a project: red private, green public, yellow protected; shades by theme for contrast */
+:root{--vis-private:#c62828;--vis-public:#1b7a43;--vis-protected:#8a6100;--vis-local:#5f6673}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--vis-private:#ff8a8a;--vis-public:#57d993;--vis-protected:#ffd24a;--vis-local:#fff}}:root[data-theme=dark]{--vis-private:#ff8a8a;--vis-public:#57d993;--vis-protected:#ffd24a;--vis-local:#fff}
+.cm-vis { display: inline-block; padding: 0 .2rem; border: 2px solid var(--vis-private); border-radius: .5rem; line-height: 1.4; }
+.cm-vis-public { border-color: var(--vis-public); } .cm-vis-protected { border-color: var(--vis-protected); }

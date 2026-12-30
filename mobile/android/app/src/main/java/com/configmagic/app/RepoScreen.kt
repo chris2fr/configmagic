@@ -1011,6 +1011,14 @@ class RepoScreen(
                     heading.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, icon, 0)
                     heading.compoundDrawablePadding = (8 * activity.resources.displayMetrics.density).toInt()
                     heading.contentDescription = "${heading.text}, ${s(word)}"
+                    // red private, green public, yellow protected, as everywhere; shades by theme
+                    val night = activity.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK == android.content.res.Configuration.UI_MODE_NIGHT_YES
+                    heading.compoundDrawableTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor(
+                        when (icon) {
+                            R.drawable.ic_public -> if (night) "#57D993" else "#1B7A43"
+                            R.drawable.ic_protected -> if (night) "#FFD24A" else "#8A6100"
+                            else -> if (night) "#FF8A8A" else "#C62828"
+                        }))
                 }
                 if (a.optString("description").isNotEmpty()) c.text(a.optString("description"))
                 val can = a.optJSONObject("can")

@@ -400,6 +400,13 @@ class MainActivity : AppCompatActivity() {
     private fun panes(c: Column, answer: JSONObject) {
         val signed = answer.optString("state") == "ok"
         val kinds = if (signed) listOf("public", "protected", "private") else listOf("public")
+        // "My projects", above the tabs: those on whose team you are, the private ones first
+        val groups = listOf("private", "shared", "protected", "team", "public")
+        val own = if (signed) projects().filter { it.optString("mine").isNotEmpty() }.sortedBy { groups.indexOf(it.optString("mine")) } else emptyList()
+        if (own.isNotEmpty()) {
+            c.title(getString(R.string.my_projects))
+            own.forEach { p -> c.file(c.row(p.optString("name"), p.optString("description")) { openListed(p) }) }
+        }
         if (pane !in kinds) pane = "public"
         val labels = mapOf("public" to R.string.adm_vispub, "protected" to R.string.tab_group, "private" to R.string.adm_vispriv)
         val card = c.cards(kinds.map { getString(labels.getValue(it)) }, kinds.indexOf(pane), folders = true) { pane = kinds[it]; draw(data) }

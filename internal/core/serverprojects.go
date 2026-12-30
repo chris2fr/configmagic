@@ -24,6 +24,7 @@ type ServerProject struct {
 	URL         string `json:"url"`
 	Local       string `json:"local,omitempty"`      // the name of its copy on this computer, "" for none
 	Visibility  string `json:"visibility,omitempty"` // "public", "protected" or "private"; "" when the server does not say
+	Mine        string `json:"mine,omitempty"`       // on its team: "private", "shared", "protected", "team" or "public"
 }
 
 // ServerProjects is the answer of the hub server.
@@ -119,6 +120,7 @@ func ListServerProjects() ServerProjects {
 				Role        string `json:"role"`
 				Visibility  string `json:"visibility"`
 				CloneURL    string `json:"clone_url"`
+				Mine        string `json:"mine"`
 			} `json:"projects"`
 		}
 		err = json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&list)
@@ -149,7 +151,7 @@ func ListServerProjects() ServerProjects {
 			if local == "" && have[name] != "" {
 				continue // another project of that name is here: it is under "Local", to be linked
 			}
-			found := ServerProject{Name: name, Path: p.Name, Title: p.Title, Description: p.Description, URL: address, Local: local, Visibility: p.Visibility}
+			found := ServerProject{Name: name, Path: p.Name, Title: p.Title, Description: p.Description, URL: address, Local: local, Visibility: p.Visibility, Mine: p.Mine}
 			listed.Store(found.Path, found)
 			out.Projects = append(out.Projects, found)
 		}

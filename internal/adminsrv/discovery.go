@@ -92,7 +92,8 @@ type DirectoryEntry struct {
 	Account     bool   `json:"account"`
 	CloneURL    string `json:"clone_url,omitempty"`
 	Secondary   bool   `json:"secondary"`
-	Visibility  string `json:"visibility"` // "private", "protected" or "public"
+	Visibility  string `json:"visibility"`     // "private", "protected" or "public"
+	Mine        string `json:"mine,omitempty"` // on the person's team: which heading of "My Projects" (myGroupNames)
 }
 
 // Directory lists the projects this person may reach, and those that are protected or public (as visitor): every project for a global

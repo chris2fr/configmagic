@@ -38,8 +38,9 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   #hubline { text-align:center; margin:10px 0 0; } #hubline button { margin:0; padding:0 4px; } #side #hubline { order:1; }
   #hubprojects { text-align:center; } #side #hubline, #side #hubprojects { order:1; } #side #hubownbox { order:2; } #hubprojects h2 { font-size:1rem; margin:14px 0 6px; } #hubprojects h2[hidden], #hubtabs[hidden] { display:none; } #hubtabs { justify-content:center; margin:12px 0 6px; } #hubtabs [aria-selected="true"] { font-weight:600; box-shadow:inset 0 -3px var(--accent); } #hublist { list-style:none; padding:0; margin:0; } #hublist li { margin:4px 0; } #hublist button { margin:0 2px; }
   /* the projects as cards, as many across as fit */
-  #hublist { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); gap:10px; }
-  #hublist li { display:block; margin:0; padding:8px 10px; border:1px solid var(--line); border-radius:12px; min-width:0; overflow-wrap:anywhere; text-align:start; }
+  #minelist, #hublist { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); gap:10px; }
+  #minelist li:not(.minehead), #hublist li { display:block; margin:0; padding:8px 10px; border:1px solid var(--line); border-radius:12px; min-width:0; overflow-wrap:anywhere; text-align:start; }
+  #minebox { background:var(--card); border-radius:14px; padding:4px 16px 16px; margin:12px 0 0; box-shadow:0 1px 6px rgba(0,0,0,.12); } #minebox[hidden] { display:none; } #minelist { margin:0; padding:0; }
   #hublist li.none { grid-column:1 / -1; border:0; text-align:center; }
   .phead { display:flex; align-items:center; gap:6px; } .phead > button:first-child { flex:1; min-width:0; display:flex; align-items:center; gap:10px; margin:0; padding:2px; border:0; background:none; color:inherit; text-align:start; }
   .ptext { display:block; min-width:0; } .ptext b { display:block; line-height:1.25; } .ptext small { display:block; color:var(--muted); }
@@ -278,6 +279,16 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
     #topbar > * { min-width:0; }
     p#pabout { min-width:0; white-space:normal; }
   }
+  /* who may read a project, the same colours everywhere: red private, green public, yellow
+     protected, white on this computer only (grey on a light page, where white would vanish).
+     Shades differ by theme to keep the contrast; shapes and words differ too. */
+  :root{--vis-private:#c62828;--vis-public:#1b7a43;--vis-protected:#8a6100;--vis-local:#5f6673}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--vis-private:#ff8a8a;--vis-public:#57d993;--vis-protected:#ffd24a;--vis-local:#fff}}:root[data-theme=dark]{--vis-private:#ff8a8a;--vis-public:#57d993;--vis-protected:#ffd24a;--vis-local:#fff}
+  #ptitle .pvis[data-k=private], #hubtabs [data-vis=private]::before { color:var(--vis-private); }
+  #ptitle .pvis[data-k=public], #hubtabs [data-vis=public]::before { color:var(--vis-public); }
+  #ptitle .pvis[data-k=protected], #hubtabs [data-vis=protected]::before { color:var(--vis-protected); }
+  #ptitle .pvis[data-k=local], #hubtabs [data-vis=local]::before { color:var(--vis-local); }
+  #minelist li.minehead { grid-column:1 / -1; list-style:none; text-align:start; font-weight:600; margin:8px 0 0; padding:0; border:0; background:none; }
+  #hubtabs [role=tab][data-vis]::before { background:currentColor; }
   /*animals*/
   #pabout { margin:0 auto 8px; max-width:42rem; text-align:center; font-size:.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   /* text in the accent colour, lighter on a dark background */
@@ -433,6 +444,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   </nav>
   <p class="muted" id="hubline"><span>Hub:</span> <b id="hubname" dir="ltr"></b> <button type="button" id="hubchange" class="link">Change</button></p>
   <div id="hubprojects">
+    <section id="minebox" hidden><h2>My projects</h2><ul class="plain" id="minelist"></ul></section>
     <div class="tabs" role="tablist" id="hubtabs" aria-label="Projects"><button type="button" role="tab" data-vis="local">Local</button><button type="button" role="tab" data-vis="public">Public</button><button type="button" role="tab" data-vis="protected">Protected</button><button type="button" role="tab" data-vis="private">Private</button></div>
     <div id="hubpanel">
       <ul class="plain" id="hublist"></ul>
@@ -3461,7 +3473,7 @@ function showVisibility() {
   const kind = VIS_ICONS[listed && listed.visibility] ? listed.visibility : local && !local.remote ? 'local' : '';
   if (!kind || !h.dataset.id) return;
   const word = t({ public: 'Public', protected: 'Protected', private: 'Private', local: 'Local' }[kind]);
-  const mark = el('span', { class: 'pvis', role: 'img', 'aria-label': word, title: word });
+  const mark = el('span', { class: 'pvis', 'data-k': kind, role: 'img', 'aria-label': word, title: word });
   mark.innerHTML = lineIcon(VIS_ICONS[kind]);
   h.append(' ', mark);
 }
@@ -3476,6 +3488,19 @@ function localProject(g) {
   if (!g.missing) api('project', { group: g.name }).then(r => r && card.say(r.name, r.description)).catch(() => {});
   return card.li;
 }
+// "My projects", above the tabs: those on whose team you are, the private ones first, and the
+// ones on this computer that are not among them
+function showMine() {
+  const shown = new Set();
+  const group = (heading, items) => items.length ? [el('li', { class: 'minehead' }, t(heading)), ...items] : [];
+  const items = (signedIn ? [
+    ['private', 'My private projects'], ['shared', 'Private projects shared with me'], ['protected', 'My protected projects'],
+    ['team', 'Protected projects whose team I am on'], ['public', 'Public projects whose team I am on']] : []).flatMap(([kind, heading]) =>
+    group(heading, serverList.filter(p => p.mine === kind).map(p => { shown.add(p.local); return hubProject(p, false); })));
+  items.push(...group('On this computer', localList.filter(g => !shown.has(g.name)).map(localProject)));
+  $('minebox').hidden = !items.length;
+  $('minelist').replaceChildren(...items);
+}
 function showHubProjects() {
   if (!$('hublist')) return;
   // without a sign-in there is no group or private project to show
@@ -3484,6 +3509,7 @@ function showHubProjects() {
   // on the hub itself: the first kind of project the person has
   if (!hubPane && window.hubCalls) pane = ['private', 'protected'].find(v => serverList.some(p => (p.visibility || 'private') === v)) || 'public';
   if (!signedIn && (pane === 'protected' || pane === 'private')) pane = 'public';
+  showMine();
   document.querySelectorAll('#hubtabs [data-vis]').forEach(b => b.setAttribute('aria-selected', b.dataset.vis === pane));
   document.querySelectorAll('#paneacts [data-act]').forEach(b => { b.hidden = !b.dataset.pane.split(' ').includes(pane); });
   let items, known = true;

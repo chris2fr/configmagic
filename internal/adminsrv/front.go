@@ -71,7 +71,7 @@ func (s *Server) FrontHandler() (http.Handler, error) {
 			writeJSON(w, http.StatusUnauthorized, map[string]any{"error": "sign_in", "message": "not signed in"})
 			return
 		}
-		writeJSON(w, http.StatusOK, map[string]any{"api": DiscoveryVersion, "projects": s.Directory(email)})
+		writeJSON(w, http.StatusOK, map[string]any{"api": DiscoveryVersion, "projects": s.withMine(email, s.Directory(email))})
 	})
 	// what anyone may read, for the app before a sign-in: no more than the front page shows
 	mux.HandleFunc("/api/public", func(w http.ResponseWriter, r *http.Request) {

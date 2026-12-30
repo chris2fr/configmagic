@@ -862,5 +862,12 @@
   "Console (beta): turn on": "Консоль (бета): включить",
   "Console (beta): turn off": "Консоль (бета): выключить",
   "The Console edits this project’s files on the server, in one working copy shared by everyone who may write. It is not the copy on this computer.": "Консоль правит файлы проекта на сервере, в одной рабочей копии, общей для всех, кто может писать. Это не копия на этом компьютере.",
-  "Open the Console in your browser": "Открыть консоль в браузере"
+  "Open the Console in your browser": "Открыть консоль в браузере",
+  "My private projects": "Мои личные проекты",
+  "Private projects shared with me": "Личные проекты, открытые мне",
+  "My protected projects": "Мои защищённые проекты",
+  "Protected projects whose team I am on": "Защищённые проекты, где я в команде",
+  "Public projects whose team I am on": "Публичные проекты, где я в команде",
+  "My projects": "Мои проекты",
+  "On this computer": "На этом компьютере"
 }
