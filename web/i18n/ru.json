@@ -881,5 +881,8 @@
   "Repository": "Репозиторий",
   "Periodic sync only runs while Configmagic is open.": "Периодическая синхронизация идёт только при открытом Configmagic.",
   "Fold all": "Свернуть все",
-  "Unfold all": "Развернуть все"
+  "Unfold all": "Развернуть все",
+  "Users": "Пользователи",
+  "Users of this project": "Пользователи этого проекта",
+  "Sign in to manage this project on the server.": "Войдите, чтобы управлять этим проектом на сервере."
 }

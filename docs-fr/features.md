@@ -13,6 +13,13 @@ Configmagic a quatre façons principales d'atteindre un projet, et une [extensio
 
 Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqué dans la case, et **Non** veut dire qu'il faut une autre partie. La [ligne de commande](cli.md) sait tout faire ce que fait la colonne Bureau, et plus.
 
+## Nouveau dans la v0.6.10
+
+- L’administration web est aussi en arabe.
+- Dans l’application, un bouton **Se connecter** remplace l’erreur de l’onglet Project Admin ; un projet sans serveur n’a pas cet onglet.
+- Dans l’application Android, chaque projet a sa couleur d’icône, avec sa lettre ou son logo.
+- Dans l’application Android, le signe de qui peut lire chaque projet est aligné à droite.
+
 ## Nouveau dans la v0.6.9
 
 - Les détails d’un ticket se replient, et à partir de trois remarques, **Tout replier** et **Tout déplier** se placent au-dessus ; une remarque repliée montre sa première ligne. Dans les applications, les messages du forum se replient de même.

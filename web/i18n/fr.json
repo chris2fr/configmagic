@@ -341,12 +341,12 @@
  "Available on the server": "Disponibles sur le serveur",
  "Start screen": "Écran d’accueil",
  "Project details": "Détails du projet",
- "One skin for this computer’s copy and the server’s: syncing does not carry it, so it is applied to both.": "Un seul habillage pour la copie de cet ordinateur et celle du serveur : la synchronisation ne le transporte pas, il est donc appliqué aux deux.",
+ "One skin for this computer’s copy and the server’s: syncing does not carry it, so it is applied to both.": "Un seul thème pour la copie de cet ordinateur et celle du serveur : la synchronisation ne le transporte pas, il est donc appliqué aux deux.",
  "The server was not changed:": "Le serveur n’a pas été modifié :",
  "Saved on this computer and on the server.": "Enregistré sur cet ordinateur et sur le serveur.",
  "The server has:": "Le serveur a :",
  "Save details makes it the same as here.": "« Enregistrer les détails » le rend identique à ici.",
- "Change the skin here and on the server, for everyone?": "Changer l’habillage ici et sur le serveur, pour tout le monde ?",
+ "Change the skin here and on the server, for everyone?": "Changer le thème ici et sur le serveur, pour tout le monde ?",
  "This computer:": "Cet ordinateur :",
  "Server:": "Serveur :",
  "Versioned Files": "Fichiers versionnés",
@@ -674,7 +674,7 @@
  "Hub Admin": "Hub Admin",
  "Local System-Wide Settings": "Réglages locaux (tout l’ordinateur)",
  "Hub-Wide Settings": "Réglages de tout le Hub",
- "What applies to the whole Hub (its administrators, requests for new projects, the skin of all projects) is managed on its administration pages.": "Ce qui vaut pour tout le Hub (ses administrateurs, les demandes de nouveaux projets, l’habillage de tous les projets) se gère sur ses pages d’administration.",
+ "What applies to the whole Hub (its administrators, requests for new projects, the skin of all projects) is managed on its administration pages.": "Ce qui vaut pour tout le Hub (ses administrateurs, les demandes de nouveaux projets, le thème de tous les projets) se gère sur ses pages d’administration.",
  "Open the Hub’s administration": "Ouvrir l’administration du Hub",
  "Offline: it will sync when the server can be reached.": "Hors ligne : la synchronisation se fera quand le serveur sera joignable.",
  "Remote-Only": "Sur le Hub seulement",
@@ -881,5 +881,8 @@
   "Repository": "Dépôt",
   "Periodic sync only runs while Configmagic is open.": "La synchronisation périodique n’a lieu que lorsque Configmagic est ouvert.",
   "Fold all": "Tout replier",
-  "Unfold all": "Tout déplier"
+  "Unfold all": "Tout déplier",
+  "Users": "Utilisateurs",
+  "Users of this project": "Utilisateurs de ce projet",
+  "Sign in to manage this project on the server.": "Connectez-vous pour gérer ce projet sur le serveur."
 }

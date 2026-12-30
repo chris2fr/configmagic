@@ -881,5 +881,8 @@
   "Repository": "مستودع",
   "Periodic sync only runs while Configmagic is open.": "لا تعمل المزامنة الدورية إلا وConfigmagic مفتوح.",
   "Fold all": "طي الكل",
-  "Unfold all": "توسيع الكل"
+  "Unfold all": "توسيع الكل",
+  "Users": "المستخدمون",
+  "Users of this project": "مستخدمو هذا المشروع",
+  "Sign in to manage this project on the server.": "سجّل الدخول لإدارة هذا المشروع على الخادم."
 }

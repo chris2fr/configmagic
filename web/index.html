@@ -1973,7 +1973,7 @@ async function showAccount(name) {
   try { a = await api('account', { group: name }); } catch { return; }
   const box = $('account');
   if (!box || cur !== name) return;
-  $('adminui').hidden = !a.admin;
+  if ($('adminui')) $('adminui').hidden = !a.admin;
   $('ownpw').hidden = !(a.address && a.signed_in);
   $('fuser').value = a.fossil_user || '';
   $('fsave').onclick = guard(async () => {
@@ -2343,7 +2343,8 @@ const select = guard(async (name, keep) => {
   recentProjects({ name });
   if (state.missing) { showGone(name, state); return; }
   headSync(name).then(() => opening && syncOnOpen(name)).catch(e => console.warn('sync on opening:', e));
-  const [st, br] = await Promise.all([api('status', { group: name }), api('branches', { group: name })]);
+  const [st, br, server] = await Promise.all([api('status', { group: name }), api('branches', { group: name }), api('remote', { group: name }).catch(() => ({}))]);
+  const onServer = /(https?|ssh|file):\/\//.test(server.text || '');
   const curBranch = (br.find(b => b.current) || {}).name || '';
   const opts = list => list.length ? list.map(b => `<option>${esc(b.name)}</option>`).join('') : `<option>${t('no other branch')}</option>`;
   const others = br.filter(b => !b.current);
@@ -2408,15 +2409,15 @@ const select = guard(async (name, keep) => {
     <h2>${t('This computer')}</h2>
     <p class="muted">${t('Neither button touches anything on the server.')}</p>
     <div class="row"><button type="button" id="droplist">${t('Remove from the list')}</button><button type="button" id="delcopy">${t('Delete the local copy…')}</button></div>
-`, `    <div id="remote-admin">
-    <div class="row subnav" role="group" aria-label="Remote"><button type="button" data-remote="accounts">Accounts</button><button type="button" data-remote="requests">${t('Access requests')}<b class="mark" id="mark-requests"></b></button><button type="button" id="adminui" title="This project on the administration site: people and access" hidden>Open in configmagic.com/admin</button></div>
+`, !onServer ? '' : `    <div id="remote-admin">
+    <div class="row subnav" role="group" aria-label="Remote"><button type="button" data-remote="accounts">Users</button><button type="button" data-remote="requests">${t('Access requests')}<b class="mark" id="mark-requests"></b></button><button type="button" id="adminui" title="This project on the administration site: people and access" hidden>Open in configmagic.com/admin</button></div>
     <div class="row" id="acrow" hidden><label for="acproj">Project on the administration site</label><select id="acproj"></select></div>
     <section class="pane" id="remote-accounts">
-    <h2>Accounts</h2>
+    <h2>Users</h2>
     <p class="muted" id="acmsg">…</p>
     <div id="acbox" hidden>
       <p id="acpw" role="status" hidden></p>
-      <table id="actable"><caption class="muted">Accounts of this project</caption><thead><tr><th scope="col">Account</th><th scope="col">Rights</th><th scope="col">Actions</th></tr></thead><tbody></tbody></table>
+      <table id="actable"><caption class="muted">Users of this project</caption><thead><tr><th scope="col">Account</th><th scope="col">Rights</th><th scope="col">Actions</th></tr></thead><tbody></tbody></table>
       <div class="row"><input id="acemail" placeholder="e-mail of the new account"><select id="accaps" aria-label="Rights"><option value="p">Anonymous</option><option value="7p">Subscriber</option><option value="v" selected>Developer</option><option value="u">Reader</option><option value="v5lq">Moderator</option><option value="a">Administrator</option></select><button class="primary" id="accreate">Create account</button></div>
       <p class="muted">${t('Developer: keeps the records and makes changes. Reader: consults them. Moderator: a developer who also approves what waits. Subscriber: only signs up for e-mail notices. Anonymous: only what the project gives anyone signed in. Administrator: manages the accounts.')}</p>
     </div>
@@ -2565,7 +2566,12 @@ const select = guard(async (name, keep) => {
   const acct = async () => {
     const msg = $('acmsg'), box = $('acbox');
     let who;
-    try { who = await api('admin', { op: 'whoami' }); } catch (e) { msg.textContent = $('rqmsg').textContent = t(e.message); box.hidden = true; return; }
+    try { who = await api('admin', { op: 'whoami' }); } catch (e) {
+      box.hidden = true;
+      if (!/no SSO login|sign in/i.test(e.message)) { msg.textContent = $('rqmsg').textContent = t(e.message); return; }
+      for (const m of [msg, $('rqmsg')]) m.replaceChildren(t('Sign in to manage this project on the server.') + ' ', btn(t('Sign in…'), guard(() => startSignin()), { class: 'primary' }));
+      return;
+    }
     if (!who.projects.length) { msg.textContent = $('rqmsg').textContent = t('You do not administer any project on the administration site.'); box.hidden = true; return; }
     msg.textContent = t('Signed in as') + ' ' + who.email;
     box.hidden = false;
@@ -2608,15 +2614,15 @@ const select = guard(async (name, keep) => {
       }));
     });
     sel.onchange = () => { load(); loadReq(); };
-    $('accreate').onclick = guard(async () => {
+    if ($('accreate')) $('accreate').onclick = guard(async () => {
       const x = await api('admin', { op: 'create', project: sel.value, email: $('acemail').value.trim(), caps: $('accaps').value.trim() }, true);
       $('acemail').value = ''; showPw(x.login, x.password); load();
     });
     load(); loadReq();
   };
-  acct();
+  if (onServer) acct();
   $('remoteui').onclick = guard(() => openRemoteUI(name));
-  $('adminui').onclick = guard(async () => {
+  if ($('adminui')) $('adminui').onclick = guard(async () => {
     const w = bound ? null : window.open('', '_blank');
     try { const r = await api('adminui', { group: name }); if (w) { w.opener = null; w.location = r.url; } }
     catch (e) { if (w) w.close(); throw e; }

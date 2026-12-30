@@ -881,5 +881,8 @@
   "Repository": "Repositorio",
   "Periodic sync only runs while Configmagic is open.": "La sincronización periódica solo funciona mientras Configmagic está abierto.",
   "Fold all": "Plegar todo",
-  "Unfold all": "Desplegar todo"
+  "Unfold all": "Desplegar todo",
+  "Users": "Usuarios",
+  "Users of this project": "Usuarios de este proyecto",
+  "Sign in to manage this project on the server.": "Inicie sesión para gestionar este proyecto en el servidor."
 }

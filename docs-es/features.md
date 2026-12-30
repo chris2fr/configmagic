@@ -13,6 +13,13 @@ Configmagic tiene cuatro maneras principales de llegar a un proyecto, y una [ext
 
 En las tablas, **Sí** significa que lo hace, **En parte** se explica en la nota y **No** significa que use otra parte. La [línea de órdenes](cli.md) hace todo lo de la columna Escritorio y más.
 
+## Nuevo en v0.6.10
+
+- La administración web está también en árabe.
+- En la aplicación, un botón **Iniciar sesión** sustituye al error de la pestaña Project Admin; un proyecto sin servidor no tiene esa pestaña.
+- En la aplicación Android, cada proyecto tiene su color de icono, con su letra o su logotipo.
+- En la aplicación Android, el signo de quién puede leer cada proyecto está alineado a la derecha.
+
 ## Nuevo en v0.6.9
 
 - Los detalles de un ticket se pliegan y, a partir de tres comentarios, **Plegar todo** y **Desplegar todo** aparecen encima; un comentario plegado muestra su primera línea. En las aplicaciones, los mensajes del foro se pliegan igual.

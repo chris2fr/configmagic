@@ -222,21 +222,19 @@ class Column(context: Context) : LinearLayout(context) {
     }, 0)
 
     /** Makes a line of a list a project's file: its icon, and ".fossil" after its name. */
-    fun file(row: LinearLayout, visibility: String = "") {
+    fun file(row: LinearLayout, project: org.json.JSONObject, visibility: String) {
         val title = row.getChildAt(0) as TextView
         val name = title.text
-        // the project's name stands between its icon and the sign of who may read it
-        val sign = when (visibility) { "private" -> R.drawable.ic_vis_private; "public" -> R.drawable.ic_vis_public; "protected", "group" -> R.drawable.ic_vis_protected; else -> 0 }
-        val text = android.text.SpannableString(if (sign == 0) "$name.fossil" else "$name.fossil   ")
-        if (sign != 0) androidx.core.content.ContextCompat.getDrawable(title.context, sign)?.let { d ->
-            d.setBounds(0, 0, dp(14), dp(14))
-            text.setSpan(android.text.style.ImageSpan(d, android.text.style.ImageSpan.ALIGN_BASELINE), text.length - 1, text.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        }
+        val text = android.text.SpannableString("$name.fossil")
         text.setSpan(android.text.style.ForegroundColorSpan(androidx.core.graphics.ColorUtils.setAlphaComponent(title.currentTextColor, 150)), name.length, name.length + ".fossil".length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         title.text = text
-        // the page takes the colour of who may read the project
-        val icon = when (visibility) { "private" -> R.drawable.ic_fossil_private; "public" -> R.drawable.ic_fossil_public; "protected", "group" -> R.drawable.ic_fossil_protected; else -> R.drawable.ic_fossil }
-        title.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0)
+        // the sign of who may read it stands at the right edge, so that the signs make a column
+        val sign = when (visibility) { "private" -> R.drawable.ic_vis_private; "public" -> R.drawable.ic_vis_public; "protected", "group" -> R.drawable.ic_vis_protected; else -> 0 }
+        val start = ProjectIcon(name.toString(), project.optString("color"), project.optString("logo"), dp(22), dp(28))
+        start.setBounds(0, 0, start.intrinsicWidth, start.intrinsicHeight)
+        val end = if (sign == 0) null else androidx.core.content.ContextCompat.getDrawable(title.context, sign)
+        end?.setBounds(0, 0, dp(16), dp(16))
+        title.setCompoundDrawablesRelative(start, null, end, null)
         title.compoundDrawablePadding = dp(10)
     }
 

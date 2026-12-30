@@ -13,6 +13,13 @@ Configmagic has four main ways to reach a project, and a [VS Code extension](sta
 
 In the table, **Yes** means it does it, **Partly** is explained in the note, and **No** means use another part. The [command line](cli.md) can do everything the Desktop column does, and more.
 
+## New in v0.6.10
+
+- The web administration is also in Arabic.
+- In the app, a **Sign in** button replaces the error on the Project Admin tab; a project with no server has no such tab.
+- In the Android app, each project has its own icon colour, with its letter or logo.
+- In the Android app, the sign of who may read each project stands at the right edge.
+
 ## New in v0.6.9
 
 - A ticket’s details fold, and from three remarks on, **Fold all** and **Unfold all** sit above them; a folded remark shows its first line. In the apps, forum posts fold the same way.
