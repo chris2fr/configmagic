@@ -77,7 +77,7 @@ func (s *Server) publicPage(w http.ResponseWriter, r *http.Request) {
 	b.WriteString(`<p class="muted">Read only, without signing in. / Lecture seule, sans connexion. / Только чтение, без входа. / Solo lectura, sin iniciar sesión.</p><ul class="list">`)
 	n := 0
 	for _, p := range s.projects() {
-		if p == s.hubProject() || !s.published(p) {
+		if !s.published(p) {
 			continue
 		}
 		n++

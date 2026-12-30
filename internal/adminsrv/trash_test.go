@@ -56,3 +56,30 @@ func TestTrashHubStays(t *testing.T) {
 		t.Fatal("the Hub’s project is gone")
 	}
 }
+
+// Made public, the Hub's own project is listed with the public ones; otherwise it is not.
+func TestHubInLists(t *testing.T) {
+	s := setup(t)
+	s.hub = true
+	if err := s.ensureHubProject(); err != nil {
+		t.Fatal(err)
+	}
+	listed := func() bool {
+		for _, e := range s.Directory("") {
+			if e.Name == HubProject {
+				return true
+			}
+		}
+		return false
+	}
+	if listed() {
+		t.Fatal("a private Hub project is listed")
+	}
+	if err := s.setVisibility(HubProject, Public); err != nil {
+		t.Fatal(err)
+	}
+	s.invalidate(HubProject)
+	if !listed() || !s.published(HubProject) {
+		t.Fatal("a public Hub project is not listed")
+	}
+}
