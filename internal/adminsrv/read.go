@@ -368,7 +368,7 @@ func (r *repoReader) tickets(id string) ([]map[string]any, error) {
 	}
 	if id == "" {
 		cols = nil
-		for _, c := range []string{"title", "status", "type"} {
+		for _, c := range []string{"title", "status", "type", "subsystem"} {
 			if have[c] {
 				cols = append(cols, c)
 			}
@@ -748,7 +748,7 @@ func (s *Server) readRoutes(mux *http.ServeMux) {
 			may = visitorRights(us)
 		}
 		allowed, known := map[string]bool{
-			"home": true, "wait": true, "socket": s.cfg.AlphaSocket, "history": true, "checkin": may.Code, "files": may.Code, "file": may.Code,
+			"home": true, "search": true, "wait": true, "socket": s.cfg.AlphaSocket, "history": true, "checkin": may.Code, "files": may.Code, "file": may.Code,
 			"download": may.Code, "branches": may.Code, "tags": may.Code, "tickets": may.Tickets, "ticket": may.Tickets, "ticket/file": may.Tickets,
 			"uv": may.Code, "uv/file": may.Code, "wiki": may.Wiki, "page": may.Wiki, "forum": may.Forum, "thread": may.Forum, "chat": may.Chat,
 		}[what]
@@ -820,6 +820,10 @@ func (s *Server) readRoutes(mux *http.ServeMux) {
 					title = named[0].Value
 				}
 				out = map[string]any{"title": title, "description": s.projectDescription(project), "can": may}
+			case "search":
+				var hits []hit
+				hits, err = r.search(q.Get("q"), may)
+				out = map[string]any{"hits": hits}
 			case "history":
 				var list []entry
 				list, err = r.history(may)

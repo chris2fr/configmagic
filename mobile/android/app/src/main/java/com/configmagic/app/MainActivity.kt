@@ -34,6 +34,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.appbar.MaterialToolbar
 import android.view.KeyEvent
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -59,6 +60,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var menu: NavigationView
     private lateinit var scroll: ScrollView
     private lateinit var pull: SwipeRefreshLayout
+    private lateinit var talk: FloatingActionButton
+    private var hubTalk = false // the opening screen, signed in: the Hub's chat floats there
     private lateinit var web: WebView
 
     /** The repository that is open, or null on the app's own screens. */
@@ -84,6 +87,8 @@ class MainActivity : AppCompatActivity() {
         menu = findViewById(R.id.menu)
         scroll = findViewById(R.id.scroll)
         pull = findViewById(R.id.pull)
+        talk = findViewById(R.id.chat)
+        talk.setOnClickListener { if (repo == null) openHub(Page.Chat) else repo?.open(Page.Chat) }
         web = findViewById(R.id.web)
         bar.setNavigationOnClickListener { drawer.openDrawer(GravityCompat.START) }
         menu.setNavigationItemSelectedListener { item ->
@@ -154,6 +159,7 @@ class MainActivity : AppCompatActivity() {
         probe = server.trimEnd('/') to whoami
         signingIn = then
         pull.visibility = View.GONE
+        talk.visibility = View.GONE
         web.visibility = View.VISIBLE
         bar.title = getString(R.string.sign_in)
         bar.subtitle = null
@@ -238,6 +244,7 @@ class MainActivity : AppCompatActivity() {
         web.visibility = View.GONE
         pull.visibility = View.VISIBLE
         CookieManager.getInstance().flush()
+        floatingChat()
     }
 
     private fun version() = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
@@ -258,10 +265,24 @@ class MainActivity : AppCompatActivity() {
 
     // ---- the app's own screens ----
 
+    /** The one floating chat: the project's on its screens, the Hub's (teal) on the opening one. */
+    private fun floatingChat() {
+        val open = repo
+        val shown = if (open == null) hubTalk else can.optBoolean("chat") && !administering && open.page != Page.Chat
+        val name = getString(if (open == null || open.project == HUB_PROJECT) R.string.hub_chat else R.string.chat)
+        val colour = if (open == null || open.project == HUB_PROJECT) 0xFF0E6F68.toInt() else getColor(R.color.accent)
+        talk.backgroundTintList = android.content.res.ColorStateList.valueOf(colour)
+        talk.contentDescription = name
+        talk.tooltipText = name
+        talk.visibility = if (shown && signingIn == null) View.VISIBLE else View.GONE
+    }
+
     private fun column(title: String): Column {
         if (signingIn != null) closeSignIn()
         repo = null
         administering = false
+        hubTalk = false
+        talk.visibility = View.GONE
         drawn++
         pull.isRefreshing = false
         bar.title = title
@@ -327,8 +348,8 @@ class MainActivity : AppCompatActivity() {
         }
         // the Hub's own project, on the app's screens: its chat in sight, the rest behind one button
         if (state == "ok" && hub.isNotEmpty()) {
-            c.button(getString(R.string.hub_chat), true) { openHub(Page.Chat) }
-                .setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_hubchat, 0, 0, 0)
+            hubTalk = true
+            floatingChat()
             c.button(R.string.hub_more) {
                 val names = arrayOf(getString(R.string.hub_wiki), getString(R.string.hub_tickets), getString(R.string.hub_forum))
                 MaterialAlertDialogBuilder(this).setTitle(R.string.hub_more)
@@ -347,11 +368,6 @@ class MainActivity : AppCompatActivity() {
     /** Chat, language, settings and account at the top right of the opening screen, as in the desktop app. */
     private fun icons(answer: JSONObject) {
         bar.menu.clear()
-        // the Hub's own chat, one tap away, for whoever is signed in
-        val hub = hubHost(answer)
-        if (answer.optString("state") == "ok" && hub.isNotEmpty()) bar.menu.add(R.string.hub_chat).setIcon(R.drawable.ic_hubchat)
-            .apply { setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS) }
-            .setOnMenuItemClickListener { openHub(Page.Chat); true }
         helpButton(R.drawable.animal_bug)
         bar.menu.add(R.string.language).setIcon(R.drawable.ic_language).apply { setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS) }
             .setOnMenuItemClickListener { chooseLanguage(); true }
@@ -540,8 +556,8 @@ class MainActivity : AppCompatActivity() {
         val screen = RepoScreen(
             this, scroll, adminApi(adminServer()), name,
             signIn = { signIn(adminServer()) { repo?.show() } },
-            rights = { can = it; buildMenu(); gear(name) },
-            heading = { bar.title = named(name); bar.subtitle = it },
+            rights = { can = it; buildMenu(); gear(name); floatingChat() },
+            heading = { bar.title = named(name); bar.subtitle = it; floatingChat() },
             done = { pull.isRefreshing = false },
             hand = ::hand,
             choose = { then -> chosen = then; pickFile.launch(arrayOf("*/*")) },
@@ -575,11 +591,6 @@ class MainActivity : AppCompatActivity() {
     private fun gear(name: String) {
         bar.menu.clear()
         helpButton(R.drawable.animal_cat)
-        // the chat has a button of its own at the top, as in the desktop app, where the server offers it
-        if (can.optBoolean("chat")) {
-            bar.menu.add(R.string.chat).setIcon(R.drawable.ic_chat).setOnMenuItemClickListener { repo?.open(Page.Chat); true }
-                .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
-        }
         val sub = bar.menu.addSubMenu(R.string.settings)
         sub.item.setIcon(R.drawable.ic_settings).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
         if (admin) sub.add(R.string.cm_admin).setOnMenuItemClickListener { administration(name); true }
@@ -709,6 +720,7 @@ class MainActivity : AppCompatActivity() {
             section(PAGE + 1, R.string.history)
             section(PAGE + 3, R.string.branches, "files")
             section(PAGE + 4, R.string.tags, "files")
+            m.add(1, PAGE + 10, Menu.NONE, R.string.search_project).setIcon(R.drawable.ic_search)
             m.add(2, FOSSIL_UI, Menu.NONE, R.string.open_fossil)
             if (admin) m.add(2, CM_ADMIN, Menu.NONE, R.string.cm_admin)
             if (requestPage().isNotEmpty()) m.add(2, ASK, Menu.NONE, R.string.ask_protected)
@@ -928,7 +940,7 @@ class MainActivity : AppCompatActivity() {
         const val DEFAULT_HUB = "https://configmagic.com/f/"
         const val RELEASES = "https://github.com/chris2fr/configmagic/releases/latest"
         val SECTIONS get() = listOf(
-            Page.Home, Page.History, Page.Files(), Page.Branches, Page.Tags, Page.Tickets, Page.Wiki, Page.Forum, Page.Chat, Page.Downloads,
+            Page.Home, Page.History, Page.Files(), Page.Branches, Page.Tags, Page.Tickets, Page.Wiki, Page.Forum, Page.Chat, Page.Downloads, Page.Search(""),
         )
     }
 }

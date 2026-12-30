@@ -1,5 +1,6 @@
 package com.configmagic.app
 
+import android.view.inputmethod.EditorInfo
 import android.net.Uri
 import com.google.android.material.textfield.TextInputLayout
 import com.google.android.material.chip.Chip
@@ -28,6 +29,7 @@ import kotlin.concurrent.thread
 sealed class Page {
     object Home : Page()
     object History : Page()
+    data class Search(val words: String) : Page()
     data class Checkin(val id: String) : Page()
     data class Files(val ref: String = "trunk", val folder: String = "") : Page()
     data class FileText(val ref: String, val name: String) : Page()
@@ -166,6 +168,7 @@ class RepoScreen(
     private fun request(page: Page): Pair<String, Array<Pair<String, String>>> = when (page) {
         Page.Home -> "home" to arrayOf()
         Page.History -> "history" to arrayOf()
+        is Page.Search -> "search" to arrayOf("q" to page.words)
         is Page.Checkin -> "checkin" to arrayOf("id" to page.id)
         is Page.Files -> "files" to arrayOf("ref" to page.ref)
         is Page.FileText -> "file" to arrayOf("ref" to page.ref, "name" to page.name)
@@ -186,6 +189,7 @@ class RepoScreen(
     private fun title(page: Page): String = when (page) {
         Page.Home -> s(R.string.page_home)
         Page.History -> s(R.string.history)
+        is Page.Search -> s(R.string.search_project)
         is Page.Checkin -> page.id.take(10)
         is Page.Files -> (if (page.ref == "trunk") "" else page.ref + " · ") + s(R.string.versioned_files)
         is Page.FileText -> page.name.substringAfterLast('/')
@@ -908,7 +912,6 @@ class RepoScreen(
 
     /** The three newest of each kind on Home, as in the desktop app, filled in as the server answers. */
     private fun latest(c: Column, can: JSONObject) {
-        if (can.optBoolean("chat")) c.button("💬  " + s(R.string.chat), true) { into(Page.Chat) }
         val place = column()
         c.addView(place, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         thread {
@@ -947,6 +950,21 @@ class RepoScreen(
                     rows.forEach { row -> place.row(row.title) { into(row.page) } }
                     place.row("… " + s(R.string.more)) { into(section) } // the whole list
                 }
+            }
+        }
+    }
+
+    /** Words to look for in this project; the keyboard's search key sends them. */
+    private fun searchBox(c: Column, words: String = "") {
+        val box = c.field(R.string.search_project, words, InputType.TYPE_CLASS_TEXT)
+        box.imeOptions = EditorInfo.IME_ACTION_SEARCH
+        box.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_search, 0, 0, 0)
+        box.compoundDrawablePadding = c.dp(8)
+        box.setOnEditorActionListener { _, action, _ ->
+            val typed = box.text.toString().trim()
+            if (action != EditorInfo.IME_ACTION_SEARCH || typed.length < 2) false else {
+                into(Page.Search(typed))
+                true
             }
         }
     }
@@ -1003,8 +1021,26 @@ class RepoScreen(
                 section("files", R.drawable.ic_sec_tags, R.string.tags, Page.Tags, more)
                 if (more.isNotEmpty()) sections.add(Triple(R.drawable.ic_sec_more, s(R.string.more)) { drawer(more) })
                 c.tiles(sections, 5)
+                searchBox(c)
                 latest(c, a.optJSONObject("can") ?: JSONObject())
                 if (a.optJSONObject("can")?.optBoolean("wiki") == true) frontPage(c, short)
+            }
+            is Page.Search -> a.list("hits").let { list ->
+                searchBox(c, page.words)
+                if (page.words.isNotEmpty()) c.nothing(list)
+                list.forEach { h ->
+                    val id = h.optString("id")
+                    val (kind, to) = when (h.optString("kind")) {
+                        "ticket" -> R.string.tickets to Page.Ticket(id)
+                        "page" -> R.string.wiki to Page.WikiPage(id)
+                        "thread" -> R.string.forum to Page.Thread(id)
+                        "file" -> R.string.versioned_files to Page.FileText("trunk", id)
+                        "download" -> R.string.downloads to Page.Download(id)
+                        else -> R.string.commits to Page.Checkin(id)
+                    }
+                    val about = listOf(s(kind), h.optString("about")).filter { it.isNotEmpty() }
+                    c.row(h.optString("title").ifEmpty { id.take(10) }, about.joinToString(" · ")) { into(to) }
+                }
             }
             Page.History -> a.list("entries").let { list -> c.nothing(list); list.forEach { c.entry(it) } }
             is Page.Checkin -> {
@@ -1068,7 +1104,7 @@ class RepoScreen(
                 if (a.optJSONObject("can")?.optBoolean("ticket_new") == true) c.button(R.string.new_ticket, true) { into(Page.NewTicket) }
                 c.nothing(list)
                 list.forEach { t ->
-                    val about = listOf(t.optString("status"), t.optString("type"), t.optString("date").take(10)).filter { it.isNotEmpty() && it != "null" }
+                    val about = listOf(t.optString("status"), t.optString("type"), t.optString("subsystem"), t.optString("date").take(10)).filter { it.isNotEmpty() && it != "null" }
                     c.row(t.optString("title"), about.joinToString(" · ")) { into(Page.Ticket(t.optString("id"))) }
                 }
             }

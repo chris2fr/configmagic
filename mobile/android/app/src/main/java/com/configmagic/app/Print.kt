@@ -39,6 +39,7 @@ private fun q(s: String) = URLEncoder.encode(s, "UTF-8").replace("+", "%20")
 fun pageAddress(base: String, page: Page): String = base.trimEnd('/') + when (page) {
     Page.Home -> "/"
     Page.History -> "/timeline"
+    is Page.Search -> "/search?y=a&s=" + q(page.words)
     is Page.Checkin -> "/info/" + q(page.id)
     is Page.Files -> "/dir?ci=" + q(page.ref) + (if (page.folder.isEmpty()) "" else "&name=" + q(page.folder))
     is Page.FileText -> "/file?name=" + q(page.name) + "&ci=" + q(page.ref)

@@ -258,6 +258,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   #topbar button.chat, #chatfloat { background:#5b3fd1; border-color:#5b3fd1; color:#fff; }
   #topbar button.chat.hub, #chatfloat.hub { background:#0e6f68; border-color:#0e6f68; }
   #chatfloat { position:fixed; z-index:15; inset-inline-end:16px; bottom:48px; min-height:48px; margin:0; padding:0 18px; border-radius:24px; font-weight:600; box-shadow:0 4px 14px #0006; }
+  @media (max-width:40rem) { #chatfloat { width:44px; min-height:44px; padding:0; border-radius:50%; font-size:0; opacity:.85; } #chatfloat::before { content:'💬'; font-size:1.15rem; } }
   #chatfloat[hidden], .hubown #chatfloat, .hubmodal #chatfloat, body:has(#basebox.chatonly) #chatfloat { display:none; }
   /*animals*/
   #pabout { margin:0 auto 8px; max-width:42rem; text-align:center; font-size:.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -1447,6 +1448,10 @@ function baseButtons(mine, section, admin) {
       if (home) { b.innerHTML = lineIcon('<path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-6h4v6"/>'); b.title = said; b.setAttribute('aria-label', said); b.classList.add('homebtn'); }
       return b;
     });
+  // search, a magnifying glass at the end of the menu
+  const find = btn('', () => baseSection('search'), { class: 'homebtn', 'aria-current': section === 'search' && !admin ? 'true' : null, 'data-page': 'search' });
+  find.innerHTML = lineIcon('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>'); find.title = t('Search this project'); find.setAttribute('aria-label', find.title); find.disabled = !mine.ready;
+  if (remote || mine.ready) views.push(find);
   const [tabName, label] = remote ? ['hub', 'Project Admin'] : ['local', 'Local settings'];
   if (!$('pstab-' + tabName)) {
     // a project only on the server has no settings window: its administration is on the Hub
@@ -1488,7 +1493,7 @@ async function drawBase(quiet = false) {
     return;
   }
   const [what, params] = {
-    home: ['home', {}], history: ['history', {}], checkin: ['checkin', { id: page.id }], files: ['files', { ref: page.ref || '' }], file: ['file', { ref: page.ref || '', name: page.name }],
+    home: ['home', {}], search: ['search', { q: page.q || '' }], history: ['history', {}], checkin: ['checkin', { id: page.id }], files: ['files', { ref: page.ref || '' }], file: ['file', { ref: page.ref || '', name: page.name }],
     branches: ['branches', {}], tags: ['tags', {}], uv: ['uv', {}], tickets: ['tickets', {}], newticket: ['tickets', {}], ticket: ['ticket', { id: page.id }],
     wiki: ['wiki', {}], newpage: ['wiki', {}], page: ['page', { name: page.name }], editpage: ['page', { name: page.name }],
     forum: ['forum', {}], newthread: ['forum', {}], thread: ['thread', { id: page.id }], editpost: ['thread', { id: page.thread }], chat: ['chat', {}],
@@ -1592,8 +1597,19 @@ async function openTicket(start) {
 // one line of a project's history
 const ticketIn = comment => (plain(comment).match(/\b[0-9a-f]{10}\b/) || [''])[0];
 const entryRowOf = e => entryRow(e.type === 'w' && /^[+:-]/.test(e.comment) ? `${e.comment.slice(1)} (${t(CHANGES[{ '+': 'added', ':': 'changed', '-': 'removed' }[e.comment[0]]])})` : plain(e.comment) || e.id.slice(0, 10), `${e.date} UTC · ${t(KINDS[e.type] || 'Check-in')} · ${e.user}`, e.type === 'ci' ? () => baseGo({ p: 'checkin', id: e.id }) : e.type === 't' && ticketIn(e.comment) ? () => openTicket(ticketIn(e.comment)) : null);
+// what a search finds: the name of its kind, and the page that shows one
+const HIT_KINDS = {
+  ticket: ['Tickets', id => ({ p: 'ticket', id })], page: ['Wiki', name => ({ p: 'page', name })], thread: ['Forum', id => ({ p: 'thread', id })],
+  file: ['Files', name => ({ p: 'file', ref: '', name })], download: ['Downloads', () => ({ p: 'uv' })], checkin: ['History', id => ({ p: 'checkin', id })],
+};
+// words to look for in the open project
+function searchBox(words) {
+  const box = el('input', { type: 'search', value: words, placeholder: t('Search this project'), 'aria-label': t('Search this project'), minlength: 2 });
+  return el('form', { class: 'row psearch', onsubmit: e => { e.preventDefault(); const q = box.value.trim(); if (q.length >= 2) baseGo({ p: 'search', q }); } },
+    box, el('button', { type: 'submit' }, t('Search')));
+}
 const BASE_VIEWS = {
-  home: a => [a.description ? el('p', { class: 'lead' }, a.description) : null,
+  home: a => [a.description ? el('p', { class: 'lead' }, a.description) : null, searchBox(''),
     a.latest && a.latest.length ? el('div', { class: 'latest' }, a.latest.map(([p, label, rows]) => el('section', {},
       el('h3', {}, btn(t(label), () => baseSection(p), { class: 'link' })), rowList(rows.map(([title, open]) => el('li', {}, open ? btn(title, open, { class: 'link' }) : el('span', {}, title)))),
       // the whole list, on its own page
@@ -1645,10 +1661,11 @@ const BASE_VIEWS = {
   },
   file: (a, page) => [el('h3', {}, page.name), note(`${a.size} ${t('bytes')}`), fileButtons(page),
     a.binary ? note(t('This file is not text.')) : a.too_big ? note(t('This file is too big to be shown here.')) : /\.(md|markdown)$/i.test(page.name) ? markdown(a.text, 'text/x-markdown', { ref: page.ref || '', dir: page.name.replace(/[^/]*$/, '') }) : el('pre', {}, a.text)],
+  search: (a, page) => [searchBox(page.q || ''), page.q && rowList(a.hits.map(h => entryRow(h.title || h.id.slice(0, 10), [t(HIT_KINDS[h.kind][0]), h.about].filter(Boolean).join(' · '), () => baseGo(HIT_KINDS[h.kind][1](h.id)))))],
   branches: a => rowList(a.branches.map(b => entryRow(b.name, b.date + ' UTC' + (b.closed ? ' · ' + t('closed') : ''), () => baseGo({ p: 'files', ref: b.name })))),
   tags: a => rowList(a.tags.map(x => entryRow(x, '', () => baseGo({ p: 'files', ref: x })))),
   tickets: a => [a.can.ticket_new ? btn(t('New ticket'), () => baseGo({ p: 'newticket' }), { class: 'primary' }) : null,
-    rowList(a.tickets.map(k => entryRow(k.title || k.id.slice(0, 10), [k.status, k.type, k.date + ' UTC'].filter(Boolean).join(' · '), () => baseGo({ p: 'ticket', id: k.id }))))],
+    rowList(a.tickets.map(k => entryRow(k.title || k.id.slice(0, 10), [k.status, k.type, k.subsystem, k.date + ' UTC'].filter(Boolean).join(' · '), () => baseGo({ p: 'ticket', id: k.id }))))],
   newticket: a => {
     if (!a.can.ticket_new) return note('');
     const title = line('new/title'), type = ticketPicks(a, {}, 'type'), comment = area('new/comment');

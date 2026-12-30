@@ -94,6 +94,15 @@ func TestReadingAProject(t *testing.T) {
 	shown := read("", "tickets", "", 200)
 	has(shown, "Renouveler le certificat")
 	lacks(shown, "cache@example.org", "private_contact")
+	// a search: titles, texts and names, whatever the case, and nothing that is not to be read
+	has(read("", "search", "&q=CERTIFICAT", 200), `"kind":"ticket"`)
+	has(read("", "search", "&q=avant+mars", 200), `"kind":"ticket"`)
+	has(read("", "search", "&q=bonjour", 200), `"kind":"page"`, "Accueil")
+	has(read("", "search", "&q=web1", 200), `"kind":"file"`, "servers/web1.md")
+	has(read("", "search", "&q=premier", 200), `"kind":"checkin"`)
+	for _, q := range []string{"cache%40example", "essai+cach", "secret", "c"} {
+		has(read("", "search", "&q="+q, 200), `"hits":[]`)
+	}
 	read("", "chat", "", 401)
 	read("", "wait", "", 401)
 	// the web app opens for a visitor what anyone may read, and nothing else
