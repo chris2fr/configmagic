@@ -1604,7 +1604,7 @@ function ticketFiles(a, id) {
   return out;
 }
 // a ticket's category is a short word, the same in every language, with its meaning beside it
-const CATEGORY = { app: 'Application', www: 'Website', com: 'Commercial', admin: 'Administration', sysadmin: 'System administration', net: 'Computers and networks', org: 'Organisation', misc: 'Other' };
+const CATEGORY = { app: 'Application', www: 'Website', com: 'Commercial', admin: 'Administration', sysadmin: 'System administration', net: 'Computers and networks', org: 'Organisation', info: 'Information and communication', gov: 'Government and regulation', misc: 'Other' };
 const categoryName = v => CATEGORY[v] ? `${v} – ${t(CATEGORY[v])}` : v;
 function ticketPicks(a, ticket, field_) {
   const offered = (a.choices && a.choices[field_]) || [], now = ticket[field_] || '';

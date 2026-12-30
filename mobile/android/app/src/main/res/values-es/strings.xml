@@ -286,6 +286,8 @@
     <string name="cat_sysadmin">Administración de sistemas</string>
     <string name="cat_net">Equipos y redes</string>
     <string name="cat_org">Organización</string>
+    <string name="cat_info">Información y comunicación</string>
+    <string name="cat_gov">Gobierno y normativa</string>
     <string name="cat_misc">Varios</string>
     <string name="help">Ayuda</string>
 </resources>

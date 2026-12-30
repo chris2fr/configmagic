@@ -215,7 +215,7 @@ configmagic-server rights
 configmagic-server rights --fix
 ```
 
-New tickets have a category: `app`, `www`, `com`, `admin`, `sysadmin`, `net`, `org`, `misc`. To give every existing project that list, replacing its own, add `--categories` to the second command. A project chooses its own list in Fossil’s ticket settings (`ticket-common`, `subsystem_choices`).
+New tickets have a category: `app`, `www`, `com`, `admin`, `sysadmin`, `net`, `org`, `info`, `gov`, `misc`. To give every existing project that list, replacing its own, add `--categories` to the second command. A project chooses its own list in Fossil’s ticket settings (`ticket-common`, `subsystem_choices`).
 
 A value you have set yourself is never changed. Accounts that already have their own letters keep them: choose the role again to move them.
 

@@ -286,6 +286,8 @@
     <string name="cat_sysadmin">Системное администрирование</string>
     <string name="cat_net">Компьютеры и сети</string>
     <string name="cat_org">Организация</string>
+    <string name="cat_info">Информация и коммуникации</string>
+    <string name="cat_gov">Государство и регулирование</string>
     <string name="cat_misc">Разное</string>
     <string name="help">Помощь</string>
 </resources>

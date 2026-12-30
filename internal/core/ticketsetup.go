@@ -37,6 +37,8 @@ var fossilLists = []string{
 	"set severity_choices {Critical Severe Important Minor Cosmetic}",
 	"set priority_choices {Immediate High Medium Low Zero}",
 	"set subsystem_choices {}",
+	// Configmagic's own default before "info" and "gov": nobody chose it either
+	"set subsystem_choices {app www com admin sysadmin net org misc}",
 }
 
 // Fossil's "All Tickets" report as a new repository has it, recognised by what it selects.

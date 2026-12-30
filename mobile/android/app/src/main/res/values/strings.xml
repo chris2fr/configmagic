@@ -290,6 +290,8 @@
     <string name="cat_sysadmin">System administration</string>
     <string name="cat_net">Computers and networks</string>
     <string name="cat_org">Organisation</string>
+    <string name="cat_info">Information and communication</string>
+    <string name="cat_gov">Government and regulation</string>
     <string name="cat_misc">Other</string>
     <string name="help">Help</string>
 </resources>

@@ -53,7 +53,7 @@ func TestTicketCategoriesUpgrade(t *testing.T) {
 		t.Fatal(out, err)
 	}
 	run := projectRunner("", repo)
-	old := strings.Replace(ticketScript(ticketTypes), "{app www com admin sysadmin net org misc}", "{}", 1)
+	old := strings.Replace(ticketScript(ticketTypes), "{app www com admin sysadmin net org info gov misc}", "{}", 1)
 	if _, err := run("sql", setConfig(ticketCommonKey, old)+setConfig(ticketPageKey, beforeCategories(ticketNewPage))); err != nil {
 		t.Fatal(err)
 	}
@@ -64,8 +64,18 @@ func TestTicketCategoriesUpgrade(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(out, "set subsystem_choices {app www com admin sysadmin net org misc}") || strings.Contains(out, "Subsystem:") {
+	if !strings.Contains(out, "set subsystem_choices {app www com admin sysadmin net org info gov misc}") || strings.Contains(out, "Subsystem:") {
 		t.Error("not brought up to date:", out)
+	}
+	// the default as it was before is brought up to date without being asked
+	if _, err := run("sql", setConfig(ticketCommonKey, "set subsystem_choices {app www com admin sysadmin net org misc}\n")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := setUpTickets(run); err != nil {
+		t.Fatal(err)
+	}
+	if out, err = run("sql", "SELECT value FROM config WHERE name='ticket-common'"); err != nil || !strings.Contains(out, "org info gov misc}") {
+		t.Error("the old default was not brought up to date:", out, err)
 	}
 	// asked for, the default list replaces whatever the project had
 	if _, err := run("sql", setConfig(ticketCommonKey, "set type_choices {A}\nset subsystem_choices {mine}\n")); err != nil {
@@ -75,7 +85,7 @@ func TestTicketCategoriesUpgrade(t *testing.T) {
 		t.Fatal(err)
 	}
 	out, err = run("sql", "SELECT value FROM config WHERE name='ticket-common'")
-	if err != nil || !strings.Contains(out, "{app www com admin sysadmin net org misc}") || strings.Contains(out, "mine") || !strings.Contains(out, "set type_choices {A}") {
+	if err != nil || !strings.Contains(out, "{app www com admin sysadmin net org info gov misc}") || strings.Contains(out, "mine") || !strings.Contains(out, "set type_choices {A}") {
 		t.Error("the categories were not replaced, or more was:", out, err)
 	}
 }

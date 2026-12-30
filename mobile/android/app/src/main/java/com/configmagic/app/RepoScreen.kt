@@ -408,7 +408,7 @@ class RepoScreen(
     private fun Column.category(a: JSONObject, now: String): () -> String {
         val offered = a.optJSONObject("choices")?.names("subsystem") ?: listOf()
         val values = listOf("") + (if (now.isEmpty() || now in offered) offered else listOf(now) + offered)
-        val words = mapOf("app" to R.string.cat_app, "www" to R.string.cat_www, "com" to R.string.cat_com, "admin" to R.string.cat_admin, "sysadmin" to R.string.cat_sysadmin, "net" to R.string.cat_net, "org" to R.string.cat_org, "misc" to R.string.cat_misc)
+        val words = mapOf("app" to R.string.cat_app, "www" to R.string.cat_www, "com" to R.string.cat_com, "admin" to R.string.cat_admin, "sysadmin" to R.string.cat_sysadmin, "net" to R.string.cat_net, "org" to R.string.cat_org, "info" to R.string.cat_info, "gov" to R.string.cat_gov, "misc" to R.string.cat_misc)
         val labels = values.map { v -> words[v]?.let { "$v – ${s(it)}" } ?: v.ifEmpty { "—" } }
         text(s(R.string.category), true)
         val spinner = choice(labels, values.indexOf(now).coerceAtLeast(0))

@@ -145,7 +145,7 @@ set priority_choices {1 2 3 4 5}
 set severity_choices {1 2 3 4 5}
 set resolution_choices {Open Fixed Rejected Workaround Unable_To_Reproduce Works_As_Designed External_Bug Not_A_Bug Duplicate Overcome_By_Events Drive_By_Patch Misconfiguration}
 set status_choices {Open Verified Review Deferred Fixed Tested Closed}
-set subsystem_choices {app www com admin sysadmin net org misc}
+set subsystem_choices {app www com admin sysadmin net org info gov misc}
 `
 
 // writeRepo stores the wiki pages and the ticket types in the repository.
