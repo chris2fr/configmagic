@@ -220,13 +220,15 @@ class Column(context: Context) : LinearLayout(context) {
     }, 0)
 
     /** Makes a line of a list a project's file: its icon, and ".fossil" after its name. */
-    fun file(row: LinearLayout) {
+    fun file(row: LinearLayout, visibility: String = "") {
         val title = row.getChildAt(0) as TextView
         val name = title.text
         val text = android.text.SpannableString("$name.fossil")
         text.setSpan(android.text.style.ForegroundColorSpan(androidx.core.graphics.ColorUtils.setAlphaComponent(title.currentTextColor, 150)), name.length, text.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         title.text = text
-        title.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_fossil, 0, 0, 0)
+        // the page takes the colour of who may read the project
+        val icon = when (visibility) { "private" -> R.drawable.ic_fossil_private; "public" -> R.drawable.ic_fossil_public; "protected", "group" -> R.drawable.ic_fossil_protected; else -> R.drawable.ic_fossil }
+        title.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0)
         title.compoundDrawablePadding = dp(10)
     }
 

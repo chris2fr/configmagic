@@ -405,7 +405,7 @@ class MainActivity : AppCompatActivity() {
         val own = if (signed) projects().filter { it.optString("mine").isNotEmpty() }.sortedBy { groups.indexOf(it.optString("mine")) } else emptyList()
         if (own.isNotEmpty()) {
             c.title(getString(R.string.my_projects))
-            own.forEach { p -> c.file(c.row(p.optString("name"), p.optString("description")) { openListed(p) }) }
+            own.forEach { p -> c.file(c.row(p.optString("name"), p.optString("description")) { openListed(p) }, p.optString("visibility")) }
         }
         if (pane !in kinds) pane = "public"
         val labels = mapOf("public" to R.string.adm_vispub, "protected" to R.string.tab_group, "private" to R.string.adm_vispriv)
@@ -420,7 +420,7 @@ class MainActivity : AppCompatActivity() {
             val visitor = signed && p.optString("role") == "visitor" && p.optString("visibility") != "public"
             val about = listOf(if (visitor) getString(R.string.request_access) else "", p.optString("description")).filter { it.isNotEmpty() }.joinToString(" · ")
             val line = card.row(p.optString("name"), about) { if (signed) openListed(p) else open(p.optString("name"), false) }
-            card.file(line)
+            card.file(line, p.optString("visibility").ifEmpty { pane })
             card.striped(line, i)
         }
         if (signed && pane != "public" && data.optString("request").isNotEmpty()) card.button(R.string.ask_new) { newProject() }

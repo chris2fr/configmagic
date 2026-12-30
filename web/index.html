@@ -45,6 +45,10 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   .phead { display:flex; align-items:center; gap:6px; } .phead > button:first-child { flex:1; min-width:0; display:flex; align-items:center; gap:10px; margin:0; padding:2px; border:0; background:none; color:inherit; text-align:start; }
   .ptext { display:block; min-width:0; } .ptext b { display:block; line-height:1.25; } .ptext small { display:block; color:var(--muted); }
   .pmark { flex:none; width:38px; height:38px; }
+  .pmark .s { fill:#5f6673; } .pmark text { fill:#fff; } .pmark .rim { stroke:#fff; stroke-opacity:.55; }
+  .pmark.v-private .s { fill:#c62828; } .pmark.v-public .s { fill:#1b7a43; }
+  .pmark.v-protected .s { fill:#ffd24a; stroke:#8a6100; } .pmark.v-local .s { fill:#fff; stroke:#5f6673; stroke-width:1.5; }
+  .pmark.v-protected text, .pmark.v-local text { fill:#1c1c1c; } .pmark.v-protected .rim, .pmark.v-local .rim { stroke:#1c1c1c; stroke-opacity:.4; }
   .phead .pbout { flex:none; display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; min-height:0; min-width:0; margin:0; padding:0; border:0; background:none; color:var(--muted); }
   .phead .pbout[hidden] { display:none; }
   .pbout:hover, .pbout[aria-expanded=true] { color:var(--accent); }
@@ -961,7 +965,7 @@ function goPage(id, field) {
 }
 // the projects opened lately, on the start screen; opened is noted first. One can be taken off
 // the list, or all of them: the projects themselves are left as they are.
-const marked = (r, button) => { button.prepend(projectMark(r.name, !r.server)); return button; };
+const marked = (r, button) => { button.prepend(projectMark(r.name, !r.server, r.server ? '' : r.name, r.server)); return button; };
 async function recentProjects(opened, drop) {
   let list;
   try { list = await api('work', { group: (opened || drop || {}).name || '', op: 'recent', body: drop ? (drop.all ? { clear: '1' } : { forget: '1', server: drop.server || '' }) : opened && opened.server ? { server: opened.server } : {} }, true); } catch (e) { console.warn('recent:', e); return; }
@@ -3377,18 +3381,39 @@ async function signinLabel(hosts) {
 let hubPane = '', publicList = null, signedIn = false;
 // ---- A project in a list: its mark, its name with the id under it, what it is for behind "i",
 // and how its copy here follows the server ----
-// the mark: the project's initial in a colour of its own, a folder when a working folder is
-// here and a database when there is only the repository
-function projectMark(id, folder) {
-  let hue = 0;
-  for (const c of id) hue = (hue * 31 + c.codePointAt(0)) % 360;
-  const fill = `fill="hsl(${hue} 50% 42%)"`, letter = esc((id.split('/').pop()[0] || '?').toUpperCase());
-  const shape = folder ? `<path ${fill} d="M2 7a3 3 0 0 1 3-3h7l3 3h12a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z"/>`
-    : `<path ${fill} d="M4 7c0-2.5 5-4 12-4s12 1.5 12 4v18c0 2.5-5 4-12 4S4 27.5 4 25z"/><path fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5" d="M4 7c0 2.5 5 4 12 4s12-1.5 12-4"/>`;
-  const mark = el('span', { 'aria-hidden': 'true' });
-  mark.innerHTML = `<svg class="pmark" viewBox="0 0 32 32">${shape}<text x="16" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${letter}</text></svg>`;
-  return mark.firstChild;
+// the mark: the project's initial on the colour of who may read it (red private, green public,
+// yellow protected, white on this computer only), a folder when a working folder is here and a
+// database when there is only the repository
+function projectMark(id, folder, local, path) {
+  const letter = esc((id.split('/').pop()[0] || '?').toUpperCase());
+  const shape = folder ? `<path class="s" d="M2 7a3 3 0 0 1 3-3h7l3 3h12a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z"/>`
+    : `<path class="s" d="M4 7c0-2.5 5-4 12-4s12 1.5 12 4v18c0 2.5-5 4-12 4S4 27.5 4 25z"/><path class="rim" fill="none" stroke-width="1.5" d="M4 7c0 2.5 5 4 12 4s12-1.5 12-4"/>`;
+  const box = el('span', {});
+  box.innerHTML = `<svg class="pmark" viewBox="0 0 32 32">${shape}<text x="16" y="24" text-anchor="middle" font-size="14" font-weight="700">${letter}</text></svg>`;
+  const mark = box.firstChild;
+  mark.dataset.local = local || ''; mark.dataset.path = path || '';
+  paintMark(mark);
+  return mark;
 }
+// who may read a project: what the Hub says, else "local" for one with no server, else what
+// was last heard of it, so that signing out does not lose the colour
+function whoReads(local, path) {
+  const g = local ? localList.find(x => x.name === local) : null;
+  const p = serverList.concat(publicList || []).find(p => path ? p.path === path : p.local === local || (g && g.remote && p.url === g.remote));
+  const key = 'cm_vis:' + (path || local);
+  let vis = p && p.visibility;
+  if (!vis && g && !g.remote && !path) return 'local';
+  try { if (vis) localStorage.setItem(key, vis); else vis = localStorage.getItem(key); } catch (e) {}
+  return vis === 'group' ? 'protected' : vis || '';
+}
+function paintMark(mark) {
+  const vis = whoReads(mark.dataset.local, mark.dataset.path);
+  const word = { private: 'Private', public: 'Public', protected: 'Protected', local: 'Local' }[vis];
+  mark.setAttribute('class', 'pmark' + (word ? ' v-' + vis : ''));
+  if (word) { mark.setAttribute('role', 'img'); mark.setAttribute('aria-label', t(word)); } else mark.setAttribute('aria-hidden', 'true');
+}
+// the lists come in one after the other: what is already drawn is painted again
+const paintMarks = () => document.querySelectorAll('.pmark').forEach(paintMark);
 // how a copy follows its server: two turning arrows with the period, with a dot when on each
 // commit, a crossed circle when not by itself
 const ARROWS = '<path d="M4 12V9a3 3 0 0 1 3-3h12M16 3l3 3-3 3"/><path d="M20 12v3a3 3 0 0 1-3 3H5M8 21l-3-3 3-3"/>';
@@ -3413,7 +3438,7 @@ function followSync(chip, group, remote) {
     syncChip(chip, kind, word, from + ' · ' + (kind === 'every' ? `${t('every')} ${r.mode} min` : word));
   }).catch(() => syncChip(chip, 'every', host, from));
 }
-function projectCard({ id, folder, title, about, tip, open, cls, foot }) {
+function projectCard({ id, folder, local, path, title, about, tip, open, cls, foot }) {
   const name = el('span', { class: 'ptext' }), info = el('p', { class: 'pinfo', hidden: true });
   const more = el('button', { type: 'button', class: 'pbout', 'aria-expanded': 'false', 'aria-label': t('Description') + ': ' + id });
   more.innerHTML = lineIcon('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.5"/>');
@@ -3423,7 +3448,7 @@ function projectCard({ id, folder, title, about, tip, open, cls, foot }) {
     info.textContent = text || ''; more.title = text || ''; more.hidden = !text;
   };
   say(title, about);
-  const li = el('li', {}, el('div', { class: 'phead' }, el('button', { type: 'button', class: cls, title: tip, onclick: open }, projectMark(id, folder), name), more),
+  const li = el('li', {}, el('div', { class: 'phead' }, el('button', { type: 'button', class: cls, title: tip, onclick: open }, projectMark(id, folder, local, path), name), more),
     el('div', { class: 'pfoot' }, foot || []), info);
   return { li, say };
 }
@@ -3442,7 +3467,7 @@ function hubProject(p, ask) {
   // signed out, a public project can still be copied here
   if (!signedIn && !ask) foot.push(btn(t('Clone'), guard(async () => { $('newbtn').click(); $('cloneurl').value = p.url; $('clonename').value = p.name; urlTouched = nameTouched = true; }), { class: 'hub-clone' }));
   if (ask) foot.push(el('span', {}, t('ask for access')));
-  return projectCard({ id: p.path, folder: !!p.local, title: p.title, about: p.description, tip: p.url, open: guard(open), cls: ask ? 'hub-ask' : 'hub-open', foot }).li;
+  return projectCard({ id: p.path, path: p.path, folder: !!p.local, title: p.title, about: p.description, tip: p.url, open: guard(open), cls: ask ? 'hub-ask' : 'hub-open', foot }).li;
 }
 // beside an open project's name: who may read it, as the Hub says; "Local" without a server
 // The top of a project: its full name (Fossil's), its short name, and who may see it
@@ -3483,7 +3508,7 @@ function localProject(g) {
   if (g.missing) syncChip(chip, 'missing', t('folder missing'), t('folder missing'));
   else if (!g.remote) syncChip(chip, 'here', t('only on this computer'), t('only on this computer'));
   else followSync(chip, g.name, g.remote);
-  const card = projectCard({ id: g.name, folder: !g.missing, tip: g.name + '.fossil · ' + (g.dir || ''), open: guard(() => select(g.name)), cls: 'hub-open', foot: [chip] });
+  const card = projectCard({ id: g.name, local: g.name, folder: !g.missing, tip: g.name + '.fossil · ' + (g.dir || ''), open: guard(() => select(g.name)), cls: 'hub-open', foot: [chip] });
   // the title and the description are the repository's own
   if (!g.missing) api('project', { group: g.name }).then(r => r && card.say(r.name, r.description)).catch(() => {});
   return card.li;
@@ -3502,6 +3527,7 @@ function showMine() {
   $('minelist').replaceChildren(...items);
 }
 function showHubProjects() {
+  paintMarks();
   if (!$('hublist')) return;
   // without a sign-in there is no group or private project to show
   for (const v of ['protected', 'private']) document.querySelector(`#hubtabs [data-vis="${v}"]`).hidden = !signedIn;
