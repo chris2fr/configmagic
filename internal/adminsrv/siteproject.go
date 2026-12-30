@@ -403,7 +403,7 @@ func (s *Server) sitePage(w http.ResponseWriter, r *http.Request, c *siteCache, 
 	} else if t != nil {
 		data := siteData{Lang: shown, Email: email}
 		for _, p := range list {
-			data.Projects = append(data.Projects, pageProject{s.urlName(p.Name), p.Description, p.Visibility, p.Role, s.fossilHref(s.urlName(p.Name))})
+			data.Projects = append(data.Projects, pageProject{s.urlName(p.Name), p.Description, p.Visibility, p.Role, "/app/" + (&url.URL{Path: s.urlName(p.Name)}).EscapedPath()})
 		}
 		var err error
 		if title, body, err = execute(t, data); err != nil {
@@ -431,18 +431,10 @@ func (s *Server) sitePage(w http.ResponseWriter, r *http.Request, c *siteCache, 
 			}
 		}
 	}
-	// the foot's second row, for the website: the pages it has
-	words, ok := siteFootWords[shown]
-	if !ok {
-		words = siteFootWords["en"]
-	}
-	foot := ""
-	for i, page := range []string{"start", "download", "documentation"} {
-		if find(page+".md") != "" || find(page+".tmpl") != "" || find(page+"/index.md") != "" || find(page+"/index.tmpl") != "" || find(page+"/README.md") != "" {
-			foot += `<a href="` + base + page + `">` + words[i] + `</a>`
-		}
-	}
-	foot = `<nav class="hub-links" aria-label="ConfigMagic">` + foot + `<a href="https://github.com/chris2fr/configmagic">` + githubMark + words[3] + `</a></nav>`
+	// the website ends with a footer in columns: its own pages, the Hub's, and what is around them
+	foot := s.siteFooter(shown, base, email, func(page string) bool {
+		return find(page+".md") != "" || find(page+".tmpl") != "" || find(page+"/index.md") != "" || find(page+"/index.tmpl") != "" || find(page+"/README.md") != ""
+	})
 	own := ""
 	if c.all[staticFile(c.all, "site.css")] {
 		own = `<link rel="stylesheet" href="/static/site.css">`
@@ -461,7 +453,8 @@ func (s *Server) sitePage(w http.ResponseWriter, r *http.Request, c *siteCache, 
 	}
 	h.Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline' 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 	w.WriteHeader(code)
-	_, _ = w.Write([]byte(pagestyle.PageFor(r, shown, title, siteStyle+own+s.hubMenu("/www/", email, shown)+foot+`<nav class="site-menu">`+menu+`</nav><article class="site-page">`+body+`</article>`+hub, pagestyle.Account{Email: email, SignIn: "/?signin=1", Offer: langs})))
+	page := pagestyle.PageFor(r, shown, title, siteStyle+own+s.hubMenu("/www/", email, shown)+`<nav class="site-menu">`+menu+`</nav><article class="site-page">`+body+`</article>`+hub, pagestyle.Account{Email: email, SignIn: "/?signin=1", Offer: langs})
+	_, _ = w.Write([]byte(withFooter(page, foot)))
 }
 
 // hasWebsite says whether /www/ has something to show.
@@ -497,13 +490,55 @@ func (s *Server) siteRoutes(mux *http.ServeMux, who func(http.ResponseWriter, *h
 	})
 }
 
-// siteFootWords: start here, download and install, documentation, source code
-var siteFootWords = map[string][4]string{
-	"en": {"Start Here", "Download and install", "Documentation", "Source code"},
-	"fr": {"Commencer ici", "Télécharger et installer", "Documentation", "Code source"},
-	"es": {"Empiece aquí", "Descargar e instalar", "Documentación", "Código fuente"},
-	"ru": {"С чего начать", "Скачать и установить", "Документация", "Исходный код"},
-	"ar": {"ابدأ من هنا", "التنزيل والتثبيت", "التوثيق", "الشيفرة المصدرية"},
+// siteFootWords: start here, download and install, documentation, source code on GitHub, the
+// Hub's home, its public projects, and the heading of the last column
+var siteFootWords = map[string][7]string{
+	"en": {"Start Here", "Download and install", "Documentation", "Source code on GitHub", "Home of the Hub", "Public Projects", "Around it"},
+	"fr": {"Commencer ici", "Télécharger et installer", "Documentation", "Code source sur GitHub", "Accueil du Hub", "Projets publics", "Autour"},
+	"es": {"Empiece aquí", "Descargar e instalar", "Documentación", "Código fuente en GitHub", "Inicio del Hub", "Proyectos públicos", "Alrededor"},
+	"ru": {"С чего начать", "Скачать и установить", "Документация", "Исходный код на GitHub", "Главная Hub", "Публичные проекты", "Вокруг"},
+	"ar": {"ابدأ من هنا", "التنزيل والتثبيت", "التوثيق", "الشيفرة المصدرية على GitHub", "صفحة الـHub", "المشاريع العامة", "حول المشروع"},
+}
+
+const footerCSS = `<style>footer.cm-foot.site-foot{display:block;padding-top:1.4rem;padding-bottom:1rem}.site-foot .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(13rem,100%),1fr));gap:1.2rem;max-width:60rem;margin:0 auto}.site-foot h2{font-size:.9rem;margin:0 0 .4rem;color:#fff}.site-foot ul{list-style:none;margin:0;padding:0}.site-foot a{display:inline-block;padding:.25rem 0;color:#fff;text-decoration:none}.site-foot a:hover,.site-foot a:focus-visible{text-decoration:underline}.site-foot .end{max-width:60rem;margin:1rem auto 0;padding-top:.7rem;border-top:1px solid #ffffff40;font-size:.85rem}@media print{.site-foot{display:none!important}}</style>`
+
+// siteFooter is the website's footer. has says whether the website has a page.
+func (s *Server) siteFooter(lang, base, email string, has func(string) bool) string {
+	w, ok := siteFootWords[lang]
+	if !ok {
+		w = siteFootWords["en"]
+	}
+	column := func(head string, links ...string) string {
+		return `<nav aria-label="` + head + `"><h2>` + head + `</h2><ul><li>` + strings.Join(links, `</li><li>`) + `</li></ul></nav>`
+	}
+	link := func(to, label string) string { return `<a href="` + to + `">` + label + `</a>` }
+	var mine []string
+	for i, page := range []string{"start", "download", "documentation"} {
+		if has(page) {
+			mine = append(mine, link(base+page, w[i]))
+		}
+	}
+	mine = append(mine, link("https://github.com/chris2fr/configmagic", githubMark+w[3]))
+	hub := []string{link("/hub/", w[4]), link("/hub/app/public/", w[5])}
+	if p := s.hubProject(); p != "" && (email != "" || s.visibility(p) == Public) {
+		hub = append(hub, link(HubUI+"/", "Hub Fossil UI"))
+	}
+	return footerCSS + `<footer class="cm-bar cm-foot site-foot"><div class="cols">` + column("ConfigMagic", mine...) + column("Hub", hub...) +
+		column(w[6], link("https://resdigita.com/", "Resdigita"), link("https://fossil-scm.org/", "Fossil SCM")) +
+		`</div><p class="end">ConfigMagic · <a href="https://resdigita.com/">Resdigita</a></p></footer>`
+}
+
+// withFooter puts foot in place of the page's own footer.
+func withFooter(page, foot string) string {
+	from := strings.LastIndex(page, `<footer class="cm-bar cm-foot">`)
+	if from < 0 {
+		return page
+	}
+	n := strings.Index(page[from:], `</footer>`)
+	if n < 0 {
+		return page
+	}
+	return page[:from] + foot + page[from+n+len(`</footer>`):]
 }
 
 // githubMark is GitHub's mark, where the source code is.

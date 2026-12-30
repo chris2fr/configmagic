@@ -461,7 +461,7 @@ class MainActivity : AppCompatActivity() {
 
     /** A project's name, with who may read it as the Hub says. */
     private fun named(name: String): String {
-        if (name == HUB_PROJECT) return "Cm.Hub"
+        if (name == HUB_PROJECT) return "ConfigMagic Hub"
         val short = "Cm: " + name.substringAfterLast('/')
         val word = when (projects().firstOrNull { it.optString("name") == name }?.optString("visibility")) {
             "public" -> R.string.adm_vispub
@@ -707,7 +707,7 @@ class MainActivity : AppCompatActivity() {
     private fun sites(): List<Pair<String, String>> {
         val chosen = data.optString("hub").ifEmpty { prefs.getString("hub", "").orEmpty().ifEmpty { DEFAULT_HUB } }
         val hub = "https://" + (Uri.parse(chosen).authority ?: "configmagic.com")
-        return listOf("www" to "$hub/www/", "Hub" to "$hub/hub/", "Hub Admin" to "$hub/hub/admin/", "resdigita.com" to "https://resdigita.com/")
+        return listOf("ConfigMagic" to "$hub/www/", "Hub" to "$hub/hub/", "Hub Admin" to "$hub/hub/admin/", "Resdigita" to "https://resdigita.com/")
     }
 
     private fun buildMenu() {

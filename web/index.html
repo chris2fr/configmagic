@@ -273,6 +273,9 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   #chatfloat[hidden], .hubown #chatfloat, .hubmodal #chatfloat, body:has(#basebox.chatonly) #chatfloat { display:none; }
   /*animals*/
   #pabout { margin:0 auto 8px; max-width:42rem; text-align:center; font-size:.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  /* text in the accent colour, lighter on a dark background */
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(button.link, #hubtabs [role=tab][aria-selected=true]) { color:#a494f5; } }
+  :root[data-theme="dark"] :is(button.link, #hubtabs [role=tab][aria-selected=true]) { color:#a494f5; }
 </style>
 </head>
 <body>
@@ -3127,7 +3130,7 @@ function setTheme(v) { localStorage.setItem('cm_theme', v); applyTheme(v); }
 const MENU = [
   ['File', [['New Local Project…', 'new'], ['Remote Projects…', 'clone'], ['Open Folder…', 'open'], ['Import file…', 'import'], ['Print…', 'print'], '-', ['Open Local Fossil UI', 'fossilui'], ['Open Remote Fossil UI', 'remoteui'], ['Open in browser', 'browser'], '-', ['My account…', 'signin'], ['Manage projects…', 'manage'], ['Settings…', 'settings']]],
   ['View', [['Start screen', 'home'], '-', ['English', 'lang-en'], ['Français', 'lang-fr'], ['Русский', 'lang-ru'], ['العربية', 'lang-ar'], ['Español', 'lang-es'], '-', ['System', 'theme-system'], ['Light', 'theme-light'], ['Dark', 'theme-dark']]],
-  ['Sites', [['www', 'site-www'], ['Hub', 'site-fossil'], ['Your requests', 'site-access'], ['Administration', 'site-admin'], ['Create a project on the server', 'site-new'], ["ConfigMagic's own project", 'site-project'], ['resdigita.com', 'site-editor']]],
+  ['Sites', [['ConfigMagic', 'site-www'], ['Hub', 'site-fossil'], ['Your requests', 'site-access'], ['Administration', 'site-admin'], ['Create a project on the server', 'site-new'], ["ConfigMagic's own project", 'site-project'], ['Resdigita', 'site-editor']]],
   ['Help', [['Documentation', 'docs'], ['The ConfigMagic sites', 'sites'], ['Source code', 'source'], '-', ['Check for updates now', 'update'], ['About ConfigMagic', 'about']]],
 ];
 function buildMenubar() {

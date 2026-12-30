@@ -127,7 +127,7 @@ func (s *Server) hubMenu(path, email, lang string) string {
 	}
 	// the Hub's front page shows them near its top as well
 	if path == "/hub/" && links.Len() > 0 {
-		b.WriteString(`<nav class="hub-top" aria-label="Hub">` + links.String() + `</nav>`)
+		b.WriteString(`<nav class="hub-top" aria-label="Hub pages">` + links.String() + `</nav>`)
 	}
 	// the website runs no script: a plain link there
 	if strings.HasPrefix(path, "/www") && s.hubProject() != "" {
@@ -179,6 +179,7 @@ func (s *Server) appLanding(w http.ResponseWriter, r *http.Request, asked string
 	download := "https://www.configmagic.com/" + site + "/download/"
 	var b strings.Builder
 	b.WriteString(s.hubMenu("/hub/app/", email, lang))
+	rememberLayout(w, r)
 	b.WriteString(s.yourProjects(r, lang, email, signed, asked, hubTabs))
 	if !signed {
 		b.WriteString(`<p><a href="/hub/app/?signin=1">` + t["signin"] + `</a></p>`)
@@ -225,36 +226,10 @@ func (s *Server) yourProjects(r *http.Request, lang, email string, signed bool, 
 			}
 		}
 		of, tabs, tab := byKind(who, reach, asked)
-		shown := of[tab]
-		// "My Projects": all that is the person's, private first, then group and public
-		mine := signed && asked == "" && at == hubTabs
-		if mine {
-			shown = nil
-			for _, kind := range []string{Private, Protected, Public} {
-				for _, e := range of[kind] {
-					if e.Role != "visitor" {
-						shown = append(shown, e)
-					}
-				}
-			}
-			w, ok := footWords[lang]
-			if !ok {
-				w = footWords["en"]
-			}
-			b.WriteString(homeCSS + `<h2>` + w[0] + `</h2><ul class="list">`)
-		} else {
-			b.WriteString(homeCSS + `<h2>` + heading + `</h2>` + kindTabs(words, tabs, tab, at))
-		}
-		n := 0
-		for _, e := range shown {
-			n++
+		item := func(e DirectoryEntry, team string) {
 			name := s.urlName(e.Name)
 			path := (&url.URL{Path: name}).EscapedPath()
-			kind := ""
-			if mine {
-				kind = ` <small class="muted">` + words[e.Visibility] + `</small>`
-			}
-			b.WriteString(`<li><b>` + html.EscapeString(name) + `</b>` + kind + ` · <a href="/app/` + path + `" target="_blank" rel="noopener">` + t["remote"] + `</a>` +
+			b.WriteString(`<li><b>` + html.EscapeString(name) + `</b> · <a href="/app/` + path + `" target="_blank" rel="noopener">` + t["remote"] + `</a>` +
 				// the installed app: the project's copy on this computer, cloned if there is none yet
 				` · <a href="configmagic://` + html.EscapeString(host+"/f/"+path) + `">` + t["local"] + `</a>`)
 			if s.console && (e.Role == "contributor" || e.Role == "administrator") {
@@ -266,10 +241,66 @@ func (s *Server) yourProjects(r *http.Request, lang, email string, signed bool, 
 			if e.Description != "" {
 				b.WriteString(`<br><small>` + html.EscapeString(e.Description) + `</small>`)
 			}
-			b.WriteString(`</li>`)
+			b.WriteString(team + `</li>`)
 		}
-		if n == 0 && !mine {
-			b.WriteString(`<li>` + t["none"] + `</li>`)
+		n := 0
+		// "My Projects": those whose team the person is on, under five headings
+		mine := signed && asked == "" && at == hubTabs
+		if mine {
+			foot, ok := footWords[lang]
+			if !ok {
+				foot = footWords["en"]
+			}
+			heads, ok := myWords[lang]
+			if !ok {
+				heads = myWords["en"]
+			}
+			layout := layoutOf(r)
+			b.WriteString(homeCSS + `<h2>` + foot[0] + `</h2>` + layoutLinks(lang, layout))
+			groups, with := s.myGroupsOf(email, reach)
+			team := map[string]string{}
+			var all []DirectoryEntry
+			for g, list := range groups {
+				for _, e := range list {
+					team[e.Name] = teamLine(heads, myGroup(g), with[e.Name])
+					all = append(all, e)
+				}
+			}
+			show := func(list []DirectoryEntry) {
+				dates := s.orderProjects(list, email, layout.sort)
+				b.WriteString(`<ul class="list">`)
+				for _, e := range list {
+					n++
+					note := team[e.Name]
+					if !layout.grouped {
+						note += `<br><small class="muted">` + words[e.Visibility] + `</small>`
+					}
+					if d := dates[e.Name]; d != "" {
+						note += ` <small class="muted">` + d + ` UTC</small>`
+					}
+					item(e, note)
+				}
+				b.WriteString(`</ul>`)
+			}
+			if !layout.grouped {
+				show(all)
+			}
+			for g, list := range groups {
+				if layout.grouped && len(list) > 0 {
+					b.WriteString(`<h3>` + heads[g] + `</h3>`)
+					show(list)
+				}
+			}
+			b.WriteString(`<ul class="list">`)
+		} else {
+			b.WriteString(homeCSS + `<h2>` + heading + `</h2>` + kindTabs(words, tabs, tab, at))
+			for _, e := range of[tab] {
+				n++
+				item(e, "")
+			}
+			if n == 0 {
+				b.WriteString(`<li>` + t["none"] + `</li>`)
+			}
 		}
 		// what was asked for and is still waiting for an answer
 		if mine {

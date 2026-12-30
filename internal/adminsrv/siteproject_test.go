@@ -113,8 +113,8 @@ func TestSiteProject(t *testing.T) {
 	if b := w.Body.String(); !strings.Contains(b, "Compiled") || !strings.Contains(b, `href="/static/site.css"`) || !strings.Contains(b, `href="/hub/app/public/"`) {
 		t.Errorf("front page: %d %s", w.Code, b[max(0, len(b)-1500):])
 	}
-	// the foot's second row is the website's own, not the Hub's
-	if b := w.Body.String(); !strings.Contains(b, `aria-label="ConfigMagic"><a href="https://github.com/chris2fr/configmagic">`) && !strings.Contains(b, `">Start Here</a>`) && !strings.Contains(b, "Source code</a>") || strings.Contains(b, "My Projects") {
+	// the website ends with its own footer, in columns
+	if b := w.Body.String(); strings.Count(b, "<footer") != 1 || !strings.Contains(b, `class="cm-bar cm-foot site-foot"`) || !strings.Contains(b, "https://github.com/chris2fr/configmagic") || strings.Contains(b, "My Projects") {
 		t.Errorf("website foot: %s", b[max(0, len(b)-1500):])
 	}
 	if c, _, _ := s.siteState(); c == nil || strings.Join(c.problems, ";") != "en/index.md → nowhere.md" {
