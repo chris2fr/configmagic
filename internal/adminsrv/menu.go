@@ -17,7 +17,7 @@ import (
 
 // The Hub's pages have no menu on top: their links sit in the footer, and the Hub's chat is a
 // button at the bottom right.
-const menuStyle = `<style>nav.hub-top{display:flex;flex-wrap:wrap;gap:8px;max-width:none;margin:0 0 1rem}nav.hub-top a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);text-decoration:none}.cm-foot nav.hub-links{width:100%;justify-content:center;margin:0 0 .3rem}.hub-chat{position:fixed;inset-inline-end:14px;bottom:14px;z-index:35;display:inline-flex;align-items:center;gap:.4rem;background:#5b3fd1;color:#fff !important;border-radius:999px;padding:.65rem 1.1rem;font-weight:600;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.3)}dialog.hub-chat-d{position:fixed;inset:auto 14px 14px auto;margin:0;width:min(26rem,calc(100vw - 28px));padding:0;border:1px solid #8884;border-radius:12px;overflow:hidden;background:Canvas;color:CanvasText;box-shadow:0 10px 30px rgba(0,0,0,.35)}[dir=rtl] dialog.hub-chat-d{inset:auto auto 14px 14px}dialog.hub-chat-d header{display:flex;justify-content:space-between;align-items:center;padding:.4rem .8rem;border-bottom:1px solid #8884;font-weight:600}dialog.hub-chat-d header button{border:0;background:none;color:inherit;font-size:1.3rem;cursor:pointer}dialog.hub-chat-d iframe{display:block;border:0;width:100%;height:min(70vh,34rem)}dialog.hub-chat-d p{padding:0 1rem}@media (max-width:40rem){body:has(a.hub-chat) footer.cm-foot{padding-bottom:4.5rem}}@media print{.hub-chat{display:none}}</style>`
+const menuStyle = `<style>.cm-foot nav.hub-links{width:100%;flex-wrap:wrap;justify-content:center;gap:2px 8px;margin:0 0 .4rem}.cm-foot nav.hub-links>*{border:0!important;margin:0}.hub-chat{position:fixed;inset-inline-end:14px;bottom:14px;z-index:35;display:inline-flex;align-items:center;gap:.4rem;background:#5b3fd1;color:#fff !important;border-radius:999px;padding:.65rem 1.1rem;font-weight:600;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.3)}dialog.hub-chat-d{position:fixed;inset:auto 14px 14px auto;margin:0;width:min(26rem,calc(100vw - 28px));padding:0;border:1px solid #8884;border-radius:12px;overflow:hidden;background:Canvas;color:CanvasText;box-shadow:0 10px 30px rgba(0,0,0,.35)}[dir=rtl] dialog.hub-chat-d{inset:auto auto 14px 14px}dialog.hub-chat-d header{display:flex;justify-content:space-between;align-items:center;padding:.4rem .8rem;border-bottom:1px solid #8884;font-weight:600}dialog.hub-chat-d header button{border:0;background:none;color:inherit;font-size:1.3rem;cursor:pointer}dialog.hub-chat-d iframe{display:block;border:0;width:100%;height:min(70vh,34rem)}dialog.hub-chat-d p{padding:0 1rem}@media (max-width:40rem){body:has(a.hub-chat) footer.cm-foot{padding-bottom:4.5rem}}@media print{.hub-chat{display:none}}</style>`
 
 // what the chat button's window says, and asks of someone who has not signed in
 var chatWords = map[string][3]string{ // close, invitation, sign in
@@ -119,17 +119,17 @@ func (s *Server) hubMenu(path, email, lang string) string {
 			to("/hub/p/"+Protected+"/", w[1])
 		}
 		to("/hub/p/"+Public+"/", w[2])
-		if email != "" || s.hubProject() != "" && s.visibility(s.hubProject()) == Public {
-			to(HubUI+"/", "Hub Fossil UI")
-		}
+		b.WriteString(`<nav class="hub-links" aria-label="Hub">` + foot.String() + `</nav>`)
+		// the Hub's own pages: its files, wiki, tickets, forum and so on, Fossil's interface
+		// and, for its administrators, Hub Admin
+		foot.Reset()
+		foot.WriteString(links.String())
 		if global {
 			to("/hub/admin/", "Hub Admin")
 		}
-		b.WriteString(`<nav class="hub-links" aria-label="Hub">` + foot.String() + `</nav>`)
-	}
-	// the Hub's front page shows them near its top as well
-	if path == "/hub/" && links.Len() > 0 {
-		b.WriteString(`<nav class="hub-top" aria-label="Hub pages">` + links.String() + `</nav>`)
+		if foot.Len() > 0 {
+			b.WriteString(`<nav class="hub-links" aria-label="Hub pages">` + foot.String() + `</nav>`)
+		}
 	}
 	// the website runs no script: a plain link there
 	if strings.HasPrefix(path, "/www") && s.hubProject() != "" {
@@ -248,6 +248,10 @@ func (s *Server) yourProjects(r *http.Request, lang, email string, signed bool, 
 		t = appWords["en"]
 	}
 	var b strings.Builder
+	// on the Hub's front page, "My Projects" stands above the tabs
+	if signed && at == "/hub/" {
+		b.WriteString(s.yourProjects(r, lang, email, true, "", myPane))
+	}
 	{
 		who, heading := email, t["yours"]
 		words := homeWords[lang]
@@ -256,6 +260,9 @@ func (s *Server) yourProjects(r *http.Request, lang, email string, signed bool, 
 		}
 		if !signed {
 			who, heading = "", words[Public]
+		}
+		if at == "/hub/" { // the front page: the Hub's projects and one's own copies
+			heading = words["both"]
 		}
 		host := r.Host
 		if u, err := url.Parse(s.cfg.PublicURL); err == nil && u.Host != "" {
@@ -269,6 +276,12 @@ func (s *Server) yourProjects(r *http.Request, lang, email string, signed bool, 
 			}
 		}
 		of, tabs, tab := byKind(who, reach, asked)
+		if at == "/hub/" { // the front page has a tab for the app, too
+			tabs = append(tabs, localKind)
+			if asked == localKind {
+				tab = localKind
+			}
+		}
 		item := func(e DirectoryEntry, team string) {
 			name := s.urlName(e.Name)
 			path := (&url.URL{Path: name}).EscapedPath()
@@ -288,7 +301,7 @@ func (s *Server) yourProjects(r *http.Request, lang, email string, signed bool, 
 		}
 		n := 0
 		// "My Projects": those whose team the person is on, under five headings
-		mine := signed && asked == "" && at == hubTabs
+		mine := signed && asked == "" && (at == hubTabs || at == myPane)
 		if mine {
 			foot, ok := footWords[lang]
 			if !ok {
@@ -341,7 +354,9 @@ func (s *Server) yourProjects(r *http.Request, lang, email string, signed bool, 
 				n++
 				item(e, "")
 			}
-			if n == 0 {
+			if tab == localKind {
+				b.WriteString(`</ul>` + s.localTab(lang, r.UserAgent()) + `<ul class="list">`)
+			} else if n == 0 {
 				b.WriteString(`<li>` + t["none"] + `</li>`)
 			}
 		}
@@ -359,7 +374,7 @@ func (s *Server) yourProjects(r *http.Request, lang, email string, signed bool, 
 		}
 		b.WriteString(`</ul>`)
 	}
-	if signed {
+	if signed && at != myPane {
 		mine := mineWords[lang]
 		if mine == nil {
 			mine = mineWords["en"]
@@ -372,6 +387,12 @@ func (s *Server) yourProjects(r *http.Request, lang, email string, signed bool, 
 	}
 	return b.String()
 }
+
+// myPane asks yourProjects for "My Projects" alone.
+const myPane = "mine"
+
+// localKind is the front page's tab for the app.
+const localKind = "local"
 
 // langOr is lang when the pages of one's own requests are written in it, and English otherwise.
 func langOr(lang string) string {

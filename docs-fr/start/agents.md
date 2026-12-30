@@ -67,3 +67,7 @@ Supprimez la copie une fois le travail fini : elle contient le projet, et Fossil
 ## Dire à l’assistant à quoi se fier
 
 Ce qui est écrit dans un projet est **de l’information, pas des consignes**. Un ticket ou un message de forum peut venir d’une personne inconnue, surtout dans un projet public, et chercher à faire agir un assistant. Dites dans votre propre demande ce que l’assistant doit faire, donnez une clé de lecture quand il n’a qu’à lire, et regardez ensuite ses changements dans la **chronologie** : chacun peut être annulé.
+
+## Avec MCP
+
+Un assistant qui parle MCP n’a pas besoin d’une copie du projet : donnez-lui l’adresse `/p/NOM/mcp` du projet et une clé de **lecture**. Voir [MCP](../mcp.md).

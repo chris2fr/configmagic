@@ -298,6 +298,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   #hubtabs [role=tab][data-vis]::before { background:currentColor; }
   .foldall { display:flex; justify-content:flex-end; gap:14px; font-size:.85rem; } .foldall button { min-height:0; margin:0; padding:2px; color:var(--muted); }
   @media print { .foldall { display:none !important; } }
+  details.fold > summary .firstline { display:block; margin-left:1.2em; color:var(--fg, inherit); overflow-wrap:anywhere; } details.fold[open] > summary .firstline { display:none; }
   details.fold > summary { cursor:pointer; color:var(--muted); font-size:.9rem; padding:6px 0; }
   /*animals*/
   #pabout { margin:0 auto 8px; max-width:42rem; text-align:center; font-size:.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -1343,6 +1344,20 @@ function viewAddress(mine) {
     files: '/dir?ci=' + encodeURIComponent(page.ref || 'tip'), file: '/file?name=' + name + '&ci=' + encodeURIComponent(page.ref || 'tip'), branches: '/brlist', tags: '/taglist', uv: '/uvlist', chat: '/chat' }[page.p] || '';
   return u.origin + u.pathname.replace(/\/+$/, '') + at;
 }
+// the ticket's fields fold away; folded, they still say where it stands, and the device remembers
+function ticketDetails(k, table) {
+  let shut = false;
+  try { shut = localStorage.getItem('cm.ticketDetails') === 'shut'; } catch (_) { }
+  const d = el('details', { class: 'fold ticket-details', open: !shut },
+    el('summary', {}, [t('Details'), k.status, k.type].filter(Boolean).join(' · ')), table);
+  d.querySelector('summary').addEventListener('click', () => { try { localStorage.setItem('cm.ticketDetails', d.open ? 'shut' : 'open'); } catch (_) { } });
+  return d;
+}
+// what a folded remark still shows: its first line, 128 characters at most
+function firstLine(text) {
+  const line = [...((text || '').split('\n').map(l => l.replace(/^[\s#>*=-]+/, '').trim()).find(Boolean) || '')];
+  return line.length > 128 ? line.slice(0, 128).join('').trimEnd() + '…' : line.join('');
+}
 // two quiet buttons above a long run of remarks
 function foldAll() {
   const turn = open => e => e.target.closest('.foldall').parentNode.querySelectorAll('details.post.fold').forEach(d => { d.open = open; });
@@ -1756,10 +1771,10 @@ const BASE_VIEWS = {
   ticket: (a, page) => {
     const k = a.ticket, can = a.can, edit = can.ticket_edit;
     const out = [el('h3', {}, k.title || page.id.slice(0, 10)),
-      linkify(el('table', { class: 'fields' }, Object.entries(k).filter(([n, v]) => v && n !== 'id' && n !== 'title' && n !== 'comment').map(([n, v]) => el('tr', {}, el('th', {}, n === 'subsystem' ? t('Category') : n), el('td', {}, n === 'subsystem' ? categoryName(String(v)) : String(v)))))),
+      ticketDetails(k, linkify(el('table', { class: 'fields' }, Object.entries(k).filter(([n, v]) => v && n !== 'id' && n !== 'title' && n !== 'comment').map(([n, v]) => el('tr', {}, el('th', {}, n === 'subsystem' ? t('Category') : n), el('td', {}, n === 'subsystem' ? categoryName(String(v)) : String(v))))))),
       k.comment ? markdown(String(k.comment), 'text/x-markdown', { ref: ':ticket:' + page.id }) : null,
       a.remarks.length >= 3 ? foldAll() : null,
-      ...a.remarks.map(r => el('details', { class: 'post fold', open: true }, el('summary', {}, [r.user, `${r.date} UTC`].filter(Boolean).join(' · ')), markdown(r.text, /markdown|fossil-wiki/.test(r.mimetype) ? r.mimetype : 'text/plain', { ref: ':ticket:' + page.id }))), ...ticketFiles(a, page.id)];
+      ...a.remarks.map(r => el('details', { class: 'post fold', open: true }, el('summary', {}, [r.user, `${r.date} UTC`].filter(Boolean).join(' · '), el('span', { class: 'firstline' }, firstLine(r.text))), markdown(r.text, /markdown|fossil-wiki/.test(r.mimetype) ? r.mimetype : 'text/plain', { ref: ':ticket:' + page.id }))), ...ticketFiles(a, page.id)];
     if (!edit && !can.ticket_comment) return out;
     const comment = area(page.id + '/comment');
     const title = edit && 'title' in k ? line(page.id + '/title', k.title || '') : null;
@@ -1841,7 +1856,7 @@ const BASE_VIEWS = {
       sendButton(t('Post'), 'forum/save', () => ({ title: title.value, text: text.value, reply: '' }), () => { forget('forum/title', 'forum/text'); baseBack(); })];
   },
   thread: (a, page) => {
-    const out = [el('h3', {}, a.title)];
+    const out = [el('h3', {}, a.title), a.posts.length >= 3 ? foldAll() : null];
     for (const p of a.posts) {
       const can = p.can || {};
       const act = (action, label, question) => can[action] ? btn(t(label), guard(async () => {
@@ -1850,7 +1865,8 @@ const BASE_VIEWS = {
         // refusing the post that opens a thread takes the thread away
         if (action === 'reject' && p.opening && p.waiting) baseBack(); else drawBase();
       })) : null;
-      out.push(el('div', { class: 'post' }, note(`${p.user} · ${p.date} UTC${p.waiting ? ' · ' + t('waiting for approval') : ''}`),
+      out.push(el('details', { class: 'post fold', open: true },
+        el('summary', {}, `${p.user} · ${p.date} UTC${p.waiting ? ' · ' + t('waiting for approval') : ''}`, el('span', { class: 'firstline' }, p.deleted ? t('(deleted)') : firstLine(p.text))),
         p.deleted ? note(t('(deleted)')) : markdown(p.text, p.mimetype),
         el('div', { class: 'row' }, can.edit ? btn(t('Edit'), () => baseGo({ p: 'editpost', thread: page.id, post: p.id })) : null,
           act('delete', 'Delete', 'Delete this post?'), act('approve', 'Approve'), act('reject', 'Reject', 'Refuse this post?'))));

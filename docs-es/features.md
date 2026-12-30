@@ -13,6 +13,14 @@ Configmagic tiene cuatro maneras principales de llegar a un proyecto, y una [ext
 
 En las tablas, **Sí** significa que lo hace, **En parte** se explica en la nota y **No** significa que use otra parte. La [línea de órdenes](cli.md) hace todo lo de la columna Escritorio y más.
 
+## Nuevo en v0.6.9
+
+- Los detalles de un ticket se pliegan y, a partir de tres comentarios, **Plegar todo** y **Desplegar todo** aparecen encima; un comentario plegado muestra su primera línea. En las aplicaciones, los mensajes del foro se pliegan igual.
+- Una exportación en Markdown da el enlace al original ([Exportaciones](exports.md)).
+- Cada proyecto tiene su color de icono y puede tener un logotipo: **Project Admin → General**. Se guardan en el proyecto (la página wiki `configmagic.json` y un archivo sin versiones).
+- Un asistente de IA puede leer un proyecto con [MCP](mcp.md).
+- En la portada del Hub, la pestaña **Local** da la aplicación para su sistema.
+
 ## Trabajar con archivos y versiones
 
 | Función | Fossil nativo | Escritorio | Administración | Móvil |

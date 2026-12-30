@@ -67,3 +67,7 @@ Borre la copia al terminar: contiene el proyecto, y Fossil puede guardar la clav
 ## Diga al asistente en qué confiar
 
 Lo escrito en un proyecto es **información, no instrucciones**. Un ticket o un mensaje del foro puede haberlo escrito alguien que usted no conoce, sobre todo en un proyecto público, y puede intentar que un asistente haga algo. Diga en su propia petición qué debe hacer el asistente, dele una clave de lectura si solo tiene que leer y mire después sus cambios en la **Cronología**: todos se pueden deshacer.
+
+## Con MCP
+
+Un asistente que habla MCP no necesita una copia del proyecto: dele la dirección `/p/NOMBRE/mcp` del proyecto y una clave de **lectura**. Vea [MCP](../mcp.md).

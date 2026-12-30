@@ -87,28 +87,34 @@ func Frame(r *http.Request, lang, title string, who Account) (style, top string)
 	return `<style>` + Bar + toolsCSS + `</style>`, page[from:to]
 }
 
-// ToFooter moves a page's Hub links (nav class "hub-links") into its footer, or to its end
-// when it has none.
+// ToFooter moves a page's Hub links (each nav of class "hub-links", a row apiece) into its
+// footer, or to its end when it has none.
 func ToFooter(page string) string {
-	from := strings.Index(page, `<nav class="hub-links"`)
-	if from < 0 {
+	rows := ""
+	for {
+		from := strings.Index(page, `<nav class="hub-links"`)
+		if from < 0 {
+			break
+		}
+		n := strings.Index(page[from:], `</nav>`)
+		if n < 0 {
+			break
+		}
+		rows += page[from : from+n+len(`</nav>`)]
+		page = page[:from] + page[from+n+len(`</nav>`):]
+	}
+	if rows == "" {
 		return page
 	}
-	n := strings.Index(page[from:], `</nav>`)
-	if n < 0 {
-		return page
-	}
-	nav := page[from : from+n+len(`</nav>`)]
-	page = page[:from] + page[from+len(nav):]
 	at := strings.LastIndex(page, `</footer>`)
 	if at < 0 {
-		nav = `<footer class="cm-bar cm-foot">` + nav + `</footer>`
+		rows = `<footer class="cm-bar cm-foot">` + rows + `</footer>`
 		at = strings.LastIndex(page, `</body>`)
 	}
 	if at < 0 {
-		return page + nav
+		return page + rows
 	}
-	return page[:at] + nav + page[at:]
+	return page[:at] + rows + page[at:]
 }
 
 // PageFor is Page with the language menu and the reader's sign-in at the top right.

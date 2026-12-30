@@ -9,6 +9,8 @@ Las aplicaciones y la idea: lo que funciona en su ordenador y su teléfono.
 [Por qué Configmagic](why.md) y [Local, Público, Protegido, Privado](projects.md): para qué sirve y quién ve un proyecto.
 
 - [Lo que hace cada parte](features.md): la aplicación de escritorio, las páginas de Fossil, el sitio de administración y el teléfono, lado a lado.
+- [MCP](mcp.md): un asistente de IA que lee un proyecto.
+- [Exportaciones](exports.md): los formatos de hoy y los previstos.
 - [Por qué Fossil](fossil.md) y [Fossil sin Configmagic](without-configmagic.md).
 - [Línea de órdenes](cli.md) y [compilar y publicar](build.md).
 

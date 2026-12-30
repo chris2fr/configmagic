@@ -13,6 +13,14 @@ Configmagic has four main ways to reach a project, and a [VS Code extension](sta
 
 In the table, **Yes** means it does it, **Partly** is explained in the note, and **No** means use another part. The [command line](cli.md) can do everything the Desktop column does, and more.
 
+## New in v0.6.9
+
+- A ticket’s details fold, and from three remarks on, **Fold all** and **Unfold all** sit above them; a folded remark shows its first line. In the apps, forum posts fold the same way.
+- A Markdown export gives the link to its original ([Exports](exports.md)).
+- Each project has its own icon colour, and may have a logo: **Project Admin → General**. They are kept in the project (the wiki page `configmagic.json` and an unversioned file).
+- An AI assistant can read a project through [MCP](mcp.md).
+- On the Hub’s front page, the **Local** tab gives the app for your system.
+
 ## Working with files and versions
 
 | Feature | Native Fossil | Desktop | Admin | Mobile app |

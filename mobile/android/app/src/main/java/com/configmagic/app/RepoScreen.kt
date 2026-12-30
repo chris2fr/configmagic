@@ -168,14 +168,32 @@ class RepoScreen(
     }
 
     /** A remark folds away under its heading and comes back, at a touch. */
-    private fun fold(c: Column, head: TextView, body: List<View>): (Boolean) -> Unit {
+    private fun fold(c: Column, head: TextView, body: List<View>, folded: String? = null): (Boolean) -> Unit {
         val name = head.text.toString().removePrefix("▾ ")
         val set = { folding: Boolean ->
             body.forEach { it.visibility = if (folding) View.GONE else View.VISIBLE; it.tag = if (folding) FOLDED else null }
-            head.text = (if (folding) "▸ " else "▾ ") + name
+            val first = if (folding) "\n" + (folded ?: firstLine(body)) else ""
+            head.text = (if (folding) "▸ " else "▾ ") + name + first
         }
         head.setOnClickListener { set(body.firstOrNull()?.visibility == View.VISIBLE) }
         return set
+    }
+
+    /** "Fold all" and "Unfold all" above three texts or more; each text adds its own fold to the list. */
+    private fun foldAll(c: Column, count: Int): MutableList<(Boolean) -> Unit> {
+        val folds = mutableListOf<(Boolean) -> Unit>()
+        if (count >= 3) {
+            for ((word, folding) in listOf(R.string.fold_all to true, R.string.unfold_all to false)) {
+                c.text(s(word), true).apply { gravity = android.view.Gravity.END; setOnClickListener { folds.forEach { it(folding) } } }
+            }
+        }
+        return folds
+    }
+
+    /** What a folded remark still shows: its first line, 128 characters at most. */
+    private fun firstLine(body: List<View>): String {
+        val line = body.filterIsInstance<android.widget.TextView>().joinToString("\n") { it.text.toString() }.trim().substringBefore('\n').trim()
+        return if (line.length > 128) line.take(128).trimEnd() + "…" else line
     }
 
     /** The ticket, page or thread on screen as a Markdown file, saved where the person says. */
@@ -1181,17 +1199,15 @@ class RepoScreen(
                 val can = a.optJSONObject("can")
                 val editable = can?.optBoolean("ticket_edit") == true || can?.optBoolean("ticket_comment") == true
                 head(c, s(R.string.tickets), t.optString("title"), edit = if (editable) R.string.edit_page to { form?.let { v -> scroll.post { scroll.smoothScrollTo(0, v.top) } }; Unit } else null)
+                val details = c.title("▾ " + s(R.string.ticket_details))
+                val start = c.childCount
                 t.keys().asSequence().filter { it !in listOf("title", "comment", "id") }.forEach { k ->
                     val v = if (t.isNull(k)) "" else t.optString(k)
                     if (v.isNotEmpty()) c.text("$k : $v", true)
                 }
+                fold(c, details, (start until c.childCount).map { c.getChildAt(it) }, listOf("status", "type").map { if (t.isNull(it)) "" else t.optString(it) }.filter { it.isNotEmpty() }.joinToString(" · "))
                 if (!t.isNull("comment")) c.rich(t.optString("comment"), "text/x-markdown", At(":ticket:" + page.id))
-                val folds = mutableListOf<(Boolean) -> Unit>()
-                if (a.list("remarks").size >= 3) {
-                    for ((word, folding) in listOf(R.string.fold_all to true, R.string.unfold_all to false)) {
-                        c.text(s(word), true).apply { gravity = android.view.Gravity.END; setOnClickListener { folds.forEach { it(folding) } } }
-                    }
-                }
+                val folds = foldAll(c, a.list("remarks").size)
                 a.list("remarks").forEach { r ->
                     val who = c.title("▾ " + listOf(r.optString("user"), r.optString("date").take(16)).filter { it.isNotEmpty() }.joinToString(" · "))
                     val format = r.optString("mimetype")
@@ -1243,12 +1259,15 @@ class RepoScreen(
             }
             is Page.Thread -> {
                 head(c, s(R.string.forum), a.optString("title"))
+                val folds = foldAll(c, a.list("posts").size)
                 a.list("posts").forEach { p ->
-                    c.title("${p.optString("user")} · ${p.optString("date").take(16)}")
+                    val who = c.title("▾ ${p.optString("user")} · ${p.optString("date").take(16)}")
+                    val start = c.childCount
                     if (p.optBoolean("waiting")) c.text(s(R.string.post_waiting), true)
                     if (p.optBoolean("deleted")) c.text(s(R.string.post_deleted), true)
                     else c.rich(p.optString("text"), p.optString("mimetype"))
                     moderate(c, page.id, p)
+                    folds += fold(c, who, (start until c.childCount).map { c.getChildAt(it) })
                 }
                 reply(c, page.id, a)
             }

@@ -65,6 +65,8 @@ nav:
             - Glosario: glossary.md
             - Arquitectura: architecture.md
             - Lo que hace cada parte: features.md
+            - "MCP: un asistente en un proyecto": mcp.md
+            - Exportaciones: exports.md
             - Por qué Fossil: fossil.md
             - Fossil sin Configmagic: without-configmagic.md
             - Línea de órdenes: cli.md

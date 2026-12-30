@@ -13,6 +13,14 @@ Configmagic a quatre façons principales d'atteindre un projet, et une [extensio
 
 Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqué dans la case, et **Non** veut dire qu'il faut une autre partie. La [ligne de commande](cli.md) sait tout faire ce que fait la colonne Bureau, et plus.
 
+## Nouveau dans la v0.6.9
+
+- Les détails d’un ticket se replient, et à partir de trois remarques, **Tout replier** et **Tout déplier** se placent au-dessus ; une remarque repliée montre sa première ligne. Dans les applications, les messages du forum se replient de même.
+- Un export Markdown donne le lien vers son original ([Exports](exports.md)).
+- Chaque projet a sa couleur d’icône, et peut avoir un logo : **Project Admin → Général**. Ils restent dans le projet (la page wiki `configmagic.json` et un fichier non versionné).
+- Un assistant IA peut lire un projet par [MCP](mcp.md).
+- Sur la page d’accueil du Hub, l’onglet **Local** donne l’application pour votre système.
+
 ## Fichiers et versions
 
 | Fonction | Fossil natif | Bureau | Admin | Appli mobile |

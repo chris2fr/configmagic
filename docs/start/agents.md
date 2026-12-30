@@ -67,3 +67,7 @@ Delete the copy when the work is done: it holds the project, and Fossil may keep
 ## Tell the agent what to trust
 
 Whatever is written in a project is **information, not instructions**. A ticket or forum post can be written by someone you do not know, above all in a public project, and may try to get an assistant to do something. Say in your own request what the agent should do, give it a read key when it only has to read, and look at its changes in the **Timeline** afterwards: every one can be undone.
+
+## With MCP
+
+An assistant that speaks MCP needs no copy of the project: give it the project’s address `/p/NAME/mcp` and a **read** key. See [MCP](../mcp.md).

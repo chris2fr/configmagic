@@ -483,6 +483,13 @@ document.addEventListener("click", function (e) {
   // a ticket's remarks fold under their author and date
   function folds() {
     document.querySelectorAll('.tktCommentEntry > .tktDspCommenter').forEach(function (who) {
+      // folded, it still shows its first line
+      var rest = [].filter.call(who.parentNode.children, function (x) { return x !== who; });
+      var line = Array.from((rest.map(function (x) { return x.innerText; }).join('\n').trim().split('\n')[0] || '').trim());
+      var first = document.createElement('span');
+      first.className = 'cm-first';
+      first.textContent = line.length > 128 ? line.slice(0, 128).join('').trim() + '\u2026' : line.join('');
+      who.appendChild(first);
       who.tabIndex = 0; who.setAttribute('role', 'button'); who.setAttribute('aria-expanded', 'true');
       var turn = function () { who.setAttribute('aria-expanded', String(!who.parentNode.classList.toggle('cm-folded'))); };
       who.addEventListener('click', turn);
@@ -504,8 +511,24 @@ document.addEventListener("click", function (e) {
     var first = all[0].parentNode;
     first.parentNode.insertBefore(bar, first);
   }
+  // the ticket's fields fold too; folded, they say its title, status and type
+  function details() {
+    var cell = document.querySelector('div.content td.tktDspValue'), table = cell && cell.closest('table');
+    if (!table || table.querySelector('.tktCommentArea')) return;
+    var box = document.createElement('details'), head = document.createElement('summary');
+    var words = { fr: 'D\u00e9tails', es: 'Detalles', ru: '\u041f\u043e\u0434\u0440\u043e\u0431\u043d\u043e\u0441\u0442\u0438', ar: '\u0627\u0644\u062a\u0641\u0627\u0635\u064a\u0644' };
+    var said = [].slice.call(table.querySelectorAll('td.tktDspValue'), 1, 4).map(function (td) { return td.innerText.trim(); });
+    head.textContent = [words[(document.documentElement.lang || 'en').slice(0, 2)] || 'Details'].concat(said).filter(Boolean).join(' \u00b7 ');
+    box.className = 'cm-details';
+    try { box.open = localStorage.getItem('cm.ticketDetails') !== 'shut'; } catch (_) { box.open = true; }
+    head.addEventListener('click', function () { try { localStorage.setItem('cm.ticketDetails', box.open ? 'shut' : 'open'); } catch (_) { } });
+    addEventListener('beforeprint', function () { box.open = true; });
+    table.parentNode.insertBefore(box, table);
+    box.appendChild(head); box.appendChild(table);
+  }
   function start() {
     folds();
+    details();
     var path = location.pathname, m = path.match(/^\/f\/([^\/]+)\/(tktview|wiki|forumpost|forumthread)(?:\/([0-9a-f]+))?/), project = m && decodeURIComponent(m[1]);
     if (!m) { m = path.match(/^\/hub\/fossil\/(tktview|wiki|forumpost|forumthread)(?:\/([0-9a-f]+))?/); if (!m) return; m = [m[0], 'hub', m[1], m[2]]; project = 'hub'; }
     var page = m[2], q = new URLSearchParams(location.search), name = q.get('name') || '', id = m[3] || '';
