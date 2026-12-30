@@ -225,8 +225,14 @@ class Column(context: Context) : LinearLayout(context) {
     fun file(row: LinearLayout, visibility: String = "") {
         val title = row.getChildAt(0) as TextView
         val name = title.text
-        val text = android.text.SpannableString("$name.fossil")
-        text.setSpan(android.text.style.ForegroundColorSpan(androidx.core.graphics.ColorUtils.setAlphaComponent(title.currentTextColor, 150)), name.length, text.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        // the project's name stands between its icon and the sign of who may read it
+        val sign = when (visibility) { "private" -> R.drawable.ic_vis_private; "public" -> R.drawable.ic_vis_public; "protected", "group" -> R.drawable.ic_vis_protected; else -> 0 }
+        val text = android.text.SpannableString(if (sign == 0) "$name.fossil" else "$name.fossil   ")
+        if (sign != 0) androidx.core.content.ContextCompat.getDrawable(title.context, sign)?.let { d ->
+            d.setBounds(0, 0, dp(14), dp(14))
+            text.setSpan(android.text.style.ImageSpan(d, android.text.style.ImageSpan.ALIGN_BASELINE), text.length - 1, text.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        text.setSpan(android.text.style.ForegroundColorSpan(androidx.core.graphics.ColorUtils.setAlphaComponent(title.currentTextColor, 150)), name.length, name.length + ".fossil".length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         title.text = text
         // the page takes the colour of who may read the project
         val icon = when (visibility) { "private" -> R.drawable.ic_fossil_private; "public" -> R.drawable.ic_fossil_public; "protected", "group" -> R.drawable.ic_fossil_protected; else -> R.drawable.ic_fossil }
