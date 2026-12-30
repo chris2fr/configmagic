@@ -1,10 +1,10 @@
-// The desktop interface served by the hub at /app/: the projects on the server, and nothing of
+// The desktop interface served by the hub at /p/: the projects on the server, and nothing of
 // "this computer". Loaded before the page's own script, it answers the page's requests from the
 // hub's API; what only a computer can do is not offered.
 'use strict';
 (() => {
   document.documentElement.classList.add('hubapp');
-  // a project's views have addresses: /app/<project>/wiki, and /hub/wiki for the Hub's own
+  // a project's views have addresses: /p/<project>/wiki, and /hub/wiki for the Hub's own
   // project, which is shown under the Hub's menu
   const VIEWS = ['wiki', 'tickets', 'forum', 'chat', 'uv', 'files', 'history', 'branches', 'tags'];
   const own = (location.pathname.match(new RegExp('^/hub/(' + VIEWS.join('|') + ')/?$')) || [])[1];
@@ -36,7 +36,7 @@
 
   // it can be installed, and then opens in a window of its own
   const manifest = document.createElement('link');
-  manifest.rel = 'manifest'; manifest.href = '/app/manifest.webmanifest'; manifest.crossOrigin = 'use-credentials';
+  manifest.rel = 'manifest'; manifest.href = '/p/manifest.webmanifest'; manifest.crossOrigin = 'use-credentials';
   const theme = document.createElement('meta');
   theme.name = 'theme-color'; theme.content = '#2e1f7a';
   document.head.append(manifest, theme);
@@ -88,13 +88,13 @@
     const known = VIEWS.includes(view);
     if (own) { if (known && location.pathname !== '/hub/' + view) history.replaceState(null, '', '/hub/' + view); return; }
     if (!shownProject) return;
-    const at = '/app/' + encoded(shownProject) + (known ? '/' + view : '');
+    const at = '/p/' + encoded(shownProject) + (known ? '/' + view : '');
     if (location.pathname !== at) history.replaceState(null, '', at);
   };
 
   // in a browser there is one list of projects, the Hub's: the way back goes there
   addEventListener('click', e => {
-    if (!own && e.target.closest && e.target.closest('#backapp, #gohome')) { e.stopImmediatePropagation(); e.preventDefault(); location.assign('/hub/app/'); }
+    if (!own && e.target.closest && e.target.closest('#backapp, #gohome')) { e.stopImmediatePropagation(); e.preventDefault(); location.assign('/hub/p/'); }
   }, true);
 
   window.hubCalls = {
@@ -111,7 +111,7 @@
         const page = new URLSearchParams(location.search).get('name');
         return { link: { action: 'server', path: 'hub', view: own === 'wiki' && page ? 'page' : own, page } };
       }
-      const name = decodeURIComponent(location.pathname.replace(/^\/app\/?|\/$/g, ''));
+      const name = decodeURIComponent(location.pathname.replace(/^\/p\/?|\/$/g, ''));
       if (!name) return {};
       await list();
       const named = n => projects.find(x => x.path === n || x.path.endsWith('/' + n));
@@ -129,7 +129,7 @@
     },
     socketoffer: async () => ({ offered: false }),
     openurl: async p => open(p.url),
-    requestopen: async () => open('/hub/app/new/'),
+    requestopen: async () => open('/hub/p/new/'),
     baseinfo: async p => {
       const found = projects.find(x => x.path === p.server);
       return { remote: found ? found.url : '', local: false };
@@ -142,7 +142,7 @@
         // the address says which project is open, so it can be kept and passed on
         if (p.body && p.body.server && p.body.server !== shownProject) {
           shownProject = p.body.server;
-          if (!location.pathname.startsWith('/app/' + encoded(shownProject) + '/')) history.replaceState(null, '', '/app/' + encoded(shownProject));
+          if (!location.pathname.startsWith('/p/' + encoded(shownProject) + '/')) history.replaceState(null, '', '/p/' + encoded(shownProject));
         }
         return recent(p.body && p.body.server);
       }

@@ -53,7 +53,7 @@ func TestSkinMenus(t *testing.T) {
 		return string(out)
 	}
 	on := page("/f/p")
-	for _, want := range []string{"class='cm-hubrow'", "href='configmagic://hub.example/f/p/'", "href='/app/p/wiki?name=fr%2FIndex'"} {
+	for _, want := range []string{"class='cm-hubrow'", "href='configmagic://hub.example/f/p/'", "href='/p/p/wiki?name=fr%2FIndex'"} {
 		if !strings.Contains(on, want) {
 			t.Errorf("on a Hub: lacks %q", want)
 		}
@@ -62,7 +62,7 @@ func TestSkinMenus(t *testing.T) {
 		t.Error("on a Hub: a project's page is taken for the Hub's own, or TH1 failed")
 	}
 	// the trail: the Hub, the project in the app, these pages; and what the project is for
-	for _, want := range []string{"<a class='cm-brand' href='/hub/'>", "<a href='/app/p'>Projet p</a>", "<a href='/f/p/' aria-current='location'>Fossil UI</a>", "<details class='cm-about'>", "What &lt;it&gt; is for"} {
+	for _, want := range []string{"<a class='cm-brand' href='/hub/'>", "<a href='/p/p'>Projet p</a>", "<a href='/f/p/' aria-current='location'>Fossil UI</a>", "<details class='cm-about'>", "What &lt;it&gt; is for"} {
 		if !strings.Contains(on, want) {
 			t.Errorf("on a Hub: lacks %q", want)
 		}
@@ -75,7 +75,7 @@ func TestSkinMenus(t *testing.T) {
 	}
 	// the Hub's own project has Fossil's menu alone; the Hub's links are at the foot of the page
 	own := page("/hub/fossil", "CM_HUB=1", "CM_PROJECTS=public alpha")
-	if !strings.Contains(own, "cm-fossilmenu") || strings.Contains(own, "cm-hubsub' aria-label=") || strings.Contains(own, "href='/hub/'>Hub</a><a href='/app/'>") {
+	if !strings.Contains(own, "cm-fossilmenu") || strings.Contains(own, "cm-hubsub' aria-label=") || strings.Contains(own, "href='/hub/'>Hub</a><a href='/p/'>") {
 		t.Error("the Hub's own pages: a Hub menu on top, or no Fossil menu")
 	}
 	if p := page("/p"); strings.Contains(p, "cm-hubmark' hidden") || strings.Contains(p, "class='cm-hubrow'") {

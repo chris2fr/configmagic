@@ -69,12 +69,12 @@ func TestHubPaths(t *testing.T) {
 		handler.ServeHTTP(w, r)
 		return w
 	}
-	// /app/ installs as an application, with an icon
-	if w := ask("/app/manifest.webmanifest", "", ""); w.Code != 200 || !strings.Contains(w.Body.String(), `"display":"standalone"`) || !strings.Contains(w.Body.String(), `"src":"data:image/svg+xml;base64,`) {
+	// /p/ installs as an application, with an icon
+	if w := ask("/p/manifest.webmanifest", "", ""); w.Code != 200 || !strings.Contains(w.Body.String(), `"display":"standalone"`) || !strings.Contains(w.Body.String(), `"src":"data:image/svg+xml;base64,`) {
 		t.Errorf("manifest: %d %.200s", w.Code, w.Body)
 	}
 	// an app's "/admin/f/<project>" leads to the project's page, not to one that cannot load
-	for path, want := range map[string]string{"/admin/f/essai": "/app/essai/admin/", "/admin/f/nope": "/admin/"} {
+	for path, want := range map[string]string{"/admin/f/essai": "/p/essai/admin/", "/admin/f/nope": "/admin/"} {
 		if w := ask(path, "boss@example.org", ""); w.Code != 302 || w.Header().Get("Location") != want {
 			t.Errorf("%s: %d %q, want %q", path, w.Code, w.Header().Get("Location"), want)
 		}
@@ -114,9 +114,9 @@ func TestHubPaths(t *testing.T) {
 		return w
 	}
 	// the page where access is asked for stands in the same frame as the Hub's other pages
-	for path, title := range map[string]string{"/hub/app/access/": "Ask for access", "/hub/app/access/?lang=ar": "طلب الوصول"} {
+	for path, title := range map[string]string{"/hub/p/access/": "Ask for access", "/hub/p/access/?lang=ar": "طلب الوصول"} {
 		body := get(path, "new@example.org").Body.String()
-		for _, want := range []string{`<span data-i="title">` + title + `</span>`, `class="cm-tools"`, `class="hub-links"`, `href="/hub/app/access/?lang=fr"`, `href="/logout"`} {
+		for _, want := range []string{`<span data-i="title">` + title + `</span>`, `class="cm-tools"`, `class="hub-links"`, `href="/hub/p/access/?lang=fr"`, `href="/logout"`} {
 			if !strings.Contains(body, want) {
 				t.Errorf("%s lacks %s", path, want)
 			}
@@ -136,27 +136,27 @@ func TestHubPaths(t *testing.T) {
 		{"/hub-admin/access/", "boss@example.org", 302, "/hub/admin/access/"},
 		{"/hub/admin/", "new@example.org", 302, "/admin/"},
 		{"/hub/admin/", "", 401, ""},
-		{"/app/essai/admin/", "boss@example.org", 200, `<base href="/admin/">`},
-		{"/app/essai/admin/", "new@example.org", 302, "/hub/app/access/?project=essai"},
-		{"/app/nothing/admin/", "new@example.org", 302, "/hub/app/access/?project=nothing"},
-		{"/app/essai/admin/", "", 401, ""},
+		{"/p/essai/admin/", "boss@example.org", 200, `<base href="/admin/">`},
+		{"/p/essai/admin/", "new@example.org", 302, "/hub/p/access/?project=essai"},
+		{"/p/nothing/admin/", "new@example.org", 302, "/hub/p/access/?project=nothing"},
+		{"/p/essai/admin/", "", 401, ""},
 		// the list of projects, by kind, and what is asked about them
-		{"/hub/app/", "boss@example.org", 200, `href="/app/essai/admin/">Project Admin</a>`},
-		{"/hub/app/private/", "boss@example.org", 200, `href="/hub/app/public/"`},
-		{"/hub/app/private/", "", 401, ""},
-		{"/hub/app/public/", "", 200, ""},
-		{"/hub/app/access/", "new@example.org", 200, `<base href="/admin/">`},
-		{"/hub/app/access", "new@example.org", 200, `<base href="/admin/">`},
-		{"/hub/app/access/api/request/projects", "new@example.org", 200, `"projects":[]`},
-		{"/hub/app/access/nouveau", "new@example.org", 302, "/hub/app/new/"},
-		{"/hub/app/other", "boss@example.org", 404, ""},
-		{"/hub/app/requests/", "new@example.org", 200, "Your requests"},
-		{"/hub/app/requests/", "", 401, ""},
+		{"/hub/p/", "boss@example.org", 200, `href="/p/essai/admin/">Project Admin</a>`},
+		{"/hub/p/private/", "boss@example.org", 200, `href="/hub/p/public/"`},
+		{"/hub/p/private/", "", 401, ""},
+		{"/hub/p/public/", "", 200, ""},
+		{"/hub/p/access/", "new@example.org", 200, `<base href="/admin/">`},
+		{"/hub/p/access", "new@example.org", 200, `<base href="/admin/">`},
+		{"/hub/p/access/api/request/projects", "new@example.org", 200, `"projects":[]`},
+		{"/hub/p/access/nouveau", "new@example.org", 302, "/hub/p/new/"},
+		{"/hub/p/other", "boss@example.org", 404, ""},
+		{"/hub/p/requests/", "new@example.org", 200, "Your requests"},
+		{"/hub/p/requests/", "", 401, ""},
 		{"/admin/api/request/mine", "new@example.org", 200, `"requests":[]`},
 		{"/api/hub/request/mine", "new@example.org", 200, `"requests":[]`},
 		// the earlier addresses still lead to the new ones
-		{"/admin/permissions?project=essai", "new@example.org", 302, "/hub/app/access/?project=essai"},
-		{"/admin/permissions/new", "new@example.org", 302, "/hub/app/new/"},
+		{"/admin/permissions?project=essai", "new@example.org", 302, "/hub/p/access/?project=essai"},
+		{"/admin/permissions/new", "new@example.org", 302, "/hub/p/new/"},
 		{"/auth/connect?port=1234&state=" + strings.Repeat("a", 43) + "&challenge=" + strings.Repeat("a", 43) + "&name=pc", "boss@example.org", 200, `"/api/connect/allow"`},
 		{"/api/me", "boss@example.org", 200, `"email":"boss@example.org"`},
 		{"/api/me", "", 401, ""},
@@ -174,51 +174,51 @@ func TestHubPaths(t *testing.T) {
 		{"/api/hub/admins", "new@example.org", 403, ""},
 		{"/api/hub/whoami", "boss@example.org", 404, ""},
 		// downloads are handled in the project: the earlier address leads there
-		{"/app/essai/admin/downloads/", "boss@example.org", 302, "/app/essai/uv"},
+		{"/p/essai/admin/downloads/", "boss@example.org", 302, "/p/essai/uv"},
 		// the list of projects leads to the administration of those one administers
-		{"/app/", "boss@example.org", 302, "/hub/app/"},
-		{"/admin/essai", "boss@example.org", 302, "/app/essai/admin/"},
-		{"/admin/essai", "new@example.org", 302, "/app/essai/admin/"},
-		{"/admin/essai", "", 302, "/app/essai/admin/"},
+		{"/p/", "boss@example.org", 302, "/hub/p/"},
+		{"/admin/essai", "boss@example.org", 302, "/p/essai/admin/"},
+		{"/admin/essai", "new@example.org", 302, "/p/essai/admin/"},
+		{"/admin/essai", "", 302, "/p/essai/admin/"},
 		// earlier addresses lead to the present ones
 		// /admin/ is shorthand: it leads to the Hub's administration, or to one's projects
 		{"/admin/", "boss@example.org", 302, "/hub/admin/"},
-		{"/admin/", "new@example.org", 302, "/hub/app/"},
-		{"/app/essai/admin/access/", "boss@example.org", 200, `<base href="/admin/">`},
+		{"/admin/", "new@example.org", 302, "/hub/p/"},
+		{"/p/essai/admin/access/", "boss@example.org", 200, `<base href="/admin/">`},
 		{"/hub/admin/access/", "boss@example.org", 200, `<base href="/hub/admin/">`},
 		{"/hub/admin/settings/", "new@example.org", 302, "/admin/"},
 		{"/admin/", "", 401, ""},
-		{"/admin/p/essai", "boss@example.org", 302, "/app/essai/admin/"},
+		{"/admin/p/essai", "boss@example.org", 302, "/p/essai/admin/"},
 		{"/admin/api/whoami", "boss@example.org", 200, `"essai"`},
 		{"/admin/icon.svg", "boss@example.org", 200, "<svg"},
 		{"/admin", "boss@example.org", 301, ""},
-		{"/admin/app", "new@example.org", 302, "/hub/app/access/"},
+		{"/admin/app", "new@example.org", 302, "/hub/p/access/"},
 		{"/admin/api/request/projects", "new@example.org", 200, `"projects":[]`},
 		{"/admin/permissions/api/request/projects", "new@example.org", 200, `"projects":[]`},
 		{"/admin/api/request/who", "new@example.org", 200, `"admin":false`},
 		{"/admin/api/request/who", "boss@example.org", 200, `"admin":true`},
-		{"/access/?project=essai", "new@example.org", 307, "/hub/app/access/?project=essai"},
+		{"/access/?project=essai", "new@example.org", 307, "/hub/p/access/?project=essai"},
 		{"/", "boss@example.org", 302, "/hub/"},
-		{"/hub/", "boss@example.org", 200, `href="/hub/app/"`},
+		{"/hub/", "boss@example.org", 200, `href="/hub/p/"`},
 		{"/hub", "boss@example.org", 301, ""},
 		{"/hub/other", "boss@example.org", 404, ""},
 		{"/llms.txt", "", 200, "https://hub.example.org/.well-known/configmagic"},
 		{"/f/essai/home", "boss@example.org", 200, "boss@example.org"},
-		{"/f/essai/home", "stranger@example.org", 403, "https://hub.example.org/hub/app/access?project=essai"},
+		{"/f/essai/home", "stranger@example.org", 403, "https://hub.example.org/hub/p/access?project=essai"},
 		{"/essai/home", "boss@example.org", 404, ""},
-		{"/admin/p/essai/permissions", "boss@example.org", 302, "/app/essai/admin/"},
-		{"/admin/essai/permissions", "new@example.org", 302, "/hub/app/access/?project=essai"},
-		{"/admin/access", "new@example.org", 307, "/hub/app/access/"},
+		{"/admin/p/essai/permissions", "boss@example.org", 302, "/p/essai/admin/"},
+		{"/admin/essai/permissions", "new@example.org", 302, "/hub/p/access/?project=essai"},
+		{"/admin/access", "new@example.org", 307, "/hub/p/access/"},
 		{"/admin/api/whoami", "", 401, ""},
 		// the desktop's interface over the hub's projects
-		{"/hub/app/", "boss@example.org", 200, `href="/app/essai"`},
-		{"/app/essai", "boss@example.org", 200, `<script src="/app/hubapp.js"></script>`},
-		{"/app/hubapp.js", "boss@example.org", 200, "window.hubCalls"},
-		{"/app", "boss@example.org", 301, ""},
-		{"/app/.other", "boss@example.org", 404, ""},
-		{"/hub/app/", "", 200, `id="install"`},
-		{"/hub/app/?signin=1", "", 401, ""},
-		{"/app/essai", "", 401, ""},
+		{"/hub/p/", "boss@example.org", 200, `href="/p/essai"`},
+		{"/p/essai", "boss@example.org", 200, `<script src="/p/hubapp.js"></script>`},
+		{"/p/hubapp.js", "boss@example.org", 200, "window.hubCalls"},
+		{"/p", "boss@example.org", 301, ""},
+		{"/p/.other", "boss@example.org", 404, ""},
+		{"/hub/p/", "", 200, `id="install"`},
+		{"/hub/p/?signin=1", "", 401, ""},
+		{"/p/essai", "", 401, ""},
 		{"/hub/fossil", "boss@example.org", 302, "/hub/fossil/"},
 		{"/hub/fossil/wiki?name=Welcome", "new@example.org", 200, "Logged in as"},
 		{"/hub/fossil/wiki?name=Welcome", "", 401, ""},
@@ -232,7 +232,7 @@ func TestHubPaths(t *testing.T) {
 		{"/hub/uv", "boss@example.org", 200, `id="cm-hubbar"`},
 		{"/hub/files", "boss@example.org", 200, `id="cm-hubbar"`},
 		{"/hub/setup/", "boss@example.org", 302, "/hub/fossil/setup"},
-		{"/install/", "", 302, "/app/#install"},
+		{"/install/", "", 302, "/p/#install"},
 	} {
 		w := get(c.path, c.who)
 		if w.Code != c.code || !strings.Contains(w.Body.String(), c.holds) {
@@ -243,10 +243,10 @@ func TestHubPaths(t *testing.T) {
 	if w := get("/hub/", "boss@example.org"); strings.Contains(w.Body.String(), `href="/f/essai/"`) {
 		t.Error("/hub/ lists projects")
 	}
-	if w := get("/hub/app/private/", "boss@example.org"); w.Code != 200 || !strings.Contains(w.Body.String(), `<a href="/hub/app/private/" aria-current="page">Private</a>`) || !strings.Contains(w.Body.String(), `href="/app/essai"`) {
+	if w := get("/hub/p/private/", "boss@example.org"); w.Code != 200 || !strings.Contains(w.Body.String(), `<a href="/hub/p/private/" aria-current="page">Private</a>`) || !strings.Contains(w.Body.String(), `href="/p/essai"`) {
 		t.Errorf("private tab: %d %.300s", w.Code, w.Body.String())
 	}
-	if w := get("/hub/app/public/", "boss@example.org"); strings.Contains(w.Body.String(), `href="/app/essai"`) || !strings.Contains(w.Body.String(), "No project is open") {
+	if w := get("/hub/p/public/", "boss@example.org"); strings.Contains(w.Body.String(), `href="/p/essai"`) || !strings.Contains(w.Body.String(), "No project is open") {
 		t.Errorf("public tab: %.300s", w.Body.String())
 	}
 	followLinks(t, get, "boss@example.org")
@@ -290,7 +290,7 @@ func TestHubPaths(t *testing.T) {
 		}
 	}
 	// in a browser the list is the Hub's
-	if w := get("/public/", ""); w.Code != 302 || w.Header().Get("Location") != "/hub/app/public/" {
+	if w := get("/public/", ""); w.Code != 302 || w.Header().Get("Location") != "/hub/p/public/" {
 		t.Errorf("/public/ in a browser: %d %s", w.Code, w.Header().Get("Location"))
 	}
 }
@@ -352,23 +352,23 @@ func TestHubConsole(t *testing.T) {
 			t.Fatalf("%d, wanted %d holding %q\n%.400s", w.Code, code, holds, w.Body.String())
 		}
 	}
-	check(do("GET", "/app/essai/console", "boss@example.org", ""), 200, `<meta name="cm-project" content="essai">`)
+	check(do("GET", "/p/essai/console", "boss@example.org", ""), 200, `<meta name="cm-project" content="essai">`)
 	check(do("GET", "/hub/console", "boss@example.org", ""), 200, `<meta name="cm-project" content="hub">`)
-	check(do("GET", "/app/essai/console", "", ""), 401, "")
+	check(do("GET", "/p/essai/console", "", ""), 401, "")
 	// the console's views are Fossil's pages
-	check(do("GET", "/app/essai/console/tickets", "boss@example.org", ""), 302, "/f/essai/reportlist")
+	check(do("GET", "/p/essai/console/tickets", "boss@example.org", ""), 302, "/f/essai/reportlist")
 	check(do("GET", "/hub/console/branches", "boss@example.org", ""), 302, "/hub/fossil/brlist")
 	check(do("GET", "/hub/console/nothing", "boss@example.org", ""), 404, "")
 	// the earlier addresses lead there
-	check(do("GET", "/console/", "boss@example.org", ""), 302, "/hub/app/")
-	check(do("GET", "/console/essai", "boss@example.org", ""), 302, "/app/essai/console")
+	check(do("GET", "/console/", "boss@example.org", ""), 302, "/hub/p/")
+	check(do("GET", "/console/essai", "boss@example.org", ""), 302, "/p/essai/console")
 	check(do("GET", "/console/api/projects", "", ""), 401, "")
-	check(do("GET", "/console/api/projects", "boss@example.org", ""), 200, `"admin":"https://hub.example.org/app/essai/admin/"`)
+	check(do("GET", "/console/api/projects", "boss@example.org", ""), 200, `"admin":"https://hub.example.org/p/essai/admin/"`)
 	check(do("POST", "/console/api/open", "boss@example.org", `{"project":"essai","area":"shared"}`), 200, "")
 	check(do("POST", "/console/api/save", "boss@example.org", `{"project":"essai","area":"shared","path":"note.txt","text":"one","base":""}`), 200, "")
 	check(do("GET", "/console/api/files?project=essai&area=shared", "boss@example.org", ""), 200, "note.txt")
-	check(do("GET", "/admin/api/whoami", "boss@example.org", ""), 200, `"essai":"https://hub.example.org/app/essai/console"`)
-	check(do("GET", "/hub/app/", "boss@example.org", ""), 200, `href="/app/essai/console">Console</a>`)
+	check(do("GET", "/admin/api/whoami", "boss@example.org", ""), 200, `"essai":"https://hub.example.org/p/essai/console"`)
+	check(do("GET", "/hub/p/", "boss@example.org", ""), 200, `href="/p/essai/console">Console</a>`)
 }
 
 // Projects in the root folder are at /f/<name>; a new one is asked for, made and then opened.
@@ -419,7 +419,7 @@ func TestHubRootFolderAndNewProject(t *testing.T) {
 		}
 	}
 	const ask = "/admin/api/request/new-project"
-	check(do("GET", "/hub/app/new/", "new@example.org", ""), 200, `<base href="/admin/">`)
+	check(do("GET", "/hub/p/new/", "new@example.org", ""), 200, `<base href="/admin/">`)
 	check(do("POST", ask, "new@example.org", `{"name":"admin","visibility":"private"}`), 400, "reserved")
 	check(do("POST", ask, "new@example.org", `{"name":"garage","description":"Le garage","visibility":"private","template":"servers","lang":"fr"}`), 200, `"accepted":false`)
 	check(do("POST", ask, "other@example.org", `{"name":"garage","description":"Le garage","visibility":"private"}`), 409, "taken")
@@ -450,11 +450,11 @@ func TestHubRootFolderAndNewProject(t *testing.T) {
 	if err != nil || !strings.Contains(string(out), "header=1") || !strings.Contains(string(out), "email-url=https://hub.example.org/f/acme.prod_1") || !strings.Contains(string(out), "index-page=/wiki?name=index") || !strings.Contains(string(out), "project-description=Les serveurs") || !strings.Contains(string(out), "été") {
 		t.Errorf("repository: %v %s", err, out)
 	}
-	check(do("GET", "/hub/app/private/", "boss@example.org", ""), 200, `href="/app/atelier"`)
+	check(do("GET", "/hub/p/private/", "boss@example.org", ""), 200, `href="/p/atelier"`)
 	check(do("GET", "/f/atelier/wiki?name=index", "boss@example.org", ""), 200, `<base href="https://hub.example.org/f/atelier/wiki`)
 	check(do("GET", "/f/fossil/atelier/home", "stranger@example.org", ""), 403, "")
-	check(do("GET", "/app/atelier/admin/", "boss@example.org", ""), 200, `<base href="/admin/">`)
-	for path, to := range map[string]string{"/admin/p/atelier": "/app/atelier/admin/", "/admin/permissions/nouveau?project=abc": "/hub/app/new/?project=abc", "/admin/permissions/new?project=abc": "/hub/app/new/?project=abc"} {
+	check(do("GET", "/p/atelier/admin/", "boss@example.org", ""), 200, `<base href="/admin/">`)
+	for path, to := range map[string]string{"/admin/p/atelier": "/p/atelier/admin/", "/admin/permissions/nouveau?project=abc": "/hub/p/new/?project=abc", "/admin/permissions/new?project=abc": "/hub/p/new/?project=abc"} {
 		if w := do("GET", path, "boss@example.org", ""); w.Code != 302 || w.Header().Get("Location") != to {
 			t.Fatalf("%s: %d %s", path, w.Code, w.Header().Get("Location"))
 		}
@@ -577,13 +577,13 @@ func followLinks(t *testing.T, get func(path, who string) *httptest.ResponseReco
 	if who == "" && get("/hub/", "").Code != http.StatusOK {
 		return // nothing public: a visitor is asked to sign in
 	}
-	for _, want := range []string{map[bool]string{true: "/hub/app/public/", false: "/hub/app/"}[who == ""]} {
+	for _, want := range []string{map[bool]string{true: "/hub/p/public/", false: "/hub/p/"}[who == ""]} {
 		if _, ok := seen[want]; !ok {
 			t.Errorf("%q: nothing links %s", who, want)
 		}
 	}
 	if who == "boss@example.org" {
-		for want, depth := range map[string]int{"/hub/app/": 1, "/hub/app/access/": 2, "/hub/app/requests/": 2, "/app/essai": 2, "/app/essai/admin/": 2, "/hub/admin/": 1} {
+		for want, depth := range map[string]int{"/hub/p/": 1, "/hub/p/access/": 2, "/hub/p/requests/": 2, "/p/essai": 2, "/p/essai/admin/": 2, "/hub/admin/": 1} {
 			if d, ok := seen[want]; !ok || d > depth {
 				t.Errorf("%s is %d clicks away (linked: %v), wanted %d", want, d, ok, depth)
 			}

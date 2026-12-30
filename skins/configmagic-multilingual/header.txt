@@ -117,7 +117,7 @@
       set cm_word "Project"
       if {$lang eq "fr"} { set cm_word "Projet" }
       if {$lang eq "ar"} { set cm_word "مشروع" }
-      html "Configmagic Hub</a><span aria-hidden='true'>&#8250;</span><a href='/app/[htmlize $cm_id]'>$cm_word [htmlize $cm_id]</a><span aria-hidden='true'>&#8250;</span><a href='[htmlize $home]/' aria-current='location'>Fossil UI</a></span>"
+      html "Configmagic Hub</a><span aria-hidden='true'>&#8250;</span><a href='/p/[htmlize $cm_id]'>$cm_word [htmlize $cm_id]</a><span aria-hidden='true'>&#8250;</span><a href='[htmlize $home]/' aria-current='location'>Fossil UI</a></span>"
     } elseif {$cm_own} {
       html "Configmagic Hub</a><span aria-hidden='true'>&#8250;</span><a href='/hub/fossil/' aria-current='location'>Fossil UI</a></span>"
     } else {
@@ -130,7 +130,7 @@
     } elseif {[hascap C]} {
       # everything at the top leads to the web app, where the project has one
       set cm_chat "$home/chat"
-      if {[string first /f/ $home] == 0} { set cm_chat "/app/[string range $home 3 end]/chat" }
+      if {[string first /f/ $home] == 0} { set cm_chat "/p/[string range $home 3 end]/chat" }
       html "<a class='cm-hubchat' href='[htmlize $cm_chat]'>💬 [htmlize $t_chat]</a>"
     }
   </th1><details class="cm-lang lang-switch"><summary title="$<t_langs>" aria-label="$<t_langs>"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5.5h11M8 3v2.5M11.5 5.5C10.5 10 7 13.5 3 15M5.5 9c1.5 2.8 3.8 4.8 6.5 6"/><path d="M12 21l4.5-10L21 21M13.6 17.5h5.8"/></svg></summary><div class="cm-menu"><a href="?lang=fr" lang="fr" hreflang="fr">Français</a><a href="?lang=en" lang="en" hreflang="en">English</a><a href="?lang=ar" lang="ar" hreflang="ar">العربية</a></div></details></div></div>
@@ -167,7 +167,7 @@
   # A Hub serves its projects under /f/. Fossil's getParameter must not be asked twice for server
   # variables that exist: it does not keep the name it cached, and a later one gets its value.
   if {[string first /f/ $home] == 0 && [getParameter CM_HUB ""] eq ""} {
-        set cm_to "/app/[string range $home 3 end]"
+        set cm_to "/p/[string range $home 3 end]"
         foreach {cm_page cm_view} {wiki wiki wcontent wiki tkt tickets ticket tickets reportlist tickets rptview tickets forum forum chat chat dir files file files timeline history uvlist uv} {
           if {[string match "$cm_page*" $current_page]} { set cm_to "$cm_to/$cm_view" ; break }
         }
@@ -192,7 +192,7 @@
         set cm_u [string range $baseurl [expr {[string first // $baseurl] + 2}] end]
         # the web app's own menu for a project, with these pages marked as its "Fossil UI"; Fossil's
         # menu comes under it. The way out is the cross, which asks before leaving.
-        set cm_app "/app/[string range $home 3 end]"
+        set cm_app "/p/[string range $home 3 end]"
         html "<nav class='cm-hubrow' aria-label='Configmagic'><a href='[htmlize $cm_app]' title='$t_home' aria-label='$t_home'>&#8962;</a>"
         foreach {cm_cap cm_view cm_label} [list r tickets $t_tickets j wiki $t_wiki 2 forum $t_forum o uv $t_downloads o files $cm_versioned o history $t_timeline o branches $t_branches o tags $t_tags] {
           # the section of the page being read leads to that same page there
@@ -200,7 +200,7 @@
           if {$cm_to eq $cm_at || [string match "$cm_at?*" $cm_to]} { set cm_at $cm_to }
           if {[hascap $cm_cap]} { html "<a href='[htmlize $cm_at]'>$cm_label</a>" }
         }
-        html "<a class='active' aria-current='page' href='$home/home'>Fossil UI</a><span class='cm-open'><a href='configmagic://[htmlize $cm_u]/'>$cm_local</a><a class='cm-close' href='/hub/app/' data-ask='$cm_ask' title='$cm_close' aria-label='$cm_close'>&#10005;</a></span></nav>"
+        html "<a class='active' aria-current='page' href='$home/home'>Fossil UI</a><span class='cm-open'><a href='configmagic://[htmlize $cm_u]/'>$cm_local</a><a class='cm-close' href='/hub/p/' data-ask='$cm_ask' title='$cm_close' aria-label='$cm_close'>&#10005;</a></span></nav>"
   }
 </th1>
 <nav class="mainmenu cm-line" aria-label="$<t_menu>">

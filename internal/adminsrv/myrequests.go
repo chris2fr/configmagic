@@ -68,7 +68,7 @@ var mineWords = map[string]map[string]string{
 	"ar": {"title": "طلباتك", "access": "الوصول إلى", "project": "مشروع جديد", mineWaiting: "قيد الانتظار", mineAccept: "مقبول", mineRefused: "مرفوض", mineFailed: "تعذّر إنشاؤه", "none": "لم تطلب شيئًا بعد.", "ask": "طلب الوصول", "new": "إنشاء مشروع", "all": "كل المشاريع"},
 }
 
-// myRequestsPage is /hub/app/requests/.
+// myRequestsPage is /hub/p/requests/.
 func (s *Server) myRequestsPage(w http.ResponseWriter, r *http.Request, email string) {
 	lang := pagestyle.LangFor(w, r)
 	t := mineWords[lang]
@@ -76,7 +76,7 @@ func (s *Server) myRequestsPage(w http.ResponseWriter, r *http.Request, email st
 		t = mineWords["en"]
 	}
 	var b strings.Builder
-	b.WriteString(s.hubMenu("/hub/app/requests/", email, lang))
+	b.WriteString(s.hubMenu("/hub/p/requests/", email, lang))
 	list := s.myRequests(email)
 	if len(list) == 0 {
 		b.WriteString(`<p>` + t["none"] + `</p>`)
@@ -85,19 +85,19 @@ func (s *Server) myRequestsPage(w http.ResponseWriter, r *http.Request, email st
 		for _, q := range list {
 			name := html.EscapeString(q.Name)
 			if q.State == mineAccept && s.isProject(s.fullName(q.Name)) {
-				name = `<a href="/app/` + name + `">` + name + `</a>`
+				name = `<a href="/p/` + name + `">` + name + `</a>`
 			}
 			date, _, _ := strings.Cut(q.Date, "T")
 			b.WriteString(`<li>` + t[q.Kind] + ` <b>` + name + `</b> · ` + t[q.State] + ` <small>` + html.EscapeString(date) + `</small></li>`)
 		}
 		b.WriteString(`</ul>`)
 	}
-	b.WriteString(`<p><a href="/hub/app/access/">` + t["ask"] + `</a>`)
+	b.WriteString(`<p><a href="/hub/p/access/">` + t["ask"] + `</a>`)
 	if s.mayCreateProjects() {
-		b.WriteString(` · <a href="/hub/app/new/">` + t["new"] + `</a>`)
+		b.WriteString(` · <a href="/hub/p/new/">` + t["new"] + `</a>`)
 	}
-	b.WriteString(` · <a href="/hub/app/">` + t["all"] + `</a></p>`)
+	b.WriteString(` · <a href="/hub/p/">` + t["all"] + `</a></p>`)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
-	_, _ = w.Write([]byte(pagestyle.PageFor(r, lang, t["title"], b.String(), pagestyle.Account{Email: email, SignIn: "/hub/app/requests/"})))
+	_, _ = w.Write([]byte(pagestyle.PageFor(r, lang, t["title"], b.String(), pagestyle.Account{Email: email, SignIn: "/hub/p/requests/"})))
 }

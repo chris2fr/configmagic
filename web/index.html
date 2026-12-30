@@ -686,7 +686,7 @@ const desktopCalls = {
   setting: (A, p, post) => post ? A.SetSetting(p.group, p.name, p.value) : A.Setting(p.group, p.name),
 };
 async function api(path, params = {}, post = false) {
-  // served by the hub at /app/ (hubapp.js): the hub answers, about its own projects only
+  // served by the hub at /p/ (hubapp.js): the hub answers, about its own projects only
   if (window.hubCalls) {
     if (!window.hubCalls[path]) throw new Error(t('This needs Configmagic on your computer.'));
     return window.hubCalls[path](params, post);
@@ -2832,7 +2832,7 @@ if (window.runtime && window.runtime.EventsOn) window.runtime.EventsOn('askclose
 $('close-no').onclick = () => $('close-ask').close();
 $('close-yes').onclick = () => {
   $('close-ask').close();
-  if (window.hubCalls) location.assign('/hub/app/'); else if (myWindow) bound.CloseWindow(); else showHome();
+  if (window.hubCalls) location.assign('/hub/p/'); else if (myWindow) bound.CloseWindow(); else showHome();
 };
 // The desktop gives each project a window of its own; the browser stays in its one page. In the
 // main window a project is opened elsewhere, and in a project's window another project is.
@@ -2879,7 +2879,7 @@ $('ptitle').onclick = () => {
 // at once.
 function gearItems() {
   const remote = (base && base.remote) || '', at = projectAdminAt(remote), items = [];
-  // the Hub's /app/ has no settings window of its own
+  // the Hub's /p/ has no settings window of its own
   if ($('psettings') && !window.hubCalls) items.push(['Project Settings', () => projectSettings('project')]);
   // in the Hub's own app the page is on the same site: go there, and its links lead back
   if (at && base.can && base.can.admin) items.push(['Project Admin', () => window.hubCalls ? location.assign(at) : $('pstab-hub') ? projectSettings('hub') : openURL(at)]);
@@ -2900,7 +2900,7 @@ $('tab-settings').onclick = () => {
     b.lang = l; b.setAttribute('aria-pressed', String(l === lang));
     return b;
   }));
-  // outside the title bar, which the Hub's /app/ clips
+  // outside the title bar, which the Hub's /p/ clips
   const at = $('tab-settings').getBoundingClientRect(), rtl = document.documentElement.dir === 'rtl';
   menu.style.top = (at.bottom + 4) + 'px';
   menu.style[rtl ? 'left' : 'right'] = Math.max(4, rtl ? at.left : document.documentElement.clientWidth - at.right) + 'px';
@@ -3121,7 +3121,7 @@ const ACTIONS = {
   'theme-system': () => setTheme('system'), 'theme-light': () => setTheme('light'), 'theme-dark': () => setTheme('dark'),
   docs: () => openURL(SITE + lang + '/'), sites: () => openURL(SITE + lang + '/sites/'),
   'site-admin': async () => { let u = ''; try { u = (await api('prefs')).admin_site || ''; } catch (e) {} openURL(/^https:\/\//.test(u) ? u : hubAt() + '/admin/'); },
-  'site-www': () => openURL(hubAt() + '/www/'), 'site-public': () => openURL(hubAt() + '/public/'), 'site-fossil': () => myWindow ? bound.OpenMain() : window.hubCalls ? location.assign('/hub/app/') : showHome(),  'site-access': () => openRequests('rq-project'), 'site-editor': () => openURL('https://resdigita.com/'), 'site-new': () => openURL('https://configmagic.com/admin/permissions/new'), 'site-project': () => openURL('https://configmagic.configmagic.com/'), source: () => openURL(SRC),
+  'site-www': () => openURL(hubAt() + '/www/'), 'site-public': () => openURL(hubAt() + '/public/'), 'site-fossil': () => myWindow ? bound.OpenMain() : window.hubCalls ? location.assign('/hub/p/') : showHome(),  'site-access': () => openRequests('rq-project'), 'site-editor': () => openURL('https://resdigita.com/'), 'site-new': () => openURL('https://configmagic.com/admin/permissions/new'), 'site-project': () => openURL('https://configmagic.configmagic.com/'), source: () => openURL(SRC),
 };
 const doAction = a => guard(async () => { if (ACTIONS[a]) await ACTIONS[a](); })();
 function setTheme(v) { localStorage.setItem('cm_theme', v); applyTheme(v); }
@@ -3387,7 +3387,7 @@ function projectCard({ id, folder, title, about, tip, open, cls, foot }) {
 function hubProject(p, ask) {
   const web = () => openURL(p.url);
   // in the browser a project opens in a tab of its own: the list stays where it is
-  const tab = () => window.open('/app/' + p.path.split('/').map(encodeURIComponent).join('/'), '_blank', 'noopener');
+  const tab = () => window.open('/p/' + p.path.split('/').map(encodeURIComponent).join('/'), '_blank', 'noopener');
   const open = ask ? () => openURL(cloneBase.replace(/\/f\/?$/, '') .replace(/\/$/, '') + '/admin/permissions?project=' + encodeURIComponent(p.path))
     : window.hubCalls ? tab : !signedIn ? web : p.local ? () => select(p.local) : () => selectServer(p.path);
   const foot = [];
@@ -3696,7 +3696,7 @@ async function openStartLink() { try {
     return;
   }
   if (l.group) return select(l.group); // already here: open it
-  if (l.action === 'server') { // the hub's /app/<project>, and its own /hub/<view>
+  if (l.action === 'server') { // the hub's /p/<project>, and its own /hub/<view>
     await loadServerProjects();
     if (l.view && (windows || l.view !== 'chat')) wantView = l.view === 'page' ? [{ p: 'wiki' }, { p: 'page', name: l.page }] : [{ p: l.view }];
     await selectServer(l.path);

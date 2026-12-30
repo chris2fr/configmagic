@@ -48,10 +48,10 @@ func TestMyOrder(t *testing.T) {
 	if d := s.projectDates("sviatlana", "boss@example.org"); d[0] == "" || d[2] == "" || d[1] != "" {
 		t.Errorf("dates: %q", d)
 	}
-	r := httptest.NewRequest("GET", "/hub/app/?sort=changed&group=0", nil)
+	r := httptest.NewRequest("GET", "/hub/p/?sort=changed&group=0", nil)
 	w := httptest.NewRecorder()
 	rememberLayout(w, r)
-	next := httptest.NewRequest("GET", "/hub/app/", nil)
+	next := httptest.NewRequest("GET", "/hub/p/", nil)
 	next.AddCookie(w.Result().Cookies()[0])
 	if l := layoutOf(next); l.sort != "changed" || l.grouped {
 		t.Errorf("remembered: %+v", l)

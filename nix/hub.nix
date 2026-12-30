@@ -1,4 +1,4 @@
-# Configmagic Hub (`configmagic-hub`) : projets (/f/), pages du hub (/hub/), application (/app/), administration et demandes d'accès (/admin), console (/console), projets publics (/public) et site (/www) à une seule adresse.
+# Configmagic Hub (`configmagic-hub`) : projets (/f/), pages du hub (/hub/), application (/p/), administration et demandes d'accès (/admin), console (/console), projets publics (/public) et site (/www) à une seule adresse.
 # Caddy (TLS) -> configmagic-hub sur 127.0.0.1 : le hub connecte les personnes lui-même, sans relais d'authentification devant lui.
 # Trois manières d'être reconnu, toutes vérifiées par le hub ; aucun en-tête d'identité n'est cru :
 #   - navigateur : connexion OpenID Connect du hub (/auth/...), session dans un cookie signé ;

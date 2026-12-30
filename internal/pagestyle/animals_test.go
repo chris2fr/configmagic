@@ -15,7 +15,7 @@ func TestAnimals(t *testing.T) {
 			t.Errorf("%s is not the documentation's drawing", name)
 		}
 	}
-	for path, name := range map[string]string{"/hub/": Ladybug, "/hub/app/": Cat, "/hub/app/private/": Cat, "/hub/app/requests/": Mouse, "/hub/admin/": Dog, "/f/x/home": ""} {
+	for path, name := range map[string]string{"/hub/": Ladybug, "/hub/p/": Cat, "/hub/p/private/": Cat, "/hub/p/requests/": Mouse, "/hub/admin/": Dog, "/f/x/home": ""} {
 		page := Page("h", path, "en", "t", "")
 		if animalFor(path) != name || strings.Count(page, `class="cm-animal"`) != map[bool]int{true: 0, false: 1}[name == ""] {
 			t.Errorf("%s: %q, wanted %q", path, animalFor(path), name)

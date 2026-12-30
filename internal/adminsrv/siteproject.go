@@ -403,7 +403,7 @@ func (s *Server) sitePage(w http.ResponseWriter, r *http.Request, c *siteCache, 
 	} else if t != nil {
 		data := siteData{Lang: shown, Email: email}
 		for _, p := range list {
-			data.Projects = append(data.Projects, pageProject{s.urlName(p.Name), p.Description, p.Visibility, p.Role, "/app/" + (&url.URL{Path: s.urlName(p.Name)}).EscapedPath()})
+			data.Projects = append(data.Projects, pageProject{s.urlName(p.Name), p.Description, p.Visibility, p.Role, "/p/" + (&url.URL{Path: s.urlName(p.Name)}).EscapedPath()})
 		}
 		var err error
 		if title, body, err = execute(t, data); err != nil {
@@ -530,7 +530,7 @@ func (s *Server) siteFooter(lang, base, email string, has func(string) bool) str
 		}
 	}
 	mine = append(mine, link("https://github.com/chris2fr/configmagic", githubMark+w[3]))
-	hub := []string{link("/hub/", w[4]), link("/hub/app/public/", w[5])}
+	hub := []string{link("/hub/", w[4]), link("/hub/p/public/", w[5])}
 	if p := s.hubProject(); p != "" && (email != "" || s.visibility(p) == Public) {
 		hub = append(hub, link(HubUI+"/", "Hub Fossil UI"))
 	}

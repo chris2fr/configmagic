@@ -367,7 +367,7 @@ func (s *Server) hubProjectRoutes(mux *http.ServeMux, bin string) {
 		mux.HandleFunc("/hub/"+view, s.hubOwnPage(view))
 		mux.HandleFunc("/hub/"+view+"/{$}", s.hubOwnPage(view))
 	}
-	install := func(w http.ResponseWriter, r *http.Request) { forward(w, r, "/hub/app/#install") }
+	install := func(w http.ResponseWriter, r *http.Request) { forward(w, r, "/hub/p/#install") }
 	mux.HandleFunc("/install", install)
 	mux.HandleFunc("/install/{$}", install)
 }

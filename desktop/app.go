@@ -396,7 +396,7 @@ func mayOpen(u, admin string) bool {
 	// its own wiki, tickets, forum and chat
 	if strings.HasPrefix(admin, "https://") {
 		hub := strings.TrimSuffix(strings.TrimSuffix(admin, "/"), "/admin")
-		allowed = append(allowed, admin, hub+"/app/", hub+"/hub/", hub+"/www/", hub+"/admin/", hub+"/console/", hub+"/public/")
+		allowed = append(allowed, admin, hub+"/p/", hub+"/app/", hub+"/hub/", hub+"/www/", hub+"/admin/", hub+"/console/", hub+"/public/")
 	}
 	for _, ok := range allowed {
 		if strings.HasPrefix(u, ok) {

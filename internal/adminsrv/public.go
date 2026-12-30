@@ -17,7 +17,7 @@ import (
 )
 
 // PublicPrefix is where the hub shows the published projects, read only. An earlier address:
-// the list is at /hub/app/public/, and /f/<id>/ is read by anyone when a project is public.
+// the list is at /hub/p/public/, and /f/<id>/ is read by anyone when a project is public.
 const PublicPrefix = "/public"
 
 // publicRefused are Fossil's pages that sign in or administer: none has a place here.

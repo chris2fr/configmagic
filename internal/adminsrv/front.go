@@ -304,7 +304,7 @@ func (s *Server) frontHomePage(w http.ResponseWriter, r *http.Request, email str
 		if words == nil {
 			words = homeWords["en"]
 		}
-		// the Hub's own links, the installed app, then the projects as /hub/app/ lists them
+		// the Hub's own links, the installed app, then the projects as /hub/p/ lists them
 		body = s.hubMenu("/hub/", email, lang)
 		if email == "" {
 			body += `<p><a class="big" href="/?signin=1">` + words["signin"] + `</a></p>`
@@ -325,17 +325,17 @@ func (s *Server) frontHomePage(w http.ResponseWriter, r *http.Request, email str
 }
 
 // waysIn is what /hub/ and the website's front page offer this person. The projects
-// themselves are listed on one page only, /hub/app/.
+// themselves are listed on one page only, /hub/p/.
 func (s *Server) waysIn(lang, email string) string {
 	words := homeWords[lang]
 	if words == nil {
 		words = homeWords["en"]
 	}
 	var b strings.Builder
-	at, label := "/hub/app/", words["projects"]
+	at, label := "/hub/p/", words["projects"]
 	if email == "" {
 		b.WriteString(`<p><a class="big" href="/?signin=1">` + words["signin"] + `</a></p>`)
-		at, label = "/hub/app/public/", words["h"+Public]
+		at, label = "/hub/p/public/", words["h"+Public]
 		b.WriteString(`<p><a href="` + at + `">` + label + `</a></p>`)
 	} else {
 		b.WriteString(`<p><a class="big" href="` + at + `">` + label + `</a></p>`)
@@ -417,7 +417,7 @@ func byKind(email string, list []DirectoryEntry, asked string) (map[string][]Dir
 	return of, tabs, tab
 }
 
-const hubTabs = "/hub/app/"
+const hubTabs = "/hub/p/"
 
 // kindTabs is the row of tabs, and the line saying what the open one holds.
 func kindTabs(words map[string]string, tabs []string, tab, at string) string {

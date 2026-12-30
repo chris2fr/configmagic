@@ -10,14 +10,14 @@ import (
 	"github.com/chris2fr/configmagic/internal/auth"
 )
 
-// The console works on one project at a time, so its page is under it: /app/<id>/console,
+// The console works on one project at a time, so its page is under it: /p/<id>/console,
 // and /hub/console for the Hub's own. Its API stays at /console/api/.
 
 func (s *Server) consolePath(name string) string {
 	if name == s.hubProject() {
 		return "/hub/console"
 	}
-	return "/app/" + (&url.URL{Path: name}).EscapedPath() + "/console"
+	return "/p/" + (&url.URL{Path: name}).EscapedPath() + "/console"
 }
 
 // consolePage serves the console's page for one project, to somebody signed in; what they
@@ -51,7 +51,7 @@ func (s *Server) earlierConsole(next http.Handler) http.Handler {
 		if r.Method == http.MethodGet {
 			name := strings.Trim(strings.TrimPrefix(r.URL.Path, "/console/"), "/")
 			if name == "" {
-				forward(w, r, "/hub/app/")
+				forward(w, r, "/hub/p/")
 				return
 			}
 			if projectPage("/"+name) && s.isProject(name) {
@@ -64,7 +64,7 @@ func (s *Server) earlierConsole(next http.Handler) http.Handler {
 }
 
 // consoleView is Fossil's page for one of the console's views: the console links to them,
-// and /app/<id>/console/<view> leads there.
+// and /p/<id>/console/<view> leads there.
 func consoleView(view string) (string, bool) {
 	page, ok := hubPages[view]
 	return page, ok && view != "chat"

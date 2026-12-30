@@ -69,11 +69,11 @@ func Animal(name string) string {
 // animalFor picks by what the page at path is for; "" for a page that has none, or has all.
 func animalFor(path string) string {
 	switch {
-	case strings.HasPrefix(path, "/hub/app/requests"), strings.HasPrefix(path, "/hub/app/access"), strings.HasPrefix(path, "/hub/app/new"):
+	case strings.HasPrefix(path, "/hub/p/requests"), strings.HasPrefix(path, "/hub/p/access"), strings.HasPrefix(path, "/hub/p/new"):
 		return Mouse
 	case strings.HasPrefix(path, "/hub/admin"), strings.HasPrefix(path, "/admin"):
 		return Dog
-	case strings.HasPrefix(path, "/hub/app"), strings.HasPrefix(path, "/app/"):
+	case strings.HasPrefix(path, "/hub/p"), strings.HasPrefix(path, "/p/"):
 		return Cat
 	case path == "/hub/" || path == "/":
 		return Ladybug

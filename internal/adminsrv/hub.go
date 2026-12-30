@@ -20,7 +20,7 @@ import (
 // Configmagic Hub: every part of the server behind one address. The front door answers at the
 // root (the list of projects) and Fossil itself at /f/<project>/; the administration site,
 // with the requests for access, is under /admin/ (one project: /admin/p/<project>, asking:
-// /hub/app/access/); the console, where it is turned on, at /app/<project>/console. One sign-in
+// /hub/p/access/); the console, where it is turned on, at /p/<project>/console. One sign-in
 // covers them all.
 
 // FossilPrefix is where the hub serves the projects themselves.
@@ -77,9 +77,9 @@ func (s *Server) HubHandler(console http.Handler) (http.Handler, error) {
 		switch p := r.URL.Path; {
 		// the earlier addresses of the two request pages, which installed programs still open
 		case p == "/app" || p == "/app/" || p == "/permissions" || p == "/permissions/":
-			to("/hub/app/access/", http.StatusFound)(w, r)
+			to("/hub/p/access/", http.StatusFound)(w, r)
 		case p == "/app/new" || p == "/permissions/new" || p == "/permissions/nouveau":
-			to("/hub/app/new/", http.StatusFound)(w, r)
+			to("/hub/p/new/", http.StatusFound)(w, r)
 		case p == "/api/request" || strings.HasPrefix(p, "/api/request/"):
 			requests.ServeHTTP(w, r)
 		case strings.HasPrefix(p, "/permissions/api/request"):
@@ -109,8 +109,13 @@ func (s *Server) HubHandler(console http.Handler) (http.Handler, error) {
 	mux.HandleFunc("/hub-admin/", func(w http.ResponseWriter, r *http.Request) { // its address while being built
 		forward(w, r, "/hub/admin/"+strings.TrimPrefix(r.URL.EscapedPath(), "/hub-admin/"))
 	})
-	mux.HandleFunc("/app/", s.appOrAdmin(inner, console))
-	mux.HandleFunc("/app", to("/app/", http.StatusMovedPermanently))
+	mux.HandleFunc("/p/", s.appOrAdmin(inner, console))
+	mux.HandleFunc("/p", to("/p/", http.StatusMovedPermanently))
+	// the addresses these pages had while they were called the app's
+	mux.HandleFunc("/app", to("/p/", http.StatusPermanentRedirect))
+	mux.HandleFunc("/app/", movedFrom("/app/", "/p/"))
+	mux.HandleFunc("/hub/app", to("/hub/p/", http.StatusPermanentRedirect))
+	mux.HandleFunc("/hub/app/", movedFrom("/hub/app/", "/hub/p/"))
 	if console != nil {
 		mux.Handle("/console/", s.earlierConsole(s.hubSection("/console", console, projectPageOrRoot, nil)))
 		if s.hubProject() != "" {
@@ -120,8 +125,8 @@ func (s *Server) HubHandler(console http.Handler) (http.Handler, error) {
 		mux.HandleFunc("/console", to("/console/", http.StatusMovedPermanently))
 	}
 	// shorter and earlier addresses of the same pages
-	for from, at := range map[string]string{"/access": "/hub/app/access/", "/access/{$}": "/hub/app/access/", "/access/new": "/hub/app/new/", "/access/nouveau": "/hub/app/new/",
-		"/permissions": "/hub/app/access/", "/permissions/{$}": "/hub/app/access/", "/admin/access": "/hub/app/access/", "/admin/access/{$}": "/hub/app/access/", "/admin/access/new": "/hub/app/new/"} {
+	for from, at := range map[string]string{"/access": "/hub/p/access/", "/access/{$}": "/hub/p/access/", "/access/new": "/hub/p/new/", "/access/nouveau": "/hub/p/new/",
+		"/permissions": "/hub/p/access/", "/permissions/{$}": "/hub/p/access/", "/admin/access": "/hub/p/access/", "/admin/access/{$}": "/hub/p/access/", "/admin/access/new": "/hub/p/new/"} {
 		mux.HandleFunc(from, to(at, http.StatusTemporaryRedirect))
 	}
 	bin, err := core.FossilPath()
@@ -132,14 +137,14 @@ func (s *Server) HubHandler(console http.Handler) (http.Handler, error) {
 	public := s.publicHandler(bin)
 	mux.HandleFunc(PublicPrefix+"/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == PublicPrefix+"/" && browses(r) {
-			forward(w, r, "/hub/app/public/")
+			forward(w, r, "/hub/p/public/")
 			return
 		}
 		public.ServeHTTP(w, r)
 	})
 	mux.HandleFunc(PublicPrefix, to(PublicPrefix+"/", http.StatusMovedPermanently))
-	mux.HandleFunc("/hub/app/", s.hubApps(requests))
-	mux.HandleFunc("/hub/app", to("/hub/app/", http.StatusMovedPermanently))
+	mux.HandleFunc("/hub/p/", s.hubApps(requests))
+	mux.HandleFunc("/hub/p", to("/hub/p/", http.StatusMovedPermanently))
 	mux.Handle("/www/", s.wwwRoot())
 	mux.HandleFunc("/static/", s.siteStatic)
 	mux.HandleFunc("/www", to("/www/", http.StatusMovedPermanently))
@@ -166,18 +171,18 @@ func (s *Server) HubHandler(console http.Handler) (http.Handler, error) {
 	return branded(s.cfg.Brand, friendly404(s.notFound, s.apiAddresses(console != nil, mux))), nil
 }
 
-// hubApps is /hub/app/: the projects, by kind, and what is asked about them.
+// hubApps is /hub/p/: the projects, by kind, and what is asked about them.
 //
-//	/hub/app/                             the projects
-//	/hub/app/{public,protected,private}/  those of one kind
-//	/hub/app/new/                         ask for a new one
-//	/hub/app/access/                      ask for access
-//	/hub/app/requests/                    what one has asked for, and where it stands
+//	/hub/p/                             the projects
+//	/hub/p/{public,protected,private}/  those of one kind
+//	/hub/p/new/                         ask for a new one
+//	/hub/p/access/                      ask for access
+//	/hub/p/requests/                    what one has asked for, and where it stands
 func (s *Server) hubApps(requests http.Handler) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		rest := strings.TrimPrefix(r.URL.Path, "/hub/app/")
+		rest := strings.TrimPrefix(r.URL.Path, "/hub/p/")
 		if strings.HasPrefix(rest, "access/api/request") { // apps take the access page's address as their base
-			http.StripPrefix("/hub/app/access", requests).ServeHTTP(w, r)
+			http.StripPrefix("/hub/p/access", requests).ServeHTTP(w, r)
 			return
 		}
 		switch at := strings.TrimSuffix(rest, "/"); at {
@@ -209,37 +214,49 @@ func (s *Server) hubApps(requests http.Handler) http.HandlerFunc {
 			}
 			s.hubRequestPage(w, r, requests, at == "new")
 		case "access/new", "access/nouveau", "new/nouveau": // apps add /nouveau to the access page's address
-			forward(w, r, "/hub/app/new/")
+			forward(w, r, "/hub/p/new/")
 		default:
 			s.notFound(w, r)
 		}
 	}
 }
 
-// appPage is /app/: the desktop app's interface for the projects on this hub.
+// movedFrom sends an earlier address to today's, keeping the rest of it, the query and what
+// was posted.
+func movedFrom(from, to string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		at := to + strings.TrimPrefix(r.URL.EscapedPath(), from)
+		if r.URL.RawQuery != "" {
+			at += "?" + r.URL.RawQuery
+		}
+		http.Redirect(w, r, at, http.StatusPermanentRedirect)
+	}
+}
+
+// appPage is /p/: the desktop app's interface for the projects on this hub.
 func (s *Server) appPage(w http.ResponseWriter, r *http.Request) {
 	switch r.URL.Path {
-	case "/app/hubapp.js":
+	case "/p/hubapp.js":
 		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-cache")
 		_, _ = w.Write(web.HubApp)
 		return
-	case "/app/manifest.webmanifest": // nothing of anyone's: it names the application
+	case "/p/manifest.webmanifest": // nothing of anyone's: it names the application
 		w.Header().Set("Content-Type", "application/manifest+json")
 		_, _ = w.Write(appManifest())
 		return
-	case "/app/": // the list is the Hub's
-		forward(w, r, "/hub/app/")
+	case "/p/": // the list is the Hub's
+		forward(w, r, "/hub/p/")
 		return
 	default:
-		// /app/ and /app/<project>
-		if name := strings.Trim(strings.TrimPrefix(r.URL.Path, "/app/"), "/"); name != "" && !projectPage("/"+name) {
+		// /p/ and /p/<project>
+		if name := strings.Trim(strings.TrimPrefix(r.URL.Path, "/p/"), "/"); name != "" && !projectPage("/"+name) {
 			http.NotFound(w, r)
 			return
 		}
 	}
 	// without a sign-in, a public project opens all the same, to be read
-	if _, ok := s.identity(r); !ok && (r.URL.Query().Get("signin") != "" || !s.publicView(strings.Trim(strings.TrimPrefix(r.URL.Path, "/app/"), "/"))) {
+	if _, ok := s.identity(r); !ok && (r.URL.Query().Get("signin") != "" || !s.publicView(strings.Trim(strings.TrimPrefix(r.URL.Path, "/p/"), "/"))) {
 		if ch, ok := s.cfg.Auth.(auth.Challenger); ok && ch.Challenge(w, r) {
 			return
 		}
@@ -274,16 +291,16 @@ func cutLast(s, sep string) (before, after string, found bool) {
 	return s, "", false
 }
 
-var appIndex = bytes.Replace(web.Index, []byte("<body>\n"), []byte("<body>\n<script src=\"/app/hubapp.js\"></script>\n"), 1)
+var appIndex = bytes.Replace(web.Index, []byte("<body>\n"), []byte("<body>\n<script src=\"/p/hubapp.js\"></script>\n"), 1)
 
-// appManifest lets /app/ be installed as an application, with the interface's own icon.
+// appManifest lets /p/ be installed as an application, with the interface's own icon.
 func appManifest() []byte {
 	icon := ""
 	if m := appIcon.FindSubmatch(web.Index); m != nil {
 		icon = string(m[1])
 	}
 	b, _ := json.Marshal(map[string]any{
-		"name": "Configmagic", "short_name": "Configmagic", "start_url": "/hub/app/", "scope": "/",
+		"name": "Configmagic", "short_name": "Configmagic", "start_url": "/hub/p/", "scope": "/",
 		"display": "standalone", "theme_color": "#2e1f7a", "background_color": "#2e1f7a",
 		"icons": []map[string]string{{"src": icon, "sizes": "any", "type": "image/svg+xml"}},
 	})
@@ -315,7 +332,7 @@ func (s *Server) projectPermissions(inner http.Handler) http.Handler {
 						http.Error(w, "sign in through the team's single sign-on", http.StatusUnauthorized)
 						return
 					}
-					at := "/hub/app/access/?project=" + url.QueryEscape(name)
+					at := "/hub/p/access/?project=" + url.QueryEscape(name)
 					if s.MayAdminister(email, s.fullName(name)) {
 						at = s.adminPath(name)
 					}
@@ -338,7 +355,7 @@ func (s *Server) mayUseAdminPage(w http.ResponseWriter, r *http.Request, email, 
 	// /admin/ in a browser: the way in to each administration
 	if rest == "/" && browses(r) && strings.HasPrefix(r.URL.Path, "/admin/") {
 		if list, global := s.visible(email); global || len(list) > 0 {
-			at := "/hub/app/"
+			at := "/hub/p/"
 			if global {
 				at = "/hub/admin/"
 			}
@@ -346,7 +363,7 @@ func (s *Server) mayUseAdminPage(w http.ResponseWriter, r *http.Request, email, 
 			return true
 		}
 	}
-	at := "/hub/app/access/"
+	at := "/hub/p/access/"
 	name, ok := strings.CutPrefix(rest, "/p/")
 	if !ok && s.adminProject(strings.Trim(rest, "/")) {
 		name, ok = rest, true

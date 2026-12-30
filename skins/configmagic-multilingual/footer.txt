@@ -43,7 +43,7 @@
     set cm_w {{My Projects} {Protected Projects} {Public Projects}}
     if {$lang eq "fr"} { set cm_w {{Mes projets} {Projets protégés} {Projets publics}} }
     if {$lang eq "ar"} { set cm_w {{مشاريعي} {المشاريع المحمية} {المشاريع العامة}} }
-    html "</nav><nav class='cm-sub' aria-label='Hub'><a href='$cm_at/hub/app/'>[lindex $cm_w 0]</a><a href='$cm_at/hub/app/protected/'>[lindex $cm_w 1]</a><a href='$cm_at/hub/app/public/'>[lindex $cm_w 2]</a><a href='$cm_at/hub/fossil/'>Hub Fossil UI</a>"
+    html "</nav><nav class='cm-sub' aria-label='Hub'><a href='$cm_at/hub/p/'>[lindex $cm_w 0]</a><a href='$cm_at/hub/p/protected/'>[lindex $cm_w 1]</a><a href='$cm_at/hub/p/public/'>[lindex $cm_w 2]</a><a href='$cm_at/hub/fossil/'>Hub Fossil UI</a>"
   }
 </th1></nav></div>
 
@@ -77,12 +77,12 @@
       sum.title = G[0];
       sum.setAttribute("aria-label", G[0]);
       sum.innerHTML = "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1\"/><circle cx=\"12\" cy=\"12\" r=\"6.5\"/></svg>";
-      if (me.project_admin) menu.appendChild(link("Project Admin", "/app/" + home.slice(3) + "/admin/"));
-      if (me.project_admin) menu.appendChild(link("Console", "/app/" + home.slice(3) + "/console"));
+      if (me.project_admin) menu.appendChild(link("Project Admin", "/p/" + home.slice(3) + "/admin/"));
+      if (me.project_admin) menu.appendChild(link("Console", "/p/" + home.slice(3) + "/console"));
       menu.appendChild(link(G[1], "configmagic://" + location.host + home + "/"));
       if (me.hub_admin) menu.appendChild(link("Hub Admin", "/hub/admin/", "cm-more"));
       // the Hub’s menu
-      [["\u2302 " + G[2], "/www/"], ["Hub", "/hub/"], ["Projects", "/app/"], ["Fossil UI", "/hub/fossil/"]].forEach(function(e, i) { menu.appendChild(link(e[0], e[1], i ? "" : "cm-more")); });
+      [["\u2302 " + G[2], "/www/"], ["Hub", "/hub/"], ["Projects", "/p/"], ["Fossil UI", "/hub/fossil/"]].forEach(function(e, i) { menu.appendChild(link(e[0], e[1], i ? "" : "cm-more")); });
       box.appendChild(sum);
       box.appendChild(menu);
       place(box);
@@ -102,7 +102,7 @@
         who.title = me.name;
         (me.projects || []).forEach(function(p) {
           if (String(p.path).indexOf("/f/") !== 0) return;
-          var a = link("", "/app/" + String(p.path).slice(3).replace(/\/+$/, "")), mark = el("span", "cm-mark", icons[p.visibility] || "");
+          var a = link("", "/p/" + String(p.path).slice(3).replace(/\/+$/, "")), mark = el("span", "cm-mark", icons[p.visibility] || "");
           mark.title = p.visibility;
           a.appendChild(mark);
           a.appendChild(document.createTextNode(p.name));

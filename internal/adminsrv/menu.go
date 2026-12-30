@@ -1,6 +1,6 @@
 package adminsrv
 
-// The menu the website, the Hub's front page and /app/ share, and /app/'s own page: how to use
+// The menu the website, the Hub's front page and /p/ share, and /p/'s own page: how to use
 // the apps, and the person's projects to open in the browser.
 
 import (
@@ -115,10 +115,10 @@ func (s *Server) hubMenu(path, email, lang string) string {
 			foot.WriteString(`<a href="` + address + `"` + current + `>` + label + `</a>`)
 		}
 		if email != "" {
-			to("/hub/app/", w[0])
-			to("/hub/app/"+Protected+"/", w[1])
+			to("/hub/p/", w[0])
+			to("/hub/p/"+Protected+"/", w[1])
 		}
-		to("/hub/app/"+Public+"/", w[2])
+		to("/hub/p/"+Public+"/", w[2])
 		if email != "" || s.hubProject() != "" && s.visibility(s.hubProject()) == Public {
 			to(HubUI+"/", "Hub Fossil UI")
 		}
@@ -168,6 +168,23 @@ var hubWords = map[string][2]string{
 	"ar": {"%s على %s", "مكان مركزي لنسخ مشاريعك، تشاركها مع من تختار."},
 }
 
+// projectsWords: the list of projects, in the trail and as the page's title
+var projectsWords = map[string][2]string{
+	"en": {"Projects", "Projects on the Hub (%s)"},
+	"fr": {"Projets", "Projets du Hub (%s)"},
+	"es": {"Proyectos", "Proyectos del Hub (%s)"},
+	"ru": {"Проекты", "Проекты на Hub (%s)"},
+	"ar": {"المشاريع", "مشاريع الـ Hub (%s)"},
+}
+
+// projectsHeading titles /hub/p/ with what it lists and where.
+func projectsHeading(page, host, lang string) string {
+	if h, _, err := net.SplitHostPort(host); err == nil {
+		host = h
+	}
+	return pagestyle.Heading(page, fmt.Sprintf(projectsWords[langOr(lang)][1], host), appWords[langOr(lang)]["title"])
+}
+
 // hubHeading gives the Hub's front page its trail and its title.
 func (s *Server) hubHeading(page, host, lang string) string {
 	words, ok := hubWords[lang]
@@ -181,7 +198,7 @@ func (s *Server) hubHeading(page, host, lang string) string {
 	return pagestyle.Trail(page, pagestyle.Crumb{Label: "Hub", To: "/hub/"})
 }
 
-// appLanding is /app/: how to use the apps, readable by anyone, and, signed in, the projects.
+// appLanding is /p/: how to use the apps, readable by anyone, and, signed in, the projects.
 func (s *Server) appLanding(w http.ResponseWriter, r *http.Request, asked string) {
 	email, signed := s.identity(r)
 	if !signed && r.URL.Query().Get("signin") != "" {
@@ -202,11 +219,11 @@ func (s *Server) appLanding(w http.ResponseWriter, r *http.Request, asked string
 	}
 	download := "https://www.configmagic.com/" + site + "/download/"
 	var b strings.Builder
-	b.WriteString(s.hubMenu("/hub/app/", email, lang))
+	b.WriteString(s.hubMenu("/hub/p/", email, lang))
 	rememberLayout(w, r)
 	b.WriteString(s.yourProjects(r, lang, email, signed, asked, hubTabs))
 	if !signed {
-		b.WriteString(`<p><a href="/hub/app/?signin=1">` + t["signin"] + `</a></p>`)
+		b.WriteString(`<p><a href="/hub/p/?signin=1">` + t["signin"] + `</a></p>`)
 	}
 	b.WriteString(`<h2 id="install">` + t["install"] + `</h2><ul><li>` + t["web"] + `</li><li>` + t["windows"] + `</li><li>` + t["android"] + `</li><li>` + t["mac"] + `</li></ul>`)
 	b.WriteString(`<p><a href="` + download + `">` + t["download"] + `</a></p>`)
@@ -216,12 +233,13 @@ func (s *Server) appLanding(w http.ResponseWriter, r *http.Request, asked string
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
 	// the tab is named for the Hub; the page's own heading says what it is
-	page := pagestyle.PageFor(r, lang, t["title"], b.String(), pagestyle.Account{Email: email, SignIn: "/hub/app/?signin=1"})
-	page = pagestyle.Trail(page, pagestyle.Crumb{Label: "Hub", To: "/hub/"}, pagestyle.Crumb{Label: t["title"], To: "/hub/app/"})
+	page := pagestyle.PageFor(r, lang, t["title"], b.String(), pagestyle.Account{Email: email, SignIn: "/hub/p/?signin=1"})
+	page = pagestyle.Trail(page, pagestyle.Crumb{Label: "Hub", To: "/hub/"}, pagestyle.Crumb{Label: projectsWords[langOr(lang)][0], To: "/hub/p/"})
+	page = projectsHeading(page, r.Host, lang)
 	_, _ = w.Write([]byte(strings.Replace(page, "<title>"+t["title"]+"</title>", "<title>"+html.EscapeString(hubTitle(s.cfg.Discovery.Name))+"</title>", 1)))
 }
 
-// yourProjects is the list of projects as /hub/app/ and /hub/ show it: a tab for each kind,
+// yourProjects is the list of projects as /hub/p/ and /hub/ show it: a tab for each kind,
 // whose addresses start at at, and, signed in, the ways to ask for more. A visitor sees the
 // public projects, to read; someone signed in, their own as well.
 func (s *Server) yourProjects(r *http.Request, lang, email string, signed bool, asked, at string) string {
@@ -254,11 +272,11 @@ func (s *Server) yourProjects(r *http.Request, lang, email string, signed bool, 
 		item := func(e DirectoryEntry, team string) {
 			name := s.urlName(e.Name)
 			path := (&url.URL{Path: name}).EscapedPath()
-			b.WriteString(`<li><b>` + html.EscapeString(name) + `</b> · <a href="/app/` + path + `" target="_blank" rel="noopener">` + t["remote"] + `</a>` +
+			b.WriteString(`<li><b>` + html.EscapeString(name) + `</b> · <a href="/p/` + path + `" target="_blank" rel="noopener">` + t["remote"] + `</a>` +
 				// the installed app: the project's copy on this computer, cloned if there is none yet
 				` · <a href="configmagic://` + html.EscapeString(host+"/f/"+path) + `">` + t["local"] + `</a>`)
 			if s.console && (e.Role == "contributor" || e.Role == "administrator") {
-				b.WriteString(` · <a href="/app/` + path + `/console">Console</a>`)
+				b.WriteString(` · <a href="/p/` + path + `/console">Console</a>`)
 			}
 			if e.Role == "administrator" {
 				b.WriteString(` · <a href="` + html.EscapeString(s.adminPath(name)) + `">Project Admin</a>`)
@@ -332,7 +350,7 @@ func (s *Server) yourProjects(r *http.Request, lang, email string, signed bool, 
 			for _, p := range s.requestable(email) {
 				if p.Asked {
 					n++
-					b.WriteString(`<li><b>` + html.EscapeString(s.urlName(p.Name)) + `</b> · <a href="/hub/app/requests/">` + mineWords[langOr(lang)]["title"] + `</a></li>`)
+					b.WriteString(`<li><b>` + html.EscapeString(s.urlName(p.Name)) + `</b> · <a href="/hub/p/requests/">` + mineWords[langOr(lang)]["title"] + `</a></li>`)
 				}
 			}
 		}
@@ -346,11 +364,11 @@ func (s *Server) yourProjects(r *http.Request, lang, email string, signed bool, 
 		if mine == nil {
 			mine = mineWords["en"]
 		}
-		b.WriteString(`<p><a href="/hub/app/access/">` + mine["ask"] + `</a>`)
+		b.WriteString(`<p><a href="/hub/p/access/">` + mine["ask"] + `</a>`)
 		if s.mayCreateProjects() {
-			b.WriteString(` · <a href="/hub/app/new/">` + mine["new"] + `</a>`)
+			b.WriteString(` · <a href="/hub/p/new/">` + mine["new"] + `</a>`)
 		}
-		b.WriteString(` · <a href="/hub/app/requests/">` + mine["title"] + `</a></p>`)
+		b.WriteString(` · <a href="/hub/p/requests/">` + mine["title"] + `</a></p>`)
 	}
 	return b.String()
 }

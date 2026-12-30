@@ -65,7 +65,7 @@ var Index = func() []byte {
 	return append(page[:i:i], append([]byte("<script>"+pagestyle.ChaseJS+"</script>"), page[i:]...)...)
 }()
 
-// HubApp is the script that turns Index into the hub's /app/.
+// HubApp is the script that turns Index into the hub's /p/.
 var HubApp, _ = assets.ReadFile("hubapp.js")
 
 // Admin is the server-side administration page.
