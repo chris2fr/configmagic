@@ -4,7 +4,9 @@ package adminsrv
 // the apps, and the person's projects to open in the browser.
 
 import (
+	"fmt"
 	"html"
+	"net"
 	"net/http"
 	"net/url"
 	"strings"
@@ -157,6 +159,28 @@ var appWords = map[string]map[string]string{
 	"ru": {"title": "Приложение Configmagic", "install": "Как использовать на вашем устройстве", "windows": "Windows и Linux: установите настольное приложение.", "android": "Android: скачайте приложение и разрешите установку.", "mac": "macOS: программа командной строки, затем «configmagic gui».", "web": "Ничего устанавливать не нужно: откройте проект здесь, в браузере.", "download": "Загрузка и инструкции", "yours": "Ваши проекты", "remote": "Удалённый", "local": "Локальный", "none": "Пока вам не открыт ни один проект.", "signin": "Войдите, чтобы открыть свои проекты", "connect": "Подключить установленное приложение к этому Hub"},
 }
 
+// hubWords: the Hub's title, naming where it is, and what it is for
+var hubWords = map[string][2]string{
+	"en": {"%s on %s", "A central home for copies of your projects, shared with the people you choose."},
+	"fr": {"%s sur %s", "Un lieu central pour des copies de vos projets, partagées avec les personnes que vous choisissez."},
+	"es": {"%s en %s", "Un lugar central para copias de sus proyectos, compartidas con las personas que usted elija."},
+	"ru": {"%s на %s", "Центральное место для копий ваших проектов, открытых тем, кого вы выберете."},
+	"ar": {"%s على %s", "مكان مركزي لنسخ مشاريعك، تشاركها مع من تختار."},
+}
+
+// hubHeading gives the Hub's front page its trail and its title.
+func (s *Server) hubHeading(page, host, lang string) string {
+	words, ok := hubWords[lang]
+	if !ok {
+		words = hubWords["en"]
+	}
+	if h, _, err := net.SplitHostPort(host); err == nil {
+		host = h
+	}
+	page = pagestyle.Heading(page, fmt.Sprintf(words[0], hubTitle(s.cfg.Discovery.Name), host), words[1])
+	return pagestyle.Trail(page, pagestyle.Crumb{Label: "Hub", To: "/hub/"})
+}
+
 // appLanding is /app/: how to use the apps, readable by anyone, and, signed in, the projects.
 func (s *Server) appLanding(w http.ResponseWriter, r *http.Request, asked string) {
 	email, signed := s.identity(r)
@@ -193,6 +217,7 @@ func (s *Server) appLanding(w http.ResponseWriter, r *http.Request, asked string
 	w.Header().Set("Cache-Control", "no-store")
 	// the tab is named for the Hub; the page's own heading says what it is
 	page := pagestyle.PageFor(r, lang, t["title"], b.String(), pagestyle.Account{Email: email, SignIn: "/hub/app/?signin=1"})
+	page = pagestyle.Trail(page, pagestyle.Crumb{Label: "Hub", To: "/hub/"}, pagestyle.Crumb{Label: t["title"], To: "/hub/app/"})
 	_, _ = w.Write([]byte(strings.Replace(page, "<title>"+t["title"]+"</title>", "<title>"+html.EscapeString(hubTitle(s.cfg.Discovery.Name))+"</title>", 1)))
 }
 

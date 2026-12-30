@@ -234,7 +234,7 @@ func renderSite(src []byte, base string, takeTitle bool) (title, body string, er
 	return title, out.String(), nil
 }
 
-const siteStyle = `<style>main>*{max-width:48rem}.site-menu ul{display:flex;flex-wrap:wrap;gap:.25rem 1rem;list-style:none;padding:0;margin:0}.site-menu{border-bottom:1px solid var(--line);padding-bottom:.6rem;margin-bottom:1rem}.site-page img{max-width:100%;height:auto}.site-page pre{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.6rem}.site-page table{border-collapse:collapse;display:block;overflow-x:auto}.site-page th,.site-page td{border:1px solid var(--line);padding:.3rem .6rem;text-align:start}@media print{.cm-bar,.site-menu,}</style>`
+const siteStyle = `<style>main>*{max-width:48rem}.site-menu ul{display:flex;flex-wrap:wrap;gap:.25rem 1rem;list-style:none;padding:0;margin:0}.site-menu{border-bottom:1px solid var(--line);padding-bottom:.6rem;margin-bottom:1rem}.cm-head .site-menu{flex-basis:100%;border:0;margin:0;padding:0 0 .2rem}.cm-head .site-menu a{color:#fff}.site-page img{max-width:100%;height:auto}.site-page pre{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.6rem}.site-page table{border-collapse:collapse;display:block;overflow-x:auto}.site-page th,.site-page td{border:1px solid var(--line);padding:.3rem .6rem;text-align:start}@media print{.cm-bar,.site-menu,}</style>`
 
 // wwwRoot serves /www/: the Hub's project when it has a page and may be used, else the built
 // folder (--www-dir), else nothing. It sees the whole path.
@@ -453,7 +453,18 @@ func (s *Server) sitePage(w http.ResponseWriter, r *http.Request, c *siteCache, 
 	}
 	h.Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline' 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 	w.WriteHeader(code)
-	page := pagestyle.PageFor(r, shown, title, siteStyle+own+s.hubMenu("/www/", email, shown)+`<nav class="site-menu">`+menu+`</nav><article class="site-page">`+body+`</article>`+hub, pagestyle.Account{Email: email, SignIn: "/?signin=1", Offer: langs})
+	page := pagestyle.PageFor(r, shown, title, siteStyle+own+s.hubMenu("/www/", email, shown)+`<article class="site-page">`+body+`</article>`+hub, pagestyle.Account{Email: email, SignIn: "/?signin=1", Offer: langs})
+	// the front page follows its own logic: its text opens with the title, so it has no band. The
+	// other pages have the website's menu in the band, under their title.
+	nav := `<nav class="site-menu">` + menu + `</nav>`
+	if folder && rest == "" && code == http.StatusOK {
+		page = strings.Replace(page, `<article class="site-page">`, nav+`<article class="site-page">`, 1)
+		if strings.Contains(body, "<h1") {
+			page = pagestyle.NoBand(page)
+		}
+	} else {
+		page = pagestyle.InBand(pagestyle.Trail(page, pagestyle.Crumb{Label: title, To: r.URL.Path}), nav)
+	}
 	_, _ = w.Write([]byte(withFooter(page, foot)))
 }
 

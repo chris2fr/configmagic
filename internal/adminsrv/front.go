@@ -317,7 +317,11 @@ func (s *Server) frontHomePage(w http.ResponseWriter, r *http.Request, email str
 	body = homeCSS + body
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
-	_, _ = w.Write([]byte(pagestyle.PageFor(r, lang, hubTitle(s.cfg.Discovery.Name), body, pagestyle.Account{Email: email, SignIn: "/?signin=1"})))
+	page := pagestyle.PageFor(r, lang, hubTitle(s.cfg.Discovery.Name), body, pagestyle.Account{Email: email, SignIn: "/?signin=1"})
+	if s.hub {
+		page = s.hubHeading(page, r.Host, lang)
+	}
+	_, _ = w.Write([]byte(page))
 }
 
 // waysIn is what /hub/ and the website's front page offer this person. The projects
