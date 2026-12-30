@@ -13,6 +13,11 @@ Configmagic tiene cuatro maneras principales de llegar a un proyecto, y una [ext
 
 En las tablas, **Sí** significa que lo hace, **En parte** se explica en la nota y **No** significa que use otra parte. La [línea de órdenes](cli.md) hace todo lo de la columna Escritorio y más.
 
+## Nuevo en v0.6.11
+
+- **Mi cuenta** tiene una **Zona horaria** (Europe/Paris por defecto): las aplicaciones web, de escritorio y Android muestran las horas en ella, y el Hub la guarda para sus otros dispositivos. Las páginas de Fossil siguen en UTC.
+- Una confirmación funciona cuando la sincronización automática de Fossil es rechazada pero usted ha iniciado sesión.
+
 ## Nuevo en v0.6.10
 
 - La administración web está también en árabe.
