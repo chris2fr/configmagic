@@ -18,6 +18,11 @@ func RightsCommand(args []string, out, errOut io.Writer) int {
 	if err != nil {
 		return ExitCode(err, errOut)
 	}
+	done, err := ownFossilHome()
+	if err != nil {
+		return ExitCode(err, errOut)
+	}
+	defer done()
 	lines, ok := adminsrv.New(cfg).Rights(*fix, *categories)
 	for _, l := range lines {
 		fmt.Fprintln(out, l)
