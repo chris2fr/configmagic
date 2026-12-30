@@ -379,3 +379,7 @@ body.setup div.content::after,body.admin div.content::after,body.setup_ucap div.
 /* the chat, at the top of every page */
 .cm-tools a.cm-hubchat { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 10px; white-space: nowrap; font-weight: 600; font-size: .85rem; border: 1px solid #ffffff55; border-radius: 8px; background: #5b3fd1; color: #fff; text-decoration: none; }
 .cm-tools a.cm-hubchat.hub { background: #0e6f68; }
+
+/* the foot's second row: the part of ConfigMagic the reader is in */
+.cm-foot nav.cm-sub { width: 100%; justify-content: center; margin-top: .3rem; }
+.cm-foot { flex-wrap: wrap; justify-content: center; }

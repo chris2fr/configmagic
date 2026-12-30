@@ -30,17 +30,21 @@
   }
   if {[string first /f/ $home] == 0 || [string first /hub/fossil $home] == 0} {
     # a Hub's links stay on that Hub, whatever its address
-    html "<a href='/www/'>www</a><a href='/hub/'>Hub</a><a href='/hub/app/'>$t_projects</a>"
-    if {$cm_ours} { html "<a href='/hub/admin/'>Hub Admin</a><a href='/console/'>Console</a>" }
+    html "<a href='/www/'>ConfigMagic</a><b><a href='/hub/'>Hub</a></b>"
   } else {
-    cmsite https://www.configmagic.com/$cm_l/ www
+    cmsite https://www.configmagic.com/$cm_l/ ConfigMagic https://www.configmagic.com/
     cmsite https://configmagic.com/hub/ Hub https://configmagic.com/
-    if {$cm_ours} {
-      cmsite https://configmagic.com/hub/admin/ {Hub Admin} https://configmagic.com/admin/
-      cmsite https://configmagic.com/console/ Console
-    }
   }
-  cmsite https://resdigita.com/ resdigita.com
+  cmsite https://resdigita.com/ Resdigita
+  # under them, the Hub's own row: the script adds Hub Admin for who may go there
+  if {[string first /f/ $home] == 0 || [string first /hub/fossil $home] == 0 || $cm_ours} {
+    set cm_at ""
+    if {$cm_ours && [string first /f/ $home] != 0 && [string first /hub/fossil $home] != 0} { set cm_at "https://configmagic.com" }
+    set cm_w {{My Projects} {Protected Projects} {Public Projects}}
+    if {$lang eq "fr"} { set cm_w {{Mes projets} {Projets protégés} {Projets publics}} }
+    if {$lang eq "ar"} { set cm_w {{مشاريعي} {المشاريع المحمية} {المشاريع العامة}} }
+    html "</nav><nav class='cm-sub' aria-label='Hub'><a href='$cm_at/hub/app/'>[lindex $cm_w 0]</a><a href='$cm_at/hub/app/protected/'>[lindex $cm_w 1]</a><a href='$cm_at/hub/app/public/'>[lindex $cm_w 2]</a><a href='$cm_at/hub/fossil/'>Hub Fossil UI</a>"
+  }
 </th1></nav></div>
 
 <script nonce="$nonce">
@@ -74,6 +78,7 @@
       sum.setAttribute("aria-label", G[0]);
       sum.innerHTML = "<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1\"/><circle cx=\"12\" cy=\"12\" r=\"6.5\"/></svg>";
       if (me.project_admin) menu.appendChild(link("Project Admin", "/app/" + home.slice(3) + "/admin/"));
+      if (me.project_admin) menu.appendChild(link("Console", "/app/" + home.slice(3) + "/console"));
       menu.appendChild(link(G[1], "configmagic://" + location.host + home + "/"));
       if (me.hub_admin) menu.appendChild(link("Hub Admin", "/hub/admin/", "cm-more"));
       // the Hub’s menu
@@ -87,6 +92,8 @@
       .then(function(me) {
         if (!me || typeof me.signed_in !== "boolean") return;
         gear(me);
+        var sub = document.querySelector(".cm-foot nav.cm-sub");
+        if (sub && me.hub_admin) sub.appendChild(link("Hub Admin", "/hub/admin/"));
         if (!me.signed_in) { place(link(W[0], "/site/login?back=" + encodeURIComponent(location.pathname + location.search), "cm-signin")); return; }
         // names come as text: they are never read as HTML
         var box = el("details", "cm-account"), who = el("summary", "cm-signin", String(me.name).split("@")[0]), menu = el("div", "cm-account-menu");

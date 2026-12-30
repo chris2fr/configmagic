@@ -16,18 +16,14 @@ func TestSites(t *testing.T) {
 	if in := Sites("en", "configmagic.com", "/f/essai/home"); !strings.Contains(in, `<b><a href="https://configmagic.com/hub/">Hub</a></b>`) {
 		t.Error(in)
 	}
-	for _, c := range []struct{ path, want string }{
-		{"/admin/", `<b aria-current="page">Hub Admin</b>`},
-		{"/admin/p/essai", `<b><a href="https://configmagic.com/hub/admin/">Hub Admin</a></b>`},
-		{"/admin/permissions", `<b aria-current="page">Hub Admin</b>`},
-		{"/hub/admin/", `<b aria-current="page">Hub Admin</b>`},
-	} {
-		if got := Sites("en", "configmagic.com", c.path); !strings.Contains(got, c.want) || strings.Count(got, "<b") != 1 {
-			t.Errorf("%s: %s", c.path, got)
+	// Hub Admin is in the Hub's own row, not in this one
+	for _, path := range []string{"/admin/", "/hub/admin/"} {
+		if got := Sites("en", "configmagic.com", path); strings.Contains(got, "Admin") || !strings.Contains(got, `<b><a href="https://configmagic.com/hub/">Hub</a></b>`) {
+			t.Errorf("%s: %s", path, got)
 		}
 	}
 	last := -1
-	for _, name := range []string{">www<", ">Hub<", ">Hub Admin<", ">resdigita.com<"} {
+	for _, name := range []string{">ConfigMagic<", ">Hub<", ">Resdigita<"} {
 		s := Sites("en", "example.org", "/")
 		i := strings.Index(s, name)
 		if i <= last || strings.Contains(s, "<b") {

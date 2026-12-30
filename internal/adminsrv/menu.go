@@ -59,7 +59,6 @@ func (s *Server) hubMenu(path, email, lang string) string {
 		links.WriteString(`<a href="` + address + `"` + current + `>` + label + `</a>`)
 	}
 	global := email != "" && s.isGlobalAdmin(email)
-	setup := global
 	var may rights
 	if p := s.hubProject(); p != "" && (email != "" || s.visibility(p) == Public) {
 		if us, err := s.users(p); err == nil {
@@ -68,13 +67,7 @@ func (s *Server) hubMenu(path, email, lang string) string {
 				who = "nobody"
 			}
 			may = rightsOf(us, strings.ToLower(who), global)
-			for _, u := range us {
-				setup = setup || email != "" && strings.EqualFold(u.Login, email) && strings.Contains(u.Caps, "s")
-			}
 		}
-	}
-	if email != "" || s.hubProject() != "" && s.visibility(s.hubProject()) == Public {
-		add(HubUI+"/", "Hub Fossil")
 	}
 	if s.hubProject() != "" {
 		if may.Code {
@@ -92,11 +85,46 @@ func (s *Server) hubMenu(path, email, lang string) string {
 		if may.Code {
 			add(HubUI+"/timeline", "Hub History")
 		}
-		if setup {
-			add("/hub/setup", "Hub Setup")
+		if may.Code {
+			add("/hub/uv", "Hub Downloads")
+		}
+		if s.console && may.Code {
+			add("/hub/console", "Hub Console")
 		}
 	}
-	b.WriteString(menuStyle + `<nav class="hub-links" aria-label="Hub"><a href="/hub/app/">Projects</a>` + links.String() + `</nav>`)
+	// last, Fossil's own interface: its Setup is reached from there
+	if email != "" || s.hubProject() != "" && s.visibility(s.hubProject()) == Public {
+		add(HubUI+"/", "Hub Fossil UI")
+	}
+	// The foot of the page has a second row for the part the reader is in. The website writes
+	// its own; here is the Hub's.
+	b.WriteString(menuStyle)
+	if !strings.HasPrefix(path, "/www") {
+		w, ok := footWords[lang]
+		if !ok {
+			w = footWords["en"]
+		}
+		var foot strings.Builder
+		to := func(address, label string) {
+			current := ""
+			if path == address {
+				current = ` aria-current="page"`
+			}
+			foot.WriteString(`<a href="` + address + `"` + current + `>` + label + `</a>`)
+		}
+		if email != "" {
+			to("/hub/app/", w[0])
+			to("/hub/app/"+Protected+"/", w[1])
+		}
+		to("/hub/app/"+Public+"/", w[2])
+		if email != "" || s.hubProject() != "" && s.visibility(s.hubProject()) == Public {
+			to(HubUI+"/", "Hub Fossil UI")
+		}
+		if global {
+			to("/hub/admin/", "Hub Admin")
+		}
+		b.WriteString(`<nav class="hub-links" aria-label="Hub">` + foot.String() + `</nav>`)
+	}
 	// the Hub's front page shows them near its top as well
 	if path == "/hub/" && links.Len() > 0 {
 		b.WriteString(`<nav class="hub-top" aria-label="Hub">` + links.String() + `</nav>`)
@@ -110,6 +138,15 @@ func (s *Server) hubMenu(path, email, lang string) string {
 		b.WriteString(hubChat(email != "", lang))
 	}
 	return b.String()
+}
+
+// footWords: my projects, the group's, the public ones
+var footWords = map[string][3]string{
+	"en": {"My Projects", "Protected Projects", "Public Projects"},
+	"fr": {"Mes projets", "Projets protégés", "Projets publics"},
+	"es": {"Mis proyectos", "Proyectos protegidos", "Proyectos públicos"},
+	"ru": {"Мои проекты", "Защищённые проекты", "Публичные проекты"},
+	"ar": {"مشاريعي", "المشاريع المحمية", "المشاريع العامة"},
 }
 
 var appWords = map[string]map[string]string{
@@ -188,13 +225,36 @@ func (s *Server) yourProjects(r *http.Request, lang, email string, signed bool, 
 			}
 		}
 		of, tabs, tab := byKind(who, reach, asked)
-		b.WriteString(homeCSS + `<h2>` + heading + `</h2>` + kindTabs(words, tabs, tab, at))
+		shown := of[tab]
+		// "My Projects": all that is the person's, private first, then group and public
+		mine := signed && asked == "" && at == hubTabs
+		if mine {
+			shown = nil
+			for _, kind := range []string{Private, Protected, Public} {
+				for _, e := range of[kind] {
+					if e.Role != "visitor" {
+						shown = append(shown, e)
+					}
+				}
+			}
+			w, ok := footWords[lang]
+			if !ok {
+				w = footWords["en"]
+			}
+			b.WriteString(homeCSS + `<h2>` + w[0] + `</h2><ul class="list">`)
+		} else {
+			b.WriteString(homeCSS + `<h2>` + heading + `</h2>` + kindTabs(words, tabs, tab, at))
+		}
 		n := 0
-		for _, e := range of[tab] {
+		for _, e := range shown {
 			n++
 			name := s.urlName(e.Name)
 			path := (&url.URL{Path: name}).EscapedPath()
-			b.WriteString(`<li><b>` + html.EscapeString(name) + `</b> · <a href="/app/` + path + `">` + t["remote"] + `</a>` +
+			kind := ""
+			if mine {
+				kind = ` <small class="muted">` + words[e.Visibility] + `</small>`
+			}
+			b.WriteString(`<li><b>` + html.EscapeString(name) + `</b>` + kind + ` · <a href="/app/` + path + `" target="_blank" rel="noopener">` + t["remote"] + `</a>` +
 				// the installed app: the project's copy on this computer, cloned if there is none yet
 				` · <a href="configmagic://` + html.EscapeString(host+"/f/"+path) + `">` + t["local"] + `</a>`)
 			if s.console && (e.Role == "contributor" || e.Role == "administrator") {
@@ -208,7 +268,19 @@ func (s *Server) yourProjects(r *http.Request, lang, email string, signed bool, 
 			}
 			b.WriteString(`</li>`)
 		}
-		if n == 0 {
+		if n == 0 && !mine {
+			b.WriteString(`<li>` + t["none"] + `</li>`)
+		}
+		// what was asked for and is still waiting for an answer
+		if mine {
+			for _, p := range s.requestable(email) {
+				if p.Asked {
+					n++
+					b.WriteString(`<li><b>` + html.EscapeString(s.urlName(p.Name)) + `</b> · <a href="/hub/app/requests/">` + mineWords[langOr(lang)]["title"] + `</a></li>`)
+				}
+			}
+		}
+		if n == 0 && mine {
 			b.WriteString(`<li>` + t["none"] + `</li>`)
 		}
 		b.WriteString(`</ul>`)
@@ -225,4 +297,12 @@ func (s *Server) yourProjects(r *http.Request, lang, email string, signed bool, 
 		b.WriteString(` · <a href="/hub/app/requests/">` + mine["title"] + `</a></p>`)
 	}
 	return b.String()
+}
+
+// langOr is lang when the pages of one's own requests are written in it, and English otherwise.
+func langOr(lang string) string {
+	if _, ok := mineWords[lang]; ok {
+		return lang
+	}
+	return "en"
 }

@@ -256,7 +256,7 @@ func TestSkinPagesHaveNoScriptError(t *testing.T) {
 		if i := strings.Index(html, "ERROR:"); i >= 0 {
 			t.Errorf("%s: %.200s", page, html[i:])
 		}
-		for _, want := range []string{"Hub Admin</a>", "/console/", "resdigita.com</a>"} {
+		for _, want := range []string{"Hub Admin", "/hub/app/public/", "Resdigita</a>"} {
 			if !strings.Contains(html, want) {
 				t.Errorf("%s: no %q", page, want)
 			}

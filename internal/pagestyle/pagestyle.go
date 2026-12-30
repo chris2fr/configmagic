@@ -54,21 +54,11 @@ func Sites(lang, host, path string) string {
 		}
 	}
 	home := path == "" || path == "/" || path == "/hub/"
-	// on the hub the section is part of where we are
-	if host == "configmagic.com" {
-		if after, ok := strings.CutPrefix(path, "/hub/admin"); ok { // Hub Admin
-			path = "/admin" + after
-		}
-		if sec, rest, _ := strings.Cut(strings.TrimPrefix(path, "/"), "/"); sec == "admin" {
-			host, home = host+"/"+sec, rest == "" || rest == "permissions"
-		}
-	}
 	var b strings.Builder
 	for _, s := range [][3]string{
-		{"www", wwwAt, "www.configmagic.com"},
+		{"ConfigMagic", wwwAt, "www.configmagic.com"},
 		{"Hub", base + "/hub/", "configmagic.com"},
-		{"Hub Admin", base + "/hub/admin/", "configmagic.com/admin"},
-		{"resdigita.com", "https://resdigita.com/", ""},
+		{"Resdigita", "https://resdigita.com/", ""},
 	} {
 		link := `<a href="` + s[1] + `">` + s[0] + `</a>`
 		switch {

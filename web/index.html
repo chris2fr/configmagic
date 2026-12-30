@@ -44,7 +44,9 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   .phead { display:flex; align-items:center; gap:6px; } .phead > button:first-child { flex:1; min-width:0; display:flex; align-items:center; gap:10px; margin:0; padding:2px; border:0; background:none; color:inherit; text-align:start; }
   .ptext { display:block; min-width:0; } .ptext b { display:block; line-height:1.25; } .ptext small { display:block; color:var(--muted); }
   .pmark { flex:none; width:38px; height:38px; }
-  .phead .pbout { flex:none; box-sizing:border-box; width:26px; height:26px; min-height:0; min-width:0; margin:0; padding:0; border-radius:50%; font:italic 600 14px/1 Georgia, serif; }
+  .phead .pbout { flex:none; display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; min-height:0; min-width:0; margin:0; padding:0; border:0; background:none; color:var(--muted); }
+  .phead .pbout[hidden] { display:none; }
+  .pbout:hover, .pbout[aria-expanded=true] { color:var(--accent); }
   .pfoot { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:6px; font-size:.85rem; color:var(--muted); } .pfoot:empty { display:none; } .pfoot button { margin:0; }
   .pchip { display:inline-flex; align-items:center; gap:5px; } .pchip svg { width:16px; height:16px; }
   .pinfo { margin:6px 0 0; font-size:.85rem; } .pinfo[hidden] { display:none; }
@@ -439,7 +441,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <div class="actions browser"><button id="inbrowser" hidden>Open in browser</button></div>
   <div class="actions" id="hubownbox"><div class="row" id="hubown" hidden><button type="button" data-hub="chat" class="primary">💬 <span>Hub Chat</span></button><details class="hubmore"><summary>More on the Hub</summary><button type="button" data-hub="wiki">Hub Wiki</button><button type="button" data-hub="tickets">Hub Tickets</button><button type="button" data-hub="forum">Hub Forum</button></details></div></div>
   </div>
-  <p id="sitelinks" class="muted sites-row side-sites"><a href="https://www.configmagic.com/" data-site="site-www">www</a> | <a href="https://configmagic.com/hub/" data-site="site-fossil">Hub</a> | <a href="https://configmagic.com/admin/" data-site="site-admin">Hub Admin</a> | <a href="https://resdigita.com/" data-site="site-editor">resdigita.com</a></p>
+  <p id="sitelinks" class="muted sites-row side-sites"><a href="https://www.configmagic.com/" data-site="site-www">ConfigMagic</a> | <a href="https://configmagic.com/hub/" data-site="site-fossil">Hub</a> | <a href="https://resdigita.com/" data-site="site-editor">Resdigita</a></p>
 </main>
 </div>
 <div id="statusbar" aria-hidden="true"></div>
@@ -523,7 +525,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <p id="about-version" class="muted"></p>
   <p>A shareable notebook for your projects, built on Fossil. Note where your secrets are kept, never the secrets themselves.</p>
   <p><a href="https://www.configmagic.com/" id="about-site">www.configmagic.com</a> · <a href="https://www.configmagic.com/sites/" id="about-sites">The ConfigMagic sites</a></p>
-  <p class="muted sites-row"><a href="https://www.configmagic.com/" data-site="site-www">www</a> | <a href="https://configmagic.com/hub/" data-site="site-fossil">Hub</a> | <a href="https://configmagic.com/admin/" data-site="site-admin">Hub Admin</a> | <a href="https://resdigita.com/" data-site="site-editor">resdigita.com</a></p>
+  <p class="muted sites-row"><a href="https://www.configmagic.com/" data-site="site-www">ConfigMagic</a> | <a href="https://configmagic.com/hub/" data-site="site-fossil">Hub</a> | <a href="https://resdigita.com/" data-site="site-editor">Resdigita</a></p>
   <div class="row end"><button type="button" id="about-update">Check for updates now</button><button class="primary" id="about-close">Close</button></div>
 </dialog>
 <div id="msg" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -3367,7 +3369,8 @@ function followSync(chip, group, remote) {
 }
 function projectCard({ id, folder, title, about, tip, open, cls, foot }) {
   const name = el('span', { class: 'ptext' }), info = el('p', { class: 'pinfo', hidden: true });
-  const more = el('button', { type: 'button', class: 'pbout', 'aria-expanded': 'false', 'aria-label': t('Description') + ': ' + id }, 'i');
+  const more = el('button', { type: 'button', class: 'pbout', 'aria-expanded': 'false', 'aria-label': t('Description') + ': ' + id });
+  more.innerHTML = lineIcon('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.5"/>');
   more.onclick = () => { info.hidden = !info.hidden; more.setAttribute('aria-expanded', String(!info.hidden)); };
   const say = (full, text) => {
     name.replaceChildren(el('b', {}, full || id), ...(full && full !== id ? [' ', el('small', {}, id)] : []));
@@ -3380,8 +3383,10 @@ function projectCard({ id, folder, title, about, tip, open, cls, foot }) {
 }
 function hubProject(p, ask) {
   const web = () => openURL(p.url);
+  // in the browser a project opens in a tab of its own: the list stays where it is
+  const tab = () => window.open('/app/' + p.path.split('/').map(encodeURIComponent).join('/'), '_blank', 'noopener');
   const open = ask ? () => openURL(cloneBase.replace(/\/f\/?$/, '') .replace(/\/$/, '') + '/admin/permissions?project=' + encodeURIComponent(p.path))
-    : !signedIn ? web : p.local ? () => select(p.local) : () => selectServer(p.path);
+    : window.hubCalls ? tab : !signedIn ? web : p.local ? () => select(p.local) : () => selectServer(p.path);
   const foot = [];
   if (p.local) {
     const g = localList.find(x => x.name === p.local), chip = el('span', { class: 'pchip' });
