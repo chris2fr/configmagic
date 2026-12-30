@@ -229,6 +229,17 @@ self: {
         new_projects_fileedit_glob = cfg.fileeditGlob;
         brand = marque cfg.marque;
         host = marque cfg.hebergeur;
+        chat_hook =
+          if cfg.chatHook == null
+          then null
+          else
+            rempli {
+              inherit (cfg.chatHook) url headers every from;
+              token_file =
+                if cfg.chatHook.tokenFile == null
+                then null
+                else "${identifiants}/chat-hook";
+            };
       };
     }
     // {
@@ -382,6 +393,19 @@ in {
       type = lib.types.bool;
       default = false;
       description = "Alpha : mises à jour en direct et chat par WebSocket (`--alpha-websocket`).";
+    };
+    chatHook = lib.mkOption {
+      default = null;
+      description = "Adresse à appeler quand quelqu'un écrit dans le chat du Hub (jamais le message lui-même).";
+      type = lib.types.nullOr (lib.types.submodule {
+        options = {
+          url = lib.mkOption {type = lib.types.str; description = "Adresse https.";};
+          tokenFile = lib.mkOption {type = lib.types.nullOr lib.types.str; default = null; description = "Fichier du jeton, hors du store Nix.";};
+          headers = lib.mkOption {type = lib.types.attrsOf lib.types.str; default = {}; description = "Autres en-têtes, sans secret.";};
+          every = lib.mkOption {type = lib.types.str; default = ""; example = "10m"; description = "Au plus un appel par durée.";};
+          from = lib.mkOption {type = lib.types.listOf lib.types.str; default = []; description = "Comptes dont les messages appellent ; vide : les administrateurs du Hub.";};
+        };
+      });
     };
     fileeditGlob = lib.mkOption {
       type = lib.types.str;
@@ -575,7 +599,9 @@ in {
         SupplementaryGroups = lib.mkIf partages ["configmagic-jetons"];
         UMask = "0002";
         ExecStartPre = lib.optional aReprendre "+${reprise}" ++ ["${cleSession}"];
-        LoadCredential = lib.mkIf cfg.clientSecret "oidc:${etc}/hub-oidc-secret";
+        LoadCredential =
+          lib.optional cfg.clientSecret "oidc:${etc}/hub-oidc-secret"
+          ++ lib.optional (cfg.chatHook != null && cfg.chatHook.tokenFile != null) "chat-hook:${cfg.chatHook.tokenFile}";
         ExecStart = lib.escapeShellArgs ([
             "${configmagic}/bin/configmagic-hub"
             "--config"

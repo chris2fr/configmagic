@@ -48,10 +48,8 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   .pbadge { flex:none; width:18px; height:21px; } .pbadge .badge { display:none; } .pbadge.v-private .b-private, .pbadge.v-protected .b-protected, .pbadge.v-public .b-public { display:inline; }
   .pbadge .b-private { fill:var(--vis-private); stroke:var(--vis-private); } .pbadge .b-protected { fill:#ffd24a; stroke:#8a6100; } .pbadge .b-public { fill:var(--vis-public); }
   .pbadge .b-public path { fill:none; stroke:#fff; } @media (prefers-color-scheme:dark) { :root:not([data-theme=light]) .pbadge .b-public path { stroke:#151618; } }
-  .pmark .s { fill:#5f6673; } .pmark text { fill:#fff; } .pmark .rim { stroke:#fff; stroke-opacity:.55; }
-  .pmark.v-private .s { fill:#c62828; } .pmark.v-public .s { fill:#1b7a43; }
-  .pmark.v-protected .s { fill:#ffd24a; stroke:#8a6100; } .pmark.v-local .s { fill:#fff; stroke:#5f6673; stroke-width:1.5; }
-  .pmark.v-protected text, .pmark.v-local text { fill:#1c1c1c; } .pmark.v-protected .rim, .pmark.v-local .rim { stroke:#1c1c1c; stroke-opacity:.4; }
+  .pmark .s { fill:var(--c,#5f6673); stroke:rgba(127,127,127,.55); stroke-width:1; } .pmark text { fill:var(--on,#fff); } .pmark .rim { stroke:var(--on,#fff); stroke-opacity:.5; }
+  .pmark .plate { fill:#fff; }
   .phead .pbout { flex:none; display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; min-height:0; min-width:0; margin:0; padding:0; border:0; background:none; color:var(--muted); }
   .phead .pbout[hidden] { display:none; }
   .pbout:hover, .pbout[aria-expanded=true] { color:var(--accent); }
@@ -3422,11 +3420,11 @@ async function signinLabel(hosts) {
 let hubPane = '', publicList = null, signedIn = false;
 // ---- A project in a list: its mark, its name with the id under it, what it is for behind "i",
 // and how its copy here follows the server ----
-// the mark says two things. Its shape says where the project is: a folder for a working folder
-// on this computer only, a database for a repository in one place, a database with a tab when it
-// is both here and on a server. Its colour and the sign beside it say who may read it: red and a
-// lock (private), yellow and a group (protected), green and a globe (public), white on this
-// computer only. The project's initial is on it.
+// the mark says where the project is by its shape: a folder for a working folder on this
+// computer only, a database for a repository in one place, a database with a tab when it is both
+// here and on a server. Its colour is the project's own (chosen in Project Admin, else always the
+// same for that name), with its initial or its logo on it. The sign beside it says who may read
+// it: a red lock (private), a yellow group (protected), a green globe (public).
 const SHAPES = {
   folder: `<path class="s" d="M2 7a3 3 0 0 1 3-3h7l3 3h12a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z"/>`,
   database: `<path class="s" d="M4 7c0-2.5 5-4 12-4s12 1.5 12 4v18c0 2.5-5 4-12 4S4 27.5 4 25z"/><path class="rim" fill="none" stroke-width="1.5" d="M4 7c0 2.5 5 4 12 4s12-1.5 12-4"/>`,
@@ -3441,7 +3439,7 @@ function projectMark(id, folder, local, path) {
   box.innerHTML = `<svg class="pmark" viewBox="0 0 32 32"><g class="shape"></g><text x="16" y="24" text-anchor="middle" font-size="14" font-weight="700">${letter}</text></svg><svg class="pbadge" viewBox="32 9 15 18" aria-hidden="true">${BADGES}</svg>`;
   const mark = box.firstChild;
   mark.badge = box.lastChild; // the caller puts it where it goes
-  mark.dataset.local = local || ''; mark.dataset.path = path || ''; mark.dataset.folder = folder ? '1' : '';
+  mark.dataset.id = id; mark.dataset.local = local || ''; mark.dataset.path = path || ''; mark.dataset.folder = folder ? '1' : '';
   paintMark(mark);
   return mark;
 }
@@ -3451,6 +3449,36 @@ function whereIs(local, path, folder) {
   const p = path ? serverList.concat(publicList || []).find(p => p.path === path) : null;
   if ((g && g.remote) || (p && p.local)) return 'both';
   return folder && !path ? 'folder' : 'database';
+}
+// what the Hub's lists say of a project, by its path there or its copy here
+function listedAs(local, path) {
+  const g = local ? localList.find(x => x.name === local) : null;
+  return serverList.concat(publicList || []).find(p => path ? p.path === path : p.local === local || (g && g.remote && p.url === g.remote));
+}
+// the colour a name always gets, until the project chooses one
+function ownColor(id) {
+  let hue = 0;
+  for (const c of id) hue = (hue * 31 + c.codePointAt(0)) % 360;
+  return `hsl(${hue} 50% 42%)`;
+}
+// what is written on a chosen colour: dark on a light one
+const inkOn = c => { const [r, g, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return r * 299 + g * 587 + b * 114 > 150000 ? '#1c1c1c' : '#fff'; };
+function paintLook(mark) {
+  const p = listedAs(mark.dataset.local, mark.dataset.path);
+  const chosen = p && /^#[0-9a-f]{6}$/.test(p.color || '') ? p.color : '';
+  const id = ((p && p.path) || mark.dataset.id).split('/').pop();
+  mark.style.setProperty('--c', chosen || ownColor(id));
+  mark.style.setProperty('--on', chosen ? inkOn(chosen) : '#fff');
+  const logo = p && /^data:image\//.test(p.logo || '') ? p.logo : '';
+  let pic = mark.querySelector('.logo');
+  if (logo && !pic) {
+    const make = (name, at) => { const e = document.createElementNS('http://www.w3.org/2000/svg', name); for (const k in at) e.setAttribute(k, at[k]); return e; };
+    pic = make('g', { class: 'logo' });
+    pic.append(make('rect', { class: 'plate', x: 6, y: 10, width: 20, height: 18, rx: 3 }), make('image', { x: 7, y: 11, width: 18, height: 16 }));
+    mark.append(pic);
+  }
+  if (pic) { if (logo) pic.querySelector('image').setAttribute('href', logo); else pic.remove(); }
+  mark.querySelector('text').style.display = logo ? 'none' : '';
 }
 // who may read a project: what the Hub says, else "local" for one with no server, else what
 // was last heard of it, so that signing out does not lose the colour
@@ -3467,6 +3495,7 @@ function paintMark(mark) {
   const vis = whoReads(mark.dataset.local, mark.dataset.path);
   const word = { private: 'Private', public: 'Public', protected: 'Protected', local: 'Local' }[vis];
   mark.setAttribute('class', 'pmark' + (word ? ' v-' + vis : ''));
+  paintLook(mark);
   mark.badge.setAttribute('class', 'pbadge' + (word ? ' v-' + vis : ''));
   const where = whereIs(mark.dataset.local, mark.dataset.path, mark.dataset.folder);
   const shape = mark.querySelector('.shape');

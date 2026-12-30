@@ -25,6 +25,8 @@ type ServerProject struct {
 	Local       string `json:"local,omitempty"`      // the name of its copy on this computer, "" for none
 	Visibility  string `json:"visibility,omitempty"` // "public", "protected" or "private"; "" when the server does not say
 	Mine        string `json:"mine,omitempty"`       // on its team: "private", "shared", "protected", "team" or "public"
+	Color       string `json:"color,omitempty"`      // of its icon, when it chose one
+	Logo        string `json:"logo,omitempty"`       // a data: address
 }
 
 // ServerProjects is the answer of the hub server.
@@ -121,9 +123,11 @@ func ListServerProjects() ServerProjects {
 				Visibility  string `json:"visibility"`
 				CloneURL    string `json:"clone_url"`
 				Mine        string `json:"mine"`
+				Color       string `json:"color"`
+				Logo        string `json:"logo"`
 			} `json:"projects"`
 		}
-		err = json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&list)
+		err = json.NewDecoder(io.LimitReader(resp.Body, 16<<20)).Decode(&list)
 		resp.Body.Close()
 		if resp.StatusCode != http.StatusOK || err != nil {
 			out.Problem = fmt.Errorf("%s did not send its list of projects (it answered %v)", a.Host, resp.StatusCode).Error()
@@ -151,7 +155,7 @@ func ListServerProjects() ServerProjects {
 			if local == "" && have[name] != "" {
 				continue // another project of that name is here: it is under "Local", to be linked
 			}
-			found := ServerProject{Name: name, Path: p.Name, Title: p.Title, Description: p.Description, URL: address, Local: local, Visibility: p.Visibility, Mine: p.Mine}
+			found := ServerProject{Name: name, Path: p.Name, Title: p.Title, Description: p.Description, URL: address, Local: local, Visibility: p.Visibility, Mine: p.Mine, Color: p.Color, Logo: p.Logo}
 			listed.Store(found.Path, found)
 			out.Projects = append(out.Projects, found)
 		}
@@ -288,9 +292,11 @@ func PublicProjects() ([]ServerProject, error) {
 			Title       string `json:"title"`
 			Description string `json:"description"`
 			CloneURL    string `json:"clone_url"`
+			Color       string `json:"color"`
+			Logo        string `json:"logo"`
 		} `json:"projects"`
 	}
-	if resp.StatusCode != http.StatusOK || json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&list) != nil {
+	if resp.StatusCode != http.StatusOK || json.NewDecoder(io.LimitReader(resp.Body, 16<<20)).Decode(&list) != nil {
 		return nil, errors.New("this server gives no list of projects")
 	}
 	out := []ServerProject{}
@@ -300,7 +306,7 @@ func PublicProjects() ([]ServerProject, error) {
 		if name == "" || checkURL(address) != nil {
 			continue
 		}
-		out = append(out, ServerProject{Name: name, Path: p.Name, Title: p.Title, Description: p.Description, URL: address, Visibility: "public"})
+		out = append(out, ServerProject{Name: name, Path: p.Name, Title: p.Title, Description: p.Description, URL: address, Visibility: "public", Color: p.Color, Logo: p.Logo})
 	}
 	return out, nil
 }

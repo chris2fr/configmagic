@@ -48,7 +48,7 @@ func (r *repoReader) downloads() ([]uvFile, error) {
 	if err := r.rows("SELECT json_quote(name) AS j FROM sqlite_master WHERE name='unversioned'", &table); err != nil || len(table) == 0 {
 		return list, err
 	}
-	err := r.rows("SELECT json_object('name',name,'size',sz,'date',datetime(mtime,'unixepoch')) AS j FROM unversioned WHERE hash IS NOT NULL ORDER BY name LIMIT 2000", &list)
+	err := r.rows("SELECT json_object('name',name,'size',sz,'date',datetime(mtime,'unixepoch')) AS j FROM unversioned WHERE hash IS NOT NULL AND name<>'"+lookLogo+"' ORDER BY name LIMIT 2000", &list)
 	return list, err
 }
 
@@ -127,6 +127,10 @@ func (s *Server) uvRoutes(mux *http.ServeMux) {
 				return
 			}
 			var data []byte
+			if c.Name == lookLogo {
+				fail(http.StatusBadRequest, "that file is the project's logo: use Project Admin")
+				return
+			}
 			if add {
 				var err error
 				if data, err = base64.StdEncoding.DecodeString(c.Data); err != nil || len(data) > uvMax {

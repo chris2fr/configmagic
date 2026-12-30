@@ -236,6 +236,8 @@ type change struct {
 	On          bool     `json:"on"`    // a switch
 	Hours       int      `json:"hours"`
 	Label       string   `json:"label"`
+	Color       string   `json:"color"` // of the project's icon
+	Logo        *string  `json:"logo"`  // the picture, in base64; "" for none
 }
 
 // post wraps a state-changing endpoint: POST only, custom header (CSRF), a
@@ -252,7 +254,7 @@ func (s *Server) post(h func(c change, actor string, global bool, us []User) (an
 			return
 		}
 		var c change
-		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 32<<10)).Decode(&c); err != nil {
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 128<<10)).Decode(&c); err != nil {
 			writeJSON(w, 400, map[string]any{"error": "bad request"})
 			return
 		}

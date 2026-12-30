@@ -75,6 +75,7 @@ type Server struct {
 	hubOwn bool       // this server made, and may use, the Hub's own project
 	site   *siteCache // the /www/ project's trunk, as last read
 	descs  map[string]cachedText
+	looks  map[string]cachedLook
 	codes  sync.Map // repository file: its project code
 
 	urlRules, consoleRules ProjectURLRules
@@ -455,6 +456,7 @@ func (s *Server) Handler() http.Handler {
 		writeJSON(w, http.StatusOK, map[string]any{"project": project, "skin": st})
 	}))
 	s.detailsRoutes(mux, proj)
+	s.lookRoutes(mux, proj)
 	s.consoleBetaRoutes(mux, proj)
 	s.readRoutes(mux)
 	s.ticketRoutes(mux)

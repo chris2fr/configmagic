@@ -94,6 +94,8 @@ type DirectoryEntry struct {
 	Secondary   bool   `json:"secondary"`
 	Visibility  string `json:"visibility"`     // "private", "protected" or "public"
 	Mine        string `json:"mine,omitempty"` // on the person's team: which heading of "My Projects" (myGroupNames)
+	Color       string `json:"color,omitempty"`
+	Logo        string `json:"logo,omitempty"` // a data: address
 }
 
 // Directory lists the projects this person may reach, and those that are protected or public (as visitor): every project for a global
@@ -157,6 +159,10 @@ func (s *Server) Directory(email string) []DirectoryEntry {
 		out = append(out, DirectoryEntry{Name: p, Title: s.projectTitle(p), Description: s.projectDescription(p), Role: role, Account: account, CloneURL: s.projectURL(p), Visibility: s.visibility(p)})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
+	for i := range out {
+		v := s.lookOf(out[i].Name)
+		out[i].Color, out[i].Logo = v.Color, v.Logo
+	}
 	return out
 }
 
