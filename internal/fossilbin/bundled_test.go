@@ -22,3 +22,11 @@ func TestExtract(t *testing.T) {
 		t.Fatalf("not stable: %s vs %s", p, p2)
 	}
 }
+
+// A build that carries a Fossil is not talked into another one.
+func TestOnlyTheCarried(t *testing.T) {
+	t.Setenv("CONFIGMAGIC_FOSSIL", "/x/fossil")
+	if p := Path(t.TempDir()); !Carried() || p == "" || p == "/x/fossil" {
+		t.Fatalf("ran %q", p)
+	}
+}

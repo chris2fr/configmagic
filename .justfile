@@ -10,10 +10,12 @@ ldflags := "-s -w -X main.version=" + version
 default:
     @just --list
 
-# Build the command-line program and the server program (static, no CGO) into ./configmagic and ./configmagic-server.
+# The Fossil every build carries and every test should use.
+fossil_version := "2.28"
+
+# Build the command-line program and the server program (static, no CGO), Fossil inside, into ./configmagic and ./configmagic-server.
 build:
-    CGO_ENABLED=0 go build -ldflags '{{ldflags}}' -o configmagic .
-    CGO_ENABLED=0 go build -ldflags '{{ldflags}}' -o configmagic-server ./cmd/configmagic-server
+    sh scripts/with-fossil.sh {{fossil_version}} sh -c 'CGO_ENABLED=0 go build -tags "$BUNDLE_TAG" -ldflags "{{ldflags}}" -o configmagic . && CGO_ENABLED=0 go build -tags "$BUNDLE_TAG" -ldflags "{{ldflags}}" -o configmagic-server ./cmd/configmagic-server'
 
 # Run the tests (needs fossil on the PATH, otherwise the Fossil tests are skipped).
 test:
@@ -88,9 +90,14 @@ webkit_tags := if os() == "linux" { "webkit2_41" } else { "" }
 wails:
     go install github.com/wailsapp/wails/v2/cmd/wails@{{wails_version}}
 
-# Build the desktop app for this machine into desktop/build/bin (see docs/cli.md for prerequisites).
+# Build the desktop app for this machine, Fossil inside, into desktop/build/bin (see docs/cli.md for prerequisites).
 desktop: wails
-    cd desktop && "$(go env GOPATH)/bin/wails" build -tags '{{webkit_tags}}' -skipbindings
+    sh scripts/with-fossil.sh {{fossil_version}} sh -c 'tags="{{webkit_tags}}${BUNDLE_TAG:+,$BUNDLE_TAG}"; cd desktop && "$(go env GOPATH)/bin/wails" build -tags "${tags#,}" -skipbindings'
+
+# Install on Linux what `just desktop` built, and the command line program. `just install --all-users` for everyone.
+install *args: build
+    test "$(uname)" = Linux || { echo "just install is for Linux; elsewhere use the release's installer"; exit 1; }
+    sh desktop/packaging/linux/install.sh {{args}}
 
 # Vet the desktop module (on Linux this needs libgtk-3-dev and libwebkit2gtk-4.1-dev).
 vet-desktop:

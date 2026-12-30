@@ -56,7 +56,7 @@ Each project (a system, a server, a client) has its own repository, kept in `~/.
 | Windows | `scoop install fossil` or `choco install fossil` |
 | Other | [ready-made downloads](https://fossil-scm.org/home/uv/download.html) |
 
-To use your own Fossil instead of the bundled one, set `CONFIGMAGIC_FOSSIL=/path/to/fossil` or choose it in Settings. A server that hosts projects runs Fossil as its web server and needs it installed there; see [Hosting a project](start/hosting.md).
+The released programs carry Fossil 2.28 and run that one only. A build without it (the Nix package, Linux on ARM, `go build` without `-tags bundled`) runs `CONFIGMAGIC_FOSSIL=/path/to/fossil`, the one chosen in Settings, or the one on the PATH. A server that hosts projects runs Fossil as its web server and needs it installed there; see [Hosting a project](start/hosting.md).
 
 ## Secrets policy
 

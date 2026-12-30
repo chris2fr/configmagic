@@ -3309,6 +3309,8 @@ async function openSettings() {
   api('socketoffer').then(o => { $('s-websocket').disabled = !o.offered; $('s-websocket-note').hidden = !!o.offered; }).catch(() => {});
   $('s-opener').value = p.opener || ''; $('s-fossil').value = p.fossil_path || ''; $('s-hub').value = p.hub_domain || 'configmagic.com';
   const f = v.fossil;
+  // a build that carries its own Fossil runs no other: nothing to choose
+  $('s-fossil').hidden = $('s-fossil').previousElementSibling.hidden = f.source === 'bundled';
   $('s-fossil-now').textContent = t('Fossil in use:') + ' ' + (f.source === 'missing' ? t('not found') : `${f.version.split('\n')[0].replace(/^This is /, '').replace(/ \[.*$/, '')} (${t(fossilWhere[f.source])})`);
   $('s-home').textContent = t('Data folder:') + ' ' + v.home;
   settingsTab('local');

@@ -16,6 +16,7 @@ In the table, **Yes** means it does it, **Partly** is explained in the note, and
 ## New in v0.6.11
 
 - **My account** has a **Time zone** (Europe/Paris by default): the web, desktop and Android apps show times in it, and the Hub keeps it for your other devices. Fossil’s own pages still show UTC.
+- The released programs run the Fossil 2.28 they carry and no other.
 - A commit goes through when Fossil’s own auto-sync is refused but you are signed in.
 
 ## New in v0.6.10

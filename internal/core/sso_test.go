@@ -167,7 +167,11 @@ func TestCommitWhenFossilsOwnAutosyncIsRefused(t *testing.T) {
 	if _, err := RunFossil(co, "add", "a.conf"); err != nil {
 		t.Fatal(err)
 	}
-	_, err := CommitTracked(co, "refused one")
+	refused, err := CommitTracked(co, "refused one")
+	// an older Fossil (2.26) says nothing of the refusal and commits on this computer anyway
+	if err == nil && !autosyncFailed(refused) {
+		t.Skip("this Fossil commits despite a refused auto-sync")
+	}
 	if err == nil || !strings.Contains(err.Error(), "nothing was committed") || strings.Contains(err.Error(), "secretpw") {
 		t.Fatalf("want a plain refusal, got %v", err)
 	}

@@ -1,7 +1,7 @@
 // Package fossilbin locates the Fossil executable Configmagic drives.
 //
-// Order: $CONFIGMAGIC_FOSSIL, the copy bundled into this binary (builds made
-// with -tags bundled), then "fossil" on PATH.
+// A build that carries a Fossil (-tags bundled, as released) runs that one and no other.
+// The rest run $CONFIGMAGIC_FOSSIL, or "fossil" on PATH.
 package fossilbin
 
 import (
@@ -14,17 +14,16 @@ var (
 	path string
 )
 
-// Path returns the Fossil to run, or "" when none is known (caller falls
-// back to PATH). home is the Configmagic data directory.
+// Carried reports whether this build holds a Fossil for this platform.
+func Carried() bool { return carried() }
+
+// Path returns the Fossil to run. In a build that carries one it is that one, or "" when it
+// could not be unpacked: nothing else may then stand in for it. Otherwise it is
+// $CONFIGMAGIC_FOSSIL, or "" (the caller looks on the PATH). home is the data directory.
 func Path(home string) string {
-	if p := os.Getenv("CONFIGMAGIC_FOSSIL"); p != "" {
-		return p
+	if !carried() {
+		return os.Getenv("CONFIGMAGIC_FOSSIL")
 	}
 	once.Do(func() { path, _ = extract(home) })
 	return path
-}
-
-// Bundled reports whether this build carries a Fossil for this platform.
-func Bundled(home string) bool {
-	return os.Getenv("CONFIGMAGIC_FOSSIL") == "" && Path(home) != ""
 }

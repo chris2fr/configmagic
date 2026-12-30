@@ -7,6 +7,10 @@ Things noticed and not done yet. Newest first. Delete a line when it is done.
 - **Between Hubs**: not built. A person’s settings are in `fx_configmagic_hub_users` and `fx_configmagic_hub_usersettings` of `hub.fossil`, which Fossil’s sync does not carry; copying them to another Hub needs its own exchange, with a rule per setting (`userSettings` in `internal/adminsrv/usersettings.go`).
 - **Keycloak**: the `zoneinfo` claim (from an LDAP attribute, by a mapper) could give the first time zone.
 - **Fossil’s own pages** still show UTC.
+
+## Fossil 2.28 everywhere (Chris, 2026-12-30)
+
+Configmagic should only ever run the Fossil it carries. Still without one: **Linux on ARM** (no pinned official build: add one or build it from source in the release) and the **Nix package and modules** (`pkgs.fossil`, whatever version nixpkgs has; `nix/*.nix` also call it directly).
 - **`fx_configmagic_project_*` tables should mostly synchronise** (Chris, 2026-12-30): Fossil never syncs `fx_` tables, so it needs our own exchange, either an unversioned file per table (the newest whole file wins; offline) or a row by row exchange through the Hub (merges; needs a Hub), with a rule per table for what stays.
   - Chris: a backup is also wanted, as an unversioned file, or a versioned file on a `configmagic` (or `configmagic_project`) branch, or both, configurable. The branch keeps history; the unversioned file keeps only the newest.
 

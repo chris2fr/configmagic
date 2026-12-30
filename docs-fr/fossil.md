@@ -56,7 +56,7 @@ Chaque projet (un système, un serveur, un client) a son propre dépôt, rangé 
 | Windows | `scoop install fossil` ou `choco install fossil` |
 | Autre | [téléchargements prêts à l'emploi](https://fossil-scm.org/home/uv/download.html) |
 
-Pour utiliser votre propre Fossil plutôt que celui inclus, définissez `CONFIGMAGIC_FOSSIL=/chemin/vers/fossil` ou choisissez-le dans les Paramètres. Un serveur qui héberge des projets fait tourner Fossil comme serveur web et doit l'avoir installé ; voir [Héberger un projet](start/hosting.md).
+Les programmes publiés contiennent Fossil 2.28 et n’utilisent que celui-là. Une version qui ne le contient pas (le paquet Nix, Linux sur ARM, `go build` sans `-tags bundled`) utilise `CONFIGMAGIC_FOSSIL=/chemin/vers/fossil`, celui choisi dans les Paramètres, ou celui du PATH. Un serveur qui héberge des projets fait tourner Fossil comme serveur web et doit l'avoir installé ; voir [Héberger un projet](start/hosting.md).
 
 ## Politique sur les secrets
 

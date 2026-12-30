@@ -2,4 +2,6 @@
 
 package fossilbin
 
+func carried() bool { return false }
+
 func extract(string) (string, error) { return "", nil }

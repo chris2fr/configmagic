@@ -19,6 +19,12 @@ jobs:
       - uses: actions/setup-go@v5
         with: { go-version-file: go.mod }
       - run: sudo apt-get update && sudo apt-get install -y fossil
+      # the tests run with the Fossil the releases carry, not the distribution's older one
+      - name: Fetch Fossil (checked against the pinned checksums)
+        run: |
+          sh scripts/fetch-fossil.sh "2.28"
+          mkdir -p "$RUNNER_TEMP/fossil" && cp fossil-bin/fossil-linux-amd64 "$RUNNER_TEMP/fossil/fossil"
+          echo "$RUNNER_TEMP/fossil" >> "$GITHUB_PATH"
       - name: Format
         run: |
           out=$(gofmt -l .)

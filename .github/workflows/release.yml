@@ -81,9 +81,13 @@ jobs:
       - uses: actions/setup-go@v5
         with: { go-version-file: go.mod }
       - run: sudo apt-get update && sudo apt-get install -y fossil
+      # the tests run with the Fossil the releases carry, not the distribution's older one
+      - name: Fetch Fossil (checked against the pinned checksums)
+        run: |
+          sh scripts/fetch-fossil.sh "$FOSSIL_VERSION"
+          mkdir -p "$RUNNER_TEMP/fossil" && cp fossil-bin/fossil-linux-amd64 "$RUNNER_TEMP/fossil/fossil"
+          echo "$RUNNER_TEMP/fossil" >> "$GITHUB_PATH"
       - run: make test
-      - name: Fetch Fossil (only platforms with a pinned checksum)
-        run: sh scripts/fetch-fossil.sh "$FOSSIL_VERSION"
       - name: The signed Fossil takes the place of the downloaded one
         if: env.WINDOWS_SIGNING != ''
         uses: actions/download-artifact@v4

@@ -132,16 +132,20 @@ func WhichFossil() FossilInfo {
 	return FossilInfo{Source: src, Path: path, Version: strings.TrimSpace(string(out))}
 }
 
-// fossilBinary picks the program: $CONFIGMAGIC_FOSSIL, the Settings choice, the bundled copy, then PATH.
+// fossilBinary picks the program. A build that carries a Fossil runs that one only. The others:
+// $CONFIGMAGIC_FOSSIL, the Settings choice, then PATH.
 func fossilBinary() (path, source string) {
+	if fossilbin.Carried() {
+		if b := fossilbin.Path(HomeDir()); b != "" {
+			return b, "bundled"
+		}
+		return "", "missing"
+	}
 	if e := os.Getenv("CONFIGMAGIC_FOSSIL"); e != "" {
 		return e, "environment"
 	}
 	if p := LoadPrefs().FossilPath; p != "" {
 		return p, "settings"
-	}
-	if b := fossilbin.Path(HomeDir()); b != "" {
-		return b, "bundled"
 	}
 	if p, err := exec.LookPath("fossil"); err == nil {
 		return p, "system"

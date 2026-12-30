@@ -16,6 +16,7 @@ Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqu�
 ## Nouveau dans la v0.6.11
 
 - **Mon compte** propose un **Fuseau horaire** (Europe/Paris par défaut) : les applications web, de bureau et Android affichent les heures dans ce fuseau, et le Hub le garde pour vos autres appareils. Les pages de Fossil restent en UTC.
+- Les programmes publiés n’utilisent que le Fossil 2.28 qu’ils contiennent.
 - Une validation passe quand la synchronisation automatique de Fossil est refusée mais que vous êtes connecté.
 
 ## Nouveau dans la v0.6.10

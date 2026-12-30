@@ -16,6 +16,7 @@ En las tablas, **Sí** significa que lo hace, **En parte** se explica en la nota
 ## Nuevo en v0.6.11
 
 - **Mi cuenta** tiene una **Zona horaria** (Europe/Paris por defecto): las aplicaciones web, de escritorio y Android muestran las horas en ella, y el Hub la guarda para sus otros dispositivos. Las páginas de Fossil siguen en UTC.
+- Los programas publicados solo usan el Fossil 2.28 que incluyen.
 - Una confirmación funciona cuando la sincronización automática de Fossil es rechazada pero usted ha iniciado sesión.
 
 ## Nuevo en v0.6.10

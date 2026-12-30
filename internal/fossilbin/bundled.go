@@ -18,12 +18,25 @@ import (
 //go:embed blobs/fossil-*
 var blobs embed.FS
 
-func extract(home string) (string, error) {
-	name := "fossil-" + runtime.GOOS + "-" + runtime.GOARCH
+func blobName() string {
+	name := "blobs/fossil-" + runtime.GOOS + "-" + runtime.GOARCH
 	if runtime.GOOS == "windows" {
 		name += ".exe"
 	}
-	data, err := blobs.ReadFile("blobs/" + name)
+	return name
+}
+
+func carried() bool {
+	f, err := blobs.Open(blobName())
+	if err != nil {
+		return false
+	}
+	f.Close()
+	return true
+}
+
+func extract(home string) (string, error) {
+	data, err := blobs.ReadFile(blobName())
 	if err != nil {
 		return "", nil // no bundled Fossil for this platform
 	}
