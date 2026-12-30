@@ -39,6 +39,10 @@ func (s *Server) adminPath(name string) string {
 func (s *Server) appOrAdmin(admin, console http.Handler) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		path := strings.Trim(strings.TrimPrefix(r.URL.Path, "/p/"), "/")
+		if n, v := strings.CutSuffix(path, "/mcp"); v && !s.isProject(path) && projectPage("/"+n) && s.isProject(n) {
+			s.serveMCP(w, r, n)
+			return
+		}
 		if n, v := strings.CutSuffix(path, "/console"); v && console != nil && !s.isProject(path) && projectPage("/"+n) && s.isProject(n) {
 			s.consolePage(console, s.fullName(n))(w, r)
 			return
