@@ -726,35 +726,35 @@ class MainActivity : AppCompatActivity() {
         if (open != null) {
             val name = open.project.substringAfterLast('/')
             closing = closer().also { menu.addHeaderView(it) }
-            fun section(id: Int, title: Int, right: String? = null) {
-                if (right == null || can.optBoolean(right, true)) m.add(1, id, Menu.NONE, title)
+            fun section(id: Int, title: Int, icon: Int, right: String? = null) {
+                if (right == null || can.optBoolean(right, true)) m.add(1, id, Menu.NONE, title).setIcon(icon)
             }
-            m.add(1, PAGE + 0, Menu.NONE, name) // the project's home, by its name
+            m.add(1, PAGE + 0, Menu.NONE, name).setIcon(R.drawable.ic_folder) // the project's home, by its name
             // the order of the desktop app's buttons
-            section(PAGE + 5, R.string.tickets, "tickets")
-            section(PAGE + 6, R.string.wiki, "wiki")
-            section(PAGE + 7, R.string.forum, "forum")
-            section(PAGE + 9, R.string.downloads, "files")
-            section(PAGE + 2, R.string.versioned_files, "files")
-            section(PAGE + 1, R.string.history)
-            section(PAGE + 3, R.string.branches, "files")
-            section(PAGE + 4, R.string.tags, "files")
+            section(PAGE + 5, R.string.tickets, R.drawable.ic_sec_tickets, "tickets")
+            section(PAGE + 6, R.string.wiki, R.drawable.ic_sec_wiki, "wiki")
+            section(PAGE + 7, R.string.forum, R.drawable.ic_sec_forum, "forum")
+            section(PAGE + 9, R.string.downloads, R.drawable.ic_sec_downloads, "files")
+            section(PAGE + 2, R.string.versioned_files, R.drawable.ic_sec_files, "files")
+            section(PAGE + 1, R.string.history, R.drawable.ic_sec_history)
+            section(PAGE + 3, R.string.branches, R.drawable.ic_sec_branches, "files")
+            section(PAGE + 4, R.string.tags, R.drawable.ic_sec_tags, "files")
             m.add(1, PAGE + 10, Menu.NONE, R.string.search_project).setIcon(R.drawable.ic_search)
             m.add(2, FOSSIL_UI, Menu.NONE, R.string.open_fossil).setIcon(R.drawable.fossil_logo)
-            if (admin) m.add(2, CM_ADMIN, Menu.NONE, R.string.cm_admin)
+            if (admin) m.add(2, CM_ADMIN, Menu.NONE, R.string.cm_admin).setIcon(R.drawable.ic_settings)
             return
         }
-        m.add(1, HOME, Menu.NONE, R.string.home)
+        m.add(1, HOME, Menu.NONE, R.string.home).setIcon(R.drawable.ic_folder)
         val list = projects()
         if (list.isNotEmpty()) {
             val sub = m.addSubMenu(R.string.projects)
             list.forEachIndexed { i, item -> sub.add(2, PROJECT + i, Menu.NONE, item.optString("name")) }
         }
-        if (data.optString("request").isNotEmpty()) m.add(3, NEW, Menu.NONE, R.string.new_project)
-        if (requestPage().isNotEmpty()) m.add(3, ASK, Menu.NONE, R.string.ask_protected)
-        m.add(4, SETTINGS, Menu.NONE, R.string.settings)
-        if (data.optString("state") == "ok") m.add(4, SIGNOUT, Menu.NONE, R.string.sign_out)
-        else if (data.optString("signin").isNotEmpty()) m.add(4, SIGNIN, Menu.NONE, R.string.sign_in)
+        if (data.optString("request").isNotEmpty()) m.add(3, NEW, Menu.NONE, R.string.new_project).setIcon(R.drawable.ic_add)
+        if (requestPage().isNotEmpty()) m.add(3, ASK, Menu.NONE, R.string.ask_protected).setIcon(R.drawable.ic_protected)
+        m.add(4, SETTINGS, Menu.NONE, R.string.settings).setIcon(R.drawable.ic_settings)
+        if (data.optString("state") == "ok") m.add(4, SIGNOUT, Menu.NONE, R.string.sign_out).setIcon(R.drawable.ic_person)
+        else if (data.optString("signin").isNotEmpty()) m.add(4, SIGNIN, Menu.NONE, R.string.sign_in).setIcon(R.drawable.ic_person)
         val sites = m.addSubMenu("Configmagic " + version())
         sites().forEachIndexed { i, site -> sites.add(5, SITE + i, Menu.NONE, if (site.first == "Access") getString(R.string.access) else site.first) }
     }
