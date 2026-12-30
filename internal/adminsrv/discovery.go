@@ -169,6 +169,11 @@ func (s *Server) projectDescription(project string) string {
 	return s.projectText(project, "project-description")
 }
 
+// About is a project's long name and what it is for, both "" where it says neither.
+func (s *Server) About(project string) (title, description string) {
+	return s.projectTitle(project), s.projectText(project, "project-description")
+}
+
 // projectTitle is Fossil's project name, the long one; "" when it is only the id again.
 func (s *Server) projectTitle(project string) string {
 	if t := s.projectText(project, "project-name"); t != project[strings.LastIndex(project, "/")+1:] {

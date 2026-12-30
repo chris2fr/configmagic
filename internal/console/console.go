@@ -51,6 +51,9 @@ type Links struct {
 	Admin  string `json:"admin,omitempty"`
 	// who may see it: public, protected or private ("" where the server does not say)
 	Visibility string `json:"visibility,omitempty"`
+	// the project's long name and what it is for, where the server knows them
+	Title string `json:"title,omitempty"`
+	About string `json:"about,omitempty"`
 }
 
 // Defaults fills what was not given.
