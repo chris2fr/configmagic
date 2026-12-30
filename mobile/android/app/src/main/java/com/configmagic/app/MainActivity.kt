@@ -80,6 +80,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Times.zone = prefs.getString("zone", null) ?: Times.DEFAULT
         prefs.getString("hub", null)?.let { if (ServerApi.today(it) != it) prefs.edit().putString("hub", ServerApi.today(it)).apply() }
         setContentView(R.layout.main)
         drawer = findViewById(R.id.drawer)
@@ -303,7 +304,11 @@ class MainActivity : AppCompatActivity() {
         val hub = prefs.getString("hub", "") ?: ""
         thread {
             val answer = ServerApi.projects(hub)
-            runOnUiThread { if (mine == drawn) draw(answer) }
+            runOnUiThread {
+                if (mine != drawn) return@runOnUiThread
+                draw(answer)
+                if (answer.optString("state") == "ok") syncZone(answer.optString("admin"))
+            }
         }
     }
 
@@ -377,9 +382,51 @@ class MainActivity : AppCompatActivity() {
             .setOnMenuItemClickListener {
                 if (answer.optString("state") != "ok") logIn()
                 else MaterialAlertDialogBuilder(this).setMessage(getString(R.string.signed_as, answer.optString("who")))
-                    .setPositiveButton(android.R.string.ok, null).setNegativeButton(R.string.sign_out) { _, _ -> signOut() }.show()
+                    .setPositiveButton(android.R.string.ok, null).setNegativeButton(R.string.sign_out) { _, _ -> signOut() }
+                    .setNeutralButton(R.string.time_zone) { _, _ -> chooseZone() }.show()
                 true
             }
+    }
+
+    /** The zone chosen on another device, as the Hub keeps it; a choice made here that never
+     *  reached it is sent first. A Hub that keeps none leaves this phone's. */
+    private fun syncZone(admin: String) {
+        if (admin.isEmpty()) return
+        val api = adminApi(admin)
+        val mine = prefs.getString("zone", null)
+        val unsent = prefs.getBoolean("zoneUnsent", false)
+        Thread {
+            try {
+                val theirs = api.get("/api/me/settings").optJSONObject("settings")?.optString("timezone").orEmpty()
+                if (mine != null && (unsent || theirs.isEmpty())) sendZone(api, mine)
+                else if (theirs.isNotEmpty() && theirs != Times.zone) runOnUiThread {
+                    Times.zone = theirs
+                    prefs.edit().putString("zone", theirs).apply()
+                    home()
+                }
+            } catch (e: java.io.IOException) {
+                // not signed in there, or an older server: this phone's zone stays
+            }
+        }.start()
+    }
+
+    private fun sendZone(api: AdminApi, zone: String) {
+        api.post("/api/me/settings", JSONObject().put("name", "timezone").put("value", zone))
+        prefs.edit().putBoolean("zoneUnsent", false).apply()
+    }
+
+    /** The zone the times are shown in, kept on this phone and by the Hub. */
+    private fun chooseZone() {
+        val zones = Times.zones()
+        MaterialAlertDialogBuilder(this).setTitle(R.string.time_zone)
+            .setSingleChoiceItems(zones.toTypedArray(), zones.indexOf(Times.zone)) { dialog, i ->
+                Times.zone = zones[i]
+                prefs.edit().putString("zone", zones[i]).putBoolean("zoneUnsent", true).apply()
+                val admin = data.optString("admin")
+                if (admin.isNotEmpty()) adminApi(admin).let { api -> Thread { try { sendZone(api, zones[i]) } catch (e: java.io.IOException) { } }.start() }
+                dialog.dismiss()
+                home()
+            }.setNegativeButton(android.R.string.cancel, null).show()
     }
 
     /** Forget the sign-in kept in this app. */

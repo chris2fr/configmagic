@@ -382,6 +382,8 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
     <p class="hint">This is you, for the whole server. Each project lets you in according to its list, with no separate password.</p>
     <p id="me-who" role="status" hidden></p>
     <div class="row"><button type="button" class="primary" id="me-signin" hidden>Sign in</button><button type="button" id="me-signout" hidden>Sign out</button></div>
+    <div class="row" id="me-tzrow"><label for="me-tz">Time zone</label><select id="me-tz"></select></div>
+    <p class="hint">Times are shown in this zone. Signed in, the choice follows you to your other devices.</p>
     <div id="si-wait" hidden role="status" aria-live="polite">
       <p id="si-withcode">Your browser was asked to open the approval page. If it did not, open <b id="si-url"></b> and enter the code <b id="si-code"></b>.</p>
       <p id="si-oneclick" hidden>Press Allow in your browser. If it did not open, use the button below.</p>
@@ -570,6 +572,21 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
 const TR = /*i18n*/{};
 const LANGS = ['en', 'fr', 'ru', 'ar', 'es'];
 let lang = (l => LANGS.includes(l) ? l : ((p) => LANGS.includes(p) ? p : 'en')((navigator.language || '').toLowerCase().slice(0, 2)))(localStorage.getItem('cm_lang'));
+// Times come from Fossil and the Hub in UTC; they are shown in the person's own zone, chosen in
+// My account.
+const TZ_DEFAULT = 'Europe/Paris';
+function timeZone() {
+  const z = localStorage.getItem('cm_tz');
+  try { if (z) { new Intl.DateTimeFormat('en', { timeZone: z }); return z; } } catch (e) {}
+  return TZ_DEFAULT;
+}
+// "2026-12-30 13:05[:09]" in UTC, as the server gives it, in that zone; anything else as it is
+function when(s) {
+  const m = /^(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)(?::(\d\d))?(?:\.\d+)?Z?$/.exec(String(s || ''));
+  if (!m) return s || '';
+  const d = new Date(Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)));
+  return new Intl.DateTimeFormat('sv-SE', { timeZone: timeZone(), year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).format(d);
+}
 document.documentElement.lang = lang;
 document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
 (() => { for (const l of LANGS) { const b = document.getElementById("lang-" + l); if (b) { b.setAttribute("aria-pressed", String(l === lang)); b.lang = l; b.classList.toggle("on", l === lang); } } })();
@@ -699,7 +716,7 @@ const desktopCalls = {
   ssoopen: (A, p) => A.SSOOpen(),
   ssocancel: (A, p) => A.SSOCancel(),
   ssologout: (A, p) => A.SSOLogout(p.host),
-  admin: (A, p) => p.op === 'details-set' ? A.RemoteDetails(p.project || '', p.name || '', p.description || '') : p.op.startsWith('skin') ? A.RemoteSkin(p.op, p.project || '', p.lang || '', p.wiki || '', p.dry_run || '', p.index_page || '') : A.AdminOp(p.op, p.project || '', p.email || '', p.caps || ''),
+  admin: (A, p) => p.op === 'me' || p.op === 'me-set' ? A.MySetting(p.op, p.name || '', p.value || '') : p.op === 'details-set' ? A.RemoteDetails(p.project || '', p.name || '', p.description || '') : p.op.startsWith('skin') ? A.RemoteSkin(p.op, p.project || '', p.lang || '', p.wiki || '', p.dry_run || '', p.index_page || '') : A.AdminOp(p.op, p.project || '', p.email || '', p.caps || ''),
   startlink: (A) => A.StartLink().then(l => ({ link: l })),
   language: (A, p, post) => post ? A.SetLanguage(p.lang) : A.Language().then(l => ({ lang: l })),
   openurl: (A, p) => A.OpenURL(p.url),
@@ -825,7 +842,7 @@ function openChat(group, server, title, folded = false) {
     if (now === mark) return;
     const follow = !mark || list.scrollHeight - list.scrollTop - list.clientHeight < 40;
     mark = now;
-    list.replaceChildren(...(messages.length ? messages.map(m => el('div', { class: 'post' }, note(`${m.user} · ${m.date} UTC`), m.text ? markdown(m.text, 'text/x-markdown') : null, m.file ? note('📎 ' + m.file) : null)) : [note(t('Nothing yet.'))]));
+    list.replaceChildren(...(messages.length ? messages.map(m => el('div', { class: 'post' }, note(`${m.user} · ${when(m.date)}`), m.text ? markdown(m.text, 'text/x-markdown') : null, m.file ? note('📎 ' + m.file) : null)) : [note(t('Nothing yet.'))]));
     if (follow) requestAnimationFrame(() => { list.scrollTop = list.scrollHeight; });
   };
   const say = (words, ...more) => { mark = ''; form.hidden = true; list.replaceChildren(note(words), ...more); };
@@ -898,6 +915,7 @@ async function loadServerProjects() {
   let r;
   try { r = await api('serverprojects'); } catch { return false; }
   serverList = r.projects || []; askList = r.ask || [];
+  if (!r.sign_in) syncZone(); // signed in: the zone chosen on another device applies here too
   if (!$('ptitle').hidden) showVisibility();
   showHubProjects();
   signinLabel();
@@ -1636,7 +1654,7 @@ function ticketFiles(a, id) {
   const files = a.files || [];
   if (!files.length && !a.can.ticket_attach) return [];
   const out = [el('h4', {}, t('Attachments')), ...files.map(f => el('div', { class: 'post' },
-    el('p', {}, el('strong', {}, f.name)), note(`${f.size} ${t('bytes')} · ${f.user} · ${f.date} UTC`), fileButtons({ name: f.name, ref: ':ticket:' + id })))];
+    el('p', {}, el('strong', {}, f.name)), note(`${f.size} ${t('bytes')} · ${f.user} · ${when(f.date)}`), fileButtons({ name: f.name, ref: ':ticket:' + id })))];
   if (a.can.ticket_attach) {
     const pick = el('input', { type: 'file' });
     pick.onchange = guard(async () => {
@@ -1691,7 +1709,7 @@ async function openTicket(start) {
 }
 // one line of a project's history
 const ticketIn = comment => (plain(comment).match(/\b[0-9a-f]{10}\b/) || [''])[0];
-const entryRowOf = e => entryRow(e.type === 'w' && /^[+:-]/.test(e.comment) ? `${e.comment.slice(1)} (${t(CHANGES[{ '+': 'added', ':': 'changed', '-': 'removed' }[e.comment[0]]])})` : plain(e.comment) || e.id.slice(0, 10), `${e.date} UTC · ${t(KINDS[e.type] || 'Check-in')} · ${e.user}`, e.type === 'ci' ? () => baseGo({ p: 'checkin', id: e.id }) : e.type === 't' && ticketIn(e.comment) ? () => openTicket(ticketIn(e.comment)) : null);
+const entryRowOf = e => entryRow(e.type === 'w' && /^[+:-]/.test(e.comment) ? `${e.comment.slice(1)} (${t(CHANGES[{ '+': 'added', ':': 'changed', '-': 'removed' }[e.comment[0]]])})` : plain(e.comment) || e.id.slice(0, 10), `${when(e.date)} · ${t(KINDS[e.type] || 'Check-in')} · ${e.user}`, e.type === 'ci' ? () => baseGo({ p: 'checkin', id: e.id }) : e.type === 't' && ticketIn(e.comment) ? () => openTicket(ticketIn(e.comment)) : null);
 // what a search finds: the name of its kind, and the page that shows one
 const HIT_KINDS = {
   ticket: ['Tickets', id => ({ p: 'ticket', id })], page: ['Wiki', name => ({ p: 'page', name })], thread: ['Forum', id => ({ p: 'thread', id })],
@@ -1713,7 +1731,7 @@ const BASE_VIEWS = {
       : [note(t('This project has no front page yet: a wiki page named “index” is shown here.')),
         a.wikiNew ? btn(t('Write the front page'), () => baseGo({ p: 'newpage', name: 'index' }), { class: 'primary' }) : null])],
   history: a => rowList(a.entries.map(entryRowOf)),
-  checkin: a => [el('h3', {}, plain(a.entry.comment)), note(`${a.entry.date} UTC · ${a.entry.user} · ${a.entry.id.slice(0, 10)}`),
+  checkin: a => [el('h3', {}, plain(a.entry.comment)), note(`${when(a.entry.date)} · ${a.entry.user} · ${a.entry.id.slice(0, 10)}`),
     rowList(a.files.map(f => entryRow(f.name, t(f.change))))],
   files: (a, page) => {
     const folder = page.folder || '', parts = folder.split('/').filter(Boolean);
@@ -1726,7 +1744,7 @@ const BASE_VIEWS = {
   uv: a => {
     const out = [note(t('Files kept without history, offered for download. Replacing or deleting one cannot be undone.'))];
     if (base.where === 'local') out.push(sendButton(t('Exchange downloads with the server'), 'uv/sync', () => ({}), () => { toast(t('Downloads exchanged.')); drawBase(); }, {}));
-    out.push(rowList(a.files.map(f => el('li', {}, el('span', {}, f.name), el('div', { class: 'muted' }, `${f.size} ${t('bytes')} · ${f.date} UTC`),
+    out.push(rowList(a.files.map(f => el('li', {}, el('span', {}, f.name), el('div', { class: 'muted' }, `${f.size} ${t('bytes')} · ${when(f.date)}`),
       fileButtons({ name: f.name, ref: ':uv' }),
       a.can.uv_write ? btn(t('Delete'), guard(async () => {
         if (!await sure(t('Delete this download? It cannot be undone.') + ' ' + f.name, t('Delete'))) return;
@@ -1757,10 +1775,10 @@ const BASE_VIEWS = {
   file: (a, page) => [el('h3', {}, page.name), note(`${a.size} ${t('bytes')}`), fileButtons(page),
     a.binary ? note(t('This file is not text.')) : a.too_big ? note(t('This file is too big to be shown here.')) : /\.(md|markdown)$/i.test(page.name) ? markdown(a.text, 'text/x-markdown', { ref: page.ref || '', dir: page.name.replace(/[^/]*$/, '') }) : el('pre', {}, a.text)],
   search: (a, page) => [searchBox(page.q || ''), page.q && rowList(a.hits.map(h => entryRow(h.title || h.id.slice(0, 10), [t(HIT_KINDS[h.kind][0]), h.about].filter(Boolean).join(' · '), () => baseGo(HIT_KINDS[h.kind][1](h.id)))))],
-  branches: a => rowList(a.branches.map(b => entryRow(b.name, b.date + ' UTC' + (b.closed ? ' · ' + t('closed') : ''), () => baseGo({ p: 'files', ref: b.name })))),
+  branches: a => rowList(a.branches.map(b => entryRow(b.name, when(b.date) + (b.closed ? ' · ' + t('closed') : ''), () => baseGo({ p: 'files', ref: b.name })))),
   tags: a => rowList(a.tags.map(x => entryRow(x, '', () => baseGo({ p: 'files', ref: x })))),
   tickets: a => [a.can.ticket_new ? btn(t('New ticket'), () => baseGo({ p: 'newticket' }), { class: 'primary' }) : null,
-    rowList(a.tickets.map(k => entryRow(k.title || k.id.slice(0, 10), [k.status, k.type, k.subsystem, k.date + ' UTC'].filter(Boolean).join(' · '), () => baseGo({ p: 'ticket', id: k.id }))))],
+    rowList(a.tickets.map(k => entryRow(k.title || k.id.slice(0, 10), [k.status, k.type, k.subsystem, when(k.date)].filter(Boolean).join(' · '), () => baseGo({ p: 'ticket', id: k.id }))))],
   newticket: a => {
     if (!a.can.ticket_new) return note('');
     const title = line('new/title'), type = ticketPicks(a, {}, 'type'), comment = area('new/comment');
@@ -1774,7 +1792,7 @@ const BASE_VIEWS = {
       ticketDetails(k, linkify(el('table', { class: 'fields' }, Object.entries(k).filter(([n, v]) => v && n !== 'id' && n !== 'title' && n !== 'comment').map(([n, v]) => el('tr', {}, el('th', {}, n === 'subsystem' ? t('Category') : n), el('td', {}, n === 'subsystem' ? categoryName(String(v)) : String(v))))))),
       k.comment ? markdown(String(k.comment), 'text/x-markdown', { ref: ':ticket:' + page.id }) : null,
       a.remarks.length >= 3 ? foldAll() : null,
-      ...a.remarks.map(r => el('details', { class: 'post fold', open: true }, el('summary', {}, [r.user, `${r.date} UTC`].filter(Boolean).join(' · '), el('span', { class: 'firstline' }, firstLine(r.text))), markdown(r.text, /markdown|fossil-wiki/.test(r.mimetype) ? r.mimetype : 'text/plain', { ref: ':ticket:' + page.id }))), ...ticketFiles(a, page.id)];
+      ...a.remarks.map(r => el('details', { class: 'post fold', open: true }, el('summary', {}, [r.user, when(r.date)].filter(Boolean).join(' · '), el('span', { class: 'firstline' }, firstLine(r.text))), markdown(r.text, /markdown|fossil-wiki/.test(r.mimetype) ? r.mimetype : 'text/plain', { ref: ':ticket:' + page.id }))), ...ticketFiles(a, page.id)];
     if (!edit && !can.ticket_comment) return out;
     const comment = area(page.id + '/comment');
     const title = edit && 'title' in k ? line(page.id + '/title', k.title || '') : null;
@@ -1790,7 +1808,7 @@ const BASE_VIEWS = {
     const dated = a.dates && Object.keys(a.dates).length;
     const order = dated ? localStorage.getItem('cm_wiki_order') || 'new' : 'name';
     const names = order === 'new' ? [...a.pages].sort((x, y) => (a.dates[y] || '').localeCompare(a.dates[x] || '')) : a.pages;
-    const all = names.map(n => entryRow(n, a.dates && a.dates[n] ? a.dates[n] + ' UTC' : '', () => baseGo({ p: 'page', name: n })));
+    const all = names.map(n => entryRow(n, a.dates && a.dates[n] ? when(a.dates[n]) : '', () => baseGo({ p: 'page', name: n })));
     // by name as one types; with the box ticked, in the pages' text too, asked of the search
     let asked = 0, timer = 0;
     const deep = el('input', { type: 'checkbox' });
@@ -1849,7 +1867,7 @@ const BASE_VIEWS = {
       el('div', { class: 'row' }, sendButton(t('Save'), 'wiki/save', () => ({ name: a.name, text: text.value, base: began }), () => { drop(); baseBack(); }), btn(t('Discard'), () => { drop(); baseBack(); }))];
   },
   forum: a => [base.can.forum_post ? btn(t('New thread'), () => baseGo({ p: 'newthread' }), { class: 'primary' }) : null,
-    rowList(a.threads.map(x => entryRow(x.title || x.id.slice(0, 10), [x.user, x.date && x.date + ' UTC', x.count && x.count + ' ' + t('posts'), x.waiting ? t('waiting for approval') : ''].filter(Boolean).join(' · '), () => baseGo({ p: 'thread', id: x.id }))))],
+    rowList(a.threads.map(x => entryRow(x.title || x.id.slice(0, 10), [x.user, when(x.date), x.count && x.count + ' ' + t('posts'), x.waiting ? t('waiting for approval') : ''].filter(Boolean).join(' · '), () => baseGo({ p: 'thread', id: x.id }))))],
   newthread: () => {
     const title = line('forum/title'), text = area('forum/text', '', 8);
     return [el('h3', {}, t('New thread')), field(t('Title'), title), field(t('Message'), text),
@@ -1866,7 +1884,7 @@ const BASE_VIEWS = {
         if (action === 'reject' && p.opening && p.waiting) baseBack(); else drawBase();
       })) : null;
       out.push(el('details', { class: 'post fold', open: true },
-        el('summary', {}, `${p.user} · ${p.date} UTC${p.waiting ? ' · ' + t('waiting for approval') : ''}`, el('span', { class: 'firstline' }, p.deleted ? t('(deleted)') : firstLine(p.text))),
+        el('summary', {}, `${p.user} · ${when(p.date)}${p.waiting ? ' · ' + t('waiting for approval') : ''}`, el('span', { class: 'firstline' }, p.deleted ? t('(deleted)') : firstLine(p.text))),
         p.deleted ? note(t('(deleted)')) : markdown(p.text, p.mimetype),
         el('div', { class: 'row' }, can.edit ? btn(t('Edit'), () => baseGo({ p: 'editpost', thread: page.id, post: p.id })) : null,
           act('delete', 'Delete', 'Delete this post?'), act('approve', 'Approve'), act('reject', 'Reject', 'Refuse this post?'))));
@@ -1893,7 +1911,7 @@ const BASE_VIEWS = {
       if (now === mark) return;
       const follow = !mark || list.scrollHeight - list.scrollTop - list.clientHeight < 40;
       mark = now;
-      list.replaceChildren(...(messages.length ? messages.map(m => el('div', { class: 'post' }, note(`${m.user} · ${m.date} UTC`), m.text ? markdown(m.text, 'text/x-markdown') : null, m.file ? note('📎 ' + m.file) : null)) : [note(t('Nothing yet.'))]));
+      list.replaceChildren(...(messages.length ? messages.map(m => el('div', { class: 'post' }, note(`${m.user} · ${when(m.date)}`), m.text ? markdown(m.text, 'text/x-markdown') : null, m.file ? note('📎 ' + m.file) : null)) : [note(t('Nothing yet.'))]));
       if (follow) requestAnimationFrame(() => { list.scrollTop = list.scrollHeight; });
     };
     const mine = base, seq = baseSeq;
@@ -2602,7 +2620,7 @@ const select = guard(async (name, keep) => {
       $('rqmsg').textContent = !r.configured ? t('Requests are not set up on the administration site.') : r.requests.length ? '' : t('No requests are waiting.');
       asking = r.requests.length; markRemote();
       // the message is free text written by the person asking: it goes in as text, never as markup
-      $('rqlist').innerHTML = r.requests.map((q, i) => `<li><strong>${esc(q.email)}</strong>${q.service ? ' · ' + esc(q.service) : ''}${q.date ? ' · ' + esc(q.date.slice(0, 10)) : ''}
+      $('rqlist').innerHTML = r.requests.map((q, i) => `<li><strong>${esc(q.email)}</strong>${q.service ? ' · ' + esc(q.service) : ''}${q.date ? ' · ' + esc(when(q.date).slice(0, 10)) : ''}
         <div class="rqmsg" data-i="${i}"></div>
         <button data-a="accept" data-i="${i}" aria-label="${t('Accept the request of')} ${esc(q.email)}">${t('Accept')}</button>
         <button data-a="refuse" data-i="${i}" aria-label="${t('Refuse the request of')} ${esc(q.email)}">${t('Refuse')}</button></li>`).join('');
@@ -3305,7 +3323,7 @@ async function showSyncState(name) {
   try { s = await api('syncstatus', { group: name }); } catch { return; }
   const el = $('syncstate');
   if (!el || syncShown !== name) return;
-  const at = d => new Date(d).toLocaleString(lang);
+  const at = d => new Date(d).toLocaleString(lang, { timeZone: timeZone() });
   // no network is no alarm: it is said quietly, and the next attempt will do
   const away = offline(s.error);
   el.textContent = (s.ok ? t('Last successful sync:') + ' ' + at(s.ok) : t('Not synced yet.')) + (!s.error ? '' : ' — ' + (away ? t('Offline: it will sync when the server can be reached.') : t('Last attempt failed:') + ' ' + at(s.tried) + ': ' + trErr(s.error)));
@@ -3708,7 +3726,7 @@ async function loadRequests() {
   $('rq-old').hidden = !r.unsupported; $('rq-forms').hidden = !!r.unsupported;
   $('rq-newbox').hidden = !r.may_create;
   const list = r.requests || [];
-  $('rq-list').replaceChildren(...list.map(q => el('li', {}, t(rqKind[q.kind]) + ' ', el('b', {}, q.name), ' · ' + t(rqState[q.state]) + ' ', el('span', { class: 'muted' }, q.date.slice(0, 10)))));
+  $('rq-list').replaceChildren(...list.map(q => el('li', {}, t(rqKind[q.kind]) + ' ', el('b', {}, q.name), ' · ' + t(rqState[q.state]) + ' ', el('span', { class: 'muted' }, when(q.date).slice(0, 10)))));
   if (!list.length && !r.unsupported) $('rq-list').replaceChildren(el('li', { class: 'muted' }, t('You have asked for nothing yet.')));
 }
 async function sendRequest(op, body, fields) {
@@ -3721,8 +3739,37 @@ $('rq-access').onclick = guard(() => sendRequest('askaccess', { project: $('rq-p
 $('rq-new').onclick = guard(() => sendRequest('asknew', { name: $('rq-name').value, description: $('rq-about').value, visibility: $('rq-vis').value }, ['rq-name', 'rq-about']));
 $('rq-browser').onclick = () => openURL(hubAt() + '/admin/permissions/new');
 // below who you are: the projects and the places a person goes to next
+// The Hub's word on the zone, for who is signed in: it wins over this device's, unless a choice
+// made here never reached it. Not signed in, or a Hub that keeps none: this device's stays.
+async function syncZone() {
+  try {
+    const mine = localStorage.getItem('cm_tz'), unsent = localStorage.getItem('cm_tz_unsent');
+    const theirs = ((await api('admin', { op: 'me' })).settings || {}).timezone;
+    if (mine && (unsent || !theirs)) await api('admin', { op: 'me-set', name: 'timezone', value: mine }, true);
+    else if (theirs && theirs !== timeZone()) { localStorage.setItem('cm_tz', theirs); location.reload(); return; }
+    localStorage.removeItem('cm_tz_unsent');
+  } catch (e) {}
+}
+// the time zones this browser knows, or a few where it cannot list them
+function fillZones() {
+  const sel = $('me-tz'); if (sel.options.length) return;
+  let zones;
+  try { zones = Intl.supportedValuesOf('timeZone'); } catch (e) { zones = ['Europe/London', 'Europe/Paris', 'Europe/Moscow', 'Africa/Casablanca', 'America/New_York', 'America/Los_Angeles', 'Asia/Dubai', 'Asia/Kolkata', 'Asia/Tokyo']; }
+  if (!zones.includes('UTC')) zones.unshift('UTC');
+  if (!zones.includes(timeZone())) zones.unshift(timeZone());
+  sel.append(...zones.map(z => el('option', { value: z }, z)));
+  sel.value = timeZone();
+  // what is on the screen holds times already written: it is drawn again
+  // kept here at once, and on the Hub for the other devices of who is signed in
+  sel.onchange = async () => {
+    localStorage.setItem('cm_tz', sel.value);
+    try { await api('admin', { op: 'me-set', name: 'timezone', value: sel.value }, true); } catch (e) { localStorage.setItem('cm_tz_unsent', '1'); }
+    location.reload();
+  };
+}
 function fillAccount() {
   if ($('page-signin').hidden) return;
+  fillZones();
   // administration is offered to those who administer something on the Hub
   api('work', { group: '', op: 'hubadmin', body: {} }, true).then(r => { document.querySelector('[data-me="site-admin"]').hidden = !r.admin; }).catch(() => {});
   const item = (name, about, open) => el('li', {}, btn(name, guard(open), { class: 'me-open' }), about ? el('span', { class: 'muted' }, ' ' + about) : '');

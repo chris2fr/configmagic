@@ -641,6 +641,21 @@ func (a *App) AdminOp(op, project, email, caps string) (any, error) {
 	return v, nil
 }
 
+// MySetting reads ("me") or changes ("me-set") what the person signed in chose for themselves,
+// which the Hub keeps.
+func (a *App) MySetting(op, name, value string) (any, error) {
+	if op != "me" && op != "me-set" {
+		return nil, errors.New("unknown request")
+	}
+	out, err := core.AdminOp(op, map[string]string{"name": name, "value": value})
+	if err != nil {
+		return nil, accessFail(err)
+	}
+	var v any
+	_ = json.Unmarshal(out, &v)
+	return v, nil
+}
+
 // RemoteDetails changes the name and description of a project on the server.
 func (a *App) RemoteDetails(project, name, description string) (any, error) {
 	out, err := core.AdminOp("details-set", map[string]string{"project": project, "name": name, "description": description})

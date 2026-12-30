@@ -155,6 +155,11 @@
       throw new Error('this needs Configmagic on your computer');
     },
     admin: async p => {
+      if (p.op === 'me' || p.op === 'me-set') {
+        const r = p.op === 'me' ? await api('me/settings') : await api('me/settings', null, { name: p.name, value: p.value });
+        if (r.status !== 200) throw new Error(r.data.error || 'the server refused the request');
+        return r.data;
+      }
       const what = { whoami: 'whoami', 'email-add': 'emails/add', create: 'users/create' }[p.op];
       if (!what) throw new Error('this needs Configmagic on your computer');
       const { status, data } = p.op === 'whoami' ? await api(what) : await api(what, null, { project: p.project, email: p.email, caps: p.caps });

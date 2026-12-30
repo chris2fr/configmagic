@@ -884,5 +884,7 @@
   "Unfold all": "توسيع الكل",
   "Users": "المستخدمون",
   "Users of this project": "مستخدمو هذا المشروع",
-  "Sign in to manage this project on the server.": "سجّل الدخول لإدارة هذا المشروع على الخادم."
+  "Sign in to manage this project on the server.": "سجّل الدخول لإدارة هذا المشروع على الخادم.",
+  "Time zone": "المنطقة الزمنية",
+  "Times are shown in this zone. Signed in, the choice follows you to your other devices.": "تُعرض الأوقات بهذه المنطقة. إذا كنت مسجّل الدخول، يتبعك هذا الاختيار إلى أجهزتك الأخرى."
 }

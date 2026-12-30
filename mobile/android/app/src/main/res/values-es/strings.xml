@@ -294,4 +294,5 @@
     <string name="fold_all">Plegar todo</string>
     <string name="unfold_all">Desplegar todo</string>
     <string name="ticket_details">Detalles</string>
+    <string name="time_zone">Zona horaria</string>
 </resources>

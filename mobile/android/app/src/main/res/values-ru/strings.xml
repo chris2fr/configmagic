@@ -294,4 +294,5 @@
     <string name="fold_all">Свернуть все</string>
     <string name="unfold_all">Развернуть все</string>
     <string name="ticket_details">Подробности</string>
+    <string name="time_zone">Часовой пояс</string>
 </resources>

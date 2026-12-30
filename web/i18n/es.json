@@ -884,5 +884,7 @@
   "Unfold all": "Desplegar todo",
   "Users": "Usuarios",
   "Users of this project": "Usuarios de este proyecto",
-  "Sign in to manage this project on the server.": "Inicie sesión para gestionar este proyecto en el servidor."
+  "Sign in to manage this project on the server.": "Inicie sesión para gestionar este proyecto en el servidor.",
+  "Time zone": "Zona horaria",
+  "Times are shown in this zone. Signed in, the choice follows you to your other devices.": "Las horas se muestran en esta zona. Si ha iniciado sesión, la elección le sigue en sus otros dispositivos."
 }

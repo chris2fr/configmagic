@@ -884,5 +884,7 @@
   "Unfold all": "Развернуть все",
   "Users": "Пользователи",
   "Users of this project": "Пользователи этого проекта",
-  "Sign in to manage this project on the server.": "Войдите, чтобы управлять этим проектом на сервере."
+  "Sign in to manage this project on the server.": "Войдите, чтобы управлять этим проектом на сервере.",
+  "Time zone": "Часовой пояс",
+  "Times are shown in this zone. Signed in, the choice follows you to your other devices.": "Время показывается в этом поясе. Если вы вошли, выбор действует и на других ваших устройствах."
 }

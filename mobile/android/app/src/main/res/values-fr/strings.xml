@@ -294,4 +294,5 @@
     <string name="fold_all">Tout replier</string>
     <string name="unfold_all">Tout déplier</string>
     <string name="ticket_details">Détails</string>
+    <string name="time_zone">Fuseau horaire</string>
 </resources>

@@ -206,7 +206,7 @@ class AdminScreen(
         else if (r?.optJSONArray("requests")?.length() == 0) c.text(s(R.string.adm_rqnone), true)
         c.each(r, "requests") { q ->
             c.text(q.optString("email"))
-            val about = listOf(q.optString("service"), q.optString("date").take(10), q.optString("message"))
+            val about = listOf(q.optString("service"), Times.show(q.optString("date")).take(10), q.optString("message"))
             c.text(about.filter { it.isNotEmpty() }.joinToString("\n"), true)
             c.button(R.string.adm_accept, true) {
                 act(state.name, "/api/requests/accept", "id" to q.optString("id")) { toast(R.string.adm_rqaccepted); load() }

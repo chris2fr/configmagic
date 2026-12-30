@@ -2,6 +2,13 @@
 
 Things noticed and not done yet. Newest first. Delete a line when it is done.
 
+## Personal settings (Chris, 2026-12-30)
+
+- **Between Hubs**: not built. A person’s settings are in `fx_configmagic_hub_users` and `fx_configmagic_hub_usersettings` of `hub.fossil`, which Fossil’s sync does not carry; copying them to another Hub needs its own exchange, with a rule per setting (`userSettings` in `internal/adminsrv/usersettings.go`).
+- **Keycloak**: the `zoneinfo` claim (from an LDAP attribute, by a mapper) could give the first time zone.
+- **Fossil’s own pages** still show UTC.
+- **`fx_configmagic_project_*` tables should mostly synchronise** (Chris, 2026-12-30): Fossil never syncs `fx_` tables, so it needs our own exchange, either an unversioned file per table (the newest whole file wins; offline) or a row by row exchange through the Hub (merges; needs a Hub), with a rule per table for what stays.
+
 ## Legacy addresses: remove at v0.7 or v1.0, whichever comes first (Chris, 2026-12-27)
 
 - To remove: `/public/`, `/console/`, `/app/` (the list, now `/hub/app/`), `/site/`, `/access`, `/permissions`, `/hub-admin/`, `/wiki`, `/tickets`, `/forum`, `/chat`, `/install`, `/admin/permissions`, `/admin/connect`, `/admin/api/`, `/api/site`.

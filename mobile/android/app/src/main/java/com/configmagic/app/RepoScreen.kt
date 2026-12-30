@@ -438,7 +438,7 @@ class RepoScreen(
                 else -> R.string.versioned_files
             },
         )
-        val about = "$kind · ${e.optString("user")} · ${e.optString("date").take(16)}"
+        val about = "$kind · ${e.optString("user")} · ${Times.show(e.optString("date"))}"
         val open: (() -> Unit)? = if (type == "ci") ({ into(Page.Checkin(e.optString("id"))) }) else null
         // a wiki line is the page's name after "+" (new), ":" (changed) or "-" (removed)
         val words = plainComment(e.optString("comment"))
@@ -650,7 +650,7 @@ class RepoScreen(
         for (f in files) {
             val name = f.optString("name")
             c.text(name)
-            c.text("${size(f.optLong("size"))} · ${f.optString("user")} · ${f.optString("date").take(16)} UTC", true)
+            c.text("${size(f.optLong("size"))} · ${f.optString("user")} · ${Times.show(f.optString("date"))}", true)
             if (f.optLong("size") > DOWNLOAD_MAX) c.text(s(R.string.download_too_big))
             else c.download(page, name) { api.ticketFile(project, page.id, name, it) }
         }
@@ -688,7 +688,7 @@ class RepoScreen(
             return
         }
         head(c, s(R.string.downloads), page.name)
-        c.text("${size(f.optLong("size"))} · ${f.optString("date").take(16)} UTC", true)
+        c.text("${size(f.optLong("size"))} · ${Times.show(f.optString("date"))}", true)
         if (f.optLong("size") > DOWNLOAD_MAX) c.text(s(R.string.download_too_big))
         else c.download(page, page.name) { api.downloadFile(project, page.name, it) }
         if (a.optJSONObject("can")?.optBoolean("uv_write") != true) return
@@ -899,7 +899,7 @@ class RepoScreen(
             list.removeAllViews()
             list.nothing(messages)
             messages.forEach { m ->
-                list.text("${m.optString("user")} · ${m.optString("date")} UTC", true)
+                list.text("${m.optString("user")} · ${Times.show(m.optString("date"))}", true)
                 if (m.optString("text").isNotEmpty()) list.rich(m.optString("text"), "text/x-markdown")
                 if (m.optString("file").isNotEmpty()) list.text("📎 " + m.optString("file"), true)
             }
@@ -1127,7 +1127,7 @@ class RepoScreen(
                     val first = said.trim().substringBefore('\n')
                     head(c, s(R.string.history), first.ifEmpty { page.id.take(10) })
                     if (said.trim() != first) c.text(said)
-                    c.text("${e.optString("user")} · ${e.optString("date")}", true)
+                    c.text("${e.optString("user")} · ${Times.show(e.optString("date"))}", true)
                     c.mono(e.optString("id"))
                 }
                 a.list("files").forEach { f ->
@@ -1160,7 +1160,7 @@ class RepoScreen(
                 c.nothing(list)
                 list.forEach { f ->
                     val name = f.optString("name")
-                    c.row(name, "${size(f.optLong("size"))} · ${f.optString("date").take(10)}") { into(Page.Download(name)) }
+                    c.row(name, "${size(f.optLong("size"))} · ${Times.show(f.optString("date")).take(10)}") { into(Page.Download(name)) }
                 }
             }
             is Page.Download -> download(c, page, a)
@@ -1180,7 +1180,7 @@ class RepoScreen(
                 c.nothing(list)
                 list.forEach { b ->
                     val closed = if (b.optInt("closed") != 0) " · " + s(R.string.closed) else ""
-                    c.row(b.optString("name"), b.optString("date").take(16) + closed) { into(Page.Files(b.optString("name"))) }
+                    c.row(b.optString("name"), Times.show(b.optString("date")) + closed) { into(Page.Files(b.optString("name"))) }
                 }
             }
             Page.Tags -> a.names("tags").let { list -> head(c, own, s(R.string.tags)); c.nothing(list); list.forEach { t -> c.row(t) { into(Page.Files(t)) } } }
@@ -1188,7 +1188,7 @@ class RepoScreen(
                 head(c, own, s(R.string.tickets), if (a.optJSONObject("can")?.optBoolean("ticket_new") == true) R.string.new_ticket to { into(Page.NewTicket) } else null)
                 c.nothing(list)
                 list.forEach { t ->
-                    val about = listOf(t.optString("status"), t.optString("type"), t.optString("subsystem"), t.optString("date").take(10)).filter { it.isNotEmpty() && it != "null" }
+                    val about = listOf(t.optString("status"), t.optString("type"), t.optString("subsystem"), Times.show(t.optString("date")).take(10)).filter { it.isNotEmpty() && it != "null" }
                     c.row(t.optString("title"), about.joinToString(" · ")) { into(Page.Ticket(t.optString("id"))) }
                 }
             }
@@ -1209,7 +1209,7 @@ class RepoScreen(
                 if (!t.isNull("comment")) c.rich(t.optString("comment"), "text/x-markdown", At(":ticket:" + page.id))
                 val folds = foldAll(c, a.list("remarks").size)
                 a.list("remarks").forEach { r ->
-                    val who = c.title("▾ " + listOf(r.optString("user"), r.optString("date").take(16)).filter { it.isNotEmpty() }.joinToString(" · "))
+                    val who = c.title("▾ " + listOf(r.optString("user"), Times.show(r.optString("date"))).filter { it.isNotEmpty() }.joinToString(" · "))
                     val format = r.optString("mimetype")
                     val first = c.childCount
                     c.rich(r.optString("text"), if (format == "text/x-markdown" || format == "text/x-fossil-wiki") format else "text/plain", At(":ticket:" + page.id))
@@ -1233,7 +1233,7 @@ class RepoScreen(
                 }
                 val list = if (newest) names.sortedByDescending { dates?.optString(it) } else names
                 c.nothing(list)
-                list.forEach { n -> c.row(n, dates?.optString(n)?.takeIf { it.isNotEmpty() }?.let { "$it UTC" } ?: "") { into(Page.WikiPage(n)) } }
+                list.forEach { n -> c.row(n, dates?.optString(n)?.takeIf { it.isNotEmpty() }?.let { Times.show(it) } ?: "") { into(Page.WikiPage(n)) } }
             }
             is Page.WikiPage -> {
                 val editable = a.optJSONObject("can")?.optBoolean("wiki_edit") == true && !a.optBoolean("too_big")
@@ -1252,7 +1252,7 @@ class RepoScreen(
                 c.nothing(list)
                 list.forEach { t ->
                     val waiting = t.optInt("waiting")
-                    val about = "${t.optString("date").take(16)} · ${t.optInt("posts")}" +
+                    val about = "${Times.show(t.optString("date"))} · ${t.optInt("posts")}" +
                         if (waiting > 0) " · " + s(R.string.posts_waiting, waiting) else ""
                     c.row(t.optString("title").ifEmpty { s(R.string.post_deleted) }, about) { into(Page.Thread(t.optString("id"))) }
                 }
@@ -1261,7 +1261,7 @@ class RepoScreen(
                 head(c, s(R.string.forum), a.optString("title"))
                 val folds = foldAll(c, a.list("posts").size)
                 a.list("posts").forEach { p ->
-                    val who = c.title("▾ ${p.optString("user")} · ${p.optString("date").take(16)}")
+                    val who = c.title("▾ ${p.optString("user")} · ${Times.show(p.optString("date"))}")
                     val start = c.childCount
                     if (p.optBoolean("waiting")) c.text(s(R.string.post_waiting), true)
                     if (p.optBoolean("deleted")) c.text(s(R.string.post_deleted), true)

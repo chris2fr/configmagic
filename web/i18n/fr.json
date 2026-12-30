@@ -884,5 +884,7 @@
   "Unfold all": "Tout déplier",
   "Users": "Utilisateurs",
   "Users of this project": "Utilisateurs de ce projet",
-  "Sign in to manage this project on the server.": "Connectez-vous pour gérer ce projet sur le serveur."
+  "Sign in to manage this project on the server.": "Connectez-vous pour gérer ce projet sur le serveur.",
+  "Time zone": "Fuseau horaire",
+  "Times are shown in this zone. Signed in, the choice follows you to your other devices.": "Les heures sont affichées dans ce fuseau. Si vous êtes connecté, ce choix vous suit sur vos autres appareils."
 }

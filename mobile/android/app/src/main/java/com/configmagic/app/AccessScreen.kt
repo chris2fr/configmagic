@@ -125,7 +125,7 @@ class AccessScreen(
                 else -> R.string.req_st_waiting
             }
             c.text(s(kind) + " " + q.optString("name") + " · " + s(state))
-            c.text(q.optString("date").take(10), true)
+            c.text(Times.show(q.optString("date")).take(10), true)
         }
     }
 
