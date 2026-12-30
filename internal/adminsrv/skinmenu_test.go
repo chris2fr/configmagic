@@ -35,6 +35,9 @@ func TestSkinMenus(t *testing.T) {
 	if _, err := core.RunFossil(dir, "sql", "-R", repo, sql); err != nil {
 		t.Fatal(err)
 	}
+	if _, err := core.RunFossil(dir, "sql", "-R", repo, "INSERT OR REPLACE INTO config(name,value,mtime) VALUES('project-description','What <it> is for',now())"); err != nil {
+		t.Fatal(err)
+	}
 	script := filepath.Join(dir, "p.cgi")
 	if err := os.WriteFile(script, []byte("repository: "+repo+"\n"), 0o600); err != nil {
 		t.Fatal(err)
@@ -57,6 +60,15 @@ func TestSkinMenus(t *testing.T) {
 	}
 	if strings.Contains(on, "cm-hubmark' hidden") || strings.Contains(on, "thmainError") {
 		t.Error("on a Hub: a project's page is taken for the Hub's own, or TH1 failed")
+	}
+	// the trail: the Hub, the project in the app, these pages; and what the project is for
+	for _, want := range []string{"<a class='cm-brand' href='/hub/'>", "<a href='/app/p'>Projet p</a>", "<a href='/f/p/' aria-current='location'>Fossil UI</a>", "<details class='cm-about'>", "What &lt;it&gt; is for"} {
+		if !strings.Contains(on, want) {
+			t.Errorf("on a Hub: lacks %q", want)
+		}
+	}
+	if p := page("/p"); strings.Contains(p, "class='cm-trail'") || !strings.Contains(p, "<a class='cm-brand' href='https://www.configmagic.com/'>") {
+		t.Error("a plain Fossil has the Hub's trail")
 	}
 	if p := page("/hub/fossil", "CM_HUB=1", "CM_PROJECTS=public alpha"); !strings.Contains(p, "cm-hubmark' hidden") || strings.Contains(p, "class='cm-hubrow'") {
 		t.Error("the Hub's own project")

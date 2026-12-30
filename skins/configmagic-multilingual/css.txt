@@ -383,3 +383,13 @@ body.setup div.content::after,body.admin div.content::after,body.setup_ucap div.
 /* the foot's second row: the part of ConfigMagic the reader is in */
 .cm-foot nav.cm-sub { width: 100%; justify-content: center; margin-top: .3rem; }
 .cm-foot { flex-wrap: wrap; justify-content: center; }
+
+/* the trail at the top of a Hub's pages, and what a project is for */
+.cm-bar .cm-trail { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; min-width: 0; }
+.cm-trail a:not(.cm-brand) { color: #fff; text-decoration: none; font-weight: 600; }
+.cm-trail a:hover, .cm-trail a:focus-visible { text-decoration: underline; }
+.header .project-name { display: flex; align-items: center; gap: .4rem; }
+.cm-about { text-transform: none; letter-spacing: normal; }
+.cm-about summary { list-style: none; cursor: pointer; display: inline-flex; min-width: 28px; min-height: 28px; align-items: center; justify-content: center; }
+.cm-about summary::-webkit-details-marker { display: none; }
+.cm-about p { position: absolute; z-index: 20; inset-inline-start: max(.8rem, calc(50% - 35rem)); margin: .2rem 0 0; box-sizing: border-box; width: min(24rem, calc(100vw - 1.6rem)); padding: .7rem .9rem; border-radius: 10px; background: #fff; color: #1b1f24; font-size: .9rem; font-weight: 400; box-shadow: 0 8px 24px rgba(0,0,0,.3); }
