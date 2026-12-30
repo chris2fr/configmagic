@@ -415,3 +415,4 @@ body.setup div.content::after,body.admin div.content::after,body.setup_ucap div.
 .tktCommentEntry > .tktDspCommenter[role=button]::before { content: "\25BE  "; }
 .tktCommentEntry.cm-folded > .tktDspCommenter::before { content: "\25B8  "; }
 @media screen { .tktCommentEntry.cm-folded > :not(.tktDspCommenter) { display: none !important; } }
+.cm-vis-private { color: var(--vis-private); } .cm-vis-public { color: var(--vis-public); } .cm-vis-protected { color: var(--vis-protected); }

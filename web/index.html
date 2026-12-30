@@ -44,7 +44,10 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   #hublist li.none { grid-column:1 / -1; border:0; text-align:center; }
   .phead { display:flex; align-items:center; gap:6px; } .phead > button:first-child { flex:1; min-width:0; display:flex; align-items:center; gap:10px; margin:0; padding:2px; border:0; background:none; color:inherit; text-align:start; }
   .ptext { display:block; min-width:0; } .ptext b { display:block; line-height:1.25; } .ptext small { display:block; color:var(--muted); }
-  .pmark { flex:none; width:38px; height:38px; }
+  .pmark { flex:none; width:55px; height:38px; }
+  .pmark .badge { display:none; } .pmark.v-private .b-private, .pmark.v-protected .b-protected, .pmark.v-public .b-public { display:inline; }
+  .pmark .b-private { fill:var(--vis-private); stroke:var(--vis-private); } .pmark .b-protected { fill:#ffd24a; stroke:#8a6100; } .pmark .b-public { fill:var(--vis-public); }
+  .pmark .b-public path { fill:none; stroke:#fff; } @media (prefers-color-scheme:dark) { :root:not([data-theme=light]) .pmark .b-public path { stroke:#151618; } }
   .pmark .s { fill:#5f6673; } .pmark text { fill:#fff; } .pmark .rim { stroke:#fff; stroke-opacity:.55; }
   .pmark.v-private .s { fill:#c62828; } .pmark.v-public .s { fill:#1b7a43; }
   .pmark.v-protected .s { fill:#ffd24a; stroke:#8a6100; } .pmark.v-local .s { fill:#fff; stroke:#5f6673; stroke-width:1.5; }
@@ -55,7 +58,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   .pfoot { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:6px; font-size:.85rem; color:var(--muted); } .pfoot:empty { display:none; } .pfoot button { margin:0; }
   .pchip { display:inline-flex; align-items:center; gap:5px; } .pchip svg { width:16px; height:16px; }
   .pinfo { margin:6px 0 0; font-size:.85rem; } .pinfo[hidden] { display:none; }
-  #recent .pmark { width:20px; height:20px; vertical-align:-5px; margin-inline-end:6px; }
+  #recent .pmark { width:29px; height:20px; vertical-align:-5px; margin-inline-end:6px; }
   #recent { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; list-style:none; padding:0; margin:0; } #recent li { margin:0; } #recent button { margin:0; } #recent li { display:flex; align-items:center; border:0; padding:0; } #recent li button { width:auto; flex:none; min-width:0; } #recent li button.recent-drop { border:0; background:none; padding-inline:.4em; color:var(--muted, #666); }
   #side .picks[hidden] { display:none; }
   #side .actions > #biglogin { flex:0 0 100%; width:100%; margin:8px 0; text-align:center; }
@@ -3417,19 +3420,34 @@ async function signinLabel(hosts) {
 let hubPane = '', publicList = null, signedIn = false;
 // ---- A project in a list: its mark, its name with the id under it, what it is for behind "i",
 // and how its copy here follows the server ----
-// the mark: the project's initial on the colour of who may read it (red private, green public,
-// yellow protected, white on this computer only), a folder when a working folder is here and a
-// database when there is only the repository
+// the mark says two things. Its shape says where the project is: a folder for a working folder
+// on this computer only, a database for a repository in one place, a database with a tab when it
+// is both here and on a server. Its colour and the sign beside it say who may read it: red and a
+// lock (private), yellow and a group (protected), green and a globe (public), white on this
+// computer only. The project's initial is on it.
+const SHAPES = {
+  folder: `<path class="s" d="M2 7a3 3 0 0 1 3-3h7l3 3h12a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z"/>`,
+  database: `<path class="s" d="M4 7c0-2.5 5-4 12-4s12 1.5 12 4v18c0 2.5-5 4-12 4S4 27.5 4 25z"/><path class="rim" fill="none" stroke-width="1.5" d="M4 7c0 2.5 5 4 12 4s12-1.5 12-4"/>`,
+  both: `<path class="s" d="M4 11V3a1.5 1.5 0 0 1 1.5-1.5H13L16 7z"/><path class="s" d="M4 11c0-2.3 5-3.7 12-3.7s12 1.4 12 3.7v15.5c0 2.3-5 3.7-12 3.7S4 28.8 4 26.500z"/><path class="rim" fill="none" stroke-width="1.5" d="M4 11c0 2.3 5 3.7 12 3.7s12-1.400 12-3.700"/>`,
+};
+const BADGES = '<g class="badge b-private" stroke-width="1.5"><rect x="33" y="16" width="12" height="9" rx="1.5"/><path fill="none" d="M35.5 16v-2.5a3.5 3.5 0 0 1 7 0V16"/></g>' +
+  '<g class="badge b-protected" stroke-width="1"><circle cx="37" cy="14.5" r="2.8"/><path d="M32.5 25c0-4 2-6 4.500-6s4.500 2 4.500 6z"/><circle cx="43.5" cy="15.5" r="2.2"/><path d="M42.500 19.500c2.200-.8 3.200 1.500 3.200 5.500h-2.800c0-2.300-.2-4-1.4-5.100z"/></g>' +
+  '<g class="badge b-public"><circle cx="39.5" cy="19.5" r="6.500"/><path stroke-width="1" d="M33 19.500h13M39.500 13c-4 3.700-4 9.300 0 13M39.500 13c4 3.700 4 9.300 0 13"/></g>';
 function projectMark(id, folder, local, path) {
   const letter = esc((id.split('/').pop()[0] || '?').toUpperCase());
-  const shape = folder ? `<path class="s" d="M2 7a3 3 0 0 1 3-3h7l3 3h12a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z"/>`
-    : `<path class="s" d="M4 7c0-2.5 5-4 12-4s12 1.5 12 4v18c0 2.5-5 4-12 4S4 27.5 4 25z"/><path class="rim" fill="none" stroke-width="1.5" d="M4 7c0 2.5 5 4 12 4s12-1.5 12-4"/>`;
   const box = el('span', {});
-  box.innerHTML = `<svg class="pmark" viewBox="0 0 32 32">${shape}<text x="16" y="24" text-anchor="middle" font-size="14" font-weight="700">${letter}</text></svg>`;
+  box.innerHTML = `<svg class="pmark" viewBox="0 0 46 32"><g class="shape"></g><text x="16" y="24" text-anchor="middle" font-size="14" font-weight="700">${letter}</text>${BADGES}</svg>`;
   const mark = box.firstChild;
-  mark.dataset.local = local || ''; mark.dataset.path = path || '';
+  mark.dataset.local = local || ''; mark.dataset.path = path || ''; mark.dataset.folder = folder ? '1' : '';
   paintMark(mark);
   return mark;
+}
+// where a project is: a copy here that follows a server, a server only, or here only
+function whereIs(local, path, folder) {
+  const g = local ? localList.find(x => x.name === local) : null;
+  const p = path ? serverList.concat(publicList || []).find(p => p.path === path) : null;
+  if ((g && g.remote) || (p && p.local)) return 'both';
+  return folder && !path ? 'folder' : 'database';
 }
 // who may read a project: what the Hub says, else "local" for one with no server, else what
 // was last heard of it, so that signing out does not lose the colour
@@ -3446,7 +3464,14 @@ function paintMark(mark) {
   const vis = whoReads(mark.dataset.local, mark.dataset.path);
   const word = { private: 'Private', public: 'Public', protected: 'Protected', local: 'Local' }[vis];
   mark.setAttribute('class', 'pmark' + (word ? ' v-' + vis : ''));
-  if (word) { mark.setAttribute('role', 'img'); mark.setAttribute('aria-label', t(word)); } else mark.setAttribute('aria-hidden', 'true');
+  const where = whereIs(mark.dataset.local, mark.dataset.path, mark.dataset.folder);
+  const shape = mark.querySelector('.shape');
+  if (shape.dataset.kind !== where) { shape.innerHTML = SHAPES[where]; shape.dataset.kind = where; }
+  const said = [word ? t(word) : '', t(where === 'both' ? 'On this computer and on the Hub' : where === 'folder' ? 'Working folder on this computer' : 'Repository')].filter(Boolean).join(' · ');
+  mark.setAttribute('role', 'img'); mark.setAttribute('aria-label', said);
+  let tip = mark.querySelector('title');
+  if (!tip) { tip = document.createElementNS('http://www.w3.org/2000/svg', 'title'); mark.prepend(tip); }
+  tip.textContent = said;
 }
 // the lists come in one after the other: what is already drawn is painted again
 const paintMarks = () => document.querySelectorAll('.pmark').forEach(paintMark);

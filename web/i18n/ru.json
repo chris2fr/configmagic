@@ -875,5 +875,8 @@
   "Export as Markdown": "Экспорт в Markdown",
   "The server cannot export this yet: it needs a newer Configmagic.": "Сервер пока не умеет это экспортировать: нужен более новый Configmagic.",
   "Saved:": "Сохранено:",
-  "Search in the text": "Искать в тексте"
+  "Search in the text": "Искать в тексте",
+  "On this computer and on the Hub": "На этом компьютере и в Hub",
+  "Working folder on this computer": "Рабочая папка на этом компьютере",
+  "Repository": "Репозиторий"
 }

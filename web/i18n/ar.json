@@ -875,5 +875,8 @@
   "Export as Markdown": "تصدير بصيغة Markdown",
   "The server cannot export this yet: it needs a newer Configmagic.": "لا يستطيع الخادم التصدير بعد: يلزمه إصدار أحدث من Configmagic.",
   "Saved:": "تم الحفظ:",
-  "Search in the text": "البحث داخل النص"
+  "Search in the text": "البحث داخل النص",
+  "On this computer and on the Hub": "على هذا الحاسوب وعلى الـ Hub",
+  "Working folder on this computer": "مجلد عمل على هذا الحاسوب",
+  "Repository": "مستودع"
 }

@@ -100,11 +100,13 @@
         // names come as text: they are never read as HTML
         var box = el("details", "cm-account"), who = el("summary", "cm-signin", String(me.name).split("@")[0]), menu = el("div", "cm-account-menu");
         who.insertAdjacentHTML("afterbegin", "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7\"/></svg>");
-        var icons = { public: "🌐", protected: "👥", private: "🔒" };
+        var draw = function (d) { return '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; };
+        var icons = { public: draw('<circle cx="8" cy="8" r="6.5"/><path d="M1.5 8h13M8 1.5c-4 4-4 9 0 13M8 1.5c4 4 4 9 0 13"/>'), protected: draw('<circle cx="6" cy="5" r="2.5"/><path d="M1.5 14c0-3 2-5 4.5-5s4.5 2 4.5 5M10.5 3.5a2.3 2.3 0 0 1 0 4.4M12 9.5c1.6.6 2.5 2.2 2.5 4.5"/>'), private: draw('<rect x="3" y="7" width="10" height="7.500" rx="1.5" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/>') };
         who.title = me.name;
         (me.projects || []).forEach(function(p) {
           if (String(p.path).indexOf("/f/") !== 0) return;
-          var a = link("", "/p/" + String(p.path).slice(3).replace(/\/+$/, "")), mark = el("span", "cm-mark cm-vis cm-vis-" + (p.visibility || "private"), icons[p.visibility] || "");
+          var a = link("", "/p/" + String(p.path).slice(3).replace(/\/+$/, "")), mark = el("span", "cm-mark cm-vis cm-vis-" + (p.visibility || "private"));
+          mark.innerHTML = icons[p.visibility] || "";
           mark.title = p.visibility;
           a.appendChild(mark);
           a.appendChild(document.createTextNode(p.name));
