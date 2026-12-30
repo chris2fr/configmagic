@@ -1,6 +1,6 @@
-# Por qué ConfigMagic, sobre Fossil
+# Por qué Configmagic, sobre Fossil
 
-ConfigMagic es un cuaderno para compartir sobre sus proyectos: qué está desplegado, cómo está montado, quién hace qué, y dónde se guarda cada secreto, nunca el secreto mismo. Todo está, en definitiva, en un solo archivo que es suyo y que usted domina. Está construido sobre [Fossil-SCM](https://fossil-scm.org), el sistema libre y de código abierto de control de versiones y de proyectos hecho por los autores de SQLite. Esta página explica por qué es una base en la que confiar.
+Configmagic es un cuaderno para compartir sobre sus proyectos: qué está desplegado, cómo está montado, quién hace qué, y dónde se guarda cada secreto, nunca el secreto mismo. Todo está, en definitiva, en un solo archivo que es suyo y que usted domina. Está construido sobre [Fossil-SCM](https://fossil-scm.org), el sistema libre y de código abierto de control de versiones y de proyectos hecho por los autores de SQLite. Esta página explica por qué es una base en la que confiar.
 
 ## Un cuaderno que usted lleva para quienes trabajan con usted
 
@@ -21,7 +21,7 @@ ConfigMagic es un cuaderno para compartir sobre sus proyectos: qué está desple
 
 ## Fossil a secas es suficiente
 
-**Un proyecto de ConfigMagic es un repositorio Fossil corriente, 100 % compatible.** No hay formato ConfigMagic ni conversión. ConfigMagic podría desaparecer algún día; usted seguiría teniendo acceso a todo con dos cosas:
+**Un proyecto de Configmagic es un repositorio Fossil corriente, 100 % compatible.** No hay formato Configmagic ni conversión. Configmagic podría desaparecer algún día; usted seguiría teniendo acceso a todo con dos cosas:
 
 - **un programa**, `fossil`, un único ejecutable de [fossil-scm.org](https://fossil-scm.org);
 - **un archivo**, el `.fossil` de su proyecto.
@@ -30,7 +30,7 @@ ConfigMagic es un cuaderno para compartir sobre sus proyectos: qué está desple
 fossil ui /path/to/my_project.fossil
 ```
 
-Eso abre en su navegador sus archivos y su historial, su wiki, sus tickets y su foro, en su propio ordenador, sin servidor y sin cuenta en ningún sitio ([Fossil sin ConfigMagic](without-configmagic.md)).
+Eso abre en su navegador sus archivos y su historial, su wiki, sus tickets y su foro, en su propio ordenador, sin servidor y sin cuenta en ningún sitio ([Fossil sin Configmagic](without-configmagic.md)).
 
 **Consérvelos durante décadas.** Guarde en sus archivos una copia del programa Fossil junto a los archivos de su proyecto. Fossil es software libre, así que ninguna empresa puede retirarlo ni empezar a cobrar por la copia que tiene, y está previsto mantener SQLite, que guarda los datos, al menos hasta 2050.
 
@@ -82,7 +82,7 @@ La elección también tiene límites: vea [Por qué Fossil](fossil.md#honest-tra
 
 ## Para qué sirve
 
-*¿Dónde puse aquello? ¿Cuál era la contraseña? ¿Eso lo hice yo?* ConfigMagic intenta responder a estas preguntas que nos hacemos a nosotros mismos, a nuestros proveedores, a nuestros compañeros y a más gente. Se propone:
+*¿Dónde puse aquello? ¿Cuál era la contraseña? ¿Eso lo hice yo?* Configmagic intenta responder a estas preguntas que nos hacemos a nosotros mismos, a nuestros proveedores, a nuestros compañeros y a más gente. Se propone:
 
 1. documentar la arquitectura de los programas y sistemas desplegados;
 2. documentar dónde están las contraseñas y cómo llegar a ellas, **sin guardar las contraseñas ni las credenciales**;
@@ -92,11 +92,11 @@ Ponga todo en un solo sitio, con un enfoque común compartido por al menos tres 
 
 ## Cómo está montado
 
-En lo más básico, Fossil solo se lo da todo. ConfigMagic añade comodidad en torno al mismo archivo:
+En lo más básico, Fossil solo se lo da todo. Configmagic añade comodidad en torno al mismo archivo:
 
 1. **`configmagic`**, una línea de órdenes que envuelve a Fossil ([guía](cli.md)).
-2. **La aplicación ConfigMagic**, para Linux y Windows; en macOS la misma interfaz se abre en su navegador ([trabajar con los archivos](start/app.md)).
-3. **ConfigMagic Hub** (`configmagic-hub`), un servidor para una carpeta de proyectos, con inicio de sesión único, la lista de sus proyectos, administración, solicitudes de acceso y una consola para editar archivos ([los sitios](sites.md)).
+2. **La aplicación Configmagic**, para Linux y Windows; en macOS la misma interfaz se abre en su navegador ([trabajar con los archivos](start/app.md)).
+3. **Configmagic Hub** (`configmagic-hub`), un servidor para una carpeta de proyectos, con inicio de sesión único, la lista de sus proyectos, administración, solicitudes de acceso y una consola para editar archivos ([los sitios](sites.md)).
 4. **La aplicación Android**, para leer y escribir en el servidor desde un teléfono ([en su teléfono](start/phone.md)).
 5. **Extensiones** para [VS Code](start/vscode.md), y para [Chrome y Firefox](start/browser.md) (primeras versiones).
 

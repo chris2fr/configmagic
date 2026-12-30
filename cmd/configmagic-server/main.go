@@ -1,4 +1,4 @@
-// Command configmagic-server is the server side of ConfigMagic in one program.
+// Command configmagic-server is the server side of Configmagic in one program.
 // See design/configmagic-server.md.
 package main
 

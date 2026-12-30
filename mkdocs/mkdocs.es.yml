@@ -1,4 +1,4 @@
-site_name: ConfigMagic.com
+site_name: Configmagic.com
 site_description: 'Un cuaderno para compartir sobre sus proyectos, en un solo archivo que es suyo y que usted domina.'
 repo_url: https://github.com/chris2fr/configmagic
 edit_uri: edit/master/docs-es/
@@ -59,14 +59,14 @@ nav:
         - Páginas listas para rellenar: start/templates.md
     - Documentación:
         - Visión general: documentation.md
-        - ConfigMagic:
-            - Por qué ConfigMagic: why.md
+        - Configmagic:
+            - Por qué Configmagic: why.md
             - Local, Público, Protegido, Privado: projects.md
             - Glosario: glossary.md
             - Arquitectura: architecture.md
             - Lo que hace cada parte: features.md
             - Por qué Fossil: fossil.md
-            - Fossil sin ConfigMagic: without-configmagic.md
+            - Fossil sin Configmagic: without-configmagic.md
             - Línea de órdenes: cli.md
             - Compilar y publicar: build.md
             - "CMDB (alpha)": cmdb/index.md
@@ -76,14 +76,14 @@ nav:
             - "Pedidos": cmdb/orders.md
             - "Quién puede qué": cmdb/people.md
             - "Todos los tipos de fichas": cmdb/records.md
-        - ConfigMagic Hub:
+        - Configmagic Hub:
             - Visión general: admin/index.md
             - Sitio de administración: admin/site.md
             - El programa servidor: admin/server.md
             - Cambiar el sitio web: admin/website.md
             - Temas: admin/skins.md
             - Inicio de sesión único: sso.md
-            - Los sitios de ConfigMagic: sites.md
+            - Los sitios de Configmagic: sites.md
             - Las direcciones: addresses.md
             - Despliegue: admin/deploy.md
             - Explotación: admin/operations.md

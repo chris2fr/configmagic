@@ -1,12 +1,12 @@
 {
  "name": {
-  "message": "ConfigMagic"
+  "message": "Configmagic"
  },
  "description": {
-  "message": "Со страницы проекта ConfigMagic — к его заявкам, вики, файлам и прочему, или откройте его в приложении."
+  "message": "Со страницы проекта Configmagic — к его заявкам, вики, файлам и прочему, или откройте его в приложении."
  },
  "openApp": {
-  "message": "Открыть в приложении ConfigMagic"
+  "message": "Открыть в приложении Configmagic"
  },
  "home": {
   "message": "Главная"
@@ -45,7 +45,7 @@
   "message": "Admin"
  },
  "noProject": {
-  "message": "Эта страница не является проектом ConfigMagic."
+  "message": "Эта страница не является проектом Configmagic."
  },
  "projectName": {
   "message": "имя проекта"

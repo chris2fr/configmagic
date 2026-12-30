@@ -58,7 +58,7 @@ func TestSetFossilAccount(t *testing.T) {
 	}
 	for _, h := range SSOHosts() {
 		if !h.Team {
-			t.Errorf("%s is one of ConfigMagic's sites", h.Host)
+			t.Errorf("%s is one of Configmagic's sites", h.Host)
 		}
 	}
 }

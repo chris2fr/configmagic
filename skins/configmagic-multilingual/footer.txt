@@ -9,10 +9,10 @@
       html "Propulsé par <a href='https://fossil-scm.org'>Fossil</a> $release_version — Page générée en [expr {([utime]+[stime])/1000.0}] ms"
     }
   </th1>
-  <span class="cm-version">· ConfigMagic {{version}}</span>
+  <span class="cm-version">· Configmagic {{version}}</span>
 </footer>
-<div class="cm-bar cm-foot" dir="ltr"><nav aria-label="ConfigMagic"><th1>
-  # The links between the ConfigMagic sites (on another server, only those that concern it). The one we are on is bold.
+<div class="cm-bar cm-foot" dir="ltr"><nav aria-label="Configmagic"><th1>
+  # The links between the Configmagic sites (on another server, only those that concern it). The one we are on is bold.
   set cm_l "en"
   if {$lang eq "fr"} {
     set cm_l "fr"
@@ -30,9 +30,9 @@
   }
   if {[string first /f/ $home] == 0 || [string first /hub/fossil $home] == 0} {
     # a Hub's links stay on that Hub, whatever its address
-    html "<a href='/www/'>ConfigMagic</a><b><a href='/hub/'>Hub</a></b>"
+    html "<a href='/www/'>Configmagic</a><b><a href='/hub/'>Hub</a></b>"
   } else {
-    cmsite https://www.configmagic.com/$cm_l/ ConfigMagic https://www.configmagic.com/
+    cmsite https://www.configmagic.com/$cm_l/ Configmagic https://www.configmagic.com/
     cmsite https://configmagic.com/hub/ Hub https://configmagic.com/
   }
   cmsite https://resdigita.com/ Resdigita
@@ -69,7 +69,7 @@
     function place(node) { var slot = el("div", "cm-slot"); slot.appendChild(node); (bar.querySelector(".cm-tools") || bar).appendChild(slot); }
     var tools = bar.querySelector(".cm-tools"), home = (tools && tools.getAttribute("data-home") || "").replace(/\/+$/, "");
     if (home === "/hub/fossil") home = "/f/hub"; // the Hub’s own project
-    var G = {fr:["Réglages","Ouvrir dans l’application ConfigMagic","Accueil"], ar:["الإعدادات","افتح في تطبيق ConfigMagic","الرئيسية"]}[lang] || ["Settings","Open in the ConfigMagic app","Home"];
+    var G = {fr:["Réglages","Ouvrir dans l’application Configmagic","Accueil"], ar:["الإعدادات","افتح في تطبيق Configmagic","الرئيسية"]}[lang] || ["Settings","Open in the Configmagic app","Home"];
     // the gear, between the language and the account: this project's administration and the app
     function gear(me) {
       if (home.indexOf("/f/") !== 0) return;
@@ -410,7 +410,7 @@
     x.type = 'button'; x.className = 'cm-help-x'; x.textContent = '×'; x.setAttribute('aria-label', words[l][1]);
     x.onclick = function () { d.close(); };
     pic.src = window.cmAnimals[name]; pic.alt = '';
-    body.innerHTML = texts[name]; // ConfigMagic's own pages, built into the program
+    body.innerHTML = texts[name]; // Configmagic's own pages, built into the program
     if (!window.cmHelpPages[l]) body.lang = 'en';
     d.append(x, pic, body);
     d.addEventListener('click', function (e) { if (e.target === d) d.close(); });

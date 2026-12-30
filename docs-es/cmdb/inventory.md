@@ -1,10 +1,10 @@
 # CMDB: añadir, listar, cambiar
 
-En la aplicación es una función **alfa**, desactivada al principio: active **CMDB (alfa)** en los **Ajustes de ConfigMagic** o en la pestaña **Ajustes** de un proyecto (versión 0.3.1); vale para todos sus proyectos. Después abra el proyecto y vaya a **Base → Local → CMDB** (está en la copia de este ordenador, no del lado del servidor). Lo que escribe en el formulario se guarda como borrador en su ordenador hasta que pulse **Guardar** o **Borrar**.
+En la aplicación es una función **alfa**, desactivada al principio: active **CMDB (alfa)** en los **Ajustes de Configmagic** o en la pestaña **Ajustes** de un proyecto (versión 0.3.1); vale para todos sus proyectos. Después abra el proyecto y vaya a **Base → Local → CMDB** (está en la copia de este ordenador, no del lado del servidor). Lo que escribe en el formulario se guarda como borrador en su ordenador hasta que pulse **Guardar** o **Borrar**.
 
 ## Añadir
 
-**Añadir…**, elija qué es, póngale nombre y responda lo que sepa. Una respuesta vacía queda como `…` para rellenar después. Pulse **Guardar**. ConfigMagic escribe un archivo como `computers/laptop-reception.md`. **Confirme** para conservarlo.
+**Añadir…**, elija qué es, póngale nombre y responda lo que sepa. Una respuesta vacía queda como `…` para rellenar después. Pulse **Guardar**. Configmagic escribe un archivo como `computers/laptop-reception.md`. **Confirme** para conservarlo.
 
 **Un acceso** es distinto: añade una línea a la página wiki *Access* (sistema, cómo entrar, dónde se guardan las credenciales).
 
@@ -34,4 +34,4 @@ Una fila por ficha: tipo, nombre, archivo, próxima fecha, días que faltan y un
 
 ## Contraseñas
 
-Escriba la herramienta, la caja fuerte o carpeta, quién tiene acceso y qué hacer si se pierde. Nunca la contraseña. ConfigMagic rechaza lo que reconoce como contraseña o clave, **no todo**.
+Escriba la herramienta, la caja fuerte o carpeta, quién tiene acceso y qué hacer si se pierde. Nunca la contraseña. Configmagic rechaza lo que reconoce como contraseña o clave, **no todo**.

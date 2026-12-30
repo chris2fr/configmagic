@@ -5,7 +5,7 @@
   "version": "0.0.1",
   "default_locale": "en",
   "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
-  "action": { "default_title": "ConfigMagic", "default_popup": "popup.html", "default_icon": { "16": "icons/16.png", "32": "icons/32.png" } },
+  "action": { "default_title": "Configmagic", "default_popup": "popup.html", "default_icon": { "16": "icons/16.png", "32": "icons/32.png" } },
   "options_ui": { "page": "options.html" },
   "permissions": ["activeTab", "storage"],
   "browser_specific_settings": {

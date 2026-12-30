@@ -3,7 +3,7 @@
 Tous les écrans de l’application de bureau, et les onglets de chacun. Les mêmes écrans s’ouvrent dans un navigateur avec `configmagic gui`. Comment s’en servir : [Travailler avec les fichiers](start/app.md).
 
 ```text
-ConfigMagic
+Configmagic
 │
 ├── Écran d’accueil (boutons)
 │   ├── Écran d’accueil ............ cliquer sur le logo, projets récents
@@ -24,7 +24,7 @@ ConfigMagic
 ├── Un projet ouvert
 │   │
 │   ├── Accueil du projet et barre du haut
-│   │   ├── ← ConfigMagic
+│   │   ├── ← Configmagic
 │   │   ├── Tickets · Wiki · Forum · Téléchargements · Fichiers · Historique · Branches · Étiquettes
 │   │   ├── Chat (Distant seulement) · CMDB (Local seulement, alpha)
 │   │   └── En haut à droite : roue, icône Synchroniser

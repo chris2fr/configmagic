@@ -1,12 +1,12 @@
-# ConfigMagic seen by its users (December 2026)
+# Configmagic seen by its users (December 2026)
 
-We went through ConfigMagic as nine kinds of people and wrote down what each one met. Everything was run on the code of 22 December 2026 (after v0.2.5), on a test machine with test projects.
+We went through Configmagic as nine kinds of people and wrote down what each one met. Everything was run on the code of 22 December 2026 (after v0.2.5), on a test machine with test projects.
 
 **Not covered:** the real server and its sign-in, a real phone, Windows and macOS, and the iPhone app. What is said about the phone comes from its documentation and from earlier trials.
 
 ## What matters most
 
-1. **The secret check mostly knows English.** It stops `password: …`, `client_secret: …` and private keys. It lets through `mot de passe : …`, `mdp = …`, `пароль: …`, `pwd=…`, `pass: …`, `passphrase: …`, a password inside an address (`postgres://bob:…@db`), an AWS key, a GitHub token and a Bearer token. ConfigMagic's main promise is to refuse passwords, and its people write French and Russian.
+1. **The secret check mostly knows English.** It stops `password: …`, `client_secret: …` and private keys. It lets through `mot de passe : …`, `mdp = …`, `пароль: …`, `pwd=…`, `pass: …`, `passphrase: …`, a password inside an address (`postgres://bob:…@db`), an AWS key, a GitHub token and a Bearer token. Configmagic's main promise is to refuse passwords, and its people write French and Russian.
 2. **A project made with plain Fossil is public, even with a member list.** Fossil lets everyone read a new repository. Put behind the front door, it opens for a stranger, while its list of allowed e-mails suggests otherwise. The administration page does say "Public", but its project administrator cannot make it private: only a global administrator can. Projects made through the request page are not affected: they are private unless asked otherwise.
 3. **Somebody with nothing to administer sees the whole administration form, empty.** The message meant for them ("You do not administer any project") is written and then wiped at once.
 4. **Being on the list is not enough to do anything, and nothing says so.** An address just added, without a Fossil account yet, lands on a page that offers "Login" and does not explain what is missing.
@@ -32,7 +32,7 @@ Points 1 and 2 were fixed the same day.
 
 - Good: rights are respected everywhere we tried, and a refusal says what is missing.
 - A contributor with the default rights can edit wiki pages but not create one. "Create the page" is the natural first step of documenting something.
-- Without the ConfigMagic skin, a project's pages are in English only.
+- Without the Configmagic skin, a project's pages are in English only.
 
 ### The person who works with files (desktop app)
 

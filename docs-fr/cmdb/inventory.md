@@ -4,7 +4,7 @@ Dans l’application, c’est une fonction **alpha**, désactivée au départ : 
 
 ## Ajouter
 
-**Ajouter…**, choisissez ce que c’est, donnez un nom et répondez ce que vous savez. Une réponse vide reste `…`, à compléter. Cliquez **Enregistrer**. ConfigMagic écrit un fichier comme `ordinateurs/portable-accueil.md`. **Validez** pour le garder.
+**Ajouter…**, choisissez ce que c’est, donnez un nom et répondez ce que vous savez. Une réponse vide reste `…`, à compléter. Cliquez **Enregistrer**. Configmagic écrit un fichier comme `ordinateurs/portable-accueil.md`. **Validez** pour le garder.
 
 **Un accès** est à part : il ajoute une ligne à la page de wiki *Accès* (système, comment entrer, où sont les identifiants).
 
@@ -34,4 +34,4 @@ Une ligne par fiche : genre, nom, fichier, prochaine date, jours restants, puis 
 
 ## Les mots de passe
 
-Écrivez l’outil, le coffre ou le dossier, qui y a accès et que faire si l’accès est perdu. Jamais le mot de passe. ConfigMagic refuse ce qu’il reconnaît comme mot de passe ou clé, **pas tout**.
+Écrivez l’outil, le coffre ou le dossier, qui y a accès et que faire si l’accès est perdu. Jamais le mot de passe. Configmagic refuse ce qu’il reconnaît comme mot de passe ou clé, **pas tout**.

@@ -1,6 +1,6 @@
-# Los sitios de ConfigMagic
+# Los sitios de Configmagic
 
-ConfigMagic tiene un sitio web y un servidor bajo `configmagic.com`. Esta página dice dónde está cada cosa.
+Configmagic tiene un sitio web y un servidor bajo `configmagic.com`. Esta página dice dónde está cada cosa.
 
 El servidor, `configmagic.com`, es un solo programa, `configmagic-hub` ([el programa servidor](admin/server.md)), con un único inicio de sesión para todo lo que hay en él.
 
@@ -27,7 +27,7 @@ Antes de la v0.4.0 eran sitios separados: `fossil.`, `admin.`, `acces.`, `public
 
 ## Dónde se configuran las piezas
 
-El alojamiento de estos sitios (servicios, carpetas, secretos) se guarda fuera de este repositorio. Esta documentación describe lo que hace ConfigMagic y lo que espera del servidor: vea [Despliegue](admin/deploy.md) y [Explotación](admin/operations.md).
+El alojamiento de estos sitios (servicios, carpetas, secretos) se guarda fuera de este repositorio. Esta documentación describe lo que hace Configmagic y lo que espera del servidor: vea [Despliegue](admin/deploy.md) y [Explotación](admin/operations.md).
 
 ## Sesión iniciada en el sitio web
 

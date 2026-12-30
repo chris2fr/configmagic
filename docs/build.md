@@ -50,7 +50,7 @@ Fossil is 2-clause BSD licensed, which requires its licence text to travel with 
 ## Releasing
 
 1. Write the notes in `.github/release-notes/<tag>.md`, in English and French.
-2. Tag and push: `git tag -a v0.1.2 -m "ConfigMagic v0.1.2"` then `git push origin v0.1.2`.
+2. Tag and push: `git tag -a v0.1.2 -m "Configmagic v0.1.2"` then `git push origin v0.1.2`.
 3. The `release` workflow tests, builds the command line for six platforms and the desktop apps for Windows, Linux and macOS, adds `SHA256SUMS.txt`, and publishes one GitHub release with those notes. Run it by hand from the Actions tab (with a tag name) to rebuild an existing tag.
 
 The desktop apps are not code-signed, and the macOS app is signed ad hoc only.

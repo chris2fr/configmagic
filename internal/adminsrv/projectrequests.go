@@ -13,7 +13,7 @@ import (
 
 // Requests for a new project: the "New project" page (services/acces-demandes.py) leaves one
 // JSON file per request in the folder "projets" beside the access requests' "demandes".
-// An administrator of ConfigMagic accepts or refuses them here; the creation service
+// An administrator of Configmagic accepts or refuses them here; the creation service
 // (services/acces-projets-creer.py) then makes the accepted ones.
 //
 //	{"id":"…","date":"…","courriel":"a@b.example","nom":"name","description":"…",

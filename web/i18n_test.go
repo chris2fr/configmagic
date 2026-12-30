@@ -12,7 +12,7 @@ import (
 
 // notTranslated are texts that read the same in French (names, addresses, symbols).
 var notTranslated = map[string]bool{
-	"ConfigMagic": true, "✨ ConfigMagic": true, "Fossil": true, "Administration": true, "Français": true,
+	"Configmagic": true, "✨ Configmagic": true, "Fossil": true, "Administration": true, "Français": true,
 	"English": true, "EN": true, "FR": true, "RU": true, "CMDB": true, "AR": true, "ES": true, "Español": true, "العربية": true, "resdigita.com": true, "configmagic-cli": true, "~/ConfigMagic": true, "Documentation": true, "Sites": true, "Hub": true, "www.configmagic.com": true,
 }
 

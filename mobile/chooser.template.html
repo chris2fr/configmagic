@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>ConfigMagic</title>
+<title>Configmagic</title>
 <style>
 :root{--bg:#f5f6fa;--card:#fff;--fg:#1c1b2e;--mut:#6b6f85;--line:#dcdfea;--accent:#5b3fd1;--err:#b3261e}
 @media (prefers-color-scheme:dark){:root{--bg:#14121f;--card:#1e1b2e;--fg:#ececf6;--mut:#9a9db5;--line:#34314a;--accent:#8c78f0;--err:#ff8a80}}
@@ -49,7 +49,7 @@ summary{min-height:44px;line-height:44px}
 details input[type=url]{width:100%}
 .update{background:var(--card);border:1px solid var(--accent);border-radius:12px;padding:10px 14px}
 </style></head><body><main>
-<header><img alt="" src="data:image/svg+xml;base64,@@LOGO@@"><h1>ConfigMagic</h1><div class="lang" id="lang" hidden></div></header>
+<header><img alt="" src="data:image/svg+xml;base64,@@LOGO@@"><h1>Configmagic</h1><div class="lang" id="lang" hidden></div></header>
 <p id="intro"></p>
 <div id="msg" role="alert"></div>
 <div id="app" hidden>
@@ -75,15 +75,15 @@ details input[type=url]{width:100%}
  <div class="bar"><button type="button" id="savehub"></button></div>
  <label><input type="checkbox" id="upd"> <span id="updlab"></span></label>
 </details>
-<nav id="sites" aria-label="ConfigMagic"></nav>
+<nav id="sites" aria-label="Configmagic"></nav>
 <p id="appver" class="sg"></p>
 </main>
 <script>
 "use strict";
-const L={en:{intro:"Open your ConfigMagic projects hosted on a server. Add the address your administrator gave you, then sign in as usual.",servers:"Servers",none:"No server yet.",name:"Name (optional)",url:"Address (https://admin.example.org)",add:"Add",drop:"Remove",bad:"The address must start with https:// and be a plain web address (no user name or password).",fail:"Could not open ",dup:"This server is already in the list.",sug:"Suggestions (tap to fill in):",s1:"ConfigMagic’s own project",s2:"Fossil folder"},
-fr:{intro:"Ouvrez vos projets ConfigMagic hébergés sur un serveur. Ajoutez l’adresse que votre administrateur vous a donnée, puis connectez-vous comme d’habitude.",servers:"Serveurs",none:"Aucun serveur pour l’instant.",name:"Nom (facultatif)",url:"Adresse (https://admin.exemple.org)",add:"Ajouter",drop:"Retirer",bad:"L’adresse doit commencer par https:// et être une simple adresse web (sans nom d’utilisateur ni mot de passe).",fail:"Impossible d’ouvrir ",dup:"Ce serveur est déjà dans la liste.",sug:"Suggestions (touchez pour remplir) :",s1:"Projet de ConfigMagic",s2:"Dossier Fossil"},
-ru:{intro:"Открывайте проекты ConfigMagic, размещённые на сервере. Добавьте адрес, который дал вам администратор, и войдите как обычно.",servers:"Серверы",none:"Пока нет серверов.",name:"Название (необязательно)",url:"Адрес (https://admin.example.org)",add:"Добавить",drop:"Удалить",bad:"Адрес должен начинаться с https:// и быть обычным веб-адресом (без имени пользователя и пароля).",fail:"Не удалось открыть ",dup:"Этот сервер уже в списке.",sug:"Подсказки (коснитесь, чтобы заполнить):",s1:"Проект самого ConfigMagic",s2:"Папка Fossil"},
-es:{intro:"Abra sus proyectos ConfigMagic alojados en un servidor. Añada la dirección que le dio su administrador e inicie sesión como de costumbre.",servers:"Servidores",none:"Todavía no hay ningún servidor.",name:"Nombre (opcional)",url:"Dirección (https://admin.example.org)",add:"Añadir",drop:"Quitar",bad:"La dirección debe empezar por https:// y ser una dirección web simple (sin usuario ni contraseña).",fail:"No se pudo abrir ",dup:"Este servidor ya está en la lista.",sug:"Sugerencias (toque para rellenar):",s1:"Proyecto del propio ConfigMagic",s2:"Carpeta Fossil"}};
+const L={en:{intro:"Open your Configmagic projects hosted on a server. Add the address your administrator gave you, then sign in as usual.",servers:"Servers",none:"No server yet.",name:"Name (optional)",url:"Address (https://admin.example.org)",add:"Add",drop:"Remove",bad:"The address must start with https:// and be a plain web address (no user name or password).",fail:"Could not open ",dup:"This server is already in the list.",sug:"Suggestions (tap to fill in):",s1:"Configmagic’s own project",s2:"Fossil folder"},
+fr:{intro:"Ouvrez vos projets Configmagic hébergés sur un serveur. Ajoutez l’adresse que votre administrateur vous a donnée, puis connectez-vous comme d’habitude.",servers:"Serveurs",none:"Aucun serveur pour l’instant.",name:"Nom (facultatif)",url:"Adresse (https://admin.exemple.org)",add:"Ajouter",drop:"Retirer",bad:"L’adresse doit commencer par https:// et être une simple adresse web (sans nom d’utilisateur ni mot de passe).",fail:"Impossible d’ouvrir ",dup:"Ce serveur est déjà dans la liste.",sug:"Suggestions (touchez pour remplir) :",s1:"Projet de Configmagic",s2:"Dossier Fossil"},
+ru:{intro:"Открывайте проекты Configmagic, размещённые на сервере. Добавьте адрес, который дал вам администратор, и войдите как обычно.",servers:"Серверы",none:"Пока нет серверов.",name:"Название (необязательно)",url:"Адрес (https://admin.example.org)",add:"Добавить",drop:"Удалить",bad:"Адрес должен начинаться с https:// и быть обычным веб-адресом (без имени пользователя и пароля).",fail:"Не удалось открыть ",dup:"Этот сервер уже в списке.",sug:"Подсказки (коснитесь, чтобы заполнить):",s1:"Проект самого Configmagic",s2:"Папка Fossil"},
+es:{intro:"Abra sus proyectos Configmagic alojados en un servidor. Añada la dirección que le dio su administrador e inicie sesión como de costumbre.",servers:"Servidores",none:"Todavía no hay ningún servidor.",name:"Nombre (opcional)",url:"Dirección (https://admin.example.org)",add:"Añadir",drop:"Quitar",bad:"La dirección debe empezar por https:// y ser una dirección web simple (sin usuario ni contraseña).",fail:"No se pudo abrir ",dup:"Este servidor ya está en la lista.",sug:"Sugerencias (toque para rellenar):",s1:"Proyecto del propio Configmagic",s2:"Carpeta Fossil"}};
 // The Android app answers /api/ questions (the person's projects); elsewhere this is only a chooser.
 const ANDROID=location.hostname==="appassets.androidplatform.net";
 let chosen=null;try{chosen=localStorage.getItem("configmagic.lang")}catch(e){}
@@ -112,15 +112,15 @@ function draw(){const v=load();list.textContent="";none.textContent=v.length?"":
 f.onsubmit=e=>{e.preventDefault();msg.textContent="";const url=clean(u.value);if(!url){msg.textContent=T.bad;return}
  const v=load();if(v.some(s=>s.url===url)){msg.textContent=T.dup;return}
  v.push({name:(n.value.trim()||new URL(url).hostname).slice(0,60),url});save(v);n.value=u.value="";draw()};
-// suggestions: ConfigMagic's own hosts; they only fill the form, nothing is added or opened
+// suggestions: Configmagic's own hosts; they only fill the form, nothing is added or opened
 sg.append(T.sug+" ");[[T.s1,"https://configmagic.configmagic.com/"],[T.s2,"https://configmagic.com/"]].forEach(([k,v])=>{const b=document.createElement("button");b.type="button";b.className="sug";b.textContent=k;b.onclick=()=>{n.value=k;u.value=v};sg.append(b," ")});
 draw();
-// the ConfigMagic sites; we are in the app
+// the Configmagic sites; we are in the app
 {const W="https://www.configmagic.com/"+(lang==="fr"||lang==="es"?lang:"en")+"/";
 [["www",W],["Hub","https://configmagic.com/"],["Admin","https://configmagic.com/admin/"],[lang==="ru"?"Консоль":lang==="es"?"Consola":"Console","https://configmagic.com/console/"],["resdigita.com","https://resdigita.com/"]].forEach(([k,v])=>{const e=document.createElement(v?"a":"b");e.textContent=k;if(v)e.href=v;else e.setAttribute("aria-current","page");sites.append(e)})}
 // options come as ?auto=0&error=... (Android) or #auto=0&error=... (iOS)
 const q=new URLSearchParams(location.search||location.hash.replace(/^#/,""));
-if(q.get("v"))appver.textContent="ConfigMagic "+String(q.get("v")).slice(0,30);
+if(q.get("v"))appver.textContent="Configmagic "+String(q.get("v")).slice(0,30);
 if(q.get("error"))msg.textContent=T.fail+String(q.get("error")).slice(0,200);
 else if(!ANDROID&&q.get("auto")!=="0"){const last=localStorage.getItem(LAST);if(last&&load().some(s=>s.url===last))go(last)}
 

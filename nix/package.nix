@@ -1,4 +1,4 @@
-# The ConfigMagic programs: configmagic-server by default, or the command line (subPackage ".").
+# The Configmagic programs: configmagic-server by default, or the command line (subPackage ".").
 {
   lib,
   pkgs,

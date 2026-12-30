@@ -1,6 +1,6 @@
 # configmagic-server
 
-`configmagic-server` est le côté serveur de ConfigMagic en un seul programme : le site d'administration, la création des comptes Fossil à partir des listes autorisées, la page « demander l'accès » et la liste d'hôte pour une barrière de connexion. Il peut aussi connecter les gens lui-même quand aucun proxy ne le fait. C'est ce que devient `configmagic serve-admin` : l'ancienne commande continue de fonctionner sans changement.
+`configmagic-server` est le côté serveur de Configmagic en un seul programme : le site d'administration, la création des comptes Fossil à partir des listes autorisées, la page « demander l'accès » et la liste d'hôte pour une barrière de connexion. Il peut aussi connecter les gens lui-même quand aucun proxy ne le fait. C'est ce que devient `configmagic serve-admin` : l'ancienne commande continue de fonctionner sans changement.
 
 > **Où en est-il.** Construit et testé ici (tests Go, faux fournisseur OpenID, vrai Fossil 2.28), **pas encore utilisé sur un serveur de production**. Il est dans les téléchargements des versions à partir de v0.1.13 sous le nom `configmagic-server-<système>-<architecture>` (Linux, macOS et Windows, avec Fossil inclus là où le programme en ligne de commande l'a) ; ou construisez-le avec `make build` (ou `just build`), qui produit `./configmagic-server` à côté de `./configmagic`. À venir : le TLS et les noms d'hôte dans la porte d'entrée, les applications qui lisent la découverte, et des serveurs qui partagent leurs réglages. La conception, avec les raisons et les décisions ouvertes, est dans `design/configmagic-server.md` du dépôt.
 
@@ -97,7 +97,7 @@ Les clés sont `listen`, `repos`, `emails_dir`, `admins`, `host_list`, `requests
 { "type": "bearer", "issuer": "https://sso.example.org/realms/team", "audience": "configmagic", "require_email_verified": true }
 ```
 
-Le serveur va chercher le document de découverte du fournisseur et ses clés de signature (ou `jwks_url`, si vous l'indiquez) et rien d'autre ; les adresses doivent être en `https` (`http` seulement sur cette machine). Les clés sont gardées dix minutes, et un identifiant de clé inconnu provoque au plus une nouvelle lecture toutes les trente secondes. Un jeton n'est accepté que s'il est signé en RS256 ou ES256 (jamais `none` ni un secret partagé), émis par exactement cet `issuer`, destiné à cette `audience`, non expiré, et porteur d'une revendication `email` ; avec `require_email_verified`, le fournisseur doit aussi dire que l'adresse est vérifiée. L'`audience` est obligatoire : configurez votre fournisseur pour que les jetons destinés à ConfigMagic la portent. Un serveur qui n'a que `bearer` ou `oidc` ne fait confiance à aucun en-tête : il peut écouter sur une adresse publique sans `--trusted-proxy`.
+Le serveur va chercher le document de découverte du fournisseur et ses clés de signature (ou `jwks_url`, si vous l'indiquez) et rien d'autre ; les adresses doivent être en `https` (`http` seulement sur cette machine). Les clés sont gardées dix minutes, et un identifiant de clé inconnu provoque au plus une nouvelle lecture toutes les trente secondes. Un jeton n'est accepté que s'il est signé en RS256 ou ES256 (jamais `none` ni un secret partagé), émis par exactement cet `issuer`, destiné à cette `audience`, non expiré, et porteur d'une revendication `email` ; avec `require_email_verified`, le fournisseur doit aussi dire que l'adresse est vérifiée. L'`audience` est obligatoire : configurez votre fournisseur pour que les jetons destinés à Configmagic la portent. Un serveur qui n'a que `bearer` ou `oidc` ne fait confiance à aucun en-tête : il peut écouter sur une adresse publique sans `--trusted-proxy`.
 
 **`oidc`** connecte les personnes lui-même, sans proxy devant (Keycloak, Authentik, Entra, Google…) : un navigateur qui demande la page est envoyé chez le fournisseur, revient avec un code, et reçoit une session.
 
@@ -109,7 +109,7 @@ Le serveur va chercher le document de découverte du fournisseur et ses clés de
   "session_hours": 8, "require_email_verified": true }
 ```
 
-Déclarez `redirect_url` (elle doit finir par `/auth/callback`) chez le fournisseur. Le déroulement est le code d'autorisation avec PKCE (S256), un `state` aléatoire et un `nonce` ; le jeton d'identité est vérifié comme un jeton bearer (signature, émetteur, audience = `client_id`, dates) et son nonce doit correspondre. `client_secret_file` (ou `client_secret_env`) est facultatif : omettez-le pour un client public. `session_key_file` (ou `session_key_env`) est obligatoire : au moins 32 octets que seul le serveur connaît, par exemple `openssl rand -base64 48 > session-key` en mode 0600 ; le changer déconnecte tout le monde. La session est un cookie qui ne contient que l'e-mail et quelques faits, signé avec cette clé, `HttpOnly`, `SameSite=Lax`, `Secure` (et préfixé `__Host-`) en https, valable `session_hours` (8 par défaut). Une personne dont la session manque, est altérée ou a expiré est simplement renvoyée se connecter ; les appels d'API reçoivent 401 au lieu d'une redirection. `/auth/logout` met fin à la session ConfigMagic, puis à celle du fournisseur s’il dit où (`end_session_endpoint`) ; déclarez-y `https://<hostname>/` comme adresse de retour après déconnexion. Derrière un proxy qui termine le TLS, `redirect_url` reste l'adresse https publique. Un seul moyen `oidc` est accepté.
+Déclarez `redirect_url` (elle doit finir par `/auth/callback`) chez le fournisseur. Le déroulement est le code d'autorisation avec PKCE (S256), un `state` aléatoire et un `nonce` ; le jeton d'identité est vérifié comme un jeton bearer (signature, émetteur, audience = `client_id`, dates) et son nonce doit correspondre. `client_secret_file` (ou `client_secret_env`) est facultatif : omettez-le pour un client public. `session_key_file` (ou `session_key_env`) est obligatoire : au moins 32 octets que seul le serveur connaît, par exemple `openssl rand -base64 48 > session-key` en mode 0600 ; le changer déconnecte tout le monde. La session est un cookie qui ne contient que l'e-mail et quelques faits, signé avec cette clé, `HttpOnly`, `SameSite=Lax`, `Secure` (et préfixé `__Host-`) en https, valable `session_hours` (8 par défaut). Une personne dont la session manque, est altérée ou a expiré est simplement renvoyée se connecter ; les appels d'API reçoivent 401 au lieu d'une redirection. `/auth/logout` met fin à la session Configmagic, puis à celle du fournisseur s’il dit où (`end_session_endpoint`) ; déclarez-y `https://<hostname>/` comme adresse de retour après déconnexion. Derrière un proxy qui termine le TLS, `redirect_url` reste l'adresse https publique. Un seul moyen `oidc` est accepté.
 
 **Changement de comportement.** L'en-tête d'identité était cru de quiconque atteignait le port. Il n'est plus cru que des adresses de `trusted_proxies` (`--trusted-proxy`), par défaut cette machine (`127.0.0.1`, `::1`). Un proxy sur la même machine n'a rien à faire ; un proxy ailleurs ou dans un conteneur doit être nommé, sinon toutes les requêtes reçoivent 401.
 
@@ -191,7 +191,7 @@ Il est servi par le site d'administration et par la page de demande. Remplissez-
 
 `GET /api/projects` (connecté) liste **les projets que cette personne peut atteindre** : tous pour un administrateur général, pour les autres ceux dont la liste autorisée les nomme ou contient `*@*`. Chaque entrée a `name`, `description` (la description de projet de Fossil), `role` (`administrator`, `contributor` ou `reader`, d'après les droits de leur compte Fossil), `account` (s'ils en ont déjà un), `clone_url` (d'après `--project-url`) et `secondary`. Un projet que la personne ne peut pas atteindre n'est pas mentionné.
 
-Depuis un terminal, `configmagic discover https://admin.example.org/` affiche ce qu'un serveur dit de lui-même, ou dit que le site n'est pas un serveur ConfigMagic (il reste utilisable par son adresse). Les applications de bureau et de téléphone ne lisent pas encore ceci.
+Depuis un terminal, `configmagic discover https://admin.example.org/` affiche ce qu'un serveur dit de lui-même, ou dit que le site n'est pas un serveur Configmagic (il reste utilisable par son adresse). Les applications de bureau et de téléphone ne lisent pas encore ceci.
 
 ## La porte d'entrée (le service `front`)
 
@@ -211,7 +211,7 @@ Les chemins sont les noms des projets : `https://fossil.example.org/team/beta/ti
 - `--front-https` (ou `"https": true`) dit à Fossil qu'il est servi en https, pour que ses liens le disent ; utilisez-le quand le TLS se termine sur un proxy devant la porte.
 - `--front-max-procs` (16 par défaut) est le nombre maximal de processus Fossil simultanés ; au-delà, une requête reçoit 503 avec `Retry-After`. Chaque requête lance un processus Fossil, arrêté quand le client est parti et que Fossil écrit à nouveau ; il n'y a pas encore de limite de durée globale, c'est pourquoi le nombre est borné.
 - `--state-dir` contient les scripts d'une ligne donnés à Fossil (`cgi/<projet>.cgi`, mode 0600) et le dossier personnel de Fossil. Le dossier doit être accessible en écriture à l'utilisateur du service.
-- **Le client de Fossil** (`fossil clone`, `configmagic clone`) atteint un projet par la porte quand la requête porte une connexion que les moyens acceptent, comme un jeton `bearer` (les applications de ConfigMagic en envoient un). Un simple `fossil clone` avec un mot de passe Fossil, non : la porte est la barrière, et le mot de passe n'est pas ce qu'elle vérifie. Avec le moyen `password`, en revanche, `fossil clone --httpauth COURRIEL:MOT_DE_PASSE https://…/projet` fonctionne : la porte vérifie ce mot de passe dans le fichier des utilisateurs, puis donne l'identité à Fossil. Son 401 porte un défi `Basic` quand ce moyen est actif. Il a été testé avec un vrai `fossil clone` qui s'identifie par HTTP Basic.
+- **Le client de Fossil** (`fossil clone`, `configmagic clone`) atteint un projet par la porte quand la requête porte une connexion que les moyens acceptent, comme un jeton `bearer` (les applications de Configmagic en envoient un). Un simple `fossil clone` avec un mot de passe Fossil, non : la porte est la barrière, et le mot de passe n'est pas ce qu'elle vérifie. Avec le moyen `password`, en revanche, `fossil clone --httpauth COURRIEL:MOT_DE_PASSE https://…/projet` fonctionne : la porte vérifie ce mot de passe dans le fichier des utilisateurs, puis donne l'identité à Fossil. Son 401 porte un défi `Basic` quand ce moyen est actif. Il a été testé avec un vrai `fossil clone` qui s'identifie par HTTP Basic.
 - Elle ne fait pas encore le TLS, les noms d'hôte ni les sites statiques : placez-la derrière votre serveur web habituel, ou Caddy, pour cela, et ne supprimez que la barrière de connexion et le fichier de liste.
 
 **Un dépôt créé avec Fossil seul est public.** `fossil new` laisse tout le monde lire : un tel fichier, déposé dans le dossier, s'ouvre aux visiteurs même s'il a une liste de personnes autorisées. `configmagic-server check` les nomme avec `WARN`. Voir [Privé, protégé ou public](site.md#prive-protege-ou-public).
@@ -263,9 +263,9 @@ Seule une empreinte de chaque jeton est conservée, dans un fichier lisible par 
 
 Dans les applications, tout choix autre que Désactivée sous **Synchronisation automatique** (ou `configmagic autosync on` dans un dossier de projet) demande un jeton, le donne à Fossil (`fossil remote scrub`, puis `fossil sync --httpauth e-mail:jeton`, qui le retient pour ce dossier) et active l'auto-sync. La désactiver ne supprime pas le jeton : révoquez-le avec `/api/tokens/revoke`. Pour remplacer un jeton, réactivez l'auto-sync.
 
-**La porte doit laisser passer Basic.** Une porte comme oauth2-proxy accepte un jeton porteur ou une session de navigateur, pas Basic. Quand Fossil est derrière l'une d'elles, ajoutez un second chemin à côté : les requêtes qui portent `Authorization: Basic` sont vérifiées avec `GET /auth/check` sur ce serveur, tout le reste passe par la porte existante. C'est un changement de la configuration du proxy, pas de ConfigMagic, et il n'a été essayé ici qu'avec un Fossil servi par la porte d'entrée du serveur lui-même.
+**La porte doit laisser passer Basic.** Une porte comme oauth2-proxy accepte un jeton porteur ou une session de navigateur, pas Basic. Quand Fossil est derrière l'une d'elles, ajoutez un second chemin à côté : les requêtes qui portent `Authorization: Basic` sont vérifiées avec `GET /auth/check` sur ce serveur, tout le reste passe par la porte existante. C'est un changement de la configuration du proxy, pas de Configmagic, et il n'a été essayé ici qu'avec un Fossil servi par la porte d'entrée du serveur lui-même.
 
-## ConfigMagic Hub : une seule adresse
+## Configmagic Hub : une seule adresse
 
 `configmagic-hub` (ou `configmagic-server hub`) sert tout sur un seul hôte : la liste des projets à `/`, chaque projet à `/f/<nom>/` avec la connexion de la personne, l’administration à `/admin/` (un projet : `/admin/p/<nom>`), les demandes d’accès à `/admin/permissions` et les nouveaux projets à `/admin/app/new` (un identifiant, un nom et une description ; le nouveau projet reçoit l’habillage actuel, une page de wiki `index` dans la langue de la personne et son URL canonique). Il prend les options de `run`, plus : Les permissions d’un projet sont à `/admin/p/<nom>/permissions` : ses administrateurs les y gèrent, les autres les y demandent.
 
@@ -405,7 +405,7 @@ C’est pour le débogage, pas pour faire tourner un hub pour d’autres.
 | `/hub/fossil/` | les pages Fossil du projet ; son accueil liste les projets que vous pouvez voir |
 | `/hub/wiki`, `/hub/tickets`, `/hub/forum`, `/hub/chat`, `/hub/uv`, `/hub/files` | son wiki, ses tickets, son forum et son chat, sous le menu du Hub (`/wiki`, `/tickets`, `/forum`, `/chat` y mènent) |
 | `/hub/setup` | son Setup Fossil |
-| `/hub/admin/` | Hub Admin (de ConfigMagic, pas de Fossil) |
+| `/hub/admin/` | Hub Admin (de Configmagic, pas de Fossil) |
 
 Tout projet a les mêmes vues à `/app/<projet>/wiki`, `/tickets`, `/forum`, `/chat`, `/uv` et `/files`.
 
@@ -441,7 +441,7 @@ Un fichier de thème peut aussi être un gabarit Go (`header.txt.tmpl`), transfo
 
 ## Hébergé par
 
-Quand vous hébergez ConfigMagic pour d’autres, le produit garde son nom et vous êtes nommé à côté, sur les pages du Hub, l’application web et les pages Fossil des projets :
+Quand vous hébergez Configmagic pour d’autres, le produit garde son nom et vous êtes nommé à côté, sur les pages du Hub, l’application web et les pages Fossil des projets :
 
 ```bash
 configmagic-hub --host-name "Les Grands Voisins" --host-logo /etc/host/logo.svg --host-url https://www.example.org …
@@ -492,4 +492,4 @@ configmagic-hub --brand-name "Acme Notes" --brand-logo /etc/acme/logo.svg --bran
 | `--brand-color` | la couleur des barres, `#rrggbb` |
 | `--brand-url` | où mène le nom (par défaut : l’accueil du Hub) |
 
-Elles couvrent les pages du Hub, l’administration, l’application web et les pages Fossil des projets qui portent le thème ConfigMagic. Les applications de bureau et de téléphone, les courriels, le site web et le mot « ConfigMagic » dans les textes restent tels quels.
+Elles couvrent les pages du Hub, l’administration, l’application web et les pages Fossil des projets qui portent le thème Configmagic. Les applications de bureau et de téléphone, les courriels, le site web et le mot « Configmagic » dans les textes restent tels quels.

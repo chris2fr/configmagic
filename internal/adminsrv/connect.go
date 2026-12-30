@@ -136,7 +136,7 @@ func (s *Server) connectRoutes(mux *http.ServeMux) {
 			writeJSON(w, http.StatusForbidden, map[string]any{"error": "this sign-in is unknown, used or too old: start again"})
 			return
 		}
-		label := "ConfigMagic app"
+		label := "Configmagic app"
 		if v.name != "" {
 			label += " on " + v.name
 		}
@@ -172,11 +172,11 @@ func (s *Server) connectRoutes(mux *http.ServeMux) {
 }
 
 var connectWords = map[string][5]string{ // title, question, note, allow, refused or finished
-	"ar": {"ربط التطبيق", "هل تسمح لـ ConfigMagic على %s بأن يتصرّف باسم %s؟", "لا تضغط «سماح» إلا إذا طلبت للتو من التطبيق أن يتصل. يمكنك إلغاؤه لاحقًا مع رموز المزامنة.", "سماح", "هذا الرابط ناقص: ابدأ من جديد من التطبيق."},
-	"en": {"Connect the app", "Allow ConfigMagic on %s to act as %s?", "Only press Allow if you just asked the app to connect. You can revoke it later with your sync tokens.", "Allow", "This link is incomplete: start again from the app."},
-	"fr": {"Connecter l’application", "Autoriser ConfigMagic sur %s à agir au nom de %s ?", "N’autorisez que si vous venez de demander à l’application de se connecter. Vous pourrez la révoquer plus tard avec vos jetons de synchronisation.", "Autoriser", "Ce lien est incomplet : recommencez depuis l’application."},
-	"ru": {"Подключить приложение", "Разрешить ConfigMagic на %s действовать от имени %s?", "Нажимайте «Разрешить», только если вы сами только что просили приложение подключиться. Позже его можно отозвать вместе с токенами синхронизации.", "Разрешить", "Ссылка неполная: начните снова из приложения."},
-	"es": {"Conectar la aplicación", "¿Permitir que ConfigMagic en %s actúe como %s?", "Pulse Permitir solo si acaba de pedir a la aplicación que se conecte. Podrá revocarlo más tarde junto con sus tokens de sincronización.", "Permitir", "Este enlace está incompleto: empiece de nuevo desde la aplicación."},
+	"ar": {"ربط التطبيق", "هل تسمح لـ Configmagic على %s بأن يتصرّف باسم %s؟", "لا تضغط «سماح» إلا إذا طلبت للتو من التطبيق أن يتصل. يمكنك إلغاؤه لاحقًا مع رموز المزامنة.", "سماح", "هذا الرابط ناقص: ابدأ من جديد من التطبيق."},
+	"en": {"Connect the app", "Allow Configmagic on %s to act as %s?", "Only press Allow if you just asked the app to connect. You can revoke it later with your sync tokens.", "Allow", "This link is incomplete: start again from the app."},
+	"fr": {"Connecter l’application", "Autoriser Configmagic sur %s à agir au nom de %s ?", "N’autorisez que si vous venez de demander à l’application de se connecter. Vous pourrez la révoquer plus tard avec vos jetons de synchronisation.", "Autoriser", "Ce lien est incomplet : recommencez depuis l’application."},
+	"ru": {"Подключить приложение", "Разрешить Configmagic на %s действовать от имени %s?", "Нажимайте «Разрешить», только если вы сами только что просили приложение подключиться. Позже его можно отозвать вместе с токенами синхронизации.", "Разрешить", "Ссылка неполная: начните снова из приложения."},
+	"es": {"Conectar la aplicación", "¿Permitir que Configmagic en %s actúe como %s?", "Pulse Permitir solo si acaba de pedir a la aplicación que se conecte. Podrá revocarlo más tarde junto con sus tokens de sincronización.", "Permitir", "Este enlace está incompleto: empiece de nuevo desde la aplicación."},
 }
 
 // connectPage is /auth/connect, and /admin/connect before it. email is signed in.

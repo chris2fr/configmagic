@@ -23,7 +23,7 @@ func TestBrand(t *testing.T) {
 	h := branded(b, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/data" {
 			w.Header().Set("Content-Type", "application/json")
-			_, _ = w.Write([]byte(`{"a":"<a class=\"cm-brand\" href=\"x\">ConfigMagic</a>"}`))
+			_, _ = w.Write([]byte(`{"a":"<a class=\"cm-brand\" href=\"x\">Configmagic</a>"}`))
 			return
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -37,12 +37,12 @@ func TestBrand(t *testing.T) {
 			t.Errorf("the page lacks %q", want)
 		}
 	}
-	if strings.Contains(page, "ConfigMagic</a></div>") {
+	if strings.Contains(page, "Configmagic</a></div>") {
 		t.Error("the old name is still in the bar")
 	}
 	w = httptest.NewRecorder()
 	h.ServeHTTP(w, httptest.NewRequest("GET", "/data", nil))
-	if !strings.Contains(w.Body.String(), "ConfigMagic</a>") {
+	if !strings.Contains(w.Body.String(), "Configmagic</a>") {
 		t.Error("something other than a page was changed")
 	}
 	for _, bad := range [][4]string{{"", "", "red", ""}, {"", "x.exe", "", ""}, {"", "", "", "javascript:alert(1)"}, {"", "", "", "//evil.example"}} {
@@ -58,7 +58,7 @@ func TestHostedBy(t *testing.T) {
 		t.Fatal(err)
 	}
 	page := string(b.rewrite([]byte(pagestyle.Page("hub.example.org", "/hub/", "fr", "T", "")), "en"))
-	for _, want := range []string{`ConfigMagic</a><span class="cm-host">hébergé par <a href="https://voisins.example">Les &lt;Voisins&gt;</a></span>`, `href="https://www.configmagic.com/"`, ".cm-host{"} {
+	for _, want := range []string{`Configmagic</a><span class="cm-host">hébergé par <a href="https://voisins.example">Les &lt;Voisins&gt;</a></span>`, `href="https://www.configmagic.com/"`, ".cm-host{"} {
 		if !strings.Contains(page, want) {
 			t.Errorf("the page lacks %q", want)
 		}

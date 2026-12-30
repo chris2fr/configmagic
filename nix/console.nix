@@ -1,4 +1,4 @@
-# Console ConfigMagic (`configmagic-server console`): des copies de travail sur le serveur, dans le navigateur (design/console.md).
+# Console Configmagic (`configmagic-server console`): des copies de travail sur le serveur, dans le navigateur (design/console.md).
 # Caddy (TLS) -> nginx dédié (auth_request) -> socket Unix de la console; oauth2-proxy dédié avec sa liste d'accès.
 # La console peut écrire dans TOUS les dépôts: ses propres contrôles sont la seule barrière entre deux projets. D'où: aucun réseau (PrivateNetwork), un utilisateur à elle,
 # et un socket que seul l'nginx dédié peut ouvrir. L'identité vient UNIQUEMENT de X-Forwarded-Email, que cet nginx écrase avec l'adresse vérifiée par oauth2-proxy.
@@ -110,7 +110,7 @@ self: {
   };
 in {
   options.services.configmagic.console = {
-    enable = lib.mkEnableOption "console ConfigMagic: modifier les fichiers d'un projet dans le navigateur, sur une copie de travail partagée";
+    enable = lib.mkEnableOption "console Configmagic: modifier les fichiers d'un projet dans le navigateur, sur une copie de travail partagée";
     hostname = lib.mkOption {type = lib.types.str; description = "Nom public (HTTPS par Caddy; DNS à faire chez le maître de la zone).";};
     issuerUrl = lib.mkOption {type = lib.types.str; description = "Émetteur OIDC (Keycloak).";};
     issuerHote = lib.mkOption {type = lib.types.str; description = "Nom d'hôte de l'émetteur.";};
@@ -119,7 +119,7 @@ in {
       type = lib.types.either lib.types.path lib.types.package;
       default = self;
       defaultText = lib.literalExpression "ce flake";
-      description = "Sources ConfigMagic à construire (v0.2.6 ou plus récent).";
+      description = "Sources Configmagic à construire (v0.2.6 ou plus récent).";
     };
     version = lib.mkOption {
       type = lib.types.str;
@@ -191,7 +191,7 @@ in {
     environment.etc."configmagic/console.json".source = configConsole;
 
     systemd.services.configmagic-console = {
-      description = "Console ConfigMagic (socket ${socket}, sans réseau)";
+      description = "Console Configmagic (socket ${socket}, sans réseau)";
       wantedBy = ["multi-user.target"];
       environment.CONFIGMAGIC_FOSSIL = "${pkgs.fossil}/bin/fossil";
       serviceConfig =
@@ -220,7 +220,7 @@ in {
     };
 
     systemd.services.configmagic-console-front = {
-      description = "nginx devant la console ConfigMagic (${cfg.hostname}): connexion SSO puis socket";
+      description = "nginx devant la console Configmagic (${cfg.hostname}): connexion SSO puis socket";
       after = ["configmagic-console.service" "configmagic-console-sso.service"];
       wantedBy = ["multi-user.target"];
       serviceConfig =
@@ -237,7 +237,7 @@ in {
     };
 
     systemd.services.configmagic-console-sso = {
-      description = "oauth2-proxy (connexion Keycloak) devant la console ConfigMagic ${cfg.hostname}";
+      description = "oauth2-proxy (connexion Keycloak) devant la console Configmagic ${cfg.hostname}";
       after = ["network-online.target" "caddy.service"];
       wants = ["network-online.target"];
       wantedBy = ["multi-user.target"];

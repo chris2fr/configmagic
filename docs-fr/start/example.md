@@ -1,6 +1,6 @@
 # Un exemple : où est-ce que j’ai mis ça ?
 
-Où est-ce que j’ai mis ça ? C’était quoi, ce mot de passe ? C’est moi qui ai fait ça ? ConfigMagic aide à répondre : notez comment vos systèmes sont configurés, et où sont les mots de passe (jamais les mots de passe eux-mêmes), projet par projet.
+Où est-ce que j’ai mis ça ? C’était quoi, ce mot de passe ? C’est moi qui ai fait ça ? Configmagic aide à répondre : notez comment vos systèmes sont configurés, et où sont les mots de passe (jamais les mots de passe eux-mêmes), projet par projet.
 
 ## Un projet pour un serveur
 
@@ -19,8 +19,8 @@ L’idée : tout mettre au même endroit, avec une même façon de faire partag�
 
 <table><tr>
 <td style="text-align:center"><img src="../../img/cat.svg" alt="Le chat" width="80"><br><b>Le chat</b><br>est un guide dont le rôle change d'une image à l'autre. Ici, il garde le projet et tout son historique.</td>
-<td style="text-align:center"><img src="../../img/dog.svg" alt="Le chien" width="80"><br><b>Le chien</b><br>c'est vous, l'utilisateur, et aussi ConfigMagic : le programme et le site qui gardent tout en ordre, avec une souris d'ordinateur.</td>
+<td style="text-align:center"><img src="../../img/dog.svg" alt="Le chien" width="80"><br><b>Le chien</b><br>c'est vous, l'utilisateur, et aussi Configmagic : le programme et le site qui gardent tout en ordre, avec une souris d'ordinateur.</td>
 <td style="text-align:center"><img src="../../img/ladybug.svg" alt="La coccinelle" width="80"><br><b>La coccinelle</b><br>c'est un changement, comme la correction d'un bug : une nouvelle version de quelque chose.</td>
 </tr></table>
 
-![L'utilisateur (chien, avec ConfigMagic) travaille sur un changement (coccinelle), gardé dans un projet Fossil que les autres peuvent lire](../img/diagram-overview.fr.svg)
+![L'utilisateur (chien, avec Configmagic) travaille sur un changement (coccinelle), gardé dans un projet Fossil que les autres peuvent lire](../img/diagram-overview.fr.svg)

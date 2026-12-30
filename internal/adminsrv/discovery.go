@@ -14,7 +14,7 @@ import (
 // was given only a server's address can find the rest. Everything in it is public by
 // nature: addresses and the public client id of the device sign-in, never a secret.
 type Discovery struct {
-	Name       string // the server's name, for people ("ConfigMagic")
+	Name       string // the server's name, for people ("Configmagic")
 	AdminURL   string // where its administration site is
 	RequestURL string // where to ask for access
 	SignInType string // "oidc" (browser and device sign-in at an issuer), "bearer" (apps bring a token), "none" or ""
@@ -38,7 +38,7 @@ func (s *Server) discoveryDoc() map[string]any {
 		signin["client_id"] = d.ClientID
 	}
 	doc := map[string]any{
-		"name":     firstOr(d.Name, "ConfigMagic"),
+		"name":     firstOr(d.Name, "Configmagic"),
 		"server":   "configmagic-server",
 		"version":  s.cfg.Version,
 		"api":      []string{DiscoveryVersion},

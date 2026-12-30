@@ -8,7 +8,7 @@ self: {
   lib,
   ...
 }: let
-  configmagicSrc = cfg.source; # sources ConfigMagic (services/)
+  configmagicSrc = cfg.source; # sources Configmagic (services/)
   cfg = config.services.configmagic.access;
   etc = cfg.dossierConfig;
   donnees = "/var/lib/configmagic-acces";
@@ -73,7 +73,7 @@ in {
       type = lib.types.path;
       default = self;
       defaultText = lib.literalExpression "le flake configmagic";
-      description = "Sources ConfigMagic (contient services/).";
+      description = "Sources Configmagic (contient services/).";
     };
     dossierConfig = lib.mkOption {type = lib.types.str; description = "Dossier de configuration (fichier oauth2-proxy-acces.env).";};
     redirigerHttp = lib.mkOption {

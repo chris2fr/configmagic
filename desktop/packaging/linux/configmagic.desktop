@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=ConfigMagic
+Name=Configmagic
 GenericName=Configuration management
 Comment=Document and version configuration with Fossil
 Exec=ConfigMagic %u

@@ -16,7 +16,7 @@ import (
 	"sync"
 )
 
-// ServerRepo is a project on a server that has ConfigMagic's interface.
+// ServerRepo is a project on a server that has Configmagic's interface.
 type ServerRepo struct {
 	Site    string // the administration site, without a final slash
 	Project string // the project's name there
@@ -43,7 +43,7 @@ func RepositoryFile(dir string) (string, error) {
 	return "", errors.New("this folder is not a project")
 }
 
-// oldServers are names ConfigMagic's server had, which it still answers: existing working
+// oldServers are names Configmagic's server had, which it still answers: existing working
 // copies have them as their remote.
 var oldServers = map[string]string{"fossil.configmagic.com": "configmagic.com", "hub.configmagic.com": "configmagic.com"}
 
@@ -99,11 +99,11 @@ func FindServerRepoAt(web string) (ServerRepo, error) {
 	}
 	u, err := url.Parse(web)
 	if err != nil || (u.Scheme != "https" && !isLoopbackHost(u.Hostname())) {
-		return ServerRepo{}, errors.New("this project's server has no ConfigMagic pages: it can be used in Local")
+		return ServerRepo{}, errors.New("this project's server has no Configmagic pages: it can be used in Local")
 	}
 	site := adminSiteFor(u)
 	if site == "" {
-		return ServerRepo{}, errors.New("this project's server has no ConfigMagic pages: it can be used in Local")
+		return ServerRepo{}, errors.New("this project's server has no Configmagic pages: it can be used in Local")
 	}
 	status, _, data, err := serverRequest(site, "GET", "/api/projects", nil)
 	if err != nil {

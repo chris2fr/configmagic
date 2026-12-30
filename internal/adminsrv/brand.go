@@ -14,7 +14,7 @@ import (
 	"strings"
 )
 
-// Brand is the name and looks a Hub shows in place of ConfigMagic's. The zero value changes
+// Brand is the name and looks a Hub shows in place of Configmagic's. The zero value changes
 // nothing.
 type Brand struct {
 	Name  string // shown in the bar at the top of every page
@@ -124,7 +124,7 @@ var (
 	appTitleRe  = regexp.MustCompile(`(?s)<button type="button" id="gohome".*?</h1>`)
 )
 
-// rewrite puts the brand on a page of ConfigMagic's.
+// rewrite puts the brand on a page of Configmagic's.
 func (b Brand) rewrite(page []byte, accept string) []byte {
 	line := ""
 	if b.Host != "" {
@@ -157,7 +157,7 @@ func (b Brand) rewrite(page []byte, accept string) []byte {
 		page = appMarkRe.ReplaceAll(page, []byte("${1}"+b.Logo+"${2}"))
 	}
 	if b.Name != "" {
-		page = bytes.Replace(page, []byte("<title>ConfigMagic</title>"), []byte("<title>"+html.EscapeString(b.Name)+"</title>"), 1)
+		page = bytes.Replace(page, []byte("<title>Configmagic</title>"), []byte("<title>"+html.EscapeString(b.Name)+"</title>"), 1)
 	}
 	if line != "" {
 		// the app has no bar at the top: the line goes under the name in its side column

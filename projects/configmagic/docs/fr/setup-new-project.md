@@ -76,7 +76,7 @@ Puis, depuis votre copie de flakeops : `just test`, `just nonreg`, et quand les 
 
 ## Où sont les fichiers de configuration
 
-Sur le serveur, ConfigMagic garde ses fichiers sous `/etc/configmagic/` : les administrateurs généraux dans `admins.txt`, et les e-mails autorisés par projet dans `emails/<nom>.txt` (confirmé : c'est l'endroit unique ; l'option `--emails-dir` du site d'administration y pointe et oauth2-proxy redémarre quand une liste change). Pour le projet ConfigMagic lui-même, `/etc/configmagic/configmagic/` existe aussi ; **(à confirmer ce qu'il contient)**.
+Sur le serveur, Configmagic garde ses fichiers sous `/etc/configmagic/` : les administrateurs généraux dans `admins.txt`, et les e-mails autorisés par projet dans `emails/<nom>.txt` (confirmé : c'est l'endroit unique ; l'option `--emails-dir` du site d'administration y pointe et oauth2-proxy redémarre quand une liste change). Pour le projet Configmagic lui-même, `/etc/configmagic/configmagic/` existe aussi ; **(à confirmer ce qu'il contient)**.
 
 Lien de déconnexion : en appliquant le thème, utilisez `--sso-logout /logout` (le `/logout` de l'hôte du projet, qui déconnecte du proxy et de Keycloak). Le `/oauth2/sign_out` du proxy seul laisse la session Keycloak ouverte.
 

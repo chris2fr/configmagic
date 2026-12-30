@@ -119,7 +119,7 @@ func TestSkinStampBackupDryRun(t *testing.T) {
 	if left, _ := filepath.Glob(filepath.Join(d, "config-backup-*")); len(left) > 0 {
 		t.Errorf("stray files: %v", left)
 	}
-	// restoring twice goes back to the ConfigMagic skin
+	// restoring twice goes back to the Configmagic skin
 	SkinRestore(d, repo)
 	out, _ = RunFossil(d, "sql", "SELECT count(*) FROM config WHERE name='footer' AND value='x'", "-R", repo)
 	if strings.TrimSpace(out) != "0" {
@@ -226,7 +226,7 @@ func shippedVersion(t *testing.T) string {
 }
 
 // The skin's scripts run on Fossil's side and show their errors in the page. Render it as on
-// ConfigMagic's Hub, where the footer has every link.
+// Configmagic's Hub, where the footer has every link.
 func TestSkinPagesHaveNoScriptError(t *testing.T) {
 	d := t.TempDir()
 	repo := filepath.Join(d, "p.fossil")

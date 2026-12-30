@@ -45,7 +45,7 @@ func AdminURL(raw string) (string, error) {
 	if u.User != nil {
 		return "", errors.New("do not put a user name or password in the address")
 	}
-	// the site may be a path of a server, as /admin on ConfigMagic Hub
+	// the site may be a path of a server, as /admin on Configmagic Hub
 	path := strings.TrimRight(u.EscapedPath(), "/")
 	if u.RawQuery != "" || u.Fragment != "" || (path != "" && !adminPathRe.MatchString(path)) {
 		return "", errors.New("give only the address of the site, with no page or query")

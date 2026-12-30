@@ -1,6 +1,6 @@
 # Start here
 
-ConfigMagic is a notebook you share about your systems: what is deployed, where it lives, who owns it, and **where the passwords are kept and how to get to them** (never the passwords themselves). Each system, server or client is a **project**: one file with its whole history, on a shared server so everyone sees the same thing, and yours to copy and keep.
+Configmagic is a notebook you share about your systems: what is deployed, where it lives, who owns it, and **where the passwords are kept and how to get to them** (never the passwords themselves). Each system, server or client is a **project**: one file with its whole history, on a shared server so everyone sees the same thing, and yours to copy and keep.
 
 Pick the path that matches what you do:
 
@@ -20,21 +20,21 @@ Not sure which part to use? See [What each part can do](../features.md).
 
 1. A project lives on a **server** (for example `https://configmagic.com/f/sviatlana`). People sign in once with the team's single sign-on.
 2. In a **browser** you can read it and edit its **wiki** and **tickets**. That is all most people need.
-3. If you also want the **files** (configuration, scripts, documents), the ConfigMagic **app** copies the project to your computer. You change files, **Commit** (save a version with a message), then **Sync** (exchange changes with the server).
+3. If you also want the **files** (configuration, scripts, documents), the Configmagic **app** copies the project to your computer. You change files, **Commit** (save a version with a message), then **Sync** (exchange changes with the server).
 4. History is never lost: every version is kept, and you can go back to any of them.
-5. ConfigMagic **refuses to save anything that looks like a password or key**. Write *where* the secret is kept ("vault: kv/prod/db"), not the secret.
+5. Configmagic **refuses to save anything that looks like a password or key**. Write *where* the secret is kept ("vault: kv/prod/db"), not the secret.
 
 ## Who is who
 
 <table><tr>
 <td style="text-align:center"><img src="../img/cat.svg" alt="The cat" width="80"><br><b>The cat</b><br>is a guide with a different job in each picture. Here it keeps the project and its whole history.</td>
-<td style="text-align:center"><img src="../img/dog.svg" alt="The dog" width="80"><br><b>The dog</b><br>is you, the user, and ConfigMagic too: the program and the site that keep everything in order, working with a computer mouse.</td>
+<td style="text-align:center"><img src="../img/dog.svg" alt="The dog" width="80"><br><b>The dog</b><br>is you, the user, and Configmagic too: the program and the site that keep everything in order, working with a computer mouse.</td>
 <td style="text-align:center"><img src="../img/ladybug.svg" alt="The ladybug" width="80"><br><b>The ladybug</b><br>is a change, like a bug fix: a new version of something.</td>
 </tr></table>
 
-The dog, with ConfigMagic, keeps a change, and it is kept for everyone, with its history.
+The dog, with Configmagic, keeps a change, and it is kept for everyone, with its history.
 
-![The user (dog, with ConfigMagic) works on a change (ladybug), kept in a Fossil project that others can read](../img/diagram-overview.svg)
+![The user (dog, with Configmagic) works on a change (ladybug), kept in a Fossil project that others can read](../img/diagram-overview.svg)
 
 ## Words you will meet
 
@@ -44,4 +44,4 @@ The dog, with ConfigMagic, keeps a change, and it is kept for everyone, with its
 | **Commit** | Save a version of your changes, with a short message saying why. |
 | **Sync** | Send your commits to the server and receive other people's. |
 | **Branch** | A separate line of work, for trying something without disturbing the main one. |
-| **Fossil** | The program underneath. ConfigMagic wraps it; you rarely need to know it. |
+| **Fossil** | The program underneath. Configmagic wraps it; you rarely need to know it. |

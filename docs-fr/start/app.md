@@ -13,15 +13,15 @@ Téléchargez depuis la [page des versions](https://github.com/chris2fr/configma
 | Windows | `ConfigMagic-windows-amd64-setup.exe` (installateur), ou `ConfigMagic-windows-amd64.zip` | Lancez l’installateur ; ou décompressez et ouvrez `ConfigMagic.exe`. Windows peut signaler un éditeur inconnu : *Informations complémentaires → Exécuter quand même*. |
 | Windows sur Arm (PC Snapdragon, Windows sur Mac avec Parallels) | `ConfigMagic-windows-amd64-setup.exe` | Mêmes étapes. Windows 11 l’exécute par émulation ; il n’y a pas de version native de l’application pour Arm. La ligne de commande en a une (`configmagic-windows-arm64.exe`) |
 | macOS | `configmagic-darwin-arm64` (puces Apple) ou `configmagic-darwin-amd64` (Intel) | Pas d'application fenêtrée pour Mac dans les versions pour l'instant : lancez `configmagic gui`, la même interface dans votre navigateur ([comment](../download.md#macos)). |
-| Linux | `ConfigMagic-linux-amd64.tar.gz` | Décompressez et lancez `./install.sh`. ConfigMagic apparaît dans votre menu. Sous Manjaro/Arch, faites d'abord `sudo pacman -S webkit2gtk-4.1`. |
+| Linux | `ConfigMagic-linux-amd64.tar.gz` | Décompressez et lancez `./install.sh`. Configmagic apparaît dans votre menu. Sous Manjaro/Arch, faites d'abord `sudo pacman -S webkit2gtk-4.1`. |
 
 Les applications ne sont pas encore signées, d'où ces avertissements. Le téléchargement inclut le programme Fossil dont elle a besoin sous Linux, Windows et macOS (la ligne de commande aussi).
 
 ## La fenêtre
 
-L’écran d’accueil porte les projets dans des onglets de classeur : **Locaux** (ceux de cet ordinateur, avec pour chacun s’il se synchronise avec un projet du Hub et comment), **Publics**, **Protégés** et **Privés** (ceux du Hub ; les deux derniers une fois connecté). Chaque onglet porte ce qu’on peut y faire : **Nouveau projet**, **Ouvrir un dossier**, **Importer un fichier**, **Cloner depuis une adresse**, **Demander un nouveau projet**. Au-dessus, le Hub avec lequel l’application travaille (configmagic.com, sauf si vous le changez). En haut à droite, la roue est **Réglages de ConfigMagic** et la silhouette **Mon compte** (vos projets et des liens utiles). Tant que vous n’êtes pas connecté, un grand bouton **Se connecter au Hub** est affiché ; l’application fonctionne sans, mieux avec. Le survol d’un bouton dit, dans la barre du bas, ce qu’il fait.
+L’écran d’accueil porte les projets dans des onglets de classeur : **Locaux** (ceux de cet ordinateur, avec pour chacun s’il se synchronise avec un projet du Hub et comment), **Publics**, **Protégés** et **Privés** (ceux du Hub ; les deux derniers une fois connecté). Chaque onglet porte ce qu’on peut y faire : **Nouveau projet**, **Ouvrir un dossier**, **Importer un fichier**, **Cloner depuis une adresse**, **Demander un nouveau projet**. Au-dessus, le Hub avec lequel l’application travaille (configmagic.com, sauf si vous le changez). En haut à droite, la roue est **Réglages de Configmagic** et la silhouette **Mon compte** (vos projets et des liens utiles). Tant que vous n’êtes pas connecté, un grand bouton **Se connecter au Hub** est affiché ; l’application fonctionne sans, mieux avec. Le survol d’un bouton dit, dans la barre du bas, ce qu’il fait.
 
-Un projet a lui aussi son écran d’accueil : ses vues (tickets, wiki, fichiers, historique, etc., [plus bas](#ce-que-montrent-local-et-distant)) ; le nom du projet y ramène. La **roue** en haut à droite ouvre les réglages du projet, avec les onglets **Général**, **Project Admin**, **Synchroniser** et **Réglages locaux**, avec l’icône **synchroniser** à côté, et **← ConfigMagic** en haut à gauche. En haut, **Distant** est le projet sur le serveur et **Local** la copie de cet ordinateur (un projet s’ouvre sur **Distant**). Un projet qui n’est que sur le serveur a **Cloner** dans son onglet **Local** ; un projet sans serveur a **Relier au Hub** dans son onglet **Distant**. **Ouvrir le dossier avec**, pour employer un autre programme sur le dossier de ce projet, est dans l’onglet **Réglages locaux**.
+Un projet a lui aussi son écran d’accueil : ses vues (tickets, wiki, fichiers, historique, etc., [plus bas](#ce-que-montrent-local-et-distant)) ; le nom du projet y ramène. La **roue** en haut à droite ouvre les réglages du projet, avec les onglets **Général**, **Project Admin**, **Synchroniser** et **Réglages locaux**, avec l’icône **synchroniser** à côté, et **← Configmagic** en haut à gauche. En haut, **Distant** est le projet sur le serveur et **Local** la copie de cet ordinateur (un projet s’ouvre sur **Distant**). Un projet qui n’est que sur le serveur a **Cloner** dans son onglet **Local** ; un projet sans serveur a **Relier au Hub** dans son onglet **Distant**. **Ouvrir le dossier avec**, pour employer un autre programme sur le dossier de ce projet, est dans l’onglet **Réglages locaux**.
 
 Sous **Mon compte** dans le menu, une liste ouvre les projets clonés sur cet ordinateur ; une seconde, **Disponibles sur le serveur**, liste ceux du serveur qui n’y sont pas encore. En choisir un montre **Distant**, avec **Cloner depuis le serveur** et ce que contient le serveur.
 
@@ -29,7 +29,7 @@ Sous **Mon compte** dans le menu, une liste ouvre les projets clonés sur cet or
 
 ## 2. Copier un projet sur votre ordinateur
 
-Si le projet est derrière la connexion de l'équipe, **connectez-vous d'abord une fois** : le grand bouton **Se connecter au Hub** de l’écran d’accueil, et approuvez dans le navigateur. Une seule connexion vaut pour tous les sites de ConfigMagic. Pour un autre serveur, ouvrez-y **Un autre serveur**.
+Si le projet est derrière la connexion de l'équipe, **connectez-vous d'abord une fois** : le grand bouton **Se connecter au Hub** de l’écran d’accueil, et approuvez dans le navigateur. Une seule connexion vaut pour tous les sites de Configmagic. Pour un autre serveur, ouvrez-y **Un autre serveur**.
 
 Vos projets sur le serveur sont listés sous **Publics**, **Protégés** et **Privés** une fois connecté ([ce que les trois veulent dire](../admin/site.md#prive-protege-ou-public)). Un projet qui n’est que sur le serveur propose, dans son onglet **Local**, **Cloner** et **Ouvrir un fichier .fossil existant**, pour une copie que vous avez déjà ; un fichier qui s’avère être un autre projet est ajouté sans adresse de serveur. Pour cloner par son adresse, saisissez d'abord le nom du projet : l'adresse en dessous se remplit seule (`https://configmagic.com/f/` suivi du nom, par exemple `https://configmagic.com/f/sviatlana`). Les noms deviennent de simples noms de fichier en minuscules (lettres, chiffres, `.` `_` `-`). Pour cloner depuis un autre serveur, modifiez l'adresse, ou changez de Hub dans **Réglages → Réglages de tout le Hub → Nom de domaine du Hub**. Puis **Cloner** ; le projet apparaît dans la liste.
 
@@ -39,7 +39,7 @@ Pour démarrer un projet qui n'existe pas encore sur le serveur, appuyez sur **N
 
 Si le dossier ou le fichier de dépôt d’un projet disparaît de votre ordinateur, ouvrez le projet et allez dans son onglet **Distant**. **Restaurer depuis le fichier** rouvre le dossier à partir du fichier de dépôt s’il est toujours là (avec ce qui n’était pas encore envoyé) ; sinon **Cloner depuis le serveur** va rechercher le projet.
 
-Dans l’onglet **Distant** d’un projet qui n’a pas encore de serveur, appuyez sur **Relier au Hub**. ConfigMagic y cherche le même projet (chaque copie d’un dépôt porte la même signature) : s’il y est et que vous y avez droit, votre copie lui est reliée ; sinon l’accès est demandé ; s’il n’y est pas, la demande de création s’ouvre.
+Dans l’onglet **Distant** d’un projet qui n’a pas encore de serveur, appuyez sur **Relier au Hub**. Configmagic y cherche le même projet (chaque copie d’un dépôt porte la même signature) : s’il y est et que vous y avez droit, votre copie lui est reliée ; sinon l’accès est demandé ; s’il n’y est pas, la demande de création s’ouvre.
 
 **Dans l'autre sens.** Pour un projet commencé sur votre poste, ouvrez-le, puis sous **roue → Synchroniser** appuyez sur **Le créer sur le serveur…**, et une fois créé sur **Envoyer (push)** : tout est envoyé. Le projet doit être neuf sur le serveur : Fossil refuse d’envoyer un projet vers un projet du serveur d’une autre identité. Pour travailler sur un projet qui y existe déjà, clonez-le.
 
@@ -64,13 +64,13 @@ Si vous avez déjà un projet sur votre ordinateur, utilisez l’onglet **Ouvrir
 
 Sous **Valider**, écrivez un court message disant **pourquoi** (« ajout du serveur de sauvegarde à l’inventaire ») et validez.
 
-ConfigMagic cherche d’abord les mots de passe et les clés. S’il vous arrête, il nomme le fichier : remplacez le secret par une note disant *où il est conservé*, puis validez de nouveau.
+Configmagic cherche d’abord les mots de passe et les clés. S’il vous arrête, il nomme le fichier : remplacez le secret par une note disant *où il est conservé*, puis validez de nouveau.
 
 ## 5. Partager (Synchroniser)
 
 Sur **Distant**, à partir de la v0.4.5, ce que vous regardez se rafraîchit quand cela change sur le serveur, et les messages du chat arrivent dès leur envoi ; rien n’est redessiné pendant que vous écrivez.
 
-Appuyez sur l’icône **Synchroniser**, en haut à droite, pour envoyer vos versions au serveur et recevoir celles des autres, depuis n’importe quel onglet ; le bouton paraît quand le projet a un serveur. Posez le pointeur dessus pour lire comment le projet se synchronise tout seul ; cela se change dans la fenêtre de la roue. L’appui demande aussi s’il faut modifier la synchronisation automatique. Sous **roue → Synchroniser**, **Envoyer (push)** ne fait qu’envoyer et **Recevoir (pull)** que recevoir. Sans adresse de serveur, **Local** propose **Configurer le serveur distant**. Avec **Synchronisation automatique** réglée sur **Synchroniser à chaque validation**, cela se fait à chaque validation ; **Synchroniser dans les deux sens** reçoit aussi à l’intervalle choisi, tant que ConfigMagic est ouvert.
+Appuyez sur l’icône **Synchroniser**, en haut à droite, pour envoyer vos versions au serveur et recevoir celles des autres, depuis n’importe quel onglet ; le bouton paraît quand le projet a un serveur. Posez le pointeur dessus pour lire comment le projet se synchronise tout seul ; cela se change dans la fenêtre de la roue. L’appui demande aussi s’il faut modifier la synchronisation automatique. Sous **roue → Synchroniser**, **Envoyer (push)** ne fait qu’envoyer et **Recevoir (pull)** que recevoir. Sans adresse de serveur, **Local** propose **Configurer le serveur distant**. Avec **Synchronisation automatique** réglée sur **Synchroniser à chaque validation**, cela se fait à chaque validation ; **Synchroniser dans les deux sens** reçoit aussi à l’intervalle choisi, tant que Configmagic est ouvert.
 
 S'il dit que votre copie est en retard, appuyez sur **Revenir à la dernière**, vérifiez le résultat, validez si besoin, et synchronisez de nouveau.
 
@@ -86,7 +86,7 @@ Par défaut, une nouvelle copie se synchronise dans les deux sens toutes les 15 
 
 ## Paramètres et menus
 
-**Réglages de ConfigMagic** (ou **Fichier → Paramètres**, Ctrl+,) règle la langue, le thème, le dossier où les nouveaux projets sont copiés, votre gestionnaire de fichiers et le Fossil à utiliser. **Ouvrir dans le navigateur** montre la même interface dans un onglet. **Ctrl+W** (Cmd+W) ferme la fenêtre. L’application signale la sortie d’une nouvelle version ; on peut le désactiver.
+**Réglages de Configmagic** (ou **Fichier → Paramètres**, Ctrl+,) règle la langue, le thème, le dossier où les nouveaux projets sont copiés, votre gestionnaire de fichiers et le Fossil à utiliser. **Ouvrir dans le navigateur** montre la même interface dans un onglet. **Ctrl+W** (Cmd+W) ferme la fenêtre. L’application signale la sortie d’une nouvelle version ; on peut le désactiver.
 
 ## Retirer un projet de cet ordinateur
 
@@ -114,9 +114,9 @@ L'interface existe en anglais, en français, en russe et, à partir de la versio
 
 **J'ai besoin d'une version plus ancienne.** **Historique** montre les derniers changements ; **Aller à une version** y retourne ; **Revenir à la dernière** revient.
 
-**L'aspect du projet.** La section **Thème** de l’onglet **Paramètres** applique le thème ConfigMagic à un projet (aperçu d'abord, rétablissement à tout moment) : voir [Thèmes](../admin/skins.md).
+**L'aspect du projet.** La section **Thème** de l’onglet **Paramètres** applique le thème Configmagic à un projet (aperçu d'abord, rétablissement à tout moment) : voir [Thèmes](../admin/skins.md).
 
-**L’apparence du projet.** Le thème ConfigMagic s’applique à deux endroits (aperçu d’abord, restauration à tout moment) : **roue → Réglages locaux → Thème** ne change que le fichier de dépôt de votre ordinateur, et **roue → Général → Thème**, pour les administrateurs, change le projet sur le serveur pour tout le monde. Voir [Thèmes](../admin/skins.md).
+**L’apparence du projet.** Le thème Configmagic s’applique à deux endroits (aperçu d’abord, restauration à tout moment) : **roue → Réglages locaux → Thème** ne change que le fichier de dépôt de votre ordinateur, et **roue → Général → Thème**, pour les administrateurs, change le projet sur le serveur pour tout le monde. Voir [Thèmes](../admin/skins.md).
 
 **Gérer les personnes.** Si votre administrateur l'a mis en place, **roue → Project Admin → Comptes** liste qui a un compte, en crée un, change les droits, donne un nouveau mot de passe ou supprime, depuis l'application elle-même. Le site d'administration est `https://configmagic.com/admin`, ou `/admin` sur le Hub nommé dans les **Réglages** ([Site d'administration](../admin/site.md#depuis-lapplication-de-bureau-et-linterface-web)). **roue → Project Admin → Demandes d’accès** liste qui attend pour entrer, à accepter ou refuser. **Ouvrir dans configmagic.com/admin** montre le projet sur ce site.
 
@@ -124,7 +124,7 @@ L'interface existe en anglais, en français, en russe et, à partir de la versio
 
 ## La roue dentée du projet
 
-Dans un projet ouvert, la roue dentée propose ses **réglages**, **Project Admin** à qui l’administre et, sur la page `/app/` du Hub, **Ouvrir dans l’application ConfigMagic**. Les pages web du projet (habillage 30) ont la même roue entre la langue et votre compte, avec **Hub Admin** pour les administrateurs du Hub.
+Dans un projet ouvert, la roue dentée propose ses **réglages**, **Project Admin** à qui l’administre et, sur la page `/app/` du Hub, **Ouvrir dans l’application Configmagic**. Les pages web du projet (habillage 30) ont la même roue entre la langue et votre compte, avec **Hub Admin** pour les administrateurs du Hub.
 
 ## Imprimer, partager, inviter
 
@@ -148,7 +148,7 @@ Passer de **Local** à **Distant** et inversement garde la vue où vous êtes (d
 
 Le wiki liste ses pages, les plus récentes d’abord ; choisissez **Par nom** pour l’ordre alphabétique. Le **Chat** a son propre onglet, pour le chat du serveur.
 
-Tant que ConfigMagic est ouvert, il demande une fois par minute au serveur de chaque projet s’il y a de nouveaux messages sur le chat, et le signale par un message, un compteur 💬 à côté du projet et une marque sur **Chat**. Il ne prévient pas quand l’application est fermée.
+Tant que Configmagic est ouvert, il demande une fois par minute au serveur de chaque projet s’il y a de nouveaux messages sur le chat, et le signale par un message, un compteur 💬 à côté du projet et une marque sur **Chat**. Il ne prévient pas quand l’application est fermée.
 
 - **Distant** (par défaut quand le projet a un serveur) : le serveur, avec votre connexion et vos droits là-bas. Le serveur doit faire tourner `configmagic-server` v0.3.0 pour le chat, v0.2.2 ou plus récent pour le reste.
 - **Local** : la copie de cet ordinateur, à la dernière synchronisation. C’est votre fichier, donc tout est permis ; ce que vous écrivez est enregistré au nom de l’utilisateur par défaut du projet et part au serveur à la prochaine synchronisation (tout de suite si la synchronisation automatique est activée). Le serveur peut refuser ce que vos droits là-bas ne permettent pas. Pas de discussion : Fossil ne la synchronise pas.

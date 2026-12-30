@@ -31,4 +31,4 @@ sudo -u fossil fossil user capabilities anonymous -R /var/fossil/terrafrik.fossi
 # to require login for everything:
 sudo -u fossil fossil user capabilities nobody "" -R /var/fossil/terrafrik.fossil
 ```
-Per ConfigMagic's policy the repository should hold pointers to secrets, never secrets themselves.
+Per Configmagic's policy the repository should hold pointers to secrets, never secrets themselves.

@@ -1,6 +1,6 @@
 # Un ejemplo: ¿dónde puse aquello?
 
-¿Dónde puse aquello? ¿Cuál era la contraseña? ¿Eso lo hice yo? ConfigMagic ayuda a responder: escriba cómo están montados sus sistemas y dónde están las contraseñas (nunca las contraseñas en sí), proyecto por proyecto.
+¿Dónde puse aquello? ¿Cuál era la contraseña? ¿Eso lo hice yo? Configmagic ayuda a responder: escriba cómo están montados sus sistemas y dónde están las contraseñas (nunca las contraseñas en sí), proyecto por proyecto.
 
 ## Un proyecto para un servidor
 
@@ -19,8 +19,8 @@ La idea: ponga todo en un solo sitio, con una manera de hacerlo compartida por a
 
 <table><tr>
 <td style="text-align:center"><img src="../../img/cat.svg" alt="El gato" width="80"><br><b>El gato</b><br>es un guía con un oficio distinto en cada dibujo. Aquí guarda el proyecto y todo su historial.</td>
-<td style="text-align:center"><img src="../../img/dog.svg" alt="El perro" width="80"><br><b>El perro</b><br>es usted, el usuario, y también ConfigMagic: el programa y el sitio que mantienen todo en orden, trabajando con un ratón de ordenador.</td>
+<td style="text-align:center"><img src="../../img/dog.svg" alt="El perro" width="80"><br><b>El perro</b><br>es usted, el usuario, y también Configmagic: el programa y el sitio que mantienen todo en orden, trabajando con un ratón de ordenador.</td>
 <td style="text-align:center"><img src="../../img/ladybug.svg" alt="La mariquita" width="80"><br><b>La mariquita</b><br>es un cambio, como la corrección de un fallo: una versión nueva de algo.</td>
 </tr></table>
 
-![El usuario (perro, con ConfigMagic) trabaja en un cambio (mariquita), guardado en un proyecto Fossil que otros pueden leer](../img/diagram-overview.svg)
+![El usuario (perro, con Configmagic) trabaja en un cambio (mariquita), guardado en un proyecto Fossil que otros pueden leer](../img/diagram-overview.svg)

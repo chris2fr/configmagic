@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ConfigMagic</string>
+    <string name="app_name">Configmagic</string>
     <string name="pitch">Tanta magia como quiera</string>
     <string name="pitch_text">Un cuaderno para compartir sobre sus proyectos, donde todo está, en definitiva, en un solo archivo que es suyo y que usted domina. Anote dónde se guardan sus secretos, nunca los secretos mismos.</string>
     <string name="menu">Menú</string>
@@ -76,7 +76,7 @@
     <string name="branches">Ramas</string>
     <string name="server_address">Dirección del servidor</string>
     <string name="bad_address">Escriba una dirección https:// completa.</string>
-    <string name="back_home">Volver a ConfigMagic</string>
+    <string name="back_home">Volver a Configmagic</string>
     <string name="search_project">Buscar en este proyecto</string>
     <string name="save">Guardar</string>
     <string name="saved">Guardado</string>
@@ -129,7 +129,7 @@
     <string name="adm_viskeep">Mantenerlo público</string>
     <string name="adm_vispubonly">Solo un administrador global puede hacer público un proyecto.</string>
     <string name="adm_openfossil">Abrir la interfaz de Fossil</string>
-    <string name="adm_openapp">Abrir en la aplicación ConfigMagic</string>
+    <string name="adm_openapp">Abrir en la aplicación Configmagic</string>
     <string name="adm_everyone">Admitir a todos los que inicien sesión</string>
     <string name="adm_everyoneq">¿Admitir a todos los que inicien sesión (*@*)? La lista entonces no deja fuera a nadie: solo deciden las cuentas Fossil del repositorio.</string>
     <string name="adm_everyonelab">Todos los que inicien sesión</string>
@@ -141,7 +141,7 @@
     <string name="adm_rqaccepted">Solicitud aceptada</string>
     <string name="adm_rqrefused">Solicitud rechazada</string>
     <string name="adm_homeleave">déjelo vacío para no cambiarlo</string>
-    <string name="adm_skinnone">No se ha aplicado ningún tema de ConfigMagic.</string>
+    <string name="adm_skinnone">No se ha aplicado ningún tema de Configmagic.</string>
     <string name="adm_skinbundled">tema incluido</string>
     <string name="adm_skinok">al día</string>
     <string name="adm_skinold">actualización disponible</string>
@@ -228,7 +228,7 @@
     <string name="update_downloading">Descargando %s…</string>
     <string name="update_none">La versión %s es la última.</string>
     <string name="update_unreachable">No se pudo conectar con GitHub.</string>
-    <string name="update_otherkey">La versión nueva está firmada con otra clave, así que Android no puede instalarla encima de esta. Desinstale ConfigMagic e instale la nueva desde la página de la versión. Tendrá que volver a iniciar sesión.</string>
+    <string name="update_otherkey">La versión nueva está firmada con otra clave, así que Android no puede instalarla encima de esta. Desinstale Configmagic e instale la nueva desde la página de la versión. Tendrá que volver a iniciar sesión.</string>
     <string name="update_page">Abrir la página de la versión</string>
     <string name="downloads">Descargas</string>
     <string name="download_add">Añadir un archivo</string>

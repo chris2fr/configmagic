@@ -1,6 +1,6 @@
 # Glossary
 
-The words ConfigMagic uses for a project.
+The words Configmagic uses for a project.
 
 | Term | Also written | What it is |
 |---|---|---|
@@ -15,8 +15,8 @@ The words ConfigMagic uses for a project.
 |---|---|---|
 | **Fossil Setup** | The repository’s own users, rights and configuration | Fossil’s pages under `/f/<project-id>/setup/` |
 | **Project Admin** | One project’s accounts, access lists and visibility | `/app/<project-id>/admin/` |
-| **Hub Admin** | ConfigMagic as a whole: who the administrators are, new projects | `/hub/admin/` |
+| **Hub Admin** | Configmagic as a whole: who the administrators are, new projects | `/hub/admin/` |
 
-Today a person is a Project Admin of a project when they have Fossil’s Admin or Setup right in it, or are a Hub Admin. The machine the Hub runs on and the single sign-on accounts are looked after outside ConfigMagic.
+Today a person is a Project Admin of a project when they have Fossil’s Admin or Setup right in it, or are a Hub Admin. The machine the Hub runs on and the single sign-on accounts are looked after outside Configmagic.
 
 Project Admin has a view for each part, `users/`, `access/`, `downloads/` and `general/` after its address; Hub Admin has `requests/`, `access/` and `settings/`.

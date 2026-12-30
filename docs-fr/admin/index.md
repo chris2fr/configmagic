@@ -1,6 +1,6 @@
 # Administration technique
 
-Pour les personnes qui font tourner les serveurs ConfigMagic. Rien ici n'est nécessaire pour *utiliser* un projet ; voir [Par où commencer](../start/index.md).
+Pour les personnes qui font tourner les serveurs Configmagic. Rien ici n'est nécessaire pour *utiliser* un projet ; voir [Par où commencer](../start/index.md).
 
 ## Les éléments
 

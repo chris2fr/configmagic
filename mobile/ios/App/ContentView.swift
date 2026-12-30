@@ -2,7 +2,7 @@ import SwiftUI
 import WebKit
 
 /// A thin shell around a WKWebView. It shows the bundled server chooser (chooser.html, shared
-/// with the Android app), then the ConfigMagic server the person picked, so sign-in, the wiki,
+/// with the Android app), then the Configmagic server the person picked, so sign-in, the wiki,
 /// tickets and the administration site are the phone-friendly pages the server serves.
 /// Only https pages are opened in the app; everything else goes to the system.
 final class Browser: NSObject, ObservableObject, WKNavigationDelegate, WKScriptMessageHandler {
@@ -133,7 +133,7 @@ struct ContentView: View {
         NavigationStack {
             WebContainer(web: browser.web)
                 .ignoresSafeArea(edges: .bottom)
-                .navigationTitle("ConfigMagic")
+                .navigationTitle("Configmagic")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .navigationBarLeading) {

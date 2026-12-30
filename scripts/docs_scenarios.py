@@ -91,7 +91,7 @@ PAGES["en"]["start/app.md"] = dict(depth=1, fig=("files", "The loop: clone, edit
 
 **I need an older version.** **History** lists every version; **Go to version** returns to one; **Back to latest** returns.
 
-**The project's look.** The **Skin** section applies the ConfigMagic skin to a project (preview first, restore any time): see [Skins](../admin/skins.md).
+**The project's look.** The **Skin** section applies the Configmagic skin to a project (preview first, restore any time): see [Skins](../admin/skins.md).
 """))
 PAGES["fr"]["start/app.md"] = dict(depth=2, fig=("files", "La boucle : cloner, modifier, valider (les secrets sont refusés), synchroniser, recommencer"), scen=("## Scénarios", """
 ## Scénarios
@@ -110,18 +110,18 @@ PAGES["fr"]["start/app.md"] = dict(depth=2, fig=("files", "La boucle : cloner, m
 
 **J'ai besoin d'une version plus ancienne.** **Historique** liste toutes les versions ; **Aller à une version** y retourne ; **Revenir à la dernière** revient.
 
-**L'aspect du projet.** La section **Thème** applique le thème ConfigMagic à un projet (aperçu d'abord, rétablissement à tout moment) : voir [Thèmes](../../admin/skins.md).
+**L'aspect du projet.** La section **Thème** applique le thème Configmagic à un projet (aperçu d'abord, rétablissement à tout moment) : voir [Thèmes](../../admin/skins.md).
 """))
 
 # ---- start/admin.md (command line and sign-in)
-PAGES["en"]["start/admin.md"] = dict(depth=1, fig=("sso", "Signing in once: you approve a code in the browser, ConfigMagic keeps the token and adds it to requests"), scen=("## Scenarios", """
+PAGES["en"]["start/admin.md"] = dict(depth=1, fig=("sso", "Signing in once: you approve a code in the browser, Configmagic keeps the token and adds it to requests"), scen=("## Scenarios", """
 ## Scenarios
 
 **A new machine.** Install the program, `configmagic login …` once per host (it prints an address and a code, and repeats them every minute while it waits), then `configmagic clone`. If the page says you are already signed in as someone else, sign out of the login service or use a private window ([details](../sso.md)).
 
 **The token ran out.** Tokens last minutes but are refreshed for you. If the login itself has expired, the command says so and tells you to run `configmagic login` again.
 
-**`clone` ends with "502 Bad Gateway".** The request never reached the server. ConfigMagic now prints the real reason first: a name that does not resolve, nothing listening, or a server with no certificate for that name (often a project that does not exist on that server yet).
+**`clone` ends with "502 Bad Gateway".** The request never reached the server. Configmagic now prints the real reason first: a name that does not resolve, nothing listening, or a server with no certificate for that name (often a project that does not exist on that server yet).
 
 **Scripts and checks.** `configmagic status` and `configmagic diff` change nothing and are safe to run anywhere. `configmagic log` shows who changed what, and when.
 
@@ -129,14 +129,14 @@ PAGES["en"]["start/admin.md"] = dict(depth=1, fig=("sso", "Signing in once: you 
 
 **I changed my mind about a merge or an update.** `configmagic undo`, then check with `configmagic status`.
 """))
-PAGES["fr"]["start/admin.md"] = dict(depth=2, fig=("sso", "Se connecter une fois : vous approuvez un code dans le navigateur, ConfigMagic garde le jeton et l'ajoute aux requêtes"), scen=("## Scénarios", """
+PAGES["fr"]["start/admin.md"] = dict(depth=2, fig=("sso", "Se connecter une fois : vous approuvez un code dans le navigateur, Configmagic garde le jeton et l'ajoute aux requêtes"), scen=("## Scénarios", """
 ## Scénarios
 
 **Une nouvelle machine.** Installez le programme, `configmagic login …` une fois par hôte (il affiche une adresse et un code, et les répète chaque minute pendant qu'il attend), puis `configmagic clone`. Si la page dit que vous êtes déjà connecté sous un autre nom, déconnectez-vous du service de connexion ou utilisez une fenêtre privée ([détails](../../sso.md)).
 
 **Le jeton a expiré.** Les jetons durent quelques minutes mais sont renouvelés pour vous. Si la connexion elle-même a expiré, la commande le dit et vous demande de relancer `configmagic login`.
 
-**`clone` se termine par « 502 Bad Gateway ».** La requête n'a jamais atteint le serveur. ConfigMagic affiche maintenant d'abord la vraie raison : un nom qui ne se résout pas, rien qui écoute, ou un serveur sans certificat pour ce nom (souvent un projet qui n'existe pas encore sur ce serveur).
+**`clone` se termine par « 502 Bad Gateway ».** La requête n'a jamais atteint le serveur. Configmagic affiche maintenant d'abord la vraie raison : un nom qui ne se résout pas, rien qui écoute, ou un serveur sans certificat pour ce nom (souvent un projet qui n'existe pas encore sur ce serveur).
 
 **Scripts et vérifications.** `configmagic status` et `configmagic diff` ne changent rien et peuvent être lancés n'importe où. `configmagic log` montre qui a changé quoi, et quand.
 
@@ -177,7 +177,7 @@ PAGES["fr"]["start/hosting.md"] = dict(depth=2, fig=("access", "Un administrateu
 PAGES["en"]["start/writing.md"] = dict(depth=1, fig=None, scen=("## Scenarios", """
 ## Scenarios
 
-**I found a password in a file.** Do not leave it there and do not commit it. Change the password first (treat it as exposed), then replace it in the file with where the new one is kept: "vault: kv/prod/db, ask the platform team for access". ConfigMagic refuses commits that look like secrets, so you will be stopped before it is saved.
+**I found a password in a file.** Do not leave it there and do not commit it. Change the password first (treat it as exposed), then replace it in the file with where the new one is kept: "vault: kv/prod/db, ask the platform team for access". Configmagic refuses commits that look like secrets, so you will be stopped before it is saved.
 
 **Where does a runbook go?** In the wiki, one page per task ("renew the TLS certificate"), with the *why* before the *how*. Link it from the server's page so a person who lands on the server finds the runbook.
 
@@ -188,7 +188,7 @@ PAGES["en"]["start/writing.md"] = dict(depth=1, fig=None, scen=("## Scenarios", 
 PAGES["fr"]["start/writing.md"] = dict(depth=2, fig=None, scen=("## Scénarios", """
 ## Scénarios
 
-**J'ai trouvé un mot de passe dans un fichier.** Ne le laissez pas là et ne le validez pas. Changez d'abord le mot de passe (considérez-le comme exposé), puis remplacez-le dans le fichier par l'endroit où le nouveau est gardé : « vault: kv/prod/db, demander l'accès à l'équipe plateforme ». ConfigMagic refuse les validations qui ressemblent à des secrets, vous serez donc arrêté avant l'enregistrement.
+**J'ai trouvé un mot de passe dans un fichier.** Ne le laissez pas là et ne le validez pas. Changez d'abord le mot de passe (considérez-le comme exposé), puis remplacez-le dans le fichier par l'endroit où le nouveau est gardé : « vault: kv/prod/db, demander l'accès à l'équipe plateforme ». Configmagic refuse les validations qui ressemblent à des secrets, vous serez donc arrêté avant l'enregistrement.
 
 **Où va un mode opératoire ?** Dans le wiki, une page par tâche (« renouveler le certificat TLS »), avec le *pourquoi* avant le *comment*. Faites un lien depuis la page du serveur pour que la personne qui arrive sur le serveur trouve le mode opératoire.
 
@@ -261,7 +261,7 @@ PAGES["en"]["admin/skins.md"] = dict(depth=1, fig=("skin", "Preview writes nothi
 
 **First time on a project.** `configmagic skin apply --dry-run <project>` lists what would change and writes nothing. If it looks right, `configmagic skin apply --lang fr --wiki <project>`. The previous look is kept as a backup.
 
-**A new ConfigMagic release has a newer skin.** `configmagic skin status <project>` says the project is out of date. Apply again; the backup is refreshed, so you can still go back.
+**A new Configmagic release has a newer skin.** `configmagic skin status <project>` says the project is out of date. Apply again; the backup is refreshed, so you can still go back.
 
 **It does not look right.** `configmagic skin restore <project>` puts the previous skin back. Run it again and you are back on the new one: restore swaps, nothing is lost either way.
 
@@ -276,7 +276,7 @@ PAGES["fr"]["admin/skins.md"] = dict(depth=2, fig=("skin", "L'aperçu n'écrit r
 
 **Première fois sur un projet.** `configmagic skin apply --dry-run <projet>` liste ce qui changerait et n'écrit rien. Si cela convient, `configmagic skin apply --lang fr --wiki <projet>`. L'ancien aspect est gardé en sauvegarde.
 
-**Une nouvelle version de ConfigMagic a un thème plus récent.** `configmagic skin status <projet>` dit que le projet n'est pas à jour. Appliquez à nouveau ; la sauvegarde est rafraîchie, on peut donc toujours revenir.
+**Une nouvelle version de Configmagic a un thème plus récent.** `configmagic skin status <projet>` dit que le projet n'est pas à jour. Appliquez à nouveau ; la sauvegarde est rafraîchie, on peut donc toujours revenir.
 
 **Ce n'est pas bien.** `configmagic skin restore <projet>` remet l'ancien thème. Relancez et vous êtes de retour sur le nouveau : rétablir échange, rien n'est perdu dans les deux sens.
 
@@ -288,7 +288,7 @@ PAGES["fr"]["admin/skins.md"] = dict(depth=2, fig=("skin", "L'aperçu n'écrit r
 """))
 
 # ---- sso.md
-PAGES["en"]["sso.md"] = dict(depth=0, fig=("sso", "Signing in once: you approve a code in the browser, ConfigMagic keeps the token and adds it to requests"), scen=("## Scenarios", """
+PAGES["en"]["sso.md"] = dict(depth=0, fig=("sso", "Signing in once: you approve a code in the browser, Configmagic keeps the token and adds it to requests"), scen=("## Scenarios", """
 ## Scenarios
 
 **First login to a host.** `configmagic login --issuer … --client-id … https://host/`: it prints the address and the code, opens the page, and repeats them every minute with the time left. Approve in the browser, and it finishes by itself.
@@ -303,7 +303,7 @@ PAGES["en"]["sso.md"] = dict(depth=0, fig=("sso", "Signing in once: you approve 
 
 **Leaving a machine.** `configmagic logout <host>` removes the token and the stored Fossil password.
 """))
-PAGES["fr"]["sso.md"] = dict(depth=1, fig=("sso", "Se connecter une fois : vous approuvez un code dans le navigateur, ConfigMagic garde le jeton et l'ajoute aux requêtes"), scen=("## Scénarios", """
+PAGES["fr"]["sso.md"] = dict(depth=1, fig=("sso", "Se connecter une fois : vous approuvez un code dans le navigateur, Configmagic garde le jeton et l'ajoute aux requêtes"), scen=("## Scénarios", """
 ## Scénarios
 
 **Première connexion à un hôte.** `configmagic login --issuer … --client-id … https://hôte/` : il affiche l'adresse et le code, ouvre la page, et les répète chaque minute avec le temps restant. Approuvez dans le navigateur, et il se termine tout seul.

@@ -1,4 +1,4 @@
-// ConfigMagic desktop app: a native window (Wails) around the shared core and UI.
+// Configmagic desktop app: a native window (Wails) around the shared core and UI.
 package main
 
 import (
@@ -24,7 +24,7 @@ func main() {
 	// A configmagic:// link on the command line only prefills the Clone form.
 	takeLink(os.Args[1:])
 	app := &App{window: windowArg(os.Args[1:])}
-	title, lock := "ConfigMagic", "com.configmagic.desktop"
+	title, lock := "Configmagic", "com.configmagic.desktop"
 	if w := app.window; w != nil {
 		name := w.Group
 		if name == "" {

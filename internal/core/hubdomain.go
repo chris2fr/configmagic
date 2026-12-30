@@ -85,7 +85,7 @@ func SetCloneServer(address string) error {
 	return SetPrefs(p)
 }
 
-// currentRemote is the address a project of ConfigMagic's Hub has today, for one of its earlier
+// currentRemote is the address a project of Configmagic's Hub has today, for one of its earlier
 // forms; false when there is nothing to change, or the server is another one.
 func currentRemote(remote string) (string, bool) {
 	u, err := url.Parse(remote)
@@ -108,7 +108,7 @@ func currentRemote(remote string) (string, bool) {
 
 // UpgradeHub brings an earlier installation up to date (0.4.9 and 0.5.0): the Hub's name is
 // filled in, in place of the two addresses kept before, and the projects still pointing at an
-// earlier address of ConfigMagic's Hub get today's. It can be run again and again.
+// earlier address of Configmagic's Hub get today's. It can be run again and again.
 func UpgradeHub() {
 	for _, dir := range LoadRegistry() {
 		if GroupMissing(dir) {

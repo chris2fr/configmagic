@@ -12,4 +12,4 @@ A multilingual (French, English, Arabic) skin for Fossil projects, with a starte
 
 Apply it with `configmagic skin apply <project> --lang fr --wiki`, or from the administration site (Appearance). See docs/admin/skins.md.
 
-Changes from the version received: sign-in aware logout link (`sso_logout`), home link falls back to `/home` when the project has no `docs/<lang>/home.md`, no doubled content wrapper, ConfigMagic colours, dark mode, phone layout, default language set at apply time.
+Changes from the version received: sign-in aware logout link (`sso_logout`), home link falls back to `/home` when the project has no `docs/<lang>/home.md`, no doubled content wrapper, Configmagic colours, dark mode, phone layout, default language set at apply time.

@@ -1,5 +1,5 @@
 {
-  description = "ConfigMagic: the command line, the Hub and the server, and their NixOS modules";
+  description = "Configmagic: the command line, the Hub and the server, and their NixOS modules";
 
   # A flake that uses this one may make it follow its own nixpkgs:
   #   inputs.configmagic.inputs.nixpkgs.follows = "nixpkgs";

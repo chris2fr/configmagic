@@ -1,13 +1,13 @@
 # What each part can do
 
-ConfigMagic has four main ways to reach a project, and a [VS Code extension](start/vscode.md) for people who work in that editor. They share the same projects and the same history, but each is good at different things.
+Configmagic has four main ways to reach a project, and a [VS Code extension](start/vscode.md) for people who work in that editor. They share the same projects and the same history, but each is good at different things.
 
 ![Four ways in: native Fossil, the desktop app, the administration site and the phone app all reach the same project](img/diagram-ways.svg)
 
 | Part | What it is | Where it runs |
 |---|---|---|
 | **Native Fossil** | Fossil's own web pages (and the `fossil` program) on the server, or on your computer through `configmagic ui` | In a browser |
-| **Desktop** | The ConfigMagic desktop app, and `configmagic gui`, which is the same window in your browser | On your computer |
+| **Desktop** | The Configmagic desktop app, and `configmagic gui`, which is the same window in your browser | On your computer |
 | **Admin** | The administration site (`configmagic serve-admin`, or `configmagic-server`: see [the server program](admin/server.md)) | In a browser, built for phones too |
 | **Mobile app** | The Android app, with its own screens. The iPhone app is not ready | On your phone |
 
@@ -24,7 +24,7 @@ In the table, **Yes** means it does it, **Partly** is explained in the note, and
 | Edit the working files with your own tools | No | Yes (open the working folder) | No | No |
 | Add new files to the project | With the `fossil` program | Yes, apart from commit | No | No |
 | See pending changes and the exact differences | Yes, on the server | Yes, on your computer | No | No |
-| Commit, with the check that refuses passwords and keys | Partly: the `fossil` program commits, but without ConfigMagic's check | Yes | No | No |
+| Commit, with the check that refuses passwords and keys | Partly: the `fossil` program commits, but without Configmagic's check | Yes | No | No |
 | Create a branch, switch, merge, undo the last merge; tag a version | Partly: with the `fossil` program | Yes | No | No |
 | Go back to an earlier version, or return to the latest | Yes | Yes | No | No |
 | Sync with the server (including servers behind single sign-on) | Partly: `fossil sync` works, but not behind the sign-in gate | Yes | No | No |
@@ -49,7 +49,7 @@ In the table, **Yes** means it does it, **Partly** is explained in the note, and
 | Feature | Native Fossil | Desktop | Admin | Mobile app |
 |---|---|---|---|---|
 | Choose among Fossil's own built-in skins | Yes | No | No | No |
-| Apply the ConfigMagic skin (French, English, Arabic; accessible; phone layout) | Partly: a Fossil administrator can paste skin files by hand | Yes | Yes | No |
+| Apply the Configmagic skin (French, English, Arabic; accessible; phone layout) | Partly: a Fossil administrator can paste skin files by hand | Yes | Yes | No |
 | See which skin and version a project has, and whether it is up to date | No | Yes | Yes | No |
 | Update every outdated skin at once (from v0.2.6) | No | No | Yes | No |
 | Preview the changes without writing anything | No | Yes | Yes | No |
@@ -79,9 +79,9 @@ In the table, **Yes** means it does it, **Partly** is explained in the note, and
 | Needs an installation | No | Yes | No | Yes |
 | Works with no network | No (only `configmagic ui` on your local copy) | Yes, apart from sync and accounts | No | No |
 | Update itself | No | Says when a new version is out | No | Android: downloads and installs it (v0.3.0) |
-| English, French and Russian; Arabic on the desktop (v0.3.0) | Partly: the ConfigMagic skin adds French and Arabic | Yes | Yes, without Arabic | Yes, without Arabic |
-| Light and dark | Yes, with the ConfigMagic skin | Yes, follows the system or your choice | Yes | Yes, follows the system |
-| Keyboard use and screen readers | Yes, with the ConfigMagic skin (checked with automated tools) | Yes (checked with automated tools and the window's accessibility tree) | Not checked yet | Not checked yet |
+| English, French and Russian; Arabic on the desktop (v0.3.0) | Partly: the Configmagic skin adds French and Arabic | Yes | Yes, without Arabic | Yes, without Arabic |
+| Light and dark | Yes, with the Configmagic skin | Yes, follows the system or your choice | Yes | Yes, follows the system |
+| Keyboard use and screen readers | Yes, with the Configmagic skin (checked with automated tools) | Yes (checked with automated tools and the window's accessibility tree) | Not checked yet | Not checked yet |
 | Sign in with your team's single sign-on | Yes, in the browser | Yes, with the **My account** button (or the command line) | Yes, in the browser | Yes |
 
 ## What has not been proven

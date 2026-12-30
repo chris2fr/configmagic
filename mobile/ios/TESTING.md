@@ -35,7 +35,7 @@ Plug it in, pick it as the destination, and in the project's *Signing & Capabili
 
 | # | Do | Expect | OK? |
 |---|---|---|---|
-| 1 | Open the app | The server chooser, with the ConfigMagic name | |
+| 1 | Open the app | The server chooser, with the Configmagic name | |
 | 2 | Add a server address (ask Chris for one) and open it | The server's page, or its sign-in page | |
 | 3 | Sign in | You land back on the server, inside the app | |
 | 4 | At the **top** of a page, drag down and release | A spinner, the page reloads, the spinner goes away | |
@@ -46,7 +46,7 @@ Plug it in, pick it as the destination, and in the project's *Signing & Capabili
 | 9 | Close the app completely and reopen it | The last server opens | |
 | 10 | Swipe from the left edge | Goes back one page | |
 | 11 | Rotate the phone, and switch to dark mode | Text stays readable, nothing cut off | |
-| 12 | In Safari, open a Hub page and press **Open the local app** | Safari asks to open ConfigMagic; the app shows the address and asks before opening it | |
+| 12 | In Safari, open a Hub page and press **Open the local app** | Safari asks to open Configmagic; the app shows the address and asks before opening it | |
 | 13 | The same with the app closed beforehand | The same | |
 
 ## Send back

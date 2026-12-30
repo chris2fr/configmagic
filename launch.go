@@ -21,7 +21,7 @@ const startHint = "\nTo open the graphical interface: configmagic gui (or double
 func noArguments(help func()) {
 	if doubleClicked() {
 		if runtime.GOOS == "windows" {
-			println("ConfigMagic is open in your browser. This window closes when you close that page.")
+			println("Configmagic is open in your browser. This window closes when you close that page.")
 		}
 		runGUI([]string{"--auto-stop"})
 		return

@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-// Who administers ConfigMagic itself (every project), as opposed to the administrators of one
+// Who administers Configmagic itself (every project), as opposed to the administrators of one
 // project, who are accounts of that repository. Two lists are read: the server's file
 // (--admins), written by whoever runs the server and never by this site, so nobody can be
 // locked out from the web; and the people added on the site, kept beside the allowed lists,
@@ -58,7 +58,7 @@ func (s *Server) saveAddedAdmins(list []string) error {
 }
 
 func (s *Server) adminRoutes(mux *http.ServeMux) {
-	// only an administrator of ConfigMagic, signed in as a person: never through a sync token
+	// only an administrator of Configmagic, signed in as a person: never through a sync token
 	who := func(w http.ResponseWriter, r *http.Request) (string, bool) {
 		id, err := s.cfg.Auth.Identity(r)
 		if err != nil || id == nil || id.Email == "" {
@@ -67,7 +67,7 @@ func (s *Server) adminRoutes(mux *http.ServeMux) {
 		}
 		email := strings.ToLower(id.Email)
 		if id.Source == "token" || !s.isGlobalAdmin(email) {
-			writeJSON(w, http.StatusForbidden, map[string]any{"error": "only an administrator of ConfigMagic may see or change this"})
+			writeJSON(w, http.StatusForbidden, map[string]any{"error": "only an administrator of Configmagic may see or change this"})
 			return "", false
 		}
 		return email, true
@@ -172,8 +172,8 @@ func (s *Server) notifyAdmins(to []string, actor, email string, added bool) {
 	if added {
 		en, fr = "added", "ajouté"
 	}
-	body := []byte(actor + " " + en + " " + email + " as an administrator of ConfigMagic.\n" +
-		actor + " a " + fr + " " + email + " comme administrateur de ConfigMagic.\n")
+	body := []byte(actor + " " + en + " " + email + " as an administrator of Configmagic.\n" +
+		actor + " a " + fr + " " + email + " comme administrateur de Configmagic.\n")
 	slices.Sort(to)
 	to = slices.Compact(to)
 	s.mail.Add(1)
@@ -183,7 +183,7 @@ func (s *Server) notifyAdmins(to []string, actor, email string, added bool) {
 			if a == actor || !emailRe.MatchString(a) {
 				continue
 			}
-			if err := s.cfg.Notify.send(a, mailMessage(s.cfg.Notify.From, a, "ConfigMagic: administrators / administrateurs", body, time.Now())); err != nil {
+			if err := s.cfg.Notify.send(a, mailMessage(s.cfg.Notify.From, a, "Configmagic: administrators / administrateurs", body, time.Now())); err != nil {
 				log.Printf("admin: e-mail about the administrators was not sent: %v", err)
 				return
 			}

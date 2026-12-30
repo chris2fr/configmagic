@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-// Fossil's ticket settings (/tktsetup) as ConfigMagic sets them: the types of a configuration
+// Fossil's ticket settings (/tktsetup) as Configmagic sets them: the types of a configuration
 // management, importance and urgency
 // (Fossil's severity and priority) from 1 (the most) to 5, pages without the version, and a new-ticket
 // page that asks for an e-mail address only of someone who is not signed in.
@@ -63,7 +63,7 @@ ORDER BY status IN ('Closed','Fixed','Tested'), priority, severity, tkt_mtime DE
 
 var categoriesLineRe = regexp.MustCompile(`(?m)^set subsystem_choices .*$`)
 
-// DefaultCategories replaces the project's ticket categories with ConfigMagic's list and
+// DefaultCategories replaces the project's ticket categories with Configmagic's list and
 // brings its ticket pages up to date. A project may choose its own again in Fossil's ticket
 // settings (ticket-common).
 func DefaultCategories(repo string) error {
@@ -135,7 +135,7 @@ func setUpTickets(run func(args ...string) (string, error)) ([]string, error) {
 			delete(have, ticketCommonKey)
 		}
 	}
-	// a page as ConfigMagic wrote it before the categories is brought up to date
+	// a page as Configmagic wrote it before the categories is brought up to date
 	for _, k := range keys[1:] {
 		if have[k] == beforeCategories(want[k]) {
 			delete(have, k)

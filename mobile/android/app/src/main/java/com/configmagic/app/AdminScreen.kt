@@ -27,7 +27,7 @@ private class State(
 )
 
 /**
- * ConfigMagic's administration of one project, as Android screens: access requests, who may see
+ * Configmagic's administration of one project, as Android screens: access requests, who may see
  * it, the access list, the accounts and the appearance. The same calls as the web page.
  */
 class AdminScreen(

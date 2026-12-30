@@ -46,7 +46,7 @@ fun projectBase(cloneUrl: String?, hub: String, name: String): String {
     var address = plainHttps(cloneUrl.orEmpty())
         ?: (hub.trimEnd('/') + "/" + name.split("/").joinToString("/") { java.net.URLEncoder.encode(it, "UTF-8").replace("+", "%20") })
     val u = java.net.URL(address)
-    // ConfigMagic Hub serves the folder "fossil" as part of /f itself
+    // Configmagic Hub serves the folder "fossil" as part of /f itself
     val hubbed = u.host == "configmagic.com"
     val folder = if (hubbed) "fossil" else u.host.substringBefore('.')
     val under = if (hubbed) "/f/" else "/"

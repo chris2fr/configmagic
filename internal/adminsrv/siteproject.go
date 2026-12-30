@@ -417,7 +417,7 @@ func (s *Server) sitePage(w http.ResponseWriter, r *http.Request, c *siteCache, 
 		return
 	}
 	if title == "" {
-		title = "ConfigMagic Hub"
+		title = "Configmagic Hub"
 	}
 
 	menu := `<ul><li><a href="` + base + `">` + map[string]string{"en": "Home", "fr": "Accueil", "es": "Inicio", "ru": "Главная", "ar": "الرئيسية"}[shown] + `</a></li></ul>`
@@ -523,9 +523,9 @@ func (s *Server) siteFooter(lang, base, email string, has func(string) bool) str
 	if p := s.hubProject(); p != "" && (email != "" || s.visibility(p) == Public) {
 		hub = append(hub, link(HubUI+"/", "Hub Fossil UI"))
 	}
-	return footerCSS + `<footer class="cm-bar cm-foot site-foot"><div class="cols">` + column("ConfigMagic", mine...) + column("Hub", hub...) +
+	return footerCSS + `<footer class="cm-bar cm-foot site-foot"><div class="cols">` + column("Configmagic", mine...) + column("Hub", hub...) +
 		column(w[6], link("https://resdigita.com/", "Resdigita"), link("https://fossil-scm.org/", "Fossil SCM")) +
-		`</div><p class="end">ConfigMagic · <a href="https://resdigita.com/">Resdigita</a></p></footer>`
+		`</div><p class="end">Configmagic · <a href="https://resdigita.com/">Resdigita</a></p></footer>`
 }
 
 // withFooter puts foot in place of the page's own footer.

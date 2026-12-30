@@ -1,4 +1,4 @@
-; ConfigMagic Windows installer: per user, no administrator rights needed.
+; Configmagic Windows installer: per user, no administrator rights needed.
 ; Build with build-installer.sh (makensis -DVERSION=... -DAPP=... [-DCLI=...] -DOUT=...).
 Unicode true
 !include "MUI2.nsh"
@@ -21,7 +21,7 @@ Unicode true
   !finalize '${SIGNCMD} "%1"' = 0
 !endif
 
-Name "ConfigMagic"
+Name "Configmagic"
 OutFile "${OUT}"
 InstallDir "$LOCALAPPDATA\Programs\ConfigMagic"
 InstallDirRegKey HKCU "Software\ConfigMagic" "InstallDir"
@@ -29,8 +29,8 @@ RequestExecutionLevel user
 SetCompressor /SOLID lzma
 VIProductVersion "${VERSION}.0"
 VIAddVersionKey "CompanyName" "resdigita.com"
-VIAddVersionKey "ProductName" "ConfigMagic"
-VIAddVersionKey "FileDescription" "ConfigMagic installer"
+VIAddVersionKey "ProductName" "Configmagic"
+VIAddVersionKey "FileDescription" "Configmagic installer"
 VIAddVersionKey "FileVersion" "${VERSION}"
 VIAddVersionKey "ProductVersion" "${VERSION}"
 VIAddVersionKey "LegalCopyright" "resdigita.com"
@@ -50,9 +50,9 @@ VIAddVersionKey "LegalCopyright" "resdigita.com"
 !insertmacro MUI_LANGUAGE "French"
 !insertmacro MUI_LANGUAGE "Russian"
 
-LangString SecApp ${LANG_ENGLISH} "ConfigMagic"
-LangString SecApp ${LANG_FRENCH} "ConfigMagic"
-LangString SecApp ${LANG_RUSSIAN} "ConfigMagic"
+LangString SecApp ${LANG_ENGLISH} "Configmagic"
+LangString SecApp ${LANG_FRENCH} "Configmagic"
+LangString SecApp ${LANG_RUSSIAN} "Configmagic"
 LangString SecPath ${LANG_ENGLISH} "Command line: configmagic in any terminal (PATH)"
 LangString SecPath ${LANG_FRENCH} "Ligne de commande : configmagic dans tout terminal (PATH)"
 LangString SecPath ${LANG_RUSSIAN} "Командная строка: configmagic в любом терминале (PATH)"
@@ -74,10 +74,10 @@ Section "$(SecApp)" S1
   CreateShortcut "$SMPROGRAMS\ConfigMagic.lnk" "$INSTDIR\ConfigMagic.exe"
   WriteRegStr HKCU "Software\ConfigMagic" "InstallDir" "$INSTDIR"
   ; configmagic:// links open the app (they only prefill the Clone form)
-  WriteRegStr HKCU "Software\Classes\configmagic" "" "URL:ConfigMagic"
+  WriteRegStr HKCU "Software\Classes\configmagic" "" "URL:Configmagic"
   WriteRegStr HKCU "Software\Classes\configmagic" "URL Protocol" ""
   WriteRegStr HKCU "Software\Classes\configmagic\shell\open\command" "" '"$INSTDIR\ConfigMagic.exe" "%1"'
-  WriteRegStr HKCU "${UNKEY}" "DisplayName" "ConfigMagic"
+  WriteRegStr HKCU "${UNKEY}" "DisplayName" "Configmagic"
   WriteRegStr HKCU "${UNKEY}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "${UNKEY}" "Publisher" "resdigita.com"
   WriteRegStr HKCU "${UNKEY}" "URLInfoAbout" "https://www.configmagic.com/"

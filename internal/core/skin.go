@@ -186,7 +186,7 @@ func ApplySkin(dir, repoFile string, o SkinOptions) (string, error) {
 		if st := parseStamp(cur[stampKey]); st.Skin != "" {
 			msg += fmt.Sprintf(". Now: %s v%s (%s)", st.Skin, st.Version, st.Hash)
 		} else {
-			msg += ". Now: no ConfigMagic skin recorded"
+			msg += ". Now: no Configmagic skin recorded"
 		}
 		msg += fmt.Sprintf(". After: %s v%s (%s)", stamp.Skin, stamp.Version, stamp.Hash)
 		if differs {

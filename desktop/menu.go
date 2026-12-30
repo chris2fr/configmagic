@@ -89,25 +89,25 @@ func (a *App) menu(lang string) *menu.Menu {
 	// a project's window leads nowhere else: the websites are on the main one
 	if !inProject {
 		si := m.AddSubmenu(tr("Sites"))
-		si.AddText("ConfigMagic", nil, send("site-www"))
+		si.AddText("Configmagic", nil, send("site-www"))
 		si.AddText("Hub", nil, send("site-fossil"))
 		si.AddText(tr("Request access page"), nil, send("site-access"))
 		si.AddText(tr("Administration site"), nil, send("site-admin"))
 		si.AddText(tr("Console (edit files)"), nil, send("site-console"))
 		si.AddText(tr("Create a project on the server"), nil, send("site-new"))
-		si.AddText(tr("ConfigMagic's own project"), nil, send("site-project"))
+		si.AddText(tr("Configmagic's own project"), nil, send("site-project"))
 		si.AddText("Resdigita", nil, send("site-editor"))
 	}
 
 	h := m.AddSubmenu(tr("Help"))
 	if !inProject {
 		h.AddText(tr("Documentation"), nil, send("docs"))
-		h.AddText(tr("The ConfigMagic sites"), nil, send("sites"))
+		h.AddText(tr("The Configmagic sites"), nil, send("sites"))
 		h.AddText(tr("Source code"), nil, send("source"))
 		h.AddSeparator()
 	}
 	h.AddText(tr("Check for updates now"), nil, send("update"))
-	h.AddText(tr("About ConfigMagic"), nil, send("about"))
+	h.AddText(tr("About Configmagic"), nil, send("about"))
 	return m
 }
 

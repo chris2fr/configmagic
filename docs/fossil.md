@@ -1,6 +1,6 @@
 # Why Fossil
 
-ConfigMagic keeps each notebook in [Fossil SCM](https://fossil-scm.org), which is what makes it robust and simple: one program, and one file you own. Fossil suits this well:
+Configmagic keeps each notebook in [Fossil SCM](https://fossil-scm.org), which is what makes it robust and simple: one program, and one file you own. Fossil suits this well:
 
 | Need | What Fossil gives you |
 |---|---|
@@ -12,7 +12,7 @@ ConfigMagic keeps each notebook in [Fossil SCM](https://fossil-scm.org), which i
 
 ## An information base you can master
 
-Configuration knowledge only helps if people actually keep it up to date. That depends on how quickly someone new can become comfortable with the tool. Fossil is unusually small to learn, and this is the main reason ConfigMagic is built on it.
+Configuration knowledge only helps if people actually keep it up to date. That depends on how quickly someone new can become comfortable with the tool. Fossil is unusually small to learn, and this is the main reason Configmagic is built on it.
 
 - **One program, one file.** Fossil is a single executable and each project is a single file. There is no database server, no plug-ins, no hosting service to configure. What you learn on your laptop is what runs on the server.
 - **A handful of words.** Clone, edit, commit, sync, update. The [words table](start/index.md#words-you-will-meet) is short, and the app turns them into buttons.
@@ -20,7 +20,7 @@ Configuration knowledge only helps if people actually keep it up to date. That d
 - **Learn by looking.** Fossil has a built-in web interface (`configmagic ui`) that shows every version, who made it and why. A beginner can read a project's story before writing anything.
 - **Hard to break.** History is immutable and addressed by hash, so a mistake is a new version, not a loss. Branches let you try things apart, and `undo` takes back a merge.
 - **Works offline.** Your copy is complete. Commit on a train; sync when you are back.
-- **Easy to run.** A project is a file: copy it to back it up, move it to another server, or keep it unserved to retire it. A backup needs no special tool, and a reader needs no ConfigMagic ([Using Fossil without ConfigMagic](without-configmagic.md)).
+- **Easy to run.** A project is a file: copy it to back it up, move it to another server, or keep it unserved to retire it. A backup needs no special tool, and a reader needs no Configmagic ([Using Fossil without Configmagic](without-configmagic.md)).
 - **A stable, documented format.** The file is SQLite, one of the most widely understood and long-lived formats there is, so the knowledge stays readable for decades.
 - **Not only for developers.** A colleague who never installs anything can still read and improve the wiki in a browser ([I just joined](start/joined.md)).
 
@@ -45,7 +45,7 @@ Each project (a system, a server, a client) has its own repository, kept in `~/.
 
 ## Installing Fossil
 
-**You usually do not need to.** The downloads for Linux (amd64), macOS and Windows include [Fossil](https://fossil-scm.org) 2.28 and unpack it the first time you run them. **Only if** you use a Linux arm64 build, or build ConfigMagic from source, Fossil must be installed (the program tells you the command for your system if it is missing):
+**You usually do not need to.** The downloads for Linux (amd64), macOS and Windows include [Fossil](https://fossil-scm.org) 2.28 and unpack it the first time you run them. **Only if** you use a Linux arm64 build, or build Configmagic from source, Fossil must be installed (the program tells you the command for your system if it is missing):
 
 | System | Command |
 |---|---|
@@ -60,8 +60,8 @@ To use your own Fossil instead of the bundled one, set `CONFIGMAGIC_FOSSIL=/path
 
 ## Secrets policy
 
-ConfigMagic documents **where** passwords and credentials are and **how to get to them**, never the secrets themselves. Write `db_password = see vault: kv/prod/db`, not the password. The `configmagic commit` command scans for credentials and refuses to commit anything that looks like one: a private key; a password name followed by a value, in English, French or Russian (`password`, `secret`, `token`, `api_key`, `passphrase`, `mot de passe`, `mdp`, `jeton`, `пароль`…); a password inside an address (`postgres://user:…@host`); an authorization header; and the usual keys of AWS, GitHub, GitLab, Slack, Google and others. The administration site, the Android app's server and the VS Code extension use the same check. It cannot recognise every secret: a password alone on a line, for example, passes. A value that **points** to the secret is accepted: a path (`/run/credentials/db`, `~/.config/app/token`), a variable (`$DB_PASSWORD`, `${TOKEN}`, `VAULT_TOKEN`), a reference (`vault:…`, `file:…`, `op://…`), a call (`os.Getenv("X")`), a mask (`********`), a word such as `none` or `required`, or a value starting with `example`, `your` or `<`. If a real line is flagged by mistake, write it as one of these, or tell us the line so the check can learn it.
+Configmagic documents **where** passwords and credentials are and **how to get to them**, never the secrets themselves. Write `db_password = see vault: kv/prod/db`, not the password. The `configmagic commit` command scans for credentials and refuses to commit anything that looks like one: a private key; a password name followed by a value, in English, French or Russian (`password`, `secret`, `token`, `api_key`, `passphrase`, `mot de passe`, `mdp`, `jeton`, `пароль`…); a password inside an address (`postgres://user:…@host`); an authorization header; and the usual keys of AWS, GitHub, GitLab, Slack, Google and others. The administration site, the Android app's server and the VS Code extension use the same check. It cannot recognise every secret: a password alone on a line, for example, passes. A value that **points** to the secret is accepted: a path (`/run/credentials/db`, `~/.config/app/token`), a variable (`$DB_PASSWORD`, `${TOKEN}`, `VAULT_TOKEN`), a reference (`vault:…`, `file:…`, `op://…`), a call (`os.Getenv("X")`), a mask (`********`), a word such as `none` or `required`, or a value starting with `example`, `your` or `<`. If a real line is flagged by mistake, write it as one of these, or tell us the line so the check can learn it.
 
 ## An open format
 
-The repository is a plain Fossil file, so you can always use it without ConfigMagic: see [Using Fossil without ConfigMagic](without-configmagic.md).
+The repository is a plain Fossil file, so you can always use it without Configmagic: see [Using Fossil without Configmagic](without-configmagic.md).

@@ -1,6 +1,6 @@
-# The ConfigMagic sites
+# The Configmagic sites
 
-ConfigMagic runs one website and one server under `configmagic.com`. This page says what is where.
+Configmagic runs one website and one server under `configmagic.com`. This page says what is where.
 
 The server, `configmagic.com`, is one program, `configmagic-hub` ([the server program](admin/server.md)), with one sign-in for everything on it.
 
@@ -27,7 +27,7 @@ Before v0.4.0 these were separate sites: `fossil.`, `admin.`, `acces.`, `public.
 
 ## Where the pieces are set up
 
-The hosting of these sites (services, folders, secrets) is kept outside this repository. This documentation describes what ConfigMagic does and what it expects from the host: see [Deploying](admin/deploy.md) and [Operations](admin/operations.md).
+The hosting of these sites (services, folders, secrets) is kept outside this repository. This documentation describes what Configmagic does and what it expects from the host: see [Deploying](admin/deploy.md) and [Operations](admin/operations.md).
 
 ## Signed in on the website
 

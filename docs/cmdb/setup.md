@@ -1,6 +1,6 @@
 # Set up a project
 
-In the ConfigMagic app: **New Project**, give it a name, and choose under **Start with**:
+In the Configmagic app: **New Project**, give it a name, and choose under **Start with**:
 
 | Template | For | It brings |
 |---|---|---|

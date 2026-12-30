@@ -32,7 +32,7 @@ var categories = []struct{ login, fossil, before, ours string }{
 type Category struct {
 	Login string // "reader" or "developer"
 	Caps  string // before anything was changed
-	Ours  string // what ConfigMagic fills in
+	Ours  string // what Configmagic fills in
 	State string // "ok", "to fill" (missing or still as made) or "set by hand"
 }
 

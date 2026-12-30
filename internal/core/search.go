@@ -3,7 +3,7 @@ package core
 import "strings"
 
 // Fossil leaves its search off in a new repository. What is written down is there to be
-// found again, so ConfigMagic turns it on: the wiki, tickets, commit messages, forum and
+// found again, so Configmagic turns it on: the wiki, tickets, commit messages, forum and
 // technical notes, and the text files of the project. Fossil shows each person only the
 // results their rights let them read.
 

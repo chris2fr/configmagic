@@ -50,7 +50,7 @@ Fossil tiene licencia BSD de 2 cláusulas, que exige que su texto viaje con los 
 ## Publicar
 
 1. Escriba las notas en `.github/release-notes/<etiqueta>.md`, en inglés y francés.
-2. Etiquete y envíe: `git tag -a v0.1.2 -m "ConfigMagic v0.1.2"` y luego `git push origin v0.1.2`.
+2. Etiquete y envíe: `git tag -a v0.1.2 -m "Configmagic v0.1.2"` y luego `git push origin v0.1.2`.
 3. El flujo `release` prueba, compila la línea de órdenes para seis plataformas y las aplicaciones de escritorio para Windows, Linux y macOS, añade `SHA256SUMS.txt` y publica una versión en GitHub con esas notas. Ejecútelo a mano desde la pestaña Actions (con un nombre de etiqueta) para reconstruir una etiqueta existente.
 
 Las aplicaciones de escritorio no están firmadas, y la de macOS solo lleva firma ad hoc.

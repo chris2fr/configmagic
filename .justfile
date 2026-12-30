@@ -1,4 +1,4 @@
-# ConfigMagic: common tasks. Run `just` to list them.
+# Configmagic: common tasks. Run `just` to list them.
 # The Makefile does the same for build, test, dist and desktop (CI uses it); this adds the website.
 
 set shell := ["bash", "-euo", "pipefail", "-c"]

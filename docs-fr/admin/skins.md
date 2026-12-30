@@ -1,6 +1,6 @@
 # Thèmes
 
-Un *thème* (skin) Fossil est l'apparence des pages web d'un projet : en-tête, pied de page, style. Il est stocké **dans chaque dépôt** : chaque projet doit donc l'avoir appliqué une fois. ConfigMagic fournit un thème, `configmagic-multilingual` : français, anglais et arabe (de droite à gauche), clair et sombre, adapté aux téléphones, avec un sélecteur de langue (FR | EN | عربي) et une page d'accueil de wiki par langue.
+Un *thème* (skin) Fossil est l'apparence des pages web d'un projet : en-tête, pied de page, style. Il est stocké **dans chaque dépôt** : chaque projet doit donc l'avoir appliqué une fois. Configmagic fournit un thème, `configmagic-multilingual` : français, anglais et arabe (de droite à gauche), clair et sombre, adapté aux téléphones, avec un sélecteur de langue (FR | EN | عربي) et une page d'accueil de wiki par langue.
 
 ![L'aperçu n'écrit rien ; appliquer garde l'ancien thème en sauvegarde ; rétablir échange](../img/diagram-skin.fr.svg)
 
@@ -38,7 +38,7 @@ Appliquer de nouveau remplace le thème (en-tête, pied de page, style) par celu
 
 ## Suivi : état, aperçu, sauvegarde
 
-Un thème vit dans chaque projet, dans les réglages Fossil du projet ; ConfigMagic y garde donc une petite trace.
+Un thème vit dans chaque projet, dans les réglages Fossil du projet ; Configmagic y garde donc une petite trace.
 
 ```
 configmagic skin status <projet>              # ce qui est appliqué, et est-ce à jour
@@ -46,7 +46,7 @@ configmagic skin apply <projet> --dry-run     # ce qui changerait ; rien n'est �
 configmagic skin restore <projet>             # remet le thème qui était là avant
 ```
 
-- **Tampon.** Chaque `skin apply` enregistre le nom du thème, sa version (le fichier `VERSION` du dossier du thème ; `custom` pour un dossier donné avec `--dir`), une empreinte de ses fichiers et la langue. `skin status` compare avec le thème contenu dans votre programme ConfigMagic : après une mise à jour de ConfigMagic, on voit quels projets sont en *mise à jour disponible*. Le site d'administration affiche la même ligne dans **Apparence**.
+- **Tampon.** Chaque `skin apply` enregistre le nom du thème, sa version (le fichier `VERSION` du dossier du thème ; `custom` pour un dossier donné avec `--dir`), une empreinte de ses fichiers et la langue. `skin status` compare avec le thème contenu dans votre programme Configmagic : après une mise à jour de Configmagic, on voit quels projets sont en *mise à jour disponible*. Le site d'administration affiche la même ligne dans **Apparence**.
 - **Modifié à la main.** Si quelqu'un a changé le thème dans l'éditeur de Fossil après son application, `skin status` le dit (le site d'administration aussi), car appliquer à nouveau remplace ces modifications.
 - **Sauvegarde.** Avant de rien changer, `skin apply` garde le thème en place tel que l'écrit `fossil configuration export skin` (donc pas seulement l'en-tête, le pied de page, le CSS et les détails, mais aussi le JavaScript, le logo, le fond et l'icône d'un thème fait main), plus l'ancien tampon. Une seule sauvegarde est conservée ; appliquer un thème identique à l'actuel ne la remplace pas. `skin restore` la remet (par `fossil configuration reset skin` puis `import`) et garde le thème remplacé comme nouvelle sauvegarde : deux fois de suite, on revient en arrière puis en avant. Le site d'administration a **Rétablir le thème précédent**.
 - **Aperçu.** `--dry-run` (le bouton **Aperçu des changements**) indique, pour l'en-tête, le pied de page, le CSS et les détails, s'ils sont nouveaux, modifiés ou inchangés, quel thème et quelle version sont là et lesquels suivraient, et quelles pages wiki de départ seraient créées. Rien n'est écrit.
@@ -64,7 +64,7 @@ Fossil n’a pas de traductions. Le thème remplace les mots des pages du **foru
 
 **Première fois sur un projet.** `configmagic skin apply --dry-run <projet>` liste ce qui changerait et n'écrit rien. Si cela convient, `configmagic skin apply --lang fr --wiki <projet>`. L'ancien aspect est gardé en sauvegarde.
 
-**Une nouvelle version de ConfigMagic a un thème plus récent.** `configmagic skin status <projet>` dit que le projet n'est pas à jour. Appliquez à nouveau ; la sauvegarde est rafraîchie, on peut donc toujours revenir.
+**Une nouvelle version de Configmagic a un thème plus récent.** `configmagic skin status <projet>` dit que le projet n'est pas à jour. Appliquez à nouveau ; la sauvegarde est rafraîchie, on peut donc toujours revenir.
 
 **Ce n'est pas bien.** `configmagic skin restore <projet>` remet l'ancien thème. Relancez et vous êtes de retour sur le nouveau : rétablir échange, rien n'est perdu dans les deux sens.
 

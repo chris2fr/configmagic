@@ -264,20 +264,20 @@ func (s *Server) frontHome(w http.ResponseWriter, r *http.Request, email string)
 
 // homeWords are the words of the front page, the desktop's where it has the same thing.
 var homeWords = map[string]map[string]string{
-	"ar": {"projects": "المشاريع", "here": "افتح ConfigMagic هنا", Public: "عامة", Protected: "المجموعة", Private: "خاصة", "h" + Public: "مشاريع على الـHub يستطيع أي شخص قراءتها", "h" + Protected: "مشاريع على الـHub مشتركة مع مجموعة من الأشخاص", "h" + Private: "مشاريع على الـHub لا يراها إلا من سُمّوا",
-		"signin": "تسجيل الدخول إلى الـHub", "signout": "تسجيل الخروج", "app": "افتح في ConfigMagic", "access": "الوصول", "ask": "طلب الوصول", "new": "إنشاء مشروع", "none": "لا شيء بعد.", "kinds": "أنواع المشاريع",
+	"ar": {"projects": "المشاريع", "here": "افتح Configmagic هنا", Public: "عامة", Protected: "المجموعة", Private: "خاصة", "h" + Public: "مشاريع على الـHub يستطيع أي شخص قراءتها", "h" + Protected: "مشاريع على الـHub مشتركة مع مجموعة من الأشخاص", "h" + Private: "مشاريع على الـHub لا يراها إلا من سُمّوا",
+		"signin": "تسجيل الدخول إلى الـHub", "signout": "تسجيل الخروج", "app": "افتح في Configmagic", "access": "الوصول", "ask": "طلب الوصول", "new": "إنشاء مشروع", "none": "لا شيء بعد.", "kinds": "أنواع المشاريع",
 		"reader": "قراءة", "contributor": "مساهمة", "administrator": "إدارة", "visitor": "ليس لك بعد"},
-	"en": {"projects": "Projects", "here": "Open ConfigMagic here", Public: "Public", Protected: "Group", Private: "Private", "h" + Public: "Projects on the Hub anyone may read", "h" + Protected: "Projects on the Hub shared with a group of people", "h" + Private: "Projects on the Hub only named people may see",
-		"signin": "Log in to Hub", "signout": "Sign out", "app": "Open in ConfigMagic", "access": "Access", "ask": "Ask for access", "new": "Create a project", "none": "None yet.", "kinds": "Kinds of project",
+	"en": {"projects": "Projects", "here": "Open Configmagic here", Public: "Public", Protected: "Group", Private: "Private", "h" + Public: "Projects on the Hub anyone may read", "h" + Protected: "Projects on the Hub shared with a group of people", "h" + Private: "Projects on the Hub only named people may see",
+		"signin": "Log in to Hub", "signout": "Sign out", "app": "Open in Configmagic", "access": "Access", "ask": "Ask for access", "new": "Create a project", "none": "None yet.", "kinds": "Kinds of project",
 		"reader": "reader", "contributor": "contributor", "administrator": "administrator", "visitor": "not yet yours"},
-	"fr": {"projects": "Projets", "here": "Ouvrir ConfigMagic ici", Public: "Public", Protected: "Groupe", Private: "Privés", "h" + Public: "Projets du Hub que tout le monde peut lire", "h" + Protected: "Projets du Hub partagés avec un groupe de personnes", "h" + Private: "Projets du Hub que seules les personnes nommées peuvent voir",
-		"signin": "Se connecter au Hub", "signout": "Se déconnecter", "app": "Ouvrir dans ConfigMagic", "access": "Accès", "ask": "Demander l’accès", "new": "Créer un projet", "none": "Aucun pour l’instant.", "kinds": "Sortes de projets",
+	"fr": {"projects": "Projets", "here": "Ouvrir Configmagic ici", Public: "Public", Protected: "Groupe", Private: "Privés", "h" + Public: "Projets du Hub que tout le monde peut lire", "h" + Protected: "Projets du Hub partagés avec un groupe de personnes", "h" + Private: "Projets du Hub que seules les personnes nommées peuvent voir",
+		"signin": "Se connecter au Hub", "signout": "Se déconnecter", "app": "Ouvrir dans Configmagic", "access": "Accès", "ask": "Demander l’accès", "new": "Créer un projet", "none": "Aucun pour l’instant.", "kinds": "Sortes de projets",
 		"reader": "lecture", "contributor": "contribution", "administrator": "administration", "visitor": "pas encore à vous"},
-	"ru": {"projects": "Проекты", "here": "Открыть ConfigMagic здесь", Public: "Публичные", Protected: "Группа", Private: "Личные", "h" + Public: "Проекты на Hub, которые может читать любой", "h" + Protected: "Проекты на Hub, доступные группе людей", "h" + Private: "Проекты на Hub, видимые только названным людям",
-		"signin": "Войти в Hub", "signout": "Выйти", "app": "Открыть в ConfigMagic", "access": "Доступ", "ask": "Запросить доступ", "new": "Создать проект", "none": "Пока нет.", "kinds": "Виды проектов",
+	"ru": {"projects": "Проекты", "here": "Открыть Configmagic здесь", Public: "Публичные", Protected: "Группа", Private: "Личные", "h" + Public: "Проекты на Hub, которые может читать любой", "h" + Protected: "Проекты на Hub, доступные группе людей", "h" + Private: "Проекты на Hub, видимые только названным людям",
+		"signin": "Войти в Hub", "signout": "Выйти", "app": "Открыть в Configmagic", "access": "Доступ", "ask": "Запросить доступ", "new": "Создать проект", "none": "Пока нет.", "kinds": "Виды проектов",
 		"reader": "чтение", "contributor": "участник", "administrator": "администратор", "visitor": "пока не ваш"},
-	"es": {"projects": "Proyectos", "here": "Abrir ConfigMagic aquí", Public: "Público", Protected: "Grupo", Private: "Privado", "h" + Public: "Proyectos del Hub que cualquiera puede leer", "h" + Protected: "Proyectos del Hub compartidos con un grupo de personas", "h" + Private: "Proyectos del Hub que solo ven las personas designadas",
-		"signin": "Iniciar sesión en el Hub", "signout": "Cerrar sesión", "app": "Abrir en ConfigMagic", "access": "Acceso", "ask": "Pedir acceso", "new": "Crear un proyecto", "none": "Ninguno todavía.", "kinds": "Clases de proyectos",
+	"es": {"projects": "Proyectos", "here": "Abrir Configmagic aquí", Public: "Público", Protected: "Grupo", Private: "Privado", "h" + Public: "Proyectos del Hub que cualquiera puede leer", "h" + Protected: "Proyectos del Hub compartidos con un grupo de personas", "h" + Private: "Proyectos del Hub que solo ven las personas designadas",
+		"signin": "Iniciar sesión en el Hub", "signout": "Cerrar sesión", "app": "Abrir en Configmagic", "access": "Acceso", "ask": "Pedir acceso", "new": "Crear un proyecto", "none": "Ninguno todavía.", "kinds": "Clases de proyectos",
 		"reader": "lectura", "contributor": "contribución", "administrator": "administración", "visitor": "aún no es suyo"},
 }
 
@@ -614,7 +614,7 @@ func (s *Server) Projects() []string { return s.projects() }
 
 // hubTitle is what a Hub calls its own pages: its name, followed by "Hub" when that is not said.
 func hubTitle(name string) string {
-	name = firstOr(name, "ConfigMagic")
+	name = firstOr(name, "Configmagic")
 	if strings.HasSuffix(strings.ToLower(name), "hub") {
 		return name
 	}

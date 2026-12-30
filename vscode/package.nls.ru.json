@@ -1,8 +1,8 @@
 {
-  "description": "Ваш блокнот ConfigMagic в VS Code: изменения, фиксации, не пропускающие пароли, синхронизация.",
+  "description": "Ваш блокнот Configmagic в VS Code: изменения, фиксации, не пропускающие пароли, синхронизация.",
   "path": "Где находится программа configmagic. Пусто: «configmagic» из PATH.",
   "untrusted": "Расширение запускает программы над файлами папки.",
-  "welcome": "В этой папке нет проекта ConfigMagic.\n[Клонировать проект](command:configmagic.clone)\n[Новый проект](command:configmagic.init)",
+  "welcome": "В этой папке нет проекта Configmagic.\n[Клонировать проект](command:configmagic.clone)\n[Новый проект](command:configmagic.init)",
   "cmd.clone": "Клонировать проект…",
   "cmd.init": "Новый проект…",
   "cmd.commit": "Зафиксировать всё",
@@ -15,7 +15,7 @@
   "cmd.switchBranch": "Сменить ветку…",
   "cmd.revert": "Отменить изменения",
   "cmd.setRemote": "Задать адрес сервера…",
-  "cmd.openInterface": "Открыть интерфейс ConfigMagic",
-  "cmd.openInterfaceInBrowser": "Открыть интерфейс ConfigMagic в браузере",
+  "cmd.openInterface": "Открыть интерфейс Configmagic",
+  "cmd.openInterfaceInBrowser": "Открыть интерфейс Configmagic в браузере",
   "cmd.openFossil": "Открыть интерфейс Fossil (история, вики, тикеты)"
 }

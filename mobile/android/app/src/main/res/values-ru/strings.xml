@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ConfigMagic</string>
+    <string name="app_name">Configmagic</string>
     <string name="pitch">Магии — сколько захотите</string>
     <string name="pitch_text">Блокнот ваших проектов, которым можно делиться: всё в конечном счёте хранится в одном файле, который принадлежит вам и подвластен вам. Записывайте, где хранятся секреты, но не сами секреты.</string>
     <string name="menu">Меню</string>
@@ -76,7 +76,7 @@
     <string name="branches">Ветки</string>
     <string name="server_address">Адрес сервера</string>
     <string name="bad_address">Введите полный адрес https://.</string>
-    <string name="back_home">Вернуться в ConfigMagic</string>
+    <string name="back_home">Вернуться в Configmagic</string>
     <string name="search_project">Поиск по проекту</string>
     <string name="save">Сохранить</string>
     <string name="saved">Сохранено</string>
@@ -129,7 +129,7 @@
     <string name="adm_viskeep">Оставить публичным</string>
     <string name="adm_vispubonly">Сделать проект публичным может только главный администратор.</string>
     <string name="adm_openfossil">Открыть интерфейс Fossil</string>
-    <string name="adm_openapp">Открыть в приложении ConfigMagic</string>
+    <string name="adm_openapp">Открыть в приложении Configmagic</string>
     <string name="adm_everyone">Разрешить всем, кто входит</string>
     <string name="adm_everyoneq">Разрешить всем, кто входит (*@*)? Тогда список никого не отсекает: решают только учётные записи Fossil в репозитории.</string>
     <string name="adm_everyonelab">Все, кто входит</string>
@@ -141,7 +141,7 @@
     <string name="adm_rqaccepted">Запрос принят</string>
     <string name="adm_rqrefused">Запрос отклонён</string>
     <string name="adm_homeleave">оставьте пустым, чтобы не менять</string>
-    <string name="adm_skinnone">Оформление ConfigMagic не применено.</string>
+    <string name="adm_skinnone">Оформление Configmagic не применено.</string>
     <string name="adm_skinbundled">встроенное оформление</string>
     <string name="adm_skinok">актуально</string>
     <string name="adm_skinold">доступно обновление</string>
@@ -228,7 +228,7 @@
     <string name="update_downloading">Загрузка %s…</string>
     <string name="update_none">Версия %s — самая новая.</string>
     <string name="update_unreachable">GitHub недоступен.</string>
-    <string name="update_otherkey">Новая версия подписана другим ключом, поэтому Android не может установить её поверх этой. Удалите ConfigMagic, затем установите новую версию со страницы выпуска. Потребуется войти заново.</string>
+    <string name="update_otherkey">Новая версия подписана другим ключом, поэтому Android не может установить её поверх этой. Удалите Configmagic, затем установите новую версию со страницы выпуска. Потребуется войти заново.</string>
     <string name="update_page">Открыть страницу выпуска</string>
     <string name="downloads">Загрузки</string>
     <string name="download_add">Добавить файл</string>

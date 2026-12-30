@@ -9,7 +9,7 @@ import (
 
 func TestAdoptGroup(t *testing.T) {
 	t.Setenv("CONFIGMAGIC_HOME", t.TempDir())
-	// a checkout made outside ConfigMagic
+	// a checkout made outside Configmagic
 	repo := filepath.Join(t.TempDir(), "r.fossil")
 	co := t.TempDir()
 	if _, err := RunFossil(co, "init", repo, "--admin-user", "tester"); err != nil {

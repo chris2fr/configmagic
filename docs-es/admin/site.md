@@ -81,7 +81,7 @@ Crear una cuenta es todo o nada. Fossil da a una cuenta nueva solo sus permisos 
 
 **Quiero que todos los proyectos tengan el tema nuevo.** Desde la v0.2.6: en **Apariencia**, pulse **Actualizar todos los temas…**. Lista los proyectos que administra con un tema antiguo; confirme, y cada uno conserva su idioma y página de inicio. Un tema editado a mano solo se sustituye si lo marca.
 
-**Nadie encuentra nada con la búsqueda.** Fossil deja la búsqueda desactivada en un repositorio nuevo. En **Búsqueda**, pulse **Activar la búsqueda**. Los proyectos hechos con ConfigMagic desde la v0.2.6 la tienen activada. Cada persona encuentra solo lo que puede leer.
+**Nadie encuentra nada con la búsqueda.** Fossil deja la búsqueda desactivada en un repositorio nuevo. En **Búsqueda**, pulse **Activar la búsqueda**. Los proyectos hechos con Configmagic desde la v0.2.6 la tienen activada. Cada persona encuentra solo lo que puede leer.
 
 **¿Quién hizo eso?** El registro de auditoría anota quién cambió qué cuenta o tema, y cuándo. Se anotan los permisos, nunca las contraseñas.
 
@@ -91,7 +91,7 @@ Crear una cuenta es todo o nada. Fossil da a una cuenta nueva solo sus permisos 
 
 ## Decir a los rechazados dónde pedir acceso
 
-Cuando la puerta de acceso rechaza a alguien, ConfigMagic puede ofrecer un botón **Pedir acceso…** (e imprimir la dirección en la línea de órdenes) si el rechazo dice dónde pedirlo. Solo lo lee cuando el servidor lo da, y solo conserva una dirección `https` sin usuario ni contraseña:
+Cuando la puerta de acceso rechaza a alguien, Configmagic puede ofrecer un botón **Pedir acceso…** (e imprimir la dirección en la línea de órdenes) si el rechazo dice dónde pedirlo. Solo lo lee cuando el servidor lo da, y solo conserva una dirección `https` sin usuario ni contraseña:
 
 - una cabecera `Link`: `Link: <https://example.org/ask?service=host&project=name>; rel="https://configmagic.com/rel/request-access"` (también se acepta el corto `rel="request-access"`), o
 - para programas, un cuerpo JSON en el 403: `{"error":"access_denied","cause":"gate","request_url":"https://example.org/ask?…"}`.
@@ -151,7 +151,7 @@ Los administradores del proyecto ven las solicitudes con `statut` `attente` en *
 
 ## Solicitudes de proyectos { #project-requests }
 
-Desde la v0.3.1, los administradores de ConfigMagic (no de un proyecto) ven **Solicitudes de proyectos** arriba de la página de administración: lo que la gente pidió en la página **Proyecto nuevo** y nadie ha respondido. **Aceptar** y el proyecto se crea en minutos, con quien lo pidió como administrador; **Rechazar** cierra la solicitud. Una creación fallida se muestra con la razón.
+Desde la v0.3.1, los administradores de Configmagic (no de un proyecto) ven **Solicitudes de proyectos** arriba de la página de administración: lo que la gente pidió en la página **Proyecto nuevo** y nadie ha respondido. **Aceptar** y el proyecto se crea en minutos, con quien lo pidió como administrador; **Rechazar** cierra la solicitud. Una creación fallida se muestra con la razón.
 
 Lee la carpeta `projets` junto a la de solicitudes `demandes`, ambas escritas por los [servicios de acceso](https://github.com/chris2fr/configmagic/tree/master/services); el sitio debe poder escribir en ella. Aún no se envía correo por una solicitud de proyecto.
 
@@ -168,15 +168,15 @@ configmagic-server admin --repos /var/fossil \
 `--project-url PATRÓN=URL` puede repetirse; gana la primera regla que coincida. Un `*` en el patrón representa el resto del nombre; en la dirección, lo que coincidió (en un nombre de servidor ocupa una etiqueta, en una ruta puede llevar barras). Solo se aceptan direcciones `https` (`http` en `localhost`), sin usuario ni contraseña. `/api/whoami` da las `urls` resultantes de los proyectos que administra la persona.
 
 - **Abrir la interfaz de Fossil** abre la dirección del proyecto en una pestaña nueva.
-- **Abrir en la aplicación ConfigMagic** sigue `configmagic://clone?url=<dirección>&name=<nombre>`. La aplicación de escritorio se abre (o pasa al frente) con el formulario de clonación relleno; nunca clona sola, la persona comprueba la dirección y pulsa **Clonar**. La forma corta `configmagic://host/project` significa lo mismo y abre el proyecto directamente cuando ya lo tiene. El instalador de Linux y el de Windows registran el esquema `configmagic://`; en macOS y con el zip de Windows no se registra. Un enlace abre una ventana nueva. `configmagic gui configmagic://…` hace lo mismo en la interfaz del navegador.
+- **Abrir en la aplicación Configmagic** sigue `configmagic://clone?url=<dirección>&name=<nombre>`. La aplicación de escritorio se abre (o pasa al frente) con el formulario de clonación relleno; nunca clona sola, la persona comprueba la dirección y pulsa **Clonar**. La forma corta `configmagic://host/project` significa lo mismo y abre el proyecto directamente cuando ya lo tiene. El instalador de Linux y el de Windows registran el esquema `configmagic://`; en macOS y con el zip de Windows no se registra. Un enlace abre una ventana nueva. `configmagic gui configmagic://…` hace lo mismo en la interfaz del navegador.
 
 ## Más: el programa servidor
 
 El archivo de configuración, los sistemas de inicio de sesión (`header`, `bearer`, `oidc`), el servicio de cuentas, la página de solicitudes y el servicio de lista de servidores pertenecen a `configmagic-server`: vea [configmagic-server](server.md).
 
-## Administradores de ConfigMagic
+## Administradores de Configmagic
 
-Dos niveles, separados. Los **administradores de un proyecto** son cuentas de ese proyecto (la función Administrador de abajo). Los **administradores de ConfigMagic** administran todos los proyectos y gestionan su propia lista al final del sitio:
+Dos niveles, separados. Los **administradores de un proyecto** son cuentas de ese proyecto (la función Administrador de abajo). Los **administradores de Configmagic** administran todos los proyectos y gestionan su propia lista al final del sitio:
 
 - los nombrados en el archivo del servidor (`--admins`) permanecen: solo quien lleva el servidor puede quitarlos;
 - los demás se añaden y quitan en la página. Cada cambio se anota y, donde hay correo configurado, se avisa a los otros administradores.
@@ -196,7 +196,7 @@ El sitio da a cada cuenta uno de los nombres propios de Fossil; las letras de Fo
 | Anónimo | `p` | sin permiso propio: solo lo que el proyecto da a cualquiera con sesión |
 | Administrador | `a` | además gestiona las cuentas del proyecto |
 
-Lo que pueden hacer desarrolladores y lectores se fija **en cada proyecto**, en sus cuentas `developer` y `reader`, y cambia para todos a la vez. Donde una aún tiene el valor inicial de Fossil, ConfigMagic lo rellena la primera vez que se usa, porque de otro modo en un proyecto privado nadie podría leer:
+Lo que pueden hacer desarrolladores y lectores se fija **en cada proyecto**, en sus cuentas `developer` y `reader`, y cambia para todos a la vez. Donde una aún tiene el valor inicial de Fossil, Configmagic lo rellena la primera vez que se usa, porque de otro modo en un proyecto privado nadie podría leer:
 
 - `reader`: `ghjorzpC23`, leer y copiar el proyecto, cambiar su contraseña, chatear, leer el foro y publicar en él (los mensajes se revisan antes);
 - `developer`: `fghijkmnoprwc234ubC`, todo lo que puede un lector, y además confirmar archivos, escribir páginas wiki y tickets, publicar en el foro sin moderación, adjuntar archivos y chatear. Quite `4` para que los mensajes se revisen antes.
@@ -238,4 +238,4 @@ Paso a paso, para un agente de IA: [Agentes de IA y scripts](../start/agents.md)
 
 ## Papelera
 
-Una persona administradora de ConfigMagic puede mover un proyecto a la papelera desde **Hub Admin → Settings**, escribiendo su nombre para confirmar. Deja de listarse, abrirse y sincronizarse, y su nombre sigue reservado. No se pierde nada: **Restaurar** lo devuelve. Su archivo se guarda en la carpeta `.trash` de la carpeta de repositorios; borrarlo del todo se hace a mano en el servidor.
+Una persona administradora de Configmagic puede mover un proyecto a la papelera desde **Hub Admin → Settings**, escribiendo su nombre para confirmar. Deja de listarse, abrirse y sincronizarse, y su nombre sigue reservado. No se pierde nada: **Restaurar** lo devuelve. Su archivo se guarda en la carpeta `.trash` de la carpeta de repositorios; borrarlo del todo se hace a mano en el servidor.

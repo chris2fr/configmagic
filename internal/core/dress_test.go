@@ -25,7 +25,7 @@ func TestInitProjectNamesAndSkins(t *testing.T) {
 	}
 	out, err := RunFossil(dir, "sql", "SELECT value FROM config WHERE name='header'")
 	if err != nil || !strings.Contains(out, "cm-bar") {
-		t.Errorf("no ConfigMagic skin: %v %.120s", err, out)
+		t.Errorf("no Configmagic skin: %v %.120s", err, out)
 	}
 	page, err := RunFossil(dir, "wiki", "export", StartPage)
 	if err != nil || !strings.HasPrefix(page, "# Acme: l'été\n\nLes serveurs d'Acme.\n\n## С чего начать") {

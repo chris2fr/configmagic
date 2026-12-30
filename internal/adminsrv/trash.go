@@ -124,7 +124,7 @@ func (s *Server) takeFromTrash(id string) (trashed, error) {
 	return t, nil
 }
 
-// trashRoutes are for the administrators of ConfigMagic only.
+// trashRoutes are for the administrators of Configmagic only.
 func (s *Server) trashRoutes(mux *http.ServeMux) {
 	admin := func(method string, h func(w http.ResponseWriter, r *http.Request, email string)) http.HandlerFunc {
 		return func(w http.ResponseWriter, r *http.Request) {
@@ -135,7 +135,7 @@ func (s *Server) trashRoutes(mux *http.ServeMux) {
 			case r.Method != method || method == http.MethodPost && r.Header.Get("X-Requested-With") != "configmagic":
 				writeJSON(w, 400, map[string]any{"error": "bad request"})
 			case s.local != nil || !s.isGlobalAdmin(email):
-				writeJSON(w, 403, map[string]any{"error": "for the administrators of ConfigMagic only"})
+				writeJSON(w, 403, map[string]any{"error": "for the administrators of Configmagic only"})
 			default:
 				h(w, r, email)
 			}

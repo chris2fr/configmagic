@@ -1,6 +1,6 @@
 # Administración técnica
 
-Para quienes administran servidores de ConfigMagic. Nada de esto hace falta para *usar* un proyecto; para eso vea [Empiece aquí](../start/index.md).
+Para quienes administran servidores de Configmagic. Nada de esto hace falta para *usar* un proyecto; para eso vea [Empiece aquí](../start/index.md).
 
 ## Las piezas
 

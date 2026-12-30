@@ -9,11 +9,11 @@ import (
 	"github.com/chris2fr/configmagic/internal/sso"
 )
 
-// adminSite is where ConfigMagic's projects are administered.
+// adminSite is where Configmagic's projects are administered.
 const adminSite = "https://configmagic.com/admin/"
 
 // adminPage is the administration page of the project served at remote, or "" when it is not
-// on one of ConfigMagic's sites.
+// on one of Configmagic's sites.
 func adminPage(remote string) string {
 	u, err := url.Parse(remote)
 	if err != nil || !teamHost(u.Host) {
@@ -37,7 +37,7 @@ func AdminUIURL(dir string) (string, error) {
 	if page := adminPage(remote); page != "" {
 		return page, nil
 	}
-	return "", errors.New("this project is not on a ConfigMagic server")
+	return "", errors.New("this project is not on a Configmagic server")
 }
 
 // AccountFor says where the project in dir is served and who is signed in there.

@@ -43,7 +43,7 @@ var (
 		{"secret key", regexp.MustCompile(`\b[sr]k_live_[A-Za-z0-9]{16,}|\bsk-(?:ant|proj)-[A-Za-z0-9_-]{20,}|\bsk-[A-Za-z0-9]{32,}`)},
 		{"signed token", regexp.MustCompile(`\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}`)},
 	}
-	// A value that points at a secret (or says there is none) is what ConfigMagic wants to see.
+	// A value that points at a secret (or says there is none) is what Configmagic wants to see.
 	okValue = []string{"<", "{", "[", "$", "%", "@", "…", "vault:", "vault/", "pass:", "changeme",
 		"/", "~/", "./", "../", "file:", "env:", "gpg:", "sops:", "keychain:", "op://", "secret/", "secrets/", "http://", "https://",
 		"your", "my-", "my_", "example", "dummy", "sample", "placeholder", "redacted", "todo", "tbd",
@@ -78,7 +78,7 @@ func words(s string) map[string]bool {
 // It is written in the file, so it stays visible to everyone who reads it.
 const AllowMark = "configmagic:allow"
 
-// scanSecrets flags lines that look like credentials. ConfigMagic documents
+// scanSecrets flags lines that look like credentials. Configmagic documents
 // where secrets live, never the secrets themselves.
 func scanSecrets(dir string, files []string) []string {
 	var hits []string

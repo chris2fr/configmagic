@@ -214,9 +214,9 @@ func appLinkTo(host string) string {
 // signedInPage is what the browser shows once the code is back.
 func signedInPage(accept, host string, ok bool) string {
 	words := map[string][4]string{ // done, failed, close, back
-		"en": {"ConfigMagic is connected.", "ConfigMagic could not sign in: go back to the app and try again.", "You can close this window.", "Back to ConfigMagic"},
-		"fr": {"ConfigMagic est connecté.", "Connexion impossible : revenez à l’application et recommencez.", "Vous pouvez fermer cette fenêtre.", "Revenir à ConfigMagic"},
-		"ru": {"ConfigMagic подключён.", "Войти не удалось: вернитесь в приложение и попробуйте ещё раз.", "Это окно можно закрыть.", "Вернуться в ConfigMagic"},
+		"en": {"Configmagic is connected.", "Configmagic could not sign in: go back to the app and try again.", "You can close this window.", "Back to Configmagic"},
+		"fr": {"Configmagic est connecté.", "Connexion impossible : revenez à l’application et recommencez.", "Vous pouvez fermer cette fenêtre.", "Revenir à Configmagic"},
+		"ru": {"Configmagic подключён.", "Войти не удалось: вернитесь в приложение и попробуйте ещё раз.", "Это окно можно закрыть.", "Вернуться в Configmagic"},
 	}
 	lang := "en"
 	if first := strings.ToLower(strings.TrimSpace(accept)); len(first) >= 2 {
@@ -229,7 +229,7 @@ func signedInPage(accept, host string, ok bool) string {
 	if !ok {
 		said = t[1]
 	}
-	return `<!doctype html><html lang="` + lang + `"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ConfigMagic</title>
+	return `<!doctype html><html lang="` + lang + `"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Configmagic</title>
 <style>:root{color-scheme:light dark}body{font:1.1rem/1.6 system-ui,sans-serif;margin:0;min-height:100vh;display:grid;place-items:center;text-align:center;padding:1rem}a{display:inline-block;margin:1rem 0;padding:.6rem 1.2rem;border-radius:.5rem;background:#4a32b0;color:#fff;text-decoration:none}</style></head>
 <body><main><h1>` + said + `</h1><p><a href="` + html.EscapeString(appLinkTo(host)) + `">` + t[3] + `</a></p><p>` + t[2] + `</p></main></body></html>`
 }

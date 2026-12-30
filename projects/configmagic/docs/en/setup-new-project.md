@@ -76,7 +76,7 @@ Then, from the flakeops checkout: `just test`, `just nonreg`, and when both are 
 
 ## Where the configuration files are
 
-On the server, ConfigMagic keeps its files under `/etc/configmagic/`: the global administrators in `admins.txt`, and the allowed e-mails per project in `emails/<name>.txt` (confirmed: this is the one place; the administration site's `--emails-dir` points there and oauth2-proxy restarts when a list changes). For the ConfigMagic project itself `/etc/configmagic/configmagic/` also exists; **(to confirm what it holds)**.
+On the server, Configmagic keeps its files under `/etc/configmagic/`: the global administrators in `admins.txt`, and the allowed e-mails per project in `emails/<name>.txt` (confirmed: this is the one place; the administration site's `--emails-dir` points there and oauth2-proxy restarts when a list changes). For the Configmagic project itself `/etc/configmagic/configmagic/` also exists; **(to confirm what it holds)**.
 
 Sign-out link: when applying the skin, use `--sso-logout /logout` (the project host's `/logout`, which signs out of the proxy and of Keycloak). The proxy's `/oauth2/sign_out` alone leaves the Keycloak session open.
 

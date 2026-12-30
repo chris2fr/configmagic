@@ -23,7 +23,7 @@ func TestSites(t *testing.T) {
 		}
 	}
 	last := -1
-	for _, name := range []string{">ConfigMagic<", ">Hub<", ">Resdigita<"} {
+	for _, name := range []string{">Configmagic<", ">Hub<", ">Resdigita<"} {
 		s := Sites("en", "example.org", "/")
 		i := strings.Index(s, name)
 		if i <= last || strings.Contains(s, "<b") {

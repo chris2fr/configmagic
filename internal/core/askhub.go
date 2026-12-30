@@ -55,7 +55,7 @@ func AskHub(dir string) (HubAnswer, error) {
 	m := found.Match
 	out.Name = m.Name
 	if !m.Access {
-		body, _ := json.Marshal(map[string]string{"project": m.Name, "message": "Asked from ConfigMagic by a holder of a copy."})
+		body, _ := json.Marshal(map[string]string{"project": m.Name, "message": "Asked from Configmagic by a holder of a copy."})
 		if status, err := call("POST", "", string(body), nil); err != nil || status != http.StatusOK {
 			return out, errors.New("the Hub could not be asked")
 		}
@@ -74,7 +74,7 @@ func hubRequests() (func(method, at, body string, into any) (int, error), error)
 	admin, _ := AdminSite()
 	a, err := url.Parse(admin)
 	if err != nil || a.Host == "" || (a.Scheme != "https" && !(a.Scheme == "http" && isLoopbackHost(a.Hostname()))) {
-		return nil, errors.New("no Hub is set: set one in ConfigMagic Settings")
+		return nil, errors.New("no Hub is set: set one in Configmagic Settings")
 	}
 	tok, _, err := TokenFor(context.Background(), a.Host)
 	if err != nil {

@@ -2,7 +2,7 @@
 
 Certains serveurs Fossil, comme `terrafrik.configmagic.com`, sont placés derrière un proxy d'authentification (oauth2-proxy avec Keycloak). Un simple `fossil clone` ne peut pas le franchir, car Fossil ne sait pas faire une connexion OpenID Connect. `configmagic` le sait : il se connecte pour vous, puis parle au serveur par un petit proxy local qui ajoute votre jeton de connexion.
 
-![Se connecter une fois : vous approuvez un code dans le navigateur, ConfigMagic garde le jeton et l'ajoute aux requêtes](img/diagram-sso.fr.svg)
+![Se connecter une fois : vous approuvez un code dans le navigateur, Configmagic garde le jeton et l'ajoute aux requêtes](img/diagram-sso.fr.svg)
 
 ## Utilisation
 
@@ -23,7 +23,7 @@ Si la page dit **« You are already authenticated as different user … Please s
 
 L’application de bureau et l’interface web ont un grand bouton **Se connecter au Hub** sur l’écran d’accueil. Appuyez dessus : l’application ouvre la page d’approbation dans votre navigateur, montre le code, le temps restant et le même conseil de déconnexion, et **Annuler la connexion** l’arrête. Pour un autre serveur, ouvrez **Un autre serveur** et donnez son adresse, son service de connexion (émetteur) et le nom du client ; les autres serveurs y sont listés, avec **Se déconnecter**. Si un serveur demande son propre mot de passe Fossil, saisissez-le dans l’onglet **Distant** d’un projet, sous **Ce projet demande son propre mot de passe** (comme `--fossil-user` et la demande de mot de passe). Une connexion faite dans l’application et une faite avec `configmagic login` sont la même connexion.
 
-Si `clone` ou `sync` se termine par **« 502 Bad Gateway »**, la requête n'a jamais atteint le serveur : le relais local de ConfigMagic n'a pas pu s'y connecter. Il affiche maintenant la vraie raison dans votre terminal (en anglais) avant, par exemple « could not reach hôte: … (the server answered the secure handshake badly: it may have no site or certificate for this name) ». Vérifiez l'adresse ; un projet qui n'existe pas sur ce serveur donne ce genre d'erreur.
+Si `clone` ou `sync` se termine par **« 502 Bad Gateway »**, la requête n'a jamais atteint le serveur : le relais local de Configmagic n'a pas pu s'y connecter. Il affiche maintenant la vraie raison dans votre terminal (en anglais) avant, par exemple « could not reach hôte: … (the server answered the secure handshake badly: it may have no site or certificate for this name) ». Vérifiez l'adresse ; un projet qui n'existe pas sur ce serveur donne ce genre d'erreur.
 
 Ensuite, rien ne change dans votre façon de travailler :
 

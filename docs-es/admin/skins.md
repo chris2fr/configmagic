@@ -1,6 +1,6 @@
 # Temas
 
-Un *tema* (skin) de Fossil es el aspecto de las páginas web de un proyecto: cabecera, pie y estilo. Se guarda **dentro de cada repositorio**, así que hay que aplicarlo una vez a cada proyecto. ConfigMagic trae un tema, `configmagic-multilingual`: francés, inglés y árabe (de derecha a izquierda), claro y oscuro, adaptado al teléfono, con un selector de idioma (FR | EN | عربي) y un índice wiki inicial por idioma.
+Un *tema* (skin) de Fossil es el aspecto de las páginas web de un proyecto: cabecera, pie y estilo. Se guarda **dentro de cada repositorio**, así que hay que aplicarlo una vez a cada proyecto. Configmagic trae un tema, `configmagic-multilingual`: francés, inglés y árabe (de derecha a izquierda), claro y oscuro, adaptado al teléfono, con un selector de idioma (FR | EN | عربي) y un índice wiki inicial por idioma.
 
 ![La vista previa no escribe nada; aplicar guarda el tema anterior como copia; restaurar los intercambia](../img/diagram-skin.svg)
 
@@ -38,7 +38,7 @@ Aplicar de nuevo sustituye el tema (cabecera, pie, estilo) por el incluido. Los 
 
 ## Seguimiento: estado, vista previa, copia
 
-El tema vive dentro de cada proyecto, en sus ajustes de Fossil, así que ConfigMagic guarda allí un pequeño registro.
+El tema vive dentro de cada proyecto, en sus ajustes de Fossil, así que Configmagic guarda allí un pequeño registro.
 
 ```
 configmagic skin status <proyecto>              # qué está aplicado y si está al día
@@ -46,7 +46,7 @@ configmagic skin apply <proyecto> --dry-run     # qué cambiaría; no se escribe
 configmagic skin restore <proyecto>             # devolver el tema que había
 ```
 
-- **Sello.** Cada `skin apply` anota el nombre del tema, su versión (el archivo `VERSION` de la carpeta; `custom` para una carpeta dada con `--dir`), una huella de sus archivos y el idioma. `skin status` lo compara con el tema que lleva su programa ConfigMagic, así que tras actualizar ConfigMagic puede ver qué proyectos tienen *actualización disponible*. El sitio de administración muestra la misma línea en **Apariencia**.
+- **Sello.** Cada `skin apply` anota el nombre del tema, su versión (el archivo `VERSION` de la carpeta; `custom` para una carpeta dada con `--dir`), una huella de sus archivos y el idioma. `skin status` lo compara con el tema que lleva su programa Configmagic, así que tras actualizar Configmagic puede ver qué proyectos tienen *actualización disponible*. El sitio de administración muestra la misma línea en **Apariencia**.
 - **Editado a mano.** Si alguien cambió el tema en el editor de Fossil después de aplicarlo, `skin status` lo dice (el sitio de administración también), porque aplicar de nuevo sustituye esos cambios.
 - **Copia.** Antes de cambiar nada, `skin apply` guarda el tema que había tal como lo escribe `fossil configuration export skin` (no solo cabecera, pie, CSS y detalles, sino también el JavaScript, logotipo, fondo e icono de un tema hecho a mano), más el sello anterior. Se guarda una copia; aplicar un tema idéntico al actual no la sustituye. `skin restore` lo devuelve (con `fossil configuration reset skin` y luego `import`) y guarda el sustituido como nueva copia, así que ejecutarlo dos veces va y vuelve. El sitio de administración tiene **Restaurar el tema anterior**.
 - **Vista previa.** `--dry-run` (el botón **Previsualizar los cambios**) indica, para cabecera, pie, CSS y detalles, si cada uno es nuevo, cambiado o igual, qué tema y versión hay y cuál vendría, y qué páginas wiki se crearían. No se escribe nada.
@@ -64,7 +64,7 @@ Fossil no tiene traducciones propias. El tema sustituye las palabras de las pág
 
 **La primera vez en un proyecto.** `configmagic skin apply --dry-run <proyecto>` lista lo que cambiaría y no escribe nada. Si está bien, `configmagic skin apply --lang fr --wiki <proyecto>`. El aspecto anterior se guarda como copia.
 
-**Una versión nueva de ConfigMagic trae un tema más nuevo.** `configmagic skin status <proyecto>` dice que está atrasado. Aplique de nuevo; la copia se renueva, así que aún puede volver atrás.
+**Una versión nueva de Configmagic trae un tema más nuevo.** `configmagic skin status <proyecto>` dice que está atrasado. Aplique de nuevo; la copia se renueva, así que aún puede volver atrás.
 
 **No queda bien.** `configmagic skin restore <proyecto>` devuelve el anterior. Ejecútelo otra vez y vuelve al nuevo: restaurar intercambia y no se pierde nada.
 

@@ -102,7 +102,7 @@ func AutosyncCheck(dir string) []CheckStep {
 	}
 	add("Check if signed in to the administration site", "ok", "", "")
 
-	raw, err := AdminOpAt(base, "token-new", map[string]string{"label": "ConfigMagic check", "days": "1"})
+	raw, err := AdminOpAt(base, "token-new", map[string]string{"label": "Configmagic check", "days": "1"})
 	var t struct {
 		Token string `json:"token"`
 		User  string `json:"user"`

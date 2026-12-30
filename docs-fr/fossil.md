@@ -1,6 +1,6 @@
 # Pourquoi Fossil
 
-ConfigMagic garde chaque carnet dans [Fossil SCM](https://fossil-scm.org), et c’est ce qui le rend robuste et simple : un programme, et un fichier qui est à vous. Fossil convient bien à cet usage :
+Configmagic garde chaque carnet dans [Fossil SCM](https://fossil-scm.org), et c’est ce qui le rend robuste et simple : un programme, et un fichier qui est à vous. Fossil convient bien à cet usage :
 
 | Besoin | Ce que Fossil apporte |
 |---|---|
@@ -12,7 +12,7 @@ ConfigMagic garde chaque carnet dans [Fossil SCM](https://fossil-scm.org), et c�
 
 ## Une base d'information qu'on maîtrise vite
 
-Le savoir sur la configuration n'aide que s'il est tenu à jour, et cela dépend de la rapidité avec laquelle une nouvelle personne se sent à l'aise avec l'outil. Fossil est exceptionnellement petit à apprendre, et c'est la principale raison pour laquelle ConfigMagic s'appuie sur lui.
+Le savoir sur la configuration n'aide que s'il est tenu à jour, et cela dépend de la rapidité avec laquelle une nouvelle personne se sent à l'aise avec l'outil. Fossil est exceptionnellement petit à apprendre, et c'est la principale raison pour laquelle Configmagic s'appuie sur lui.
 
 - **Un programme, un fichier.** Fossil est un seul exécutable et chaque projet est un seul fichier. Pas de serveur de base de données, pas de modules, pas de service d'hébergement à configurer. Ce que vous apprenez sur votre portable est ce qui tourne sur le serveur.
 - **Une poignée de mots.** Cloner, modifier, valider, synchroniser, mettre à jour. Le [tableau des mots](start/index.md#les-mots-que-vous-croiserez) est court, et l'application les transforme en boutons.
@@ -20,7 +20,7 @@ Le savoir sur la configuration n'aide que s'il est tenu à jour, et cela dépend
 - **Apprendre en regardant.** Fossil a une interface web intégrée (`configmagic ui`) qui montre chaque version, qui l'a faite et pourquoi. Un débutant peut lire l'histoire d'un projet avant d'écrire quoi que ce soit.
 - **Difficile à casser.** L'historique est immuable et adressé par empreinte : une erreur est une nouvelle version, pas une perte. Les branches permettent d'essayer à part, et `undo` annule une fusion.
 - **Fonctionne hors ligne.** Votre copie est complète. Validez dans le train ; synchronisez à l'arrivée.
-- **Facile à exploiter.** Un projet est un fichier : copiez-le pour sauvegarder, déplacez-le vers un autre serveur, ou gardez-le non servi pour le retirer. Une sauvegarde n'exige aucun outil spécial, et un lecteur n'a pas besoin de ConfigMagic ([Utiliser Fossil sans ConfigMagic](without-configmagic.md)).
+- **Facile à exploiter.** Un projet est un fichier : copiez-le pour sauvegarder, déplacez-le vers un autre serveur, ou gardez-le non servi pour le retirer. Une sauvegarde n'exige aucun outil spécial, et un lecteur n'a pas besoin de Configmagic ([Utiliser Fossil sans Configmagic](without-configmagic.md)).
 - **Un format stable et documenté.** Le fichier est du SQLite, l'un des formats les plus répandus et les plus durables, le savoir reste donc lisible pendant des décennies.
 - **Pas seulement pour les développeurs.** Un collègue qui n'installe rien peut lire et améliorer le wiki dans un navigateur ([Je viens d'arriver](start/joined.md)).
 
@@ -45,7 +45,7 @@ Chaque projet (un système, un serveur, un client) a son propre dépôt, rangé 
 
 ## Installer Fossil
 
-**En général, inutile.** Les téléchargements pour Linux (amd64), macOS et Windows incluent [Fossil](https://fossil-scm.org) 2.28 et le décompressent au premier lancement. **Seulement si** vous utilisez la version arm64 pour Linux, ou compilez ConfigMagic vous-même, Fossil doit être installé (le programme vous indique la commande pour votre système s'il manque) :
+**En général, inutile.** Les téléchargements pour Linux (amd64), macOS et Windows incluent [Fossil](https://fossil-scm.org) 2.28 et le décompressent au premier lancement. **Seulement si** vous utilisez la version arm64 pour Linux, ou compilez Configmagic vous-même, Fossil doit être installé (le programme vous indique la commande pour votre système s'il manque) :
 
 | Système | Commande |
 |---|---|
@@ -60,8 +60,8 @@ Pour utiliser votre propre Fossil plutôt que celui inclus, définissez `CONFIGM
 
 ## Politique sur les secrets
 
-ConfigMagic documente **où** sont les mots de passe et identifiants et **comment y accéder**, jamais les secrets eux-mêmes. Écrivez `db_password = voir le coffre : kv/prod/db`, pas le mot de passe. La commande `configmagic commit` recherche les identifiants et refuse de valider tout ce qui y ressemble : une clé privée ; un nom de mot de passe suivi d'une valeur, en anglais, français ou russe (`password`, `secret`, `token`, `api_key`, `passphrase`, `mot de passe`, `mdp`, `jeton`, `пароль`…) ; un mot de passe dans une adresse (`postgres://user:…@host`) ; un en-tête d'autorisation ; et les clés habituelles d'AWS, GitHub, GitLab, Slack, Google et d'autres. Le site d'administration, le serveur de l'application Android et l'extension VS Code font la même vérification. Elle ne reconnaît pas tous les secrets : un mot de passe seul sur une ligne, par exemple, passe. Une valeur qui **désigne** le secret est acceptée : un chemin (`/run/credentials/db`, `~/.config/app/token`), une variable (`$DB_PASSWORD`, `${TOKEN}`, `VAULT_TOKEN`), une référence (`vault:…`, `file:…`, `op://…`), un appel (`os.Getenv("X")`), un masque (`********`), un mot comme `none` ou `required`, ou une valeur qui commence par `example`, `your` ou `<`. Si une vraie ligne est signalée à tort, écrivez-la sous l'une de ces formes, ou donnez-nous la ligne pour que le contrôle l'apprenne.
+Configmagic documente **où** sont les mots de passe et identifiants et **comment y accéder**, jamais les secrets eux-mêmes. Écrivez `db_password = voir le coffre : kv/prod/db`, pas le mot de passe. La commande `configmagic commit` recherche les identifiants et refuse de valider tout ce qui y ressemble : une clé privée ; un nom de mot de passe suivi d'une valeur, en anglais, français ou russe (`password`, `secret`, `token`, `api_key`, `passphrase`, `mot de passe`, `mdp`, `jeton`, `пароль`…) ; un mot de passe dans une adresse (`postgres://user:…@host`) ; un en-tête d'autorisation ; et les clés habituelles d'AWS, GitHub, GitLab, Slack, Google et d'autres. Le site d'administration, le serveur de l'application Android et l'extension VS Code font la même vérification. Elle ne reconnaît pas tous les secrets : un mot de passe seul sur une ligne, par exemple, passe. Une valeur qui **désigne** le secret est acceptée : un chemin (`/run/credentials/db`, `~/.config/app/token`), une variable (`$DB_PASSWORD`, `${TOKEN}`, `VAULT_TOKEN`), une référence (`vault:…`, `file:…`, `op://…`), un appel (`os.Getenv("X")`), un masque (`********`), un mot comme `none` ou `required`, ou une valeur qui commence par `example`, `your` ou `<`. Si une vraie ligne est signalée à tort, écrivez-la sous l'une de ces formes, ou donnez-nous la ligne pour que le contrôle l'apprenne.
 
 ## Un format ouvert
 
-Le dépôt est un fichier Fossil ordinaire : vous pouvez toujours l'utiliser sans ConfigMagic, voir [Utiliser Fossil sans ConfigMagic](without-configmagic.md).
+Le dépôt est un fichier Fossil ordinaire : vous pouvez toujours l'utiliser sans Configmagic, voir [Utiliser Fossil sans Configmagic](without-configmagic.md).

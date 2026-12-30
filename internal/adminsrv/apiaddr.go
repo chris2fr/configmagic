@@ -18,7 +18,7 @@ import (
 //	/api/www                     what the website shows of who is signed in
 //	/api/projects                the list
 //	/api/projects/<id>/users     also access/…, settings/…, wiki, tickets, forum, chat, downloads
-//	/api/hub/…                   ConfigMagic itself: admins, trash, requests, the website
+//	/api/hub/…                   Configmagic itself: admins, trash, requests, the website
 //	/api/connect/…               installed apps
 //	/api/console/…               files on the server
 //

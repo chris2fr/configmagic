@@ -61,7 +61,7 @@ type SSOHost struct {
 	Where      string `json:"where,omitempty"`
 	Expiry     string `json:"expiry,omitempty"`
 	Who        string `json:"who,omitempty"` // the e-mail or user name of that sign-in
-	Team       bool   `json:"team"`          // the server this program is for, or one of ConfigMagic's sites
+	Team       bool   `json:"team"`          // the server this program is for, or one of Configmagic's sites
 }
 
 // SSOHosts lists the hosts with a stored login.
@@ -92,7 +92,7 @@ func SSOHosts() []SSOHost {
 	return out
 }
 
-// teamHost says whether host is the server this program is built for, or one of ConfigMagic's.
+// teamHost says whether host is the server this program is built for, or one of Configmagic's.
 func teamHost(host string) bool {
 	if u, err := url.Parse(DefaultServer); err == nil && u.Host == host {
 		return true
@@ -136,7 +136,7 @@ func SSOLogout(host string) error {
 	if e, ok := st.Get(host); ok {
 		revokeAppToken(host, e.AccessToken)
 	}
-	// one sign-in serves ConfigMagic's sites, so signing out leaves none of them
+	// one sign-in serves Configmagic's sites, so signing out leaves none of them
 	for _, h := range siblings(host) {
 		if err := st.Delete(h); err != nil {
 			return err

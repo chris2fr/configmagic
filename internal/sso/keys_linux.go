@@ -68,7 +68,7 @@ func (s secretTool) Get(account string) (string, error) {
 }
 
 func (s secretTool) Set(account, secret string) error {
-	_, err := s.run(secret, "store", "--label=ConfigMagic login for "+account, "service", keychainService, "account", account)
+	_, err := s.run(secret, "store", "--label=Configmagic login for "+account, "service", keychainService, "account", account)
 	return err
 }
 

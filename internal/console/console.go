@@ -1,4 +1,4 @@
-// Package console is ConfigMagic in a browser on working copies kept on the server
+// Package console is Configmagic in a browser on working copies kept on the server
 // (design/console.md). Project files and settings are written by people with write access,
 // so everything in a copy is treated as untrusted: no path leaves the copy, no link is
 // followed, and Fossil is never let run a command or use the network from it.
@@ -680,7 +680,7 @@ func (c *Console) commit(r copyRef, message string) error {
 		return refuse(400, "say what changed, and why")
 	}
 	if hasLink(r.dir) {
-		return refuse(403, "this project holds links, which the console does not commit: use the ConfigMagic app")
+		return refuse(403, "this project holds links, which the console does not commit: use the Configmagic app")
 	}
 	if _, err := fossil(r.dir, "addremove", "--dotfiles"); err != nil {
 		return err

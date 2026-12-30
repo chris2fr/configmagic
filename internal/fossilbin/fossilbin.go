@@ -1,4 +1,4 @@
-// Package fossilbin locates the Fossil executable ConfigMagic drives.
+// Package fossilbin locates the Fossil executable Configmagic drives.
 //
 // Order: $CONFIGMAGIC_FOSSIL, the copy bundled into this binary (builds made
 // with -tags bundled), then "fossil" on PATH.
@@ -15,7 +15,7 @@ var (
 )
 
 // Path returns the Fossil to run, or "" when none is known (caller falls
-// back to PATH). home is the ConfigMagic data directory.
+// back to PATH). home is the Configmagic data directory.
 func Path(home string) string {
 	if p := os.Getenv("CONFIGMAGIC_FOSSIL"); p != "" {
 		return p

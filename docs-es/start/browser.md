@@ -2,7 +2,7 @@
 
 Un botón en la barra de herramientas de Chrome o Firefox, desde la v0.3.3. **Una primera versión**, aún no está en las tiendas de los navegadores.
 
-En una página de proyecto de ConfigMagic abre el proyecto en la aplicación ConfigMagic, o va a sus tickets, wiki, foro, archivos, historial, ramas, etiquetas o chat, o a su consola y sus páginas de administración. En otro sitio, escriba el nombre de un proyecto. En inglés, francés, ruso y árabe, según el idioma del navegador. **Proyectos públicos** abre la lista de solo lectura del servidor, sin iniciar sesión (desde la v0.4.4).
+En una página de proyecto de Configmagic abre el proyecto en la aplicación Configmagic, o va a sus tickets, wiki, foro, archivos, historial, ramas, etiquetas o chat, o a su consola y sus páginas de administración. En otro sitio, escriba el nombre de un proyecto. En inglés, francés, ruso y árabe, según el idioma del navegador. **Proyectos públicos** abre la lista de solo lectura del servidor, sin iniciar sesión (desde la v0.4.4).
 
 ## Chrome, Edge, Chromium
 

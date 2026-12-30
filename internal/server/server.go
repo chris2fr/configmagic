@@ -1,5 +1,5 @@
 // Package server is the shell of configmagic-server: one process that runs the server
-// side of ConfigMagic as a set of services. Step 1 of design/configmagic-server.md: the
+// side of Configmagic as a set of services. Step 1 of design/configmagic-server.md: the
 // administration site is the first (and for now only) service, behaving exactly as
 // `configmagic serve-admin` always did.
 package server
@@ -145,12 +145,12 @@ func Main(version string, args []string, stdout, stderr io.Writer) int {
 	return 2
 }
 
-const usage = `configmagic-server: the server side of ConfigMagic, one program (design/configmagic-server.md)
+const usage = `configmagic-server: the server side of Configmagic, one program (design/configmagic-server.md)
 
   run [flags]      start the server (today: the administration site)
   admin [flags]    the same, named after the service
   serve-admin      the same, for people used to "configmagic serve-admin"
-  hub [flags]      ConfigMagic Hub: projects, /admin and /access at one address
+  hub [flags]      Configmagic Hub: projects, /admin and /access at one address
                    (the flags of run, plus --public-url, --root-folder, --new-projects,
                    --new-projects-fileedit-glob)
   console [flags]  working copies on the server, in a browser (design/console.md)

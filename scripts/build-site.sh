@@ -14,7 +14,7 @@ else
 fi
 # the version the site speaks of: the latest tag, else the newest release notes
 version=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || ls .github/release-notes | sed -n 's/^\(v[0-9.]*\)\.md$/\1/p' | sort -V | tail -1)
-export SITE_VERSION_LINE="ConfigMagic $version"
+export SITE_VERSION_LINE="Configmagic $version"
 rm -rf site
 (cd mkdocs && "$mkdocs" build --strict -q -f mkdocs.en.yml && "$mkdocs" build --strict -q -f mkdocs.fr.yml && "$mkdocs" build --strict -q -f mkdocs.es.yml)
 "$python" scripts/make-landing.py

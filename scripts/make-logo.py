@@ -30,7 +30,7 @@ logo_group = (
     '    <g transform="translate(%.1f %.1f) scale(%s)">%s</g>\n  </g>' % (BORDER, TX, TY, S, inner)
 )
 logo = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t d">\n'
-        '  <title id="t">ConfigMagic</title>\n  <desc id="d">A cat in a tall striped hat, with a staff: the guide.</desc>\n'
+        '  <title id="t">Configmagic</title>\n  <desc id="d">A cat in a tall striped hat, with a staff: the guide.</desc>\n'
         '  <defs>\n    %s\n    %s\n    %s\n  </defs>\n  %s\n</svg>\n' % (SKY, GLOW, CARDCLIP, logo_group))
 (ROOT / "branding/logo.svg").write_text(logo)
 (ROOT / "docs/img/logo.svg").write_text(logo)
@@ -60,7 +60,7 @@ def face(card):
             '<path d="M29.5 49 h5 l-2.5 3z" fill="#ff7aa2"/>'), bg
 
 g, bg = face(True)
-fav = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="t">\n  <title id="t">ConfigMagic</title>\n'
+fav = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="t">\n  <title id="t">Configmagic</title>\n'
        '  <defs><radialGradient id="sv" cx="0.35" cy="0.3" r="0.9"><stop offset="0" stop-color="#eef0f0"/><stop offset="0.6" stop-color="#bcc0c0"/><stop offset="1" stop-color="#8f9393"/></radialGradient></defs>\n'
        '  %s%s\n</svg>\n' % (bg, g))
 (ROOT / "branding/favicon.svg").write_text(fav)
@@ -69,6 +69,6 @@ fav = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" a
 for rel in ("branding/icon.svg", "docs/img/icon.svg", "web/admin-icon.svg", "desktop/packaging/linux/configmagic.svg"):
     (ROOT / rel).write_text(fav)
 g2, _ = face(False)
-small = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 2 60 56" role="img" aria-labelledby="t">\n  <title id="t">ConfigMagic</title>\n  %s\n</svg>\n' % g2)
+small = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 2 60 56" role="img" aria-labelledby="t">\n  <title id="t">Configmagic</title>\n  %s\n</svg>\n' % g2)
 (ROOT / "branding/favicon-small.svg").write_text(small)
 print("logo, favicon and lockup written")

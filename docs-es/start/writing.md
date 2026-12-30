@@ -12,7 +12,7 @@ Escriba **dónde** se guarda un secreto y **cómo obtenerlo**, nunca el secreto.
 | `SSH al servidor: clave guardada en la caja fuerte, entrada "ops-key".` | Una clave privada pegada |
 | `Token de API: creado en el panel del proveedor, en Ajustes → API; responsable Sam.` | El token |
 
-ConfigMagic busca credenciales y se niega a guardar un texto que lo parezca. Si protesta por algo inofensivo, redáctelo de otro modo; anule la comprobación solo si está seguro.
+Configmagic busca credenciales y se niega a guardar un texto que lo parezca. Si protesta por algo inofensivo, redáctelo de otro modo; anule la comprobación solo si está seguro.
 
 ## Una estructura sugerida
 
@@ -51,7 +51,7 @@ Desde la v0.2.7, **Añadir…** en la pantalla **CMDB** del proyecto (**Local �
 
 ## Situaciones
 
-**He encontrado una contraseña en un archivo.** No la deje ahí ni la confirme. Cambie primero la contraseña (désela por expuesta) y luego sustitúyala en el archivo por dónde se guarda la nueva: «caja fuerte: kv/prod/db, pida acceso al equipo de plataforma». ConfigMagic rechaza las confirmaciones que parecen secretos, así que se detendrá antes de guardarla.
+**He encontrado una contraseña en un archivo.** No la deje ahí ni la confirme. Cambie primero la contraseña (désela por expuesta) y luego sustitúyala en el archivo por dónde se guarda la nueva: «caja fuerte: kv/prod/db, pida acceso al equipo de plataforma». Configmagic rechaza las confirmaciones que parecen secretos, así que se detendrá antes de guardarla.
 
 **¿Dónde va un procedimiento de operación?** En la wiki, una página por tarea («renovar el certificado TLS»), con el *porqué* antes del *cómo*. Enlácela desde la página del servidor para que quien llegue allí la encuentre.
 
@@ -67,7 +67,7 @@ Para sus propios ordenadores, los de una familia o los de una organización pequ
 2. La misma pantalla **CMDB** los lista todos, con la renovación o el fin de garantía más próximos primero. Las fechas pasadas van en rojo. Escriba las fechas como `2027-03-31`.
 3. Para una hoja de cálculo, en la carpeta del proyecto: `configmagic inventory --csv > inventory.csv`.
 
-**Las contraseñas se quedan en su gestor de contraseñas.** Escriba solo dónde se guarda cada una: la herramienta, la caja fuerte o carpeta, quién tiene acceso y qué hacer si se pierde. ConfigMagic rechaza lo que reconoce como contraseña o clave, no todo.
+**Las contraseñas se quedan en su gestor de contraseñas.** Escriba solo dónde se guarda cada una: la herramienta, la caja fuerte o carpeta, quién tiene acceso y qué hacer si se pierde. Configmagic rechaza lo que reconoce como contraseña o clave, no todo.
 
 Nada le envía recordatorios: abra la pantalla CMDB, o la lista, una vez al mes.
 
@@ -77,7 +77,7 @@ Empiece un proyecto con **Operaciones informáticas**. Su wiki dice cómo se tra
 
 - La fecha **Planned for** (prevista) de una ficha aparece en la lista hasta que su **Status** (estado) empieza por Done, Closed, Cancelled o Rejected.
 - Use los tickets para el trabajo del día y la conversación; use una ficha para lo que querrá volver a leer.
-- Son páginas y archivos que rellenar. ConfigMagic no exige aprobaciones, no envía alertas ni mide plazos.
+- Son páginas y archivos que rellenar. Configmagic no exige aprobaciones, no envía alertas ni mide plazos.
 
 ## Pedidos
 

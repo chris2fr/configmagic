@@ -1,4 +1,4 @@
-# ConfigMagic Hub (`configmagic-hub`) : projets (/f/), pages du hub (/hub/), application (/app/), administration et demandes d'accès (/admin), console (/console), projets publics (/public) et site (/www) à une seule adresse.
+# Configmagic Hub (`configmagic-hub`) : projets (/f/), pages du hub (/hub/), application (/app/), administration et demandes d'accès (/admin), console (/console), projets publics (/public) et site (/www) à une seule adresse.
 # Caddy (TLS) -> configmagic-hub sur 127.0.0.1 : le hub connecte les personnes lui-même, sans relais d'authentification devant lui.
 # Trois manières d'être reconnu, toutes vérifiées par le hub ; aucun en-tête d'identité n'est cru :
 #   - navigateur : connexion OpenID Connect du hub (/auth/...), session dans un cookie signé ;
@@ -270,7 +270,7 @@ in {
   imports = [./jetons.nix];
 
   options.services.configmagic.hub = {
-    enable = lib.mkEnableOption "ConfigMagic Hub (projets, administration et demandes d'accès à une seule adresse)";
+    enable = lib.mkEnableOption "Configmagic Hub (projets, administration et demandes d'accès à une seule adresse)";
     hostname = lib.mkOption {
       type = lib.types.str;
       description = "Nom public (HTTPS par Caddy ; DNS à faire chez le maître de la zone).";
@@ -298,7 +298,7 @@ in {
       type = lib.types.either lib.types.path lib.types.package;
       default = self;
       defaultText = lib.literalExpression "ce flake";
-      description = "Sources ConfigMagic à construire.";
+      description = "Sources Configmagic à construire.";
     };
     version = lib.mkOption {
       type = lib.types.str;
@@ -482,7 +482,7 @@ in {
       url = lib.mkOption {type = lib.types.str; default = ""; description = "Adresse https.";};
     };
     marque = {
-      name = lib.mkOption {type = lib.types.str; default = ""; description = "Marque blanche : le nom à la place de ConfigMagic.";};
+      name = lib.mkOption {type = lib.types.str; default = ""; description = "Marque blanche : le nom à la place de Configmagic.";};
       logo = lib.mkOption {type = lib.types.nullOr lib.types.path; default = null; description = "Image (.svg, .png, .jpg, .webp), 200 Ko au plus.";};
       url = lib.mkOption {type = lib.types.str; default = ""; description = "Adresse https.";};
       color = lib.mkOption {type = lib.types.str; default = ""; example = "#0a5c36"; description = "Couleur des barres.";};
@@ -561,7 +561,7 @@ in {
     environment.etc."configmagic/hub.json".source = configHub;
 
     systemd.services.configmagic-hub = {
-      description = "ConfigMagic Hub (127.0.0.1:${toString cfg.portHub})";
+      description = "Configmagic Hub (127.0.0.1:${toString cfg.portHub})";
       after = ["network.target"] ++ lib.optional partages "configmagic-jetons.service";
       requires = lib.optional partages "configmagic-jetons.service";
       wantedBy = ["multi-user.target"];

@@ -71,7 +71,7 @@ func (s *server) routes() http.Handler {
 		if t := r.URL.Query().Get("t"); t == s.token {
 			http.SetCookie(w, &http.Cookie{Name: "cm", Value: s.token, Path: "/", HttpOnly: true, SameSite: http.SameSiteStrictMode})
 		} else if c, err := r.Cookie("cm"); err != nil || c.Value != s.token {
-			http.Error(w, "open the address ConfigMagic gave you", http.StatusUnauthorized)
+			http.Error(w, "open the address Configmagic gave you", http.StatusUnauthorized)
 			return
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")

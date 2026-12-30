@@ -1,13 +1,13 @@
 # Arquitectura
 
-Un proyecto es un archivo Fossil. Hay copias en un servidor y en ordenadores, y cada copia está entera. Todo lo demás en ConfigMagic es una manera de llegar a una copia. Las razones, en [Por qué ConfigMagic](why.md).
+Un proyecto es un archivo Fossil. Hay copias en un servidor y en ordenadores, y cada copia está entera. Todo lo demás en Configmagic es una manera de llegar a una copia. Las razones, en [Por qué Configmagic](why.md).
 
 ## Las piezas
 
 ```mermaid
 flowchart TB
   subgraph computer["Su ordenador"]
-    app["Aplicación ConfigMagic"]
+    app["Aplicación Configmagic"]
     cli["orden configmagic"]
     vsc["Extensión de VS Code"]
     local[("project.fossil")]
@@ -17,7 +17,7 @@ flowchart TB
     android["Aplicación Android"]
     browser["Navegador web"]
   end
-  subgraph server["Servidor: ConfigMagic Hub"]
+  subgraph server["Servidor: Configmagic Hub"]
     hub["configmagic-hub<br/>/f/ proyectos, /admin/, /public/, /console/"]
     remote[("project.fossil")]
     shared["copia de trabajo de la consola"]
@@ -42,7 +42,7 @@ flowchart TB
 | `project.fossil` | El proyecto: archivos y su historial, wiki, tickets, foro. Una base de datos SQLite |
 | Aplicación, línea de órdenes, VS Code | Trabajan en su propia copia, también sin conexión, y la sincronizan |
 | Aplicación Android, navegador | No guardan copia: leen y escriben en el servidor |
-| ConfigMagic Hub | Inicia la sesión de las personas, decide quién ve qué y hace que Fossil sirva cada proyecto |
+| Configmagic Hub | Inicia la sesión de las personas, decide quién ve qué y hace que Fossil sirva cada proyecto |
 | Consola | Edita archivos en un navegador, en una copia de trabajo que comparten quienes escriben en el proyecto |
 | Inicio de sesión único | Dice quién es una persona. El Hub no guarda contraseñas propias para ello |
 
@@ -58,7 +58,7 @@ flowchart LR
   hub --> f["/f/&lt;id&gt;<br/>páginas de Fossil, sincronización"]
   hub --> app["/app/&lt;id&gt;<br/>interfaz de la aplicación"]
   hub --> adm["/app/&lt;id&gt;/admin/<br/>cuentas y permisos"]
-  hub --> hadm["/hub/admin/<br/>ConfigMagic"]
+  hub --> hadm["/hub/admin/<br/>Configmagic"]
   hub --> con["/console/<br/>editar archivos"]
   f --> repo[("project.fossil")]
   app --> repo
@@ -94,7 +94,7 @@ sequenceDiagram
 
 Si dos personas cambiaron lo mismo antes de sincronizar, se conservan las dos versiones, para fusionarlas. El chat se queda en el servidor, y las descargas (archivos sin versiones) solo se copian cuando se piden.
 
-## Sin ConfigMagic
+## Sin Configmagic
 
 ```mermaid
 flowchart LR
@@ -102,7 +102,7 @@ flowchart LR
   file --> ui["archivos, historial, wiki,<br/>tickets y foro<br/>en su navegador"]
 ```
 
-Un proyecto de ConfigMagic es un repositorio Fossil corriente: Fossil a secas lo abre, y también puede servirlo a otros ([Fossil sin ConfigMagic](without-configmagic.md)).
+Un proyecto de Configmagic es un repositorio Fossil corriente: Fossil a secas lo abre, y también puede servirlo a otros ([Fossil sin Configmagic](without-configmagic.md)).
 
 ## Actualizaciones
 

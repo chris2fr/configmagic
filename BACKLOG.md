@@ -46,7 +46,7 @@ A project's name never appears at the top level of the hub.
 
 - `/www/` the website; `/hub/` the hub's front page and the person's projects; `/` goes to `/www/` signed out, `/hub/` signed in.
 - `/f/<name>` the Fossil project (unchanged: sync addresses depend on it); `/app/<name>` the app interface for it; `/app/<name>/admin/` its administration (`/admin/` is the way in).
-- `/hub/admin/` administration of ConfigMagic itself; `/console/`; `/api/`; `/static/`. `/auth/` and `/.well-known/` stay.
+- `/hub/admin/` administration of Configmagic itself; `/console/`; `/api/`; `/static/`. `/auth/` and `/.well-known/` stay.
 - Keep forwarding the earlier addresses (`/admin/…`, `/<name>`), including those the apps use.
 - Refuse the reserved words as names of new projects, and list existing ones that clash (`Server.Shadowed`).
 - Also: `/llms.txt`.
@@ -76,7 +76,7 @@ A project's name never appears at the top level of the hub.
 
 ## Android update (added 2026-12-23)
 
-- **Older tablet**: installing the APK was refused; ConfigMagic needs Android 7.0 or later. The tablet’s version is not known yet.
+- **Older tablet**: installing the APK was refused; Configmagic needs Android 7.0 or later. The tablet’s version is not known yet.
 - **Untried** on a phone: the download and Android’s installer.
 
 ## Desktop Local and Base (added 2026-12-23)
@@ -94,11 +94,11 @@ A project's name never appears at the top level of the hub.
 
 ## Later
 
-- **Second factor to appoint an administrator** of ConfigMagic (asked 2026-12-22): adding one on the administration site should require a fresh two-factor check, for example by asking the sign-in service (Keycloak) to re-authenticate with its second factor.
+- **Second factor to appoint an administrator** of Configmagic (asked 2026-12-22): adding one on the administration site should require a fresh two-factor check, for example by asking the sign-in service (Keycloak) to re-authenticate with its second factor.
 
 ## Markdown editor (asked 2026-12-22)
 
-- An optional richer editor for Markdown, **off by default**, turned on by each person: toolbar and preview, over the plain text (it must not rewrite a file's lines: the Inventory reads them). Console and web pages first, then Android (wiki, forum, tickets). The library is shipped with ConfigMagic, not loaded from another site.
+- An optional richer editor for Markdown, **off by default**, turned on by each person: toolbar and preview, over the plain text (it must not rewrite a file's lines: the Inventory reads them). Console and web pages first, then Android (wiki, forum, tickets). The library is shipped with Configmagic, not loaded from another site.
 
 ## Skin translations (added 2026-12-22)
 

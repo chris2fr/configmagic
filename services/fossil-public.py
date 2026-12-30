@@ -37,8 +37,8 @@ def barre(lang, ici="", accueil=False):
         if nom == ici or (ici == "Accès" and nom == "Access") or (ici in ("Remote", "Public") and nom == "Hub"):
             a = f"<b>{html.escape(nom)}</b>" if accueil else f"<b>{a}</b>"
         items.append(a)
-    return (f'<div class="cm-bar"><a class="cm-brand" href="https://www.configmagic.com/"><img src="{LOGO}" alt="" width="38" height="30">ConfigMagic</a>'
-            f'<nav aria-label="ConfigMagic">{"".join(items)}</nav></div>')
+    return (f'<div class="cm-bar"><a class="cm-brand" href="https://www.configmagic.com/"><img src="{LOGO}" alt="" width="38" height="30">Configmagic</a>'
+            f'<nav aria-label="Configmagic">{"".join(items)}</nav></div>')
 
 
 def est_public(chemin):
@@ -145,7 +145,7 @@ def page(noms):
     return (f'<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>Dépôts publics</title><style>{CSS}</style></head><body>{barre("fr", "Public", True)}<header class="cm-head"><h1>Dépôts publics</h1></header><main>'
             f'<p class="muted">Lecture seule, sans connexion. Pour modifier un dépôt, utilisez le lien « Source » (connexion requise).</p>'
-            f'<ul>{li}</ul><p class="muted"><small>ConfigMagic {VERSION}</small></p></main></body></html>')
+            f'<ul>{li}</ul><p class="muted"><small>Configmagic {VERSION}</small></p></main></body></html>')
 
 
 def main():

@@ -24,7 +24,7 @@ import (
 	"github.com/chris2fr/configmagic/internal/pagestyle"
 )
 
-// HubService is ConfigMagic Hub: the projects, the administration site and "access" behind one
+// HubService is Configmagic Hub: the projects, the administration site and "access" behind one
 // address.
 type HubService struct {
 	local        *localSignIn // the localhost mode: its sign-in and certificate
@@ -128,7 +128,7 @@ func NewHubService(prog string, args []string, out, errOut io.Writer) (*HubServi
 		fs.StringVar(&root, "root-folder", "", "a folder of --repos whose projects are served at /f/<name> (new projects are made there)")
 		fs.BoolVar(&newProjects, "new-projects", false, "let people ask for new projects at /hub/app/new/ and make the accepted ones (needs --requests-dir, a folder named demandes)")
 		fs.BoolVar(&alphaSocket, "alpha-websocket", false, "alpha: offer the apps a WebSocket for live updates and the chat (a web server in front must let the upgrade through)")
-		fs.StringVar(&brandName, "brand-name", "", "white label: the name shown at the top of every page, in place of ConfigMagic")
+		fs.StringVar(&brandName, "brand-name", "", "white label: the name shown at the top of every page, in place of Configmagic")
 		fs.StringVar(&brandLogo, "brand-logo", "", "white label: a picture (.svg, .png, .jpg, .webp) shown beside the name and in the browser tab")
 		fs.StringVar(&brandColor, "brand-color", "", "white label: the colour of the bars, such as #0a5c36")
 		fs.StringVar(&brandURL, "brand-url", "", "white label: where the name leads (default: the Hub's own front page)")

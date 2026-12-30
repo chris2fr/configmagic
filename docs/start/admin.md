@@ -2,7 +2,7 @@
 
 For technical team members and administrators. Everything the app does is also available as `configmagic` commands. See the [CLI guide](../cli.md) for the full list.
 
-![Signing in once: you approve a code in the browser, ConfigMagic keeps the token and adds it to requests](../img/diagram-sso.svg)
+![Signing in once: you approve a code in the browser, Configmagic keeps the token and adds it to requests](../img/diagram-sso.svg)
 
 ## Cheat sheet
 
@@ -20,7 +20,7 @@ configmagic ui                      # Fossil's own web interface
 
 ## Sign in for hosts behind single sign-on
 
-Some hosts sit behind the team's sign-in. Plain Fossil cannot pass it; ConfigMagic can. For all of configmagic.com's sites, once:
+Some hosts sit behind the team's sign-in. Plain Fossil cannot pass it; Configmagic can. For all of configmagic.com's sites, once:
 
 ```bash
 configmagic login
@@ -68,7 +68,7 @@ User and e-mail administration, deployment and backups are in [Technical adminis
 
 **The token ran out.** Tokens last minutes but are refreshed for you. If the login itself has expired, the command says so and tells you to run `configmagic login` again.
 
-**`clone` ends with "502 Bad Gateway".** The request never reached the server. ConfigMagic now prints the real reason first: a name that does not resolve, nothing listening, or a server with no certificate for that name (often a project that does not exist on that server yet).
+**`clone` ends with "502 Bad Gateway".** The request never reached the server. Configmagic now prints the real reason first: a name that does not resolve, nothing listening, or a server with no certificate for that name (often a project that does not exist on that server yet).
 
 **Scripts and checks.** `configmagic status` and `configmagic diff` change nothing and are safe to run anywhere. `configmagic log` shows who changed what, and when.
 

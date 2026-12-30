@@ -116,7 +116,7 @@ func (s *Server) makeHubProject(dir, repo string) error {
 		Skin: core.SkinOptions{Lang: core.SkinLang("en"), SSOLogout: s.cfg.SkinSSOLogout}}); err != nil {
 		s.failed(HubProject, "name the Hub’s project and apply the skin", err, "")
 	}
-	if _, err := core.RunFossil(dir, "sql", "-R", repo, "INSERT OR REPLACE INTO config(name,value,mtime) VALUES('project-name','ConfigMagic Hub',now()),('project-description','The Hub’s own project',now()),('index-page','/wiki?name="+hubStartPage+"',now())"); err != nil {
+	if _, err := core.RunFossil(dir, "sql", "-R", repo, "INSERT OR REPLACE INTO config(name,value,mtime) VALUES('project-name','Configmagic Hub',now()),('project-description','The Hub’s own project',now()),('index-page','/wiki?name="+hubStartPage+"',now())"); err != nil {
 		return err
 	}
 	if err := hubWelcomePage(dir, repo, admin); err != nil {

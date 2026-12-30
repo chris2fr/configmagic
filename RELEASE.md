@@ -42,7 +42,7 @@ as before. Only releases are signed (a `v*` tag, or a run by hand for a tag), ne
 
 | File | Where |
 |---|---|
-| Fossil (`fossil-windows-*.exe`), carried inside ConfigMagic and unpacked at first use | job `sign-fossil`, before anything is built around it |
+| Fossil (`fossil-windows-*.exe`), carried inside Configmagic and unpacked at first use | job `sign-fossil`, before anything is built around it |
 | `ConfigMagic.exe` (in the zip and the installer) | job `desktop`, before packaging |
 | `configmagic.exe` inside the installer | job `desktop`, before packaging |
 | `path.ps1` and NSIS's helper libraries (`System`, `nsExec`, `LangDLL`, `nsDialogs`), run by the installer | job `desktop`, before packaging |

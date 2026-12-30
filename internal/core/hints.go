@@ -43,7 +43,7 @@ func InstallHint(goos, osRelease string) string {
 			cmd = "sudo zypper install fossil"
 		}
 	}
-	msg := "fossil not found on PATH. ConfigMagic needs the Fossil program installed separately."
+	msg := "fossil not found on PATH. Configmagic needs the Fossil program installed separately."
 	if cmd != "" {
 		msg += "\nInstall it with:\n  " + cmd + "\nthen run this again."
 	}

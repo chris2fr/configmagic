@@ -1,6 +1,6 @@
-# ConfigMagic.com Repostory Root
+# Configmagic.com Repostory Root
 
-[ConfigMagic](https://www.configmagic.com) is a shareable, ubiquitous notebook for versioned project management, based on the industrial-strength, free and open-source [Fossil-SCM](https://fossil-scm.org). The goal is robust simplicity, where everything is ultimately in one file you own and master. Everything but the secrets: note where they are kept, never the secrets themselves.
+[Configmagic](https://www.configmagic.com) is a shareable, ubiquitous notebook for versioned project management, based on the industrial-strength, free and open-source [Fossil-SCM](https://fossil-scm.org). The goal is robust simplicity, where everything is ultimately in one file you own and master. Everything but the secrets: note where they are kept, never the secrets themselves.
 
 <p align="center"><img src="branding/logo.svg" alt="A dog resting a paw on a computer mouse" width="220"></p>
 
@@ -8,7 +8,7 @@ Documentation: English in [./docs](./docs), French in [./docs-fr](./docs-fr).
 
 Two websites, English in [./docs](./docs) and French in [./docs-fr](./docs-fr), plus a landing page that picks the language: build all of it with `scripts/build-site.sh` (needs `pip install mkdocs babel pymdown-extensions`); the result is in `site/` (`en/`, `fr/`, `index.html`).
 
-Site resulting from build [./site](./site). The website is not in the repositry, .gitignore is configured this way, but a webhook publishes it to [ConfigMagic.com](https://www.configmagic.com)
+Site resulting from build [./site](./site). The website is not in the repositry, .gitignore is configured this way, but a webhook publishes it to [Configmagic.com](https://www.configmagic.com)
 
 
 ## Windows 11 and Smart App Control
@@ -17,7 +17,7 @@ The Windows programs are not signed yet, and Smart App Control refuses unsigned 
 
 ## Requirements
 
-ConfigMagic needs [Fossil](https://fossil-scm.org) installed separately; it is bundled only in release builds that say so. If it is missing, the program tells you the command for your system:
+Configmagic needs [Fossil](https://fossil-scm.org) installed separately; it is bundled only in release builds that say so. If it is missing, the program tells you the command for your system:
 
 | System | Command |
 |---|---|

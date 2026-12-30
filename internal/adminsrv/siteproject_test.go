@@ -178,7 +178,7 @@ func TestSiteProject(t *testing.T) {
 		t.Fatal(err)
 	}
 	made := filepath.Join(s.skinDir("hub"), "footer.txt")
-	if b, _ := os.ReadFile(made); string(b) != "<th1>set n {ConfigMagic}</th1> hub {{kept}}" {
+	if b, _ := os.ReadFile(made); string(b) != "<th1>set n {Configmagic}</th1> hub {{kept}}" {
 		t.Errorf("made: %q", b)
 	}
 	os.WriteFile(filepath.Join(work, "src", "hub", "skin", "footer.txt.tmpl"), []byte("<% nope %>"), 0o644)

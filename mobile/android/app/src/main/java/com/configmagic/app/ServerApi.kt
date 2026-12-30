@@ -18,7 +18,7 @@ object ServerApi {
     private val FORMER_HUB = Regex("^(https://)?hub\\.configmagic\\.com(?=/|$)", RegexOption.IGNORE_CASE)
     private val FORMER_FOSSIL = Regex("^(https://)?fossil\\.configmagic\\.com/?$", RegexOption.IGNORE_CASE)
 
-    /** A saved address of ConfigMagic's server under a name it had before, as it is today. */
+    /** A saved address of Configmagic's server under a name it had before, as it is today. */
     fun today(address: String): String =
         if (FORMER_FOSSIL.matches(address)) DEFAULT_HUB
         else FORMER_HUB.replace(address) { it.groupValues[1] + "configmagic.com" }

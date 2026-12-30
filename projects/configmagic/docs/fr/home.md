@@ -1,6 +1,6 @@
-# ConfigMagic : informations de configuration
+# Configmagic : informations de configuration
 
-Où se trouvent les éléments de ConfigMagic et comment les exploiter. Des pointeurs, jamais de secrets.
+Où se trouvent les éléments de Configmagic et comment les exploiter. Des pointeurs, jamais de secrets.
 
 - [Créer un nouveau projet, pas à pas](setup-new-project.md)
 

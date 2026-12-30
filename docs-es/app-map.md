@@ -3,7 +3,7 @@
 Todas las pantallas de la aplicación de escritorio y las pestañas que hay dentro. Las mismas pantallas se abren en un navegador con `configmagic gui`. Cómo usarlas: [Trabajar con los archivos](start/app.md).
 
 ```text
-ConfigMagic
+Configmagic
 │
 ├── Pantalla de inicio (botones)
 │   ├── Pantalla de inicio ......... pulse el logotipo, proyectos recientes
@@ -13,7 +13,7 @@ ConfigMagic
 │   │   ├── [Protegido]      con sesión iniciada · Pedir un proyecto nuevo · Clonar por dirección
 │   │   └── [Privado]        con sesión iniciada · Pedir un proyecto nuevo · Clonar por dirección
 │   ├── Iniciar sesión en el Hub .... solo mientras no haya sesión
-│   ├── ⚙ (arriba a la derecha) Ajustes de ConfigMagic
+│   ├── ⚙ (arriba a la derecha) Ajustes de Configmagic
 │   │   ├── [Ajustes locales de todo el sistema]  idioma, apariencia, carpetas, gestor de archivos,
 │   │   │                                         intervalo de sincronización, actualizaciones, CMDB, Pedidos, Fossil
 │   │   └── [Ajustes de todo el Hub]              abrir la administración del Hub,
@@ -24,7 +24,7 @@ ConfigMagic
 ├── Un proyecto abierto
 │   │
 │   ├── Pantalla de inicio del proyecto, barra superior
-│   │   ├── ← ConfigMagic
+│   │   ├── ← Configmagic
 │   │   ├── Tickets · Wiki · Foro · Chat · Descargas · Archivos · Historial · Ramas · Etiquetas
 │   │   ├── Chat (solo en Remoto) · CMDB (solo en Local, alfa)
 │   │   └── Arriba a la derecha: engranaje, icono Sincronizar (luego pregunta por la sincronización automática)

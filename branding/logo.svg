@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
-  <title id="t">ConfigMagic</title>
+  <title id="t">Configmagic</title>
   <desc id="d">A cat in a tall striped hat, with a staff: the guide.</desc>
   <defs>
     <radialGradient id="sky" cx="0.35" cy="0.3" r="0.9"><stop offset="0" stop-color="#e8eaea"/><stop offset="0.6" stop-color="#b3b7b7"/><stop offset="1" stop-color="#868a8a"/></radialGradient>

@@ -17,7 +17,7 @@ Les téléchargements **ne sont pas encore signés** : voici [comment les instal
 
 ## Installer les applications non signées { #signatures }
 
-Une signature numérique dit à votre ordinateur qui a fait un programme. Les téléchargements de ConfigMagic ne sont pas encore tous signés : votre système vous avertit ou refuse. **Ne téléchargez que depuis la [page des versions](https://github.com/chris2fr/configmagic/releases)**, [vérifiez le fichier](#verifier), puis :
+Une signature numérique dit à votre ordinateur qui a fait un programme. Les téléchargements de Configmagic ne sont pas encore tous signés : votre système vous avertit ou refuse. **Ne téléchargez que depuis la [page des versions](https://github.com/chris2fr/configmagic/releases)**, [vérifiez le fichier](#verifier), puis :
 
 ### Installateur ou zip Windows
 
@@ -37,18 +37,18 @@ Pour la ligne de commande, ceci fait de même : `xattr -d com.apple.quarantine ~
 
 ### Android { #android }
 
-ConfigMagic n’est pas encore dans un magasin d’applications : vous installez le fichier vous-même et votre téléphone vous avertit deux fois. **N’utilisez que le fichier de la [page des versions](https://github.com/chris2fr/configmagic/releases/latest)** (ou le bouton ci-dessus).
+Configmagic n’est pas encore dans un magasin d’applications : vous installez le fichier vous-même et votre téléphone vous avertit deux fois. **N’utilisez que le fichier de la [page des versions](https://github.com/chris2fr/configmagic/releases/latest)** (ou le bouton ci-dessus).
 
 1. Dans le navigateur du téléphone, touchez le bouton de l’**application Android** ci-dessus. Quand le téléchargement est fini, touchez **Ouvrir** (ou retrouvez `ConfigMagic-android.apk` dans **Téléchargements**).
 2. Si Android dit que votre navigateur ne peut pas installer d’applications, touchez **Paramètres**, activez **Autoriser cette source**, puis revenez.
 3. Touchez **Installer**.
 4. **Google Play Protect** peut bloquer : **Appli dangereuse bloquée**. N’appuyez **pas** sur **OK**, qui annule : touchez **Plus de détails**, puis **Installer quand même**.
 5. Certains téléphones ajoutent leur propre contrôle. Sur Xiaomi (**Mi Protect**, **Application risquée**, *source d’installation risquée*), touchez **Scanner** ; quand les **tests de sécurité** sont réussis, touchez **Ouvrir**.
-6. Dans ConfigMagic, touchez **Se connecter au Hub**, ou ouvrez simplement un projet public.
+6. Dans Configmagic, touchez **Se connecter au Hub**, ou ouvrez simplement un projet public.
 
-**Pourquoi ces avertissements ?** Le téléphone ne connaît pas le développeur, puisque l’application ne vient pas du Play Store. Elle est signée avec la clé de ConfigMagic.
+**Pourquoi ces avertissements ?** Le téléphone ne connaît pas le développeur, puisque l’application ne vient pas du Play Store. Elle est signée avec la clé de Configmagic.
 
-**Mises à jour :** l’application propose elle-même les nouvelles versions ; Android vous demande de confirmer et peut avertir à nouveau. S’il dit que l’application ne peut pas être installée par-dessus l’ancienne, désinstallez ConfigMagic, réinstallez et reconnectez-vous.
+**Mises à jour :** l’application propose elle-même les nouvelles versions ; Android vous demande de confirmer et peut avertir à nouveau. S’il dit que l’application ne peut pas être installée par-dessus l’ancienne, désinstallez Configmagic, réinstallez et reconnectez-vous.
 
 ### Linux
 
@@ -91,7 +91,7 @@ mkdir -p ~/ConfigMagic-install && tar -xzf ConfigMagic-linux-amd64.tar.gz -C ~/C
 cd ~/ConfigMagic-install && ./install.sh
 ```
 
-Il installe le programme (`~/.local/bin/ConfigMagic`, avec des majuscules : c'est le nom sous lequel Wayland connaît la fenêtre), la commande `configmagic` (`~/.local/bin/configmagic`, en minuscules), l'icône du chat (SVG et PNG) et l'entrée de menu sous `~/.local`, rafraîchit le cache d'icônes et ouvre les liens `configmagic://` dans l'application. Le script demande s’il faut installer pour vous seul ou pour tous les utilisateurs (`./install.sh --me` ou `./install.sh --all-users` pour le dire d’avance ; pour tous, les fichiers vont dans `/usr/local`). Cherchez ConfigMagic dans votre menu d'applications ; si une ancienne icône s'affiche encore après une mise à jour, fermez et rouvrez votre session. Sur Manjaro/Arch, installez d'abord `webkit2gtk-4.1` (`sudo pacman -S webkit2gtk-4.1`). **KDE Plasma ou GNOME sous Wayland avec une icône générique ?** L'icône de la fenêtre vient de l'entrée de menu qui correspond à l'identifiant d'application annoncé par le programme. Le script installe l'entrée sous le nom `ConfigMagic.desktop`, d'après cet identifiant, retire l'ancienne entrée en minuscules et reconstruit le cache de menu de KDE. Si l'icône reste générique, relancez l'installation, démarrez ConfigMagic, ouvrez la *Console de débogage de KWin* (`qdbus6 org.kde.KWin /KWin org.kde.KWin.showDebugConsole`) : sous *Windows*, cliquez la fenêtre ConfigMagic et notez le `Desktop file name` affiché. Pour le retirer, lancez la commande `rm` que le script affiche à la fin.
+Il installe le programme (`~/.local/bin/ConfigMagic`, avec des majuscules : c'est le nom sous lequel Wayland connaît la fenêtre), la commande `configmagic` (`~/.local/bin/configmagic`, en minuscules), l'icône du chat (SVG et PNG) et l'entrée de menu sous `~/.local`, rafraîchit le cache d'icônes et ouvre les liens `configmagic://` dans l'application. Le script demande s’il faut installer pour vous seul ou pour tous les utilisateurs (`./install.sh --me` ou `./install.sh --all-users` pour le dire d’avance ; pour tous, les fichiers vont dans `/usr/local`). Cherchez Configmagic dans votre menu d'applications ; si une ancienne icône s'affiche encore après une mise à jour, fermez et rouvrez votre session. Sur Manjaro/Arch, installez d'abord `webkit2gtk-4.1` (`sudo pacman -S webkit2gtk-4.1`). **KDE Plasma ou GNOME sous Wayland avec une icône générique ?** L'icône de la fenêtre vient de l'entrée de menu qui correspond à l'identifiant d'application annoncé par le programme. Le script installe l'entrée sous le nom `ConfigMagic.desktop`, d'après cet identifiant, retire l'ancienne entrée en minuscules et reconstruit le cache de menu de KDE. Si l'icône reste générique, relancez l'installation, démarrez Configmagic, ouvrez la *Console de débogage de KWin* (`qdbus6 org.kde.KWin /KWin org.kde.KWin.showDebugConsole`) : sous *Windows*, cliquez la fenêtre Configmagic et notez le `Desktop file name` affiché. Pour le retirer, lancez la commande `rm` que le script affiche à la fin.
 
 **La ligne de commande seule.** Téléchargez `configmagic-linux-amd64` (ou `-arm64`) et placez-le dans votre `PATH` sous le nom `configmagic` :
 
@@ -106,15 +106,15 @@ L'application Linux a besoin de WebKitGTK 4.1 (Ubuntu 24.04 ou plus récent, Fed
 
 ## Windows
 
-**Installateur** (à partir de la v0.2.0) : lancez `ConfigMagic-windows-amd64-setup.exe`. Il installe pour votre seul compte (sans droits d’administrateur), ajoute ConfigMagic au menu Démarrer (et au bureau si la case reste cochée), ouvre les liens `configmagic://` dans l’application et se désinstalle depuis *Paramètres → Applications* ; vos projets et réglages restent. Il installe aussi la ligne de commande et, si la case reste cochée, l’ajoute à votre `PATH` : ouvrez un nouveau terminal et tapez `configmagic`.
+**Installateur** (à partir de la v0.2.0) : lancez `ConfigMagic-windows-amd64-setup.exe`. Il installe pour votre seul compte (sans droits d’administrateur), ajoute Configmagic au menu Démarrer (et au bureau si la case reste cochée), ouvre les liens `configmagic://` dans l’application et se désinstalle depuis *Paramètres → Applications* ; vos projets et réglages restent. Il installe aussi la ligne de commande et, si la case reste cochée, l’ajoute à votre `PATH` : ouvrez un nouveau terminal et tapez `configmagic`.
 
 **Sans installer :** décompressez `ConfigMagic-windows-amd64.zip` et lancez `ConfigMagic.exe`.
 
 ### Contrôle intelligent des applications { #controle-intelligent }
 
-Si Windows 11 indique que le **Contrôle intelligent des applications a bloqué une application potentiellement dangereuse**, il n’y a pas d’« Exécuter quand même » : il refuse tout programme non signé. La signature est en cours de mise en place. En attendant, le zip, `winget` (ConfigMagic n’y est pas publié) et la compilation depuis les sources **n’y changent rien**, le programme étant tout aussi peu signé. Vous pouvez :
+Si Windows 11 indique que le **Contrôle intelligent des applications a bloqué une application potentiellement dangereuse**, il n’y a pas d’« Exécuter quand même » : il refuse tout programme non signé. La signature est en cours de mise en place. En attendant, le zip, `winget` (Configmagic n’y est pas publié) et la compilation depuis les sources **n’y changent rien**, le programme étant tout aussi peu signé. Vous pouvez :
 
-- **utiliser ConfigMagic sous Linux sur le même ordinateur** ([WSL](https://learn.microsoft.com/fr-fr/windows/wsl/install)) : dans le terminal Linux, installez avec la ligne donnée sous Linux, puis lancez `configmagic gui` et ouvrez dans votre navigateur Windows l’adresse affichée. Nous ne l’avons pas essayé sur un ordinateur où ce contrôle est actif ;
+- **utiliser Configmagic sous Linux sur le même ordinateur** ([WSL](https://learn.microsoft.com/fr-fr/windows/wsl/install)) : dans le terminal Linux, installez avec la ligne donnée sous Linux, puis lancez `configmagic gui` et ouvrez dans votre navigateur Windows l’adresse affichée. Nous ne l’avons pas essayé sur un ordinateur où ce contrôle est actif ;
 - **utiliser votre téléphone** ([application Android](start/phone.md)) ou les pages du projet sur le serveur, dans un navigateur ;
 - **désactiver ce contrôle** (*Sécurité Windows → Contrôle des applications et du navigateur*). Cela réduit la protection de l’ordinateur pour tous les programmes, et sur certaines versions de Windows on ne peut pas le réactiver sans réinstaller : nous ne le recommandons pas.
 

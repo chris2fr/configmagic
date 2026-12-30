@@ -243,7 +243,7 @@ func selfSigned(dir string) (cert tls.Certificate, file string, err error) {
 	if err != nil {
 		return cert, file, err
 	}
-	t := &x509.Certificate{SerialNumber: serial, Subject: pkix.Name{CommonName: "ConfigMagic Hub localhost"},
+	t := &x509.Certificate{SerialNumber: serial, Subject: pkix.Name{CommonName: "Configmagic Hub localhost"},
 		NotBefore: time.Now().Add(-time.Hour), NotAfter: time.Now().AddDate(1, 0, 0),
 		KeyUsage: x509.KeyUsageDigitalSignature, ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
 		BasicConstraintsValid: true, // no authority: trusting it trusts nothing else

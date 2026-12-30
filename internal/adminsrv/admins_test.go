@@ -20,7 +20,7 @@ func TestSiteAdministrators(t *testing.T) {
 		h.ServeHTTP(w, r)
 		return w.Code, w.Body.String()
 	}
-	// the administrator of one project is not one of ConfigMagic
+	// the administrator of one project is not one of Configmagic
 	if code, _ := call("boss", "GET", "/api/admins", ""); code != 403 {
 		t.Error("a project administrator saw the list", code)
 	}

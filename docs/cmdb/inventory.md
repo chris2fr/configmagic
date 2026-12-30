@@ -1,10 +1,10 @@
 # CMDB: add, list, change
 
-In the app this is an **alpha** feature, off to begin with: turn on **CMDB (alpha)** in **ConfigMagic Settings** or on a project’s **Settings** tab (version 0.3.1); it applies to all your projects, then open the project and go to **Base → Local → CMDB** (it is on this computer’s copy, not on the server side). What you type in the form is kept as a draft on your computer until you press **Save** or **Clear**.
+In the app this is an **alpha** feature, off to begin with: turn on **CMDB (alpha)** in **Configmagic Settings** or on a project’s **Settings** tab (version 0.3.1); it applies to all your projects, then open the project and go to **Base → Local → CMDB** (it is on this computer’s copy, not on the server side). What you type in the form is kept as a draft on your computer until you press **Save** or **Clear**.
 
 ## Add
 
-**Add…**, choose what it is, give it a name and answer what you know. An empty answer stays as `…` to fill in later. Press **Save**. ConfigMagic writes a file such as `computers/laptop-reception.md`. **Commit** to keep it.
+**Add…**, choose what it is, give it a name and answer what you know. An empty answer stays as `…` to fill in later. Press **Save**. Configmagic writes a file such as `computers/laptop-reception.md`. **Commit** to keep it.
 
 **An access** is different: it adds a line to the wiki page *Access* (system, how to get in, where the credentials are kept).
 
@@ -34,4 +34,4 @@ One row per record: kind, name, file, next date, days left, then one column for 
 
 ## Passwords
 
-Write the tool, the vault or folder, who has access and what to do if access is lost. Never the password. ConfigMagic refuses what it recognises as a password or key, **not everything**.
+Write the tool, the vault or folder, who has access and what to do if access is lost. Never the password. Configmagic refuses what it recognises as a password or key, **not everything**.

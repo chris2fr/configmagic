@@ -1,6 +1,6 @@
 # An example: now where did I put that?
 
-Now where did I put that? What was that password again? Did I do that? ConfigMagic helps answer: write down how your systems are set up, and where the passwords are (never the passwords themselves), one project at a time.
+Now where did I put that? What was that password again? Did I do that? Configmagic helps answer: write down how your systems are set up, and where the passwords are (never the passwords themselves), one project at a time.
 
 ## A project for one server
 
@@ -19,8 +19,8 @@ The idea: put everything in one place, with one way of doing it shared by at lea
 
 <table><tr>
 <td style="text-align:center"><img src="../../img/cat.svg" alt="The cat" width="80"><br><b>The cat</b><br>is a guide with a different job in each picture. Here it keeps the project and its whole history.</td>
-<td style="text-align:center"><img src="../../img/dog.svg" alt="The dog" width="80"><br><b>The dog</b><br>is you, the user, and ConfigMagic too: the program and the site that keep everything in order, working with a computer mouse.</td>
+<td style="text-align:center"><img src="../../img/dog.svg" alt="The dog" width="80"><br><b>The dog</b><br>is you, the user, and Configmagic too: the program and the site that keep everything in order, working with a computer mouse.</td>
 <td style="text-align:center"><img src="../../img/ladybug.svg" alt="The ladybug" width="80"><br><b>The ladybug</b><br>is a change, like a bug fix: a new version of something.</td>
 </tr></table>
 
-![The user (dog, with ConfigMagic) works on a change (ladybug), kept in a Fossil project that others can read](../img/diagram-overview.svg)
+![The user (dog, with Configmagic) works on a change (ladybug), kept in a Fossil project that others can read](../img/diagram-overview.svg)

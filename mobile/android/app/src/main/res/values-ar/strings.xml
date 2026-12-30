@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ConfigMagic</string>
+    <string name="app_name">Configmagic</string>
     <string name="pitch">من السحر بقدر ما تشاء</string>
     <string name="pitch_text">دفتر قابل للمشاركة لمشاريعك، كل شيء فيه محفوظ في النهاية في ملف واحد تملكه وتتحكم فيه. دوّن مكان حفظ أسرارك، لا الأسرار نفسها.</string>
     <string name="menu">القائمة</string>
@@ -76,7 +76,7 @@
     <string name="branches">الفروع</string>
     <string name="server_address">عنوان الخادم</string>
     <string name="bad_address">أدخل عنوانًا كاملًا يبدأ بـ https://.</string>
-    <string name="back_home">العودة إلى ConfigMagic</string>
+    <string name="back_home">العودة إلى Configmagic</string>
     <string name="search_project">ابحث في هذا المشروع</string>
     <string name="save">حفظ</string>
     <string name="saved">حُفظ</string>
@@ -129,7 +129,7 @@
     <string name="adm_viskeep">أبقِه عامًا</string>
     <string name="adm_vispubonly">لا يمكن إلا لمدير عام جعل المشروع عامًا.</string>
     <string name="adm_openfossil">فتح واجهة Fossil</string>
-    <string name="adm_openapp">افتح في تطبيق ConfigMagic</string>
+    <string name="adm_openapp">افتح في تطبيق Configmagic</string>
     <string name="adm_everyone">السماح لكل من يسجّل الدخول</string>
     <string name="adm_everyoneq">السماح لكل من يسجّل الدخول (*@*)؟ عندئذ لا تمنع القائمة أحدًا: وحدها حسابات Fossil في المستودع تقرّر.</string>
     <string name="adm_everyonelab">كل من يسجّل الدخول</string>
@@ -141,7 +141,7 @@
     <string name="adm_rqaccepted">قُبل الطلب</string>
     <string name="adm_rqrefused">رُفض الطلب</string>
     <string name="adm_homeleave">اتركه فارغًا لعدم تغييره</string>
-    <string name="adm_skinnone">لم يُطبّق أي مظهر ConfigMagic.</string>
+    <string name="adm_skinnone">لم يُطبّق أي مظهر Configmagic.</string>
     <string name="adm_skinbundled">المظهر المرفق</string>
     <string name="adm_skinok">محدّث</string>
     <string name="adm_skinold">يتوفر تحديث</string>
@@ -228,7 +228,7 @@
     <string name="update_downloading">جارٍ تنزيل %s…</string>
     <string name="update_none">الإصدار %s هو الأحدث.</string>
     <string name="update_unreachable">تعذّر الوصول إلى GitHub.</string>
-    <string name="update_otherkey">الإصدار الجديد موقَّع بمفتاح آخر، فلا يستطيع Android تثبيته فوق هذا. ألغِ تثبيت ConfigMagic ثم ثبّت الإصدار الجديد من صفحة الإصدار. سيلزمك تسجيل الدخول من جديد.</string>
+    <string name="update_otherkey">الإصدار الجديد موقَّع بمفتاح آخر، فلا يستطيع Android تثبيته فوق هذا. ألغِ تثبيت Configmagic ثم ثبّت الإصدار الجديد من صفحة الإصدار. سيلزمك تسجيل الدخول من جديد.</string>
     <string name="update_page">فتح صفحة الإصدار</string>
     <string name="downloads">التنزيلات</string>
     <string name="download_add">إضافة ملف</string>

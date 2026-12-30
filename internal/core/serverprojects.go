@@ -48,7 +48,7 @@ func ListedProject(path string) (ServerProject, bool) {
 	return v.(ServerProject), true
 }
 
-// ListServerProjects lists the projects of the hub server (Settings, else ConfigMagic's) that the
+// ListServerProjects lists the projects of the hub server (Settings, else Configmagic's) that the
 // person may use, saying which of them have a copy here. Nothing is asked of any server unless they have signed
 // in to it: without a sign-in the answer only says so.
 func ListServerProjects() ServerProjects {
@@ -173,7 +173,7 @@ func keyFromServer(name, hub string) string {
 }
 
 // serverFolder is the folder of projects that is not part of their names: the one named like
-// the server's own host, and on ConfigMagic's hub the folder it had as fossil.configmagic.com.
+// the server's own host, and on Configmagic's hub the folder it had as fossil.configmagic.com.
 func serverFolder(u *url.URL) string {
 	if isDefaultServer(u.Host) {
 		return "fossil"
@@ -212,7 +212,7 @@ func remoteKey(address string) string {
 		return ""
 	}
 	host, path := strings.ToLower(u.Host), strings.TrimSuffix(strings.Trim(u.Path, "/"), ".fossil")
-	// ConfigMagic's server had another name, and another path, for the same projects
+	// Configmagic's server had another name, and another path, for the same projects
 	if isDefaultServer(host) {
 		if d, err := url.Parse(DefaultServer); err == nil {
 			host, path = d.Host, strings.TrimPrefix(strings.TrimPrefix(path, "f/"), "fossil/")
@@ -221,7 +221,7 @@ func remoteKey(address string) string {
 	return host + "/" + path
 }
 
-// defaultNewProjectPage is where ConfigMagic's hub takes requests for new projects.
+// defaultNewProjectPage is where Configmagic's hub takes requests for new projects.
 const defaultNewProjectPage = "https://configmagic.com/admin/permissions/new"
 
 // NewProjectPage is the page of the hub server where a new project is asked for.

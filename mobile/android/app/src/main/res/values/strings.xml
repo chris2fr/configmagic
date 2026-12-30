@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ConfigMagic</string>
+    <string name="app_name">Configmagic</string>
     <string name="pitch">As Much Magic as You Like</string>
     <string name="pitch_text">A shareable notebook for your projects, where everything is ultimately in one file you own and master. Note where your secrets are kept, never the secrets themselves.</string>
     <string name="menu">Menu</string>
@@ -76,7 +76,7 @@
     <string name="branches">Branches</string>
     <string name="server_address">Server address</string>
     <string name="bad_address">Enter a full https:// address.</string>
-    <string name="back_home">Return to ConfigMagic</string>
+    <string name="back_home">Return to Configmagic</string>
     <string name="search_project">Search this project</string>
     <string name="save">Save</string>
     <string name="saved">Saved</string>
@@ -129,7 +129,7 @@
     <string name="adm_viskeep">Keep it public</string>
     <string name="adm_vispubonly">Only a global administrator can make a project public.</string>
     <string name="adm_openfossil">Open Fossil UI</string>
-    <string name="adm_openapp">Open in the ConfigMagic app</string>
+    <string name="adm_openapp">Open in the Configmagic app</string>
     <string name="adm_everyone">Allow everyone who signs in</string>
     <string name="adm_everyoneq">Allow everyone who signs in (*@*)? The list then keeps nobody out: only the Fossil accounts of the repository decide.</string>
     <string name="adm_everyonelab">Everyone who signs in</string>
@@ -141,7 +141,7 @@
     <string name="adm_rqaccepted">Request accepted</string>
     <string name="adm_rqrefused">Request refused</string>
     <string name="adm_homeleave">leave empty to leave it unchanged</string>
-    <string name="adm_skinnone">No ConfigMagic skin applied.</string>
+    <string name="adm_skinnone">No Configmagic skin applied.</string>
     <string name="adm_skinbundled">bundled skin</string>
     <string name="adm_skinok">up to date</string>
     <string name="adm_skinold">update available</string>
@@ -228,7 +228,7 @@
     <string name="update_downloading">Downloading %s…</string>
     <string name="update_none">Version %s is the latest.</string>
     <string name="update_unreachable">GitHub could not be reached.</string>
-    <string name="update_otherkey">The new version is signed with another key, so Android cannot install it over this one. Uninstall ConfigMagic, then install the new version from the release page. You will have to sign in again.</string>
+    <string name="update_otherkey">The new version is signed with another key, so Android cannot install it over this one. Uninstall Configmagic, then install the new version from the release page. You will have to sign in again.</string>
     <string name="update_page">Open the release page</string>
     <string name="downloads">Downloads</string>
     <string name="download_add">Add a file</string>

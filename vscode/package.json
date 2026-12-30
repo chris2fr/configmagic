@@ -1,6 +1,6 @@
 {
   "name": "configmagic",
-  "displayName": "ConfigMagic",
+  "displayName": "Configmagic",
   "description": "%description%",
   "version": "0.1.0",
   "publisher": "resdigita",
@@ -44,90 +44,90 @@
       {
         "command": "configmagic.clone",
         "title": "%cmd.clone%",
-        "category": "ConfigMagic",
+        "category": "Configmagic",
         "icon": "$(repo-clone)"
       },
       {
         "command": "configmagic.init",
         "title": "%cmd.init%",
-        "category": "ConfigMagic",
+        "category": "Configmagic",
         "icon": "$(new-folder)"
       },
       {
         "command": "configmagic.commit",
         "title": "%cmd.commit%",
-        "category": "ConfigMagic",
+        "category": "Configmagic",
         "icon": "$(check)"
       },
       {
         "command": "configmagic.sync",
         "title": "%cmd.sync%",
-        "category": "ConfigMagic",
+        "category": "Configmagic",
         "icon": "$(sync)"
       },
       {
         "command": "configmagic.push",
         "title": "%cmd.push%",
-        "category": "ConfigMagic"
+        "category": "Configmagic"
       },
       {
         "command": "configmagic.pull",
         "title": "%cmd.pull%",
-        "category": "ConfigMagic"
+        "category": "Configmagic"
       },
       {
         "command": "configmagic.autosync",
         "title": "%cmd.autosync%",
-        "category": "ConfigMagic"
+        "category": "Configmagic"
       },
       {
         "command": "configmagic.update",
         "title": "%cmd.update%",
-        "category": "ConfigMagic",
+        "category": "Configmagic",
         "icon": "$(arrow-down)"
       },
       {
         "command": "configmagic.refresh",
         "title": "%cmd.refresh%",
-        "category": "ConfigMagic",
+        "category": "Configmagic",
         "icon": "$(refresh)"
       },
       {
         "command": "configmagic.switchBranch",
         "title": "%cmd.switchBranch%",
-        "category": "ConfigMagic",
+        "category": "Configmagic",
         "icon": "$(git-branch)"
       },
       {
         "command": "configmagic.revert",
         "title": "%cmd.revert%",
-        "category": "ConfigMagic",
+        "category": "Configmagic",
         "icon": "$(discard)"
       },
       {
         "command": "configmagic.setRemote",
         "title": "%cmd.setRemote%",
-        "category": "ConfigMagic"
+        "category": "Configmagic"
       },
       {
         "command": "configmagic.openInterface",
         "title": "%cmd.openInterface%",
-        "category": "ConfigMagic",
+        "category": "Configmagic",
         "icon": "$(window)"
       },
       {
         "command": "configmagic.openInterfaceInBrowser",
         "title": "%cmd.openInterfaceInBrowser%",
-        "category": "ConfigMagic"
+        "category": "Configmagic"
       },
       {
         "command": "configmagic.openFossil",
         "title": "%cmd.openFossil%",
-        "category": "ConfigMagic"
+        "category": "Configmagic"
       }
     ],
     "configuration": {
-      "title": "ConfigMagic",
+      "title": "Configmagic",
       "properties": {
         "configmagic.path": {
           "type": "string",

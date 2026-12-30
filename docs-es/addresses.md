@@ -4,7 +4,7 @@ Cada dirección del Hub dice primero **dónde** (el Hub mismo, o un proyecto) y 
 
 ```text
 /                         → /hub/
-/www/                     el sitio web: presenta ConfigMagic
+/www/                     el sitio web: presenta Configmagic
 /hub/                     el inicio del Hub
 /hub/app/                 la lista de proyectos, la única
 /hub/app/public/          … protected/  private/

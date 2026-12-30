@@ -108,7 +108,7 @@
     if {[string first /f/ $home] == 0 && [getParameter CM_HUB ""] eq ""} { set cm_id [string range $home 3 end] }
     set cm_own [expr {[getParameter CM_HUB ""] ne ""}]
     if {$cm_id ne "" || $cm_own} {
-      html "<span class='cm-trail' role='navigation' aria-label='ConfigMagic'><a class='cm-brand' href='/hub/'>"
+      html "<span class='cm-trail' role='navigation' aria-label='Configmagic'><a class='cm-brand' href='/hub/'>"
     } else {
       html "<a class='cm-brand' href='https://www.configmagic.com/'>"
     }
@@ -117,11 +117,11 @@
       set cm_word "Project"
       if {$lang eq "fr"} { set cm_word "Projet" }
       if {$lang eq "ar"} { set cm_word "مشروع" }
-      html "ConfigMagic Hub</a><span aria-hidden='true'>&#8250;</span><a href='/app/[htmlize $cm_id]'>$cm_word [htmlize $cm_id]</a><span aria-hidden='true'>&#8250;</span><a href='[htmlize $home]/' aria-current='location'>Fossil UI</a></span>"
+      html "Configmagic Hub</a><span aria-hidden='true'>&#8250;</span><a href='/app/[htmlize $cm_id]'>$cm_word [htmlize $cm_id]</a><span aria-hidden='true'>&#8250;</span><a href='[htmlize $home]/' aria-current='location'>Fossil UI</a></span>"
     } elseif {$cm_own} {
-      html "ConfigMagic Hub</a><span aria-hidden='true'>&#8250;</span><a href='/hub/fossil/' aria-current='location'>Fossil UI</a></span>"
+      html "Configmagic Hub</a><span aria-hidden='true'>&#8250;</span><a href='/hub/fossil/' aria-current='location'>Fossil UI</a></span>"
     } else {
-      html "ConfigMagic</a>"
+      html "Configmagic</a>"
     }
   </th1><div class="cm-tools" data-home="$home"><th1>
     # the chat at the top of every page: the project's own, and the Hub's on the Hub's project
@@ -193,7 +193,7 @@
         # the web app's own menu for a project, with these pages marked as its "Fossil UI"; Fossil's
         # menu comes under it. The way out is the cross, which asks before leaving.
         set cm_app "/app/[string range $home 3 end]"
-        html "<nav class='cm-hubrow' aria-label='ConfigMagic'><a href='[htmlize $cm_app]' title='$t_home' aria-label='$t_home'>&#8962;</a>"
+        html "<nav class='cm-hubrow' aria-label='Configmagic'><a href='[htmlize $cm_app]' title='$t_home' aria-label='$t_home'>&#8962;</a>"
         foreach {cm_cap cm_view cm_label} [list r tickets $t_tickets j wiki $t_wiki 2 forum $t_forum o uv $t_downloads o files $cm_versioned o history $t_timeline o branches $t_branches o tags $t_tags] {
           # the section of the page being read leads to that same page there
           set cm_at "$cm_app/$cm_view"

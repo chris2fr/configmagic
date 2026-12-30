@@ -167,7 +167,7 @@ func refusal(status int, data []byte) error {
 	}
 	if json.Unmarshal(data, &out) != nil || out.Error == "" {
 		if status == http.StatusNotFound {
-			return errors.New("the server does not have this yet: it needs a newer ConfigMagic")
+			return errors.New("the server does not have this yet: it needs a newer Configmagic")
 		}
 		return errors.New("the server refused the request")
 	}

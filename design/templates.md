@@ -49,7 +49,7 @@ No database: the files remain the truth, and the lists are made again from them.
 
 - No required fields that block saving. People then write anything to get past. Missing lines are shown, gently, in the list.
 - No general designer of forms. Copying a text file is enough.
-- No templates taken from the internet. A project's text can hold links and code, so templates come from ConfigMagic or from the team's own projects.
+- No templates taken from the internet. A project's text can hold links and code, so templates come from Configmagic or from the team's own projects.
 
 ## Decided for step 1, and easy to change
 

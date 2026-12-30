@@ -2,7 +2,7 @@
 
 Para miembros del equipo técnico y administradores. Todo lo que hace la aplicación está también en órdenes `configmagic`. La [guía de la línea de órdenes](../cli.md) da la lista completa.
 
-![Iniciar sesión una vez: aprueba un código en el navegador, ConfigMagic guarda el token y lo añade a las peticiones](../img/diagram-sso.svg)
+![Iniciar sesión una vez: aprueba un código en el navegador, Configmagic guarda el token y lo añade a las peticiones](../img/diagram-sso.svg)
 
 ## Chuleta
 
@@ -20,7 +20,7 @@ configmagic ui                      # la interfaz web propia de Fossil
 
 ## Iniciar sesión en servidores con inicio de sesión único
 
-Algunos servidores están detrás del inicio de sesión del equipo. Fossil a secas no puede pasar; ConfigMagic sí. Para todos los sitios de configmagic.com, una vez:
+Algunos servidores están detrás del inicio de sesión del equipo. Fossil a secas no puede pasar; Configmagic sí. Para todos los sitios de configmagic.com, una vez:
 
 ```bash
 configmagic login
@@ -68,7 +68,7 @@ La administración de usuarios y correos, el despliegue y las copias de segurida
 
 **El token caducó.** Los tokens duran minutos pero se renuevan solos. Si la sesión en sí ha caducado, la orden lo dice e indica que ejecute `configmagic login` otra vez.
 
-**`clone` acaba con «502 Bad Gateway».** La petición no llegó al servidor. ConfigMagic imprime ahora primero la razón real: un nombre que no se resuelve, nada a la escucha, o un servidor sin certificado para ese nombre (a menudo un proyecto que aún no existe en ese servidor).
+**`clone` acaba con «502 Bad Gateway».** La petición no llegó al servidor. Configmagic imprime ahora primero la razón real: un nombre que no se resuelve, nada a la escucha, o un servidor sin certificado para ese nombre (a menudo un proyecto que aún no existe en ese servidor).
 
 **Scripts y comprobaciones.** `configmagic status` y `configmagic diff` no cambian nada y se pueden ejecutar en cualquier sitio sin riesgo. `configmagic log` muestra quién cambió qué y cuándo.
 

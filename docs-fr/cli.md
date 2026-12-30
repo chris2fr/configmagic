@@ -4,7 +4,7 @@
 
 ## Interface graphique
 
-Ce que fait `configmagic` sans argument dépend de la façon dont il est lancé. Avec un double-clic (sous Windows, ou depuis un bureau Linux), il ouvre cette interface et s’arrête quand vous fermez la page. Tapé dans un terminal, il affiche l’aide ; `configmagic help` aussi. Sous macOS, le double-clic ouvre un Terminal, c’est donc l’aide qui s’y affiche : tapez `configmagic gui`, ou utilisez l’application ConfigMagic.
+Ce que fait `configmagic` sans argument dépend de la façon dont il est lancé. Avec un double-clic (sous Windows, ou depuis un bureau Linux), il ouvre cette interface et s’arrête quand vous fermez la page. Tapé dans un terminal, il affiche l’aide ; `configmagic help` aussi. Sous macOS, le double-clic ouvre un Terminal, c’est donc l’aide qui s’y affiche : tapez `configmagic gui`, ou utilisez l’application Configmagic.
 
 ```bash
 configmagic gui

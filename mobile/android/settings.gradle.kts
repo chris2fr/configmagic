@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "ConfigMagic"
+rootProject.name = "Configmagic"
 include(":app")

@@ -1,6 +1,6 @@
 # console: working copies on the server (design, draft)
 
-`console.configmagic.com`: ConfigMagic in a browser, on copies kept on the server. Sign in, open a project, edit, add, rename and delete files, commit. Nothing to install. This is what it does and what it must not do.
+`console.configmagic.com`: Configmagic in a browser, on copies kept on the server. Sign in, open a project, edit, add, rename and delete files, commit. Nothing to install. This is what it does and what it must not do.
 
 ## First version
 
@@ -15,7 +15,7 @@ Out, for now: branches and merging, rollback, settings, remotes, clone from else
 - **Rights are the project's.** The signed-in address must have a Fossil account in that repository with the right to check in (`i`); reading needs `o`. The console checks them itself on every request, because opening a repository file passes by Fossil's own checks. Commits carry that person's login.
 - **A commit reaches the project at once** (the copy's repository is the project's). "Update" brings in what others committed. When an update leaves a conflict, the console shows it and refuses to commit until the markers are gone.
 
-- **Other views of the same project** (v0.2.7): Fossil, the ConfigMagic app, Access, and Admin for its administrators. `--project-url`, `--access-url` and `--admin-url` say where, as `PATTERN=URL` (in the module: `adressesFossil`, `adressesAcces`, `adressesAdmin`). `/<project>` opens the console on that project, and the administration site links there with `--console-url` (`adressesConsole` in the admin module).
+- **Other views of the same project** (v0.2.7): Fossil, the Configmagic app, Access, and Admin for its administrators. `--project-url`, `--access-url` and `--admin-url` say where, as `PATTERN=URL` (in the module: `adressesFossil`, `adressesAcces`, `adressesAdmin`). `/<project>` opens the console on that project, and the administration site links there with `--console-url` (`adressesConsole` in the admin module).
 
 ## What must hold
 

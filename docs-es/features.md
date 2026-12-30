@@ -1,13 +1,13 @@
 # Lo que hace cada parte
 
-ConfigMagic tiene cuatro maneras principales de llegar a un proyecto, y una [extensión de VS Code](start/vscode.md) para quienes trabajan en ese editor. Comparten los mismos proyectos y el mismo historial, pero cada una es buena para cosas distintas.
+Configmagic tiene cuatro maneras principales de llegar a un proyecto, y una [extensión de VS Code](start/vscode.md) para quienes trabajan en ese editor. Comparten los mismos proyectos y el mismo historial, pero cada una es buena para cosas distintas.
 
 ![Cuatro entradas: Fossil nativo, la aplicación de escritorio, el sitio de administración y la aplicación de teléfono llegan al mismo proyecto](img/diagram-ways.svg)
 
 | Parte | Qué es | Dónde funciona |
 |---|---|---|
 | **Fossil nativo** | Las páginas web propias de Fossil (y el programa `fossil`) en el servidor, o en su ordenador con `configmagic ui` | En un navegador |
-| **Escritorio** | La aplicación de escritorio ConfigMagic, y `configmagic gui`, que es la misma ventana en su navegador | En su ordenador |
+| **Escritorio** | La aplicación de escritorio Configmagic, y `configmagic gui`, que es la misma ventana en su navegador | En su ordenador |
 | **Administración** | El sitio de administración (`configmagic serve-admin`, o `configmagic-server`: vea [el programa servidor](admin/server.md)) | En un navegador, pensado también para teléfonos |
 | **Móvil** | La aplicación Android, con sus propias pantallas. La de iPhone no está lista | En su teléfono |
 
@@ -24,7 +24,7 @@ En las tablas, **Sí** significa que lo hace, **En parte** se explica en la nota
 | Editar los archivos de trabajo con sus herramientas | No | Sí (abra la carpeta de trabajo) | No | No |
 | Añadir archivos nuevos al proyecto | Con el programa `fossil` | Sí, aparte de confirmar | No | No |
 | Ver los cambios pendientes y las diferencias exactas | Sí, en el servidor | Sí, en su ordenador | No | No |
-| Confirmar, con la comprobación que rechaza contraseñas y claves | En parte: el programa `fossil` confirma, pero sin la comprobación de ConfigMagic | Sí | No | No |
+| Confirmar, con la comprobación que rechaza contraseñas y claves | En parte: el programa `fossil` confirma, pero sin la comprobación de Configmagic | Sí | No | No |
 | Crear una rama, cambiar, fusionar, deshacer la última fusión; etiquetar una versión | En parte: con el programa `fossil` | Sí | No | No |
 | Volver a una versión anterior, o a la última | Sí | Sí | No | No |
 | Sincronizar con el servidor (también detrás de inicio de sesión único) | En parte: `fossil sync` funciona, pero no tras la puerta de acceso | Sí | No | No |
@@ -49,7 +49,7 @@ En las tablas, **Sí** significa que lo hace, **En parte** se explica en la nota
 | Función | Fossil nativo | Escritorio | Administración | Móvil |
 |---|---|---|---|---|
 | Elegir entre los temas propios de Fossil | Sí | No | No | No |
-| Aplicar el tema de ConfigMagic (francés, inglés, árabe; accesible; diseño para teléfono) | En parte: un administrador de Fossil puede pegar los archivos a mano | Sí | Sí | No |
+| Aplicar el tema de Configmagic (francés, inglés, árabe; accesible; diseño para teléfono) | En parte: un administrador de Fossil puede pegar los archivos a mano | Sí | Sí | No |
 | Ver qué tema y versión tiene un proyecto, y si está al día | No | Sí | Sí | No |
 | Actualizar de una vez todos los temas antiguos (desde la v0.2.6) | No | No | Sí | No |
 | Previsualizar los cambios sin escribir nada | No | Sí | Sí | No |
@@ -79,9 +79,9 @@ En las tablas, **Sí** significa que lo hace, **En parte** se explica en la nota
 | Requiere instalación | No | Sí | No | Sí |
 | Funciona sin red | No (solo `configmagic ui` sobre su copia local) | Sí, salvo sincronizar y cuentas | No | No |
 | Se actualiza solo | No | Avisa cuando hay versión nueva | No | Android: la descarga e instala (v0.3.0) |
-| Inglés, francés y ruso; árabe en el escritorio (v0.3.0); español (v0.4.6) | En parte: el tema de ConfigMagic añade francés y árabe | Sí | Sí, sin árabe | Sí, sin árabe |
-| Claro y oscuro | Sí, con el tema de ConfigMagic | Sí, sigue al sistema o su elección | Sí | Sí, sigue al sistema |
-| Uso con teclado y lectores de pantalla | Sí, con el tema de ConfigMagic (comprobado con herramientas automáticas) | Sí (comprobado con herramientas automáticas y el árbol de accesibilidad de la ventana) | Aún sin comprobar | Aún sin comprobar |
+| Inglés, francés y ruso; árabe en el escritorio (v0.3.0); español (v0.4.6) | En parte: el tema de Configmagic añade francés y árabe | Sí | Sí, sin árabe | Sí, sin árabe |
+| Claro y oscuro | Sí, con el tema de Configmagic | Sí, sigue al sistema o su elección | Sí | Sí, sigue al sistema |
+| Uso con teclado y lectores de pantalla | Sí, con el tema de Configmagic (comprobado con herramientas automáticas) | Sí (comprobado con herramientas automáticas y el árbol de accesibilidad de la ventana) | Aún sin comprobar | Aún sin comprobar |
 | Iniciar sesión con el inicio de sesión único de su equipo | Sí, en el navegador | Sí, con el botón **Mi cuenta** (o la línea de órdenes) | Sí, en el navegador | Sí |
 
 ## Lo que no está demostrado

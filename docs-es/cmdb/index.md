@@ -2,7 +2,7 @@
 
 **Alfa.** Una función especial, aún en definición: lo que registra y cómo puede cambiar.
 
-Una CMDB responde a cuatro preguntas: **¿qué tenemos, quién lo cuida, cómo se conecta y qué se acerca?** ConfigMagic las responde para particulares, profesionales y organizaciones pequeñas, con archivos de texto corrientes guardados en un proyecto, con su historial.
+Una CMDB responde a cuatro preguntas: **¿qué tenemos, quién lo cuida, cómo se conecta y qué se acerca?** Configmagic las responde para particulares, profesionales y organizaciones pequeñas, con archivos de texto corrientes guardados en un proyecto, con su historial.
 
 Necesita la versión 0.2.8 o posterior.
 

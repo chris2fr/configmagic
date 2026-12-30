@@ -17,7 +17,7 @@ The downloads are **not signed yet**: here is [how to install them](#signatures)
 
 ## Installing the unsigned apps { #signatures }
 
-A digital signature tells your computer who made a program. ConfigMagic’s downloads are not all signed yet, so your system warns you or refuses. **Download only from the [releases page](https://github.com/chris2fr/configmagic/releases)**, [check the file](#check-your-download), then:
+A digital signature tells your computer who made a program. Configmagic’s downloads are not all signed yet, so your system warns you or refuses. **Download only from the [releases page](https://github.com/chris2fr/configmagic/releases)**, [check the file](#check-your-download), then:
 
 ### Windows installer or zip
 
@@ -37,18 +37,18 @@ For the command line, this does the same: `xattr -d com.apple.quarantine ~/.loca
 
 ### Android { #android }
 
-ConfigMagic is not in an app store yet, so you install the file yourself and your phone warns you twice. **Use only the file from the [releases page](https://github.com/chris2fr/configmagic/releases/latest)** (or the button above).
+Configmagic is not in an app store yet, so you install the file yourself and your phone warns you twice. **Use only the file from the [releases page](https://github.com/chris2fr/configmagic/releases/latest)** (or the button above).
 
 1. In the phone’s browser, tap the **Android app** button above. When the download ends, tap **Open** (or find `ConfigMagic-android.apk` in **Downloads**).
 2. If Android says your browser may not install apps, tap **Settings**, turn on **Allow from this source**, then go back.
 3. Tap **Install**.
 4. **Google Play Protect** may stop it with **Harmful app blocked** (or *Unsafe app blocked*). Do **not** press **OK**, which cancels: tap **More details**, then **Install anyway**.
 5. Some phones add their own check. On Xiaomi (**Mi Protect**, *risky app, risky installation source*), tap **Scan**; when it finds no risk, tap **Open**.
-6. In ConfigMagic, tap **Log in to Hub**, or just open a public project.
+6. In Configmagic, tap **Log in to Hub**, or just open a public project.
 
-**Why the warnings?** The phone does not know the developer, since the app does not come from the Play Store. It is signed with ConfigMagic’s own key.
+**Why the warnings?** The phone does not know the developer, since the app does not come from the Play Store. It is signed with Configmagic’s own key.
 
-**Updating:** the app offers new versions itself; Android asks you to confirm, and may warn again. If it says the app cannot be installed over the one you have, uninstall ConfigMagic, install again and sign in again.
+**Updating:** the app offers new versions itself; Android asks you to confirm, and may warn again. If it says the app cannot be installed over the one you have, uninstall Configmagic, install again and sign in again.
 
 ### Linux
 
@@ -91,7 +91,7 @@ mkdir -p ~/ConfigMagic-install && tar -xzf ConfigMagic-linux-amd64.tar.gz -C ~/C
 cd ~/ConfigMagic-install && ./install.sh
 ```
 
-It puts the program (`~/.local/bin/ConfigMagic`, capital letters, which is the name Wayland knows the window by), the `configmagic` command (`~/.local/bin/configmagic`, lower case), the cat icon (SVG and PNG), and the menu entry under `~/.local`, refreshes the icon cache, and opens `configmagic://` links in the app. The script asks whether to install just for you or for all users (`./install.sh --me` or `./install.sh --all-users` to say it beforehand; for all users the files go under `/usr/local`). Look for ConfigMagic in your application menu; if an old icon still shows after an upgrade, sign out and in again. On Manjaro/Arch install `webkit2gtk-4.1` first (`sudo pacman -S webkit2gtk-4.1`). **KDE Plasma or GNOME on Wayland showing a generic icon?** The window icon comes from the menu entry that matches the application id the program announces. The script installs the entry as `ConfigMagic.desktop`, named after that id, removes the older lowercase one, and rebuilds KDE's menu cache. If it still shows a generic icon, run the installer again, start ConfigMagic, and open KDE's *KWin Debug Console* (`qdbus6 org.kde.KWin /KWin org.kde.KWin.showDebugConsole`): under *Windows*, click the ConfigMagic window and tell us the `Desktop file name` it shows. To remove it, run the `rm` command the script prints at the end.
+It puts the program (`~/.local/bin/ConfigMagic`, capital letters, which is the name Wayland knows the window by), the `configmagic` command (`~/.local/bin/configmagic`, lower case), the cat icon (SVG and PNG), and the menu entry under `~/.local`, refreshes the icon cache, and opens `configmagic://` links in the app. The script asks whether to install just for you or for all users (`./install.sh --me` or `./install.sh --all-users` to say it beforehand; for all users the files go under `/usr/local`). Look for Configmagic in your application menu; if an old icon still shows after an upgrade, sign out and in again. On Manjaro/Arch install `webkit2gtk-4.1` first (`sudo pacman -S webkit2gtk-4.1`). **KDE Plasma or GNOME on Wayland showing a generic icon?** The window icon comes from the menu entry that matches the application id the program announces. The script installs the entry as `ConfigMagic.desktop`, named after that id, removes the older lowercase one, and rebuilds KDE's menu cache. If it still shows a generic icon, run the installer again, start Configmagic, and open KDE's *KWin Debug Console* (`qdbus6 org.kde.KWin /KWin org.kde.KWin.showDebugConsole`): under *Windows*, click the Configmagic window and tell us the `Desktop file name` it shows. To remove it, run the `rm` command the script prints at the end.
 
 **The command line only.** Download `configmagic-linux-amd64` (or `-arm64`) and put it on your `PATH` under the name `configmagic`:
 
@@ -106,15 +106,15 @@ The Linux app needs WebKitGTK 4.1 (Ubuntu 24.04 or later, Fedora, Arch). To buil
 
 ## Windows
 
-**Installer** (from v0.2.0): run `ConfigMagic-windows-amd64-setup.exe`. It installs for your account only (no administrator rights), adds ConfigMagic to the Start menu (and the desktop if you keep that box ticked), opens `configmagic://` links in the app, and can be removed from *Settings → Apps*; your projects and settings stay. It also installs the command line program and, if you keep that box ticked, adds it to your `PATH`: open a new terminal and type `configmagic`.
+**Installer** (from v0.2.0): run `ConfigMagic-windows-amd64-setup.exe`. It installs for your account only (no administrator rights), adds Configmagic to the Start menu (and the desktop if you keep that box ticked), opens `configmagic://` links in the app, and can be removed from *Settings → Apps*; your projects and settings stay. It also installs the command line program and, if you keep that box ticked, adds it to your `PATH`: open a new terminal and type `configmagic`.
 
 **Without installing:** unzip `ConfigMagic-windows-amd64.zip` and run `ConfigMagic.exe`.
 
 ### Smart App Control
 
-If Windows 11 says **Smart App Control blocked an app that may be unsafe**, there is no *Run anyway*: it refuses every unsigned program. Signing is being set up. Meanwhile the zip, `winget` (ConfigMagic is not published there) and building from the sources do **not** help, since the program is just as unsigned. What you can do:
+If Windows 11 says **Smart App Control blocked an app that may be unsafe**, there is no *Run anyway*: it refuses every unsigned program. Signing is being set up. Meanwhile the zip, `winget` (Configmagic is not published there) and building from the sources do **not** help, since the program is just as unsigned. What you can do:
 
-- **Use ConfigMagic in Linux on the same computer** ([WSL](https://learn.microsoft.com/windows/wsl/install)): in the Linux terminal, install with the line under [Linux](#linux), then run `configmagic gui` and open the address it prints in your Windows browser. We have not tried this on a computer with Smart App Control on.
+- **Use Configmagic in Linux on the same computer** ([WSL](https://learn.microsoft.com/windows/wsl/install)): in the Linux terminal, install with the line under [Linux](#linux), then run `configmagic gui` and open the address it prints in your Windows browser. We have not tried this on a computer with Smart App Control on.
 - **Use your phone** ([Android app](start/phone.md)) or the project's pages on the server, in any browser.
 - **Turn Smart App Control off** (*Windows Security → App & browser control → Smart App Control*). This lowers your computer's protection for every program, and on some versions of Windows it cannot be turned back on without reinstalling: we do not recommend it.
 

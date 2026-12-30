@@ -1,6 +1,6 @@
 # Crear un proyecto
 
-En la aplicación ConfigMagic: **Nuevo proyecto**, dele un nombre y elija en **Empezar con**:
+En la aplicación Configmagic: **Nuevo proyecto**, dele un nombre y elija en **Empezar con**:
 
 | Plantilla | Para | Aporta |
 |---|---|---|

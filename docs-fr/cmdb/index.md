@@ -2,7 +2,7 @@
 
 **Alpha.** Une fonction particulière, encore en cours de mise au point : ce qu’elle garde, et comment, peut changer.
 
-Une CMDB répond à quatre questions : **qu’avons-nous, qui s’en occupe, comment les choses sont-elles liées, et qu’est-ce qui arrive ?** ConfigMagic y répond pour les particuliers, les professionnels et les petites organisations, avec des fichiers texte gardés dans un projet, avec leur historique.
+Une CMDB répond à quatre questions : **qu’avons-nous, qui s’en occupe, comment les choses sont-elles liées, et qu’est-ce qui arrive ?** Configmagic y répond pour les particuliers, les professionnels et les petites organisations, avec des fichiers texte gardés dans un projet, avec leur historique.
 
 Il faut la version 0.2.8 ou plus récente.
 

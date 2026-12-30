@@ -118,5 +118,5 @@ func PageFor(r *http.Request, lang, title, body string, who Account) string {
 	}
 	page := Page(r.Host, r.URL.Path, lang, title, body)
 	page = strings.Replace(page, "</style>", toolsCSS+"</style>", 1)
-	return ToFooter(strings.Replace(page, "ConfigMagic</a></div>", "ConfigMagic</a>"+tools(r, lang, who)+"</div>", 1))
+	return ToFooter(strings.Replace(page, "Configmagic</a></div>", "Configmagic</a>"+tools(r, lang, who)+"</div>", 1))
 }

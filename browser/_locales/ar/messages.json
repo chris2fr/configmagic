@@ -1,12 +1,12 @@
 {
  "name": {
-  "message": "ConfigMagic"
+  "message": "Configmagic"
  },
  "description": {
-  "message": "انتقل من صفحة مشروع ConfigMagic إلى تذاكره وويكيه وملفاته وغيرها، أو افتحه في تطبيق ConfigMagic."
+  "message": "انتقل من صفحة مشروع Configmagic إلى تذاكره وويكيه وملفاته وغيرها، أو افتحه في تطبيق Configmagic."
  },
  "openApp": {
-  "message": "افتح في تطبيق ConfigMagic"
+  "message": "افتح في تطبيق Configmagic"
  },
  "home": {
   "message": "الرئيسية"
@@ -45,7 +45,7 @@
   "message": "الإدارة"
  },
  "noProject": {
-  "message": "هذه الصفحة ليست مشروع ConfigMagic."
+  "message": "هذه الصفحة ليست مشروع Configmagic."
  },
  "projectName": {
   "message": "اسم المشروع"

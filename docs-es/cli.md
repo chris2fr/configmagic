@@ -4,7 +4,7 @@
 
 ## Interfaz gráfica
 
-Ejecutar `configmagic` sin argumentos depende de cómo se haya iniciado. Con doble clic (en Windows, o desde un escritorio Linux) abre esta interfaz y termina al cerrar la página. Escrito en un terminal, imprime la ayuda; también `configmagic help`. En macOS un doble clic abre un Terminal, así que muestra la ayuda: escriba `configmagic gui`, o use la aplicación ConfigMagic.
+Ejecutar `configmagic` sin argumentos depende de cómo se haya iniciado. Con doble clic (en Windows, o desde un escritorio Linux) abre esta interfaz y termina al cerrar la página. Escrito en un terminal, imprime la ayuda; también `configmagic help`. En macOS un doble clic abre un Terminal, así que muestra la ayuda: escriba `configmagic gui`, o use la aplicación Configmagic.
 
 ```bash
 configmagic gui

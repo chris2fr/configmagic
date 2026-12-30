@@ -151,11 +151,11 @@
       if (p.op === 'myrequests') return must('request/mine');
       if (p.op === 'askaccess') return must('request', null, { project: p.body.project, message: p.body.message, service: '' });
       if (p.op === 'asknew') return must('request/new-project', null, { name: p.body.name, description: p.body.description, visibility: p.body.visibility });
-      throw new Error('this needs ConfigMagic on your computer');
+      throw new Error('this needs Configmagic on your computer');
     },
     admin: async p => {
       const what = { whoami: 'whoami', 'email-add': 'emails/add', create: 'users/create' }[p.op];
-      if (!what) throw new Error('this needs ConfigMagic on your computer');
+      if (!what) throw new Error('this needs Configmagic on your computer');
       const { status, data } = p.op === 'whoami' ? await api(what) : await api(what, null, { project: p.project, email: p.email, caps: p.caps });
       if (status !== 200) throw new Error(data.error || 'the server refused the request');
       return data;
@@ -164,7 +164,7 @@
       const c = p.body, what = c.what;
       const { status, data } = c.body ? await api('repo/' + what, null, { ...c.body, project: p.server }) : await api('repo/' + what, { ...c.params, project: p.server });
       if (status === 401) return { signin: location.origin + '/admin/' };
-      if (status !== 200) throw new Error(data.error || (status === 404 ? 'the server does not have this yet: it needs a newer ConfigMagic' : 'the server refused the request'));
+      if (status !== 200) throw new Error(data.error || (status === 404 ? 'the server does not have this yet: it needs a newer Configmagic' : 'the server refused the request'));
       return data;
     },
   };

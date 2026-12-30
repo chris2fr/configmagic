@@ -1,6 +1,6 @@
 package core
 
-// What "connect to a server" starts with, when nothing is stored yet: the public ConfigMagic
+// What "connect to a server" starts with, when nothing is stored yet: the public Configmagic
 // server, the login service its people use and the public client the apps sign in with. They
 // are only suggestions: the person can change every one of them, and a server already signed
 // in to keeps its own. A build can replace them (or empty them, for no suggestion at all):

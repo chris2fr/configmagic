@@ -1,4 +1,4 @@
-# ConfigMagic in eight situations (December 2026)
+# Configmagic in eight situations (December 2026)
 
 The [first report](user-review-2026-12.md) went screen by screen, person by person. This one follows a whole situation from its beginning to its end, because most of what goes wrong is *between* two screens. Test machine, test projects, code of 22 December 2026.
 

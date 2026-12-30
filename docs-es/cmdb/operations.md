@@ -17,4 +17,4 @@ Las fichas se enlazan **por el nombre**: un incidente nombra su problema, un pro
 
 **¿Ticket o ficha?** Un ticket para el trabajo en curso y las preguntas; una ficha para lo que querrá volver a leer.
 
-**Nota:** «Agreed by» es lo que alguien escribió, y el historial muestra quién y cuándo. ConfigMagic no exige una segunda persona.
+**Nota:** «Agreed by» es lo que alguien escribió, y el historial muestra quién y cuándo. Configmagic no exige una segunda persona.

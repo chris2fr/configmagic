@@ -17,7 +17,7 @@ import (
 	"github.com/chris2fr/configmagic/web"
 )
 
-// ConfigMagic Hub: every part of the server behind one address. The front door answers at the
+// Configmagic Hub: every part of the server behind one address. The front door answers at the
 // root (the list of projects) and Fossil itself at /f/<project>/; the administration site,
 // with the requests for access, is under /admin/ (one project: /admin/p/<project>, asking:
 // /hub/app/access/); the console, where it is turned on, at /app/<project>/console. One sign-in
@@ -283,7 +283,7 @@ func appManifest() []byte {
 		icon = string(m[1])
 	}
 	b, _ := json.Marshal(map[string]any{
-		"name": "ConfigMagic", "short_name": "ConfigMagic", "start_url": "/hub/app/", "scope": "/",
+		"name": "Configmagic", "short_name": "Configmagic", "start_url": "/hub/app/", "scope": "/",
 		"display": "standalone", "theme_color": "#2e1f7a", "background_color": "#2e1f7a",
 		"icons": []map[string]string{{"src": icon, "sizes": "any", "type": "image/svg+xml"}},
 	})
@@ -366,7 +366,7 @@ func (s *Server) mayUseAdminPage(w http.ResponseWriter, r *http.Request, email, 
 // hubViews are the views of Hub Admin, each at /hub/admin/<view>/.
 var hubViews = map[string]bool{"requests": true, "access": true, "settings": true}
 
-// mayUseHubAdmin keeps Hub Admin to the administrators of ConfigMagic: the others are sent
+// mayUseHubAdmin keeps Hub Admin to the administrators of Configmagic: the others are sent
 // to what they do administer.
 func (s *Server) mayUseHubAdmin(w http.ResponseWriter, r *http.Request, email, rest string) bool {
 	if v := strings.Trim(rest, "/"); v != "" && !hubViews[v] {
@@ -422,9 +422,9 @@ func (s *Server) frameRequestPage(w http.ResponseWriter, r *http.Request, page *
 		return
 	}
 	doc = doc[:from] + top + "<main>\n" + s.hubMenu(seen.URL.Path, email, lang) + doc[to+len("<main>"):]
-	doc = strings.Replace(doc, `"ConfigMagic "+d.version`, `"configmagic-hub "+d.version`, 1) // as the other pages of the Hub say it
+	doc = strings.Replace(doc, `"Configmagic "+d.version`, `"configmagic-hub "+d.version`, 1) // as the other pages of the Hub say it
 	if from, to := strings.Index(doc, "<script>function sites()"), strings.Index(doc, "</main><footer"); from >= 0 && to > from {
-		doc = doc[:from] + `</main><footer class="cm-bar cm-foot"><nav aria-label="ConfigMagic">` + pagestyle.Sites(lang, r.Host, seen.URL.Path) + "</nav></footer></body></html>\n"
+		doc = doc[:from] + `</main><footer class="cm-bar cm-foot"><nav aria-label="Configmagic">` + pagestyle.Sites(lang, r.Host, seen.URL.Path) + "</nav></footer></body></html>\n"
 	}
 	doc = pagestyle.ToFooter(strings.Replace(doc, "</head>", style+"</head>", 1))
 	page.body.Reset()

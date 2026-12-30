@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-// ServerInfo is what a ConfigMagic server says about itself at /.well-known/configmagic.
+// ServerInfo is what a Configmagic server says about itself at /.well-known/configmagic.
 type ServerInfo struct {
 	Name          string   `json:"name"`
 	Server        string   `json:"server"`
@@ -33,7 +33,7 @@ type SignIn struct {
 	ClientID string `json:"client_id,omitempty"`
 }
 
-// Discover asks a server who it is. A site that is not a ConfigMagic server (a plain Fossil
+// Discover asks a server who it is. A site that is not a Configmagic server (a plain Fossil
 // server, a web page) answers with an error that says so; it is no reason to stop using it
 // by its address. Every address in the answer must be a plain https one (http on this
 // machine), or it is dropped.
@@ -55,11 +55,11 @@ func Discover(base string) (*ServerInfo, error) {
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != 200 {
-		return nil, fmt.Errorf("%s does not say it is a ConfigMagic server (it answered %d); it can still be used by its address", origin.Host, resp.StatusCode)
+		return nil, fmt.Errorf("%s does not say it is a Configmagic server (it answered %d); it can still be used by its address", origin.Host, resp.StatusCode)
 	}
 	var si ServerInfo
 	if err := json.NewDecoder(io.LimitReader(resp.Body, 64<<10)).Decode(&si); err != nil || si.Server != "configmagic-server" {
-		return nil, fmt.Errorf("%s does not say it is a ConfigMagic server; it can still be used by its address", origin.Host)
+		return nil, fmt.Errorf("%s does not say it is a Configmagic server; it can still be used by its address", origin.Host)
 	}
 	// it must be on the server itself: the app gets its token from there
 	if a, err := url.Parse(si.AppSignIn); err != nil || a.Host != origin.Host || a.Scheme != origin.Scheme || a.RawQuery != "" || a.User != nil || !strings.HasSuffix(a.Path, "/connect") {
@@ -72,7 +72,7 @@ func Discover(base string) (*ServerInfo, error) {
 		}
 	}
 	if !ok {
-		return nil, fmt.Errorf("this server speaks version(s) %s of the ConfigMagic interface and this program speaks 1: update one of them", strings.Join(si.API, ", "))
+		return nil, fmt.Errorf("this server speaks version(s) %s of the Configmagic interface and this program speaks 1: update one of them", strings.Join(si.API, ", "))
 	}
 	if len(si.Name) > 100 || len(si.Version) > 50 {
 		return nil, errors.New("the server's answer is not valid")

@@ -328,7 +328,7 @@ func (a *App) SetPrefs(opener, workRoot, fossilPath, hubDomain string, syncMinut
 	return guiserver.PrefsView(), err
 }
 
-// OpenURL opens a link in the default browser. Only ConfigMagic's own sites, its
+// OpenURL opens a link in the default browser. Only Configmagic's own sites, its
 // repository and the administration site set in Settings are allowed; the page cannot open arbitrary addresses.
 func (a *App) OpenURL(u string) error {
 	admin, err := core.AdminSite()
@@ -342,7 +342,7 @@ func (a *App) OpenURL(u string) error {
 	return nil
 }
 
-// mayOpen is whether the page may send u to the person's browser: ConfigMagic's own sites, and
+// mayOpen is whether the page may send u to the person's browser: Configmagic's own sites, and
 // those of the Hub set in Settings (admin is its administration site).
 // OpenLink opens a link somebody wrote in a page, a post, a ticket or the chat and the person
 // touched: the system's browser, or whatever program answers to that kind of address. The page

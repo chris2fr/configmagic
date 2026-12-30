@@ -3,7 +3,7 @@
 Every screen of the desktop app, and the tabs inside each. The same screens open in a browser with `configmagic gui`. How to use them: [Work with files](start/app.md).
 
 ```text
-ConfigMagic
+Configmagic
 │
 ├── Start screen (buttons)
 │   ├── Start screen ............... click the logo, recent projects
@@ -13,7 +13,7 @@ ConfigMagic
 │   │   ├── [Protected]      once signed in · Ask for a new project · Clone by address
 │   │   └── [Private]        once signed in · Ask for a new project · Clone by address
 │   ├── Log in to Hub ................ only while not signed in
-│   ├── ⚙ (top right) ConfigMagic Settings
+│   ├── ⚙ (top right) Configmagic Settings
 │   │   ├── [Local System-Wide Settings]  language, theme, folders, file manager,
 │   │   │                                 sync interval, updates, CMDB, Orders, Fossil
 │   │   └── [Hub-Wide Settings]           open the Hub’s administration,
@@ -24,7 +24,7 @@ ConfigMagic
 ├── An open project
 │   │
 │   ├── Project start screen, top bar
-│   │   ├── ← ConfigMagic
+│   │   ├── ← Configmagic
 │   │   ├── Tickets · Wiki · Forum · Chat · Downloads · Files · History · Branches · Tags
 │   │   ├── Chat (Remote only) · CMDB (Local only, alpha)
 │   │   └── Top right: gear, Sync icon (then asks about auto-sync)

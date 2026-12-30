@@ -92,7 +92,7 @@ func answerMail(from string, r accessRequest, accepted bool, projectURL string, 
 	} else {
 		fmt.Fprintf(&body, "Your request for access to the project %s was not accepted. To know why, ask the person who runs it.\nVotre demande d'accès au projet %s n'a pas été acceptée. Pour en connaître la raison, adressez-vous à la personne qui s'en occupe.\n", r.Project, r.Project)
 	}
-	return mailMessage(from, r.Email, "ConfigMagic: "+subject+" – "+r.Project, body.Bytes(), now)
+	return mailMessage(from, r.Email, "Configmagic: "+subject+" – "+r.Project, body.Bytes(), now)
 }
 
 // mailMessage puts a plain text into a message. Nothing a person typed goes in a header.
@@ -117,7 +117,7 @@ func requestMail(from, to string, r accessRequest, adminURL string, now time.Tim
 	if adminURL != "" {
 		fmt.Fprintf(&body, "Accept or refuse / Accepter ou refuser : %s\n", adminURL)
 	}
-	return mailMessage(from, to, "ConfigMagic: access request / demande d'accès – "+r.Project, body.Bytes(), now)
+	return mailMessage(from, to, "Configmagic: access request / demande d'accès – "+r.Project, body.Bytes(), now)
 }
 
 // send delivers one message, over TLS unless the mail server is this machine.

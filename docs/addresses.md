@@ -4,7 +4,7 @@ Every address on the Hub says **where** first (the Hub itself, or one project), 
 
 ```text
 /                         → /hub/
-/www/                     the website: presents ConfigMagic
+/www/                     the website: presents Configmagic
 /hub/                     the Hub’s home
 /hub/app/                 the list of projects, the only one
 /hub/app/public/          … protected/  private/

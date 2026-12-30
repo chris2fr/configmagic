@@ -12,7 +12,7 @@ Un projet répond à une question pour la personne suivante : **« c'est quoi, c
 | `SSH vers le serveur : clé dans le coffre, entrée « ops-key ».` | Une clé privée collée |
 | `Jeton d'API : créé dans le tableau de bord du fournisseur, Réglages → API ; responsable Sam.` | Le jeton |
 
-ConfigMagic recherche les identifiants et refuse d'enregistrer un texte qui y ressemble. S'il se plaint d'une chose sans danger, reformulez ; ne passez outre que si vous êtes certain.
+Configmagic recherche les identifiants et refuse d'enregistrer un texte qui y ressemble. S'il se plaint d'une chose sans danger, reformulez ; ne passez outre que si vous êtes certain.
 
 ## Une organisation conseillée
 
@@ -51,7 +51,7 @@ Vous pouvez la changer, mais une habitude commune rend les projets lisibles par 
 
 ## Scénarios
 
-**J'ai trouvé un mot de passe dans un fichier.** Ne le laissez pas là et ne le validez pas. Changez d'abord le mot de passe (considérez-le comme exposé), puis remplacez-le dans le fichier par l'endroit où le nouveau est gardé : « vault: kv/prod/db, demander l'accès à l'équipe plateforme ». ConfigMagic refuse les validations qui ressemblent à des secrets, vous serez donc arrêté avant l'enregistrement.
+**J'ai trouvé un mot de passe dans un fichier.** Ne le laissez pas là et ne le validez pas. Changez d'abord le mot de passe (considérez-le comme exposé), puis remplacez-le dans le fichier par l'endroit où le nouveau est gardé : « vault: kv/prod/db, demander l'accès à l'équipe plateforme ». Configmagic refuse les validations qui ressemblent à des secrets, vous serez donc arrêté avant l'enregistrement.
 
 **Où va un mode opératoire ?** Dans le wiki, une page par tâche (« renouveler le certificat TLS »), avec le *pourquoi* avant le *comment*. Faites un lien depuis la page du serveur pour que la personne qui arrive sur le serveur trouve le mode opératoire.
 
@@ -67,7 +67,7 @@ Pour vos ordinateurs, ceux d’une famille ou d’une petite organisation : comm
 2. Le même écran **CMDB** les liste tous, le renouvellement ou la fin de garantie la plus proche en premier. Les dates dépassées sont en rouge. Écrivez les dates ainsi : `2027-03-31`.
 3. Pour un tableur, dans le dossier du projet : `configmagic inventory --csv > inventaire.csv`.
 
-**Les mots de passe restent dans votre gestionnaire.** Écrivez seulement où chacun est gardé : l’outil, le coffre ou le dossier, qui y a accès, et quoi faire si l’accès est perdu. ConfigMagic refuse ce qu’il reconnaît comme un mot de passe ou une clé, pas tout.
+**Les mots de passe restent dans votre gestionnaire.** Écrivez seulement où chacun est gardé : l’outil, le coffre ou le dossier, qui y a accès, et quoi faire si l’accès est perdu. Configmagic refuse ce qu’il reconnaît comme un mot de passe ou une clé, pas tout.
 
 Rien ne vous envoie de rappel : ouvrez l’écran CMDB, ou la liste, une fois par mois.
 
@@ -77,7 +77,7 @@ Commencez un projet avec **Exploitation informatique**. Son wiki dit comment cha
 
 - La date **Prévu le** d’une fiche reste dans la liste tant que son **État** ne commence pas par Fait, Terminé, Clos, Annulé ou Refusé.
 - Les tickets servent au travail du jour et à la discussion ; la fiche, à ce que vous voudrez relire.
-- Ce sont des pages et des fichiers à remplir. ConfigMagic n’impose pas d’accord, n’envoie pas d’alerte et ne mesure pas les délais.
+- Ce sont des pages et des fichiers à remplir. Configmagic n’impose pas d’accord, n’envoie pas d’alerte et ne mesure pas les délais.
 
 ## Commandes
 

@@ -2,7 +2,7 @@
 
 Algunos servidores Fossil, como `terrafrik.configmagic.com`, están detrás de un proxy de acceso (oauth2-proxy con Keycloak). `fossil clone` a secas no puede pasar, porque Fossil no sabe iniciar sesión con OpenID Connect. `configmagic` sí: inicia la sesión por usted y habla con el servidor a través de un pequeño proxy local que añade su token.
 
-![Iniciar sesión una vez: aprueba un código en el navegador, ConfigMagic guarda el token y lo añade a las peticiones](img/diagram-sso.svg)
+![Iniciar sesión una vez: aprueba un código en el navegador, Configmagic guarda el token y lo añade a las peticiones](img/diagram-sso.svg)
 
 ## Uso
 
@@ -23,7 +23,7 @@ Si la página dice **«You are already authenticated as different user … Pleas
 
 La aplicación de escritorio y la interfaz del navegador tienen un gran botón **Iniciar sesión en el Hub** en la pantalla de inicio. Púlselo: la aplicación abre la página de aprobación en su navegador, muestra el código, el tiempo restante y el mismo consejo, y **Cancelar el inicio de sesión** lo detiene. Para otro servidor, abra **Otro servidor** e indique su dirección, el servicio de inicio de sesión (emisor) y el nombre de cliente; los demás servidores se listan allí, con **Cerrar sesión**. Si un servidor pide su propia contraseña de Fossil, escríbala en la pestaña **Remoto** del proyecto, en **Este proyecto necesita su propia contraseña** (equivale a `--fossil-user` y la pregunta de contraseña). Un acceso hecho en la aplicación y uno hecho con `configmagic login` son el mismo.
 
-Si `clone` o `sync` acaban con **«502 Bad Gateway»**, la petición no llegó al servidor: el relé local de ConfigMagic no pudo conectar. Ahora imprime antes la razón real en su terminal, por ejemplo «could not reach host: … (el servidor respondió mal al saludo seguro: quizá no tiene sitio o certificado para ese nombre)». Compruebe la dirección; un proyecto que no existe en ese servidor da este tipo de error.
+Si `clone` o `sync` acaban con **«502 Bad Gateway»**, la petición no llegó al servidor: el relé local de Configmagic no pudo conectar. Ahora imprime antes la razón real en su terminal, por ejemplo «could not reach host: … (el servidor respondió mal al saludo seguro: quizá no tiene sitio o certificado para ese nombre)». Compruebe la dirección; un proyecto que no existe en ese servidor da este tipo de error.
 
 Después, nada cambia en su forma de trabajar:
 

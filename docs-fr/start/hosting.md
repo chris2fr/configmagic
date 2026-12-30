@@ -1,6 +1,6 @@
 # Héberger un projet
 
-Pour la personne qui gère le serveur. Un projet hébergé est un fichier de dépôt Fossil servi à sa propre adresse, par exemple `https://sviatlana.configmagic.com/`. On l'ouvre dans un navigateur et on synchronise avec l'application ConfigMagic.
+Pour la personne qui gère le serveur. Un projet hébergé est un fichier de dépôt Fossil servi à sa propre adresse, par exemple `https://sviatlana.configmagic.com/`. On l'ouvre dans un navigateur et on synchronise avec l'application Configmagic.
 
 ![Un administrateur passe la passerelle jusqu'au site d'administration, qui ajoute les e-mails, crée les comptes et journalise chaque changement](../img/diagram-access.fr.svg)
 
@@ -53,7 +53,7 @@ La page `/fileedit` de Fossil permet à qui peut valider de modifier un fichier 
 fossil settings fileedit-glob '*.md,*.wiki,*.txt' -R /var/fossil/<projet>.fossil
 ```
 
-Une modification web ne passe pas par l’application ConfigMagic : placez la vérification des secrets devant Fossil **avant** d’activer ceci. La porte d’entrée de ConfigMagic l’a déjà ; devant votre propre serveur Fossil, lancez :
+Une modification web ne passe pas par l’application Configmagic : placez la vérification des secrets devant Fossil **avant** d’activer ceci. La porte d’entrée de Configmagic l’a déjà ; devant votre propre serveur Fossil, lancez :
 
 ```bash
 configmagic-server guard --upstream http://127.0.0.1:<port> --listen 127.0.0.1:8096

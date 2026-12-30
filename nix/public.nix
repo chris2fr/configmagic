@@ -9,7 +9,7 @@ self: {
   lib,
   ...
 }: let
-  configmagicSrc = cfg.sources; # sources ConfigMagic (services/)
+  configmagicSrc = cfg.sources; # sources Configmagic (services/)
   cfg = config.services.configmagic.public;
   etat = "/var/lib/fossil-public";
   depots = "${etat}/depots";
@@ -61,7 +61,7 @@ in {
       type = lib.types.either lib.types.path lib.types.package;
       default = self;
       defaultText = lib.literalExpression "ce flake";
-      description = "Sources ConfigMagic (contient services/).";
+      description = "Sources Configmagic (contient services/).";
     };
     enable = lib.mkEnableOption "dépôts Fossil publics en lecture seule, sans connexion (copies)";
     hostname = lib.mkOption {

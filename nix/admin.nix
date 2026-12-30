@@ -1,4 +1,4 @@
-# Site d'administration ConfigMagic (`configmagic serve-admin`): Caddy (TLS) -> nginx dédié (auth_request) -> serve-admin; oauth2-proxy dédié avec liste d'accès au site.
+# Site d'administration Configmagic (`configmagic serve-admin`): Caddy (TLS) -> nginx dédié (auth_request) -> serve-admin; oauth2-proxy dédié avec liste d'accès au site.
 # serve-admin ne fait confiance qu'à X-Forwarded-Email, que nginx écrase TOUJOURS avec l'adresse vérifiée par oauth2-proxy; il n'écoute que sur 127.0.0.1.
 # Aucune valeur d'un serveur n'est écrite ici: noms, ports, dossiers et fournisseur d'identité sont des options.
 # Mise en route (hors dépôt): client confidentiel chez le fournisseur d'identité (retour https://<hostname>/oauth2/callback); <dossierConfig>/oauth2-proxy-admin.env
@@ -60,7 +60,7 @@ self: {
           return 302 https://${cfg.hostname}/oauth2/sign_out?rd=${lib.escapeURL "${cfg.issuerUrl}/protocol/openid-connect/logout"};
         }
         location @connexion {
-          # un client (application ConfigMagic, jeton porteur refusé) reçoit un 401 net, pas une redirection vers la page de connexion
+          # un client (application Configmagic, jeton porteur refusé) reçoit un 401 net, pas une redirection vers la page de connexion
           if ($http_authorization != "") { return 401; }
           return 302 https://${cfg.hostname}/oauth2/start?rd=https://${cfg.hostname}$request_uri;
         }
@@ -80,7 +80,7 @@ in {
   imports = [./jetons.nix];
 
   options.services.configmagic.admin = {
-    enable = lib.mkEnableOption "site d'administration ConfigMagic (configmagic serve-admin)";
+    enable = lib.mkEnableOption "site d'administration Configmagic (configmagic serve-admin)";
     adressesProjets = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [];
@@ -99,7 +99,7 @@ in {
       type = lib.types.either lib.types.path lib.types.package;
       default = self;
       defaultText = lib.literalExpression "ce flake";
-      description = "Sources ConfigMagic à construire.";
+      description = "Sources Configmagic à construire.";
     };
     version = lib.mkOption {
       type = lib.types.str;
@@ -120,7 +120,7 @@ in {
     jetonsSync = lib.mkOption {
       type = lib.types.bool;
       default = false;
-      description = "Jetons de synchronisation (autosync de Fossil autonome, ConfigMagic v0.1.17): serve-admin lit un fichier de configuration avec les sources `header` (comme avant) et `token` (fichier /var/lib/configmagic-admin/jetons.json, créé par le serveur en 0600), et expose /api/tokens/* et /auth/check. À combiner avec authJetons du module des accès Fossil.";
+      description = "Jetons de synchronisation (autosync de Fossil autonome, Configmagic v0.1.17): serve-admin lit un fichier de configuration avec les sources `header` (comme avant) et `token` (fichier /var/lib/configmagic-admin/jetons.json, créé par le serveur en 0600), et expose /api/tokens/* et /auth/check. À combiner avec authJetons du module des accès Fossil.";
     };
     audiencesJetons = lib.mkOption {
       type = lib.types.listOf lib.types.str;
@@ -189,7 +189,7 @@ in {
     ];
 
     systemd.services.configmagic-admin = {
-      description = "Site d'administration ConfigMagic (127.0.0.1:${toString cfg.portAdmin})";
+      description = "Site d'administration Configmagic (127.0.0.1:${toString cfg.portAdmin})";
       after = ["network.target"] ++ lib.optional partages "configmagic-jetons.service";
       requires = lib.optional partages "configmagic-jetons.service";
       wantedBy = ["multi-user.target"];
@@ -228,7 +228,7 @@ in {
     };
 
     systemd.services.configmagic-admin-front = {
-      description = "nginx devant le site d'administration ConfigMagic (${cfg.hostname}): connexion SSO puis proxy";
+      description = "nginx devant le site d'administration Configmagic (${cfg.hostname}): connexion SSO puis proxy";
       after = ["configmagic-admin.service" "configmagic-admin-sso.service"];
       wantedBy = ["multi-user.target"];
       serviceConfig = {
@@ -245,7 +245,7 @@ in {
     };
 
     systemd.services.configmagic-admin-sso = {
-      description = "oauth2-proxy (connexion Keycloak) devant le site d'administration ConfigMagic ${cfg.hostname}";
+      description = "oauth2-proxy (connexion Keycloak) devant le site d'administration Configmagic ${cfg.hostname}";
       after = ["network-online.target" "caddy.service"];
       wants = ["network-online.target"];
       wantedBy = ["multi-user.target"];

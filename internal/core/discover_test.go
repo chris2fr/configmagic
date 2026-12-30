@@ -30,9 +30,9 @@ func TestDiscover(t *testing.T) {
 		si.RequestAccess != "" || si.Projects != srv.URL+"/api/projects" {
 		t.Errorf("%+v", si)
 	}
-	// not a ConfigMagic server / wrong version / bad address
+	// not a Configmagic server / wrong version / bad address
 	body = `{"server":"nginx"}`
-	if _, err := Discover(srv.URL); err == nil || !strings.Contains(err.Error(), "does not say it is a ConfigMagic server") {
+	if _, err := Discover(srv.URL); err == nil || !strings.Contains(err.Error(), "does not say it is a Configmagic server") {
 		t.Errorf("%v", err)
 	}
 	body = `{"server":"configmagic-server","api":["2"]}`

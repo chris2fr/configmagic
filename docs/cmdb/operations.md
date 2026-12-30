@@ -17,4 +17,4 @@ Records link to each other **by name**: an incident names its problem, a problem
 
 **Ticket or record?** A ticket for the work in progress and the questions; a record for what you will want to read again.
 
-**Note:** “Agreed by” is what someone wrote, with the history showing who and when. ConfigMagic does not require a second person.
+**Note:** “Agreed by” is what someone wrote, with the history showing who and when. Configmagic does not require a second person.

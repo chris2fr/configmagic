@@ -46,7 +46,7 @@ Passwords and keys are never written in this project: only where they are kept.
 @@ readme
 # {{name}}
 
-Kept with [ConfigMagic](https://www.configmagic.com). Start with the home page of the wiki.
+Kept with [Configmagic](https://www.configmagic.com). Start with the home page of the wiki.
 
 Never write a password or a key here: write where it is kept.
 
@@ -261,7 +261,7 @@ Copy this file for each service, then delete the example.
 @@ file config | config/README.md
 # Configuration files
 
-Copies of the configuration files, in one folder for each server or service. Before adding one, take the passwords and keys out: ConfigMagic refuses those it recognises, not all of them.
+Copies of the configuration files, in one folder for each server or service. Before adding one, take the passwords and keys out: Configmagic refuses those it recognises, not all of them.
 
 @@ file system | systems/example.md
 # … (name of the system)

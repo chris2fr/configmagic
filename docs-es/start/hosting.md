@@ -1,6 +1,6 @@
 # Alojar un proyecto
 
-Para la persona que administra el servidor. Un proyecto alojado es un archivo de repositorio Fossil servido en su propia dirección, por ejemplo `https://sviatlana.configmagic.com/`. La gente lo abre en un navegador y sincroniza con la aplicación ConfigMagic.
+Para la persona que administra el servidor. Un proyecto alojado es un archivo de repositorio Fossil servido en su propia dirección, por ejemplo `https://sviatlana.configmagic.com/`. La gente lo abre en un navegador y sincroniza con la aplicación Configmagic.
 
 ![Un administrador entra por la puerta de acceso al sitio de administración, que añade correos, crea cuentas y registra cada cambio](../img/diagram-access.svg)
 
@@ -53,7 +53,7 @@ La página `/fileedit` de Fossil permite a quienes pueden confirmar editar un ar
 fossil settings fileedit-glob '*.md,*.wiki,*.txt' -R /var/fossil/<project>.fossil
 ```
 
-Una edición web no pasa por la aplicación ConfigMagic, así que ponga la comprobación de secretos delante de Fossil **antes** de activarlo. La puerta de ConfigMagic ya la tiene; delante de su propio servidor Fossil, ejecute:
+Una edición web no pasa por la aplicación Configmagic, así que ponga la comprobación de secretos delante de Fossil **antes** de activarlo. La puerta de Configmagic ya la tiene; delante de su propio servidor Fossil, ejecute:
 
 ```bash
 configmagic-server guard --upstream http://127.0.0.1:<port> --listen 127.0.0.1:8096

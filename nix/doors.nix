@@ -120,7 +120,7 @@ self: {
             proxy_set_header X-Real-IP $remote_addr;
             proxy_set_header X-Forwarded-Uri $request_uri;
           }
-          # un navigateur non connecté est renvoyé vers la connexion; un client avec un en-tête Authorization (application ConfigMagic) reçoit un 401 net, sans redirection
+          # un navigateur non connecté est renvoyé vers la connexion; un client avec un en-tête Authorization (application Configmagic) reçoit un 401 net, sans redirection
           # /logout: sort du proxy ET de Keycloak (sinon la session Keycloak reconnecte aussitôt); remplace la page /logout de Fossil, inutile avec REMOTE_USER
           location = /logout {
             return 302 https://${cfg.hostname}/oauth2/sign_out?rd=${lib.escapeURL "${cfg.issuerUrl}/protocol/openid-connect/logout"};
@@ -195,7 +195,7 @@ self: {
         pkgs.writeShellScript "fossil-${nom}-comptes" ''
           set -eu
           # chaque dépôt du dossier (sous-dossiers compris) est traité seul. Avec repertoireCourriels: les comptes d'un dépôt viennent de SA liste
-          # <repertoire>/<chemin sans .fossil, « / » écrit « ~ »>.txt (comme le site d'administration ConfigMagic); sans fichier, aucun compte ordinaire (les administrateurs, si).
+          # <repertoire>/<chemin sans .fossil, « / » écrit « ~ »>.txt (comme le site d'administration Configmagic); sans fichier, aucun compte ordinaire (les administrateurs, si).
           # Sans repertoireCourriels: la liste de l'hôte pour tous les dépôts (hébergement partagé).
           ${pkgs.findutils}/bin/find ${depot} -name '*.fossil' -type f | while IFS= read -r R; do
             rel=''${R#${depot}/}; rel=''${rel%.fossil}
@@ -437,7 +437,7 @@ in {
           default = "${config.dossierConfig}/courriels.txt";
           defaultText = "<dossierConfig>/courriels.txt";
           example = "/etc/exemple/listes/${name}.txt";
-          description = "Liste d'adresses (une par ligne): accès SSO ET comptes Fossil. Avec le site d'administration ConfigMagic, y mettre son fichier <projet>.txt (il le réécrit par fichier temporaire puis renommage). Si ce n'est pas le fichier par défaut, NixOS n'en règle pas propriétaire ni droits (tmpfiles): c'est le site d'administration qui les tient, groupe fossil en lecture.";
+          description = "Liste d'adresses (une par ligne): accès SSO ET comptes Fossil. Avec le site d'administration Configmagic, y mettre son fichier <projet>.txt (il le réécrit par fichier temporaire puis renommage). Si ce n'est pas le fichier par défaut, NixOS n'en règle pas propriétaire ni droits (tmpfiles): c'est le site d'administration qui les tient, groupe fossil en lecture.";
         };
         portFossil = lib.mkOption {
           type = lib.types.nullOr lib.types.port;
@@ -503,18 +503,18 @@ in {
         droitsParDefaut = lib.mkOption {
           type = lib.types.str;
           default = "v";
-          description = "Droits Fossil d'un compte créé automatiquement (comme le site d'administration ConfigMagic): « v », la catégorie développeur de Fossil, dont les droits sont sur le compte « developer » du dépôt; « u » pour un lecteur. Ni s (Setup) ni a (Admin).";
+          description = "Droits Fossil d'un compte créé automatiquement (comme le site d'administration Configmagic): « v », la catégorie développeur de Fossil, dont les droits sont sur le compte « developer » du dépôt; « u » pour un lecteur. Ni s (Setup) ni a (Admin).";
         };
         audiencesJetons = lib.mkOption {
           type = lib.types.listOf lib.types.str;
           default = [];
           example = ["mon-client-cli"];
-          description = "Identifiants de client Keycloak (audience) dont les jetons porteurs sont acceptés EN PLUS de clientId. Vide: seuls les jetons dont l'audience contient clientId passent (le client de l'application ConfigMagic y ajoute clientId par un mappeur d'audience).";
+          description = "Identifiants de client Keycloak (audience) dont les jetons porteurs sont acceptés EN PLUS de clientId. Vide: seuls les jetons dont l'audience contient clientId passent (le client de l'application Configmagic y ajoute clientId par un mappeur d'audience).";
         };
         jetonsPorteurs = lib.mkOption {
           type = lib.types.bool;
           default = false;
-          description = "Laisser oauth2-proxy accepter un jeton porteur OIDC (Authorization: Bearer) émis par Keycloak, pour que l'application ConfigMagic (ligne de commande et bureau, flux d'appareil) traverse la couche SSO sans navigateur. Le jeton doit contenir l'adresse e-mail (portée `email`).).";
+          description = "Laisser oauth2-proxy accepter un jeton porteur OIDC (Authorization: Bearer) émis par Keycloak, pour que l'application Configmagic (ligne de commande et bureau, flux d'appareil) traverse la couche SSO sans navigateur. Le jeton doit contenir l'adresse e-mail (portée `email`).).";
         };
       };
     }));

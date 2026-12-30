@@ -2,7 +2,7 @@
 
 Pour les membres techniques de l'équipe et les administrateurs. Tout ce que fait l'application existe aussi en commandes `configmagic`. Voir le [guide de la ligne de commande](../cli.md) pour la liste complète.
 
-![Se connecter une fois : vous approuvez un code dans le navigateur, ConfigMagic garde le jeton et l'ajoute aux requêtes](../img/diagram-sso.fr.svg)
+![Se connecter une fois : vous approuvez un code dans le navigateur, Configmagic garde le jeton et l'ajoute aux requêtes](../img/diagram-sso.fr.svg)
 
 ## Aide-mémoire
 
@@ -20,7 +20,7 @@ configmagic ui                      # l'interface web propre à Fossil
 
 ## Se connecter aux serveurs derrière l'authentification unique
 
-Certains serveurs sont derrière la connexion de l'équipe. Fossil seul ne peut pas la franchir ; ConfigMagic le peut. Pour tous les sites de configmagic.com, une seule fois :
+Certains serveurs sont derrière la connexion de l'équipe. Fossil seul ne peut pas la franchir ; Configmagic le peut. Pour tous les sites de configmagic.com, une seule fois :
 
 ```bash
 configmagic login
@@ -68,7 +68,7 @@ Administration des utilisateurs et des e-mails, déploiement et sauvegardes : [A
 
 **Le jeton a expiré.** Les jetons durent quelques minutes mais sont renouvelés pour vous. Si la connexion elle-même a expiré, la commande le dit et vous demande de relancer `configmagic login`.
 
-**`clone` se termine par « 502 Bad Gateway ».** La requête n'a jamais atteint le serveur. ConfigMagic affiche maintenant d'abord la vraie raison : un nom qui ne se résout pas, rien qui écoute, ou un serveur sans certificat pour ce nom (souvent un projet qui n'existe pas encore sur ce serveur).
+**`clone` se termine par « 502 Bad Gateway ».** La requête n'a jamais atteint le serveur. Configmagic affiche maintenant d'abord la vraie raison : un nom qui ne se résout pas, rien qui écoute, ou un serveur sans certificat pour ce nom (souvent un projet qui n'existe pas encore sur ce serveur).
 
 **Scripts et vérifications.** `configmagic status` et `configmagic diff` ne changent rien et peuvent être lancés n'importe où. `configmagic log` montre qui a changé quoi, et quand.
 

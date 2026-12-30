@@ -1,6 +1,6 @@
-# Les sites de ConfigMagic
+# Les sites de Configmagic
 
-ConfigMagic fait tourner un site web et un serveur sous `configmagic.com`. Cette page dit où se trouve quoi.
+Configmagic fait tourner un site web et un serveur sous `configmagic.com`. Cette page dit où se trouve quoi.
 
 Le serveur, `configmagic.com`, est un seul programme, `configmagic-hub` ([le programme serveur](admin/server.md)), avec une seule connexion pour tout ce qu’il sert.
 
@@ -27,7 +27,7 @@ Avant la v0.4.0, c’étaient des sites séparés : `fossil.`, `admin.`, `acces.
 
 ## Où sont installées les pièces
 
-L’hébergement de ces sites (services, dossiers, secrets) est tenu hors de ce dépôt. Cette documentation décrit ce que fait ConfigMagic et ce qu’il attend de l’hôte : voir [Déployer](admin/deploy.md) et [Exploitation](admin/operations.md).
+L’hébergement de ces sites (services, dossiers, secrets) est tenu hors de ce dépôt. Cette documentation décrit ce que fait Configmagic et ce qu’il attend de l’hôte : voir [Déployer](admin/deploy.md) et [Exploitation](admin/operations.md).
 
 ## Connecté sur le site web
 

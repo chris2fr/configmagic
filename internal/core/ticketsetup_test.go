@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-// What a project set under /tktsetup stays; the rest is given ConfigMagic's.
+// What a project set under /tktsetup stays; the rest is given Configmagic's.
 func TestSetUpTickets(t *testing.T) {
 	row := func(k, v string) string { return "'" + k + "=" + hex.EncodeToString([]byte(v)) + "'\n" }
 	have, written := "", ""

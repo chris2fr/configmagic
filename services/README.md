@@ -1,4 +1,4 @@
-# Services of the ConfigMagic sites
+# Services of the Configmagic sites
 
 Three small programs behind `acces.configmagic.com`, `fossil.configmagic.com` and the public
 repositories page. Python 3 standard library only. The deployment (units, users, ports and

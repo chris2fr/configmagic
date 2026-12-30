@@ -1,5 +1,5 @@
 {
-  "Get ConfigMagic": "Obtener ConfigMagic",
+  "Get Configmagic": "Obtener Configmagic",
   "Set its location": "Indicar su ubicación",
   "The configmagic program was not found.": "No se encontró el programa configmagic.",
   "Show details": "Ver detalles",
@@ -18,13 +18,13 @@
   "Show the deleted file": "Ver el archivo eliminado",
   "Switch branch": "Cambiar de rama",
   "Synchronise with the server": "Sincronizar con el servidor",
-  "No ConfigMagic project is open. Clone one, or open its folder.": "No hay ningún proyecto de ConfigMagic abierto. Clone uno o abra su carpeta.",
+  "No Configmagic project is open. Clone one, or open its folder.": "No hay ningún proyecto de Configmagic abierto. Clone uno o abra su carpeta.",
   "Which project?": "¿Qué proyecto?",
   "Message: what changed, and why": "Mensaje: qué cambió y por qué",
   "Committing": "Confirmando",
   "Nothing to commit.": "Nada que confirmar.",
   "Synchronising": "Sincronizando",
-  "The server refused: you are not authorised. Sign in with the ConfigMagic app, then try again.": "El servidor lo rechazó: no está autorizado. Inicie sesión con la aplicación ConfigMagic y vuelva a intentarlo.",
+  "The server refused: you are not authorised. Sign in with the Configmagic app, then try again.": "El servidor lo rechazó: no está autorizado. Inicie sesión con la aplicación Configmagic y vuelva a intentarlo.",
   "New branch…": "Nueva rama…",
   "current": "actual",
   "Switching branch": "Cambiando de rama",
@@ -55,6 +55,6 @@
   "Auto-sync is off.": "La sincronización automática está desactivada.",
   "This needs a newer configmagic program (v0.3.1 or later).": "Se necesita un programa configmagic más reciente (v0.3.1 o posterior).",
   "The interface did not start.": "La interfaz no arrancó.",
-  "Open the ConfigMagic Interface": "Abrir la interfaz de ConfigMagic",
+  "Open the Configmagic Interface": "Abrir la interfaz de Configmagic",
   "Change auto-sync": "Cambiar la sincronización automática"
 }

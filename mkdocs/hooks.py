@@ -41,7 +41,7 @@ _DARK = ("<script>if (window.matchMedia && matchMedia('(prefers-color-scheme: da
 
 
 def _sites_line(output, lang, page):
-    """ConfigMagic's name at the top of every page and the sites at its foot; the one we are on is bold, and a link only away from its own page."""
+    """Configmagic's name at the top of every page and the sites at its foot; the one we are on is bold, and a link only away from its own page."""
     home = "https://www.configmagic.com/%s/" % lang
     here = "www"
     items = [("www", "www", home), ("hub", "Hub", "https://configmagic.com/hub/"),
@@ -56,9 +56,9 @@ def _sites_line(output, lang, page):
             link = '<b aria-current="page">%s</b>' % name if own else "<b>%s</b>" % link
         links.append(link)
     logo = "../" * (len([p for p in page.url.split("/") if p])) + "img/cat.svg"
-    top = ('<div class="cm-bar"><a class="cm-brand" href="%s"><img src="%s" alt="" width="38" height="30">ConfigMagic</a>'
+    top = ('<div class="cm-bar"><a class="cm-brand" href="%s"><img src="%s" alt="" width="38" height="30">Configmagic</a>'
            '</div>') % (home, logo)
-    foot = '<footer class="cm-bar cm-foot"><nav aria-label="ConfigMagic">%s</nav></footer>\n' % "".join(links)
+    foot = '<footer class="cm-bar cm-foot"><nav aria-label="Configmagic">%s</nav></footer>\n' % "".join(links)
     mark = '<div class="navbar fixed-top'  # the theme's menu: the bar goes above it
     assert mark in output, "the theme's page has changed: no place for the site links"
     output = output.replace(mark, top + "\n        " + mark, 1)

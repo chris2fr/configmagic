@@ -11,7 +11,7 @@ import (
 // The hub's addresses: a project's name is never at the top level.
 //
 //	/www/ the website          /hub/ the front page        /f/<name> the Fossil project
-//	/app/<name> the app        /app/<name>/admin/ its accounts  /hub/admin/ ConfigMagic itself
+//	/app/<name> the app        /app/<name>/admin/ its accounts  /hub/admin/ Configmagic itself
 //	/admin/ the way in to the administrations
 //	/console/  /api/  /auth/  /.well-known/
 //
@@ -141,7 +141,7 @@ func (s *Server) hubRoot(front http.Handler) http.Handler {
 func (s *Server) llmsText(w http.ResponseWriter, _ *http.Request) {
 	at := s.cfg.PublicURL
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-	_, _ = w.Write([]byte(`# ConfigMagic Hub
+	_, _ = w.Write([]byte(`# Configmagic Hub
 
 > Shareable notebooks for projects. Each project is one Fossil-SCM file its people own: wiki, tickets, forum, chat, files and their history. Notebooks say where secrets are kept, never the secrets.
 

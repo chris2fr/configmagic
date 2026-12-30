@@ -23,7 +23,7 @@ var projectKeyRe = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,99}$`)
 
 var errKey = errors.New("a project name has only lowercase letters, digits, _ - and ., and begins with a letter or a digit")
 
-// homeDir returns the ConfigMagic data directory.
+// homeDir returns the Configmagic data directory.
 func HomeDir() string {
 	if h := os.Getenv("CONFIGMAGIC_HOME"); h != "" {
 		return h
@@ -170,7 +170,7 @@ func InitFrom(name, dir, template, lang string) (string, error) {
 }
 
 // InitProject is InitFrom with the project's name (title) and description. The new project
-// gets ConfigMagic's current skin.
+// gets Configmagic's current skin.
 func InitProject(name, dir, template, lang, title, description string) (string, error) {
 	if !projectKeyRe.MatchString(name) {
 		return "", errKey
@@ -220,7 +220,7 @@ func InitProject(name, dir, template, lang, title, description string) (string, 
 			return "", err
 		}
 	}
-	readme := fmt.Sprintf("# %s\n\nConfiguration project managed with [ConfigMagic](https://www.configmagic.com).\n\nDocument architecture and *where* credentials live (vault path, owner), never the credentials themselves.\n", name)
+	readme := fmt.Sprintf("# %s\n\nConfiguration project managed with [Configmagic](https://www.configmagic.com).\n\nDocument architecture and *where* credentials live (vault path, owner), never the credentials themselves.\n", name)
 	names := []string{"README.md"}
 	if tpl != nil {
 		if names, err = tpl.writeFiles(dir); err != nil {

@@ -81,7 +81,7 @@ Creating an account is all or nothing. Fossil gives a new account only its defau
 
 **I want every project to have the new skin.** From v0.2.6: under **Appearance**, press **Update all skins…**. It lists the projects you administer whose skin is older; confirm, and each keeps its language and home page. A skin edited by hand is replaced only if you tick it.
 
-**Nobody finds anything with the search.** Fossil leaves search off in a new repository. Under **Search**, press **Turn search on**. Projects made with ConfigMagic from v0.2.6 have it on. Each person finds only what they may read.
+**Nobody finds anything with the search.** Fossil leaves search off in a new repository. Under **Search**, press **Turn search on**. Projects made with Configmagic from v0.2.6 have it on. Each person finds only what they may read.
 
 **Who did that?** The audit log records who changed which account or skin, and when. Rights are logged, passwords never.
 
@@ -92,7 +92,7 @@ Creating an account is all or nothing. Fossil gives a new account only its defau
 
 ## Telling refused people where to ask
 
-When the sign-in gate refuses someone, ConfigMagic can offer an **Ask for access…** button (and print the address on the command line) if the refusal says where to ask. It reads this only when the server provides it, and only keeps a plain `https` address with no user name or password in it:
+When the sign-in gate refuses someone, Configmagic can offer an **Ask for access…** button (and print the address on the command line) if the refusal says where to ask. It reads this only when the server provides it, and only keeps a plain `https` address with no user name or password in it:
 
 - a `Link` header: `Link: <https://example.org/ask?service=host&project=name>; rel="https://configmagic.com/rel/request-access"` (the short `rel="request-access"` is accepted too), or
 - for programs, a JSON body on the 403: `{"error":"access_denied","cause":"gate","request_url":"https://example.org/ask?…"}`.
@@ -153,7 +153,7 @@ The administrators of the project see the requests with `statut` `attente` under
 
 ## Project requests
 
-From v0.3.1, administrators of ConfigMagic (not of one project) see **Project requests** at the top of the administration page: what people asked for on the **New project** page and nobody has answered. **Accept** and the project is made within minutes, with the person who asked as its administrator; **Refuse** closes the request. A creation that failed is shown with the reason.
+From v0.3.1, administrators of Configmagic (not of one project) see **Project requests** at the top of the administration page: what people asked for on the **New project** page and nobody has answered. **Accept** and the project is made within minutes, with the person who asked as its administrator; **Refuse** closes the request. A creation that failed is shown with the reason.
 
 It reads the folder `projets` beside the access requests' `demandes`, both written by the [access services](https://github.com/chris2fr/configmagic/tree/master/services); the site must be able to write there. No e-mail is sent for a new project request yet.
 
@@ -170,15 +170,15 @@ configmagic-server admin --repos /var/fossil \
 `--project-url PATTERN=URL` may be repeated; the first rule that matches wins. A `*` in the pattern stands for the rest of the name; in the address it stands for what it matched (in a host name it takes one label, in a path it may take slashes). Only `https` addresses are accepted (`http` on `localhost`), without a user name or password. `/api/whoami` gives the resulting `urls` for the projects the person administers.
 
 - **Open Fossil UI** opens the project's address in a new tab.
-- **Open in the ConfigMagic app** follows `configmagic://clone?url=<address>&name=<name>`. The desktop app opens (or comes to the front) with the Clone form filled in; it never clones by itself, the person checks the address and presses **Clone**. The short form `configmagic://host/project` means the same, and opens the project directly when you already have it. The Linux install script and the Windows installer register the `configmagic://` scheme; on macOS, and with the Windows zip, it is not registered. A link opens a new window. `configmagic gui configmagic://…` does the same in the browser GUI.
+- **Open in the Configmagic app** follows `configmagic://clone?url=<address>&name=<name>`. The desktop app opens (or comes to the front) with the Clone form filled in; it never clones by itself, the person checks the address and presses **Clone**. The short form `configmagic://host/project` means the same, and opens the project directly when you already have it. The Linux install script and the Windows installer register the `configmagic://` scheme; on macOS, and with the Windows zip, it is not registered. A link opens a new window. `configmagic gui configmagic://…` does the same in the browser GUI.
 
 ## More: the server program
 
 The configuration file, the sign-in backends (`header`, `bearer`, `oidc`), the accounts service, the request page and the host list service belong to `configmagic-server`: see [configmagic-server](server.md).
 
-## Administrators of ConfigMagic
+## Administrators of Configmagic
 
-Two levels, kept apart. The **administrators of one project** are accounts of that project (the Administrator role below). The **administrators of ConfigMagic** administer every project, and manage their own list at the bottom of the site:
+Two levels, kept apart. The **administrators of one project** are accounts of that project (the Administrator role below). The **administrators of Configmagic** administer every project, and manage their own list at the bottom of the site:
 
 - those named in the server’s file (`--admins`) stay: only whoever runs the server can remove them;
 - the others are added and removed on the page. Each change is logged and, where e-mail is set up, the other administrators are told.
@@ -198,7 +198,7 @@ The site gives each account one of Fossil’s own names; Fossil’s letters are 
 | Anonymous | `p` | no right of its own: only what the project gives anyone signed in |
 | Administrator | `a` | also manages the project’s accounts |
 
-What developers and readers may do is set **in each project**, on its `developer` and `reader` accounts, and changes for everyone at once. Where one still has Fossil’s starting value, ConfigMagic fills it the first time it is used, because a private project lets nobody read otherwise:
+What developers and readers may do is set **in each project**, on its `developer` and `reader` accounts, and changes for everyone at once. Where one still has Fossil’s starting value, Configmagic fills it the first time it is used, because a private project lets nobody read otherwise:
 
 - `reader`: `ghjorzpC23`, read and copy the project, change their own password, chat, read the forum and post to it (posts are checked first);
 - `developer`: `fghijkmnoprwc234ubC`, everything a reader may, and also check in files, write wiki pages and tickets, post to the forum without moderation, attach files and chat. Take away `4` to have forum posts checked first.
@@ -240,4 +240,4 @@ Step by step, for an AI agent: [AI agents and scripts](../start/agents.md).
 
 ## Trash
 
-An administrator of ConfigMagic can put a project in the trash from **Hub Admin → Settings**, typing its name to confirm. It is then no longer listed, opened or synced, and its name stays taken. Nothing in it is lost: **Put back** restores it. Its file is kept in the `.trash` folder of the repositories folder; deleting it for good is done by hand on the server.
+An administrator of Configmagic can put a project in the trash from **Hub Admin → Settings**, typing its name to confirm. It is then no longer listed, opened or synced, and its name stays taken. Nothing in it is lost: **Put back** restores it. Its file is kept in the `.trash` folder of the repositories folder; deleting it for good is done by hand on the server.

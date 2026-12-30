@@ -16,11 +16,11 @@ From [people](design/user-review-2026-12.md) and [situations](design/user-review
 
 ## Manage SSH keys from a web interface
 
-Let a repository's users add and revoke their own SSH public keys from a web page, with ConfigMagic users **per repository**.
+Let a repository's users add and revoke their own SSH public keys from a web page, with Configmagic users **per repository**.
 
 **Design notes**
 
-- Fossil already keeps a user table with capabilities inside each `.fossil` file. Managing those users is probably better than a second account system. Whether ConfigMagic keeps its own registry linked to them is still open.
+- Fossil already keeps a user table with capabilities inside each `.fossil` file. Managing those users is probably better than a second account system. Whether Configmagic keeps its own registry linked to them is still open.
 - Fossil can sync over SSH by running `fossil test-http <repo>` on the server (checked with Fossil 2.23: the client runs `ssh -T -- user@host fossil test-http /path/repo.fossil`). A key would get a locked-down `authorized_keys` entry, for example `command="fossil test-http /var/fossil/<repo>.fossil",restrict ssh-ed25519 AAAA…`, so it can do nothing except sync that one repository.
 - The web interface only ever holds **public** keys. Private keys never reach the server.
 - A logged-in repository user can add or revoke their own keys. The interface regenerates that repository's `authorized_keys`.
@@ -30,7 +30,7 @@ Let a repository's users add and revoke their own SSH public keys from a web pag
 - SSH needs an account that can log in. The web service user (`fossil`, no login shell) must stay separate from it, so the web service never gains shell access.
 - Something privileged has to write `authorized_keys`. Make it a small helper that writes that one file, not the web server itself.
 - Prefer one SSH account per repository, so a key for one repository cannot reach another.
-- Decide where users live: in the Fossil user table, in ConfigMagic's registry, or both.
+- Decide where users live: in the Fossil user table, in Configmagic's registry, or both.
 
 ## Editing and moving files in the web interface
 
@@ -45,7 +45,7 @@ People who only have a browser or a phone will need to change files, and to rena
 
 - Done in v0.2.3: the secret check on `/fileedit` saves (`configmagic-server guard`, and the front door), and the setting on new projects (`ACCES_FILEEDIT_GLOB`).
 - Turn `/fileedit` on per project, from the administration page: which files, and for whom.
-- Check for secrets before anything is committed. ConfigMagic's check runs in its own programs, so a commit made with `/fileedit` passes it by: the front door would have to check the request, or the server would offer its own editor.
+- Check for secrets before anything is committed. Configmagic's check runs in its own programs, so a commit made with `/fileedit` passes it by: the front door would have to check the request, or the server would offer its own editor.
 - Add, rename, move and delete: as far as `/fileedit` does not cover them (to confirm), the server would do them in a temporary checkout, under the person's own name.
 
 **Decided on 2026-12-22:** our own editor, in the console (below). A file changed by someone else meanwhile is not saved over.
@@ -64,7 +64,7 @@ Fossil has a live chat per project (`/chat`, right `C`). Before turning it on: i
 
 ## console.configmagic.com: working copies on the server
 
-ConfigMagic in a browser, on a working copy kept on the server. Built on 2026-12-22 (`configmagic-server console`, [design/console.md](design/console.md)), deployed the same day: one copy per project, shared by the people who may write to it. Links to the other views of the project come with v0.2.7.
+Configmagic in a browser, on a working copy kept on the server. Built on 2026-12-22 (`configmagic-server console`, [design/console.md](design/console.md)), deployed the same day: one copy per project, shared by the people who may write to it. Links to the other views of the project come with v0.2.7.
 
 Next:
 

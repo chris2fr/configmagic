@@ -1,5 +1,5 @@
 #!/bin/sh
-# Install ConfigMagic on Linux from the latest release, just for you or for all users:
+# Install Configmagic on Linux from the latest release, just for you or for all users:
 #   wget -qO- https://www.configmagic.com/install.sh | sh
 #   curl -fsSL https://www.configmagic.com/install.sh | sh
 # It downloads the release archive, checks it against the release's SHA256SUMS.txt and runs
@@ -47,12 +47,12 @@ main() {
     # with PREFIX given, the installer inside asks nothing (older releases know nothing else)
     $as_root env PREFIX="$prefix" sh "$tmp/app/install.sh"
     if command -v ldd >/dev/null 2>&1 && ldd "$tmp/app/ConfigMagic" 2>/dev/null | grep -q 'not found'; then
-      echo "Note: a library is missing. ConfigMagic needs WebKitGTK 4.1 (Arch/Manjaro: sudo pacman -S webkit2gtk-4.1)."
+      echo "Note: a library is missing. Configmagic needs WebKitGTK 4.1 (Arch/Manjaro: sudo pacman -S webkit2gtk-4.1)."
     fi
   fi
   # an earlier install for this person alone comes before the one for everybody
   if [ "$scope" = all ] && { [ -e "$HOME/.local/bin/configmagic" ] || [ -e "$HOME/.local/bin/ConfigMagic" ]; }; then
-    echo "Note: you also have ConfigMagic in $HOME/.local, which you will keep getting instead of this one. To remove it:"
+    echo "Note: you also have Configmagic in $HOME/.local, which you will keep getting instead of this one. To remove it:"
     echo "  rm -f ~/.local/bin/ConfigMagic ~/.local/bin/configmagic ~/.local/share/applications/ConfigMagic.desktop"
   fi
 }
@@ -90,7 +90,7 @@ choose() {
 }
 
 die() {
-  echo "ConfigMagic install: $1" >&2
+  echo "Configmagic install: $1" >&2
   exit 1
 }
 

@@ -1,6 +1,6 @@
 # Créer un projet
 
-Dans l’application ConfigMagic : **Nouveau projet**, donnez-lui un nom, et choisissez sous **Commencer avec** :
+Dans l’application Configmagic : **Nouveau projet**, donnez-lui un nom, et choisissez sous **Commencer avec** :
 
 | Modèle | Pour | Il apporte |
 |---|---|---|

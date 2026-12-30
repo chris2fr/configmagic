@@ -1,6 +1,6 @@
-# ConfigMagic's own configuration project
+# Configmagic's own configuration project
 
-Seed content for the ConfigMagic project that is hosted at `configmagic.configmagic.com`: ConfigMagic's own configuration information, kept in ConfigMagic. It is **not** part of the public website (`docs/` and MkDocs); it lives in that project's repository.
+Seed content for the Configmagic project that is hosted at `configmagic.configmagic.com`: Configmagic's own configuration information, kept in Configmagic. It is **not** part of the public website (`docs/` and MkDocs); it lives in that project's repository.
 
 Layout follows the multilingual skin: `docs/<lang>/home.md` is the project's home page, other pages sit beside it.
 

@@ -97,7 +97,7 @@ type NewProject struct {
 	Skin        SkinOptions
 }
 
-// DressProject finishes a new repository: its name, description and address, ConfigMagic's
+// DressProject finishes a new repository: its name, description and address, Configmagic's
 // current skin, and the first page. dir is a checkout, or "" with repo the repository file.
 // Every step is tried; the first thing that went wrong is returned.
 func DressProject(dir, repo string, p NewProject) error {

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 420" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif"><title id="t">Travailler avec les fichiers : la boucle</title><desc id="d">Cloner le projet, modifier les fichiers, valider (ConfigMagic cherche les secrets), puis synchroniser avec le serveur. Recommencer.</desc><defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 420" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif"><title id="t">Travailler avec les fichiers : la boucle</title><desc id="d">Cloner le projet, modifier les fichiers, valider (Configmagic cherche les secrets), puis synchroniser avec le serveur. Recommencer.</desc><defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#8fd3ff"></stop><stop offset="0.7" stop-color="#d6f0ff"></stop><stop offset="1" stop-color="#fff4cf"></stop>
     </linearGradient>

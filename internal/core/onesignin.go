@@ -9,7 +9,7 @@ import (
 	"github.com/chris2fr/configmagic/internal/sso"
 )
 
-// ConfigMagic's own sites share one login service, so a sign-in to one serves them all.
+// Configmagic's own sites share one login service, so a sign-in to one serves them all.
 // Only these names are ever given another site's token, and only one obtained from the
 // login service this program is built for.
 var ownSites = []string{"configmagic.com", "fossil.configmagic.com", "admin.configmagic.com", "acces.configmagic.com"}
@@ -59,7 +59,7 @@ func supersede(host string) {
 	}
 }
 
-// renamed is the name an old address of ConfigMagic's server has today, when a sign-in is
+// renamed is the name an old address of Configmagic's server has today, when a sign-in is
 // stored under it: it is the same server, so that sign-in serves a working copy still on the
 // old address, whichever way it was made (the hub's own token included). One direction only.
 func renamed(host string) string {
@@ -97,7 +97,7 @@ func TokenFor(ctx context.Context, host string) (token, from string, err error) 
 	return "", "", err
 }
 
-// sharedRoute is routeFor, and for an address of ConfigMagic's own with no sign-in of its
+// sharedRoute is routeFor, and for an address of Configmagic's own with no sign-in of its
 // own, the route a sibling's sign-in gives. An address that carries a password keeps it.
 func sharedRoute(rawURL string) (*ssoRoute, bool) {
 	if r, ok := routeFor(rawURL); ok {

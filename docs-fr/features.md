@@ -1,13 +1,13 @@
 # Ce que fait chaque partie
 
-ConfigMagic a quatre façons principales d'atteindre un projet, et une [extension VS Code](start/vscode.md) pour qui travaille dans cet éditeur. Elles partagent les mêmes projets et le même historique, mais chacune est bonne pour des choses différentes.
+Configmagic a quatre façons principales d'atteindre un projet, et une [extension VS Code](start/vscode.md) pour qui travaille dans cet éditeur. Elles partagent les mêmes projets et le même historique, mais chacune est bonne pour des choses différentes.
 
 ![Quatre façons d'entrer : Fossil natif, l'application de bureau, le site d'administration et l'appli mobile atteignent le même projet](img/diagram-ways.fr.svg)
 
 | Partie | Ce que c'est | Où ça tourne |
 |---|---|---|
 | **Fossil natif** | Les pages web de Fossil (et le programme `fossil`) sur le serveur, ou sur votre ordinateur avec `configmagic ui` | Dans un navigateur |
-| **Bureau** | L'application de bureau ConfigMagic, et `configmagic gui`, qui est la même fenêtre dans votre navigateur | Sur votre ordinateur |
+| **Bureau** | L'application de bureau Configmagic, et `configmagic gui`, qui est la même fenêtre dans votre navigateur | Sur votre ordinateur |
 | **Admin** | Le site d'administration (`configmagic serve-admin`, ou `configmagic-server` : voir [le programme serveur](admin/server.md)) | Dans un navigateur, pensé aussi pour les téléphones |
 | **Application mobile** | L'application Android, avec ses propres écrans. L'application iPhone n'est pas prête | Sur votre téléphone |
 
@@ -24,7 +24,7 @@ Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqu�
 | Modifier les fichiers de travail avec vos outils | Non | Oui (ouvrir le dossier de travail) | Non | Non |
 | Ajouter de nouveaux fichiers au projet | Avec le programme `fossil` | Oui, à part de la validation | Non | Non |
 | Voir les changements en attente et les différences exactes | Oui, sur le serveur | Oui, sur votre ordinateur | Non | Non |
-| Valider, avec la vérification qui refuse mots de passe et clés | En partie : le programme `fossil` valide, mais sans la vérification de ConfigMagic | Oui | Non | Non |
+| Valider, avec la vérification qui refuse mots de passe et clés | En partie : le programme `fossil` valide, mais sans la vérification de Configmagic | Oui | Non | Non |
 | Créer une branche, changer, fusionner, annuler la dernière fusion ; étiqueter une version | En partie : avec le programme `fossil` | Oui | Non | Non |
 | Revenir à une version antérieure, ou à la dernière | Oui | Oui | Non | Non |
 | Synchroniser avec le serveur (y compris derrière la connexion unique) | En partie : `fossil sync` marche, mais pas derrière la passerelle de connexion | Oui | Non | Non |
@@ -49,7 +49,7 @@ Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqu�
 | Fonction | Fossil natif | Bureau | Admin | Appli mobile |
 |---|---|---|---|---|
 | Choisir parmi les thèmes intégrés de Fossil | Oui | Non | Non | Non |
-| Appliquer le thème ConfigMagic (français, anglais, arabe ; accessible ; mise en page téléphone) | En partie : un administrateur Fossil peut coller les fichiers du thème à la main | Oui | Oui | Non |
+| Appliquer le thème Configmagic (français, anglais, arabe ; accessible ; mise en page téléphone) | En partie : un administrateur Fossil peut coller les fichiers du thème à la main | Oui | Oui | Non |
 | Voir quel thème et quelle version a un projet, et s'il est à jour | Non | Oui | Oui | Non |
 | Mettre à jour tous les thèmes anciens d'un coup (à partir de v0.2.6) | Non | Non | Oui | Non |
 | Prévisualiser les changements sans rien écrire | Non | Oui | Oui | Non |
@@ -80,9 +80,9 @@ Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqu�
 | Marche sans réseau | Non (seulement `configmagic ui` sur votre copie locale) | Oui, sauf synchronisation et comptes | Non | Non |
 | Se mettre à jour | Non | Dit qu’une nouvelle version est sortie | Non | Android : la télécharge et l’installe (v0.3.0) |
 | Se mettre à jour | Non | Dit qu’une nouvelle version est sortie | Non | Android : la télécharge et l’installe (v0.3.0) |
-| Anglais, français et russe ; arabe sur ordinateur (v0.3.0) | En partie : le thème ConfigMagic ajoute le français et l'arabe | Oui | Oui, sans l’arabe | Oui, sans l’arabe |
-| Clair et sombre | Oui, avec le thème ConfigMagic | Oui, suit le système ou votre choix | Oui | Oui, suit le système |
-| Clavier et lecteurs d'écran | Oui, avec le thème ConfigMagic (vérifié avec des outils automatiques) | Oui (vérifié avec des outils automatiques et l'arbre d'accessibilité de la fenêtre) | Pas encore vérifié | Pas encore vérifié |
+| Anglais, français et russe ; arabe sur ordinateur (v0.3.0) | En partie : le thème Configmagic ajoute le français et l'arabe | Oui | Oui, sans l’arabe | Oui, sans l’arabe |
+| Clair et sombre | Oui, avec le thème Configmagic | Oui, suit le système ou votre choix | Oui | Oui, suit le système |
+| Clavier et lecteurs d'écran | Oui, avec le thème Configmagic (vérifié avec des outils automatiques) | Oui (vérifié avec des outils automatiques et l'arbre d'accessibilité de la fenêtre) | Pas encore vérifié | Pas encore vérifié |
 | Connexion avec l'authentification unique de l'équipe | Oui, dans le navigateur | Oui, avec le bouton **Mon compte** (ou la ligne de commande) | Oui, dans le navigateur | Oui |
 
 ## Ce qui n'est pas prouvé

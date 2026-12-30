@@ -1,4 +1,4 @@
-// ConfigMagic for VS Code: a Source Control view on ConfigMagic (Fossil) checkouts. It does
+// Configmagic for VS Code: a Source Control view on Configmagic (Fossil) checkouts. It does
 // everything through the `configmagic` program, so the same rules apply as everywhere else:
 // above all, a commit that looks like it holds a password or key is refused.
 'use strict';
@@ -21,7 +21,7 @@ const program = () => vscode.workspace.getConfiguration('configmagic').get('path
 /** Says what went wrong; a long answer (a list of suspect lines) goes to the output panel too. */
 async function report(error) {
   if (error.missing) {
-    const get = t('Get ConfigMagic'), set = t('Set its location');
+    const get = t('Get Configmagic'), set = t('Set its location');
     const pick = await vscode.window.showErrorMessage(t('The configmagic program was not found.'), get, set);
     if (pick === get) vscode.env.openExternal(vscode.Uri.parse(DOWNLOAD));
     if (pick === set) vscode.commands.executeCommand('workbench.action.openSettings', 'configmagic.path');
@@ -50,7 +50,7 @@ const decorationsChanged = new vscode.EventEmitter();
 class Project {
   constructor(root) {
     this.root = root;
-    this.source = vscode.scm.createSourceControl('configmagic', 'ConfigMagic', vscode.Uri.file(root));
+    this.source = vscode.scm.createSourceControl('configmagic', 'Configmagic', vscode.Uri.file(root));
     this.group = this.source.createResourceGroup('changes', t('Changes'));
     this.source.inputBox.placeholder = t('Message: what changed, and why (Ctrl+Enter commits all)');
     this.source.acceptInputCommand = { command: 'configmagic.commit', title: t('Commit'), arguments: [this.source] };
@@ -141,7 +141,7 @@ async function which(source) {
   if (source && source.rootUri) return projects.get(source.rootUri.fsPath);
   const all = [...projects.values()];
   if (all.length < 2) {
-    if (!all.length) vscode.window.showInformationMessage(t('No ConfigMagic project is open. Clone one, or open its folder.'));
+    if (!all.length) vscode.window.showInformationMessage(t('No Configmagic project is open. Clone one, or open its folder.'));
     return all[0];
   }
   const pick = await vscode.window.showQuickPick(all.map((p) => ({ label: path.basename(p.root), description: p.root, project: p })), { placeHolder: t('Which project?') });
@@ -179,7 +179,7 @@ async function commit(source) {
 }
 
 const sync = (source) => act(source, t('Synchronising'), ['sync'], (p, said) => {
-  if (/not authorized/i.test(said)) vscode.window.showWarningMessage(t('The server refused: you are not authorised. Sign in with the ConfigMagic app, then try again.'));
+  if (/not authorized/i.test(said)) vscode.window.showWarningMessage(t('The server refused: you are not authorised. Sign in with the Configmagic app, then try again.'));
   askAutosync(p);
 });
 
@@ -196,7 +196,7 @@ async function askAutosync(project) {
 
 /** Only send, or only receive. */
 const transfer = (source, verb) => act(source, verb === 'push' ? t('Pushing') : t('Pulling'), [verb], (p, said) => {
-  if (/not authorized/i.test(said)) vscode.window.showWarningMessage(t('The server refused: you are not authorised. Sign in with the ConfigMagic app, then try again.'));
+  if (/not authorized/i.test(said)) vscode.window.showWarningMessage(t('The server refused: you are not authorised. Sign in with the Configmagic app, then try again.'));
 });
 
 /** Sync by itself on each commit, or not; the check says what stands in the way. */
@@ -242,7 +242,7 @@ async function revert(...states) {
 
 let shown; // the interface's tab, one for the window
 
-/** The ConfigMagic interface in a tab of the editor, served by the program while the tab is open. */
+/** The Configmagic interface in a tab of the editor, served by the program while the tab is open. */
 async function openInterface(source) {
   if (shown) return shown.reveal();
   const project = source && source.rootUri ? projects.get(source.rootUri.fsPath) : [...projects.values()][0];
@@ -265,7 +265,7 @@ async function openInterface(source) {
   const local = new URL(address);
   // on a remote machine the editor forwards the port to this computer
   const outside = (await vscode.env.asExternalUri(vscode.Uri.parse(local.origin))).toString(true).replace(/\/$/, '');
-  const panel = vscode.window.createWebviewPanel('configmagic.interface', projects.size === 1 ? `Cm: ${path.basename([...projects.keys()][0])}` : 'ConfigMagic', vscode.ViewColumn.Active, { enableScripts: true, retainContextWhenHidden: true });
+  const panel = vscode.window.createWebviewPanel('configmagic.interface', projects.size === 1 ? `Cm: ${path.basename([...projects.keys()][0])}` : 'Configmagic', vscode.ViewColumn.Active, { enableScripts: true, retainContextWhenHidden: true });
   shown = panel;
   panel.webview.html = cm.framePage(outside + local.pathname + local.search);
   panel.webview.onDidReceiveMessage((m) => {
@@ -329,7 +329,7 @@ async function terminal(source, name, args) {
 }
 
 function activate(context) {
-  output = vscode.window.createOutputChannel('ConfigMagic');
+  output = vscode.window.createOutputChannel('Configmagic');
   const command = (name, handler) => context.subscriptions.push(vscode.commands.registerCommand('configmagic.' + name, handler));
   command('clone', clone);
   command('init', init);
@@ -347,11 +347,11 @@ function activate(context) {
   // one button, always there, for the whole interface: with or without a project open
   const button = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 5);
   button.command = 'configmagic.openInterface';
-  button.text = '$(layout) ConfigMagic';
-  button.tooltip = t('Open the ConfigMagic Interface');
+  button.text = '$(layout) Configmagic';
+  button.tooltip = t('Open the Configmagic Interface');
   button.show();
   context.subscriptions.push(button);
-  command('openInterfaceInBrowser', (s) => terminal(s, 'ConfigMagic', ['gui']));
+  command('openInterfaceInBrowser', (s) => terminal(s, 'Configmagic', ['gui']));
   command('openFossil', (s) => terminal(s, 'Fossil', ['ui']));
 
   context.subscriptions.push(

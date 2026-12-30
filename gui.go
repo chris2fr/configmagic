@@ -36,7 +36,7 @@ func runGUI(args []string) {
 	sig := make(chan os.Signal, 1)
 	signal.Notify(sig, os.Interrupt, syscall.SIGTERM)
 	go func() { <-sig; core.StopFossilUIs(); os.Exit(0) }()
-	fmt.Println("ConfigMagic GUI:", r.URL)
+	fmt.Println("Configmagic GUI:", r.URL)
 	if !*noOpen {
 		openBrowser(r.URL)
 	}

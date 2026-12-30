@@ -79,7 +79,7 @@ type Server struct {
 	urlRules, consoleRules ProjectURLRules
 	console                bool // hub: the console is part of it
 	front                  *frontState
-	hub                    bool           // served as ConfigMagic Hub (hub.go)
+	hub                    bool           // served as Configmagic Hub (hub.go)
 	local                  *localRepo     // set when serving one repository to the desktop app (local.go)
 	sends                  sendLog        // how often each person used the request page
 	mail                   sync.WaitGroup // e-mails on their way
@@ -392,7 +392,7 @@ func (s *Server) Handler() http.Handler {
 	// installable on a phone's home screen; static, nothing private in them
 	mux.HandleFunc("/manifest.webmanifest", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/manifest+json")
-		_, _ = w.Write([]byte(`{"name":"ConfigMagic administration","short_name":"ConfigMagic","start_url":"./","display":"standalone","background_color":"#f6f7f9","theme_color":"#5b3fd1","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}`))
+		_, _ = w.Write([]byte(`{"name":"Configmagic administration","short_name":"Configmagic","start_url":"./","display":"standalone","background_color":"#f6f7f9","theme_color":"#5b3fd1","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}`))
 	})
 	mux.HandleFunc("/icon.svg", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "image/svg+xml")

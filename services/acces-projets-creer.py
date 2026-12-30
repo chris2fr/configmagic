@@ -64,7 +64,7 @@ def creer(rec):
         detail = " ".join((r.stderr or r.stdout or "").split())[:200]  # court, pour le diagnostic (le fichier est lisible par les administrateurs seulement)
         return "fossil new a échoué (code %s): %s" % (r.returncode, detail)
     os.chmod(depot, 0o660)  # SQLite crée le fichier en 0644 quelle que soit l'umask: le serveur Fossil (utilisateur fossil, même groupe) doit pouvoir y écrire
-    # visibilité (même modèle que la session ConfigMagic, internal/adminsrv/visibility.go): « private » = ni nobody ni anonymous n'ont de droits (un nouveau dépôt leur donne
+    # visibilité (même modèle que la session Configmagic, internal/adminsrv/visibility.go): « private » = ni nobody ni anonymous n'ont de droits (un nouveau dépôt leur donne
     # la lecture par défaut); « protected » (Protégé) = comme private, mais son nom et sa description sont visibles de tous; « public » = nobody lit (gjhorz2), anonymous sans droits.
     vis = str(rec.get("visibilite", "private"))
     if vis not in ("private", "protected", "public"):

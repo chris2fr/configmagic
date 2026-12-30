@@ -31,7 +31,7 @@ func (s *Server) renderSkin(name, target string, src []byte) ([]byte, error) {
 		return nil, err
 	}
 	var out bytes.Buffer
-	err = t.Execute(&out, skinData{HubName: firstOr(s.cfg.Discovery.Name, "ConfigMagic"), HubURL: s.cfg.PublicURL, Target: target})
+	err = t.Execute(&out, skinData{HubName: firstOr(s.cfg.Discovery.Name, "Configmagic"), HubURL: s.cfg.PublicURL, Target: target})
 	return out.Bytes(), err
 }
 

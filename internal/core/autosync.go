@@ -11,8 +11,8 @@ import (
 )
 
 // Autosync means Fossil pushes and pulls by itself at every commit. Plain Fossil cannot do that
-// through a single sign-on gate with the bearer token ConfigMagic uses (it expires in minutes and
-// only our own commands can add it). So, for a project behind such a gate, ConfigMagic asks the
+// through a single sign-on gate with the bearer token Configmagic uses (it expires in minutes and
+// only our own commands can add it). So, for a project behind such a gate, Configmagic asks the
 // server for a sync token (a long-lived secret that belongs to the person, can be revoked and
 // expires), and hands it to Fossil as the password of an HTTP Basic login. The gate must accept
 // that login: see "Sync tokens" in the server guide.
@@ -54,7 +54,7 @@ func giveFossilAToken(dir, remote string) error {
 	if base == "" {
 		return errors.New("auto-sync through a sign-in gate needs the administration site: set the Hub domain name in Settings")
 	}
-	label := "ConfigMagic"
+	label := "Configmagic"
 	if h, err := os.Hostname(); err == nil && h != "" {
 		label += " on " + h
 	}

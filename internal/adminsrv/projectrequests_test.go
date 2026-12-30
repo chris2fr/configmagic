@@ -29,7 +29,7 @@ func TestProjectRequests(t *testing.T) {
 	write("c.json", "cccc", "arezki", "attente")
 	write("d.json", "dddd", "../x", "attente")
 
-	// only an administrator of ConfigMagic, not of a project
+	// only an administrator of Configmagic, not of a project
 	for _, who := range []string{"boss@example.org", "new@example.org"} {
 		if w := get(s, "/api/project-requests", who); w.Code != 403 {
 			t.Error(who, w.Code)

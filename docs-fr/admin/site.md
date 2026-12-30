@@ -77,7 +77,7 @@ La création d'un compte se fait en tout ou rien. Fossil ne donne à un nouveau 
 
 **Je veux le nouveau thème sur tous les projets.** À partir de v0.2.6 : sous **Apparence**, appuyez sur **Mettre à jour tous les thèmes…**. La liste montre les projets que vous administrez dont le thème est ancien ; confirmez, et chacun garde sa langue et sa page d'accueil. Un thème modifié à la main n'est remplacé que si vous le cochez.
 
-**La recherche ne trouve rien.** Fossil laisse la recherche désactivée dans un nouveau dépôt. Sous **Recherche**, appuyez sur **Activer la recherche**. Elle est active dans les projets créés avec ConfigMagic à partir de v0.2.6. Chacun ne trouve que ce qu'il a le droit de lire.
+**La recherche ne trouve rien.** Fossil laisse la recherche désactivée dans un nouveau dépôt. Sous **Recherche**, appuyez sur **Activer la recherche**. Elle est active dans les projets créés avec Configmagic à partir de v0.2.6. Chacun ne trouve que ce qu'il a le droit de lire.
 
 **Qui a fait ça ?** Le journal d'audit enregistre qui a changé quel compte ou quel thème, et quand. Les droits sont journalisés, jamais les mots de passe.
 
@@ -88,7 +88,7 @@ La création d'un compte se fait en tout ou rien. Fossil ne donne à un nouveau 
 
 ## Dire aux personnes refusées où demander
 
-Quand la passerelle de connexion refuse quelqu'un, ConfigMagic peut proposer un bouton **Demander l'accès…** (et afficher l'adresse en ligne de commande) si le refus indique où demander. Il ne lit cela que si le serveur le fournit, et ne garde qu'une adresse `https` simple, sans nom d'utilisateur ni mot de passe :
+Quand la passerelle de connexion refuse quelqu'un, Configmagic peut proposer un bouton **Demander l'accès…** (et afficher l'adresse en ligne de commande) si le refus indique où demander. Il ne lit cela que si le serveur le fournit, et ne garde qu'une adresse `https` simple, sans nom d'utilisateur ni mot de passe :
 
 - un en-tête `Link` : `Link: <https://exemple.org/demande?service=hote&projet=nom>; rel="https://configmagic.com/rel/request-access"` (le court `rel="request-access"` est accepté aussi), ou
 - pour les programmes, un corps JSON sur le 403 : `{"error":"access_denied","cause":"gate","request_url":"https://exemple.org/demande?…"}`.
@@ -149,7 +149,7 @@ Les administrateurs du projet voient les demandes dont le `statut` est `attente`
 
 ## Demandes de projets
 
-À partir de v0.3.1, les administrateurs de ConfigMagic (pas d’un seul projet) voient **Demandes de projets** en haut de la page d’administration : ce qui a été demandé sur la page **Nouveau projet** et attend une réponse. **Accepter** : le projet est créé dans les minutes qui viennent, avec la personne qui l’a demandé pour administrateur ; **Refuser** clôt la demande. Une création qui a échoué est signalée avec la raison.
+À partir de v0.3.1, les administrateurs de Configmagic (pas d’un seul projet) voient **Demandes de projets** en haut de la page d’administration : ce qui a été demandé sur la page **Nouveau projet** et attend une réponse. **Accepter** : le projet est créé dans les minutes qui viennent, avec la personne qui l’a demandé pour administrateur ; **Refuser** clôt la demande. Une création qui a échoué est signalée avec la raison.
 
 La page lit le dossier `projets`, voisin du dossier `demandes` des demandes d’accès, tous deux écrits par les [services d’accès](https://github.com/chris2fr/configmagic/tree/master/services) ; le site doit pouvoir y écrire. Aucun e-mail n’est encore envoyé pour une demande de projet.
 
@@ -166,15 +166,15 @@ configmagic-server admin --repos /var/fossil \
 `--project-url MOTIF=URL` peut être répété ; la première règle qui correspond l'emporte. Un `*` dans le motif représente la fin du nom ; dans l'adresse, il représente ce qu'il a reconnu (dans un nom d'hôte il prend un seul libellé, dans un chemin il peut contenir des barres obliques). Seules les adresses `https` sont acceptées (`http` sur `localhost`), sans nom d'utilisateur ni mot de passe. `/api/whoami` donne les `urls` des projets que la personne administre.
 
 - **Ouvrir l'interface Fossil** ouvre l'adresse du projet dans un nouvel onglet.
-- **Ouvrir dans l'application ConfigMagic** suit `configmagic://clone?url=<adresse>&name=<nom>`. L'application de bureau s'ouvre (ou passe au premier plan) avec le formulaire de clonage rempli ; elle ne clone jamais toute seule, la personne vérifie l'adresse et appuie sur **Cloner**. La forme courte `configmagic://hôte/projet` veut dire la même chose, et ouvre directement le projet si vous l’avez déjà. Le script d’installation Linux et l’installateur Windows enregistrent le schéma `configmagic://` ; sous macOS, et avec le zip Windows, il ne l’est pas. Un lien ouvre une nouvelle fenêtre. `configmagic gui configmagic://…` fait de même dans l'interface web.
+- **Ouvrir dans l'application Configmagic** suit `configmagic://clone?url=<adresse>&name=<nom>`. L'application de bureau s'ouvre (ou passe au premier plan) avec le formulaire de clonage rempli ; elle ne clone jamais toute seule, la personne vérifie l'adresse et appuie sur **Cloner**. La forme courte `configmagic://hôte/projet` veut dire la même chose, et ouvre directement le projet si vous l’avez déjà. Le script d’installation Linux et l’installateur Windows enregistrent le schéma `configmagic://` ; sous macOS, et avec le zip Windows, il ne l’est pas. Un lien ouvre une nouvelle fenêtre. `configmagic gui configmagic://…` fait de même dans l'interface web.
 
 ## Pour aller plus loin : le programme serveur
 
 Le fichier de configuration, les moyens de connexion (`header`, `bearer`, `oidc`), le service des comptes, la page de demande et le service de la liste d'hôte relèvent de `configmagic-server` : voir [configmagic-server](server.md).
 
-## Les administrateurs de ConfigMagic
+## Les administrateurs de Configmagic
 
-Deux niveaux, séparés. Les **administrateurs d’un projet** sont des comptes de ce projet (le rôle Administrateur ci-dessous). Les **administrateurs de ConfigMagic** administrent tous les projets, et gèrent leur propre liste en bas du site :
+Deux niveaux, séparés. Les **administrateurs d’un projet** sont des comptes de ce projet (le rôle Administrateur ci-dessous). Les **administrateurs de Configmagic** administrent tous les projets, et gèrent leur propre liste en bas du site :
 
 - ceux désignés dans le fichier du serveur (`--admins`) restent : seul qui gère le serveur peut les retirer ;
 - les autres s’ajoutent et se retirent sur la page. Chaque changement est journalisé et, là où l’envoi d’e-mails est réglé, les autres administrateurs sont prévenus.
@@ -194,7 +194,7 @@ Le site donne à chaque compte l’un des noms de Fossil ; les lettres de Fossil
 | Anonyme | `p` | aucun droit propre : seulement ce que le projet donne à toute personne connectée |
 | Administrateur | `a` | gère aussi les comptes du projet |
 
-Ce que peuvent les développeurs et les lecteurs se règle **dans chaque projet**, sur ses comptes `developer` et `reader`, et change d’un coup pour tout le monde. Quand l’un a encore sa valeur de départ de Fossil, ConfigMagic le remplit à sa première utilisation, car sinon un projet privé ne donne rien à lire :
+Ce que peuvent les développeurs et les lecteurs se règle **dans chaque projet**, sur ses comptes `developer` et `reader`, et change d’un coup pour tout le monde. Quand l’un a encore sa valeur de départ de Fossil, Configmagic le remplit à sa première utilisation, car sinon un projet privé ne donne rien à lire :
 
 - `reader` : `ghjorzpC23`, lire et copier le projet, changer son mot de passe, discuter, lire le forum et y publier (les messages sont d’abord vérifiés) ;
 - `developer` : `fghijkmnoprwc234ubC`, tout ce que peut un lecteur, et aussi déposer des fichiers, écrire des pages de wiki et des tickets, publier sur le forum sans modération, joindre des fichiers et discuter. Retirez `4` pour que les messages soient d’abord vérifiés.
@@ -236,4 +236,4 @@ Pas à pas, pour un assistant IA : [Assistants IA et scripts](../start/agents.md
 
 ## Corbeille
 
-Une personne administratrice de ConfigMagic peut mettre un projet à la corbeille depuis **Hub Admin → Settings**, en tapant son nom pour confirmer. Il n’est alors plus listé, ouvert ni synchronisé, et son nom reste pris. Rien n’y est perdu : **Remettre en place** le restaure. Son fichier est gardé dans le dossier `.trash` du dossier des dépôts ; le supprimer pour de bon se fait à la main sur le serveur.
+Une personne administratrice de Configmagic peut mettre un projet à la corbeille depuis **Hub Admin → Settings**, en tapant son nom pour confirmer. Il n’est alors plus listé, ouvert ni synchronisé, et son nom reste pris. Rien n’y est perdu : **Remettre en place** le restaure. Son fichier est gardé dans le dossier `.trash` du dossier des dépôts ; le supprimer pour de bon se fait à la main sur le serveur.

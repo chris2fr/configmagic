@@ -18,7 +18,7 @@ var version = release.Dev // releases set it with -ldflags "-X main.version=..."
 const usage = `configmagic %s: configuration management on Fossil SCM
 
   gui [--no-open] [--port N]  open the graphical interface in your browser
-  discover <https://host/>    ask a ConfigMagic server who it is (sign-in, administration, request access)
+  discover <https://host/>    ask a Configmagic server who it is (sign-in, administration, request access)
   login [flags] <https://host/>  log in to a host behind SSO (Keycloak/OIDC)
   logout <host>               forget the SSO login for a host
   sso                         show SSO logins

@@ -1,5 +1,5 @@
 {
-  "Get ConfigMagic": "Скачать ConfigMagic",
+  "Get Configmagic": "Скачать Configmagic",
   "Set its location": "Указать, где она",
   "The configmagic program was not found.": "Программа configmagic не найдена.",
   "Show details": "Подробности",
@@ -18,13 +18,13 @@
   "Show the deleted file": "Показать удалённый файл",
   "Switch branch": "Сменить ветку",
   "Synchronise with the server": "Синхронизировать с сервером",
-  "No ConfigMagic project is open. Clone one, or open its folder.": "Нет открытого проекта ConfigMagic. Клонируйте проект или откройте его папку.",
+  "No Configmagic project is open. Clone one, or open its folder.": "Нет открытого проекта Configmagic. Клонируйте проект или откройте его папку.",
   "Which project?": "Какой проект?",
   "Message: what changed, and why": "Сообщение: что изменилось и почему",
   "Committing": "Фиксация",
   "Nothing to commit.": "Нечего фиксировать.",
   "Synchronising": "Синхронизация",
-  "The server refused: you are not authorised. Sign in with the ConfigMagic app, then try again.": "Сервер отказал: нет прав. Войдите через приложение ConfigMagic и повторите.",
+  "The server refused: you are not authorised. Sign in with the Configmagic app, then try again.": "Сервер отказал: нет прав. Войдите через приложение Configmagic и повторите.",
   "New branch…": "Новая ветка…",
   "current": "текущая",
   "Switching branch": "Смена ветки",
@@ -55,6 +55,6 @@
   "Auto-sync is off.": "Автосинхронизация выключена.",
   "This needs a newer configmagic program (v0.3.1 or later).": "Нужна более новая программа configmagic (v0.3.1 или новее).",
   "The interface did not start.": "Интерфейс не запустился.",
-  "Open the ConfigMagic Interface": "Открыть интерфейс ConfigMagic",
+  "Open the Configmagic Interface": "Открыть интерфейс Configmagic",
   "Change auto-sync": "Изменить автосинхронизацию"
 }

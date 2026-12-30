@@ -2,7 +2,7 @@
 
 Some Fossil hosts, such as `terrafrik.configmagic.com`, sit behind a login proxy (oauth2-proxy with Keycloak). Plain `fossil clone` cannot pass it, because Fossil cannot do an OpenID Connect login. `configmagic` can: it logs in for you, then talks to the host through a small local proxy that adds your login token.
 
-![Signing in once: you approve a code in the browser, ConfigMagic keeps the token and adds it to requests](img/diagram-sso.svg)
+![Signing in once: you approve a code in the browser, Configmagic keeps the token and adds it to requests](img/diagram-sso.svg)
 
 ## Use
 
@@ -23,7 +23,7 @@ If the page says **"You are already authenticated as different user … Please s
 
 The desktop app and the browser interface have a large **Log in to Hub** button on the start screen. Press it: the app opens the approval page in your browser, shows the code, the time left and the same sign-out hint, and **Cancel sign-in** stops it. For another server, open **Another server** and give its address, login service (issuer) and client name; the other servers are listed there, with **Sign out**. If a server asks for a Fossil password of its own, enter it on a project's **Remote** tab, under **This project needs its own password** (the same as `--fossil-user` and the password prompt). A login made in the app and one made with `configmagic login` are the same login.
 
-If `clone` or `sync` ends with **"502 Bad Gateway"**, the request never reached the server: ConfigMagic's local relay could not connect. It now prints the real reason on your terminal first, for example "could not reach host: … (the server answered the secure handshake badly: it may have no site or certificate for this name)". Check the address; a project that does not exist on that server gives this kind of error.
+If `clone` or `sync` ends with **"502 Bad Gateway"**, the request never reached the server: Configmagic's local relay could not connect. It now prints the real reason on your terminal first, for example "could not reach host: … (the server answered the secure handshake badly: it may have no site or certificate for this name)". Check the address; a project that does not exist on that server gives this kind of error.
 
 After that, nothing changes in how you work:
 

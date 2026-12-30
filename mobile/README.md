@@ -1,6 +1,6 @@
-# ConfigMagic for Android and iOS
+# Configmagic for Android and iOS
 
-A thin native shell around the phone-friendly pages a ConfigMagic server already serves (project sign-in, wiki, tickets, the administration site). It does **not** run Fossil on the phone and has no local projects.
+A thin native shell around the phone-friendly pages a Configmagic server already serves (project sign-in, wiki, tickets, the administration site). It does **not** run Fossil on the phone and has no local projects.
 
 ```
 mobile/

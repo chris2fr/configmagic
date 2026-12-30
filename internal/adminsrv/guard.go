@@ -12,7 +12,7 @@ import (
 	"github.com/chris2fr/configmagic/internal/core"
 )
 
-// Fossil's online editor (/fileedit) commits without ConfigMagic's programs, so their secret
+// Fossil's online editor (/fileedit) commits without Configmagic's programs, so their secret
 // check does not run. GuardSecrets runs it on the request that saves a file, before Fossil
 // sees it. It guards against mistakes: someone allowed to commit can still push what they
 // like with Fossil itself. Wiki pages, tickets and posts are not checked.

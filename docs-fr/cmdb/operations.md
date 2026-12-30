@@ -17,4 +17,4 @@ Les fiches se citent **par leur nom** : un incident nomme son problème, un prob
 
 **Ticket ou fiche ?** Un ticket pour le travail en cours et les questions ; une fiche pour ce que vous voudrez relire.
 
-**Remarque :** « Accepté par » est ce que quelqu’un a écrit, l’historique montrant qui et quand. ConfigMagic n’exige pas une deuxième personne.
+**Remarque :** « Accepté par » est ce que quelqu’un a écrit, l’historique montrant qui et quand. Configmagic n’exige pas une deuxième personne.

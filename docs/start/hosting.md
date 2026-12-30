@@ -1,6 +1,6 @@
 # Hosting a project
 
-For the person who runs the server. A hosted project is one Fossil repository file served at its own address, for example `https://sviatlana.configmagic.com/`. People open it in a browser and sync with the ConfigMagic app.
+For the person who runs the server. A hosted project is one Fossil repository file served at its own address, for example `https://sviatlana.configmagic.com/`. People open it in a browser and sync with the Configmagic app.
 
 ![An administrator signs in through the gate to the administration site, which adds e-mails, creates accounts and logs every change](../img/diagram-access.svg)
 
@@ -53,7 +53,7 @@ Fossil's `/fileedit` page lets people who may commit edit a text file in the bro
 fossil settings fileedit-glob '*.md,*.wiki,*.txt' -R /var/fossil/<project>.fossil
 ```
 
-A web edit does not go through the ConfigMagic app, so put the secret check in front of Fossil **before** turning this on. ConfigMagic's front door already has it; in front of your own Fossil server, run:
+A web edit does not go through the Configmagic app, so put the secret check in front of Fossil **before** turning this on. Configmagic's front door already has it; in front of your own Fossil server, run:
 
 ```bash
 configmagic-server guard --upstream http://127.0.0.1:<port> --listen 127.0.0.1:8096

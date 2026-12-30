@@ -33,7 +33,7 @@ $sdk = Package 'microsoft.windows.sdk.buildtools' '10.0.28000.2705'
 $signtool = (Get-ChildItem $sdk -Recurse -Filter signtool.exe | Where-Object { $_.Directory.Name -eq 'x64' } | Select-Object -First 1).FullName
 if (-not $signtool) { throw 'sign: signtool.exe not found' }
 
-$common = @('sign', '/v', '/fd', 'SHA256', '/td', 'SHA256', '/d', 'ConfigMagic', '/du', 'https://www.configmagic.com/')
+$common = @('sign', '/v', '/fd', 'SHA256', '/td', 'SHA256', '/d', 'Configmagic', '/du', 'https://www.configmagic.com/')
 if ($mode -eq 'azure') {
     Need 'AZURE_TENANT_ID', 'AZURE_CLIENT_ID', 'AZURE_CLIENT_SECRET', 'AZURE_SIGNING_ENDPOINT', 'AZURE_SIGNING_ACCOUNT', 'AZURE_SIGNING_PROFILE'
     $client = Package 'microsoft.artifactsigning.client' '1.0.128'

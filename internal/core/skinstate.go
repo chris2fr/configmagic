@@ -15,7 +15,7 @@ import (
 	"github.com/chris2fr/configmagic/internal/release"
 )
 
-// A skin applied by ConfigMagic leaves two extra rows in the project's Fossil
+// A skin applied by Configmagic leaves two extra rows in the project's Fossil
 // `config` table: a stamp saying what was applied, and one backup of whatever
 // skin was there before. Fossil ignores both.
 const (
@@ -292,7 +292,7 @@ func SkinRestore(dir, repoFile string) (string, error) {
 	}
 	bk, ok := cur[backupKey]
 	if !ok {
-		return "", errors.New("there is no backup: no skin was applied with ConfigMagic yet")
+		return "", errors.New("there is no backup: no skin was applied with Configmagic yet")
 	}
 	rows, _ := parseBackup(bk)
 	now, err := exportSkin(run)
@@ -325,7 +325,7 @@ func SkinRestore(dir, repoFile string) (string, error) {
 
 // SkinState says what a project's skin is and whether it is current.
 type SkinState struct {
-	Applied   bool   `json:"applied"` // ConfigMagic recorded a skin
+	Applied   bool   `json:"applied"` // Configmagic recorded a skin
 	Skin      string `json:"skin"`    // name
 	Version   string `json:"version"` // version applied
 	Latest    string `json:"latest"`  // version in this program
@@ -336,7 +336,7 @@ type SkinState struct {
 	Edited    bool   `json:"edited"`     // someone changed the skin since (Fossil's own editor)
 	HasBackup bool   `json:"has_backup"`
 	BackupAt  string `json:"backup_at"`
-	IndexPage string `json:"index_page"` // what "/" shows now, when a ConfigMagic apply set it
+	IndexPage string `json:"index_page"` // what "/" shows now, when a Configmagic apply set it
 }
 
 // SkinStatus compares a project with the built-in (or given) skin.

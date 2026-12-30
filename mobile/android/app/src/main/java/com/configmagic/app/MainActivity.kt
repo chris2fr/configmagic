@@ -46,7 +46,7 @@ import kotlin.concurrent.thread
 import org.json.JSONObject
 
 /**
- * ConfigMagic on Android: nothing is copied to the phone, and after sign-in nothing is a web
+ * Configmagic on Android: nothing is copied to the phone, and after sign-in nothing is a web
  * page. The list of projects, a repository's history, files, tickets, wiki and forum, its
  * administration and the access requests are Android screens, fed by the server's API.
  */
@@ -316,7 +316,7 @@ class MainActivity : AppCompatActivity() {
         icons(answer)
         if (newer.isNotEmpty()) c.button(getString(R.string.newer, newer)) { update(newer) }
         c.splash()
-        val footer = { c.text("ConfigMagic " + version(), true).gravity = Gravity.CENTER_HORIZONTAL }
+        val footer = { c.text("Configmagic " + version(), true).gravity = Gravity.CENTER_HORIZONTAL }
         linked?.let { address ->
             c.title(getString(R.string.linked))
             c.text(address, true)
@@ -461,7 +461,7 @@ class MainActivity : AppCompatActivity() {
 
     /** A project's name, with who may read it as the Hub says. */
     private fun named(name: String): String {
-        if (name == HUB_PROJECT) return "ConfigMagic Hub"
+        if (name == HUB_PROJECT) return "Configmagic Hub"
         val short = "Cm: " + name.substringAfterLast('/')
         val word = when (projects().firstOrNull { it.optString("name") == name }?.optString("visibility")) {
             "public" -> R.string.adm_vispub
@@ -481,7 +481,7 @@ class MainActivity : AppCompatActivity() {
             else -> null
         }
 
-    /** Where one asks for access: what the server says, else ConfigMagic's page for its own server. */
+    /** Where one asks for access: what the server says, else Configmagic's page for its own server. */
     private fun requestPage(): String {
         val told = data.optString("request")
         if (told.isNotEmpty()) return told
@@ -672,7 +672,7 @@ class MainActivity : AppCompatActivity() {
             }.show()
     }
 
-    /** At the top of a repository's menu: an arrow in a circle that closes it, back to ConfigMagic. */
+    /** At the top of a repository's menu: an arrow in a circle that closes it, back to Configmagic. */
     private fun closer(): View {
         val d = resources.displayMetrics.density
         fun dp(n: Int) = (n * d).toInt()
@@ -707,7 +707,7 @@ class MainActivity : AppCompatActivity() {
     private fun sites(): List<Pair<String, String>> {
         val chosen = data.optString("hub").ifEmpty { prefs.getString("hub", "").orEmpty().ifEmpty { DEFAULT_HUB } }
         val hub = "https://" + (Uri.parse(chosen).authority ?: "configmagic.com")
-        return listOf("ConfigMagic" to "$hub/www/", "Hub" to "$hub/hub/", "Hub Admin" to "$hub/hub/admin/", "Resdigita" to "https://resdigita.com/")
+        return listOf("Configmagic" to "$hub/www/", "Hub" to "$hub/hub/", "Hub Admin" to "$hub/hub/admin/", "Resdigita" to "https://resdigita.com/")
     }
 
     private fun buildMenu() {
@@ -748,7 +748,7 @@ class MainActivity : AppCompatActivity() {
         m.add(4, SETTINGS, Menu.NONE, R.string.settings)
         if (data.optString("state") == "ok") m.add(4, SIGNOUT, Menu.NONE, R.string.sign_out)
         else if (data.optString("signin").isNotEmpty()) m.add(4, SIGNIN, Menu.NONE, R.string.sign_in)
-        val sites = m.addSubMenu("ConfigMagic " + version())
+        val sites = m.addSubMenu("Configmagic " + version())
         sites().forEachIndexed { i, site -> sites.add(5, SITE + i, Menu.NONE, if (site.first == "Access") getString(R.string.access) else site.first) }
     }
 
@@ -777,7 +777,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** ConfigMagic's administration of the open repository; "back" returns to it. */
+    /** Configmagic's administration of the open repository; "back" returns to it. */
     fun administration(name: String) {
         val open = repo ?: return
         val server = adminServer()

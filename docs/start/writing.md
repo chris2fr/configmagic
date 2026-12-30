@@ -12,7 +12,7 @@ Write **where** a secret is kept and **how to get it**, never the secret.
 | `SSH to the server: key held in the vault, item "ops-key".` | A pasted private key |
 | `API token: created in the provider dashboard under Settings → API; owner Sam.` | The token |
 
-ConfigMagic scans for credentials and refuses to save text that looks like one. If it complains about something harmless, rephrase it; override only when you are certain.
+Configmagic scans for credentials and refuses to save text that looks like one. If it complains about something harmless, rephrase it; override only when you are certain.
 
 ## A suggested layout
 
@@ -51,7 +51,7 @@ From v0.2.7, **Add…** on the project's **CMDB** screen (**Local → CMDB**, fr
 
 ## Scenarios
 
-**I found a password in a file.** Do not leave it there and do not commit it. Change the password first (treat it as exposed), then replace it in the file with where the new one is kept: "vault: kv/prod/db, ask the platform team for access". ConfigMagic refuses commits that look like secrets, so you will be stopped before it is saved.
+**I found a password in a file.** Do not leave it there and do not commit it. Change the password first (treat it as exposed), then replace it in the file with where the new one is kept: "vault: kv/prod/db, ask the platform team for access". Configmagic refuses commits that look like secrets, so you will be stopped before it is saved.
 
 **Where does a runbook go?** In the wiki, one page per task ("renew the TLS certificate"), with the *why* before the *how*. Link it from the server's page so a person who lands on the server finds the runbook.
 
@@ -67,7 +67,7 @@ For your own computers, a family's, or a small organisation's: start the project
 2. The same **CMDB** screen lists them all, with the nearest renewal or end of warranty first. Dates that have passed are in red. Write dates as `2027-03-31`.
 3. For a spreadsheet, in the project's folder: `configmagic inventory --csv > inventory.csv`.
 
-**Passwords stay in your password manager.** Write only where each one is kept: the tool, the vault or folder, who has access, and what to do if access is lost. ConfigMagic refuses what it recognises as a password or key, not everything.
+**Passwords stay in your password manager.** Write only where each one is kept: the tool, the vault or folder, who has access, and what to do if access is lost. Configmagic refuses what it recognises as a password or key, not everything.
 
 Nothing sends you a reminder: open the CMDB screen, or the list, once a month.
 
@@ -77,7 +77,7 @@ Start a project with **IT operations**. Its wiki says how each thing is handled,
 
 - A record's **Planned for** date appears in the list until its **Status** begins with Done, Closed, Cancelled or Rejected.
 - Use tickets for the day's work and the conversation; use a record for what you will want to read again.
-- These are pages and files to fill in. ConfigMagic does not enforce approvals, send alerts or measure delays.
+- These are pages and files to fill in. Configmagic does not enforce approvals, send alerts or measure delays.
 
 ## Orders
 

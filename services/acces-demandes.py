@@ -197,7 +197,7 @@ def ecrire_json(dossier, fichier, rec):
     os.rename(tmp, os.path.join(dossier, fichier))
 
 
-# Même habillage que le site d'administration et les pages de la porte (session ConfigMagic): une seule feuille, sans script, rien de téléchargé.
+# Même habillage que le site d'administration et les pages de la porte (session Configmagic): une seule feuille, sans script, rien de téléchargé.
 CSS = (":root{--bg:#f6f7f9;--fg:#1b1f24;--muted:#667085;--card:#fff;--line:#dde1e7;--accent:#5b3fd1;--bad:#b42318;color-scheme:light dark;font:16px/1.45 system-ui,sans-serif}"
        "@media (prefers-color-scheme:dark){:root{--bg:#14161a;--fg:#e8eaed;--muted:#9aa3b2;--card:#1e2127;--line:#2f343c;--accent:#7357e4;--bad:#f97066}}"
        "*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg)}main{max-width:72rem;margin:0 auto;padding:1rem}main>*{max-width:40rem}"
@@ -231,8 +231,8 @@ def barre(lang, ici="", accueil=False):
         if nom == ici or (ici in ("Remote", "Public") and nom == "Hub"):
             a = f"<b>{html.escape(nom)}</b>" if accueil else f"<b>{a}</b>"
         items.append(a)
-    return (f'<div class="cm-bar"><a class="cm-brand" href="https://www.configmagic.com/"><img src="{LOGO}" alt="" width="38" height="30">ConfigMagic</a>'
-            f'<nav aria-label="ConfigMagic">{"".join(items)}</nav></div>')
+    return (f'<div class="cm-bar"><a class="cm-brand" href="https://www.configmagic.com/"><img src="{LOGO}" alt="" width="38" height="30">Configmagic</a>'
+            f'<nav aria-label="Configmagic">{"".join(items)}</nav></div>')
 
 
 # the version these pages belong to (the same number as internal/release/version.go: a test says so)
@@ -252,7 +252,7 @@ def page(lang, courriel, corps, projet_choisi="", service="", titre=None, ici="A
 <title>{html.escape(titre)}</title>
 <style>{CSS}</style></head>
 <body>{barre(lang, ici, accueil)}<header class="cm-head"><h1>{html.escape(titre)}</h1></header><main><p class="muted">{html.escape(t['connecte'])} <b>{html.escape(courriel)}</b> · <a href="/logout">{html.escape(t['sortir'])}</a></p>
-<p class="haut">{nav_haut}</p>{corps}<p class="muted"><small>ConfigMagic {VERSION}</small></p></main></body></html>"""
+<p class="haut">{nav_haut}</p>{corps}<p class="muted"><small>Configmagic {VERSION}</small></p></main></body></html>"""
 
 
 class H(BaseHTTPRequestHandler):

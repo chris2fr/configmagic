@@ -23,7 +23,7 @@
             app:navigationContentDescription="@string/menu"
             app:navigationIcon="@drawable/ic_menu" />
 
-        <!-- the thin green line every ConfigMagic site and app has under its title -->
+        <!-- the thin green line every Configmagic site and app has under its title -->
         <View
             android:layout_width="match_parent"
             android:layout_height="3dp"

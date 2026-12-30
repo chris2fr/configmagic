@@ -41,7 +41,7 @@ Les mots de passe et les clés ne sont jamais écrits dans ce projet : seulement
 @@ readme
 # {{name}}
 
-Tenu avec [ConfigMagic](https://www.configmagic.com). Commencez par la page d’accueil du wiki.
+Tenu avec [Configmagic](https://www.configmagic.com). Commencez par la page d’accueil du wiki.
 
 N’écrivez jamais ici un mot de passe ni une clé : écrivez où il est gardé.
 
@@ -256,7 +256,7 @@ Copiez ce fichier pour chaque service, puis supprimez l’exemple.
 @@ file config | config/README.md
 # Fichiers de configuration
 
-Des copies des fichiers de configuration, dans un dossier par serveur ou par service. Avant d’en ajouter un, retirez-en les mots de passe et les clés : ConfigMagic refuse ceux qu’il reconnaît, pas tous.
+Des copies des fichiers de configuration, dans un dossier par serveur ou par service. Avant d’en ajouter un, retirez-en les mots de passe et les clés : Configmagic refuse ceux qu’il reconnaît, pas tous.
 
 @@ file system | systemes/exemple.md
 # … (nom du système)

@@ -1,4 +1,4 @@
-// Command configmagic-hub serves a ConfigMagic server at one address: the projects, their
+// Command configmagic-hub serves a Configmagic server at one address: the projects, their
 // administration (/admin) and access requests (/access).
 package main
 

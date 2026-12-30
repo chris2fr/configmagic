@@ -1,6 +1,6 @@
 # Local, Public, Protégé, Privé
 
-Un projet ConfigMagic est un seul fichier de dépôt Fossil. Deux questions disent de quelle sorte il est : **où est-il**, et, s’il est sur un Hub, **qui peut le voir**.
+Un projet Configmagic est un seul fichier de dépôt Fossil. Deux questions disent de quelle sorte il est : **où est-il**, et, s’il est sur un Hub, **qui peut le voir**.
 
 ## Où il est : Local, sur le Hub, ou les deux
 

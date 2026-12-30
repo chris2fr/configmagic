@@ -1,5 +1,5 @@
 #!/bin/sh
-# Install ConfigMagic: program, menu entry and icon.
+# Install Configmagic: program, menu entry and icon.
 #   ./install.sh               asks: just for you (~/.local) or for all users (/usr/local, with sudo)
 #   ./install.sh --me          just for you, without asking (also what happens with no terminal to ask on)
 #   ./install.sh --all-users   for everyone on this computer
@@ -28,7 +28,7 @@ if [ "$scope" = all ]; then
   if [ "$(id -u)" != 0 ]; then
     as_root="$(command -v sudo || command -v doas)" || { echo "Installing for all users needs sudo (or run this script as root)." >&2; exit 1; }
     if [ -e "$HOME/.local/bin/ConfigMagic" ]; then
-      echo "Note: you also have ConfigMagic in $HOME/.local, which you will keep getting instead of the one for all users until you remove it."
+      echo "Note: you also have Configmagic in $HOME/.local, which you will keep getting instead of the one for all users until you remove it."
     fi
     exec "$as_root" env PREFIX="$PREFIX" sh "$here/$(basename "$0")" --all-users
   fi
@@ -37,10 +37,10 @@ fi
 PREFIX="${PREFIX:-$HOME/.local}"
 # Menu entries and the launcher need absolute paths: make a relative PREFIX absolute.
 case "$PREFIX" in /*) ;; *) mkdir -p "$PREFIX" && PREFIX="$(cd "$PREFIX" && pwd)" ;; esac
-# The release tarball has ConfigMagic next to this script; a source checkout has it in desktop/build/bin.
+# The release tarball has Configmagic next to this script; a source checkout has it in desktop/build/bin.
 bin="$here/ConfigMagic"
 [ -f "$bin" ] || bin="$here/../../build/bin/ConfigMagic"
-[ -f "$bin" ] || { echo "ConfigMagic program not found. Unpack the release .tar.gz and run install.sh from there, or build it with 'just desktop' first." >&2; exit 1; }
+[ -f "$bin" ] || { echo "Configmagic program not found. Unpack the release .tar.gz and run install.sh from there, or build it with 'just desktop' first." >&2; exit 1; }
 install -Dm755 "$bin" "$PREFIX/bin/ConfigMagic"
 # The command line program, in lower case: `configmagic` does more than open the window (clone, sync, serve, login,
 # `configmagic gui`...). The release archive has it next to this script; a source checkout has it after `just build`.
@@ -67,7 +67,7 @@ command -v update-desktop-database >/dev/null && update-desktop-database "$PREFI
 command -v gtk-update-icon-cache >/dev/null && gtk-update-icon-cache -q -f -t "$PREFIX/share/icons/hicolor" 2>/dev/null || true
 # KDE keeps its own cache of the menu entries: rebuild it so the icon shows without signing out.
 for k in kbuildsycoca6 kbuildsycoca5; do command -v "$k" >/dev/null && { "$k" >/dev/null 2>&1 || true; break; }; done
-echo "Installed to $PREFIX. Look for ConfigMagic in your application menu."
+echo "Installed to $PREFIX. Look for Configmagic in your application menu."
 command -v xdg-icon-resource >/dev/null && xdg-icon-resource forceupdate 2>/dev/null || true
 echo "If the old icon still shows, sign out and in again, or run: gtk-update-icon-cache -f -t $PREFIX/share/icons/hicolor"
 undo="rm"; [ "$(id -u)" = 0 ] && undo="sudo rm" # root installed it, so root removes it

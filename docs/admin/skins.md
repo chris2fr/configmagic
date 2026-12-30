@@ -1,6 +1,6 @@
 # Skins
 
-A Fossil *skin* is the look of a project's web pages: header, footer, style. It is stored **inside each repository**, so every project needs it applied once. ConfigMagic ships one skin, `configmagic-multilingual`: French, English and Arabic (right-to-left), light and dark, phone-friendly, with a language switch (FR | EN | عربي) and a starter wiki index per language.
+A Fossil *skin* is the look of a project's web pages: header, footer, style. It is stored **inside each repository**, so every project needs it applied once. Configmagic ships one skin, `configmagic-multilingual`: French, English and Arabic (right-to-left), light and dark, phone-friendly, with a language switch (FR | EN | عربي) and a starter wiki index per language.
 
 ![Preview writes nothing; apply keeps the previous skin as a backup; restore swaps back](../img/diagram-skin.svg)
 
@@ -38,7 +38,7 @@ Applying again replaces the skin (header, footer, style) with the shipped one. L
 
 ## Keeping track: status, preview, backup
 
-A skin lives inside each project, in the project's Fossil settings, so ConfigMagic keeps a small record there.
+A skin lives inside each project, in the project's Fossil settings, so Configmagic keeps a small record there.
 
 ```
 configmagic skin status <project>              # what is applied, and is it current
@@ -46,7 +46,7 @@ configmagic skin apply <project> --dry-run     # what would change; nothing is w
 configmagic skin restore <project>             # put back the skin that was there before
 ```
 
-- **Stamp.** Every `skin apply` records the skin's name, its version (the `VERSION` file in the skin folder; `custom` for a folder you give with `--dir`), a fingerprint of its files and the language. `skin status` compares that with the skin inside your ConfigMagic program, so after you upgrade ConfigMagic you can see which projects are *update available*. The administration site shows the same line in **Appearance**.
+- **Stamp.** Every `skin apply` records the skin's name, its version (the `VERSION` file in the skin folder; `custom` for a folder you give with `--dir`), a fingerprint of its files and the language. `skin status` compares that with the skin inside your Configmagic program, so after you upgrade Configmagic you can see which projects are *update available*. The administration site shows the same line in **Appearance**.
 - **Edited by hand.** If someone changed the skin in Fossil's own editor after it was applied, `skin status` says so (the administration site too), because applying again replaces those edits.
 - **Backup.** Before it changes anything, `skin apply` keeps the skin that was in place as Fossil's own `fossil configuration export skin` writes it (so not only header, footer, CSS and details but also JavaScript, logo, background and icon a hand-made skin may have), plus the previous stamp. One backup is kept; applying a skin identical to the current one does not replace it. `skin restore` puts it back (with `fossil configuration reset skin` then `import`) and keeps the skin it replaced as the new backup, so running it twice goes back and forth. The administration site has **Restore the previous skin**.
 - **Preview.** `--dry-run` (the **Preview the changes** button) lists, for the header, footer, CSS and details, whether each is new, changed or unchanged, which skin and version are there now and which would follow, and which starter wiki pages would be created. Nothing is written.
@@ -64,7 +64,7 @@ Fossil has no translations of its own. The skin replaces the words of the **foru
 
 **First time on a project.** `configmagic skin apply --dry-run <project>` lists what would change and writes nothing. If it looks right, `configmagic skin apply --lang fr --wiki <project>`. The previous look is kept as a backup.
 
-**A new ConfigMagic release has a newer skin.** `configmagic skin status <project>` says the project is out of date. Apply again; the backup is refreshed, so you can still go back.
+**A new Configmagic release has a newer skin.** `configmagic skin status <project>` says the project is out of date. Apply again; the backup is refreshed, so you can still go back.
 
 **It does not look right.** `configmagic skin restore <project>` puts the previous skin back. Run it again and you are back on the new one: restore swaps, nothing is lost either way.
 

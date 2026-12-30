@@ -27,7 +27,7 @@
     x.type = 'button'; x.className = 'cm-help-x'; x.textContent = '×'; x.setAttribute('aria-label', words[l][1]);
     x.onclick = function () { d.close(); };
     pic.src = window.cmAnimals[name]; pic.alt = '';
-    body.innerHTML = texts[name]; // ConfigMagic's own pages, built into the program
+    body.innerHTML = texts[name]; // Configmagic's own pages, built into the program
     if (!window.cmHelpPages[l]) body.lang = 'en';
     d.append(x, pic, body);
     d.addEventListener('click', function (e) { if (e.target === d) d.close(); });

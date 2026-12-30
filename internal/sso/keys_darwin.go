@@ -53,7 +53,7 @@ func (m macKeychain) Set(account, secret string) error {
 		return errors.New("keychain: unsupported account name")
 	}
 	cmd := exec.Command(m.bin, "-i")
-	cmd.Stdin = strings.NewReader(fmt.Sprintf("add-generic-password -U -s \"%s\" -a \"%s\" -l \"ConfigMagic login for %s\" -w \"%s\"\n", keychainService, account, account, hex.EncodeToString([]byte(secret))))
+	cmd.Stdin = strings.NewReader(fmt.Sprintf("add-generic-password -U -s \"%s\" -a \"%s\" -l \"Configmagic login for %s\" -w \"%s\"\n", keychainService, account, account, hex.EncodeToString([]byte(secret))))
 	var errb bytes.Buffer
 	cmd.Stderr = &errb
 	if err := cmd.Run(); err != nil {

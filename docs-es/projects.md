@@ -1,6 +1,6 @@
 # Local, Público, Protegido, Privado
 
-Un proyecto de ConfigMagic es un archivo de repositorio Fossil. Dos preguntas dicen de qué clase es: **dónde está** y, cuando está en un Hub, **quién puede verlo**.
+Un proyecto de Configmagic es un archivo de repositorio Fossil. Dos preguntas dicen de qué clase es: **dónde está** y, cuando está en un Hub, **quién puede verlo**.
 
 ## Dónde está: Local, en el Hub, o ambos
 

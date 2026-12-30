@@ -4,7 +4,7 @@ Status: **proposal**; step 1 of section 8 is built (`cmd/configmagic-server`, `i
 
 ## 1. What it is for
 
-Today the server side of ConfigMagic is three loose parts:
+Today the server side of Configmagic is three loose parts:
 
 | Part | Who owns it | What it does |
 |---|---|---|
@@ -12,7 +12,7 @@ Today the server side of ConfigMagic is three loose parts:
 | The sign-in gate (oauth2-proxy + nginx/Caddy, Keycloak) | flakeops (NixOS) | Who may reach a host at all; sets `X-Forwarded-Email` |
 | Small services (accounts from lists, request page, host list sync, site build) | flakeops | Create Fossil accounts from the lists; take access requests; glue |
 
-It works, but it asks every installation to be a NixOS deployment with Keycloak, oauth2-proxy and several scripts. `configmagic-server` is **one executable that does the ConfigMagic server work on any server**, with the way people prove who they are chosen by configuration, not baked in.
+It works, but it asks every installation to be a NixOS deployment with Keycloak, oauth2-proxy and several scripts. `configmagic-server` is **one executable that does the Configmagic server work on any server**, with the way people prove who they are chosen by configuration, not baked in.
 
 It must keep the rule of the project: **pointers, never secrets** (no secret in a config file, a log, a message or the repository; files, environment variables or the service manager's credentials hold them).
 
@@ -170,9 +170,9 @@ I read "stuff between them" as: **servers keep each other's projects up to date*
 
 ### 11.1 The mapping
 
-| BIND | ConfigMagic |
+| BIND | Configmagic |
 |---|---|
-| Zone | A **project**: the Fossil repository plus its ConfigMagic settings (allowed list, skin stamp, request-access address, project description) |
+| Zone | A **project**: the Fossil repository plus its Configmagic settings (allowed list, skin stamp, request-access address, project description) |
 | Primary (master) / secondary (slave) | A server is **primary** for the projects it owns and **secondary** for copies it holds. One server can be both, per project. One writer per project: no multi-master, so no merge conflicts |
 | SOA serial | A **serial** per project: a counter that goes up on every change to its settings, and Fossil's own state for the repository content |
 | NOTIFY | The primary tells its secondaries "this project changed"; the secondary then pulls. Polling is only the fallback |
@@ -249,7 +249,7 @@ Commands: `configmagic-server zone list`, `zone status [project]` (role, serial,
 
 ## 12. The point of it: any app links to a server, and the server replaces the proxy config
 
-Chris's framing (added after the first draft): **any ConfigMagic desktop app or phone app can link to a configmagic server. The default is `https://fossil.configmagic.com/`, but it can be anywhere. The configuration that lives today in Caddy and its neighbours moves into `configmagic-server`.** That settles two questions of section 9 in the same direction: `front` is **in scope**, and the server is something clients know about, not only something administrators run.
+Chris's framing (added after the first draft): **any Configmagic desktop app or phone app can link to a configmagic server. The default is `https://fossil.configmagic.com/`, but it can be anywhere. The configuration that lives today in Caddy and its neighbours moves into `configmagic-server`.** That settles two questions of section 9 in the same direction: `front` is **in scope**, and the server is something clients know about, not only something administrators run.
 
 ### 12.1 What today's proxy configuration does, and where it goes
 
@@ -272,7 +272,7 @@ It is **not** a general web server. Anything beyond that table stays in whatever
 
 A person adds a server once; the app asks it who it is.
 
-1. **A default server, and a list.** The desktop app, the browser GUI and the phone apps keep a list of servers; the first run proposes `https://fossil.configmagic.com/` (and the phone chooser keeps its suggestions). Any address works; none is required to use ConfigMagic locally.
+1. **A default server, and a list.** The desktop app, the browser GUI and the phone apps keep a list of servers; the first run proposes `https://fossil.configmagic.com/` (and the phone chooser keeps its suggestions). Any address works; none is required to use Configmagic locally.
 2. **Discovery.** The app fetches `GET /.well-known/configmagic` (section 11.3) and learns, in one small document: the server's name and version, the **API versions** it speaks, how to **sign in** (the issuer and client id for the device flow, or "password", or "none"), the **request-access** address, the **administration** address, and the **project directory** endpoint. A plain Fossil server or a Caddy site with no such document keeps working exactly as today, by the typed URL.
 3. **Sign-in.** The existing device flow (`configmagic login`, **Sign in…**) is pointed at the issuer the server declared, so the person does not have to know the Keycloak address. The token is stored in the operating system's keychain as now, keyed by the server.
 4. **A project directory.** `GET /api/projects` (authenticated) returns the projects *this person* may reach, each with its name, description, role (reader, contributor, administrator), clone address and whether it is a secondary copy. The app shows them as a list to clone, so people stop being sent addresses by e-mail.
@@ -288,7 +288,7 @@ A person adds a server once; the app asks it who it is.
 
 ### 12.4 What this does not change
 
-- Fossil stays Fossil: `fossil clone https://fossil.configmagic.com/<project>` keeps working for people with a password and no ConfigMagic.
+- Fossil stays Fossil: `fossil clone https://fossil.configmagic.com/<project>` keeps working for people with a password and no Configmagic.
 - Nothing is mandatory for the apps: a server without `configmagic-server` is a server the person types by URL.
 - Secrets are still pointers: the discovery document publishes the **client id** of the device flow (public by nature), never a client secret.
 
@@ -317,7 +317,7 @@ A person adds a server once; the app asks it who it is.
 - Mobile apps talking to a server that uses `password` or `mtls`: they use the OIDC device flow today; other backends would need a client-side story first.
 
 
-## 13. ConfigMagic Hub: one address
+## 13. Configmagic Hub: one address
 
 The server is reached at one host (`configmagic-hub`, or `configmagic-server hub`):
 

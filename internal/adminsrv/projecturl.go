@@ -15,7 +15,7 @@ import (
 //	*=https://*.configmagic.com/                    ->  https://terrafrik.configmagic.com/
 //
 // The addresses are shown as links on the administration page ("Open Fossil UI", "Open
-// in the ConfigMagic app"), so only plain https addresses are kept (http only on loopback).
+// in the Configmagic app"), so only plain https addresses are kept (http only on loopback).
 type projectURLRule struct {
 	exact  bool
 	prefix string // the whole name when exact, else what comes before the *

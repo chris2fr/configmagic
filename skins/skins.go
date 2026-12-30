@@ -1,4 +1,4 @@
-// Package skins holds the Fossil skins shipped with ConfigMagic.
+// Package skins holds the Fossil skins shipped with Configmagic.
 package skins
 
 import "embed"

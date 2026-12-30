@@ -1,12 +1,12 @@
 {
  "name": {
-  "message": "ConfigMagic"
+  "message": "Configmagic"
  },
  "description": {
-  "message": "Depuis la page d’un projet ConfigMagic, allez à ses tickets, son wiki, ses fichiers et plus, ou ouvrez-le dans l’application."
+  "message": "Depuis la page d’un projet Configmagic, allez à ses tickets, son wiki, ses fichiers et plus, ou ouvrez-le dans l’application."
  },
  "openApp": {
-  "message": "Ouvrir dans l’application ConfigMagic"
+  "message": "Ouvrir dans l’application Configmagic"
  },
  "home": {
   "message": "Accueil"
@@ -45,7 +45,7 @@
   "message": "Admin"
  },
  "noProject": {
-  "message": "Cette page n’est pas un projet ConfigMagic."
+  "message": "Cette page n’est pas un projet Configmagic."
  },
  "projectName": {
   "message": "nom du projet"

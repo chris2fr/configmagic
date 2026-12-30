@@ -1,6 +1,6 @@
 # Local, Public, Protected, Private
 
-A ConfigMagic project is one Fossil repository file. Two questions say what kind it is: **where is it**, and, when it is on a Hub, **who may see it**.
+A Configmagic project is one Fossil repository file. Two questions say what kind it is: **where is it**, and, when it is on a Hub, **who may see it**.
 
 ## Where it is: Local, on the Hub, or both
 
