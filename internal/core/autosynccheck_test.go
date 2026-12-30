@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -23,6 +24,11 @@ func TestAutosyncCheck(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/admin/api/tokens/new":
+			if r.Header.Get("Authorization") == "Bearer cmt_x" {
+				w.WriteHeader(http.StatusForbidden)
+				_, _ = w.Write([]byte(`{"error":"a sync token cannot create or list tokens; sign in with your account"}`))
+				return
+			}
 			_ = json.NewEncoder(w).Encode(map[string]string{"token": "cmt_x", "user": "a@x.org", "id": "i1"})
 		case "/admin/api/tokens/revoke":
 			var b struct{ ID string }
@@ -79,6 +85,20 @@ func TestAutosyncCheck(t *testing.T) {
 	}
 	if revoked != "i1" {
 		t.Errorf("the test token was not revoked (%q)", revoked)
+	}
+
+	// signed in with the hub's own token: none is made, and it is the one tried
+	if _, err := AdminOpAt(srv.URL+"/admin", "token-new", nil); err != nil {
+		t.Fatal(err)
+	}
+	if err := SSOStore().Put(u.Host, sso.Entry{Issuer: "http://unused.invalid", ClientID: "cli", AccessToken: "cmt_x", Email: "a@x.org", Expiry: time.Now().Add(time.Hour)}); err != nil {
+		t.Fatal(err)
+	}
+	if s := last(); s.Status != "ok" || s.Name != "Check if the server accepts the sync token" {
+		t.Errorf("signed in with a token: %+v", s)
+	}
+	if _, err := AdminOpAt(srv.URL+"/admin", "token-new", nil); err == nil || !strings.Contains(err.Error(), "a sync token cannot") {
+		t.Errorf("want the site's own words, got %v", err)
 	}
 }
 

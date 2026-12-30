@@ -160,7 +160,9 @@ func AdminOpAt(base, op string, args map[string]string) (json.RawMessage, error)
 		if e.Error == "" {
 			e.Error = http.StatusText(resp.StatusCode)
 		}
-		if resp.StatusCode == http.StatusForbidden {
+		// a token belongs to the person, not to a project: a refusal there is about the
+		// sign-in, and the site's own words say what
+		if resp.StatusCode == http.StatusForbidden && !(strings.HasPrefix(op, "token-") && json.Valid(body) && e.Error != http.StatusText(resp.StatusCode)) {
 			// a 403 with the site's own words means "signed in, but not an administrator
 			// of that project"; a bare one comes from the sign-in gate (not on its list)
 			cause := "gate"

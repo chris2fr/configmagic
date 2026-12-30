@@ -102,20 +102,25 @@ func AutosyncCheck(dir string) []CheckStep {
 	}
 	add("Check if signed in to the administration site", "ok", "", "")
 
-	raw, err := AdminOpAt(base, "token-new", map[string]string{"label": "Configmagic check", "days": "1"})
 	var t struct {
 		Token string `json:"token"`
 		User  string `json:"user"`
 		ID    string `json:"id"`
 	}
-	if err == nil && (json.Unmarshal(raw, &t) != nil || t.Token == "" || t.User == "") {
-		err = errors.New("the answer held no token: is the sync-token sign-in turned on there?")
+	// signed in with the hub's own token: there is none to make, it is the sync token
+	if user, token, own := ownSyncToken(route.host); own {
+		t.User, t.Token = user, token
+	} else {
+		raw, err := AdminOpAt(base, "token-new", map[string]string{"label": "Configmagic check", "days": "1"})
+		if err == nil && (json.Unmarshal(raw, &t) != nil || t.Token == "" || t.User == "") {
+			err = errors.New("the answer held no token: is the sync-token sign-in turned on there?")
+		}
+		if err != nil {
+			add("Check if the administration site makes a sync token", "fail", "The administration site refused to make a sync token.", err.Error())
+			return steps
+		}
+		add("Check if the administration site makes a sync token", "ok", "", "")
 	}
-	if err != nil {
-		add("Check if the administration site makes a sync token", "fail", "The administration site refused to make a sync token.", err.Error())
-		return steps
-	}
-	add("Check if the administration site makes a sync token", "ok", "", "")
 	defer func() {
 		if t.ID != "" {
 			_, _ = AdminOpAt(base, "token-revoke", map[string]string{"id": t.ID})

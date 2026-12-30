@@ -280,8 +280,47 @@ func commitPending(dir, msg string) (string, error) {
 	if msg == "" {
 		msg = "snapshot " + time.Now().UTC().Format("2006-01-02T15:04:05Z")
 	}
-	out, err := RunFossil(dir, "commit", "--hash", "-m", msg, "--no-warnings")
+	args := []string{"commit", "--hash", "-m", msg, "--no-warnings"}
+	out, err := RunFossil(dir, args...)
+	if err != nil && autosyncFailed(out+"\n"+err.Error()) {
+		return commitAfterOwnSync(dir, args, err)
+	}
 	return out, plainCommitError(err)
+}
+
+// autosyncFailed says whether Fossil gave up on a commit because its own sync before it failed.
+// It then asks whether to go on, gets no answer, and records nothing.
+func autosyncFailed(out string) bool {
+	return strings.Contains(out, "Autosync failed") || strings.Contains(out, "continue in spite of sync failure")
+}
+
+// commitAfterOwnSync commits when Fossil could not sync by itself. Behind a sign-in gate its
+// auto-sync uses the sync token it was given when auto-sync was turned on, which signing in
+// again does not renew. So the sync is made with the sign-in we have, then the commit, then
+// the sync that sends it.
+func commitAfterOwnSync(dir string, args []string, refused error) (string, error) {
+	out, err := SyncGroup(dir)
+	if err != nil || strings.Contains(strings.ToLower(out), "error: not authorized") {
+		why := "sign in to the server again"
+		if err != nil {
+			why = err.Error()
+		}
+		return "", fmt.Errorf("nothing was committed: syncing with the server first failed (%s). Your changes are still here: sign in, or turn auto-sync off, then commit again", maskURL(why))
+	}
+	out, err = RunFossil(dir, append(args, "--nosync")...)
+	if err != nil {
+		return out, plainCommitError(err)
+	}
+	if o, err := SyncGroup(dir); err != nil || strings.Contains(strings.ToLower(o), "error: not authorized") {
+		return out + "\nCommitted on this computer, but not sent to the server yet: press Sync.", nil
+	}
+	// a new token for Fossil's auto-sync, so that the next commit needs none of this
+	if remote, err := RunFossil(dir, "remote"); err == nil {
+		if _, viaSSO := sharedRoute(strings.TrimSpace(remote)); viaSSO {
+			_ = giveFossilAToken(dir, strings.TrimSpace(remote)) // if it fails, the way above still works
+		}
+	}
+	return out, nil
 }
 
 var conflictFileRe = regexp.MustCompile(`possible unresolved merge conflict in (?:\./)?(.+)`)

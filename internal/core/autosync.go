@@ -42,12 +42,22 @@ func SetAutosync(dir string, on bool) (string, error) {
 	return "Auto-sync is on.", nil
 }
 
+// ownSyncToken is the sign-in itself when it is one of the hub's own tokens: Fossil takes it
+// as it is, and the hub refuses to make a token with a token.
+func ownSyncToken(host string) (user, token string, ok bool) {
+	e, found := SSOStore().Get(host)
+	if !found || !strings.HasPrefix(e.AccessToken, auth.TokenPrefix) || e.Email == "" {
+		return "", "", false
+	}
+	return e.Email, e.AccessToken, true
+}
+
 // giveFossilAToken makes a sync token on the server and hands it to Fossil for this checkout.
 func giveFossilAToken(dir, remote string) error {
 	route, _ := sharedRoute(remote)
 	// signed in with the hub's own token: it is the sync token (a token cannot make another)
-	if e, ok := SSOStore().Get(route.host); ok && strings.HasPrefix(e.AccessToken, auth.TokenPrefix) && e.Email != "" {
-		return syncWithToken(dir, route, e.Email, e.AccessToken)
+	if user, token, ok := ownSyncToken(route.host); ok {
+		return syncWithToken(dir, route, user, token)
 	}
 	// the site of the server the project syncs with, never another's
 	base := adminSiteFor(route.target)
