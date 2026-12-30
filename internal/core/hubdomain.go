@@ -53,6 +53,9 @@ func loopbackHost(host string) bool {
 // chosenHub is the address of the Hub set in Settings; "" for the default one.
 func chosenHub() string {
 	d := LoadPrefs().HubDomain
+	if now := oldServers[d]; now != "" {
+		d = now // a name the Hub had: the setting follows it
+	}
 	switch {
 	case d == "" || d == DefaultHubDomain():
 		return ""

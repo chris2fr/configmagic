@@ -42,12 +42,12 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   #minelist li:not(.minehead), #hublist li { display:block; margin:0; padding:8px 10px; border:1px solid var(--line); border-radius:12px; min-width:0; overflow-wrap:anywhere; text-align:start; }
   #minebox { background:var(--card); border-radius:14px; padding:4px 16px 16px; margin:12px 0 0; box-shadow:0 1px 6px rgba(0,0,0,.12); } #minebox[hidden] { display:none; } #minelist { margin:0; padding:0; }
   #hublist li.none { grid-column:1 / -1; border:0; text-align:center; }
-  .phead { display:flex; align-items:center; gap:6px; } .phead > button:first-child { flex:1; min-width:0; display:flex; align-items:center; gap:10px; margin:0; padding:2px; border:0; background:none; color:inherit; text-align:start; }
+  .phead { display:flex; align-items:flex-start; gap:6px; } .phead .pbadge { margin-top:4px; } .phead > button:first-child { flex:1; min-width:0; display:flex; align-items:flex-start; gap:10px; margin:0; padding:2px; border:0; background:none; color:inherit; text-align:start; }
   .ptext { display:block; min-width:0; } .ptext b { display:block; line-height:1.25; } .ptext small { display:block; color:var(--muted); }
-  .pmark { flex:none; width:55px; height:38px; }
-  .pmark .badge { display:none; } .pmark.v-private .b-private, .pmark.v-protected .b-protected, .pmark.v-public .b-public { display:inline; }
-  .pmark .b-private { fill:var(--vis-private); stroke:var(--vis-private); } .pmark .b-protected { fill:#ffd24a; stroke:#8a6100; } .pmark .b-public { fill:var(--vis-public); }
-  .pmark .b-public path { fill:none; stroke:#fff; } @media (prefers-color-scheme:dark) { :root:not([data-theme=light]) .pmark .b-public path { stroke:#151618; } }
+  .pmark { flex:none; width:38px; height:38px; }
+  .pbadge { flex:none; width:18px; height:21px; } .pbadge .badge { display:none; } .pbadge.v-private .b-private, .pbadge.v-protected .b-protected, .pbadge.v-public .b-public { display:inline; }
+  .pbadge .b-private { fill:var(--vis-private); stroke:var(--vis-private); } .pbadge .b-protected { fill:#ffd24a; stroke:#8a6100; } .pbadge .b-public { fill:var(--vis-public); }
+  .pbadge .b-public path { fill:none; stroke:#fff; } @media (prefers-color-scheme:dark) { :root:not([data-theme=light]) .pbadge .b-public path { stroke:#151618; } }
   .pmark .s { fill:#5f6673; } .pmark text { fill:#fff; } .pmark .rim { stroke:#fff; stroke-opacity:.55; }
   .pmark.v-private .s { fill:#c62828; } .pmark.v-public .s { fill:#1b7a43; }
   .pmark.v-protected .s { fill:#ffd24a; stroke:#8a6100; } .pmark.v-local .s { fill:#fff; stroke:#5f6673; stroke-width:1.5; }
@@ -58,7 +58,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   .pfoot { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:6px; font-size:.85rem; color:var(--muted); } .pfoot:empty { display:none; } .pfoot button { margin:0; }
   .pchip { display:inline-flex; align-items:center; gap:5px; } .pchip svg { width:16px; height:16px; }
   .pinfo { margin:6px 0 0; font-size:.85rem; } .pinfo[hidden] { display:none; }
-  #recent .pmark { width:29px; height:20px; vertical-align:-5px; margin-inline-end:6px; }
+  #recent .pmark { width:20px; height:20px; vertical-align:-5px; margin-inline-end:6px; } #recent .pbadge { width:12px; height:14px; vertical-align:-2px; margin-inline-start:6px; }
   #recent { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; list-style:none; padding:0; margin:0; } #recent li { margin:0; } #recent button { margin:0; } #recent li { display:flex; align-items:center; border:0; padding:0; } #recent li button { width:auto; flex:none; min-width:0; } #recent li button.recent-drop { border:0; background:none; padding-inline:.4em; color:var(--muted, #666); }
   #side .picks[hidden] { display:none; }
   #side .actions > #biglogin { flex:0 0 100%; width:100%; margin:8px 0; text-align:center; }
@@ -970,7 +970,7 @@ function goPage(id, field) {
 }
 // the projects opened lately, on the start screen; opened is noted first. One can be taken off
 // the list, or all of them: the projects themselves are left as they are.
-const marked = (r, button) => { button.prepend(projectMark(r.name, !r.server, r.server ? '' : r.name, r.server)); return button; };
+const marked = (r, button) => { const mark = projectMark(r.name, !r.server, r.server ? '' : r.name, r.server); button.prepend(mark); button.append(mark.badge); return button; };
 async function recentProjects(opened, drop) {
   let list;
   try { list = await api('work', { group: (opened || drop || {}).name || '', op: 'recent', body: drop ? (drop.all ? { clear: '1' } : { forget: '1', server: drop.server || '' }) : opened && opened.server ? { server: opened.server } : {} }, true); } catch (e) { console.warn('recent:', e); return; }
@@ -3436,8 +3436,9 @@ const BADGES = '<g class="badge b-private" stroke-width="1.5"><rect x="33" y="16
 function projectMark(id, folder, local, path) {
   const letter = esc((id.split('/').pop()[0] || '?').toUpperCase());
   const box = el('span', {});
-  box.innerHTML = `<svg class="pmark" viewBox="0 0 46 32"><g class="shape"></g><text x="16" y="24" text-anchor="middle" font-size="14" font-weight="700">${letter}</text>${BADGES}</svg>`;
+  box.innerHTML = `<svg class="pmark" viewBox="0 0 32 32"><g class="shape"></g><text x="16" y="24" text-anchor="middle" font-size="14" font-weight="700">${letter}</text></svg><svg class="pbadge" viewBox="32 9 15 18" aria-hidden="true">${BADGES}</svg>`;
   const mark = box.firstChild;
+  mark.badge = box.lastChild; // the caller puts it where it goes
   mark.dataset.local = local || ''; mark.dataset.path = path || ''; mark.dataset.folder = folder ? '1' : '';
   paintMark(mark);
   return mark;
@@ -3464,6 +3465,7 @@ function paintMark(mark) {
   const vis = whoReads(mark.dataset.local, mark.dataset.path);
   const word = { private: 'Private', public: 'Public', protected: 'Protected', local: 'Local' }[vis];
   mark.setAttribute('class', 'pmark' + (word ? ' v-' + vis : ''));
+  mark.badge.setAttribute('class', 'pbadge' + (word ? ' v-' + vis : ''));
   const where = whereIs(mark.dataset.local, mark.dataset.path, mark.dataset.folder);
   const shape = mark.querySelector('.shape');
   if (shape.dataset.kind !== where) { shape.innerHTML = SHAPES[where]; shape.dataset.kind = where; }
@@ -3509,7 +3511,8 @@ function projectCard({ id, folder, local, path, title, about, tip, open, cls, fo
     info.textContent = text || ''; more.title = text || ''; more.hidden = !text;
   };
   say(title, about);
-  const li = el('li', {}, el('div', { class: 'phead' }, el('button', { type: 'button', class: cls, title: tip, onclick: open }, projectMark(id, folder, local, path), name), more),
+  const mark = projectMark(id, folder, local, path);
+  const li = el('li', {}, el('div', { class: 'phead' }, el('button', { type: 'button', class: cls, title: tip, onclick: open }, mark, name), more, mark.badge),
     el('div', { class: 'pfoot' }, foot || []), info);
   return { li, say };
 }

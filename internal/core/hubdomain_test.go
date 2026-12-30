@@ -52,3 +52,14 @@ func TestCurrentRemote(t *testing.T) {
 		}
 	}
 }
+
+// A Hub chosen under one of its former names is the Hub under its name of today.
+func TestFormerHubName(t *testing.T) {
+	t.Setenv("CONFIGMAGIC_HOME", t.TempDir())
+	if err := SetPrefs(Prefs{HubDomain: "hub.configmagic.com"}); err != nil {
+		t.Fatal(err)
+	}
+	if got := CloneBase(); got != DefaultServer {
+		t.Error(got)
+	}
+}
