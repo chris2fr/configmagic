@@ -631,7 +631,7 @@ class RepoScreen(
             c.text(s(R.string.nothing))
             return
         }
-        c.title(page.name)
+        head(c, s(R.string.downloads), page.name)
         c.text("${size(f.optLong("size"))} · ${f.optString("date").take(16)} UTC", true)
         if (f.optLong("size") > DOWNLOAD_MAX) c.text(s(R.string.download_too_big))
         else c.download(page, page.name) { api.downloadFile(project, page.name, it) }
@@ -988,7 +988,19 @@ class RepoScreen(
         sheet.show()
     }
 
+    /** The same top on every screen that is read: its kind, what can be done, its name. */
+    private fun head(c: Column, kind: CharSequence, name: CharSequence, add: Pair<Int, () -> Unit>? = null, edit: Pair<Int, () -> Unit>? = null) {
+        val tools = mutableListOf<Triple<Int, CharSequence, () -> Unit>>()
+        add?.let { (word, action) -> tools.add(Triple(R.drawable.ic_add, s(word), action)) }
+        edit?.let { (word, action) -> tools.add(Triple(R.drawable.ic_edit, s(word), action)) }
+        tools.add(Triple(R.drawable.ic_share, s(R.string.share), share))
+        tools.add(Triple(R.drawable.ic_print, s(R.string.print), print))
+        c.masthead(kind, name, tools)
+    }
+
     private fun draw(c: Column, page: Page, a: JSONObject) {
+        // a list is headed by the project it belongs to
+        val own = project.substringAfterLast('/')
         when (page) {
             Page.Home -> {
                 // the full name, the short one, and who may read it
@@ -1025,6 +1037,7 @@ class RepoScreen(
                 if (a.optJSONObject("can")?.optBoolean("wiki") == true) frontPage(c, short)
             }
             is Page.Search -> a.list("hits").let { list ->
+                c.masthead(own, s(R.string.search_project), emptyList())
                 searchBox(c, page.words)
                 if (page.words.isNotEmpty()) c.nothing(list)
                 list.forEach { h ->
@@ -1041,10 +1054,13 @@ class RepoScreen(
                     c.row(h.optString("title").ifEmpty { id.take(10) }, about.joinToString(" · ")) { into(to) }
                 }
             }
-            Page.History -> a.list("entries").let { list -> c.nothing(list); list.forEach { c.entry(it) } }
+            Page.History -> a.list("entries").let { list -> head(c, own, s(R.string.history)); c.nothing(list); list.forEach { c.entry(it) } }
             is Page.Checkin -> {
                 a.optJSONObject("entry")?.let { e ->
-                    c.text(plainComment(e.optString("comment")))
+                    val said = plainComment(e.optString("comment"))
+                    val first = said.trim().substringBefore('\n')
+                    head(c, s(R.string.history), first.ifEmpty { page.id.take(10) })
+                    if (said.trim() != first) c.text(said)
                     c.text("${e.optString("user")} · ${e.optString("date")}", true)
                     c.mono(e.optString("id"))
                 }
@@ -1059,6 +1075,7 @@ class RepoScreen(
             is Page.Files -> {
                 val prefix = if (page.folder.isEmpty()) "" else page.folder + "/"
                 val here = a.names("files").filter { it.startsWith(prefix) }.map { it.removePrefix(prefix) }
+                head(c, own, page.folder.substringAfterLast('/').ifEmpty { s(R.string.versioned_files) })
                 crumbs(c, page.ref, page.folder)
                 c.nothing(here)
                 here.filter { '/' in it }.map { it.substringBefore('/') }.distinct().forEach { folder ->
@@ -1069,11 +1086,11 @@ class RepoScreen(
                 }
             }
             Page.Downloads -> a.list("files").let { list ->
-                if (a.optJSONObject("can")?.optBoolean("uv_write") == true) {
-                    var said: TextView? = null
-                    c.button(R.string.download_add, true) { addDownload(said, list.map { it.optString("name") }) }
-                    said = c.text("")
-                }
+                var said: TextView? = null
+                val add: Pair<Int, () -> Unit>? = if (a.optJSONObject("can")?.optBoolean("uv_write") != true) null
+                else R.string.download_add to { addDownload(said, list.map { it.optString("name") }) }
+                head(c, own, s(R.string.downloads), add)
+                if (add != null) said = c.text("")
                 c.nothing(list)
                 list.forEach { f ->
                     val name = f.optString("name")
@@ -1082,6 +1099,7 @@ class RepoScreen(
             }
             is Page.Download -> download(c, page, a)
             is Page.FileText -> {
+                head(c, s(R.string.versioned_files), page.name.substringAfterLast('/'))
                 crumbs(c, page.ref, page.name)
                 c.download(page, page.name) { api.download(project, page.ref, page.name, it) }
                 when {
@@ -1092,15 +1110,16 @@ class RepoScreen(
                 }
             }
             Page.Branches -> a.list("branches").let { list ->
+                head(c, own, s(R.string.branches))
                 c.nothing(list)
                 list.forEach { b ->
                     val closed = if (b.optInt("closed") != 0) " · " + s(R.string.closed) else ""
                     c.row(b.optString("name"), b.optString("date").take(16) + closed) { into(Page.Files(b.optString("name"))) }
                 }
             }
-            Page.Tags -> a.names("tags").let { list -> c.nothing(list); list.forEach { t -> c.row(t) { into(Page.Files(t)) } } }
+            Page.Tags -> a.names("tags").let { list -> head(c, own, s(R.string.tags)); c.nothing(list); list.forEach { t -> c.row(t) { into(Page.Files(t)) } } }
             Page.Tickets -> a.list("tickets").let { list ->
-                if (a.optJSONObject("can")?.optBoolean("ticket_new") == true) c.button(R.string.new_ticket, true) { into(Page.NewTicket) }
+                head(c, own, s(R.string.tickets), if (a.optJSONObject("can")?.optBoolean("ticket_new") == true) R.string.new_ticket to { into(Page.NewTicket) } else null)
                 c.nothing(list)
                 list.forEach { t ->
                     val about = listOf(t.optString("status"), t.optString("type"), t.optString("subsystem"), t.optString("date").take(10)).filter { it.isNotEmpty() && it != "null" }
@@ -1109,7 +1128,11 @@ class RepoScreen(
             }
             is Page.Ticket -> {
                 val t = a.optJSONObject("ticket") ?: JSONObject()
-                c.title(t.optString("title"))
+                // the pencil leads to the form that changes it, further down
+                var form: View? = null
+                val can = a.optJSONObject("can")
+                val editable = can?.optBoolean("ticket_edit") == true || can?.optBoolean("ticket_comment") == true
+                head(c, s(R.string.tickets), t.optString("title"), edit = if (editable) R.string.edit_page to { form?.let { v -> scroll.post { scroll.smoothScrollTo(0, v.top) } }; Unit } else null)
                 t.keys().asSequence().filter { it !in listOf("title", "comment", "id") }.forEach { k ->
                     val v = if (t.isNull(k)) "" else t.optString(k)
                     if (v.isNotEmpty()) c.text("$k : $v", true)
@@ -1121,11 +1144,13 @@ class RepoScreen(
                     c.rich(r.optString("text"), if (format == "text/x-markdown" || format == "text/x-fossil-wiki") format else "text/plain", At(":ticket:" + page.id))
                 }
                 attachments(c, page, a)
+                val before = c.childCount
                 changes(c, page.id, t, a)
+                if (c.childCount > before) form = c.getChildAt(before)
             }
             Page.NewTicket -> newTicket(c, a)
             Page.Wiki -> a.names("pages").let { names ->
-                if (a.optJSONObject("can")?.optBoolean("wiki_new") == true) c.button(R.string.new_page, true) { into(Page.NewPage) }
+                head(c, own, s(R.string.wiki), if (a.optJSONObject("can")?.optBoolean("wiki_new") == true) R.string.new_page to { into(Page.NewPage) } else null)
                 // newest first unless asked otherwise; an older server sends no dates, so by name then
                 val dates = a.optJSONObject("dates")?.takeIf { it.length() > 0 }
                 val prefs = c.context.getSharedPreferences("ui", 0)
@@ -1140,11 +1165,7 @@ class RepoScreen(
             }
             is Page.WikiPage -> {
                 val editable = a.optJSONObject("can")?.optBoolean("wiki_edit") == true && !a.optBoolean("too_big")
-                val tools = mutableListOf<Triple<Int, CharSequence, () -> Unit>>()
-                if (editable) tools.add(Triple(R.drawable.ic_edit, s(R.string.edit_page)) { into(Page.EditPage(page.name)) })
-                tools.add(Triple(R.drawable.ic_share, s(R.string.share), share))
-                tools.add(Triple(R.drawable.ic_print, s(R.string.print), print))
-                c.masthead(s(R.string.wiki), page.name, tools)
+                head(c, s(R.string.wiki), page.name, edit = if (editable) R.string.edit_page to { into(Page.EditPage(page.name)) } else null)
                 // a first line that only repeats the name is not said twice
                 var text = a.optString("text")
                 val first = text.trimStart().substringBefore('\n').trim()
@@ -1155,7 +1176,7 @@ class RepoScreen(
             is Page.EditPage, Page.NewPage -> editor(c, page, a)
             Page.NewThread -> newThread(c, a)
             Page.Forum -> a.list("threads").let { list ->
-                if (a.optJSONObject("can")?.optBoolean("forum_post") == true) c.button(R.string.new_thread, true) { into(Page.NewThread) }
+                head(c, own, s(R.string.forum), if (a.optJSONObject("can")?.optBoolean("forum_post") == true) R.string.new_thread to { into(Page.NewThread) } else null)
                 c.nothing(list)
                 list.forEach { t ->
                     val waiting = t.optInt("waiting")
@@ -1165,7 +1186,7 @@ class RepoScreen(
                 }
             }
             is Page.Thread -> {
-                c.title(a.optString("title"))
+                head(c, s(R.string.forum), a.optString("title"))
                 a.list("posts").forEach { p ->
                     c.title("${p.optString("user")} · ${p.optString("date").take(16)}")
                     if (p.optBoolean("waiting")) c.text(s(R.string.post_waiting), true)
