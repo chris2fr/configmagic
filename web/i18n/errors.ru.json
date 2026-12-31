@@ -174,5 +174,7 @@
   "a colour is written #rrggbb": "цвет записывается как #rrggbb",
   "a logo is an SVG, PNG, JPEG, GIF, WebP, AVIF or ICO picture of 64 KB at most": "логотип — это изображение SVG, PNG, JPEG, GIF, WebP, AVIF или ICO не больше 64 КБ",
   "the wiki page %s is not valid JSON: correct it first": "вики-страница %s — не корректный JSON: сначала исправьте её",
-  "the wiki page %s seems to hold a password or key (%s): write where it is kept instead": "вики-страница %s, похоже, содержит пароль или ключ (%s): напишите вместо этого, где он хранится"
+  "the wiki page %s seems to hold a password or key (%s): write where it is kept instead": "вики-страница %s, похоже, содержит пароль или ключ (%s): напишите вместо этого, где он хранится",
+  "this project has no copy on this computer": "у этого проекта нет копии на этом компьютере",
+  "the Hub’s own project stays public": "собственный проект Hub остаётся открытым"
 }

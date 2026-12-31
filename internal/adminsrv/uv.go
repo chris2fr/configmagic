@@ -25,6 +25,7 @@ type uvFile struct {
 	Name string `json:"name"`
 	Size int64  `json:"size"`
 	Date string `json:"date"`
+	Hash string `json:"hash"` // of its content: the same on two sides means the same file
 }
 
 // uvName says whether n can safely name an unversioned file: nothing Fossil's command line
@@ -48,7 +49,7 @@ func (r *repoReader) downloads() ([]uvFile, error) {
 	if err := r.rows("SELECT json_quote(name) AS j FROM sqlite_master WHERE name='unversioned'", &table); err != nil || len(table) == 0 {
 		return list, err
 	}
-	err := r.rows("SELECT json_object('name',name,'size',sz,'date',datetime(mtime,'unixepoch')) AS j FROM unversioned WHERE hash IS NOT NULL AND name<>'"+lookLogo+"' ORDER BY name LIMIT 2000", &list)
+	err := r.rows("SELECT json_object('name',name,'size',sz,'hash',hash,'date',datetime(mtime,'unixepoch')) AS j FROM unversioned WHERE hash IS NOT NULL AND name<>'"+lookLogo+"' ORDER BY name LIMIT 2000", &list)
 	return list, err
 }
 

@@ -174,5 +174,7 @@
   "a colour is written #rrggbb": "une couleur s’écrit #rrggbb",
   "a logo is an SVG, PNG, JPEG, GIF, WebP, AVIF or ICO picture of 64 KB at most": "un logo est une image SVG, PNG, JPEG, GIF, WebP, AVIF ou ICO de 64 Ko au plus",
   "the wiki page %s is not valid JSON: correct it first": "la page wiki %s n’est pas du JSON valide : corrigez-la d’abord",
-  "the wiki page %s seems to hold a password or key (%s): write where it is kept instead": "la page wiki %s semble contenir un mot de passe ou une clé (%s) : écrivez plutôt où il est gardé"
+  "the wiki page %s seems to hold a password or key (%s): write where it is kept instead": "la page wiki %s semble contenir un mot de passe ou une clé (%s) : écrivez plutôt où il est gardé",
+  "this project has no copy on this computer": "ce projet n’a pas de copie sur cet ordinateur",
+  "the Hub’s own project stays public": "le projet propre au Hub reste public"
 }

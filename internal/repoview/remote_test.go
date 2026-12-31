@@ -84,6 +84,29 @@ func TestRemote(t *testing.T) {
 	if out := ask(Call{What: "home"}); out["can"].(map[string]any)["chat"] != true {
 		t.Fatal(out)
 	}
+	// one unversioned file at a time, to the server and back, under its own name or another
+	do := func(where, what string, body map[string]any) string {
+		t.Helper()
+		data, err := Do(Target{Dir: dir}, Call{Where: where, What: what, Body: body})
+		if err != nil {
+			t.Fatal(where, " ", what, ": ", err)
+		}
+		return string(data)
+	}
+	do("local", "uv/add", map[string]any{"name": "a.txt", "data": "aGVsbG8="})
+	if got := do("remote", "uv", nil); strings.Contains(got, "a.txt") {
+		t.Fatal("sent without being asked: ", got)
+	}
+	do("remote", "uv/copy", map[string]any{"name": "a.txt"})
+	do("local", "uv/copy", map[string]any{"name": "a.txt", "as": "a-server.txt"})
+	for _, where := range []string{"local", "remote"} {
+		if got := do(where, "uv", nil); !strings.Contains(got, `"a.txt"`) || !strings.Contains(got, `"hash":"`) {
+			t.Fatal(where, ": ", got)
+		}
+	}
+	if got := do("local", "uv", nil); !strings.Contains(got, `"a-server.txt"`) {
+		t.Fatal(got)
+	}
 	ask(Call{What: "chat/send", Body: map[string]any{"text": "hello from the desktop"}})
 	got, _ := json.Marshal(ask(Call{What: "chat"}))
 	if !strings.Contains(string(got), "hello from the desktop") {

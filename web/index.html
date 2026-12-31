@@ -205,6 +205,8 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   .tabs [role=tab]:hover { color:var(--fg); }
   .tabs [role=tab][aria-selected=true] { border-top-color:var(--accent); border-bottom-color:var(--bg); background:var(--bg); color:var(--fg); font-weight:600; }
   .tabs #tab-chat { margin-inline-start:auto; } #basebox.chatonly #basenav, #basebox.chatonly #baserow { display:none; }
+  .uvlist li { padding:10px 0; } .uvhead { display:flex; flex-wrap:wrap; gap:8px; align-items:baseline; overflow-wrap:anywhere; }
+  .uvacts { margin-top:6px; flex-wrap:wrap; align-items:center; } .uvacts > * { flex:none; margin:0; }
   .tabs > [role=tablist] { display:contents; }
   #psettings { width:min(46rem, 94vw); } #psettings .tabs [role=tab] { padding:6px 10px; }
   .tabs > #adminui { margin:0 0 4px auto; border:0; background:none; color:var(--accent); text-decoration:underline; padding:6px 4px; }
@@ -1183,7 +1185,7 @@ function wireStart() {
 // ---- Base: the project's history, files, tickets, wiki, forum and chat, from this computer's
 // repository or from the server (the same requests the phone app makes) ----
 const FOSSIL_LOGO = 'data:image/gif;base64,R0lGODdhPgBHAPQAAFWBlV+Im2OLnWqQonGWpnSYqH+gr4qotpSwvJ+4w6rAyrTH0LjK0r/P18nX3dTf5N/n6+Lj4uLq7env8fD09vT3+P///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACwAAAAAPgBHAAAF/2BkjWRpnqglKYTApHAsz2ZjADgQVHTvx41Bbuj4GY3BoVJxbMogN+XSST0ppFhmtQopYLNbaiPwBYePifJXe/YhvlFso+3GDh5x6YNOc0gLc1dlE3wzQkoIExBDZEqFMg9lhzgLSgaPMX5qOAiRQwmYMIubBRYNSnOhKZNlDYI5hKoop5sAXjkDsjC3tTmguigTjb0ARcAoEMObuccpyb2/zcG8g9Ixr1jR1iYTAwsTb3882yc3zBMLBmQFCuPkJaMA73U47vMxw7H3MJ44+zLY/sU4gGueAn2rclza9mBCAwQyhrCRBmFAkBgTiGxbsaAAwhP9ANhr1uDAgQUQU//0K9XDGJ8bqUDmWNDjgbY2BFmeGLWjxwGbNOkIgrBTGICJMhIgMDByC62JE24EQGkBwh6MRA8YGOAyTEYAC6s2GqC1wpWUKK6UekC00KERz3CkAYBglE4SFcIh5TP3QYVhBfpF5WQi3ICmdL4+CKfDqi+jAIJamAugraobmhpb6JerEg6i/WKqEkarQNsKQ4iGu3RLtC6zrocEveXnTigKPuKkrEDwp6oKEny8CmtBwV4LXasc+BHvLoxOYSIZmSRjQYIHy7eoMyKIGYwKBhAc/5Hx5owKQrKncDDAgIEJH41Uij+jogLLzvA4N2LAvA+5MqAGAH0+IdbDIQUYuBnnDsn1kBd+aOQAkQINjPTUERUUsJ8RX+GggBABIOCOION9V0AAEDaBzQKNTDWCZyWmQJBrTsQFwAA2MuUJjTFUwiMMxJkwwIk5VBgHV5/58NePafF2lQmLBEDLjSOMgYMQ3n3ngALuEZhCAwU44J9nEEwZSwULpNdgCQ4QJOEPCyiQwJwpCrLHA0JAUMEDfFowgYFmsRLAmjFU8NBcFpVgJwkfShFeAwixx0g7VUwZ2AiLwsWKo0VgcwCTSEhUHA5PVunmF3EaoIADCjqBZw6f1qOSde7VmoCXbVRA2Q0bCuQnAuukqEoIADs='; // Fossil's built-in logo (2-clause BSD)
-const BASE_PAGES = [['home', 'Home'], ['tickets', 'Tickets'], ['wiki', 'Wiki'], ['forum', 'Forum'], ['uv', 'Downloads'], ['files', 'Files'], ['history', 'History'], ['branches', 'Branches'], ['tags', 'Tags'], ['cmdb', 'CMDB']];
+const BASE_PAGES = [['home', 'Home'], ['tickets', 'Tickets'], ['wiki', 'Wiki'], ['forum', 'Forum'], ['uv', 'Unversioned files'], ['files', 'Files'], ['history', 'History'], ['branches', 'Branches'], ['tags', 'Tags'], ['cmdb', 'CMDB']];
 const BASE_RIGHT = { uv: 'files', files: 'files', branches: 'files', tags: 'files', tickets: 'tickets', wiki: 'wiki', forum: 'forum', chat: 'chat' };
 // in the browser a project's chat is the app's, apart from the Hub's own
 const chatName = () => document.documentElement.classList.contains('hubown') ? 'Hub Chat' : 'Project Chat';
@@ -1814,6 +1816,126 @@ async function drawBase(quiet = false) {
   view.replaceChildren(...[mine.stack.length > 1 ? btn('← ' + t('Back'), baseBack, { class: 'bback' }) : null, ...[BASE_VIEWS[page.p](a, page)].flat()].filter(Boolean));
 }
 
+// ---- unversioned files: one list, each file compared with the other side and exchanged alone ----
+const uvSize = n => {
+  const [v, unit] = n < 1000 ? [n, 'byte'] : n < 1e6 ? [n / 1000, 'kilobyte'] : [n / 1e6, 'megabyte'];
+  return new Intl.NumberFormat(lang, { style: 'unit', unit, unitDisplay: 'short', maximumFractionDigits: 1 }).format(v);
+};
+const uvAbout = f => `${uvSize(f.size)} · ${when(f.date)}`;
+// the same content; a Hub not yet updated sends no hash, and then only the size can be told
+const uvSame = (x, y) => x.hash && y.hash ? x.hash === y.hash : x.size === y.size ? null : false;
+// Fossil takes no spaces in these names
+const uvName = n => n.trim().replace(/\s+/g, '-');
+// a name neither side has yet: the file's own with a suffix before its extension
+function uvOther(name, suffix, taken) {
+  for (let i = 1; ; i++) {
+    const as = name.replace(/(\.[^./]*)?$/, m => suffix + (i > 1 ? '-' + i : '') + m);
+    if (!taken.some(f => f.name === as)) return as;
+  }
+}
+// asks what to do, over the page: resolves to the value of the button pressed, '' for none
+function uvChoose(title, lines, choices) {
+  return new Promise(done => {
+    const d = el('dialog', { 'aria-label': title }, el('h2', {}, title), lines.map(([who, what]) => el('p', {}, el('strong', {}, who), ' ', what)),
+      el('div', { class: 'row' }, choices.map(([value, label, cls]) => btn(label, () => d.close(value), cls ? { class: cls } : {})), btn(t('Cancel'), () => d.close(''))));
+    d.onclose = () => { d.remove(); done(d.returnValue); };
+    document.body.append(d);
+    d.showModal();
+  });
+}
+function uvView(a) {
+  const mine = base, here = mine.where, there = here === 'local' ? 'remote' : 'local';
+  // two sides to compare: a copy here of a project that also has a server
+  const two = bound || !window.hubCalls ? !!(mine.local && mine.remote && mine.group) : false;
+  const ask = (where, what, body) => api('base', { group: mine.group, server: mine.server, body: { where, what, params: {}, body } }, true);
+  const names = { local: t('This computer'), remote: t('Server') };
+  let theirs = null;
+  const list = el('ul', { class: 'history uvlist' }), said = el('p', { class: 'muted', role: 'status' });
+  const again = () => { if (mine === base) drawBase(); };
+  const run = async (where, what, body) => {
+    const r = await ask(where, what, body);
+    if (r.signin) { toast(t('sign in to the server first'), true); return false; }
+    return true;
+  };
+  // to the side "to", asking first when a different file of that name is there
+  const exchange = async (name, to, x, y) => {
+    let as = name;
+    if (y && uvSame(x, y) !== true) {
+      const from = to === 'local' ? 'remote' : 'local';
+      const newer = x.date > y.date ? from : y.date > x.date ? to : '';
+      const choice = await uvChoose(t('A file of that name is already there') + ': ' + name,
+        [[names[from] + ':', uvAbout(x)], [names[to] + ':', uvAbout(y)], ...(newer ? [[t('Newer:'), names[newer]]] : [])],
+        [['replace', to === 'local' ? t('Replace the one on this computer') : t('Replace the one on the server'), 'danger'], ['both', t('Keep both')]]);
+      if (!choice) return;
+      if (choice === 'both') as = uvOther(name, from === 'local' ? '-local' : '-server', [...a.files, ...theirs]);
+    }
+    if (await run(to, 'uv/copy', { name, as })) { toast(to === 'local' ? t('Copied to this computer.') : t('Sent to the server.')); again(); }
+  };
+  const remove = async (name, x, y) => {
+    let where = [x ? here : '', y ? there : ''].filter(Boolean);
+    if (where.length > 1) {
+      const choice = await uvChoose(t('Delete this file? It cannot be undone.') + ' ' + name, [],
+        [[here, here === 'local' ? t('On this computer only') : t('On the server only')], [there, there === 'local' ? t('On this computer only') : t('On the server only')], ['both', t('On both'), 'danger']]);
+      if (!choice) return;
+      if (choice !== 'both') where = [choice];
+    } else if (!await sure(t('Delete this file? It cannot be undone.') + ' ' + name, t('Delete'))) return;
+    for (const w of where) if (!await run(w, 'uv/delete', { name })) break;
+    again();
+  };
+  const row = (name, x, y) => {
+    const same = x && y ? uvSame(x, y) : false;
+    const state = !two || theirs === null ? '' : !y ? (here === 'local' ? t('Only on this computer') : t('Only on the server'))
+      : !x ? (there === 'local' ? t('Only on this computer') : t('Only on the server'))
+        : same === true ? t('Same on both') : same === null ? t('Same size on both') : t('Differs on the two sides');
+    const acts = [];
+    if (x) acts.push(...(bound ? fileButtons({ name, ref: ':uv' }).childNodes : [fileButtons({ name, ref: ':uv' })]));
+    // sending what is here, or getting what is there; nothing to do when both are the same
+    if (two && theirs !== null && same !== true) {
+      if (x) acts.push(btn(there === 'remote' ? t('Send to the server') : t('Copy to this computer'), guard(() => exchange(name, there, x, y))));
+      if (y) acts.push(btn(here === 'local' ? t('Get from the server') : t('Send to the server'), guard(() => exchange(name, here, y, x))));
+    }
+    if (a.can.uv_write) acts.push(btn(t('Delete'), guard(() => remove(name, x, y)), { class: 'link' }));
+    return el('li', {},
+      el('div', { class: 'uvhead' }, el('strong', {}, name), state ? el('span', { class: 'pchip' }, state) : null),
+      el('div', { class: 'muted' }, x && y && same !== true ? `${names[here]}: ${uvAbout(x)} · ${names[there]}: ${uvAbout(y)}` : uvAbout(x || y)),
+      el('div', { class: 'row uvacts' }, acts));
+  };
+  const paint = () => {
+    const all = [...new Set([...a.files, ...(theirs || [])].map(f => f.name))].sort((p, q) => p.localeCompare(q, lang));
+    list.replaceChildren(...all.map(n => row(n, a.files.find(f => f.name === n), (theirs || []).find(f => f.name === n))));
+    said.hidden = !!all.length;
+    if (!all.length) said.textContent = t('Nothing yet.');
+  };
+  const out = [note(t('Files kept without history. Replacing or deleting one cannot be undone.'))];
+  if (a.can.uv_write) {
+    const pick = el('input', { type: 'file', hidden: true });
+    pick.onchange = guard(async () => {
+      const file = pick.files[0];
+      pick.value = '';
+      if (!file) return;
+      if (file.size > 20 * 1024 * 1024) { toast(t('This file is too big: 20 MB at most.'), true); return; }
+      let as = uvName(file.name);
+      const old = a.files.find(f => f.name === as);
+      if (old) {
+        const choice = await uvChoose(t('A file of that name is already there') + ': ' + as,
+          [[names[here] + ':', uvAbout(old)], [t('Chosen file:'), uvSize(file.size)]],
+          [['replace', t('Replace'), 'danger'], ['both', t('Keep both')]]);
+        if (!choice) return;
+        if (choice === 'both') as = uvOther(as, '', [...a.files, { name: as }]);
+      }
+      if (await run(here, 'uv/add', { name: as, data: await base64(file) })) again();
+    });
+    out.push(el('div', { class: 'row' }, btn(t('Add a file…'), () => pick.click(), { class: 'primary' }), pick));
+  }
+  out.push(said, list);
+  paint();
+  if (two) ask(there, 'uv', null).then(r => {
+    if (mine !== base) return;
+    if (r.signin) { said.hidden = false; said.textContent = t('Sign in to the server to compare with it.'); return; }
+    theirs = r.files || []; paint();
+  }).catch(e => { said.hidden = false; said.textContent = t('The server could not be asked:') + ' ' + trErr(e.message); });
+  return out;
+}
 function fileButtons(page) {
   const name = page.name.split('/').pop();
   if (!bound) return el('p', {}, el('a', { href: window.hubFileURL ? window.hubFileURL(base.server, page.ref, page.name) : '/api/basefile?' + new URLSearchParams({ group: base.group, server: base.server, where: base.where, ref: page.ref || '', name: page.name }), download: name }, t('Save a copy')));
@@ -1868,7 +1990,7 @@ async function latestOf(mine) {
     of('tickets', 'Tickets', 'tickets', a => (a.tickets || []).map(k => [k.title || k.id.slice(0, 10), () => baseGo({ p: 'ticket', id: k.id })])),
     of('wiki', 'Wiki', 'wiki', a => [...(a.pages || [])].sort((x, y) => ((a.dates || {})[y] || '').localeCompare((a.dates || {})[x] || '')).map(n => [n, () => baseGo({ p: 'page', name: n })])),
     of('forum', 'Forum', 'forum', a => (a.threads || []).map(x => [x.title || x.id.slice(0, 10), () => baseGo({ p: 'thread', id: x.id })])),
-    of('uv', 'Downloads', 'uv', a => newest(a.files || []).map(f => [f.name, () => baseSection('uv')])),
+    of('uv', 'Unversioned files', 'uv', a => newest(a.files || []).map(f => [f.name, () => baseSection('uv')])),
     of('history', 'History', 'history', a => (a.entries || []).filter(e => e.type === 'ci').map(e => [plain(e.comment) || e.id.slice(0, 10), () => baseGo({ p: 'checkin', id: e.id })])),
   ])).filter(x => x && x[2].length);
 }
@@ -1884,7 +2006,7 @@ const entryRowOf = e => entryRow(e.type === 'w' && /^[+:-]/.test(e.comment) ? `$
 // what a search finds: the name of its kind, and the page that shows one
 const HIT_KINDS = {
   ticket: ['Tickets', id => ({ p: 'ticket', id })], page: ['Wiki', name => ({ p: 'page', name })], thread: ['Forum', id => ({ p: 'thread', id })],
-  file: ['Files', name => ({ p: 'file', ref: '', name })], download: ['Downloads', () => ({ p: 'uv' })], checkin: ['History', id => ({ p: 'checkin', id })],
+  file: ['Files', name => ({ p: 'file', ref: '', name })], download: ['Unversioned files', () => ({ p: 'uv' })], checkin: ['History', id => ({ p: 'checkin', id })],
 };
 // words to look for in the open project
 function searchBox(words) {
@@ -1912,37 +2034,7 @@ const BASE_VIEWS = {
     const folders = [...new Set(inside.filter(f => f.includes('/')).map(f => f.split('/')[0]))];
     return [crumbs, rowList([...folders.map(d => entryRow('📁 ' + d, '', at(folder + d + '/'))), ...inside.filter(f => !f.includes('/')).map(f => entryRow(f, '', () => baseGo({ p: 'file', ref: page.ref, name: folder + f })))])];
   },
-  uv: a => {
-    const out = [note(t('Files kept without history, offered for download. Replacing or deleting one cannot be undone.'))];
-    if (base.where === 'local') out.push(sendButton(t('Exchange downloads with the server'), 'uv/sync', () => ({}), () => { toast(t('Downloads exchanged.')); drawBase(); }, {}));
-    out.push(rowList(a.files.map(f => el('li', {}, el('span', {}, f.name), el('div', { class: 'muted' }, `${f.size} ${t('bytes')} · ${when(f.date)}`),
-      fileButtons({ name: f.name, ref: ':uv' }),
-      a.can.uv_write ? btn(t('Delete'), guard(async () => {
-        if (!await sure(t('Delete this download? It cannot be undone.') + ' ' + f.name, t('Delete'))) return;
-        const r = await baseAsk('uv/delete', {}, { name: f.name });
-        if (!r.signin) drawBase();
-      })) : null))));
-    if (a.can.uv_write) {
-      const pick = el('input', { type: 'file' });
-      const name = el('input', { placeholder: 'manual.pdf' });
-      pick.onchange = () => { if (pick.files[0]) name.value = pick.files[0].name; };
-      const add = btn(t('Add or replace'), guard(async () => {
-        const file = pick.files[0];
-        if (!file) return;
-        if (file.size > 20 * 1024 * 1024) { toast(t('This file is too big: 20 MB at most.'), true); return; }
-        const to = name.value.trim() || file.name;
-        if (a.files.some(f => f.name === to) && !await sure(t('Replace this download? The old one is lost.') + ' ' + to, t('Add or replace'))) return;
-        add.disabled = true;
-        try {
-          const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.slice(r.result.indexOf(',') + 1)); r.onerror = () => no(r.error); r.readAsDataURL(file); });
-          const r = await baseAsk('uv/add', {}, { name: to, data });
-          if (!r.signin) drawBase();
-        } finally { add.disabled = false; }
-      }), { class: 'primary' });
-      out.push(el('h3', { 'aria-level': '2' }, t('Add a download')), field(t('File'), pick), field(t('Name'), name), add);
-    }
-    return out;
-  },
+  uv: a => uvView(a),
   file: (a, page) => [el('h3', { 'aria-level': '2' }, page.name), note(`${a.size} ${t('bytes')}`), fileButtons(page),
     a.binary ? note(t('This file is not text.')) : a.too_big ? note(t('This file is too big to be shown here.')) : /\.(md|markdown)$/i.test(page.name) ? markdown(a.text, 'text/x-markdown', { ref: page.ref || '', dir: page.name.replace(/[^/]*$/, '') }) : el('pre', {}, a.text)],
   search: (a, page) => [searchBox(page.q || ''), page.q && rowList(a.hits.map(h => entryRow(h.title || h.id.slice(0, 10), [t(HIT_KINDS[h.kind][0]), h.about].filter(Boolean).join(' · '), () => baseGo(HIT_KINDS[h.kind][1](h.id)))))],
@@ -3642,7 +3734,7 @@ const MENU = [
     ['Close project', 'closetab', inProject], ['Quit', 'quit', () => !!window.runtime]]],
   ['Edit', [['Undo', 'undo'], ['Redo', 'redo'], '-', ['Cut', 'cut'], ['Copy', 'copy'], ['Paste', 'paste'], ['Select All', 'selectall'], '-', ['Find in project…', 'find', view('search')], ['Settings…', 'settings']]],
   ['View', [
-    ['Go to', [['Home', 'v-home', view('home')], ['Tickets', 'v-tickets', view('tickets')], ['Wiki', 'v-wiki', view('wiki')], ['Forum', 'v-forum', view('forum')], ['Downloads', 'v-uv', view('uv')],
+    ['Go to', [['Home', 'v-home', view('home')], ['Tickets', 'v-tickets', view('tickets')], ['Wiki', 'v-wiki', view('wiki')], ['Forum', 'v-forum', view('forum')], ['Unversioned files', 'v-uv', view('uv')],
       ['Files', 'v-files', view('files')], ['History', 'v-history', view('history')], ['Branches', 'v-branches', view('branches')], ['Tags', 'v-tags', view('tags')], '-',
       ['Remote', 'sideremote', has('#tab-server')], ['Local', 'sidelocal', has('#tab-changes')]], inProject],
     ['Zoom', [['Zoom in', 'zoomin'], ['Zoom out', 'zoomout'], ['Actual size', 'zoomnone']]],

@@ -4,6 +4,7 @@ package repoview
 
 import (
 	"bytes"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"io"
@@ -29,7 +30,7 @@ var requests = map[string]bool{
 	"thread": false, "chat": false, "wait": false,
 	"ticket/save": true, "ticket/attach": true, "wiki/save": true, "wiki/rename": true, "wiki/delete": true,
 	"forum/save": true, "forum/act": true, "chat/send": true,
-	"uv": false, "uv/add": true, "uv/delete": true, "uv/sync": true,
+	"uv": false, "uv/add": true, "uv/delete": true, "uv/sync": true, "uv/copy": true,
 }
 
 // Call is one request. Where is "local" or "remote". Params go with a reading request; body,
@@ -102,7 +103,32 @@ func Do(t Target, c Call) (json.RawMessage, error) {
 		}
 		return json.Marshal(map[string]any{"ok": true})
 	}
-	status, _, data, err := ask(t, c.Where, c.What, c.Params, c.Body)
+	what, body := c.What, c.Body
+	// one unversioned file from the other side to this one, so that the page need not carry it
+	if what == "uv/copy" {
+		if t.Dir == "" {
+			return nil, errors.New("this project has no copy on this computer")
+		}
+		name, _ := body["name"].(string)
+		as, _ := body["as"].(string)
+		if as == "" {
+			as = name
+		}
+		from := "local"
+		if c.Where == "local" {
+			from = "remote"
+		}
+		data, _, err := File(t, from, UvRef, name)
+		var signIn *core.NeedSignIn
+		if errors.As(err, &signIn) {
+			return json.Marshal(map[string]any{"signin": signIn.Address})
+		}
+		if err != nil {
+			return nil, err
+		}
+		what, body = "uv/add", map[string]any{"name": as, "data": base64.StdEncoding.EncodeToString(data)}
+	}
+	status, _, data, err := ask(t, c.Where, what, c.Params, body)
 	var signIn *core.NeedSignIn
 	if errors.As(err, &signIn) {
 		return json.Marshal(map[string]any{"signin": signIn.Address})
@@ -119,10 +145,9 @@ func Do(t Target, c Call) (json.RawMessage, error) {
 	if writes && c.Where == "local" && core.SyncMode(t.Dir) != "off" {
 		dir := t.Dir
 		sync := core.SyncGroup // as after a commit; the Server tab shows how it went
-		if strings.HasPrefix(c.What, "uv/") {
-			sync = core.SyncDownloads
+		if !strings.HasPrefix(c.What, "uv/") {
+			go func() { _, _ = sync(dir) }()
 		}
-		go func() { _, _ = sync(dir) }()
 	}
 	return data, nil
 }

@@ -88,7 +88,7 @@ func (s *Server) hubMenu(path, email, lang string) string {
 			add(HubUI+"/timeline", "Hub History")
 		}
 		if may.Code {
-			add("/hub/uv", "Hub Downloads")
+			add("/hub/uv", "Hub Unversioned files")
 		}
 		if s.consoleForProject(s.hubProject()) && s.console && may.Code {
 			add("/hub/console", "Hub Console")
