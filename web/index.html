@@ -1960,7 +1960,8 @@ async function myVault(box) {
   const again = () => myVault(box);
   const act = what => guard(async () => { await api(what, {}, true); again(); });
   const m = await api('myvault');
-  const on = !!m.kind || localStorage.getItem('cm_keepass') === '1';
+  if (m.kind) localStorage.setItem('cm_keepass', '1');
+  const on = localStorage.getItem('cm_keepass') === '1';
   const opt = optionBox('cm_keepass', 'KeePass', on, again, !!m.kind);
   if (!on) return box.replaceChildren(opt);
   const row = el('div', { class: 'row' });
@@ -3334,7 +3335,7 @@ async function fileScreen(name) {
   }
   const run = (op, args) => api('work', { group: name, op, body: args }, true);
   const need = id => { const v = $(id).value.trim(); if (!v) { $(id).focus(); throw new Error(t('Give the full path of the file')); } return v; };
-  if ($('rf-vault')) { $('rf-vault').closest('label').hidden = !sharedOn() && !vaultOn(name); $('rf-vault').checked = vaultOn(name); $('rf-vault').onchange = () => localStorage.setItem('cm_vault_' + name, $('rf-vault').checked ? '1' : '0'); }
+  if ($('rf-vault')) { $('rf-vault').closest('label').hidden = !sharedOn() && localStorage.getItem('cm_keepass') !== '1' && !vaultOn(name); $('rf-vault').checked = vaultOn(name); $('rf-vault').onchange = () => localStorage.setItem('cm_vault_' + name, $('rf-vault').checked ? '1' : '0'); }
   $('rf-save').onclick = guard(async () => { const r = await run('saveas', { path: need('rf-saveas') }); $('rf-saveas').value = ''; toast(t('Saved') + ' ' + r.path); });
   $('rf-move').onclick = guard(async () => {
     const to = need('rf-moveto');
