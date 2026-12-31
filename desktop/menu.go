@@ -52,7 +52,6 @@ func (a *App) menu(lang string) *menu.Menu {
 		n.AddText(tr("Empty project…"), keys.CmdOrCtrl("n"), send("new"))
 		n.AddText(tr("From a .fossil file…"), nil, send("import"))
 		n.AddText(tr("From a folder…"), nil, send("fromfolder"))
-		n.AddText(tr("Hub project…"), nil, send("site-new"))
 		o := f.AddSubmenu(tr("Open…"))
 		o.AddText(tr("Local project…"), nil, send("local"))
 		o.AddText(tr("Hub project…"), nil, send("clone"))
@@ -68,6 +67,9 @@ func (a *App) menu(lang string) *menu.Menu {
 	f.AddText(tr("Open Local Fossil UI"), keys.CmdOrCtrl("u"), send("fossilui"))
 	f.AddText(tr("Open Remote Fossil UI"), keys.Combo("u", keys.CmdOrCtrlKey, keys.ShiftKey), send("remoteui"))
 	f.AddSeparator()
+	x := f.AddSubmenu(tr("Export…"))
+	x.AddText(tr("As a .fossil file…"), nil, send("savecopy"))
+	x.AddText(tr("To the server…"), nil, send("publish"))
 	f.AddText(tr("Print…"), keys.CmdOrCtrl("p"), send("print"))
 	f.AddText(tr("Close project"), keys.CmdOrCtrl("w"), send("closetab"))
 

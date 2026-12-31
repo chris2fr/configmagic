@@ -1009,5 +1009,8 @@
   "Size": "Размер",
   "Author": "Автор",
   "Not synced:": "Не синхронизировано:",
-  "Closes in %s s": "Закроется через %s с"
+  "Closes in %s s": "Закроется через %s с",
+  "Export…": "Экспорт…",
+  "As a .fossil file…": "В файл .fossil…",
+  "To the server…": "На сервер…"
 }

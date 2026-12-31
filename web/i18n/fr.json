@@ -1009,5 +1009,8 @@
   "Size": "Taille",
   "Author": "Auteur",
   "Not synced:": "Non synchronisé :",
-  "Closes in %s s": "Se ferme dans %s s"
+  "Closes in %s s": "Se ferme dans %s s",
+  "Export…": "Exporter…",
+  "As a .fossil file…": "En fichier .fossil…",
+  "To the server…": "Vers le serveur…"
 }

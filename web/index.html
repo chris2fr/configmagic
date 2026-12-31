@@ -3437,7 +3437,6 @@ document.querySelectorAll('[data-proj]').forEach(b => b.onclick = guard(async ()
 $('refresh').onclick = guard(async () => { await loadGroups(); toast(await loadServerProjects() === false ? 'The list of the server could not be read' : 'Lists refreshed'); });
 // The bar at the bottom says what the thing under the pointer (or with the keyboard) does.
 const HINTS = {
-  '#menubar [data-a="site-new"]': 'Ask the Hub for a new project; its page opens in your browser',
   '#menubar [data-a="clone"]': 'Copy a project from the Hub or another server',
   '[data-tool="new"]': 'Start a project on this computer',
   '[data-tool="open"]': 'Open a project folder already on this computer',
@@ -3592,6 +3591,7 @@ async function adopt(path, name, missing, server) {
   } catch (e) { if (w) w.close(); toast(e.message, true); }
   await loadGroups(); select(r.group);
 }
+if (!window.hubCalls) document.querySelectorAll('[data-proj="hubnew"], [data-me="hubnew"], [data-act="hubnew"]').forEach(b => b.remove());
 $('import').onclick = guard(() => adopt('importfile', 'importname', 'Choose a .fossil file first', 'import'));
 if (bound) {
   $('browse3').hidden = false;
@@ -3677,6 +3677,8 @@ async function logOut() {
 const ACTIONS = {
   quit: () => window.runtime && window.runtime.Quit(), commit: () => toCommit(), changes: () => toWork('files'), addfiles: () => toWork('add'), branches: () => toWork('branches'),
   folder: clickId('openf'), projsettings: () => projectSettings('project'), autosync: () => projectSettings('sync'), projadmin: () => projectSettings('hub'),
+  // a project of this computer, sent to a server: the settings that do it
+  publish: () => { projectSettings('sync'); setTimeout(() => { const b = $('publishnew'), f = b && !b.hidden ? b : $('rname'); if (f) { f.focus(); f.scrollIntoView({ block: 'center' }); } }, 600); },
   savecopy: () => { projectSettings('local'); setTimeout(() => { const f = $('rf-saveas'); if (f) { f.focus(); f.scrollIntoView({ block: 'center' }); } }, 400); },
   syncnow: clickId('hsync'), push: clickId('push'), pull: clickId('pull'), link: clickId('blink'), clonehere: clickId('clonelocal'), chat: clickId('chatbtn'),
   onweb: () => { const p = hubProjectShown(); if (p) openURL(p.url); },
@@ -3812,7 +3814,7 @@ const hasServer = () => inProject() && !!cur && !!(localList.find(g => g.name ==
 const view = p => () => inProject() && !!document.querySelector(`#basenav [data-page="${p}"]:not(:disabled)`);
 const MENU = [
   ['File', [
-    ['New…', [['Empty project…', 'new'], ['From a .fossil file…', 'import'], ['From a folder…', 'fromfolder'], '-', ['Hub project…', 'site-new']], mainWindow],
+    ['New…', [['Empty project…', 'new'], ['From a .fossil file…', 'import'], ['From a folder…', 'fromfolder']], mainWindow],
     ['Open…', [['Local project…', 'local'], ['Hub project…', 'clone'], ['Project folder…', 'open']], mainWindow],
     ['Recent', [{ list: 'recent' }], mainWindow], '-',
     ['Project', [['Commit…', 'commit', inLocal], ['Show changes', 'changes', inLocal], ['Add files…', 'addfiles', inLocal], ['Branches and tags…', 'branches', inLocal], '-',
@@ -3820,6 +3822,7 @@ const MENU = [
     ['Sync', [['Sync now', 'syncnow', onHubToo], ['Push', 'push', hasServer], ['Pull', 'pull', hasServer], ['Auto-sync…', 'autosync', has('#pstab-sync')], '-',
       ['Link with Hub…', 'link', () => !!$('blink') && !$('blink').hidden], ['Clone here…', 'clonehere', has('#clonelocal')]], inProject],
     ['Fossil UI', [['Open Local Fossil UI', 'fossilui', () => !!cur], ['Open Remote Fossil UI', 'remoteui', () => !!cur]], inProject], '-',
+    ['Export…', [['As a .fossil file…', 'savecopy', inLocal], ['To the server…', 'publish', inLocal]], inProject],
     ['Print…', 'print'], ['Open in browser', 'browser'], '-',
     ['Close project', 'closetab', inProject], ['Quit', 'quit', () => !!window.runtime]]],
   ['Edit', [['Undo', 'undo'], ['Redo', 'redo'], '-', ['Cut', 'cut'], ['Copy', 'copy'], ['Paste', 'paste'], ['Select All', 'selectall'], '-', ['Find in project…', 'find', view('search')], ['Settings…', 'settings']]],

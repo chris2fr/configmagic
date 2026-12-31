@@ -1009,5 +1009,8 @@
   "Size": "الحجم",
   "Author": "الكاتب",
   "Not synced:": "لم تتم المزامنة:",
-  "Closes in %s s": "يُغلق خلال %s ث"
+  "Closes in %s s": "يُغلق خلال %s ث",
+  "Export…": "تصدير…",
+  "As a .fossil file…": "كملف ‎.fossil…",
+  "To the server…": "إلى الخادم…"
 }
