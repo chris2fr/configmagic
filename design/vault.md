@@ -8,7 +8,7 @@ Configmagic says where each secret is kept, never the secret. A project that has
 
 ## The file
 
-- A standard `.kdbx` file (KDBX 4), one per project, named `vault.kdbx`. Anything that reads KeePass files opens it, without Configmagic.
+- A standard `.kdbx` file (KDBX 4), one per project, named `vault.kdbx`, with the key derivation set to Argon2 in KeePassXC. Anything that reads KeePass files opens it, without Configmagic.
 - Kept as a Fossil **unversioned file**: only the latest copy is kept and synchronised, so old encrypted copies, and old passwords, do not pile up in the history. Never committed as a versioned file: the commit refuses a `.kdbx`.
 - Unlocked by the KeePass program. Configmagic never asks for, receives or stores the master password or key file.
 
@@ -24,19 +24,19 @@ Configmagic says where each secret is kept, never the secret. A project that has
 | | |
 |---|---|
 | Desktop | **Open vault** starts an installed KeePassXC on the file. Without one, a link to get it; downloading it from the app is a later step. It is not put in the installer, so that its security updates stay with its authors. |
-| Android, iPhone | The file is handed to the phone's KeePass app (KeePassDX, Strongbox). |
-| Web | Later, and only if the web client passes the check below: KeeWeb, served on its own address (`vault.` before the Hub's name), allowed by cross-origin rules to read and write that project's vault and nothing else. |
+| Android, iPhone | The file is handed to the phone's KeePass app (KeePassDX, Strongbox), **to read**. Saving back comes later. |
+| Web | Not in the first version. Kept as a later option: KeeWeb, served on its own address (`vault.` before the Hub's name), allowed by cross-origin rules to read and write that project's vault and nothing else. |
 
 A separate address keeps the master password away from the Hub's other pages and from anything injected into them. It does not protect against whoever controls the server, who can serve a changed page: the web way is weaker than the desktop way, and the page says so.
 
 ## Two people editing
 
-Synchronising unversioned files keeps the newest copy and forgets the other. Unchecked, one person's new password silently replaces another's.
+Synchronising unversioned files keeps the newest copy and forgets the other, and Fossil cannot leave one file out of that. Unchecked, one person's new password silently replaces another's.
 
-- Configmagic remembers which copy it last synchronised. If both the local file and the server's have changed since, it does not synchronise: it keeps both and merges them with `keepassxc-cli merge`, which asks for the master password itself, then sends the result.
+- Before any synchronisation of unversioned files, Configmagic reads the server's list (`/juvlist`). If the server's vault and the local one have both changed since the last time, it first downloads the server's copy (`/uv/vault.kdbx`), merges it into the local one with `keepassxc-cli merge`, which asks for the master password itself, and only then synchronises.
 - Without `keepassxc-cli`, the person is shown both files and chooses; nothing is overwritten by itself.
-- The general unversioned sync must leave the vault out and let the module handle it.
-- Web saving sends the version it started from; the server refuses if the file has changed since.
+- A small window remains (someone saves between the check and the synchronisation), and `fossil sync -u` typed by hand passes all of this by.
+- **A merge can bring back a deleted entry** (KeePassXC 2.7.6, below). The module says so after a merge. A password that must go is changed at its source, not only deleted from the vault.
 
 ## First version
 
@@ -44,10 +44,17 @@ In: turning the module on (an empty vault is made by KeePassXC, not by Configmag
 
 Out: the web client, filling passwords anywhere, reading entries from Configmagic, sharing with people who cannot read the project.
 
-## To check before building
+## Checked on 2026-12-31
 
-1. That reading an unversioned file really needs the read right in every way the server serves it, including the Hub's own pages and `/uv/` addresses, and for anonymous visitors.
-2. That every place Configmagic synchronises unversioned files can leave one file out.
-3. KeeWeb: whether it is still maintained (releases, open security reports) and whether it can load and save from an address we give it.
-4. How each phone app gets the file back to us after a change.
-5. Hub copies and backups: what they keep of replaced unversioned files.
+- **Read rights.** On a local Fossil server, only accounts with `o` got the file, by clone or by `/uv/`; anonymous visitors and accounts with `g`, `gj` or `gy` did not. The Hub's own download (`repo/uv/file`) asks for the same `o`.
+- **Synchronising.** Configmagic exchanges unversioned files in one place (`core.SyncDownloads`, the person's **Sync** on that page). Fossil has no way to leave a file out, hence the check before it.
+- **Merge** (`keepassxc-cli` 2.7.6): additions from both copies are kept; for an entry changed in both, the newer wins and the other stays in its history; an entry deleted for good in one copy **came back**, merging either way. To try again with the current KeePassXC.
+- **Old copies.** After replacing the file, none of the sampled old bytes remained in the repository file. Server backups keep whatever they took.
+- **KeeWeb.** Sources disagree on whether its 2026 releases are final ones; the one before them is from 2021. A fork, KeeWebX, exists since April 2026 and is active, but young. Neither has been tried or reviewed here.
+- **Phones.** Not tried. Android would need write permission on the file handed over, and reports say iPhone apps may get a copy, so saving back is left out.
+
+## Still open
+
+1. The merge with the current KeePassXC, deletions above all.
+2. Opening and saving back on a real Android phone and iPhone.
+3. Whether a web client is wanted at all, and which.
