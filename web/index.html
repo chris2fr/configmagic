@@ -637,6 +637,8 @@ html.folded #hubtabs { display:none !important; }
 </dialog>
 <dialog id="as-ask" aria-labelledby="as-ask-q">
   <p class="muted" id="as-ask-now"></p>
+  <p id="as-state" role="status"></p>
+  <p class="muted" id="as-count" hidden></p>
   <p id="as-ask-q">Change the auto-sync settings?</p>
   <div class="row end"><button type="button" id="as-no">No</button><button type="button" class="primary" id="as-yes">Yes</button></div>
 </dialog>
@@ -1474,11 +1476,11 @@ async function showAutosync(name) {
   $('hauto').textContent = mode === 'off' ? t('Auto-sync off') : mode === 'commit' ? t('Auto-sync on commit') : `${t('Auto-sync every')} ${mode} min`;
   $('hsync').title = `${t('Sync')} · ${$('hauto').textContent}`; // how it syncs, beside the icon
 }
-// Asked at each press of Sync. With auto-sync on it goes by itself, after five seconds or when
-// the sync is over, whichever is later; with auto-sync off it waits, modal, for an answer.
+// Asked at each press of Sync, with how that sync goes. With auto-sync on it then counts five
+// seconds down and closes, unless the sync failed; with auto-sync off it waits, modal.
 let askSeq = 0;
 async function askAutosync(name, synced) {
-  const seq = ++askSeq, d = $('as-ask'), five = new Promise(done => setTimeout(done, 5000));
+  const seq = ++askSeq, d = $('as-ask');
   let mode;
   try { mode = (await api('syncmode', { group: name })).mode; } catch (e) { console.warn('syncmode:', e); return; }
   if (seq !== askSeq || cur !== name) return;
@@ -1490,9 +1492,18 @@ async function askAutosync(name, synced) {
     if (cur !== name) return;
     projectSettings('sync'); $('rsync').focus();
   };
-  if (mode === 'off') { d.showModal(); return; }
-  d.show();
-  await Promise.all([five, synced]);
+  const state = $('as-state'), count = $('as-count');
+  count.hidden = true;
+  state.textContent = synced ? t('Syncing…') : '';
+  if (mode === 'off') d.showModal(); else d.show();
+  const failed = synced && await synced; // the error's words, or nothing
+  if (seq !== askSeq || !d.open) return;
+  if (synced) state.textContent = failed ? `${t('Not synced:')} ${trErr(failed)}` : t('Synced');
+  if (mode === 'off' || failed) return;
+  for (let left = 5; left && seq === askSeq && d.open; left--) {
+    count.textContent = t('Closes in %s s').replace('%s', left); count.hidden = false;
+    await new Promise(done => setTimeout(done, 1000));
+  }
   if (seq === askSeq) d.close();
 }
 // Sync, beside the project's name, when there is both a copy here and a server
@@ -1507,9 +1518,9 @@ async function headSync(name) {
   b.onclick = guard(async () => {
     b.disabled = true; toast('Syncing…');
     let synced; askAutosync(name, new Promise(done => synced = done));
-    try { const r = await api('sync', { group: name }, true); toast(r.text || 'Synced'); }
-    catch (e) { showSyncState(name); throw e; }
-    finally { b.disabled = false; synced(); }
+    try { const r = await api('sync', { group: name }, true); toast(r.text || 'Synced'); synced(''); }
+    catch (e) { synced(e.message); showSyncState(name); throw e; }
+    finally { b.disabled = false; }
     if (cur !== name) return;
     if (baseShown() !== null) { base.stack = base.stack.slice(0, 1); drawBase(); showSyncState(name); }
     else select(name);
@@ -2677,7 +2688,7 @@ async function syncOnOpen(name) {
   if (mode === 'off') {
     const yes = await sure(t('Auto-sync is off. Sync with the server now?'), t('Sync now'));
     if (cur !== name) return;
-    if (yes) $('hsync').click(); else askAutosync(name, Promise.resolve()); // the press asks about the settings too
+    if (yes) $('hsync').click(); else askAutosync(name, null); // the press asks about the settings too
     return;
   }
   try { await api('sync', { group: name }, true); } catch (e) { showSyncState(name); return; } // not connected: the mark says so

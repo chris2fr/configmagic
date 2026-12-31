@@ -1007,5 +1007,7 @@
   "Last change": "Dernière modification",
   "Name, Z to A": "Nom, de Z à A",
   "Size": "Taille",
-  "Author": "Auteur"
+  "Author": "Auteur",
+  "Not synced:": "Non synchronisé :",
+  "Closes in %s s": "Se ferme dans %s s"
 }
