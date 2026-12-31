@@ -86,6 +86,9 @@ var adminOps = map[string]struct {
 	"skin-restore":   {"/api/skin/restore", true, []string{"project"}},
 	"me":             {"/api/me/settings", false, nil},
 	"me-set":         {"/api/me/settings", true, []string{"name", "value"}},
+	"keys":           {"/api/me/keys", false, nil},
+	"keys-add":       {"/api/me/keys", true, []string{"name", "recipient", "signer"}},
+	"keys-remove":    {"/api/me/keys/remove", true, []string{"id"}},
 	"token-new":      {"/api/tokens/new", true, []string{"label", "days"}},
 	"token-revoke":   {"/api/tokens/revoke", true, []string{"id"}},
 }

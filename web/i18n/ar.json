@@ -1037,5 +1037,13 @@
   "Use my project “me”": "استخدام مشروعي «me»",
   "Choose a .kdbx file…": "اختيار ملف ‎.kdbx…",
   "It is not there any more.": "لم يعد موجوداً.",
-  "Stop using it": "التوقف عن استخدامها"
+  "Stop using it": "التوقف عن استخدامها",
+  "Vaults shared with a project. Each computer has a key of its own; publishing it lets others send you a vault’s password that only this computer can read. Sending it is not there yet.": "خزائن مشتركة مع مشروع. لكل حاسوب مفتاحه الخاص؛ ونشره يتيح للآخرين أن يرسلوا إليك كلمة مرور خزنة لا يقرؤها إلا هذا الحاسوب. الإرسال غير متوفر بعد.",
+  "Shared KeePass": "KeePass المشترك",
+  "This computer’s key:": "مفتاح هذا الحاسوب:",
+  "There is no system keyring here: the private key is in a file only your account can read.": "لا توجد حلقة مفاتيح في النظام هنا: المفتاح الخاص في ملف لا يقرؤه إلا حسابك.",
+  "Publish this computer’s key": "انشر مفتاح هذا الحاسوب",
+  "Keys published under your account": "المفاتيح المنشورة باسم حسابك",
+  "Remove": "إزالة",
+  "KeePass": "KeePass"
 }

@@ -144,7 +144,7 @@ func (s *Server) connectRoutes(mux *http.ServeMux) {
 			writeJSON(w, http.StatusForbidden, map[string]any{"error": "this sign-in is unknown, used or too old: start again"})
 			return
 		}
-		label := "Configmagic app"
+		label := appTokenLabel
 		if v.name != "" {
 			label += " on " + v.name
 		}
@@ -178,6 +178,9 @@ func (s *Server) connectRoutes(mux *http.ServeMux) {
 		writeJSON(w, http.StatusOK, map[string]any{"ok": true})
 	})
 }
+
+// appTokenLabel starts the name of the token a connected app is given.
+const appTokenLabel = "Configmagic app"
 
 var connectWords = map[string][5]string{ // title, question, note, allow, refused or finished
 	"ar": {"ربط التطبيق", "هل تسمح لـ Configmagic على %s بأن يتصرّف باسم %s؟", "لا تضغط «سماح» إلا إذا طلبت للتو من التطبيق أن يتصل. يمكنك إلغاؤه لاحقًا مع رموز المزامنة.", "سماح", "هذا الرابط ناقص: ابدأ من جديد من التطبيق."},

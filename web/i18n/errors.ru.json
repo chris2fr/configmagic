@@ -190,5 +190,10 @@
   "the vault has not changed since: merge the server's copy in KeePassXC and save first": "хранилище с тех пор не менялось: сначала объедините копию с сервера в KeePassXC и сохраните",
   "KeePassXC is not installed: get it from https://keepassxc.org/download/": "KeePassXC не установлен: скачайте его с https://keepassxc.org/download/",
   "no vault of your own is chosen yet": "личное хранилище ещё не выбрано",
-  "a file is there already: %s": "там уже есть файл: %s"
+  "a file is there already: %s": "там уже есть файл: %s",
+  "%s cannot be read: %w": "Не удаётся прочитать %s: %w",
+  "this device's private keys are in the system keyring, which cannot be reached now": "закрытые ключи этого устройства в системной связке ключей, которая сейчас недоступна",
+  "this device's private keys cannot be read from the system keyring: %w": "не удаётся прочитать закрытые ключи этого устройства из системной связки ключей: %w",
+  "the keys could not be kept in the system keyring: %w": "не удалось сохранить ключи в системной связке ключей: %w",
+  "an account has room for ten device keys: remove one first": "в учётной записи помещается десять ключей устройств: сначала удалите один"
 }

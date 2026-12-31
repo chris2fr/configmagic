@@ -1,4 +1,4 @@
-# vault keys: giving a shared vault to a member without telling them a secret (design, draft, nothing built)
+# vault keys: giving a shared vault to a member without telling them a secret (design; part 1 built)
 
 Beside [vault.md](vault.md). A shared vault has one password. This gets that password to each member, encrypted so that only they can read it.
 
@@ -34,6 +34,12 @@ Kept with the project's unversioned files, named by the receiving key's fingerpr
 ## The other way: a key file instead of a password
 
 The shared vault could be locked by a random key file, which Configmagic wraps and writes on the member's disk; nothing to copy, and the `AutoOpen` entry names the file. But vault and key then lie side by side, open to whoever has the account or the disk. Not proposed.
+
+## Built: device keys (part 1)
+
+Two options of the computer, both off by default, on "My account" of the desktop app: **KeePass** (one's own vault) and **Shared KeePass**. With the second on, the computer makes its keys and publishes the public halves to the Hub (`/api/me/keys`, table `fx_configmagic_hub_userkeys` in hub.fossil). A person signed in may do this, and so may the app they connected (its token is named "Configmagic app"); a sync token may not. The fingerprint is worked out from the keys, never taken on the Hub's word.
+
+Not yet: inviting, accepting, reading another member's keys, the phones.
 
 ## Parts and order
 

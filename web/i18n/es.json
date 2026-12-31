@@ -1037,5 +1037,13 @@
   "Use my project “me”": "Usar mi proyecto «me»",
   "Choose a .kdbx file…": "Elegir un archivo .kdbx…",
   "It is not there any more.": "Ya no está.",
-  "Stop using it": "Dejar de usarlo"
+  "Stop using it": "Dejar de usarlo",
+  "Vaults shared with a project. Each computer has a key of its own; publishing it lets others send you a vault’s password that only this computer can read. Sending it is not there yet.": "Cajas fuertes compartidas con un proyecto. Cada ordenador tiene su propia clave; publicarla permite que otros le envíen la contraseña de una caja fuerte que solo este ordenador puede leer. El envío aún no existe.",
+  "Shared KeePass": "KeePass compartido",
+  "This computer’s key:": "Clave de este ordenador:",
+  "There is no system keyring here: the private key is in a file only your account can read.": "Aquí no hay un llavero del sistema: la clave privada está en un archivo que solo su cuenta puede leer.",
+  "Publish this computer’s key": "Publicar la clave de este ordenador",
+  "Keys published under your account": "Claves publicadas en su cuenta",
+  "Remove": "Quitar",
+  "KeePass": "KeePass"
 }

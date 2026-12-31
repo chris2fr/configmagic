@@ -190,5 +190,10 @@
   "the vault has not changed since: merge the server's copy in KeePassXC and save first": "le coffre n’a pas changé depuis : fusionnez d’abord la copie du serveur dans KeePassXC et enregistrez",
   "KeePassXC is not installed: get it from https://keepassxc.org/download/": "KeePassXC n’est pas installé : téléchargez-le sur https://keepassxc.org/download/",
   "no vault of your own is chosen yet": "aucun coffre personnel n’est encore choisi",
-  "a file is there already: %s": "un fichier est déjà là : %s"
+  "a file is there already: %s": "un fichier est déjà là : %s",
+  "%s cannot be read: %w": "%s est illisible : %w",
+  "this device's private keys are in the system keyring, which cannot be reached now": "les clés privées de cet appareil sont dans le trousseau système, inaccessible pour le moment",
+  "this device's private keys cannot be read from the system keyring: %w": "impossible de lire les clés privées de cet appareil dans le trousseau système : %w",
+  "the keys could not be kept in the system keyring: %w": "les clés n’ont pas pu être gardées dans le trousseau système : %w",
+  "an account has room for ten device keys: remove one first": "un compte a place pour dix clés d’appareil : retirez-en une d’abord"
 }

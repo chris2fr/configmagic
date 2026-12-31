@@ -1037,5 +1037,13 @@
   "Use my project “me”": "Использовать мой проект «me»",
   "Choose a .kdbx file…": "Выбрать файл .kdbx…",
   "It is not there any more.": "Его больше нет.",
-  "Stop using it": "Не использовать"
+  "Stop using it": "Не использовать",
+  "Vaults shared with a project. Each computer has a key of its own; publishing it lets others send you a vault’s password that only this computer can read. Sending it is not there yet.": "Общие с проектом хранилища паролей. У каждого компьютера свой ключ; опубликовав его, вы позволяете другим прислать вам пароль хранилища, прочитать который сможет только этот компьютер. Отправка ещё не сделана.",
+  "Shared KeePass": "Общий KeePass",
+  "This computer’s key:": "Ключ этого компьютера:",
+  "There is no system keyring here: the private key is in a file only your account can read.": "Здесь нет системной связки ключей: закрытый ключ лежит в файле, доступном только вашей учётной записи.",
+  "Publish this computer’s key": "Опубликовать ключ этого компьютера",
+  "Keys published under your account": "Ключи, опубликованные в вашей учётной записи",
+  "Remove": "Удалить",
+  "KeePass": "KeePass"
 }

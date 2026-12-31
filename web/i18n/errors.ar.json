@@ -190,5 +190,10 @@
   "the vault has not changed since: merge the server's copy in KeePassXC and save first": "لم تتغير الخزنة منذ ذلك: ادمج أولاً نسخة الخادم في KeePassXC ثم احفظ",
   "KeePassXC is not installed: get it from https://keepassxc.org/download/": "KeePassXC غير مثبت: نزّله من https://keepassxc.org/download/",
   "no vault of your own is chosen yet": "لم تُختر خزنة خاصة بك بعد",
-  "a file is there already: %s": "يوجد ملف هناك بالفعل: %s"
+  "a file is there already: %s": "يوجد ملف هناك بالفعل: %s",
+  "%s cannot be read: %w": "تعذّرت قراءة %s: %w",
+  "this device's private keys are in the system keyring, which cannot be reached now": "المفاتيح الخاصة لهذا الجهاز في حلقة مفاتيح النظام، ولا يمكن الوصول إليها الآن",
+  "this device's private keys cannot be read from the system keyring: %w": "تعذّرت قراءة المفاتيح الخاصة لهذا الجهاز من حلقة مفاتيح النظام: %w",
+  "the keys could not be kept in the system keyring: %w": "تعذّر حفظ المفاتيح في حلقة مفاتيح النظام: %w",
+  "an account has room for ten device keys: remove one first": "يتسع الحساب لعشرة مفاتيح أجهزة: أزل أحدها أولًا"
 }

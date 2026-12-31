@@ -16,16 +16,18 @@ import (
 
 // The values a category is filled with.
 const (
-	ReaderCategory    = "ghjorzpC23"          // also the chat and the forum, their posts checked first
-	DeveloperCategory = "fghijkmnoprwc234ubC" // also attach files, and the chat
+	ReaderCategory    = "ghjorzpC23"           // also the chat and the forum, their posts checked first
+	DeveloperCategory = "fghijkmnoprwc234ubCy" // also attach files, the chat, and change unversioned files
 	// as filled up to v0.6.4
 	readerBefore    = "ghjorzp"
 	developerBefore = "fghijkmnoprwc234"
+	// as filled up to v0.6.14: without y, a developer's vault or file was not sent
+	developerWas = "fghijkmnoprwc234ubC"
 )
 
-var categories = []struct{ login, fossil, before, ours string }{
-	{"reader", "kptw", readerBefore, ReaderCategory},
-	{"developer", "ei", developerBefore, DeveloperCategory},
+var categories = []struct{ login, fossil, before, was, ours string }{
+	{"reader", "kptw", readerBefore, readerBefore, ReaderCategory},
+	{"developer", "ei", developerBefore, developerWas, DeveloperCategory},
 }
 
 // Category is what one of the two category accounts of a repository holds.
@@ -55,7 +57,7 @@ func Categories(repo string, fill bool) ([]Category, error) {
 		have := strings.Trim(strings.TrimSpace(now), "'")
 		state := Category{Login: c.login, Caps: strings.TrimPrefix(have, "="), Ours: c.ours, State: "to fill"}
 		switch v := state.Caps; {
-		case have == "", v == "", v == c.fossil, v == c.before:
+		case have == "", v == "", v == c.fossil, v == c.before, v == c.was:
 		case v == c.ours:
 			state.State = "ok"
 		default:

@@ -469,6 +469,7 @@ func (s *Server) Handler() http.Handler {
 	s.writeRoutes(mux)
 	s.tokenRoutes(mux)
 	s.userSettingsRoutes(mux)
+	s.userKeysRoutes(mux)
 	s.adminRoutes(mux)
 	s.authCheckRoute(mux)
 	s.keyRoutes(mux)
