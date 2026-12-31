@@ -947,5 +947,7 @@
   "Zoom in": "Увеличить",
   "Zoom out": "Уменьшить",
   "the folder that holds your files": "папка с вашими файлами",
-  "Create Hub account": "Создать учётную запись Hub"
+  "Create Hub account": "Создать учётную запись Hub",
+  "Fossil on the server: {server}. On this computer: {mine}.": "Fossil на сервере: {server}. На этом компьютере: {mine}.",
+  "The server runs Fossil {server}, this computer {mine}. Syncing should still work; if it fails, check this first.": "Сервер использует Fossil {server}, этот компьютер — {mine}. Синхронизация должна работать; если она не удастся, сначала проверьте это."
 }

@@ -295,6 +295,10 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("/api/group/forget", s.guard(mustPost(func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, map[string]any{"ok": true}, core.ForgetGroup(r.URL.Query().Get("group")))
 	})))
+	mux.HandleFunc("/api/serverfossil", s.guard(func(w http.ResponseWriter, r *http.Request) {
+		v, err := core.ProjectFossil(r.URL.Query().Get("group"), r.URL.Query().Get("path"))
+		writeJSON(w, v, err)
+	}))
 	mux.HandleFunc("/api/syncstatus", s.guard(s.withGroup(func(d string, _ *http.Request) (any, error) {
 		return core.SyncStatus(d), nil
 	})))

@@ -50,6 +50,11 @@ func (a *App) SyncStatus(group string) (core.SyncState, error) {
 	return core.SyncStatus(d), nil
 }
 
+// ServerFossil compares the server's Fossil with the one used here.
+func (a *App) ServerFossil(group, path string) (core.Versions, error) {
+	return core.ProjectFossil(group, path)
+}
+
 // CheckVersion asks now, at the person's request.
 func (a *App) CheckVersion() (map[string]any, error) {
 	v, err := core.LatestRelease(appVersion())

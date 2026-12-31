@@ -362,6 +362,8 @@ html.folded #hubtabs { display:none !important; }
 #recentlist .pmark { width:20px; height:20px; vertical-align:-5px; margin-inline-end:6px; } #recentlist .pbadge { width:12px; height:14px; vertical-align:-2px; margin-inline-start:6px; }
 #toolbar { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 1.1rem; }
 #toolbar[hidden] { display:none; }
+#fossilwarn { margin:0 0 1.1rem; padding:6px 10px; border:1px solid #b88a00; border-inline-start-width:5px; border-radius:6px; background:color-mix(in srgb, #ffd24a 18%, var(--card)); }
+#fossilwarn[hidden] { display:none; }
 #toolbar button { margin:0; display:inline-flex; align-items:center; gap:6px; }
 #toolbar svg { width:18px; height:18px; flex:none; }
 #tabbar .pmark { width:18px; height:18px; vertical-align:-4px; margin-inline-end:6px; }
@@ -375,6 +377,7 @@ html.folded #hubtabs { display:none !important; }
 <main id="main" tabindex="-1">
   <nav id="tabbar" aria-label="Tabs" hidden></nav>
   <div id="toolbar" role="toolbar" aria-label="Actions" hidden></div>
+  <p id="fossilwarn" role="status" hidden></p>
   <div id="topbar"><button type="button" id="backapp" hidden>← Configmagic</button><h1 id="ptitle" hidden></h1><div id="projtools"><button type="button" id="closeproj" class="icon" title="Close project" aria-label="Close project" hidden>✕</button><button type="button" id="tab-settings" class="icon" title="Project Settings" aria-label="Project Settings" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.600 14H3.500a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.700l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 10 3.6V3.500a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.700 1.100l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.700h.1a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.200.900z"/></svg><b class="mark" id="mark-settings"></b></button><div id="headsync" hidden><button type="button" id="hsync" class="icon" title="Sync" aria-label="Sync"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v5h5M4 13a8 8 0 0 0 14.9 3M20 20v-5h-5"/></svg></button><button type="button" id="hauto" class="link" hidden></button></div><button type="button" id="tab-me" class="icon" title="My account" aria-label="My account" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></button></div><div id="apptools"><button type="button" id="hubchattop" class="icon chat hub" title="Hub Chat" aria-label="Hub Chat"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h12v9H8l-3 3v-3H3zM18 9h3v8h-2v3l-3-3h-5v-1"/></svg></button><details class="lang" id="langpick"><summary title="Language" aria-label="Language"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5.5h11M8 3v2.5M11.5 5.5C10.5 10 7 13.5 3 15M5.5 9c1.5 2.8 3.8 4.8 6.5 6"/><path d="M12 21l4.5-10L21 21M13.6 17.5h5.8"/></svg></summary><div><button id="lang-en" onclick="setLang('en')">English</button><button id="lang-fr" onclick="setLang('fr')">Français</button><button id="lang-ru" onclick="setLang('ru')">Русский</button><button id="lang-ar" onclick="setLang('ar')">العربية</button><button id="lang-es" onclick="setLang('es')">Español</button></div></details><button type="button" id="prefs" class="icon" title="Configmagic Settings" aria-label="Configmagic Settings"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.600 14H3.500a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.700l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 10 3.6V3.500a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.700 1.100l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.700h.1a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.200.900z"/></svg></button><button type="button" data-page="signin" id="signin" class="icon" title="My account" aria-label="My account"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span id="signin-name" hidden></span></button></div></div>
   <p id="pabout" class="muted" hidden></p>
   <div id="addtabs" class="tabs" role="tablist" aria-label="Projects" hidden>
@@ -777,6 +780,7 @@ const desktopCalls = {
   prefs: (A, p, post) => post ? A.SetPrefs(p.opener || '', p.work_root || '', p.fossil_path || '', p.hub_domain || '', +p.sync_minutes || 0, p.no_update_check === '1', p.inventory === '1', p.orders === '1', p.websocket === '1', p.console === '1') : A.Prefs(),
   socketoffer: A => A.SocketOffered(),
   syncstatus: (A, p) => A.SyncStatus(p.group),
+  serverfossil: (A, p) => A.ServerFossil(p.group || '', p.path || ''),
   newversion: (A, p) => p.now ? A.CheckVersion() : A.NewVersion(),
   selfupdate: A => A.SelfUpdate(),
   ssohosts: (A, p) => A.SSOHosts(),
@@ -2626,6 +2630,7 @@ const select = guard(async (name, keep) => {
     <h2>Push-Pull</h2>
     <div class="row" id="transfer"><button id="push">Push</button><button id="pull">Pull</button></div>
     <p class="muted" id="syncstate" role="status"></p>
+    <p class="muted" id="fossilthere"></p>
     </section>
 `, `<div id="local-file">
     <p><code id="rf-path"></code> <span class="muted" id="rf-size"></span></p>
@@ -3508,6 +3513,28 @@ function closeCurrent() {
 const doAction = a => guard(async () => { if (ACTIONS[a]) await ACTIONS[a](); })();
 function setTheme(v) { localStorage.setItem('cm_theme', v); applyTheme(v); }
 
+// A server with another Fossil than this computer's: said above the project, and in its Sync
+// settings, where both versions are always named.
+let fossilAsked = '';
+async function fossilCheck() {
+  if (window.hubCalls) return;
+  const bar = $('fossilwarn');
+  const group = !$('closeproj').hidden && !curServer ? cur : '', path = !$('closeproj').hidden ? curServer : '';
+  const g = group && localList.find(x => x.name === group);
+  const key = path ? 'p:' + path : g && g.remote ? 'g:' + group : '';
+  const there = $('fossilthere'), line = key + lang + (there ? 1 : 0);
+  if (line === fossilAsked) return;
+  fossilAsked = line;
+  bar.hidden = true; if (there) there.textContent = '';
+  if (!key) return;
+  let v;
+  try { v = await api('serverfossil', { group, path }); } catch (e) { console.warn('serverfossil:', e); return; }
+  if (fossilAsked !== line || !v || !v.server) return;
+  const fill = s => s.replace('{server}', v.server).replace('{mine}', v.mine);
+  if (there) there.textContent = fill(t('Fossil on the server: {server}. On this computer: {mine}.'));
+  bar.textContent = fill(t('The server runs Fossil {server}, this computer {mine}. Syncing should still work; if it fails, check this first.'));
+  bar.hidden = !v.differ;
+}
 // The toolbar under the tabs: what one does here, on Welcome or on the shown project. It follows
 // the screen, which the native menu cannot (on Linux it is fixed once the window is shown).
 const TOOL_ICONS = {
@@ -3565,7 +3592,7 @@ function drawToolbar() {
 }
 // the project's parts arrive one after the other: draw again when the screen changes
 let toolbarSoon = 0;
-const toolbarLater = () => { if (!toolbarSoon) toolbarSoon = requestAnimationFrame(() => { toolbarSoon = 0; drawToolbar(); }); };
+const toolbarLater = () => { if (!toolbarSoon) toolbarSoon = requestAnimationFrame(() => { toolbarSoon = 0; drawToolbar(); fossilCheck(); }); };
 for (const id of ['topbar', 'view']) new MutationObserver(toolbarLater).observe($(id), { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
 windowReady.then(toolbarLater);
 

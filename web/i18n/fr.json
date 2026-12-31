@@ -947,5 +947,7 @@
   "Zoom in": "Agrandir",
   "Zoom out": "Réduire",
   "the folder that holds your files": "le dossier qui contient vos fichiers",
-  "Create Hub account": "Créer un compte Hub"
+  "Create Hub account": "Créer un compte Hub",
+  "Fossil on the server: {server}. On this computer: {mine}.": "Fossil sur le serveur : {server}. Sur cet ordinateur : {mine}.",
+  "The server runs Fossil {server}, this computer {mine}. Syncing should still work; if it fails, check this first.": "Le serveur utilise Fossil {server}, cet ordinateur {mine}. La synchronisation devrait fonctionner ; si elle échoue, vérifiez d’abord cela."
 }
