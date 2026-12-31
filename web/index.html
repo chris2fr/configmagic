@@ -82,7 +82,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   #ptitle { grid-column:2; justify-self:center; margin:0; max-width:100%; overflow-wrap:anywhere; text-align:center; font-size:22px; padding:3px 22px; border-radius:999px; border:1px solid var(--accent); background:color-mix(in srgb, var(--accent) 14%, var(--bg)); }
   #projtools { grid-column:3; grid-row:1; justify-self:end; display:flex; gap:6px; } #gearmenu small { padding:4px 4px 0; border-top:1px solid var(--line); opacity:.7; } #gearmenu button[aria-pressed=true] { font-weight:700; } #gearmenu { position:fixed; z-index:20; width:max-content; max-width:18rem; display:flex; flex-direction:column; gap:4px; padding:6px; background:var(--card); color:var(--fg); border:1px solid var(--line); border-radius:10px; box-shadow:0 6px 24px rgba(0,0,0,.25); } #gearmenu button { margin:0; text-align:start; } #projtools button.icon { display:flex; align-items:center; gap:4px; margin:0; padding:6px 9px; } #headsync[hidden] { display:none; } #projtools button.icon[hidden] { display:none; }
   #hsync:disabled svg { opacity:.4; } #mark-settings:empty { display:none; } #mark-settings { display:inline-block; min-width:1.4em; border-radius:1em; background:var(--bad, #b42318); color:#fff; font-size:12px; }
-  #ptitle .pid { font-weight:400; font-size:15px; color:var(--muted); }
+  #ptitle .pid { font-weight:400; font-size:15px; color:var(--fg); }
   #ptitle .pvis { display:inline-block; vertical-align:-3px; margin-inline-start:.3em; color:var(--muted); }
   .latest { display:grid; grid-template-columns:repeat(auto-fit,minmax(14em,1fr)); gap:10px; margin:12px 0; } .latest section { border:1px solid var(--line); border-radius:8px; padding:8px 12px; min-width:0; } .latest h3 { margin:0 0 4px; } .latest li { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; } .latest button.link { margin:0; text-align:start; } .chatbig { font-size:1.1em; border-radius:999px; padding-inline:1.6em; }
   .homebtn { display:inline-flex; align-items:center; justify-content:center; }
@@ -1724,14 +1724,14 @@ function searchBox(words) {
 const BASE_VIEWS = {
   home: a => [a.description ? el('p', { class: 'lead' }, a.description) : null, searchBox(''),
     a.latest && a.latest.length ? el('div', { class: 'latest' }, a.latest.map(([p, label, rows]) => el('section', {},
-      el('h3', {}, btn(t(label), () => baseSection(p), { class: 'link' })), rowList(rows.map(([title, open]) => el('li', {}, open ? btn(title, open, { class: 'link' }) : el('span', {}, title)))),
+      el('h3', { 'aria-level': '2' }, btn(t(label), () => baseSection(p), { class: 'link' })), rowList(rows.map(([title, open]) => el('li', {}, open ? btn(title, open, { class: 'link' }) : el('span', {}, title)))),
       // the whole list, on its own page
       btn('… ' + t('more'), () => baseSection(p), { class: 'link more' })))) : null,
     ...(a.front && !a.front.too_big ? [markdown(a.front.text, a.front.mimetype), a.front.can && a.front.can.wiki_edit ? btn(t('Edit'), () => baseGo({ p: 'editpage', name: a.front.name })) : null]
       : [note(t('This project has no front page yet: a wiki page named “index” is shown here.')),
         a.wikiNew ? btn(t('Write the front page'), () => baseGo({ p: 'newpage', name: 'index' }), { class: 'primary' }) : null])],
   history: a => rowList(a.entries.map(entryRowOf)),
-  checkin: a => [el('h3', {}, plain(a.entry.comment)), note(`${when(a.entry.date)} · ${a.entry.user} · ${a.entry.id.slice(0, 10)}`),
+  checkin: a => [el('h3', { 'aria-level': '2' }, plain(a.entry.comment)), note(`${when(a.entry.date)} · ${a.entry.user} · ${a.entry.id.slice(0, 10)}`),
     rowList(a.files.map(f => entryRow(f.name, t(f.change))))],
   files: (a, page) => {
     const folder = page.folder || '', parts = folder.split('/').filter(Boolean);
@@ -1768,11 +1768,11 @@ const BASE_VIEWS = {
           if (!r.signin) drawBase();
         } finally { add.disabled = false; }
       }), { class: 'primary' });
-      out.push(el('h3', {}, t('Add a download')), field(t('File'), pick), field(t('Name'), name), add);
+      out.push(el('h3', { 'aria-level': '2' }, t('Add a download')), field(t('File'), pick), field(t('Name'), name), add);
     }
     return out;
   },
-  file: (a, page) => [el('h3', {}, page.name), note(`${a.size} ${t('bytes')}`), fileButtons(page),
+  file: (a, page) => [el('h3', { 'aria-level': '2' }, page.name), note(`${a.size} ${t('bytes')}`), fileButtons(page),
     a.binary ? note(t('This file is not text.')) : a.too_big ? note(t('This file is too big to be shown here.')) : /\.(md|markdown)$/i.test(page.name) ? markdown(a.text, 'text/x-markdown', { ref: page.ref || '', dir: page.name.replace(/[^/]*$/, '') }) : el('pre', {}, a.text)],
   search: (a, page) => [searchBox(page.q || ''), page.q && rowList(a.hits.map(h => entryRow(h.title || h.id.slice(0, 10), [t(HIT_KINDS[h.kind][0]), h.about].filter(Boolean).join(' · '), () => baseGo(HIT_KINDS[h.kind][1](h.id)))))],
   branches: a => rowList(a.branches.map(b => entryRow(b.name, when(b.date) + (b.closed ? ' · ' + t('closed') : ''), () => baseGo({ p: 'files', ref: b.name })))),
@@ -1783,12 +1783,12 @@ const BASE_VIEWS = {
     if (!a.can.ticket_new) return note('');
     const title = line('new/title'), type = ticketPicks(a, {}, 'type'), comment = area('new/comment');
     const category = a.choices && a.choices.subsystem ? ticketPicks(a, {}, 'subsystem') : null;
-    return [el('h3', {}, t('New ticket')), field(t('Title'), title), field(t('Type'), type), category && field(t('Category'), category), field(t('Description'), comment),
+    return [el('h3', { 'aria-level': '2' }, t('New ticket')), field(t('Title'), title), field(t('Type'), type), category && field(t('Category'), category), field(t('Description'), comment),
       sendButton(t('Save'), 'ticket/save', () => ({ title: title.value, type: type.value, subsystem: category ? category.value : '', comment: comment.value }), out => { forget('new/title', 'new/comment'); baseReplace({ p: 'ticket', id: out.id }); })];
   },
   ticket: (a, page) => {
     const k = a.ticket, can = a.can, edit = can.ticket_edit;
-    const out = [el('h3', {}, k.title || page.id.slice(0, 10)),
+    const out = [el('h3', { 'aria-level': '2' }, k.title || page.id.slice(0, 10)),
       ticketDetails(k, linkify(el('table', { class: 'fields' }, Object.entries(k).filter(([n, v]) => v && n !== 'id' && n !== 'title' && n !== 'comment').map(([n, v]) => el('tr', {}, el('th', {}, n === 'subsystem' ? t('Category') : n), el('td', {}, n === 'subsystem' ? categoryName(String(v)) : String(v))))))),
       k.comment ? markdown(String(k.comment), 'text/x-markdown', { ref: ':ticket:' + page.id }) : null,
       a.remarks.length >= 3 ? foldAll() : null,
@@ -1835,11 +1835,11 @@ const BASE_VIEWS = {
     if (!a.can.wiki_new) return note('');
     const name = line('newpage/name'), text = area('newpage/text', '', 14);
     if (page.name && !name.value) name.value = page.name;
-    return [el('h3', {}, t('New page')), field(t('Page name'), name), field(t('Text (Markdown)'), text),
+    return [el('h3', { 'aria-level': '2' }, t('New page')), field(t('Page name'), name), field(t('Text (Markdown)'), text),
       sendButton(t('Save'), 'wiki/save', () => ({ name: name.value.trim(), text: text.value, base: '' }), out => { forget('newpage/name', 'newpage/text'); baseReplace({ p: 'page', name: out.name }); })];
   },
   page: (a, page) => {
-    const out = [el('h3', {}, a.name)];
+    const out = [el('h3', { 'aria-level': '2' }, a.name)];
     if (a.too_big) return [...out, note(t('This page is too big to be shown here.'))];
     out.push(markdown(a.text, a.mimetype));
     if (!a.can.wiki_edit) return out;
@@ -1863,18 +1863,18 @@ const BASE_VIEWS = {
     const text = area(key + '/text', a.text, 18);
     text.addEventListener('input', () => text.value === a.text ? forget(key + '/base') : writeDraft(baseKey(key + '/base'), began));
     const drop = () => forget(key + '/text', key + '/base');
-    return [el('h3', {}, a.name), began !== a.id ? note(t('This page has changed since you started: your text is kept, but cannot be saved over the new version.')) : null, field(t('Text (Markdown)'), text),
+    return [el('h3', { 'aria-level': '2' }, a.name), began !== a.id ? note(t('This page has changed since you started: your text is kept, but cannot be saved over the new version.')) : null, field(t('Text (Markdown)'), text),
       el('div', { class: 'row' }, sendButton(t('Save'), 'wiki/save', () => ({ name: a.name, text: text.value, base: began }), () => { drop(); baseBack(); }), btn(t('Discard'), () => { drop(); baseBack(); }))];
   },
   forum: a => [base.can.forum_post ? btn(t('New thread'), () => baseGo({ p: 'newthread' }), { class: 'primary' }) : null,
     rowList(a.threads.map(x => entryRow(x.title || x.id.slice(0, 10), [x.user, when(x.date), x.count && x.count + ' ' + t('posts'), x.waiting ? t('waiting for approval') : ''].filter(Boolean).join(' · '), () => baseGo({ p: 'thread', id: x.id }))))],
   newthread: () => {
     const title = line('forum/title'), text = area('forum/text', '', 8);
-    return [el('h3', {}, t('New thread')), field(t('Title'), title), field(t('Message'), text),
+    return [el('h3', { 'aria-level': '2' }, t('New thread')), field(t('Title'), title), field(t('Message'), text),
       sendButton(t('Post'), 'forum/save', () => ({ title: title.value, text: text.value, reply: '' }), () => { forget('forum/title', 'forum/text'); baseBack(); })];
   },
   thread: (a, page) => {
-    const out = [el('h3', {}, a.title), a.posts.length >= 3 ? foldAll() : null];
+    const out = [el('h3', { 'aria-level': '2' }, a.title), a.posts.length >= 3 ? foldAll() : null];
     for (const p of a.posts) {
       const can = p.can || {};
       const act = (action, label, question) => can[action] ? btn(t(label), guard(async () => {
@@ -2097,7 +2097,7 @@ async function cmdbView(group) {
   if (only) only.onchange = () => d.querySelectorAll('tbody tr').forEach(r => { r.hidden = !!only.value && r.dataset.kind !== only.value; });
   d.querySelector('#addthing').onclick = guard(() => addPage(group));
   d.querySelectorAll('.edit').forEach(b => b.onclick = () => editPage(group, items.find(i => i.path === b.dataset.path)));
-  return [el('h3', {}, 'CMDB'), d];
+  return [el('h3', { 'aria-level': '2' }, 'CMDB'), d];
 }
 
 // One record, line by line: how a state moves on, or an approval is noted.

@@ -20,7 +20,7 @@ show(copy,w[0]);
 b.onclick=function(){var select=function(){getSelection().selectAllChildren(pre)};
 if(!navigator.clipboard)return select();
 navigator.clipboard.writeText(pre.textContent.replace(/\n$/,"")).then(function(){clearTimeout(t);show(check,w[1]);t=setTimeout(function(){show(copy,w[0])},1500)},select)};
-pre.parentNode.insertBefore(box,pre);box.appendChild(pre);box.appendChild(b)})})();`
+pre.tabIndex=0;pre.parentNode.insertBefore(box,pre);box.appendChild(pre);box.appendChild(b)})})();`
 
 const copyStyle = `<style>.cm-code{position:relative;margin:1em 0}.cm-code>pre{margin:0;padding-inline-end:3.2rem!important;min-height:2.6rem;direction:ltr}.cm-code .cm-code-copy{position:absolute;top:50%;transform:translateY(-50%);right:.5rem;display:inline-flex;align-items:center;justify-content:center;width:2rem;height:2rem;min-height:0;margin:0;padding:0;line-height:1;border:1px solid var(--line);border-radius:6px;background:var(--card);color:inherit;cursor:pointer}.cm-code-copy:focus-visible{outline:3px solid #f5b400;outline-offset:2px}@media print{.cm-code-copy{display:none}}</style>`
 

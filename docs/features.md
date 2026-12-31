@@ -15,6 +15,7 @@ In the table, **Yes** means it does it, **Partly** is explained in the note, and
 
 ## New in v0.6.12
 
+- The Hub’s page starts with a dashboard: figures and the recent activity of your projects.
 - An access key that may write can use the project’s chat.
 - A **copy** button on every code listing of the Hub’s website.
 

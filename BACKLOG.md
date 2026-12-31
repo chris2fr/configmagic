@@ -8,6 +8,16 @@ Things noticed and not done yet. Newest first. Delete a line when it is done.
 - **Keycloak**: the `zoneinfo` claim (from an LDAP attribute, by a mapper) could give the first time zone.
 - **Fossil’s own pages** still show UTC.
 
+## Hub addresses (Chris, 2026-12-31: thinking it over, nothing moved yet)
+
+- **Decided:** `/me/` is one’s own account (time zone, sync tokens, access keys, requests). Addresses of one or two letters: `/p/`, `/f/`, `/u/`, `/g/`, `/me/`, `/r/`, perhaps `/a/` for `/admin/` (old ones keep working).
+- **Suggested:** `/hub/` the dashboard, `/p/` the projects (`/p/<name>`, console included), `/f/<name>` Fossil as today (clones point there), `/admin/` to run the Hub, `/g/` only once groups hold members and rights (not also `/o/`), one website only (no `/hub/www/`), and one Hub Admin setting for what `/` shows.
+- **Open:** whether groups or organisations become real things.
+
+## Accessibility
+
+- The website’s own `site.css` (a file of the Hub’s project, not of this repository) puts the accent colour on the numbered `strong` of the story, too faint in some themes.
+
 ## Fossil 2.28 everywhere (Chris, 2026-12-30)
 
 Configmagic should only ever run the Fossil it carries. Still without one: **Linux on ARM** (no pinned official build: add one or build it from source in the release) and the **Nix package and modules** (`pkgs.fossil`, whatever version nixpkgs has; `nix/*.nix` also call it directly).

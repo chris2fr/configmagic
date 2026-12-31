@@ -15,6 +15,7 @@ En las tablas, **Sí** significa que lo hace, **En parte** se explica en la nota
 
 ## Nuevo en v0.6.12
 
+- La página del Hub empieza con un panel: cifras y actividad reciente de sus proyectos.
 - Una clave de acceso con escritura puede usar el chat del proyecto.
 - Un botón **copiar** en cada bloque de código del sitio del Hub.
 

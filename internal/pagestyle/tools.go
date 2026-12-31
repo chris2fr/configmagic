@@ -83,7 +83,7 @@ func Frame(r *http.Request, lang, title string, who Account) (style, top string)
 		lang = "en"
 	}
 	page := PageFor(r, lang, title, "", who)
-	from, to := strings.Index(page, `<div class="cm-bar">`), strings.Index(page, `<main>`)
+	from, to := strings.Index(page, `<div class="cm-bar" role="region" aria-label="Configmagic">`), strings.Index(page, `<main>`)
 	return `<style>` + Bar + toolsCSS + `</style>`, page[from:to]
 }
 

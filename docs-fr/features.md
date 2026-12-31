@@ -15,6 +15,7 @@ Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqu�
 
 ## Nouveau dans la v0.6.12
 
+- La page du Hub commence par un tableau de bord : des chiffres et l’activité récente de vos projets.
 - Une clé d’accès en écriture peut utiliser le chat du projet.
 - Un bouton **copier** sur chaque bloc de code du site du Hub.
 

@@ -434,7 +434,7 @@ func (s *Server) frameRequestPage(w http.ResponseWriter, r *http.Request, page *
 	// the page's own script writes the title when the language changes
 	top = strings.Replace(top, "<h1>"+html.EscapeString(title)+"</h1>", `<h1><span data-i="title">`+html.EscapeString(title)+`</span></h1>`, 1)
 	doc := page.body.String()
-	from, to := strings.Index(doc, `<div class="cm-bar">`), strings.Index(doc, "<main>")
+	from, to := strings.Index(doc, `<div class="cm-bar" role="region" aria-label="Configmagic">`), strings.Index(doc, "<main>")
 	if from < 0 || to < from {
 		return
 	}

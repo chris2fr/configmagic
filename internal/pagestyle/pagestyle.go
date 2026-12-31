@@ -120,7 +120,7 @@ func Page(host, path, lang, title, body string) string {
 	}
 	title = html.EscapeString(title)
 	return `<!doctype html><html lang="` + lang + `"` + dir + `><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>` + title + `</title><link rel="icon" href="` + icon + `"><style>` + CSS + "\n" + Bar + `</style></head>
-<body><div class="cm-bar"><a class="cm-brand" href="https://www.configmagic.com/"><img src="` + logo + `" alt="" width="38" height="30">Configmagic</a></div>
+<body><div class="cm-bar" role="region" aria-label="Configmagic"><a class="cm-brand" href="https://www.configmagic.com/"><img src="` + logo + `" alt="" width="38" height="30">Configmagic</a></div>
 <header class="cm-head"><h1>` + title + `</h1></header><main>` + body + Animal(animalFor(path)) + versionLine() + `</main><footer class="cm-bar cm-foot"><nav aria-label="Configmagic">` + Sites(lang, host, path) + `</nav></footer></body></html>`
 }
 

@@ -41,7 +41,7 @@ func hubChat(signed bool, lang string) string {
 		body = `<p>` + w[1] + `</p><p><a href="/?signin=1">` + w[2] + `</a></p>`
 		at = "/?signin=1"
 	}
-	return `<a class="hub-chat" href="` + at + `">&#128172; Hub Chat</a><dialog class="hub-chat-d" aria-label="Hub Chat"><header>Hub Chat<button type="button" aria-label="` + w[0] + `">&#215;</button></header>` + body + `</dialog>` +
+	return `<nav aria-label="Hub Chat"><a class="hub-chat" href="` + at + `">&#128172; Hub Chat</a></nav><dialog class="hub-chat-d" aria-label="Hub Chat"><header>Hub Chat<button type="button" aria-label="` + w[0] + `">&#215;</button></header>` + body + `</dialog>` +
 		`<script>(function(){var a=document.querySelector("a.hub-chat"),d=document.querySelector("dialog.hub-chat-d");if(!d.showModal)return;a.addEventListener("click",function(e){e.preventDefault();var f=d.querySelector("iframe");if(f&&!f.src)f.src=f.getAttribute("data-src");d.showModal()});d.querySelector("button").addEventListener("click",function(){d.close()})})()</script>`
 }
 
@@ -133,7 +133,7 @@ func (s *Server) hubMenu(path, email, lang string) string {
 	}
 	// the website runs no script: a plain link there
 	if strings.HasPrefix(path, "/www") && s.hubProject() != "" {
-		b.WriteString(`<a class="hub-chat" href="/hub/chat">💬 Hub Chat</a>`)
+		b.WriteString(`<nav aria-label="Hub Chat"><a class="hub-chat" href="/hub/chat">💬 Hub Chat</a></nav>`)
 	}
 	// always in sight, but not on the chat's own page; a visitor is invited to sign in
 	if path != "/hub/chat" && !strings.HasPrefix(path, "/www") && s.hubProject() != "" {

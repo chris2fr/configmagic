@@ -309,6 +309,9 @@ func (s *Server) frontHomePage(w http.ResponseWriter, r *http.Request, email str
 		if email == "" {
 			body += `<p><a class="big" href="/?signin=1">` + words["signin"] + `</a></p>`
 		}
+		if email != "" {
+			body += s.dashboard(r, lang, email, list)
+		}
 		body += s.yourProjects(r, lang, email, email != "", r.URL.Query().Get("tab"), "/hub/")
 		body += s.hubMenu("/hub/", email, lang)
 	}
