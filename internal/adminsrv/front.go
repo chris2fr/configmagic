@@ -289,7 +289,9 @@ a.big{display:inline-block;min-height:44px;padding:10px 20px;border-radius:8px;b
 .tabs a[aria-current]{--folder:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 5a2 2 0 0 1 2-2h5l2.5 3H19a2 2 0 0 1 2 2v1H6.5L3 19a2 2 0 0 1-1-2zM7.6 10.5H24l-3 9.1a2 2 0 0 1-1.9 1.4H4z'/%3E%3C/svg%3E")}
 .tabs a::before{content:'';display:inline-block;width:22px;height:18px;margin-inline-end:8px;vertical-align:-3px;background:currentColor;-webkit-mask:var(--folder) center/contain no-repeat;mask:var(--folder) center/contain no-repeat}
 .tabs+p+ul.list>li>b:first-child::before{content:'';display:inline-block;width:18px;height:22px;margin-inline-end:7px;vertical-align:-5px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24'%3E%3Cpath d='M2 1h11l5 5v17H2z' fill='%23fff' stroke='%232f3350' stroke-width='1.5'/%3E%3Cpath d='M6 11l2 2.5h4L14 11v6a4 4 0 0 1-8 0z' fill='%232f1f7a'/%3E%3Cpath d='M8.3 16h.1M11.7 16h.1' stroke='%23e8ff7a' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
-.tabs+p+ul.list>li>b:first-child::after{content:'.fossil';font-weight:400;opacity:.65}</style>`
+.tabs+p+ul.list>li>b:first-child::after{content:'.fossil';font-weight:400;opacity:.65}
+main>.portal{max-width:none;display:grid;gap:2rem;grid-template-columns:minmax(0,1fr)}.portal>div{min-width:0}
+@media (min-width:60rem){main>.portal{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}</style>`
 
 // frontHomePage writes the listing as the desktop's start screen has it: a tab for each kind
 // of project (?tab=). email is empty for a visitor who is not signed in, who has no private
@@ -309,10 +311,14 @@ func (s *Server) frontHomePage(w http.ResponseWriter, r *http.Request, email str
 		if email == "" {
 			body += `<p><a class="big" href="/?signin=1">` + words["signin"] + `</a></p>`
 		}
+		projects := s.yourProjects(r, lang, email, email != "", r.URL.Query().Get("tab"), "/hub/")
+		// reaching a project comes first; what happened and what waits stands beside it where
+		// the screen is wide enough, and after it where it is not
 		if email != "" {
-			body += s.dashboard(r, lang, email, list)
+			body += `<div class="portal"><div id="cm-projects">` + projects + `</div><div>` + s.dashboard(r, lang, email, list) + `</div></div>`
+		} else {
+			body += projects
 		}
-		body += s.yourProjects(r, lang, email, email != "", r.URL.Query().Get("tab"), "/hub/")
 		body += s.hubMenu("/hub/", email, lang)
 	}
 	body = homeCSS + body

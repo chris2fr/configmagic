@@ -73,6 +73,7 @@ var adminOps = map[string]struct {
 	"password":       {"/api/users/password", true, []string{"project", "email"}},
 	"delete":         {"/api/users/delete", true, []string{"project", "email"}},
 	"requests":       {"/api/requests", false, []string{"project"}},
+	"pending":        {"/api/request/pending", false, nil},
 	"request-accept": {"/api/requests/accept", true, []string{"project", "id"}},
 	"request-refuse": {"/api/requests/refuse", true, []string{"project", "id"}},
 	"details":        {"/api/details", false, []string{"project"}},

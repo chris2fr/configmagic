@@ -996,5 +996,10 @@
   "Send to the server": "Envoyer au serveur",
   "Sent to the server.": "Envoyé au serveur.",
   "Sign in to the server to compare with it.": "Connectez-vous au serveur pour comparer avec lui.",
-  "The server could not be asked:": "Le serveur n’a pas pu être interrogé :"
+  "The server could not be asked:": "Le serveur n’a pas pu être interrogé :",
+  "Opening…": "Ouverture…",
+  "Waiting for an answer": "En attente d’une réponse",
+  "New project:": "Nouveau projet :",
+  "To decide": "À décider",
+  "My requests waiting for an answer": "Mes demandes en attente"
 }

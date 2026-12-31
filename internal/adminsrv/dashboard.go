@@ -141,11 +141,14 @@ func (s *Server) dashboard(r *http.Request, lang, email string, list []Directory
 
 	var b strings.Builder
 	b.WriteString(dashCSS + `<section id="cm-dash" aria-labelledby="cm-dash-h"><h2 id="cm-dash-h">` + words["dash"] + `</h2><dl class="tiles">`)
+	// each figure leads to what it counts
 	for _, t := range []struct {
 		word string
 		n    int
-	}{{"projects", len(mine)}, {"week", week}, {"active", len(active)}, {"asked", asked}} {
-		b.WriteString(`<div><dt>` + words[t.word] + `</dt><dd>` + strconv.Itoa(t.n) + `</dd></div>`)
+		at   string
+	}{{"projects", len(mine), "#cm-projects"}, {"week", week, "#cm-recent"}, {"active", len(active), "#cm-recent"}, {"asked", asked, "/hub/p/requests/"}} {
+		n := strconv.Itoa(t.n)
+		b.WriteString(`<div><dt>` + words[t.word] + `</dt><dd><a href="` + t.at + `" aria-label="` + html.EscapeString(words[t.word]+": "+n) + `">` + n + `</a></dd></div>`)
 	}
 	b.WriteString(`</dl><p class="acts"><a href="/hub/p/access/">` + words["access"] + `</a>`)
 	if s.mayCreateProjects() {
@@ -154,7 +157,8 @@ func (s *Server) dashboard(r *http.Request, lang, email string, list []Directory
 	if s.hubProject() != "" {
 		b.WriteString(`<a href="/hub/chat">` + words["chat"] + `</a>`)
 	}
-	b.WriteString(`</p><h3>` + words["recent"] + `</h3>`)
+	decide, waiting := s.pending(email)
+	b.WriteString(`</p>` + pendingHTML(lang, decide, waiting) + `<h3 id="cm-recent">` + words["recent"] + `</h3>`)
 	if len(events) > dashShown {
 		events = events[:dashShown]
 	}
@@ -189,7 +193,7 @@ func (s *Server) dashboard(r *http.Request, lang, email string, list []Directory
 
 const dashCSS = `<style>.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:8px;margin:0}
 .tiles>div{display:flex;flex-direction:column-reverse;justify-content:flex-end;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
-.tiles dt{color:var(--muted);font-size:.85rem}.tiles dd{margin:0;font-size:2rem;font-weight:700}
+.tiles>div{position:relative}.tiles>div:hover,.tiles>div:focus-within{border-color:var(--accent)}.tiles dd a{color:inherit;text-decoration:none}.tiles dd a::after{content:'';position:absolute;inset:0;border-radius:10px}.tiles dt{color:var(--muted);font-size:.85rem}.tiles dd{margin:0;font-size:2rem;font-weight:700}
 .acts{display:flex;flex-wrap:wrap;gap:8px}.acts a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);text-decoration:none}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.chips[hidden]{display:none}.chips button{border-radius:999px;cursor:pointer}.chips button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 .feed{list-style:none;margin:0;padding:0}.feed li{border-bottom:1px solid var(--line);padding:6px 0;overflow-wrap:anywhere}.feed li[hidden]{display:none}.feed a{display:block;min-height:28px;text-decoration:none}.feed small{color:var(--muted)}

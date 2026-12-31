@@ -996,5 +996,10 @@
   "Send to the server": "Отправить на сервер",
   "Sent to the server.": "Отправлено на сервер.",
   "Sign in to the server to compare with it.": "Войдите на сервер, чтобы сравнить с ним.",
-  "The server could not be asked:": "Не удалось обратиться к серверу:"
+  "The server could not be asked:": "Не удалось обратиться к серверу:",
+  "Opening…": "Открывается…",
+  "Waiting for an answer": "Ждёт ответа",
+  "New project:": "Новый проект:",
+  "To decide": "Ждут решения",
+  "My requests waiting for an answer": "Мои запросы без ответа"
 }

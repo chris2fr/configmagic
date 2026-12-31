@@ -996,5 +996,10 @@
   "Send to the server": "إرسال إلى الخادم",
   "Sent to the server.": "أُرسل إلى الخادم.",
   "Sign in to the server to compare with it.": "سجّل الدخول إلى الخادم للمقارنة معه.",
-  "The server could not be asked:": "تعذّر سؤال الخادم:"
+  "The server could not be asked:": "تعذّر سؤال الخادم:",
+  "Opening…": "جارٍ الفتح…",
+  "Waiting for an answer": "بانتظار الرد",
+  "New project:": "مشروع جديد:",
+  "To decide": "بانتظار قرارك",
+  "My requests waiting for an answer": "طلباتي التي تنتظر الرد"
 }
