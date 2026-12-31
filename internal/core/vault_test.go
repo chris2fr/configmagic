@@ -241,7 +241,18 @@ func TestVaultEdit(t *testing.T) {
 	if _, err := VaultEntries(r, "correct horse"); err != nil {
 		t.Fatal(err)
 	}
-	if err := VaultSave(r, kdbx.Entry{Item: kdbx.Item{Title: "one"}, Password: "x"}); err != nil {
+	// a project's secrets are read-only until write mode is started, with the password
+	one := kdbx.Entry{Item: kdbx.Item{Title: "one"}, Password: "x"}
+	if err := VaultSave(r, one); err != errVaultReadOnly {
+		t.Fatalf("saved while read-only: %v", err)
+	}
+	if err := VaultWriteStart(r, "wrong password"); err == nil {
+		t.Fatal("write mode with a wrong password")
+	}
+	if err := VaultWriteStart(r, "correct horse"); err != nil || VaultWriteLeft(r) <= 9*time.Minute {
+		t.Fatalf("write mode: %v %v", err, VaultWriteLeft(r))
+	}
+	if err := VaultSave(r, one); err != nil {
 		t.Fatal(err)
 	}
 	if list, err := VaultEntries(r, ""); err != nil || len(list) != 1 {
@@ -252,6 +263,9 @@ func TestVaultEdit(t *testing.T) {
 	}
 	if err := VaultLockNow(r); err != nil {
 		t.Fatal(err)
+	}
+	if VaultMayChange(r) == nil {
+		t.Error("locking left write mode on")
 	}
 	if _, err := VaultEntries(r, ""); err != ErrVaultLocked {
 		t.Errorf("still open after lock: %v", err)

@@ -97,6 +97,7 @@ func VaultLockNow(r VaultRef) error {
 	sessionMu.Lock()
 	defer sessionMu.Unlock()
 	delete(sessions, path)
+	delete(writers, r.Dir)
 	return nil
 }
 
@@ -133,6 +134,9 @@ func VaultEntry(r VaultRef, id string) (kdbx.Entry, error) {
 }
 
 func (r VaultRef) write(do func(path, password string) error) error {
+	if err := VaultMayChange(r); err != nil {
+		return err
+	}
 	path, err := r.file(true)
 	if err != nil {
 		return err

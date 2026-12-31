@@ -782,6 +782,7 @@ const desktopCalls = {
   remoteui: (A, p) => A.OpenRemoteUI(p.group),
   vaultstate: (A, p) => A.VaultState(p.group), vaultadd: (A, p) => A.VaultAdd(p.group), vaultopen: (A, p) => A.VaultOpen(p.group), vaultmerged: (A, p) => A.VaultMerged(p.group), vaultsend: (A, p) => A.VaultSend(p.group), vaultcreate: (A, p) => A.VaultCreate(p.group, p.password),
   vaultentries: (A, p) => A.VaultEntries(p.group, p.password || ''), vaultentry: (A, p) => A.VaultEntry(p.group, p.id), vaultsave: (A, p) => A.VaultSave(p.group, p.entry), vaultremove: (A, p) => A.VaultRemove(p.group, p.id), vaultlock: (A, p) => A.VaultLockNow(p.group),
+  vaultwritestate: (A, p) => A.VaultWriteState(p.group), vaultwrite: (A, p) => A.VaultWriteStart(p.group, p.password), vaultwritestop: (A, p) => A.VaultWriteStop(p.group), vaultcopy: (A, p) => A.VaultSaveCopy(p.group),
   myvault: A => A.MyVault(), myvaultproject: A => A.MyVaultInProject(), myvaultfile: A => A.MyVaultInFile(), myvaultopen: A => A.MyVaultOpen(), myvaultforget: A => A.MyVaultForget(),
   mykeys: A => A.MyKeys(), keypublish: A => A.PublishDeviceKey(), keyremove: (A, p) => A.UnpublishKey(p.id),
   adminui: (A, p) => A.OpenAdminUI(p.group),
@@ -1942,7 +1943,7 @@ const vaultOn = name => localStorage.getItem('cm_vault_' + name) === '1';
 function vaultBox(group, again, always) {
   const box = el('section', { class: 'vaultbox', hidden: true });
   const act = (what, done) => guard(async () => { const r = await api(what, { group }, true); if (done) done(r); });
-  api('vaultstate', { group }).then(v => {
+  Promise.all([api('vaultstate', { group }), api('vaultwritestate', { group })]).then(([v, w]) => {
     if (!always && !v.has && !vaultOn(group)) return;
     const row = el('div', { class: 'row' });
     const parts = [el('h3', { 'aria-level': '2' }, t('KeePass vault'))];
@@ -1959,11 +1960,26 @@ function vaultBox(group, again, always) {
     }
     if (!v.keepass) row.append(btn(t('Get KeePassXC'), () => openURL('https://keepassxc.org/download/')));
     parts.push(row);
+    if (w.shared && v.has) {
+      // a project's secrets are read-only; writing is asked for, and ends by itself
+      const readonly = !w.seconds;
+      if (readonly) {
+        parts.push(el('p', { class: 'muted' }, t('Read-only. Keep copies of all secrets somewhere safe. Only a project administrator can change them, in write mode.')));
+        row.append(btn(t('Write mode…'), () => writeMode(group, again)));
+        for (const b of row.querySelectorAll('button')) if (b.textContent === t('Open in KeePassXC')) b.disabled = true;
+      } else {
+        parts.push(writeBanner(w.seconds));
+        row.append(btn(t('Back to read-only'), guard(async () => { await api('vaultwritestop', { group }, true); again(); })));
+        setTimeout(() => { if (box.isConnected) again(); }, w.seconds * 1000 + 500);
+      }
+    }
+    if (v.has) row.append(btn(t('Save a copy…'), guard(async () => { if ((await api('vaultcopy', { group }, true)).saved) toast('A copy is saved. Keep it somewhere safe.'); })));
     if (v.path) parts.push(el('p', { class: 'muted' }, t('For an AutoOpen entry:') + ' ', el('code', {}, '{DB_DIR}/' + v.path.split(/[/\\]/).pop())));
     if (v.has && v.changed && !v.conflict) {
       // nothing else sends it: the person is told what will happen, and says so
       parts.push(el('p', { class: 'warn', role: 'status' }, t('Changed on this computer and NOT sent. Syncing never sends a vault: only the button below does.') + ' ' + v.at));
       row.append(btn(t('Send my changes to the server…'), guard(async () => {
+        if (w.shared && !(await api('vaultwritestate', { group })).seconds) return writeMode(group, again);
         if (!await sure([t('Replace the vault on the server?'), '', t('Project:') + ' ' + group, t('Server:') + ' ' + v.at, '',
           t('Everyone who may read this project gets your copy in place of the one there.'),
           t('The server keeps no earlier copy: this cannot be undone.'),
@@ -1980,9 +1996,40 @@ function vaultBox(group, again, always) {
 }
 // A vault read and written in Configmagic's own screens: a project's, or with no group one's own
 // file. Closing the window locks it. No merging: that is KeePassXC's.
+const writeBanner = seconds => el('p', { class: 'warn', role: 'status' }, t('WRITE MODE until %s. Changes affect everyone on this project.').replace('%s', new Date(Date.now() + seconds * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })));
+// what an administrator reads before changing a project's secrets
+const WRITE_HELP = [
+  'These are the secrets of everyone on this project. You may change them because you administer it.',
+  'Write mode lasts 10 minutes. Then the secrets are read-only again.',
+  'A change stays on this computer until you send it. Sending replaces the server’s vault, which keeps no earlier copy.',
+  'Two people changing at once are not merged: tell the other administrators before you start.',
+  'Keep copies. Before changing anything, save a copy of this vault and keep it somewhere safe and apart from this computer: an encrypted USB key, a disk kept elsewhere.',
+  'Keep the master password safe too, and a copy of each secret that cannot be made again (recovery codes, private keys). Without the master password no copy can be opened, and nobody can reset it.',
+  'An entry’s earlier states and the recycle bin are inside the same file: they are not a backup.',
+];
+function writeMode(group, done) {
+  const d = el('dialog', { class: 'vaultedit' }), said = el('p', { class: 'warn', role: 'alert', hidden: true });
+  const fail = e => { said.textContent = trErr(e.message); said.hidden = false; };
+  const kept = el('input', { type: 'checkbox', required: true }), pw = el('input', { type: 'password', autocomplete: 'off', required: true });
+  const save = btn(t('Save a copy…'), async () => { try { if ((await api('vaultcopy', { group }, true)).saved) toast('A copy is saved. Keep it somewhere safe.'); } catch (e) { fail(e); } }, { class: 'primary' });
+  const form = el('form', {}, el('ul', {}, ...WRITE_HELP.map(x => el('li', {}, t(x)))), el('div', { class: 'row' }, save),
+    el('label', { class: 'check' }, kept, ' ' + t('I have saved a copy of this vault somewhere safe')),
+    el('label', { class: 'field' }, t('Master password'), pw),
+    el('div', { class: 'row' }, el('button', { type: 'submit', class: 'danger' }, t('Start write mode (10 minutes)')), btn(t('Cancel'), () => d.close())));
+  form.onsubmit = async e => {
+    e.preventDefault(); said.hidden = true;
+    const password = pw.value; pw.value = '';
+    try { await api('vaultwrite', { group, password }, true); d.close(); done(); } catch (x) { fail(x); }
+  };
+  d.append(el('h3', {}, t('Write mode: change the project’s secrets') + ' · ' + group), said, form);
+  d.addEventListener('close', () => d.remove());
+  document.body.append(d); d.showModal();
+}
 function vaultEditor(group, done) {
   const d = el('dialog', { class: 'vaultedit' }), body = el('div'), said = el('p', { class: 'warn', role: 'alert', hidden: true });
-  let copied = 0, groups = [];
+  let copied = 0, groups = [], write = { shared: false, seconds: 0 };
+  const writeState = async () => { write = group ? await api('vaultwritestate', { group }) : write; return !write.shared || write.seconds > 0; };
+  const modeNote = may => !write.shared ? '' : may ? writeBanner(write.seconds) : el('p', { class: 'muted' }, t('Read-only. Keep copies of all secrets somewhere safe. Only a project administrator can change them, in write mode.'), ' ', btn(t('Write mode…'), () => { d.close(); writeMode(group, () => vaultEditor(group, done)); }));
   const fail = e => { said.textContent = trErr(e.message); said.hidden = false; };
   const run = f => async e => { if (e) e.preventDefault(); said.hidden = true; try { await f(); } catch (x) { fail(x); } };
   const call = (what, more) => api(what, Object.assign({ group }, more), true);
@@ -2009,7 +2056,8 @@ function vaultEditor(group, done) {
       if (!found.length) ul.replaceChildren(el('li', { class: 'muted' }, t('Nothing yet.')));
     };
     seek.oninput = paint; paint();
-    show(el('div', { class: 'row' }, btn(t('New entry'), run(() => edit('')), { class: 'primary' }), btn(t('Lock'), run(async () => { await call('vaultlock'); unlock(); }))), seek, ul);
+    const may = await writeState();
+    show(modeNote(may), el('div', { class: 'row' }, may ? btn(t('New entry'), run(() => edit('')), { class: 'primary' }) : '', btn(t('Lock'), run(async () => { await call('vaultlock'); unlock(); }))), seek, ul);
   };
   const edit = async id => {
     const x = id ? await call('vaultentry', { id }) : { title: '', group: '', user: '', password: '', url: '', notes: '', stamp: '' };
@@ -2026,8 +2074,10 @@ function vaultEditor(group, done) {
       // 64 letters: each byte picks one without favour
       f.password.value = [...crypto.getRandomValues(new Uint8Array(20))].map(n => letters[n % letters.length]).join('');
     });
-    const acts = [el('button', { type: 'submit', class: 'primary' }, t('Save')), btn(t('Cancel'), run(() => list()))];
-    if (id && !x.binned) acts.push(btn(t('Delete'), run(async () => {
+    const may = await writeState();
+    if (!may) { for (const c of Object.values(f)) c.readOnly = true; make.hidden = true; }
+    const acts = [may ? el('button', { type: 'submit', class: 'primary' }, t('Save')) : '', btn(t(may ? 'Cancel' : 'Back'), run(() => list()))];
+    if (may && id && !x.binned) acts.push(btn(t('Delete'), run(async () => {
       if (!await sure(t('Move this entry to the recycle bin?') + ' ' + x.title, t('Delete'))) return;
       await call('vaultremove', { id }); await list();
     }), { class: 'danger' }));

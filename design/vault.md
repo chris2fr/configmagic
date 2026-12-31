@@ -61,6 +61,8 @@ In the project they need the right to read (`o`) to get the file and Fossil's ri
 
 **On Android** the same: **Open here** (one's own file, or a project's vault) with Kotpass 0.10.0, the copy of a project's vault kept in the app until **Send**, which takes the Hub's lock. The window is kept out of screenshots; a copied password is marked as secret and cleared after 30 seconds. Making a new vault is not there, and a changed server copy cannot be merged on the phone. The file code is tried on a computer against KeePassXC; the screens not on a phone.
 
+**A project's secrets are read-only.** A project administrator changes them in write mode: the master password, a tick that a copy is kept, ten minutes. Saving, sending, opening in KeePassXC and merging wait for it. The Hub lets only an administrator upload, delete or lock `vault.kdbx`. One's own vault is always writable. Two limits: a person with Fossil's `y` right can still push the file with `fossil` itself, and a key file beside the master password is not supported yet.
+
 ## Changing the vault on a server
 
 A sync **never sends** a vault; it only receives one. A change made on a computer stays in the working copy (no Fossil store holds it) until the person presses **Send my changes to the server** and confirms, having read the project, the server, that everyone who reads the project gets this copy and that no earlier one is kept. The same is asked before the file screen changes `vault.kdbx` on a server.

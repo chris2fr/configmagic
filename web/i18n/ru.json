@@ -1083,5 +1083,20 @@
   "Make a new vault here, or add a KeePass file you have.": "Создайте здесь новое хранилище или добавьте имеющийся файл KeePass.",
   "New vault…": "Новое хранилище…",
   "“me” stays on this computer.": "«me» остаётся на этом компьютере.",
-  "Secrets": "Секреты"
+  "Secrets": "Секреты",
+  "Read-only. Keep copies of all secrets somewhere safe. Only a project administrator can change them, in write mode.": "Только чтение. Храните копии всех секретов в надёжном месте. Изменять их может только администратор проекта в режиме записи.",
+  "Write mode…": "Режим записи…",
+  "Back to read-only": "Вернуться к чтению",
+  "A copy is saved. Keep it somewhere safe.": "Копия сохранена. Храните её в надёжном месте.",
+  "WRITE MODE until %s. Changes affect everyone on this project.": "РЕЖИМ ЗАПИСИ до %s. Изменения затрагивают всех участников проекта.",
+  "These are the secrets of everyone on this project. You may change them because you administer it.": "Это секреты всех участников проекта. Вы можете их менять, потому что администрируете его.",
+  "Write mode lasts 10 minutes. Then the secrets are read-only again.": "Режим записи длится 10 минут. Затем секреты снова только для чтения.",
+  "A change stays on this computer until you send it. Sending replaces the server’s vault, which keeps no earlier copy.": "Изменение остаётся на этом компьютере, пока вы его не отправите. Отправка заменяет хранилище на сервере, прежней копии он не хранит.",
+  "Two people changing at once are not merged: tell the other administrators before you start.": "Одновременные изменения двух людей не объединяются: предупредите других администраторов до начала.",
+  "Keep copies. Before changing anything, save a copy of this vault and keep it somewhere safe and apart from this computer: an encrypted USB key, a disk kept elsewhere.": "Храните копии. Перед изменениями сохраните копию хранилища в надёжном месте отдельно от этого компьютера: на зашифрованной флешке или диске в другом месте.",
+  "Keep the master password safe too, and a copy of each secret that cannot be made again (recovery codes, private keys). Without the master password no copy can be opened, and nobody can reset it.": "Сохраните также мастер-пароль и копию каждого секрета, который нельзя создать заново (коды восстановления, закрытые ключи). Без мастер-пароля ни одна копия не откроется, и сбросить его некому.",
+  "An entry’s earlier states and the recycle bin are inside the same file: they are not a backup.": "Прежние состояния записи и корзина лежат в том же файле: это не резервная копия.",
+  "I have saved a copy of this vault somewhere safe": "Я сохранил копию этого хранилища в надёжном месте",
+  "Start write mode (10 minutes)": "Включить режим записи (10 минут)",
+  "Write mode: change the project’s secrets": "Режим записи: изменение секретов проекта"
 }

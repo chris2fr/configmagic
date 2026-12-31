@@ -1083,5 +1083,20 @@
   "Make a new vault here, or add a KeePass file you have.": "Cree aquí una caja fuerte nueva o añada un archivo KeePass que ya tenga.",
   "New vault…": "Caja fuerte nueva…",
   "“me” stays on this computer.": "«me» se queda en este equipo.",
-  "Secrets": "Secretos"
+  "Secrets": "Secretos",
+  "Read-only. Keep copies of all secrets somewhere safe. Only a project administrator can change them, in write mode.": "Solo lectura. Guarde copias de todos los secretos en lugar seguro. Solo un administrador del proyecto puede cambiarlos, en modo de escritura.",
+  "Write mode…": "Modo de escritura…",
+  "Back to read-only": "Volver a solo lectura",
+  "A copy is saved. Keep it somewhere safe.": "Se ha guardado una copia. Guárdela en lugar seguro.",
+  "WRITE MODE until %s. Changes affect everyone on this project.": "MODO DE ESCRITURA hasta las %s. Los cambios afectan a todos en este proyecto.",
+  "These are the secrets of everyone on this project. You may change them because you administer it.": "Son los secretos de todas las personas del proyecto. Puede cambiarlos porque lo administra.",
+  "Write mode lasts 10 minutes. Then the secrets are read-only again.": "El modo de escritura dura 10 minutos. Después los secretos vuelven a ser de solo lectura.",
+  "A change stays on this computer until you send it. Sending replaces the server’s vault, which keeps no earlier copy.": "Un cambio se queda en este equipo hasta que lo envíe. El envío reemplaza la caja fuerte del servidor, que no guarda ninguna copia anterior.",
+  "Two people changing at once are not merged: tell the other administrators before you start.": "Los cambios simultáneos de dos personas no se fusionan: avise a los otros administradores antes de empezar.",
+  "Keep copies. Before changing anything, save a copy of this vault and keep it somewhere safe and apart from this computer: an encrypted USB key, a disk kept elsewhere.": "Guarde copias. Antes de cambiar nada, guarde una copia de esta caja fuerte en un lugar seguro y aparte de este equipo: una memoria USB cifrada, un disco guardado en otro sitio.",
+  "Keep the master password safe too, and a copy of each secret that cannot be made again (recovery codes, private keys). Without the master password no copy can be opened, and nobody can reset it.": "Guarde también la contraseña maestra, y una copia de cada secreto que no se pueda volver a crear (códigos de recuperación, claves privadas). Sin la contraseña maestra no se abre ninguna copia, y nadie puede restablecerla.",
+  "An entry’s earlier states and the recycle bin are inside the same file: they are not a backup.": "Los estados anteriores de una entrada y la papelera están en el mismo archivo: no son una copia de seguridad.",
+  "I have saved a copy of this vault somewhere safe": "He guardado una copia de esta caja fuerte en lugar seguro",
+  "Start write mode (10 minutes)": "Activar el modo de escritura (10 minutos)",
+  "Write mode: change the project’s secrets": "Modo de escritura: cambiar los secretos del proyecto"
 }

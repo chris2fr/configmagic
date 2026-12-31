@@ -209,5 +209,7 @@
   "the file was changed by another program meanwhile: try again": "غيّر برنامج آخر الملف في هذه الأثناء: أعد المحاولة",
   "the vault is locked: give its master password again": "الخزنة مقفلة: أدخل كلمة مرورها الرئيسية من جديد",
   "merge the server's copy in KeePassXC first: the vault cannot be changed here until then": "ادمج نسخة الخادم في KeePassXC أولًا: لا يمكن تغيير الخزنة هنا قبل ذلك",
-  "a file of that name is beside the repository already: add it instead": "يوجد ملف بهذا الاسم بجانب المستودع: أضفه بدلًا من ذلك"
+  "a file of that name is beside the repository already: add it instead": "يوجد ملف بهذا الاسم بجانب المستودع: أضفه بدلًا من ذلك",
+  "this project's secrets are read-only: start write mode first": "أسرار هذا المشروع للقراءة فقط: ابدأ وضع الكتابة أولًا",
+  "only a project administrator can change this project's secrets": "لا يغيّر أسرار المشروع إلا مديره"
 }

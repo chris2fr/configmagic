@@ -24,6 +24,9 @@ func (a *App) VaultAdd(group string) (text, error) {
 	if err != nil {
 		return nil, err
 	}
+	if err := sharedAdmin(core.VaultRef{Dir: d}); err != nil {
+		return nil, err
+	}
 	from, err := runtime.OpenFileDialog(a.ctx, runtime.OpenDialogOptions{
 		Title:   "Choose a KeePass file",
 		Filters: []runtime.FileFilter{{DisplayName: "KeePass (*.kdbx)", Pattern: "*.kdbx"}},
@@ -35,28 +38,28 @@ func (a *App) VaultAdd(group string) (text, error) {
 }
 
 func (a *App) VaultOpen(group string) (text, error) {
-	d, err := core.GroupDir(group)
+	r, err := mayChange(group)
 	if err != nil {
 		return nil, err
 	}
-	return text{"ok": true}, core.VaultOpen(d)
+	return text{"ok": true}, core.VaultOpen(r.Dir)
 }
 
 func (a *App) VaultMerged(group string) (text, error) {
-	d, err := core.GroupDir(group)
+	r, err := mayChange(group)
 	if err != nil {
 		return nil, err
 	}
-	return text{"ok": true}, core.VaultMerged(d)
+	return text{"ok": true}, core.VaultMerged(r.Dir)
 }
 
 // VaultSend replaces the server's vault with the one changed here: asked for by the person.
 func (a *App) VaultSend(group string) (map[string]bool, error) {
-	d, err := core.GroupDir(group)
+	r, err := mayChange(group)
 	if err != nil {
 		return nil, err
 	}
-	locked, err := core.VaultSend(d)
+	locked, err := core.VaultSend(r.Dir)
 	if err != nil {
 		return nil, err
 	}
@@ -128,6 +131,9 @@ func (a *App) VaultLockNow(group string) (map[string]bool, error) {
 func (a *App) VaultCreate(group, password string) (map[string]bool, error) {
 	d, err := core.GroupDir(group)
 	if err != nil {
+		return nil, err
+	}
+	if err := sharedAdmin(core.VaultRef{Dir: d}); err != nil {
 		return nil, err
 	}
 	return map[string]bool{"ok": true}, core.VaultCreate(d, password)

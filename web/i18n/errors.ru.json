@@ -209,5 +209,7 @@
   "the file was changed by another program meanwhile: try again": "файл тем временем изменила другая программа: повторите",
   "the vault is locked: give its master password again": "хранилище заблокировано: введите мастер-пароль снова",
   "merge the server's copy in KeePassXC first: the vault cannot be changed here until then": "сначала объедините копию сервера в KeePassXC: до этого хранилище нельзя изменить здесь",
-  "a file of that name is beside the repository already: add it instead": "файл с таким именем уже лежит рядом с репозиторием: добавьте его"
+  "a file of that name is beside the repository already: add it instead": "файл с таким именем уже лежит рядом с репозиторием: добавьте его",
+  "this project's secrets are read-only: start write mode first": "секреты этого проекта только для чтения: сначала включите режим записи",
+  "only a project administrator can change this project's secrets": "изменять секреты проекта может только его администратор"
 }

@@ -72,3 +72,27 @@ func TestVaultOnlyPrivate(t *testing.T) {
 		}
 	}
 }
+
+// A project's vault is its administrators' alone to change.
+func TestVaultAdministratorsOnly(t *testing.T) {
+	s := setup(t)
+	repo, err := s.repoFile("sviatlana")
+	if err != nil {
+		t.Fatal(err)
+	}
+	fossil(t, "user", "new", "new@example.org", "x", "pw3", "-R", repo)
+	fossil(t, "user", "capabilities", "new@example.org", "ghoy", "-R", repo)
+	fossil(t, "user", "capabilities", "nobody", "", "-R", repo)
+	fossil(t, "user", "capabilities", "anonymous", "", "-R", repo)
+	s = New(s.cfg)
+	add := func(name string) int {
+		w := post(s, "/api/repo/uv/add", "new@example.org", `{"project":"sviatlana","name":"`+name+`","data":"AAAA"}`, true)
+		return w.Code
+	}
+	if a, v := add("notes.bin"), add("Vault.kdbx"); a != 200 || v != 403 {
+		t.Errorf("a developer: another file %d, the vault %d", a, v)
+	}
+	if w := post(s, "/api/vault/lock", "new@example.org", `{"project":"sviatlana"}`, true); w.Code != 403 {
+		t.Errorf("a developer took the lock: %d", w.Code)
+	}
+}

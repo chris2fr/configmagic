@@ -127,6 +127,11 @@ func (s *Server) uvRoutes(mux *http.ServeMux) {
 				fail(http.StatusBadRequest, `a file name is at most 200 characters, without \ : * ? [ ] or a leading dash`)
 				return
 			}
+			// a project's secrets are its administrators' to change
+			if strings.EqualFold(c.Name, core.VaultName) && !who.may.Admin {
+				fail(http.StatusForbidden, "only a project administrator may change the project's vault")
+				return
+			}
 			// whoever writes it, a vault is not put where anyone can fetch it (design/vault.md)
 			if add && strings.EqualFold(c.Name, core.VaultName) {
 				us, err := s.users(c.Project)

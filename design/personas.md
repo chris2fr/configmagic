@@ -41,7 +41,9 @@ Today `me.kdbx` lies **beside** `me.fossil`, not inside: copying or exporting `m
 | `hub`, the Hub's own | off | yes |
 | `me`, attached to a Hub account | yes | yes: `/u/<id>` |
 
-**`/u/<id>`** would be one repository per account on the Hub, the distant side of that person's `me`: the same "me" on their computers and phone. To hold to:
+**Decided:** `me.fossil` on a computer corresponds to `/hub/u/{{ user-id }}/` on the Hub, a repository `{{ user-id }}.fossil`. Not built yet.
+
+**`/u/<id>`** is to be one repository per account on the Hub, the distant side of that person's `me`: the same "me" on their computers and phone. To hold to:
 
 - The id is opaque, never the e-mail or the sign-in name: addresses end up in logs and histories.
 - Only that account reaches it. It is never public, has no members to add, and is listed for nobody else.
@@ -55,6 +57,20 @@ Today the part of the address before `@` is unique, the Hub's sign-in is Keycloa
 - **Key `/u/<id>` on Keycloak's `sub`** (with the issuer), not on the address or the part before `@`: it says nothing about the person and does not change with the domain. If the issuer's address changes in the move, each pair must be rewritten once.
 - **Today the Hub knows people by e-mail**, which the sign-in proxy passes in a header: rights by address pattern, preferences, device keys. The proxy would have to pass `sub` too.
 - **The move itself** needs one step that renames a person from the old address to the new in all of those, and rights patterns naming the old domain to name both for a while. Without it, a person arrives as a stranger.
+
+### Pairing `me.fossil` with `{{ user-id }}.fossil` (proposed)
+
+Two repositories are the same one when they have the same Fossil project code; Fossil refuses to sync two that differ. A paired `me` also records the account it is paired with (issuer and `sub`).
+
+| What is found | What happens |
+|---|---|
+| Nothing on the Hub yet | The Hub's is made from this `me.fossil` |
+| `me` here is new and empty | The Hub's is cloned down in its place |
+| Same project code | They sync |
+| Both have content, different codes | Ask. The Hub's becomes `me`, and this one is kept whole under another name (`me-before-<date>`), to copy from; or do not pair. Never merge, never overwrite the Hub's |
+| Signed in as another account than the recorded one | Do not sync. It is another persona |
+
+The vault goes with its repository: two different `me.kdbx` are merged by hand in KeePassXC, never by the program.
 
 ## On each app
 

@@ -209,5 +209,7 @@
   "the file was changed by another program meanwhile: try again": "otro programa cambió el archivo entretanto: inténtelo de nuevo",
   "the vault is locked: give its master password again": "la caja fuerte está bloqueada: vuelva a dar su contraseña maestra",
   "merge the server's copy in KeePassXC first: the vault cannot be changed here until then": "fusione antes la copia del servidor en KeePassXC: hasta entonces no se puede cambiar aquí",
-  "a file of that name is beside the repository already: add it instead": "ya hay un archivo con ese nombre junto al repositorio: añádalo"
+  "a file of that name is beside the repository already: add it instead": "ya hay un archivo con ese nombre junto al repositorio: añádalo",
+  "this project's secrets are read-only: start write mode first": "los secretos de este proyecto son de solo lectura: active primero el modo de escritura",
+  "only a project administrator can change this project's secrets": "solo un administrador del proyecto puede cambiar sus secretos"
 }

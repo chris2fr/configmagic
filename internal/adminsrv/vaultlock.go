@@ -52,13 +52,18 @@ func (l *vaultLocks) release(project, email, id string) {
 	}
 }
 
-// mayWriteFiles says whether this person may change the project's unversioned files.
+// mayWriteFiles says whether this person may change the project's vault: an administrator,
+// who may change its unversioned files.
 func (s *Server) mayWriteFiles(email, project string) bool {
 	if _, err := s.repoFile(project); err != nil || !s.mayReach(email, project) {
 		return false
 	}
 	us, err := s.users(project)
-	return err == nil && rightsOf(us, email, s.isGlobalAdmin(email)).UvWrite
+	if err != nil {
+		return false
+	}
+	may := rightsOf(us, email, s.isGlobalAdmin(email))
+	return may.UvWrite && may.Admin
 }
 
 func (s *Server) vaultLockRoutes(mux *http.ServeMux) {
