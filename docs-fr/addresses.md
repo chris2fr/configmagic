@@ -47,7 +47,7 @@ Depuis `/hub/`, la liste est à un clic ; un projet, son administration et les d
 |---|---|
 | Fichiers versionnés, wiki, tickets, forum | Oui |
 | Fichiers joints à un ticket ou à une page wiki | Oui : ils font partie de l’historique. En retirer un le masque ; son contenu reste dans le dépôt |
-| Fichiers non versionnés (téléchargements, `uv`) | **Non.** Ils ne s’échangent que sur demande (**Synchroniser** dans la vue Téléchargements, ou `fossil sync --unversioned`). Les envoyer demande le droit `y` de Fossil, et pour chaque nom le côté le plus récent l’emporte, suppression comprise. Seul le dernier contenu est gardé |
+| Fichiers non versionnés (`uv`) | **Non.** Ils ne s’échangent que sur demande (**Envoyer** ou **Récupérer** pour chaque fichier dans la vue Fichiers non versionnés, ou `fossil sync --unversioned`). Les envoyer demande le droit `y` de Fossil, et pour chaque nom le côté le plus récent l’emporte, suppression comprise. Seul le dernier contenu est gardé |
 
 ## Les anciennes adresses
 

@@ -18,7 +18,7 @@ Configmagic
 │   └── Arriba a la derecha: ayuda, chat, idioma, ⚙ Ajustes, 👤 Mi cuenta
 │
 └── La pestaña de un proyecto
-    ├── Vistas: Tickets · Wiki · Foro · Chat · Descargas · Archivos · Historial · Ramas · Etiquetas · CMDB (Local, alfa)
+    ├── Vistas: Tickets · Wiki · Foro · Chat · Archivos sin versión · Archivos · Historial · Ramas · Etiquetas · CMDB (Local, alfa)
     ├── [Remoto] ..................... el proyecto en el servidor · Interfaz Fossil
     ├── [Local] ...................... la copia de este equipo · Interfaz Fossil
     │   └── Archivos → Carpeta de trabajo: Archivos · Añadir · Confirmar · Ramas y etiquetas

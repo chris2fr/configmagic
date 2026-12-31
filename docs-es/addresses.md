@@ -47,7 +47,7 @@ Desde `/hub/`, la lista está a un clic; un proyecto, su administración y las d
 |---|---|
 | Archivos versionados, wiki, tickets, foro | Sí |
 | Archivos adjuntos a un ticket o a una página wiki | Sí: son parte del historial. Quitar uno lo oculta; su contenido queda en el repositorio |
-| Archivos sin versionar (descargas, `uv`) | **No.** Solo se intercambian cuando se pide (**Sincronizar** en la vista Descargas, o `fossil sync --unversioned`). Enviarlos exige el derecho `y` de Fossil, y para cada nombre gana el lado más reciente, borrado incluido. Solo se guarda el último contenido |
+| Archivos sin versionar (`uv`) | **No.** Solo se intercambian cuando se pide (**Enviar** o **Traer** en cada archivo de la vista Archivos sin versión, o `fossil sync --unversioned`). Enviarlos exige el derecho `y` de Fossil, y para cada nombre gana el lado más reciente, borrado incluido. Solo se guarda el último contenido |
 
 ## Las direcciones anteriores
 

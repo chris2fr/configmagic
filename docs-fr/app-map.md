@@ -18,7 +18,7 @@ Configmagic
 │   └── En haut à droite : aide, chat, langue, ⚙ Réglages, 👤 Mon compte
 │
 └── L’onglet d’un projet
-    ├── Vues : Tickets · Wiki · Forum · Chat · Téléchargements · Fichiers · Historique · Branches · Étiquettes · CMDB (Local, alpha)
+    ├── Vues : Tickets · Wiki · Forum · Chat · Fichiers non versionnés · Fichiers · Historique · Branches · Étiquettes · CMDB (Local, alpha)
     ├── [Distant] .................... le projet sur le serveur · Interface Fossil
     ├── [Local] ...................... la copie de cet ordinateur · Interface Fossil
     │   └── Fichiers → Dossier de travail : Fichiers · Ajouter · Valider · Branches et étiquettes

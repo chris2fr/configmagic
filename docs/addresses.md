@@ -47,7 +47,7 @@ From `/hub/`, the list is one click away; a project, its administration and the 
 |---|---|
 | Versioned files, wiki, tickets, forum | Yes |
 | Files attached to a ticket or a wiki page | Yes: they are part of the history. Removing one hides it; its content stays in the repository |
-| Unversioned files (downloads, `uv`) | **No.** They are exchanged only when asked (**Sync** on the Downloads view, or `fossil sync --unversioned`). Sending them needs Fossil’s right `y`, and for each name the newer side wins, a deletion included. Only the latest content is kept |
+| Unversioned files (`uv`) | **No.** They are exchanged only when asked (**Send** or **Get** on each file in the Unversioned files view, or `fossil sync --unversioned`). Sending them needs Fossil’s right `y`, and for each name the newer side wins, a deletion included. Only the latest content is kept |
 
 ## Earlier addresses
 

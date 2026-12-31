@@ -92,7 +92,7 @@ sequenceDiagram
   A->>S: synchronise, reçoit ceux de Bob
 ```
 
-Si deux personnes ont modifié la même chose avant de synchroniser, les deux versions sont gardées, à fusionner. Le chat reste sur le serveur, et les téléchargements (fichiers non versionnés) ne sont copiés que sur demande.
+Si deux personnes ont modifié la même chose avant de synchroniser, les deux versions sont gardées, à fusionner. Le chat reste sur le serveur, et les fichiers non versionnés ne sont copiés que sur demande.
 
 ## Sans Configmagic
 

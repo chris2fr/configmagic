@@ -13,6 +13,15 @@ Configmagic has four main ways to reach a project, and a [VS Code extension](sta
 
 In the table, **Yes** means it does it, **Partly** is explained in the note, and **No** means use another part. The [command line](cli.md) can do everything the Desktop column does, and more.
 
+## New in v0.6.13
+
+- Unversioned files one by one: each file is compared with the server’s and sent or got on its own; nothing is exchanged by itself.
+- Requests waiting for an answer show on the Hub’s front page and the app’s start screen.
+- On the Hub’s front page, projects come first and a project’s whole card opens it; **Open in the app** replaces Local.
+- Fossil UI opens already signed in, from the desktop app.
+- The Hub’s own project, `hub`, is public.
+- `configmagic deskapp` opens the desktop app.
+
 ## New in v0.6.12
 
 - A warning on a project whose server runs another Fossil version; both versions are named in its Sync settings.

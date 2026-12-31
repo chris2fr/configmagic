@@ -18,7 +18,7 @@ Configmagic
 │   └── Top right: help, chat, language, ⚙ Settings, 👤 My account
 │
 └── A project’s tab
-    ├── Views: Tickets · Wiki · Forum · Chat · Downloads · Files · History · Branches · Tags · CMDB (Local, alpha)
+    ├── Views: Tickets · Wiki · Forum · Chat · Unversioned files · Files · History · Branches · Tags · CMDB (Local, alpha)
     ├── [Remote] ..................... the project on the server · Fossil UI
     ├── [Local] ...................... the copy on this computer · Fossil UI
     │   └── Files → Working folder: Files · Add · Commit · Branches & tags

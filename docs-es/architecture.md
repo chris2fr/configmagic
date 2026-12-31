@@ -92,7 +92,7 @@ sequenceDiagram
   A->>S: sincroniza, recibe los de Bruno
 ```
 
-Si dos personas cambiaron lo mismo antes de sincronizar, se conservan las dos versiones, para fusionarlas. El chat se queda en el servidor, y las descargas (archivos sin versiones) solo se copian cuando se piden.
+Si dos personas cambiaron lo mismo antes de sincronizar, se conservan las dos versiones, para fusionarlas. El chat se queda en el servidor, y los archivos sin versiones solo se copian cuando se piden.
 
 ## Sin Configmagic
 

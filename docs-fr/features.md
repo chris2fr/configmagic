@@ -13,6 +13,15 @@ Configmagic a quatre façons principales d'atteindre un projet, et une [extensio
 
 Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqué dans la case, et **Non** veut dire qu'il faut une autre partie. La [ligne de commande](cli.md) sait tout faire ce que fait la colonne Bureau, et plus.
 
+## Nouveau dans la v0.6.13
+
+- Les fichiers non versionnés un par un : chacun est comparé à celui du serveur et envoyé ou récupéré séparément ; rien ne s’échange tout seul.
+- Les demandes en attente s’affichent sur la page d’accueil du Hub et sur l’écran de départ de l’application.
+- Sur la page d’accueil du Hub, les projets viennent en premier et la carte entière d’un projet l’ouvre ; **Ouvrir dans l’application** remplace Local.
+- Fossil UI s’ouvre déjà connecté, depuis l’application de bureau.
+- Le projet propre au Hub, `hub`, est public.
+- `configmagic deskapp` ouvre l’application de bureau.
+
 ## Nouveau dans la v0.6.12
 
 - Un avertissement sur un projet dont le serveur utilise une autre version de Fossil ; les deux versions figurent dans ses réglages de synchronisation.
