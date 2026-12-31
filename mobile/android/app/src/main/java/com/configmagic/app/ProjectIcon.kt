@@ -18,7 +18,7 @@ import androidx.core.graphics.ColorUtils
  * first letter or, when it has one, its logo. [color] is the one the project chose, "#rrggbb",
  * else its name gives one; [logo] is a data: address.
  */
-class ProjectIcon(name: String, color: String, logo: String, private val width: Int, private val height: Int) : Drawable() {
+class ProjectIcon(name: String, color: String, logo: String, private val width: Int, private val height: Int, private val night: Boolean = false) : Drawable() {
     private val fill: Int
     private val ink: Int
     private val letter = if (name.isEmpty()) "?" else String(Character.toChars(name.codePointAt(0))).uppercase()
@@ -51,9 +51,12 @@ class ProjectIcon(name: String, color: String, logo: String, private val width: 
         paint.style = Paint.Style.FILL
         paint.color = fill
         canvas.drawPath(body, paint)
+        // the whole top face, a little lighter, so that it reads as a solid
+        paint.color = 0x4DFFFFFF
+        canvas.drawOval(RectF(line, line, w - line, lid), paint)
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = line
-        paint.color = 0xFF2F3350.toInt()
+        paint.color = if (night) 0xFFD3D7DF.toInt() else 0xFF4B515C.toInt()
         canvas.drawPath(body, paint)
         paint.color = 0x99FFFFFF.toInt()
         canvas.drawArc(RectF(line, line, w - line, lid), 0f, 180f, false, paint)

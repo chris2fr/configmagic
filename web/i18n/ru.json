@@ -896,5 +896,16 @@
   "Close tab %s": "Закрыть вкладку %s",
   "Local Projects…": "Локальные проекты…",
   "Open a project first": "Сначала откройте проект",
-  "Places": "Места"
+  "Places": "Места",
+  "Open folder…": "Открыть папку…",
+  "Import file": "Импорт файла",
+  "Start a project on this computer": "Начать проект на этом компьютере",
+  "Copy a project from the Hub or another server": "Скопировать проект с Hub или другого сервера",
+  "Fossil’s own pages for this project": "Собственные страницы Fossil для этого проекта",
+  "Show this project in a window of its own, or bring it back": "Показать проект в отдельном окне или вернуть его",
+  "Close this tab": "Закрыть эту вкладку",
+  "Show or hide the list of places": "Показать или скрыть список мест",
+  "The projects you are on the team of": "Проекты, в команде которых вы состоите",
+  "Open recent…": "Открыть недавний…",
+  "Open recent": "Открыть недавний"
 }

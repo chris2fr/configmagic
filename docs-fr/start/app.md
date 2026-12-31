@@ -19,13 +19,19 @@ Les applications ne sont pas encore signées, d'où ces avertissements. Le tél�
 
 ## La fenêtre
 
-L’écran d’accueil porte les projets dans des onglets de classeur : **Locaux** (ceux de cet ordinateur, avec pour chacun s’il se synchronise avec un projet du Hub et comment), **Publics**, **Protégés** et **Privés** (ceux du Hub ; les deux derniers une fois connecté). Chaque onglet porte ce qu’on peut y faire : **Nouveau projet**, **Ouvrir un dossier**, **Importer un fichier**, **Cloner depuis une adresse**, **Demander un nouveau projet**. Au-dessus, le Hub avec lequel l’application travaille (configmagic.com, sauf si vous le changez). En haut à droite, la roue est **Réglages de Configmagic** et la silhouette **Mon compte** (vos projets et des liens utiles). Tant que vous n’êtes pas connecté, un grand bouton **Se connecter au Hub** est affiché ; l’application fonctionne sans, mieux avec. Le survol d’un bouton dit, dans la barre du bas, ce qu’il fait.
+La fenêtre a des **onglets** : **Bienvenue** et un par projet ouvert. L’onglet d’un projet garde la vue où vous étiez. **⧉** déplace le projet affiché dans une fenêtre à part (**Ramener dans la fenêtre principale** le fait revenir), **Ctrl+W** ferme un onglet, et **Affichage → Rouvrir l’onglet Bienvenue** ramène Bienvenue.
 
-Un projet a lui aussi son écran d’accueil : ses vues (tickets, wiki, fichiers, historique, etc., [plus bas](#ce-que-montrent-local-et-distant)) ; le nom du projet y ramène. La **roue** en haut à droite ouvre les réglages du projet, avec les onglets **Général**, **Project Admin**, **Synchroniser** et **Réglages locaux**, avec l’icône **synchroniser** à côté, et **← Configmagic** en haut à gauche. En haut, **Distant** est le projet sur le serveur et **Local** la copie de cet ordinateur (un projet s’ouvre sur **Distant**). Un projet qui n’est que sur le serveur a **Cloner** dans son onglet **Local** ; un projet sans serveur a **Relier au Hub** dans son onglet **Distant**. **Ouvrir le dossier avec**, pour employer un autre programme sur le dossier de ce projet, est dans l’onglet **Réglages locaux**.
+Sous les onglets, la **barre d’outils** porte ce qu’on fait ici. Sur Bienvenue : **Nouveau projet**, **Ouvrir un dossier**, **Cloner**, **Importer un fichier**. Sur un projet : **Synchroniser** (s’il a un serveur), **Valider** (s’il a un dossier de travail), **Chat**, **Interface Fossil** et **Déplacer l’onglet dans une nouvelle fenêtre**. Les menus sont **Fichier**, **Affichage** et **Aide** ; **Fichier → Ouvrir un projet récent…** liste les projets ouverts dernièrement. La langue et le thème sont dans les **Réglages**.
 
-Sous **Mon compte** dans le menu, une liste ouvre les projets clonés sur cet ordinateur ; une seconde, **Disponibles sur le serveur**, liste ceux du serveur qui n’y sont pas encore. En choisir un montre **Distant**, avec **Cloner depuis le serveur** et ce que contient le serveur.
+**Bienvenue** présente à gauche des emplacements, que le bouton **☰ Emplacements** replie : **Mes projets**, **Local** (cet ordinateur), et sous **Hub** les projets **publics**, **protégés** et **privés** (les deux derniers une fois connecté).
 
-**Les noms.** Le nom d’un projet est sa clé partout : dans la liste, comme nom de son fichier `.fossil`, sur le serveur et sur ses pages d’accès. Il ne contient que des minuscules, des chiffres, `_` `-` `.`, et commence par une lettre ou un chiffre ; les champs ne laissent rien taper d’autre. Son titre, sous **Fichier Fossil → Détails**, est libre.
+Chaque projet porte une marque qui dit où il est. Sa couleur et sa lettre sont propres au projet ; le signe à côté dit qui peut le lire.
+
+| Marque | Où est le projet |
+|---|---|
+| ![un dossier](../img/mark-here.svg){ width="40" } | seulement sur cet ordinateur |
+| ![un cylindre](../img/mark-hub.svg){ width="40" } | seulement sur le Hub |
+| ![un dossier debout dans un cylindre](../img/mark-synchronised.svg){ width="40" } | les deux, synchronisés |
 
 ## 2. Copier un projet sur votre ordinateur
 

@@ -1,45 +1,28 @@
 # Carte de l’application de bureau
 
-Tous les écrans de l’application de bureau, et les onglets de chacun. Les mêmes écrans s’ouvrent dans un navigateur avec `configmagic gui`. Comment s’en servir : [Travailler avec les fichiers](start/app.md).
+Tous les écrans de l’application de bureau, et les onglets de chacun. Les mêmes écrans s’ouvrent dans un navigateur avec `configmagic webapp`. Comment s’en servir : [Travailler avec les fichiers](start/app.md).
 
 ```text
 Configmagic
 │
-├── Écran d’accueil (boutons)
-│   ├── Écran d’accueil ............ cliquer sur le logo, projets récents
-│   ├── Projets, en onglets de classeur
-│   │   ├── [Locaux]         de cet ordinateur · Nouveau projet · Ouvrir un dossier · Importer · dossier racine
-│   │   ├── [Publics]        du Hub · Cloner depuis une adresse
-│   │   ├── [Protégés]         après connexion · Demander un nouveau projet · Cloner depuis une adresse
-│   │   └── [Privés]         après connexion · Demander un nouveau projet · Cloner depuis une adresse
-│   ├── Se connecter au Hub ......... seulement tant qu’on n’est pas connecté
-│   │   ├── [Réglages locaux]          langue, thème, dossiers, gestionnaire de fichiers,
-│   │   │                              intervalle de synchronisation, mises à jour,
-│   │   │                              CMDB, Commandes, Fossil
-│   │   └── [Réglages de tout le Hub]  ouvrir l’administration du Hub,
-│   │                                  nom de domaine du Hub (facultatif)
-│   ├── 👤 (en haut à droite) Mon compte .... vos projets, liens utiles, se connecter, se déconnecter
-│   └── Ouvrir dans le navigateur
+├── Onglets : [Bienvenue] · [un projet] · [un autre] …     ⧉ vers une fenêtre à part
+├── Barre d’outils (suit l’onglet)
+├── Menus : Fichier · Affichage · Aide
 │
-├── Un projet ouvert
-│   │
-│   ├── Accueil du projet et barre du haut
-│   │   ├── ← Configmagic
-│   │   ├── Tickets · Wiki · Forum · Téléchargements · Fichiers · Historique · Branches · Étiquettes
-│   │   ├── Chat (Distant seulement) · CMDB (Local seulement, alpha)
-│   │   └── En haut à droite : roue, icône Synchroniser
-│   ├── [Distant] .................... le projet sur le serveur (Relier au Hub, s’il n’y en a pas)
-│   ├── [Local] ...................... la copie de cet ordinateur (Cloner, si elle manque)
-│   │   └── Fichiers → Répertoire de travail : Fichiers · Ajouter · Valider · Branches et étiquettes
-│   └── La fenêtre de la roue
-│       ├── [Général] ................ détails, thème, cet ordinateur
-│       ├── [Admin. du projet] ....... Comptes · Demandes d’accès · Ouvrir dans configmagic.com/admin
-│       ├── [Synchronisation] ........ synchronisation automatique et sa vérification, adresse du serveur,
-│       │                              Envoyer · Recevoir
-│       └── [Réglages locaux] ........ fichier de dépôt, utilisateur par défaut, fichiers ignorés,
-│                                      ouvrir avec, enregistrer une copie, déplacer, utiliser un autre
+├── Bienvenue
+│   ├── ☰ Emplacements (à gauche)
+│   │   ├── Mes projets ............. ceux dont vous êtes de l’équipe
+│   │   ├── Local ................... cet ordinateur : Nouveau projet · Ouvrir un dossier · Importer
+│   │   └── Hub ..................... Publics · Protégés · Privés (une fois connecté)
+│   ├── Projets récents
+│   └── En haut à droite : aide, chat, langue, ⚙ Réglages, 👤 Mon compte
 │
-└── Menus (Fichier, Affichage, Sites, Aide)   les mêmes écrans, plus Gérer les projets et À propos
+└── L’onglet d’un projet
+    ├── Vues : Tickets · Wiki · Forum · Chat · Téléchargements · Fichiers · Historique · Branches · Étiquettes · CMDB (Local, alpha)
+    ├── [Distant] .................... le projet sur le serveur · Interface Fossil
+    ├── [Local] ...................... la copie de cet ordinateur · Interface Fossil
+    │   └── Fichiers → Dossier de travail : Fichiers · Ajouter · Valider · Branches et étiquettes
+    └── La fenêtre de l’engrenage : Général · Administration du projet · Synchronisation · Réglages locaux
 ```
 
 `[ ]` désigne un onglet. Une vue n’apparaît que si le projet la contient et que vous avez le droit de la voir. Un projet absent de cet ordinateur ne montre que **Distant** et **Réglages**.

@@ -230,7 +230,7 @@ class Column(context: Context) : LinearLayout(context) {
         title.text = text
         // the sign of who may read it stands at the right edge, so that the signs make a column
         val sign = when (visibility) { "private" -> R.drawable.ic_vis_private; "public" -> R.drawable.ic_vis_public; "protected", "group" -> R.drawable.ic_vis_protected; else -> 0 }
-        val start = ProjectIcon(name.toString(), project.optString("color"), project.optString("logo"), dp(22), dp(28))
+        val start = ProjectIcon(name.toString(), project.optString("color"), project.optString("logo"), dp(22), dp(28), title.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK == android.content.res.Configuration.UI_MODE_NIGHT_YES)
         start.setBounds(0, 0, start.intrinsicWidth, start.intrinsicHeight)
         val end = if (sign == 0) null else androidx.core.content.ContextCompat.getDrawable(title.context, sign)
         end?.setBounds(0, 0, dp(16), dp(16))

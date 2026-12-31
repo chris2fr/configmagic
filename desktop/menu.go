@@ -46,9 +46,10 @@ func (a *App) menu(lang string) *menu.Menu {
 	inProject := a.window != nil
 	f := m.AddSubmenu(tr("File"))
 	if !inProject {
-		f.AddText(tr("New Local Project…"), keys.CmdOrCtrl("n"), send("new"))
-		f.AddText(tr("Remote Projects…"), nil, send("clone"))
-		f.AddText(tr("Open Folder…"), keys.CmdOrCtrl("o"), send("open"))
+		f.AddText(tr("New project…"), keys.CmdOrCtrl("n"), send("new"))
+		f.AddText(tr("Clone…"), nil, send("clone"))
+		f.AddText(tr("Open folder…"), keys.CmdOrCtrl("o"), send("open"))
+		f.AddText(tr("Open recent…"), keys.Combo("o", keys.CmdOrCtrlKey, keys.ShiftKey), send("recent"))
 		f.AddText(tr("Import file…"), nil, send("import"))
 		f.AddText(tr("Local Projects…"), nil, send("local"))
 	}
@@ -79,21 +80,15 @@ func (a *App) menu(lang string) *menu.Menu {
 		v.AddText(tr("Reopen Welcome Tab"), nil, send("home"))
 		v.AddText(tr("Move Tab to New Window"), nil, send("movetab"))
 	}
-	v.AddSeparator()
-	l := v.AddSubmenu(tr("Language"))
-	l.AddText("English", nil, send("lang-en"))
-	l.AddText("Français", nil, send("lang-fr"))
-	l.AddText("Русский", nil, send("lang-ru"))
-	l.AddText("العربية", nil, send("lang-ar"))
-	l.AddText("Español", nil, send("lang-es"))
-	th := v.AddSubmenu(tr("Theme"))
-	th.AddText(tr("System"), nil, send("theme-system"))
-	th.AddText(tr("Light"), nil, send("theme-light"))
-	th.AddText(tr("Dark"), nil, send("theme-dark"))
 
+	h := m.AddSubmenu(tr("Help"))
 	// a project's window leads nowhere else: the websites are on the main one
 	if !inProject {
-		si := m.AddSubmenu(tr("Sites"))
+		h.AddText(tr("Documentation"), nil, send("docs"))
+		h.AddText(tr("The Configmagic sites"), nil, send("sites"))
+		h.AddText(tr("Source code"), nil, send("source"))
+		h.AddSeparator()
+		si := h.AddSubmenu(tr("Sites"))
 		si.AddText("Configmagic", nil, send("site-www"))
 		si.AddText("Hub", nil, send("site-fossil"))
 		si.AddText(tr("Request access page"), nil, send("site-access"))
@@ -102,13 +97,6 @@ func (a *App) menu(lang string) *menu.Menu {
 		si.AddText(tr("Create a project on the server"), nil, send("site-new"))
 		si.AddText(tr("Configmagic's own project"), nil, send("site-project"))
 		si.AddText("Resdigita", nil, send("site-editor"))
-	}
-
-	h := m.AddSubmenu(tr("Help"))
-	if !inProject {
-		h.AddText(tr("Documentation"), nil, send("docs"))
-		h.AddText(tr("The Configmagic sites"), nil, send("sites"))
-		h.AddText(tr("Source code"), nil, send("source"))
 		h.AddSeparator()
 	}
 	h.AddText(tr("Check for updates now"), nil, send("update"))

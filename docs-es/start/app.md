@@ -19,13 +19,19 @@ Las aplicaciones aún no están firmadas, de ahí los avisos. La descarga incluy
 
 ## La ventana
 
-La pantalla de inicio tiene los proyectos en pestañas: **Local** (los de este ordenador, cada uno diciendo si se sincroniza con un proyecto del Hub y cómo), **Público**, **Grupo** y **Privado** (los del Hub; los dos últimos tras iniciar sesión). Cada pestaña tiene lo que se puede hacer en ella: **Proyecto nuevo**, **Abrir carpeta**, **Importar archivo**, **Clonar por dirección**, **Pedir un proyecto nuevo**. Encima está el Hub con el que trabaja la aplicación (configmagic.com salvo que lo cambie). Arriba a la derecha, el engranaje son los **Ajustes de Configmagic** y la persona es **Mi cuenta** (sus proyectos y enlaces útiles). Hasta que inicie sesión se muestra un gran botón **Iniciar sesión en el Hub**; la aplicación funciona sin él, y mejor con él. Al apuntar a un botón, la barra de abajo dice lo que hace.
+La ventana tiene **pestañas**: **Bienvenida** y una por cada proyecto abierto. La pestaña de un proyecto conserva la vista en la que estaba. **⧉** lleva el proyecto mostrado a su propia ventana (**Devolver a la ventana principal** lo trae de vuelta), **Ctrl+W** cierra una pestaña y **Ver → Reabrir la pestaña Bienvenida** recupera Bienvenida.
 
-Un proyecto también tiene pantalla de inicio: sus vistas (tickets, wiki, archivos, historial, etc., [más abajo](#what-local-and-remote-show)); el nombre del proyecto lleva de vuelta a ella. El **engranaje** de arriba a la derecha abre los ajustes del proyecto, con las pestañas **General**, **Project Admin**, **Sincronizar** y **Ajustes locales**, con el icono **sincronizar** al lado, y **← Configmagic** arriba a la izquierda. Arriba, **Remoto** es el proyecto en el servidor y **Local** la copia de este ordenador (un proyecto se abre en **Remoto**). Un proyecto que solo está en el servidor tiene **Clonar** en su pestaña **Local**; uno sin servidor tiene **Enlazar con el Hub** en su pestaña **Remoto**. **Abrir carpeta con**, para usar otro programa con la carpeta de este proyecto, está en la pestaña **Ajustes locales**.
+Bajo las pestañas, la **barra de herramientas** tiene lo que se hace aquí. En Bienvenida: **Nuevo proyecto**, **Abrir carpeta**, **Clonar**, **Importar archivo**. En un proyecto: **Sincronizar** (si tiene servidor), **Confirmar** (si tiene carpeta de trabajo), **Chat**, **Interfaz Fossil** y **Mover la pestaña a una ventana nueva**. Los menús son **Archivo**, **Ver** y **Ayuda**; **Archivo → Abrir reciente…** muestra los proyectos abiertos últimamente. El idioma y el tema están en los **Ajustes**.
 
-En la pantalla de inicio, una lista abre los proyectos clonados en este ordenador; otra, **Disponibles en el servidor**, lista los del servidor que aún no están aquí. Al elegir uno se muestra **Remoto**, con **Clonar desde el servidor** y lo que tiene el servidor.
+**Bienvenida** muestra a la izquierda unos lugares, que el botón **☰ Lugares** pliega: **Mis proyectos**, **Local** (este equipo) y, bajo **Hub**, los proyectos **públicos**, **protegidos** y **privados** (los dos últimos con la sesión iniciada).
 
-**Nombres.** El nombre de un proyecto es su clave en todas partes: en la lista, como nombre de su archivo `.fossil`, en el servidor y en sus páginas de acceso. Solo tiene letras minúsculas, cifras, `_` `-` `.`, y empieza por una letra o una cifra; los campos no dejan escribir otra cosa. Su título, en **Archivo Fossil → Detalles**, es texto libre.
+Cada proyecto lleva una marca que dice dónde está. Su color y su letra son propios del proyecto; el signo de al lado dice quién puede leerlo.
+
+| Marca | Dónde está el proyecto |
+|---|---|
+| ![una carpeta](../img/mark-here.svg){ width="40" } | solo en este equipo |
+| ![un cilindro](../img/mark-hub.svg){ width="40" } | solo en el Hub |
+| ![una carpeta en pie dentro de un cilindro](../img/mark-synchronised.svg){ width="40" } | en ambos, sincronizado |
 
 ## 2. Copiar un proyecto a su ordenador
 

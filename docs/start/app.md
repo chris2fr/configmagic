@@ -19,11 +19,21 @@ The apps are not code-signed yet, which is why the warnings appear. The download
 
 ## The window
 
-The start screen holds the projects in folder tabs: **Local** (this computer’s, each saying whether it syncs with a Hub project and how), **Public**, **Protected** and **Private** (the Hub’s; the last two once signed in). Each tab has what you can do there: **New project**, **Open Folder**, **Import File**, **Clone by address**, **Ask for a new project**. Above them is the Hub the app works with (configmagic.com unless you change it). At the top right, the gear is **Configmagic Settings** and the person is **My account** (your projects and useful links). Until you sign in, a large **Log in to Hub** button is shown; the app works without it, better with it. Pointing at a button says what it does in the bar at the bottom.
+The window has **tabs**: **Welcome** and one for each project you open. A project’s tab keeps the view you were on. **⧉** moves the shown project to a window of its own (**Move Back to Main Window** brings it home), **Ctrl+W** closes a tab, and **View → Reopen Welcome Tab** brings Welcome back.
 
-A project has a start screen too: its views (tickets, wiki, files, history and so on, [below](#what-local-and-remote-show)) ; the project’s name leads back to it. The **gear** at the top right opens the project’s settings, with the tabs **General**, **Project Admin**, **Sync** and **Local settings**, with the **sync** icon beside it, and **← Configmagic** at the top left. At the top, **Remote** is the project on the server and **Local** the copy on this computer (a project opens on **Remote**). A project that is only on the server has **Clone** on its **Local** tab; one that has no server has **Link with Hub** on its **Remote** tab. **Open folder with**, to use another program for this project’s folder, is in the **Local settings** tab.
+Under the tabs, the **toolbar** holds what you do here. On Welcome: **New project**, **Open folder**, **Clone**, **Import file**. On a project: **Sync** (when it has a server), **Commit** (when it has a working folder), **Chat**, **Fossil UI** and **Move Tab to New Window**. The menus are **File**, **View** and **Help**; **File → Open recent…** lists the projects you opened lately. Language and theme are in **Settings**.
 
-On the start screen, one list opens the projects cloned on this computer; a second, **Available on the server**, lists those of the server that are not here yet. Choosing one there shows **Remote**, with **Clone from server** and what the server holds.
+**Welcome** lists places on its left side, which the **☰ Places** button folds away: **My projects**, **Local** (this computer), and under **Hub** the **Public**, **Protected** and **Private** projects (the last two once signed in).
+
+Every project carries a mark that says where it is. Its colour and letter are the project’s own; the sign beside it says who may read it.
+
+| Mark | Where the project is |
+|---|---|
+| ![a folder](../img/mark-here.svg){ width="40" } | only on this computer |
+| ![a cylinder](../img/mark-hub.svg){ width="40" } | only on the Hub |
+| ![a folder standing in a cylinder](../img/mark-synchronised.svg){ width="40" } | on both, synchronised |
+
+A project has a start screen too: its views (tickets, wiki, files, history and so on, [below](#what-local-and-remote-show)); the project’s name leads back to it. The **gear** at the top right opens the project’s settings, with the tabs **General**, **Project Admin**, **Sync** and **Local settings**. At the top, **Remote** is the project on the server and **Local** the copy on this computer. A project that is only on the server has **Clone** on its **Local** tab; one that has no server has **Link with Hub** on its **Remote** tab.
 
 **Names.** A project’s name is its key everywhere: in the list, as the name of its `.fossil` file, on the server and on its access pages. It has only lowercase letters, digits, `_` `-` `.`, and begins with a letter or a digit; the fields let nothing else be typed. Its title, under **Fossil File → Details**, is free text.
 

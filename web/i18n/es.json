@@ -896,5 +896,16 @@
   "Close tab %s": "Cerrar la pestaña %s",
   "Local Projects…": "Proyectos locales…",
   "Open a project first": "Abra primero un proyecto",
-  "Places": "Lugares"
+  "Places": "Lugares",
+  "Open folder…": "Abrir carpeta…",
+  "Import file": "Importar archivo",
+  "Start a project on this computer": "Empezar un proyecto en este equipo",
+  "Copy a project from the Hub or another server": "Copiar un proyecto del Hub o de otro servidor",
+  "Fossil’s own pages for this project": "Las páginas propias de Fossil para este proyecto",
+  "Show this project in a window of its own, or bring it back": "Mostrar este proyecto en su propia ventana, o devolverlo",
+  "Close this tab": "Cerrar esta pestaña",
+  "Show or hide the list of places": "Mostrar u ocultar la lista de lugares",
+  "The projects you are on the team of": "Los proyectos de cuyo equipo forma parte",
+  "Open recent…": "Abrir reciente…",
+  "Open recent": "Abrir reciente"
 }

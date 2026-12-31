@@ -2,6 +2,17 @@
 
 `configmagic` es un único ejecutable estático en Go (Linux, macOS, Windows; amd64 y arm64) que envuelve a Fossil. Las descargas incluyen Fossil, así que no hay que instalar nada más; solo la compilación de Linux arm64 y las compilaciones desde el código usan el `fossil` de su `PATH` (vea [Instalar Fossil](fossil.md#installing-fossil)). Para descargarlo e instalarlo, vea [Descarga e instalación](download.md), o compile con `make build`.
 
+## Un solo programa
+
+| Orden | Qué hace |
+|---|---|
+| `configmagic` | abre la aplicación de escritorio donde esté instalada y haya pantalla |
+| `configmagic cli …` o `cmcli …` | la línea de órdenes, sin abrir nunca una ventana |
+| `configmagic webapp` | la interfaz gráfica en su navegador (`gui` es la misma) |
+| `configmagic desktop` | la aplicación de escritorio |
+| `configmagic hub` | el [servidor](admin/server.md) |
+| `man configmagic` | la página de manual (instalada en Linux) |
+
 ## Interfaz gráfica
 
 Ejecutar `configmagic` sin argumentos depende de cómo se haya iniciado. Con doble clic (en Windows, o desde un escritorio Linux) abre esta interfaz y termina al cerrar la página. Escrito en un terminal, imprime la ayuda; también `configmagic help`. En macOS un doble clic abre un Terminal, así que muestra la ayuda: escriba `configmagic gui`, o use la aplicación Configmagic.
