@@ -310,4 +310,11 @@
     <string name="filter_tickets">Filter tickets</string>
     <string name="any_status">Any status</string>
     <string name="open_webapp">Open in Webapp</string>
+    <string name="open_vault">Open vault</string>
+    <string name="my_vault">My vault</string>
+    <string name="vault_choose">Choose another file…</string>
+    <string name="vault_stop">Stop using it</string>
+    <string name="vault_setting">KeePass vaults</string>
+    <string name="vault_not">That is not a KeePass file (.kdbx).</string>
+    <string name="vault_gone">The file can no longer be opened: choose it again.</string>
 </resources>

@@ -306,4 +306,11 @@
     <string name="filter_tickets">Filtrer les tickets</string>
     <string name="any_status">Tous les états</string>
     <string name="open_webapp">Ouvrir dans la webapp</string>
+    <string name="open_vault">Ouvrir le coffre</string>
+    <string name="my_vault">Mon coffre</string>
+    <string name="vault_choose">Choisir un autre fichier…</string>
+    <string name="vault_stop">Ne plus l’utiliser</string>
+    <string name="vault_setting">Coffres KeePass</string>
+    <string name="vault_not">Ce n’est pas un fichier KeePass (.kdbx).</string>
+    <string name="vault_gone">Le fichier ne peut plus être ouvert : choisissez-le à nouveau.</string>
 </resources>

@@ -615,6 +615,7 @@ class MainActivity : AppCompatActivity() {
         val screen = RepoScreen(
             this, scroll, adminApi(adminServer()), name,
             signIn = { signIn(adminServer()) { repo?.show() } },
+            view = { hand(it, false) },
             rights = { can = it; buildMenu(); gear(name); floatingChat() },
             heading = { bar.title = named(name); bar.subtitle = it; floatingChat() },
             done = { pull.isRefreshing = false },
@@ -700,11 +701,13 @@ class MainActivity : AppCompatActivity() {
         buildMenu()
         val server = c.field(R.string.server_address, prefs.getString("hub", "").orEmpty().ifEmpty { DEFAULT_HUB }, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
         val updates = c.check(R.string.update_check, prefs.getBoolean("updates", true))
+        val keepass = c.check(R.string.vault_setting, vaults())
         c.button(R.string.save, true) {
             val typed = server.text.toString().trim()
             if (typed.isNotEmpty() && plainHttps(typed) == null) return@button say(getString(R.string.bad_address))
             // the usual address is not kept, so that it stays the usual one
             prefs.edit().putString("hub", if (typed == DEFAULT_HUB) "" else typed).putBoolean("updates", updates.isChecked).apply()
+            prefs.edit().putBoolean("vaults", keepass.isChecked).apply()
             say(getString(R.string.saved))
             home()
         }
@@ -806,6 +809,7 @@ class MainActivity : AppCompatActivity() {
             m.add(2, FOSSIL_UI, Menu.NONE, R.string.open_fossil).setIcon(R.drawable.fossil_logo)
             m.add(2, WEBAPP, Menu.NONE, R.string.open_webapp).setIcon(R.drawable.cat_web)
             if (admin) m.add(2, CM_ADMIN, Menu.NONE, R.string.cm_admin).setIcon(R.drawable.ic_settings)
+            if (vaults()) m.add(2, MYVAULT, Menu.NONE, R.string.my_vault).setIcon(R.drawable.ic_protected)
             return
         }
         m.add(1, HOME, Menu.NONE, R.string.home).setIcon(R.drawable.ic_folder)
@@ -816,6 +820,7 @@ class MainActivity : AppCompatActivity() {
         }
         if (data.optString("request").isNotEmpty()) m.add(3, NEW, Menu.NONE, R.string.new_project).setIcon(R.drawable.ic_add)
         if (requestPage().isNotEmpty()) m.add(3, ASK, Menu.NONE, R.string.ask_protected).setIcon(R.drawable.ic_protected)
+        if (vaults()) m.add(4, MYVAULT, Menu.NONE, R.string.my_vault).setIcon(R.drawable.ic_protected)
         m.add(4, SETTINGS, Menu.NONE, R.string.settings).setIcon(R.drawable.ic_settings)
         if (data.optString("state") == "ok") m.add(4, SIGNOUT, Menu.NONE, R.string.sign_out).setIcon(R.drawable.ic_person)
         else if (data.optString("signin").isNotEmpty()) m.add(4, SIGNIN, Menu.NONE, R.string.sign_in).setIcon(R.drawable.ic_person)
@@ -837,6 +842,7 @@ class MainActivity : AppCompatActivity() {
             }
             id == HOME -> home()
             id == SETTINGS -> settings()
+            id == MYVAULT -> myVault()
             id == SIGNIN -> signIn(adminServer()) { home() }
             id == NEW -> newProject()
             id == ASK -> access()
@@ -897,6 +903,57 @@ class MainActivity : AppCompatActivity() {
         }
         saving = file
         saveAs.launch(file.name)
+    }
+
+    /* My vault: a KeePass file of the person's own, chosen on this phone and handed to a KeePass
+     * app. Only its address is kept; off until turned on in Settings. */
+    private fun vaults() = prefs.getBoolean("vaults", false)
+
+    private fun myVault() {
+        val kept = prefs.getString("vault", "").orEmpty()
+        if (kept.isEmpty()) return pickVault.launch(arrayOf("*/*"))
+        MaterialAlertDialogBuilder(this).setTitle(R.string.my_vault)
+            .setItems(arrayOf(getString(R.string.open_vault), getString(R.string.vault_choose), getString(R.string.vault_stop))) { _, which ->
+                when (which) {
+                    0 -> openVault(Uri.parse(kept))
+                    1 -> pickVault.launch(arrayOf("*/*"))
+                    else -> prefs.edit().remove("vault").apply()
+                }
+            }.show()
+    }
+
+    private fun openVault(at: Uri) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(at, "application/octet-stream").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+        } catch (e: ActivityNotFoundException) {
+            say(getString(R.string.no_viewer))
+        } catch (e: SecurityException) {
+            prefs.edit().remove("vault").apply()
+            say(getString(R.string.vault_gone))
+        }
+    }
+
+    private val pickVault = registerForActivityResult(ActivityResultContracts.OpenDocument()) { from ->
+        if (from == null) return@registerForActivityResult
+        // a KeePass file begins so
+        val head = ByteArray(8)
+        val kdbx = try {
+            contentResolver.openInputStream(from)?.use { it.read(head) } == head.size &&
+                head.contentEquals(byteArrayOf(0x03, 0xd9.toByte(), 0xa2.toByte(), 0x9a.toByte(), 0x67, 0xfb.toByte(), 0x4b, 0xb5.toByte()))
+        } catch (e: IOException) {
+            false
+        } catch (e: SecurityException) {
+            false
+        }
+        if (!kdbx) return@registerForActivityResult say(getString(R.string.vault_not))
+        try {
+            contentResolver.takePersistableUriPermission(from, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        } catch (e: SecurityException) {
+            // this phone's file app lends it for now only: it is chosen again next time
+        }
+        prefs.edit().putString("vault", from.toString()).apply()
+        buildMenu()
+        openVault(from)
     }
 
     /** Who waits for the file being chosen. */
@@ -1018,6 +1075,7 @@ class MainActivity : AppCompatActivity() {
         const val CM_ADMIN = 9
         const val FOSSIL_UI = 10
         const val WEBAPP = 11
+        const val MYVAULT = 12
         const val PAGE = 100
         const val PROJECT = 1000
         const val SITE = 100000

@@ -18,6 +18,8 @@ A checkbox in the project's **Local** settings turns it on (off by default; a pr
 
 **My vault**, in **My account**: the project `me` (made when chosen), or a `.kdbx` file of one's own that is only remembered. The working copy lies beside the repository files under the project's name (`repos/me.kdbx` beside `repos/me.fossil`), so an `AutoOpen` entry says `{DB_DIR}/work.kdbx` on every computer. Not tried in KeePassXC.
 
+**Android, to read** (level 1): a project's Home shows **Open vault** when it has one, and hands the file to the phone's KeePass app. **My vault** (turned on by **KeePass vaults** in Settings) remembers a `.kdbx` chosen on the phone and opens it. Not tried on a phone.
+
 ## Phones (plan)
 
 One file has one key, so the phone cannot have a second password for the same vault. Instead it gets its own way in: the master password is typed once on the phone, stored sealed by the phone's secure hardware, and released by the phone's passcode or fingerprint. Decrypting happens on the phone (Kotpass, MIT, on Android; KDBXKit, BSD, on iPhone, young). This makes Configmagic's phone app read the vault, unlike the desktop. A master password change means enrolling again; a lost phone means changing it.

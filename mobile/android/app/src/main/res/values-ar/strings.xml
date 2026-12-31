@@ -306,4 +306,11 @@
     <string name="filter_tickets">تصفية التذاكر</string>
     <string name="any_status">كل الحالات</string>
     <string name="open_webapp">فتح في تطبيق الويب</string>
+    <string name="open_vault">فتح الخزنة</string>
+    <string name="my_vault">خزنتي</string>
+    <string name="vault_choose">اختيار ملف آخر…</string>
+    <string name="vault_stop">التوقف عن استخدامها</string>
+    <string name="vault_setting">خزنات KeePass</string>
+    <string name="vault_not">هذا ليس ملف KeePass ‏(.kdbx).</string>
+    <string name="vault_gone">لم يعد بالإمكان فتح الملف: اختره من جديد.</string>
 </resources>

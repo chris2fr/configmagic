@@ -65,6 +65,9 @@ class Chosen(val name: String, val data: ByteArray?)
 
 private const val MULTILINE = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
 
+/** The unversioned file that is a project's KeePass vault (see design/vault.md). */
+private const val VAULT = "vault.kdbx"
+
 /**
  * A repository on Android's own screens, from the server's read API (/api/repo/...). The server
  * decides what the person may read. Screens stack, so that "back" goes where one came from.
@@ -75,6 +78,7 @@ class RepoScreen(
     private val api: AdminApi,
     val project: String,
     private val signIn: () -> Unit,
+    private val view: (File) -> Unit,
     /** What the person may read, once the server has said. */
     private val rights: (JSONObject) -> Unit,
     private val heading: (String) -> Unit,
@@ -664,6 +668,45 @@ class RepoScreen(
         }
     }, fill)
 
+    /**
+     * "Open vault", on a project whose unversioned files hold one: the KeePass file is fetched
+     * and handed, to read, to the phone's KeePass app. Configmagic does not look inside it.
+     */
+    private fun Column.vaultButton() {
+        val button = button(R.string.open_vault) {}
+        val said = text("")
+        button.visibility = View.GONE
+        said.visibility = View.GONE
+        fun fail(e: IOException) {
+            said.visibility = View.VISIBLE
+            said.text = if ((e as? AdminApi.Refused)?.signIn == true) s(R.string.signin_first) else s(R.string.adm_failed, e.message ?: "")
+        }
+        button.setOnClickListener {
+            val folder = File(activity.cacheDir, "files")
+            thread {
+                // one file at a time is kept for the viewer, named after the project
+                val file = File(folder, project.substringAfterLast('/').trim('.').ifEmpty { "vault" } + ".kdbx")
+                var failure: IOException? = null
+                try {
+                    folder.deleteRecursively()
+                    folder.mkdirs()
+                    api.downloadFile(project, VAULT, file)
+                } catch (e: IOException) {
+                    failure = e
+                }
+                activity.runOnUiThread { failure?.let(::fail) ?: view(file) }
+            }
+        }
+        thread {
+            val has = try {
+                api.repo("uv", project).list("files").any { it.optString("name") == VAULT }
+            } catch (e: IOException) {
+                false
+            }
+            if (has) activity.runOnUiThread { button.visibility = View.VISIBLE }
+        }
+    }
+
     /** "Open" and "Save a copy": the file is fetched when one of them is pressed. */
     private fun Column.download(page: Page, path: String, fetch: (File) -> Unit) {
         var said: TextView? = null
@@ -1163,6 +1206,7 @@ class RepoScreen(
                 }
                 if (a.optString("description").isNotEmpty()) c.text(a.optString("description"))
                 val can = a.optJSONObject("can")
+                if (can?.optBoolean("files") == true) c.vaultButton()
                 if (can != null) rights(can)
                 // the order of the desktop app's buttons, as icons
                 // the most used in sight, the rest in the drawer behind "…"

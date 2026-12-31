@@ -306,4 +306,11 @@
     <string name="filter_tickets">Filtrar tickets</string>
     <string name="any_status">Cualquier estado</string>
     <string name="open_webapp">Abrir en la webapp</string>
+    <string name="open_vault">Abrir la caja fuerte</string>
+    <string name="my_vault">Mi caja fuerte</string>
+    <string name="vault_choose">Elegir otro archivo…</string>
+    <string name="vault_stop">Dejar de usarlo</string>
+    <string name="vault_setting">Cajas fuertes KeePass</string>
+    <string name="vault_not">Eso no es un archivo KeePass (.kdbx).</string>
+    <string name="vault_gone">El archivo ya no se puede abrir: elíjalo de nuevo.</string>
 </resources>

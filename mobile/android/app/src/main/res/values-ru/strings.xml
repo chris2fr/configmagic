@@ -306,4 +306,11 @@
     <string name="filter_tickets">Отбор заявок</string>
     <string name="any_status">Любое состояние</string>
     <string name="open_webapp">Открыть в веб-приложении</string>
+    <string name="open_vault">Открыть хранилище</string>
+    <string name="my_vault">Моё хранилище</string>
+    <string name="vault_choose">Выбрать другой файл…</string>
+    <string name="vault_stop">Не использовать</string>
+    <string name="vault_setting">Хранилища KeePass</string>
+    <string name="vault_not">Это не файл KeePass (.kdbx).</string>
+    <string name="vault_gone">Файл больше не открывается: выберите его снова.</string>
 </resources>
