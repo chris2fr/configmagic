@@ -13,15 +13,12 @@ Configmagic a quatre façons principales d'atteindre un projet, et une [extensio
 
 Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqué dans la case, et **Non** veut dire qu'il faut une autre partie. La [ligne de commande](cli.md) sait tout faire ce que fait la colonne Bureau, et plus.
 
-## Nouveau dans la v0.6.13
+## Nouveau dans la v0.6.12
 
 - Un avertissement sur un projet dont le serveur utilise une autre version de Fossil ; les deux versions figurent dans ses réglages de synchronisation.
 - Une barre d’outils qui suit l’onglet, de nouveaux menus (Projet, Hub, Administration, Édition, Affichage, Fenêtre, Aide), un projet fait des fichiers d’un dossier et de nouvelles marques de projet : dossier, cylindre, ou dossier debout dans un cylindre.
 - Des onglets dans l’application de bureau et l’application web : Bienvenue et un par projet, déplaçables dans une fenêtre à part. Bienvenue présente les emplacements : Mes projets, Local, Hub (publics, protégés, privés).
 - Un seul programme : `configmagic webapp`, `configmagic hub`, `configmagic desktop`, `cmcli` pour la ligne de commande ; sans commande, il ouvre l’application de bureau là où elle est installée. Une page de manuel (`man configmagic`).
-
-## Nouveau dans la v0.6.12
-
 - La page du Hub commence par un tableau de bord : des chiffres et l’activité récente de vos projets.
 - Une clé d’accès en écriture peut utiliser le chat du projet.
 - Un bouton **copier** sur chaque bloc de code du site du Hub.
