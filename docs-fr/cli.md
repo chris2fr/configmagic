@@ -9,7 +9,7 @@
 | `configmagic` | ouvre l’application de bureau là où elle est installée et où il y a un écran |
 | `configmagic cli …` ou `cmcli …` | la ligne de commande, sans jamais ouvrir de fenêtre |
 | `configmagic webapp` | l’interface graphique dans votre navigateur (`gui` est la même) |
-| `configmagic desktop` | l’application de bureau |
+| `configmagic deskapp` | l’application de bureau |
 | `configmagic hub` | le [serveur](admin/server.md) |
 | `man configmagic` | la page de manuel (installée sous Linux) |
 

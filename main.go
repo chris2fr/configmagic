@@ -20,7 +20,7 @@ const usage = `configmagic %s: configuration management on Fossil SCM
 
   cli <command>               the same commands, never opening a window ("cmcli" for short)
   webapp [--no-open] [--port N]  open the graphical interface in your browser (also: gui)
-  desktop                     open the desktop app, where it is installed
+  deskapp                     open the desktop app, where it is installed (also: desktop)
   hub [flags]                 run the server for many projects and people ("hub -h" lists the flags)
   discover <https://host/>    ask a Configmagic server who it is (sign-in, administration, request access)
   login [flags] <https://host/>  log in to a host behind SSO (Keycloak/OIDC)
@@ -137,7 +137,7 @@ func main() {
 	switch cmd {
 	case "webapp", "gui":
 		runGUI(rest)
-	case "desktop":
+	case "deskapp", "desktop": // "desktop" was its name in v0.6.12
 		if err := openDesktop(rest); err != nil {
 			die(err)
 		}

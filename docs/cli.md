@@ -9,7 +9,7 @@
 | `configmagic` | opens the desktop app where it is installed and there is a screen |
 | `configmagic cli …` or `cmcli …` | the command line, never opens a window |
 | `configmagic webapp` | the graphical interface in your browser (`gui` is the same) |
-| `configmagic desktop` | the desktop app |
+| `configmagic deskapp` | the desktop app |
 | `configmagic hub` | the [server](admin/server.md) |
 | `man configmagic` | the manual page (installed on Linux) |
 

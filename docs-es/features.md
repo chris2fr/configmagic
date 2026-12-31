@@ -18,7 +18,7 @@ En las tablas, **Sí** significa que lo hace, **En parte** se explica en la nota
 - Un aviso en un proyecto cuyo servidor usa otra versión de Fossil; ambas versiones figuran en sus ajustes de sincronización.
 - Una barra de herramientas que sigue a la pestaña, menús nuevos (Archivo, Editar, Ver, Administración, Ayuda), un proyecto hecho con los archivos de una carpeta y nuevas marcas de proyecto: carpeta, cilindro o carpeta en pie dentro de un cilindro.
 - Pestañas en la aplicación de escritorio y la web: Bienvenida y una por proyecto, que se pueden llevar a su propia ventana. Bienvenida muestra los lugares: Mis proyectos, Local, Hub (públicos, protegidos, privados).
-- Un solo programa: `configmagic webapp`, `configmagic hub`, `configmagic desktop`, `cmcli` para la línea de órdenes; sin orden, abre la aplicación de escritorio donde esté instalada. Una página de manual (`man configmagic`).
+- Un solo programa: `configmagic webapp`, `configmagic hub`, `configmagic deskapp`, `cmcli` para la línea de órdenes; sin orden, abre la aplicación de escritorio donde esté instalada. Una página de manual (`man configmagic`).
 - La página del Hub empieza con un panel: cifras y actividad reciente de sus proyectos.
 - Una clave de acceso con escritura puede usar el chat del proyecto.
 - Un botón **copiar** en cada bloque de código del sitio del Hub.
