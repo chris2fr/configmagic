@@ -305,6 +305,26 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   /* text in the accent colour, lighter on a dark background */
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(button.link, #hubtabs [role=tab][aria-selected=true]) { color:#a494f5; } }
   :root[data-theme="dark"] :is(button.link, #hubtabs [role=tab][aria-selected=true]) { color:#a494f5; }
+#tabbar { display: flex; flex-wrap: wrap; gap: 2px; align-items: flex-end; border-bottom: 1px solid var(--line); margin-bottom: .5rem; }
+#tabbar[hidden] { display: none; }
+#tabbar .wtab { display: inline-flex; align-items: center; border: 1px solid var(--line); border-bottom: 0; border-radius: 8px 8px 0 0; }
+#tabbar .wtab.on { font-weight: 600; box-shadow: inset 0 3px 0 var(--accent, #2a6); }
+#tabbar button { border: 0; background: none; color: inherit; font: inherit; padding: .3rem .6rem; min-height: 2rem; cursor: pointer; }
+@media (min-width: 46rem) {
+  html.places #side { max-width:75rem; }
+  html.places #hubprojects:not([hidden]) { display:grid; grid-template-columns:12rem minmax(0, 1fr); gap:0 16px; align-items:start; }
+  html.places #hubprojects > h2 { grid-column:1 / -1; }
+  html.places #hubtabs { grid-column:1; grid-row:1 / span 3; flex-direction:column; align-items:stretch; justify-content:flex-start; text-align:start; border:0; border-inline-end:1px solid var(--line); margin:12px 0; }
+  html.places #hubtabs button { display:flex !important; flex-direction:row !important; justify-content:flex-start !important; align-items:center; gap:8px; width:100%; text-align:start; margin:0 !important; padding:6px 8px; min-height:2rem; border:0; border-radius:6px; }
+  html.places #hubtabs button:not([aria-selected="true"]) { background:none !important; box-shadow:none !important; }
+  html.places #hubtabs button[hidden] { display:none !important; }
+  html.places #hubtabs [role=tab]::before { flex:0 0 auto; width:18px; height:16px; margin:0; }
+  html.places #hubtabs [aria-selected="true"] { box-shadow:inset 3px 0 var(--accent); }
+  html.places #hubtabs .placehead { font-weight:600; padding:8px 8px 2px; }
+  html.places #hubtabs :is([data-vis="public"], [data-vis="protected"], [data-vis="private"]) { padding-inline-start:1.5rem; }
+  html.places #minebox, html.places #hubpanel { grid-column:2; grid-row:1; min-width:0; }
+}
+#tabbar .wclose { padding: .3rem .4rem; min-width: 2rem; }
 </style>
 </head>
 <body>
@@ -312,6 +332,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
 <nav id="menubar" aria-label="Menu" hidden></nav>
 <div id="app">
 <main id="main" tabindex="-1">
+  <nav id="tabbar" aria-label="Tabs" hidden></nav>
   <div id="topbar"><button type="button" id="backapp" hidden>← Configmagic</button><h1 id="ptitle" hidden></h1><div id="projtools"><button type="button" id="closeproj" class="icon" title="Close project" aria-label="Close project" hidden>✕</button><button type="button" id="tab-settings" class="icon" title="Project Settings" aria-label="Project Settings" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.600 14H3.500a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.700l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 10 3.6V3.500a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.700 1.100l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.700h.1a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.200.900z"/></svg><b class="mark" id="mark-settings"></b></button><div id="headsync" hidden><button type="button" id="hsync" class="icon" title="Sync" aria-label="Sync"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v5h5M4 13a8 8 0 0 0 14.9 3M20 20v-5h-5"/></svg></button><button type="button" id="hauto" class="link" hidden></button></div><button type="button" id="tab-me" class="icon" title="My account" aria-label="My account" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></button></div><div id="apptools"><button type="button" id="hubchattop" class="icon chat hub" title="Hub Chat" aria-label="Hub Chat"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h12v9H8l-3 3v-3H3zM18 9h3v8h-2v3l-3-3h-5v-1"/></svg></button><details class="lang" id="langpick"><summary title="Language" aria-label="Language"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5.5h11M8 3v2.5M11.5 5.5C10.5 10 7 13.5 3 15M5.5 9c1.5 2.8 3.8 4.8 6.5 6"/><path d="M12 21l4.5-10L21 21M13.6 17.5h5.8"/></svg></summary><div><button id="lang-en" onclick="setLang('en')">English</button><button id="lang-fr" onclick="setLang('fr')">Français</button><button id="lang-ru" onclick="setLang('ru')">Русский</button><button id="lang-ar" onclick="setLang('ar')">العربية</button><button id="lang-es" onclick="setLang('es')">Español</button></div></details><button type="button" id="prefs" class="icon" title="Configmagic Settings" aria-label="Configmagic Settings"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.600 14H3.500a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.700l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 10 3.6V3.500a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.700 1.100l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.700h.1a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.200.900z"/></svg></button><button type="button" data-page="signin" id="signin" class="icon" title="My account" aria-label="My account"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span id="signin-name" hidden></span></button></div></div>
   <p id="pabout" class="muted" hidden></p>
   <div id="addtabs" class="tabs" role="tablist" aria-label="Projects" hidden>
@@ -458,7 +479,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   <p class="muted" id="hubline"><span>Hub:</span> <b id="hubname" dir="ltr"></b> <button type="button" id="hubchange" class="link">Change</button></p>
   <div id="hubprojects">
     <section id="minebox" hidden><h2>My projects</h2><ul class="plain" id="minelist"></ul></section>
-    <div class="tabs" role="tablist" id="hubtabs" aria-label="Projects"><button type="button" role="tab" data-vis="local">Local</button><button type="button" role="tab" data-vis="public">Public</button><button type="button" role="tab" data-vis="protected">Protected</button><button type="button" role="tab" data-vis="private">Private</button></div>
+    <div class="tabs" role="tablist" id="hubtabs" aria-label="Projects"><button type="button" role="tab" data-vis="mine" hidden>My projects</button><button type="button" role="tab" data-vis="local">Local</button><span class="placehead" role="presentation" hidden>Hub</span><button type="button" role="tab" data-vis="public">Public</button><button type="button" role="tab" data-vis="protected">Protected</button><button type="button" role="tab" data-vis="private">Private</button></div>
     <div id="hubpanel">
       <ul class="plain" id="hublist"></ul>
       <button type="button" id="hubweb" class="link" hidden>See the public projects in your browser</button>
@@ -961,7 +982,84 @@ const PAGES = ['clone', 'local', 'folder', 'import', 'signin', 'entry', 'request
 // the tabs of "Projects": the page each one shows; the new-project form keeps the tab it came from
 const ADD = { clone: 'clone', local: 'local', open: 'folder', import: 'import' };
 let projTab = 'clone';
+// Tabs, in the desktop's main window and in "configmagic webapp": "Welcome" (the start screen and
+// the pages reached from it) and one per open project. Not in the Hub's own app, nor in a window
+// that was given one project (myWindow).
+let tabsOn = false, tabList = [], welcomeOpen = true, activeTab = 'welcome';
+const tabFor = (group, path) => tabList.find(x => group && x.group === group || path && x.path === path);
+const shownTab = () => $('closeproj').hidden ? null : tabList.find(x => x.key === activeTab);
+// keeps where one was in the project that is about to leave the screen
+function remember() {
+  const x = shownTab();
+  if (!x || !base) return;
+  if (tab === 'server' || tab === 'changes') x.side = tab;
+  if (!base.chat && base.stack.length) x.stack = base.stack.slice();
+}
+function tabShow(group, path) {
+  const listed = serverList.find(p => group ? p.local === group : p.path === path);
+  path = path || (listed && listed.path) || ''; group = group || (listed && listed.local) || '';
+  let x = tabFor(group, path);
+  if (!x) tabList.push(x = { key: path || group, label: group || path });
+  x.group = x.group || group; x.path = x.path || path;
+  if (x.key !== activeTab && !wantView && x.stack) wantView = x.stack.slice();
+  activeTab = x.key;
+  drawTabs();
+}
+function drawTabs() {
+  const bar = $('tabbar');
+  bar.hidden = !tabsOn;
+  if (!tabsOn) return;
+  const one = (key, label, close) => {
+    const open = el('button', { type: 'button', class: 'wopen', 'aria-current': key === activeTab ? 'page' : false, onclick: guard(() => activate(key)) }, label);
+    return el('span', { class: 'wtab' + (key === activeTab ? ' on' : '') }, open,
+      close && el('button', { type: 'button', class: 'wclose', title: t('Close tab %s').replace('%s', label), 'aria-label': t('Close tab %s').replace('%s', label), onclick: guard(() => closeTab(key)) }, '✕'));
+  };
+  const x = tabList.find(y => y.key === activeTab);
+  bar.replaceChildren(
+    ...(welcomeOpen ? [one('welcome', t('Welcome'), tabList.length > 0)] : []),
+    ...tabList.map(y => one(y.key, y.label, true)),
+    ...(x ? [el('button', { type: 'button', class: 'wmove', title: t('Move Tab to New Window'), 'aria-label': t('Move Tab to New Window'), onclick: guard(() => moveTab()) }, '⧉')] : []));
+}
+async function activate(key) {
+  if (key === 'welcome') { welcomeOpen = true; showHome(); return; }
+  const x = tabList.find(y => y.key === key);
+  if (!x) return;
+  if (x.group) return select(x.group);
+  if (!serverList.some(p => p.path === x.path)) await loadServerProjects();
+  return selectServer(x.path);
+}
+// a project's tab is closed through the same question as before, which may synchronise first
+async function closeTab(key) {
+  if (key === 'welcome') {
+    if (!tabList.length) return;
+    welcomeOpen = false;
+    if (activeTab === 'welcome') await activate(tabList[tabList.length - 1].key); else drawTabs();
+    return;
+  }
+  if (activeTab !== key) await activate(key);
+  askClose();
+}
+function dropTab(key) {
+  const i = tabList.findIndex(y => y.key === key);
+  if (i < 0) return showHome();
+  tabList.splice(i, 1);
+  activeTab = '';
+  const next = tabList[i] || tabList[i - 1];
+  if (next) activate(next.key); else { welcomeOpen = true; showHome(); }
+}
+// the shown project leaves for a window of its own (in a browser: a browser tab or window)
+async function moveTab() {
+  const x = shownTab();
+  if (!x) return toast(t('Open a project first'));
+  remember();
+  const view = x.stack && x.stack[x.stack.length - 1];
+  const w = { key: x.path || x.group, group: x.group, path: x.path, view: view ? view.p : '', page: (view && view.name) || '' };
+  if (bound) await bound.OpenWindow(w);
+  else if (!window.open(location.pathname + '?window=' + encodeURIComponent(JSON.stringify(w)), '_blank')) return;
+  dropTab(x.key);
+}
 function showPage(id) {
+  if (id !== null && tabsOn) { remember(); welcomeOpen = true; activeTab = 'welcome'; drawTabs(); }
   // two interfaces: Configmagic's, and an open project's (id null)
   const inProject = id === null;
   $('side').hidden = id !== 'open'; // the start screen holds what a side column would
@@ -2292,7 +2390,10 @@ function showGone(name, st) {
   showRemoteOnly({ title: name, remote: st.remote, note: note + ' ' + how, label: st.has_file ? 'Restore from the file' : '', clone: back, needs });
 }
 
-async function leftList(said) { toast(t(said)); cur = null; await loadGroups(); showHome(); loadServerProjects(); }
+async function leftList(said) {
+  toast(t(said)); tabList = tabList.filter(x => x.key !== activeTab); cur = null;
+  await loadGroups(); showHome(); loadServerProjects();
+}
 async function dropFromList(name) {
   if (!await sure(t('Take this project off the list? Nothing on this computer or on the server is deleted.') + '\n' + name, t('Remove from the list'))) return;
   await api('group/forget', { group: name }, true);
@@ -2355,6 +2456,7 @@ const select = guard(async (name, keep) => {
   showPage(null);
   const opening = name !== cur;
   if (name !== cur) { tab = 'server'; if (base) base.stack = []; workView = 'files'; workPath = ''; remoteView = adminPane = 'accounts'; syncFailed = false; asking = 0; psOpen = null; }
+  if (tabsOn && opening) { const x = tabFor(name, ''); if (x && x.side) tab = x.side; }
   cur = name; curServer = ''; loadGroups();
   const state = await api('work', { group: name, op: 'state' }, true);
   if (cur !== name) return;
@@ -2961,14 +3063,18 @@ if (window.runtime && window.runtime.EventsOn) window.runtime.EventsOn('askclose
 $('close-no').onclick = () => $('close-ask').close();
 $('close-yes').onclick = () => {
   $('close-ask').close();
-  if (window.hubCalls) location.assign('/hub/p/'); else if (myWindow) bound.CloseWindow(); else showHome();
+  if (window.hubCalls) location.assign('/hub/p/'); else if (myWindow) { if (bound) bound.CloseWindow(); else window.close(); } else if (tabsOn) dropTab(activeTab); else showHome();
 };
 // The desktop gives each project a window of its own; the browser stays in its one page. In the
 // main window a project is opened elsewhere, and in a project's window another project is.
 const windows = !!(bound && bound.OpenWindow);
 let myWindow = null; // the project of this window, in a project's window
-const windowReady = windows ? bound.Window().then(w => { myWindow = w; }) : Promise.resolve();
+// in a browser, a project moved out of a tab says which in the address
+const asGiven = () => { try { const w = JSON.parse(new URLSearchParams(location.search).get('window')); return w && (w.group || w.path) ? w : null; } catch (e) { return null; } };
+const windowReady = (windows ? bound.Window() : Promise.resolve(window.hubCalls ? null : asGiven()))
+  .then(w => { myWindow = w; tabsOn = !window.hubCalls && !myWindow; drawTabs(); showHubProjects(); });
 function elsewhere(group, path) {
+  if (tabsOn) { remember(); tabShow(group, path); return false; } // it opens here, in its tab
   if (!windows) return false;
   const listed = serverList.find(p => group ? p.local === group : p.path === path);
   path = path || (listed && listed.path) || '';
@@ -3246,9 +3352,11 @@ async function openRemoteUI(name) {
   } catch (e) { if (w) w.close(); throw e; }
 }
 const ACTIONS = {
-  fossilui: () => openFossilUI(cur),
-  remoteui: () => openRemoteUI(cur),
-  home: () => $('closeproj').hidden ? showHome() : askClose(), signin: () => $('signin').click(),
+  fossilui: () => cur ? openFossilUI(cur) : toast(t('Open a project first')),
+  remoteui: () => cur ? openRemoteUI(cur) : toast(t('Open a project first')),
+  home: () => tabsOn || $('closeproj').hidden ? showHome() : askClose(),
+  closetab: () => closeCurrent(), movetab: () => moveTab(),
+  tomain: async () => { if (myWindow && bound) { await bound.MoveToMain(myWindow); bound.CloseWindow(); } }, signin: () => $('signin').click(),
   new: () => showNewProject(), local: () => { goPage('local'); }, clone: () => { goPage('clone', 'clonename'); loadServerProjects(); }, open: () => openExisting(), import: () => goPage('import', 'importfile'),
   browser: () => $('inbrowser').click(), settings: () => openSettings(), manage: () => openManage(), about: () => openAbout(), update: () => checkNow(), print: () => printView(),
   'lang-en': () => setLang('en'), 'lang-fr': () => setLang('fr'), 'lang-ru': () => setLang('ru'), 'lang-ar': () => setLang('ar'), 'lang-es': () => setLang('es'),
@@ -3257,13 +3365,23 @@ const ACTIONS = {
   'site-admin': async () => { let u = ''; try { u = (await api('prefs')).admin_site || ''; } catch (e) {} openURL(/^https:\/\//.test(u) ? u : hubAt() + '/admin/'); },
   'site-www': () => openURL(hubAt() + '/www/'), 'site-public': () => openURL(hubAt() + '/public/'), 'site-fossil': () => myWindow ? bound.OpenMain() : window.hubCalls ? location.assign('/hub/p/') : showHome(),  'site-access': () => openRequests('rq-project'), 'site-editor': () => openURL('https://resdigita.com/'), 'site-new': () => openURL('https://configmagic.com/admin/permissions/new'), 'site-project': () => openURL('https://configmagic.configmagic.com/'), source: () => openURL(SRC),
 };
+// Ctrl+W: the shown tab, then the window. The key may arrive twice (from the page and the menu).
+let closedAt = 0;
+function closeCurrent() {
+  if (Date.now() - closedAt < 300) return;
+  closedAt = Date.now();
+  if (!tabsOn) return window.runtime && window.runtime.Quit();
+  if (activeTab !== 'welcome') return askClose();
+  if (tabList.length) return closeTab('welcome');
+  if (window.runtime) window.runtime.Quit();
+}
 const doAction = a => guard(async () => { if (ACTIONS[a]) await ACTIONS[a](); })();
 function setTheme(v) { localStorage.setItem('cm_theme', v); applyTheme(v); }
 
 // Same items as the native menu in the desktop app (desktop/menu.go).
 const MENU = [
-  ['File', [['New Local Project…', 'new'], ['Remote Projects…', 'clone'], ['Open Folder…', 'open'], ['Import file…', 'import'], ['Print…', 'print'], '-', ['Open Local Fossil UI', 'fossilui'], ['Open Remote Fossil UI', 'remoteui'], ['Open in browser', 'browser'], '-', ['My account…', 'signin'], ['Manage projects…', 'manage'], ['Settings…', 'settings']]],
-  ['View', [['Start screen', 'home'], '-', ['English', 'lang-en'], ['Français', 'lang-fr'], ['Русский', 'lang-ru'], ['العربية', 'lang-ar'], ['Español', 'lang-es'], '-', ['System', 'theme-system'], ['Light', 'theme-light'], ['Dark', 'theme-dark']]],
+  ['File', [['New Local Project…', 'new'], ['Remote Projects…', 'clone'], ['Open Folder…', 'open'], ['Import file…', 'import'], ['Local Projects…', 'local'], ['Print…', 'print'], '-', ['Open Local Fossil UI', 'fossilui'], ['Open Remote Fossil UI', 'remoteui'], ['Open in browser', 'browser'], '-', ['My account…', 'signin'], ['Manage projects…', 'manage'], ['Settings…', 'settings']]],
+  ['View', [...(window.hubCalls ? [['Start screen', 'home']] : [['Reopen Welcome Tab', 'home'], ['Move Tab to New Window', 'movetab'], ['Close Tab', 'closetab']]), '-', ['English', 'lang-en'], ['Français', 'lang-fr'], ['Русский', 'lang-ru'], ['العربية', 'lang-ar'], ['Español', 'lang-es'], '-', ['System', 'theme-system'], ['Light', 'theme-light'], ['Dark', 'theme-dark']]],
   ['Sites', [['Configmagic', 'site-www'], ['Hub', 'site-fossil'], ['Your requests', 'site-access'], ['Administration', 'site-admin'], ['Create a project on the server', 'site-new'], ["Configmagic's own project", 'site-project'], ['Resdigita', 'site-editor']]],
   ['Help', [['Documentation', 'docs'], ['The Configmagic sites', 'sites'], ['Source code', 'source'], '-', ['Check for updates now', 'update'], ['About Configmagic', 'about']]],
 ];
@@ -3293,7 +3411,7 @@ if (bound) {
 keepLanguage();
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === ',') { e.preventDefault(); openSettings(); } });
 // Ctrl+W in the desktop window (a browser closes its tab by itself); also when the web view has the keys
-if (bound) document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'w') { e.preventDefault(); window.runtime.Quit(); } });
+if (bound) document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'w') { e.preventDefault(); closeCurrent(); } });
 
 const fossilWhere = { environment: 'from CONFIGMAGIC_FOSSIL', settings: 'from your settings', bundled: 'bundled', system: 'on your PATH', missing: 'not found' };
 async function openSettings() {
@@ -3677,15 +3795,22 @@ function showHubProjects() {
   if (!$('hublist')) return;
   // without a sign-in there is no group or private project to show
   for (const v of ['protected', 'private']) document.querySelector(`#hubtabs [data-vis="${v}"]`).hidden = !signedIn;
-  let pane = hubPane || (localList.length ? 'local' : 'public');
+  // where there are tabs, Welcome shows "places": a list on the side, "My projects" first
+  document.documentElement.classList.toggle('places', tabsOn);
+  document.querySelector('#hubtabs [data-vis="mine"]').hidden = !tabsOn;
+  document.querySelector('#hubtabs .placehead').hidden = !tabsOn;
+  let pane = hubPane || (tabsOn ? 'mine' : localList.length ? 'local' : 'public');
   // on the hub itself: the first kind of project the person has
   if (!hubPane && window.hubCalls) pane = ['private', 'protected'].find(v => serverList.some(p => (p.visibility || 'private') === v)) || 'public';
   if (!signedIn && (pane === 'protected' || pane === 'private')) pane = 'public';
   showMine();
+  if (tabsOn && pane !== 'mine') $('minebox').hidden = true;
+  $('hubpanel').hidden = tabsOn && pane === 'mine' && !$('minebox').hidden;
   document.querySelectorAll('#hubtabs [data-vis]').forEach(b => b.setAttribute('aria-selected', b.dataset.vis === pane));
   document.querySelectorAll('#paneacts [data-act]').forEach(b => { b.hidden = !b.dataset.pane.split(' ').includes(pane); });
   let items, known = true;
-  if (pane === 'local') items = localList.map(localProject);
+  if (pane === 'mine') items = []; // nothing of one's own yet: said below
+  else if (pane === 'local') items = localList.map(localProject);
   else if (signedIn) {
     // a server that does not say how a project is open: only its own people see it here
     items = serverList.filter(p => (p.visibility || 'private') === pane).map(p => hubProject(p, false));
@@ -3946,6 +4071,8 @@ async function keepLanguage() {
 async function openStartLink() { try {
   await windowReady;
   if (myWindow) return showWindow(myWindow);
+  // a project moved back here from its own window
+  if (bound && bound.WindowAsked) { const w = await bound.WindowAsked(); if (w) return showWindow(w); }
   const r = await api('startlink'); const l = r && r.link; if (!l) return;
   if (l.action === 'connect') { // never sign in by itself either
     if (l.signed_in) return loadServerProjects(); // already signed in: coming forward is all

@@ -886,5 +886,14 @@
   "Users of this project": "مستخدمو هذا المشروع",
   "Sign in to manage this project on the server.": "سجّل الدخول لإدارة هذا المشروع على الخادم.",
   "Time zone": "المنطقة الزمنية",
-  "Times are shown in this zone. Signed in, the choice follows you to your other devices.": "تُعرض الأوقات بهذه المنطقة. إذا كنت مسجّل الدخول، يتبعك هذا الاختيار إلى أجهزتك الأخرى."
+  "Times are shown in this zone. Signed in, the choice follows you to your other devices.": "تُعرض الأوقات بهذه المنطقة. إذا كنت مسجّل الدخول، يتبعك هذا الاختيار إلى أجهزتك الأخرى.",
+  "Welcome": "أهلاً",
+  "Tabs": "علامات التبويب",
+  "Reopen Welcome Tab": "إعادة فتح تبويب الترحيب",
+  "Move Tab to New Window": "نقل التبويب إلى نافذة جديدة",
+  "Move Back to Main Window": "إرجاع إلى النافذة الرئيسية",
+  "Close Tab": "إغلاق التبويب",
+  "Close tab %s": "إغلاق التبويب %s",
+  "Local Projects…": "المشاريع المحلية…",
+  "Open a project first": "افتح مشروعًا أولاً"
 }

@@ -50,14 +50,14 @@ func (a *App) menu(lang string) *menu.Menu {
 		f.AddText(tr("Remote Projects…"), nil, send("clone"))
 		f.AddText(tr("Open Folder…"), keys.CmdOrCtrl("o"), send("open"))
 		f.AddText(tr("Import file…"), nil, send("import"))
+		f.AddText(tr("Local Projects…"), nil, send("local"))
 	}
 	f.AddText(tr("Print…"), keys.CmdOrCtrl("p"), send("print"))
 	f.AddSeparator()
-	if inProject {
-		f.AddText(tr("Open Local Fossil UI"), keys.CmdOrCtrl("u"), send("fossilui"))
-		f.AddText(tr("Open Remote Fossil UI"), keys.Combo("u", keys.CmdOrCtrlKey, keys.ShiftKey), send("remoteui"))
-		f.AddSeparator()
-	}
+	// the main window shows projects in tabs: these act on the one shown
+	f.AddText(tr("Open Local Fossil UI"), keys.CmdOrCtrl("u"), send("fossilui"))
+	f.AddText(tr("Open Remote Fossil UI"), keys.Combo("u", keys.CmdOrCtrlKey, keys.ShiftKey), send("remoteui"))
+	f.AddSeparator()
 	f.AddText(tr("My account…"), nil, send("signin"))
 	if !inProject {
 		f.AddText(tr("Manage projects…"), nil, send("manage"))
@@ -65,16 +65,21 @@ func (a *App) menu(lang string) *menu.Menu {
 	f.AddText(tr("Settings…"), keys.CmdOrCtrl(","), send("settings"))
 	f.AddSeparator()
 	quit := func(*menu.CallbackData) { runtime.Quit(a.ctx) }
-	f.AddText(tr("Close window"), keys.CmdOrCtrl("w"), quit)
-	if !inProject {
+	if inProject {
+		f.AddText(tr("Close window"), keys.CmdOrCtrl("w"), quit)
+	} else {
+		f.AddText(tr("Close Tab"), keys.CmdOrCtrl("w"), send("closetab"))
 		f.AddText(tr("Quit"), keys.CmdOrCtrl("q"), quit)
 	}
 
 	v := m.AddSubmenu(tr("View"))
-	if !inProject {
-		v.AddText(tr("Start screen"), nil, send("home"))
-		v.AddSeparator()
+	if inProject {
+		v.AddText(tr("Move Back to Main Window"), nil, send("tomain"))
+	} else {
+		v.AddText(tr("Reopen Welcome Tab"), nil, send("home"))
+		v.AddText(tr("Move Tab to New Window"), nil, send("movetab"))
 	}
+	v.AddSeparator()
 	l := v.AddSubmenu(tr("Language"))
 	l.AddText("English", nil, send("lang-en"))
 	l.AddText("Français", nil, send("lang-fr"))

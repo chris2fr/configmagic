@@ -886,5 +886,14 @@
   "Users of this project": "Utilisateurs de ce projet",
   "Sign in to manage this project on the server.": "Connectez-vous pour gérer ce projet sur le serveur.",
   "Time zone": "Fuseau horaire",
-  "Times are shown in this zone. Signed in, the choice follows you to your other devices.": "Les heures sont affichées dans ce fuseau. Si vous êtes connecté, ce choix vous suit sur vos autres appareils."
+  "Times are shown in this zone. Signed in, the choice follows you to your other devices.": "Les heures sont affichées dans ce fuseau. Si vous êtes connecté, ce choix vous suit sur vos autres appareils.",
+  "Welcome": "Bienvenue",
+  "Tabs": "Onglets",
+  "Reopen Welcome Tab": "Rouvrir l’onglet Bienvenue",
+  "Move Tab to New Window": "Déplacer l’onglet dans une nouvelle fenêtre",
+  "Move Back to Main Window": "Ramener dans la fenêtre principale",
+  "Close Tab": "Fermer l’onglet",
+  "Close tab %s": "Fermer l’onglet %s",
+  "Local Projects…": "Projets locaux…",
+  "Open a project first": "Ouvrez d’abord un projet"
 }

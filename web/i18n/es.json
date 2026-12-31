@@ -886,5 +886,14 @@
   "Users of this project": "Usuarios de este proyecto",
   "Sign in to manage this project on the server.": "Inicie sesión para gestionar este proyecto en el servidor.",
   "Time zone": "Zona horaria",
-  "Times are shown in this zone. Signed in, the choice follows you to your other devices.": "Las horas se muestran en esta zona. Si ha iniciado sesión, la elección le sigue en sus otros dispositivos."
+  "Times are shown in this zone. Signed in, the choice follows you to your other devices.": "Las horas se muestran en esta zona. Si ha iniciado sesión, la elección le sigue en sus otros dispositivos.",
+  "Welcome": "Bienvenida",
+  "Tabs": "Pestañas",
+  "Reopen Welcome Tab": "Reabrir la pestaña Bienvenida",
+  "Move Tab to New Window": "Mover la pestaña a una ventana nueva",
+  "Move Back to Main Window": "Devolver a la ventana principal",
+  "Close Tab": "Cerrar pestaña",
+  "Close tab %s": "Cerrar la pestaña %s",
+  "Local Projects…": "Proyectos locales…",
+  "Open a project first": "Abra primero un proyecto"
 }

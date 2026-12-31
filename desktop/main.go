@@ -24,6 +24,9 @@ func main() {
 	// A configmagic:// link on the command line only prefills the Clone form.
 	takeLink(os.Args[1:])
 	app := &App{window: windowArg(os.Args[1:])}
+	if w := tabArg(os.Args[1:]); w != nil {
+		asked = w // moved back while the main window was closed
+	}
 	title, lock := "Configmagic", "com.configmagic.desktop"
 	if w := app.window; w != nil {
 		name := w.Group
@@ -79,6 +82,12 @@ func (a *App) secondInstance(d options.SecondInstanceData) {
 		runtime.EventsEmit(a.ctx, "link")
 	}
 	if w := windowArg(d.Args); w != nil && w.View != "" {
+		windowMu.Lock()
+		asked = w
+		windowMu.Unlock()
+		runtime.EventsEmit(a.ctx, "window")
+	}
+	if w := tabArg(d.Args); w != nil {
 		windowMu.Lock()
 		asked = w
 		windowMu.Unlock()

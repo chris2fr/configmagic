@@ -42,10 +42,18 @@ func (w ProjectWindow) lockID() string {
 	return fmt.Sprintf("com.configmagic.desktop.p%x", sha256.Sum256([]byte(w.Key)))[:41]
 }
 
+// tabFlag gives the main window a project to open in a tab: one moved back from its window.
+const tabFlag = "--tab="
+
 // windowArg reads the project a launch was asked to show, nil for the main window.
-func windowArg(args []string) *ProjectWindow {
+func windowArg(args []string) *ProjectWindow { return projectArg(args, windowFlag) }
+
+// tabArg reads the project the main window is asked to open in a tab.
+func tabArg(args []string) *ProjectWindow { return projectArg(args, tabFlag) }
+
+func projectArg(args []string, flag string) *ProjectWindow {
 	for _, a := range args {
-		v, ok := strings.CutPrefix(a, windowFlag)
+		v, ok := strings.CutPrefix(a, flag)
 		if !ok {
 			continue
 		}
@@ -82,6 +90,14 @@ func (a *App) OpenWindow(w ProjectWindow) error {
 		return errors.New("no such project")
 	}
 	return launch(w.arg())
+}
+
+// MoveToMain opens a project of this window as a tab of the main one.
+func (a *App) MoveToMain(w ProjectWindow) error {
+	if w.Key == "" || (w.Group == "" && w.Path == "") || len(w.arg()) > 4000 {
+		return errors.New("no such project")
+	}
+	return launch(tabFlag + strings.TrimPrefix(w.arg(), windowFlag))
 }
 
 // launch starts the program again; a window that is already there takes over.
