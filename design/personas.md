@@ -48,6 +48,14 @@ Today `me.kdbx` lies **beside** `me.fossil`, not inside: copying or exporting `m
 - The vault in it stays encrypted; everything else in it can be read by whoever runs the Hub.
 - A persona with accounts on two Hubs has two such repositories: one of them must be the one it syncs with.
 
+### Which id, and a change of e-mail domain
+
+Today the part of the address before `@` is unique, the Hub's sign-in is Keycloak, and the organisation will move its addresses to another domain.
+
+- **Key `/u/<id>` on Keycloak's `sub`** (with the issuer), not on the address or the part before `@`: it says nothing about the person and does not change with the domain. If the issuer's address changes in the move, each pair must be rewritten once.
+- **Today the Hub knows people by e-mail**, which the sign-in proxy passes in a header: rights by address pattern, preferences, device keys. The proxy would have to pass `sub` too.
+- **The move itself** needs one step that renames a person from the old address to the new in all of those, and rights patterns naming the old domain to name both for a while. Without it, a person arrives as a stranger.
+
 ## On each app
 
 - **Desktop:** Configmagic already keeps everything under one folder (`CONFIGMAGIC_HOME`), so a persona can be a folder and a switcher. The system keyring is shared between folders today: its entries need the persona in their name, or one persona would find another's sign-ins and keys. Fossil's own settings in the person's home folder need looking at too.
