@@ -176,5 +176,17 @@
   "the wiki page %s is not valid JSON: correct it first": "صفحة الويكي %s ليست JSON صالحة: صحّحها أولاً",
   "the wiki page %s seems to hold a password or key (%s): write where it is kept instead": "يبدو أن صفحة الويكي %s تحوي كلمة مرور أو مفتاحاً (%s): اكتب بدلاً من ذلك مكان حفظه",
   "this project has no copy on this computer": "ليست لهذا المشروع نسخة على هذا الحاسوب",
-  "the Hub’s own project stays public": "يبقى مشروع Hub الخاص عامًّا"
+  "the Hub’s own project stays public": "يبقى مشروع Hub الخاص عامًّا",
+  "the vault was changed both here and on the server: nothing was sent. Open the vault, merge the server's copy into it (Database, Merge From Database), save, then say it is merged": "تغيّرت الخزنة هنا وعلى الخادم: لم يُرسل شيء. افتح الخزنة وادمج فيها نسخة الخادم (قاعدة البيانات، الدمج من قاعدة بيانات)، ثم احفظ وأشر إلى أنها دُمجت",
+  "the server shows this project's files to anyone: a vault belongs in a private project only, so nothing was sent": "يعرض الخادم ملفات هذا المشروع لأي شخص: مكان الخزنة مشروع خاص فقط، لذلك لم يُرسل شيء",
+  "this project has no vault yet": "ليس لهذا المشروع خزنة بعد",
+  "this project has a vault already": "لهذا المشروع خزنة بالفعل",
+  "that is not a KeePass file Configmagic can take": "لا يستطيع Configmagic أخذ ملف KeePass هذا",
+  "that is not a KeePass file (.kdbx)": "هذا ليس ملف KeePass ‏(.kdbx)",
+  "this project's repository was not found": "لم يُعثر على مستودع هذا المشروع",
+  "the server's copy of the vault could not be read, so nothing was sent: check the sign-in and try again": "تعذرت قراءة نسخة الخزنة على الخادم، لذلك لم يُرسل شيء: تحقق من تسجيل الدخول وحاول مرة أخرى",
+  "the vault changed while it was being read: try again": "تغيّرت الخزنة أثناء قراءتها: حاول مرة أخرى",
+  "there is nothing to merge": "لا يوجد ما يُدمج",
+  "the vault has not changed since: merge the server's copy in KeePassXC and save first": "لم تتغير الخزنة منذ ذلك: ادمج أولاً نسخة الخادم في KeePassXC ثم احفظ",
+  "KeePassXC is not installed: get it from https://keepassxc.org/download/": "KeePassXC غير مثبت: نزّله من https://keepassxc.org/download/"
 }

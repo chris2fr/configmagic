@@ -83,6 +83,11 @@ const AllowMark = "configmagic:allow"
 func scanSecrets(dir string, files []string) []string {
 	var hits []string
 	for _, f := range files {
+		// a KeePass file is encrypted, but every version committed would be kept for good
+		if strings.EqualFold(filepath.Ext(f), ".kdbx") {
+			hits = append(hits, f+": a KeePass file: keep it as the project's vault, not in its history")
+			continue
+		}
 		p := filepath.Join(dir, f)
 		fi, err := os.Stat(p)
 		if err != nil || fi.IsDir() || fi.Size() > 1<<20 {

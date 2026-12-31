@@ -1,0 +1,48 @@
+package main
+
+import (
+	"github.com/chris2fr/configmagic/internal/core"
+	"github.com/wailsapp/wails/v2/pkg/runtime"
+)
+
+// The project's KeePass vault (see internal/core/vault.go). The file to add is chosen in the
+// system's own chooser: the page names no path.
+
+func (a *App) VaultState(group string) (core.Vault, error) {
+	d, err := core.GroupDir(group)
+	if err != nil {
+		return core.Vault{}, err
+	}
+	return core.VaultState(d)
+}
+
+func (a *App) VaultAdd(group string) (text, error) {
+	d, err := core.GroupDir(group)
+	if err != nil {
+		return nil, err
+	}
+	from, err := runtime.OpenFileDialog(a.ctx, runtime.OpenDialogOptions{
+		Title:   "Choose a KeePass file",
+		Filters: []runtime.FileFilter{{DisplayName: "KeePass (*.kdbx)", Pattern: "*.kdbx"}},
+	})
+	if err != nil || from == "" {
+		return text{"added": false}, err
+	}
+	return text{"added": true}, core.VaultAdd(d, from)
+}
+
+func (a *App) VaultOpen(group string) (text, error) {
+	d, err := core.GroupDir(group)
+	if err != nil {
+		return nil, err
+	}
+	return text{"ok": true}, core.VaultOpen(d)
+}
+
+func (a *App) VaultMerged(group string) (text, error) {
+	d, err := core.GroupDir(group)
+	if err != nil {
+		return nil, err
+	}
+	return text{"ok": true}, core.VaultMerged(d)
+}

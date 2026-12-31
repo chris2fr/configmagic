@@ -12,6 +12,24 @@ Configmagic says where each secret is kept, never the secret. A project that has
 - Kept as a Fossil **unversioned file**: only the latest copy is kept and synchronised, so old encrypted copies, and old passwords, do not pile up in the history. Never committed as a versioned file: the commit refuses a `.kdbx`.
 - Unlocked by the KeePass program. Configmagic never asks for, receives or stores the master password or key file.
 
+## Built (desktop)
+
+A checkbox in the project's **Local** settings turns it on (off by default; a project with a vault shows it anyway). Among the unversioned files on this computer: **Add a .kdbx file…**, **Open vault**, and after both sides changed, the server's copy set beside for KeePassXC to merge and **I have merged them**. The guard is in `internal/core/vault.go`. `keepassxc-cli` is not used: it would need the master password, which Configmagic never asks for.
+
+## Phones (plan)
+
+One file has one key, so the phone cannot have a second password for the same vault. Instead it gets its own way in: the master password is typed once on the phone, stored sealed by the phone's secure hardware, and released by the phone's passcode or fingerprint. Decrypting happens on the phone (Kotpass, MIT, on Android; KDBXKit, BSD, on iPhone, young). This makes Configmagic's phone app read the vault, unlike the desktop. A master password change means enrolling again; a lost phone means changing it.
+
+## Architecture: still to be decided
+
+What is built is the smallest case, a **project vault**: one file, one password, shared by those who may read the project. Also wanted: a **personal vault**, one per person with their own password. Choices for it:
+
+1. **In a private project of one's own** (suggested): the same mechanism, marked "My vault" in the app and reachable from any project. Nothing new on the server.
+2. **One file per person inside each project** (`vault-<login>.kdbx`): close to the work, but everybody who reads the project can download everybody's file, and passwords are spread over many.
+3. **Kept by the Hub for each account:** private to the person even from project members, but new storage and new rules on the server, and nothing without a Hub.
+
+A vault per organisation is the project vault of a project the organisation shares. Also open: the phone's way in (below), and whether vaults for smaller groups are separate projects.
+
 ## Who gets it
 
 - The module is offered only for **private** projects. Making a project public with a vault in it is refused until the vault is removed.

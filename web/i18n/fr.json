@@ -1020,5 +1020,15 @@
   "example.org": "example.org",
   "Open in App": "Ouvrir dans l’appli",
   "Nothing opened? Get the app": "Rien ne s’ouvre ? Obtenir l’application",
-  "Open in Webapp": "Ouvrir dans la webapp"
+  "Open in Webapp": "Ouvrir dans la webapp",
+  "KeePass vault": "Coffre KeePass",
+  "Changed both here and on the server. In KeePassXC, merge this file into the vault (Database, Merge From Database), save, then say it is merged.": "Modifié à la fois ici et sur le serveur. Dans KeePassXC, fusionnez ce fichier dans le coffre (Base de données, Fusionner depuis une base de données), enregistrez, puis indiquez que c’est fait.",
+  "I have merged them": "Je les ai fusionnés",
+  "Open vault": "Ouvrir le coffre",
+  "Make a KeePass file in KeePassXC, then add it here. Configmagic never asks for its password.": "Créez un fichier KeePass dans KeePassXC, puis ajoutez-le ici. Configmagic ne demande jamais son mot de passe.",
+  "Add a .kdbx file…": "Ajouter un fichier .kdbx…",
+  "Get KeePassXC": "Obtenir KeePassXC",
+  "Changed here: Sync sends it to the server.": "Modifié ici : Synchroniser l’envoie au serveur.",
+  "Keep passwords in a KeePass file with this project": "Garder les mots de passe dans un fichier KeePass avec ce projet",
+  "It is shown with the unversioned files on this computer. A project that has one shows it either way.": "Il apparaît avec les fichiers non versionnés de cet ordinateur. Un projet qui en a un l’affiche de toute façon."
 }

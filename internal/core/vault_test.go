@@ -1,0 +1,160 @@
+package core
+
+import (
+	"net"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+)
+
+// Two computers and a server: neither one's passwords replace the other's unseen.
+func TestVaultSync(t *testing.T) {
+	bin, err := exec.LookPath("fossil")
+	if err != nil {
+		t.Skip("no fossil")
+	}
+	root := t.TempDir()
+	t.Setenv("HOME", root)
+	t.Setenv("FOSSIL_HOME", root)
+	t.Setenv("USER", "boss")
+	t.Setenv("CONFIGMAGIC_HOME", filepath.Join(root, "cm"))
+	run := func(dir string, args ...string) string {
+		c := exec.Command(bin, args...)
+		c.Dir = dir
+		out, err := c.CombinedOutput()
+		if err != nil {
+			t.Fatalf("fossil %v: %v %s", args, err, out)
+		}
+		return string(out)
+	}
+	server := filepath.Join(root, "server.fossil")
+	run(root, "new", "--admin-user", "boss", server)
+	for _, u := range []string{"nobody", "anonymous"} {
+		run(root, "user", "capabilities", u, "", "-R", server)
+	}
+	run(root, "user", "new", "anne", "x", "pw", "-R", server)
+	run(root, "user", "capabilities", "anne", "goy", "-R", server)
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	port := l.Addr().(*net.TCPAddr).Port
+	l.Close()
+	srv := exec.Command(bin, "server", server, "--localhost", "--port", strconv.Itoa(port))
+	if err := srv.Start(); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = srv.Process.Kill(); _, _ = srv.Process.Wait() })
+	address := "127.0.0.1:" + strconv.Itoa(port)
+	for i := 0; i < 50; i++ {
+		if c, err := net.Dial("tcp", address); err == nil {
+			c.Close()
+			break
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+	checkout := func(name string) string {
+		dir := filepath.Join(root, name)
+		if err := os.MkdirAll(dir, 0o700); err != nil {
+			t.Fatal(err)
+		}
+		repo := filepath.Join(root, name+".fossil")
+		run(root, "clone", "--save-http-password", "http://anne:pw@"+address+"/", repo)
+		run(dir, "open", repo)
+		return dir
+	}
+	one, two := checkout("one"), checkout("two")
+	kdbx := func(text string) []byte {
+		return append([]byte{0x03, 0xd9, 0xa2, 0x9a, 0x67, 0xfb, 0x4b, 0xb5}, text...)
+	}
+	mine := filepath.Join(root, "mine.kdbx")
+	if err := os.WriteFile(filepath.Join(root, "not.kdbx"), []byte("hello"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := VaultAdd(one, filepath.Join(root, "not.kdbx")); err == nil {
+		t.Error("a text file taken as a vault")
+	}
+	if err := os.WriteFile(mine, kdbx("first"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	sync := func(dir string) error { _, err := SyncDownloads(dir); return err }
+	content := func(dir string) string {
+		b, _ := os.ReadFile(vaultFile(dir))
+		return strings.TrimPrefix(string(b), string(kdbx("")))
+	}
+	if err := VaultAdd(one, mine); err != nil {
+		t.Fatal(err)
+	}
+	if err := sync(one); err != nil {
+		t.Fatal(err)
+	}
+	if err := sync(two); err != nil { // nothing here yet: it only arrives
+		t.Fatal(err)
+	}
+	if _, err := workingCopy(two); err != nil || content(two) != "first" {
+		t.Fatalf("second computer: %v %q", err, content(two))
+	}
+	// one side changes: the other receives it
+	write := func(dir, text string) {
+		time.Sleep(1100 * time.Millisecond) // Fossil dates files to the second
+		if err := os.WriteFile(vaultFile(dir), kdbx(text), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write(one, "by one")
+	if v, err := VaultState(one); err != nil || !v.Changed || !v.Has {
+		t.Fatalf("state after a change: %+v %v", v, err)
+	}
+	if err := sync(one); err != nil {
+		t.Fatal(err)
+	}
+	if err := sync(two); err != nil || content(two) != "by one" {
+		t.Fatalf("received: %v %q", err, content(two))
+	}
+	// both change: nothing is sent, and the server's copy is set beside
+	write(one, "one again")
+	write(two, "two's own")
+	if err := sync(one); err != nil {
+		t.Fatal(err)
+	}
+	if err := sync(two); err != errVaultConflict {
+		t.Fatalf("both changed: %v", err)
+	}
+	v, err := VaultState(two)
+	if err != nil || v.Conflict == "" || content(two) != "two's own" {
+		t.Fatalf("conflict state: %+v %v %q", v, err, content(two))
+	}
+	if b, _ := os.ReadFile(v.Conflict); !strings.HasSuffix(string(b), "one again") {
+		t.Errorf("the server's copy: %q", b)
+	}
+	if err := VaultMerged(two); err == nil {
+		t.Error("said merged without a change")
+	}
+	write(two, "both of them")
+	if err := VaultMerged(two); err != nil {
+		t.Fatal(err)
+	}
+	if err := sync(two); err != nil {
+		t.Fatal(err)
+	}
+	if err := sync(one); err != nil || content(one) != "both of them" {
+		t.Fatalf("after the merge: %v %q", err, content(one))
+	}
+	// made public: nothing more is sent
+	run(root, "user", "capabilities", "nobody", "o", "-R", server)
+	write(one, "not to be sent")
+	if err := sync(one); err != errVaultPublic {
+		t.Errorf("public project: %v", err)
+	}
+	// never in the history
+	if err := os.WriteFile(filepath.Join(one, "x.KDBX"), kdbx("x"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if hits := scanSecrets(one, []string{"x.KDBX"}); len(hits) != 1 {
+		t.Errorf("commit check: %v", hits)
+	}
+}

@@ -1020,5 +1020,15 @@
   "example.org": "example.org",
   "Open in App": "Abrir en la app",
   "Nothing opened? Get the app": "¿No se abre nada? Obtener la aplicación",
-  "Open in Webapp": "Abrir en la webapp"
+  "Open in Webapp": "Abrir en la webapp",
+  "KeePass vault": "Caja fuerte KeePass",
+  "Changed both here and on the server. In KeePassXC, merge this file into the vault (Database, Merge From Database), save, then say it is merged.": "Modificado aquí y en el servidor. En KeePassXC, combine este archivo con la caja fuerte (Base de datos, Combinar desde base de datos), guarde y luego indique que está combinado.",
+  "I have merged them": "Los he combinado",
+  "Open vault": "Abrir la caja fuerte",
+  "Make a KeePass file in KeePassXC, then add it here. Configmagic never asks for its password.": "Cree un archivo KeePass en KeePassXC y añádalo aquí. Configmagic nunca pide su contraseña.",
+  "Add a .kdbx file…": "Añadir un archivo .kdbx…",
+  "Get KeePassXC": "Obtener KeePassXC",
+  "Changed here: Sync sends it to the server.": "Modificado aquí: Sincronizar lo envía al servidor.",
+  "Keep passwords in a KeePass file with this project": "Guardar las contraseñas en un archivo KeePass con este proyecto",
+  "It is shown with the unversioned files on this computer. A project that has one shows it either way.": "Aparece con los archivos sin versión de este equipo. Un proyecto que ya tiene una la muestra de todos modos."
 }

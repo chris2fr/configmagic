@@ -577,11 +577,18 @@ func pullAbout(dir string) {
 }
 
 // SyncDownloads also exchanges the unversioned files, which a plain sync leaves where they are.
-// For each name the newer side wins, a deletion included.
+// For each name the newer side wins, a deletion included: a project's vault is looked at first,
+// and nothing is exchanged when that would lose a copy of it.
 func SyncDownloads(dir string) (string, error) {
+	if err := vaultBeforeSync(dir); err != nil {
+		return "", err
+	}
 	out, err := syncGroup(dir, "sync", "--unversioned")
 	if err == nil && strings.Contains(strings.ToLower(out), "error: not authorized") {
 		return out, errors.New("the server did not allow it: exchanging downloads needs Fossil's right y to send")
+	}
+	if err == nil {
+		err = vaultAfterSync(dir)
 	}
 	return out, err
 }

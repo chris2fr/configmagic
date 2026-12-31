@@ -375,6 +375,8 @@ html.folded #hubtabs { display:none !important; }
 #recentlist .pmark { width:20px; height:20px; vertical-align:-5px; margin-inline-end:6px; } #recentlist .pbadge { width:12px; height:14px; vertical-align:-2px; margin-inline-start:6px; }
 #toolbar { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 1.1rem; }
 #toolbar[hidden] { display:none; }
+.vaultbox { margin:8px 0; }
+.vaultbox[hidden] { display:none; }
 .openapp { display:inline-flex; align-items:center; gap:6px; }
 .catlogo { display:inline-flex; flex-direction:column; align-items:center; line-height:1; }
 .catlogo img { width:22px; height:18px; object-fit:contain; }
@@ -775,6 +777,7 @@ const desktopCalls = {
   browser: (A, p) => A.OpenInBrowser(),
   fossilui: (A, p) => A.OpenFossilUI(p.group),
   remoteui: (A, p) => A.OpenRemoteUI(p.group),
+  vaultstate: (A, p) => A.VaultState(p.group), vaultadd: (A, p) => A.VaultAdd(p.group), vaultopen: (A, p) => A.VaultOpen(p.group), vaultmerged: (A, p) => A.VaultMerged(p.group),
   adminui: (A, p) => A.OpenAdminUI(p.group),
   print: A => A.Print(),
   copytext: (A, p) => A.CopyText(p.text),
@@ -1921,6 +1924,34 @@ function uvChoose(title, lines, choices) {
     d.showModal();
   });
 }
+// The project's vault: a KeePass file among its unversioned files, edited in KeePassXC. Off
+// until turned on in the project's settings; a project that has one shows it. Desktop app only.
+const vaultOn = name => localStorage.getItem('cm_vault_' + name) === '1';
+function vaultBox(group, again) {
+  const box = el('section', { class: 'vaultbox', hidden: true });
+  const act = (what, done) => guard(async () => { const r = await api(what, { group }, true); if (done) done(r); });
+  api('vaultstate', { group }).then(v => {
+    if (!v.has && !vaultOn(group)) return;
+    const row = el('div', { class: 'row' });
+    const parts = [el('h3', { 'aria-level': '2' }, t('KeePass vault'))];
+    if (v.conflict) {
+      parts.push(el('p', { class: 'warn', role: 'alert' }, t('Changed both here and on the server. In KeePassXC, merge this file into the vault (Database, Merge From Database), save, then say it is merged.')),
+        el('p', {}, el('code', {}, v.conflict)));
+      row.append(btn(t('I have merged them'), act('vaultmerged', again)));
+    }
+    if (v.has) row.prepend(btn(t('Open vault'), act('vaultopen'), { class: 'primary', disabled: !v.keepass }));
+    else {
+      parts.push(el('p', { class: 'muted' }, t('Make a KeePass file in KeePassXC, then add it here. Configmagic never asks for its password.')));
+      row.append(btn(t('Add a .kdbx file…'), act('vaultadd', r => { if (r.added !== false) again(); }), { class: 'primary' }));
+    }
+    if (!v.keepass) row.append(btn(t('Get KeePassXC'), () => openURL('https://keepassxc.org/download/')));
+    parts.push(row);
+    if (v.has && v.changed && !v.conflict) parts.push(el('p', { class: 'muted' }, t('Changed here: Sync sends it to the server.')));
+    box.replaceChildren(...parts);
+    box.hidden = false;
+  }).catch(e => { box.replaceChildren(el('p', { class: 'muted' }, trErr(e.message))); box.hidden = false; });
+  return box;
+}
 function uvView(a) {
   const mine = base, here = mine.where, there = here === 'local' ? 'remote' : 'local';
   // two sides to compare: a copy here of a project that also has a server
@@ -2010,6 +2041,7 @@ function uvView(a) {
   }
   order = orderBy('uv', [['name', 'Name'], ['date', 'Last change', newestBy(f => f.date)], ['size', 'Size', (p, q) => q.size - p.size]], 2, fill);
   out.push(order.row, said, list);
+  if (bound && here === 'local' && mine.group) out.splice(1, 0, vaultBox(mine.group, again));
   if (two) ask(there, 'uv', null).then(r => {
     if (mine !== base) return;
     if (r.signin) { said.hidden = false; said.textContent = t('Sign in to the server to compare with it.'); return; }
@@ -2887,6 +2919,9 @@ const select = guard(async (name, keep) => {
     <div class="row"><label for="rf-user">Default user</label><select id="rf-user"></select></div>
     <label for="rf-ignore">Files to ignore</label>
     <div class="row"><input class="grow" id="rf-ignore" placeholder="*.tmp,*.log"><button type="button" id="rf-ignoresave">Save</button></div>
+    ${bound ? `<h2>KeePass vault</h2>
+    <label class="check"><input type="checkbox" id="rf-vault"> Keep passwords in a KeePass file with this project</label>
+    <p class="muted">It is shown with the unversioned files on this computer. A project that has one shows it either way.</p>` : ''}
     <h2>Open folder with</h2>
     <div class="row"><select id="opmode" aria-label="Open folder with"><option value="">Default</option><option value="custom">Custom program</option></select>
       <input id="opcmd" aria-label="Program" placeholder="for example thunar or nautilus --new-window" hidden><button id="opsave">Save</button></div>
@@ -3235,6 +3270,7 @@ async function fileScreen(name) {
   }
   const run = (op, args) => api('work', { group: name, op, body: args }, true);
   const need = id => { const v = $(id).value.trim(); if (!v) { $(id).focus(); throw new Error(t('Give the full path of the file')); } return v; };
+  if ($('rf-vault')) { $('rf-vault').checked = vaultOn(name); $('rf-vault').onchange = () => localStorage.setItem('cm_vault_' + name, $('rf-vault').checked ? '1' : '0'); }
   $('rf-save').onclick = guard(async () => { const r = await run('saveas', { path: need('rf-saveas') }); $('rf-saveas').value = ''; toast(t('Saved') + ' ' + r.path); });
   $('rf-move').onclick = guard(async () => {
     const to = need('rf-moveto');

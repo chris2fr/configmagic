@@ -1020,5 +1020,15 @@
   "example.org": "example.org",
   "Open in App": "Открыть в приложении",
   "Nothing opened? Get the app": "Ничего не открылось? Скачать приложение",
-  "Open in Webapp": "Открыть в веб-приложении"
+  "Open in Webapp": "Открыть в веб-приложении",
+  "KeePass vault": "Хранилище KeePass",
+  "Changed both here and on the server. In KeePassXC, merge this file into the vault (Database, Merge From Database), save, then say it is merged.": "Изменено и здесь, и на сервере. В KeePassXC объедините этот файл с хранилищем (База данных, Объединить из базы), сохраните и отметьте, что объединено.",
+  "I have merged them": "Объединено",
+  "Open vault": "Открыть хранилище",
+  "Make a KeePass file in KeePassXC, then add it here. Configmagic never asks for its password.": "Создайте файл KeePass в KeePassXC и добавьте его здесь. Configmagic никогда не спрашивает его пароль.",
+  "Add a .kdbx file…": "Добавить файл .kdbx…",
+  "Get KeePassXC": "Получить KeePassXC",
+  "Changed here: Sync sends it to the server.": "Изменено здесь: синхронизация отправит его на сервер.",
+  "Keep passwords in a KeePass file with this project": "Хранить пароли в файле KeePass вместе с этим проектом",
+  "It is shown with the unversioned files on this computer. A project that has one shows it either way.": "Оно показано среди неверсионируемых файлов на этом компьютере. Если у проекта оно уже есть, оно показано в любом случае."
 }

@@ -337,6 +337,10 @@ func (a *App) SetPrefs(opener, workRoot, fossilPath, hubDomain string, syncMinut
 // OpenURL opens a link in the default browser. Only Configmagic's own sites, its
 // repository and the administration site set in Settings are allowed; the page cannot open arbitrary addresses.
 func (a *App) OpenURL(u string) error {
+	if u == "https://keepassxc.org/download/" {
+		runtime.BrowserOpenURL(a.ctx, u)
+		return nil
+	}
 	admin, err := core.AdminSite()
 	if err != nil {
 		admin = ""

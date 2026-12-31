@@ -176,5 +176,17 @@
   "the wiki page %s is not valid JSON: correct it first": "la page wiki %s n’est pas du JSON valide : corrigez-la d’abord",
   "the wiki page %s seems to hold a password or key (%s): write where it is kept instead": "la page wiki %s semble contenir un mot de passe ou une clé (%s) : écrivez plutôt où il est gardé",
   "this project has no copy on this computer": "ce projet n’a pas de copie sur cet ordinateur",
-  "the Hub’s own project stays public": "le projet propre au Hub reste public"
+  "the Hub’s own project stays public": "le projet propre au Hub reste public",
+  "the vault was changed both here and on the server: nothing was sent. Open the vault, merge the server's copy into it (Database, Merge From Database), save, then say it is merged": "le coffre a été modifié ici et sur le serveur : rien n’a été envoyé. Ouvrez le coffre, fusionnez-y la copie du serveur (Base de données, Fusionner depuis une base de données), enregistrez, puis indiquez que c’est fait",
+  "the server shows this project's files to anyone: a vault belongs in a private project only, so nothing was sent": "le serveur montre les fichiers de ce projet à n’importe qui : un coffre n’a sa place que dans un projet privé, rien n’a donc été envoyé",
+  "this project has no vault yet": "ce projet n’a pas encore de coffre",
+  "this project has a vault already": "ce projet a déjà un coffre",
+  "that is not a KeePass file Configmagic can take": "ce fichier KeePass ne peut pas être pris par Configmagic",
+  "that is not a KeePass file (.kdbx)": "ce n’est pas un fichier KeePass (.kdbx)",
+  "this project's repository was not found": "le dépôt de ce projet est introuvable",
+  "the server's copy of the vault could not be read, so nothing was sent: check the sign-in and try again": "la copie du coffre sur le serveur n’a pas pu être lue, rien n’a donc été envoyé : vérifiez la connexion et réessayez",
+  "the vault changed while it was being read: try again": "le coffre a changé pendant sa lecture : réessayez",
+  "there is nothing to merge": "il n’y a rien à fusionner",
+  "the vault has not changed since: merge the server's copy in KeePassXC and save first": "le coffre n’a pas changé depuis : fusionnez d’abord la copie du serveur dans KeePassXC et enregistrez",
+  "KeePassXC is not installed: get it from https://keepassxc.org/download/": "KeePassXC n’est pas installé : téléchargez-le sur https://keepassxc.org/download/"
 }

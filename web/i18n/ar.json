@@ -1020,5 +1020,15 @@
   "example.org": "example.org",
   "Open in App": "فتح في التطبيق",
   "Nothing opened? Get the app": "لم يُفتح شيء؟ احصل على التطبيق",
-  "Open in Webapp": "فتح في تطبيق الويب"
+  "Open in Webapp": "فتح في تطبيق الويب",
+  "KeePass vault": "خزنة KeePass",
+  "Changed both here and on the server. In KeePassXC, merge this file into the vault (Database, Merge From Database), save, then say it is merged.": "تغيّر هنا وعلى الخادم. في KeePassXC ادمج هذا الملف في الخزنة (قاعدة البيانات، الدمج من قاعدة بيانات)، ثم احفظ وأشر إلى أنه دُمج.",
+  "I have merged them": "قمت بدمجهما",
+  "Open vault": "فتح الخزنة",
+  "Make a KeePass file in KeePassXC, then add it here. Configmagic never asks for its password.": "أنشئ ملف KeePass في KeePassXC ثم أضفه هنا. لا يطلب Configmagic كلمة مروره أبداً.",
+  "Add a .kdbx file…": "إضافة ملف ‎.kdbx…",
+  "Get KeePassXC": "الحصول على KeePassXC",
+  "Changed here: Sync sends it to the server.": "تغيّر هنا: المزامنة ترسله إلى الخادم.",
+  "Keep passwords in a KeePass file with this project": "حفظ كلمات المرور في ملف KeePass مع هذا المشروع",
+  "It is shown with the unversioned files on this computer. A project that has one shows it either way.": "تظهر مع الملفات غير المحفوظة التاريخ على هذا الحاسوب. والمشروع الذي لديه خزنة يعرضها في كل حال."
 }
