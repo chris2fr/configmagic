@@ -1,0 +1,115 @@
+.TH CONFIGMAGIC 1 "2026-12-31" "Configmagic" "Configmagic manual"
+.SH NAME
+configmagic \- configuration management on Fossil SCM
+.SH SYNOPSIS
+.B configmagic
+.RI [ command " [" arguments ]]
+.SH DESCRIPTION
+One program for the command line, the graphical interface in a browser and the Hub, the server for many projects and many people.
+A project is one Fossil repository: its files with their whole history, a wiki, tickets, a forum and a chat.
+.PP
+With no command, the desktop app opens where it is installed and there is a screen.
+Otherwise a double click opens the interface in the browser, and a terminal shows the list of commands.
+.PP
+Released builds carry their own Fossil and run no other.
+.SH "OPENING IT"
+.TP
+.B webapp \fR[\fB\-\-no\-open\fR] [\fB\-\-port\fR \fIN\fR]
+The graphical interface in your browser, served on this computer only.
+.B gui
+is the same.
+.TP
+.B desktop
+The desktop app, a program of its own
+.RB ( ConfigMagic ).
+.TP
+.B ui
+Fossil's own web interface for the project in this folder.
+.TP
+.B hub \fR[\fIflags\fR]
+Run the server.
+.B configmagic hub \-h
+lists its flags;
+.B configmagic hub \-\-localhost
+tries it on this computer.
+.SH PROJECTS
+.TP
+.B list
+The projects on this computer.
+.TP
+.BI init " project " [ dir ]
+Create a project.
+.B \-\-template
+.IR servers | estate | operations | client | office
+starts it with pages and files,
+.B \-\-lang
+.IR en | fr | ru
+in that language.
+.TP
+.BI clone " url " [ project "] [" dir ]
+Copy a project from a server.
+.TP
+.B example \fR[\fIproject\fR] [\fIdir\fR]
+A project filled with an invented example.
+.TP
+.B inventory \fR[\fB\-\-csv\fR]
+Computers, servers, changes and incidents of the project, what is due first.
+.SH "DAILY WORK"
+In a project's folder:
+.TP
+.BI add " files..."
+Track files.
+.TP
+.B status\fR, \fBdiff\fR, \fBlog
+What changed, the changes, the history.
+.TP
+.BI "commit \-m " message
+Record the changes. Refused when a file looks like it holds a password or key.
+.TP
+.B snapshot \fR[\fImessage\fR]
+The same with a dated message.
+.TP
+.B branch\fR, \fBswitch\fR, \fBmerge\fR, \fBundo\fR, \fBrollback\fR, \fBupdate\fR, \fBrevert
+Branches, and going back.
+.SH "WITH A SERVER"
+.TP
+.B remote \fR[\fIurl\fR]
+Show or set the server.
+.TP
+.B sync\fR, \fBpush\fR, \fBpull
+Exchange with it.
+.TP
+.BR autosync " on|off|check"
+Exchange by itself on each commit.
+.TP
+.BI discover " url"
+Ask a server how to sign in and ask for access.
+.TP
+.B login\fR, \fBlogout\fR, \fBsso
+Sign in through single sign-on, forget it, show what is kept.
+.SH OTHER
+.TP
+.B skin\fR, \fBsettings
+The look of the project's Fossil pages, and Fossil's settings.
+.TP
+.BI fossil " arguments..."
+Run Fossil itself.
+.TP
+.B version\fR, \fBhelp \fR[\fIcommand\fR]
+.SH ENVIRONMENT
+.TP
+.B CONFIGMAGIC_HOME
+Where settings and copies are kept, instead of
+.IR ~/.configmagic .
+.TP
+.B CONFIGMAGIC_FOSSIL
+The Fossil to run, for a build that carries none.
+.SH NAMES
+Called
+.B configmagic\-hub
+or
+.B configmagic\-server
+(a link or a copy), the program behaves as the earlier server programs of those names did.
+.SH "SEE ALSO"
+.BR fossil (1),
+https://www.configmagic.com/

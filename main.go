@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"github.com/chris2fr/configmagic/internal/core"
 	"github.com/chris2fr/configmagic/internal/release"
+	"github.com/chris2fr/configmagic/internal/server"
 	"os"
 	"path/filepath"
 	"sort"
@@ -17,7 +18,9 @@ var version = release.Dev // releases set it with -ldflags "-X main.version=..."
 
 const usage = `configmagic %s: configuration management on Fossil SCM
 
-  gui [--no-open] [--port N]  open the graphical interface in your browser
+  webapp [--no-open] [--port N]  open the graphical interface in your browser (also: gui)
+  desktop                     open the desktop app, where it is installed
+  hub [flags]                 run the server for many projects and people ("hub -h" lists the flags)
   discover <https://host/>    ask a Configmagic server who it is (sign-in, administration, request access)
   login [flags] <https://host/>  log in to a host behind SSO (Keycloak/OIDC)
   logout <host>               forget the SSO login for a host
@@ -113,18 +116,27 @@ func helpFor(cmd string) string {
 
 func main() {
 	args := os.Args[1:]
+	if code, was := asNamed(os.Args[0], args); was {
+		os.Exit(code)
+	}
 	if len(args) == 0 {
 		noArguments(func() { fmt.Printf(usage, version); fmt.Print(startHint) })
 		return
 	}
 	cmd, rest := args[0], args[1:]
 	switch cmd {
-	case "gui", "sync", "push", "pull", "clone", "autosync":
+	case "gui", "webapp", "sync", "push", "pull", "clone", "autosync":
 		core.UpgradeHub()
 	}
 	switch cmd {
-	case "gui":
+	case "webapp", "gui":
 		runGUI(rest)
+	case "desktop":
+		if err := openDesktop(rest); err != nil {
+			die(err)
+		}
+	case "hub":
+		os.Exit(server.HubMain(version, rest, os.Stdout, os.Stderr))
 	case "skin":
 		runSkin(rest)
 	case "serve-admin":

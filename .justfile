@@ -13,9 +13,9 @@ default:
 # The Fossil every build carries and every test should use.
 fossil_version := "2.28"
 
-# Build the command-line program and the server program (static, no CGO), Fossil inside, into ./configmagic and ./configmagic-server.
+# Build the one program (command line, webapp and Hub; static, no CGO), Fossil inside, into ./configmagic.
 build:
-    sh scripts/with-fossil.sh {{fossil_version}} sh -c 'CGO_ENABLED=0 go build -tags "$BUNDLE_TAG" -ldflags "{{ldflags}}" -o configmagic . && CGO_ENABLED=0 go build -tags "$BUNDLE_TAG" -ldflags "{{ldflags}}" -o configmagic-server ./cmd/configmagic-server'
+    sh scripts/with-fossil.sh {{fossil_version}} sh -c 'CGO_ENABLED=0 go build -tags "$BUNDLE_TAG" -ldflags "{{ldflags}}" -o configmagic .'
 
 # Run the tests (needs fossil on the PATH, otherwise the Fossil tests are skipped).
 test:

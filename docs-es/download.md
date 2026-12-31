@@ -100,7 +100,7 @@ install -Dm755 configmagic-linux-amd64 ~/.local/bin/configmagic
 configmagic version
 ```
 
-Si `configmagic version` dice que la orden no se encuentra, compruebe que `~/.local/bin` está en su `PATH` y que el nombre del archivo es exactamente `configmagic`. El programa servidor, `configmagic-server-linux-amd64`, es para servidores, no para su ordenador (vea [configmagic-server](admin/server.md)).
+Si `configmagic version` dice que la orden no se encuentra, compruebe que `~/.local/bin` está en su `PATH` y que el nombre del archivo es exactamente `configmagic`. El mismo programa es también el servidor: `configmagic hub` (vea [el servidor](admin/server.md)).
 
 La aplicación de Linux necesita WebKitGTK 4.1 (Ubuntu 24.04 o posterior, Fedora, Arch). Para compilarla usted, vea [Compilar y publicar](build.md).
 

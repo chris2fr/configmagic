@@ -13,6 +13,10 @@ Configmagic has four main ways to reach a project, and a [VS Code extension](sta
 
 In the table, **Yes** means it does it, **Partly** is explained in the note, and **No** means use another part. The [command line](cli.md) can do everything the Desktop column does, and more.
 
+## New in v0.6.13
+
+- One program: `configmagic webapp`, `configmagic hub`, `configmagic desktop`; with no command it opens the desktop app where it is installed. A manual page (`man configmagic`).
+
 ## New in v0.6.12
 
 - The Hub’s page starts with a dashboard: figures and the recent activity of your projects.

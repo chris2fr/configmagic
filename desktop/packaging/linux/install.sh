@@ -48,6 +48,9 @@ cli="$here/configmagic"
 [ -f "$cli" ] || cli="$here/../../../configmagic"
 if [ -f "$cli" ]; then install -Dm755 "$cli" "$PREFIX/bin/configmagic"
 else echo "Note: the command line program 'configmagic' was not found next to install.sh; get it from the release page (configmagic-linux-amd64) or run 'just build'." >&2; fi
+# the manual page: the release folder has it; a source checkout keeps it in docs/man
+man="$here/configmagic.1"; [ -f "$man" ] || man="$here/../../../docs/man/configmagic.1"
+[ -f "$man" ] && install -Dm644 "$man" "$PREFIX/share/man/man1/configmagic.1"
 install -Dm644 "$here/configmagic.svg" "$PREFIX/share/icons/hicolor/scalable/apps/configmagic.svg"
 # A bitmap too, for launchers and panels that do not read SVG (the release folder has it; a source checkout has it in desktop/build).
 png="$here/configmagic.png"; [ -f "$png" ] || png="$here/../../build/appicon.png"
@@ -71,4 +74,4 @@ echo "Installed to $PREFIX. Look for Configmagic in your application menu."
 command -v xdg-icon-resource >/dev/null && xdg-icon-resource forceupdate 2>/dev/null || true
 echo "If the old icon still shows, sign out and in again, or run: gtk-update-icon-cache -f -t $PREFIX/share/icons/hicolor"
 undo="rm"; [ "$(id -u)" = 0 ] && undo="sudo rm" # root installed it, so root removes it
-echo "Remove with: $undo $PREFIX/bin/ConfigMagic $PREFIX/bin/configmagic $PREFIX/share/applications/ConfigMagic.desktop $PREFIX/share/icons/hicolor/scalable/apps/configmagic.svg $PREFIX/share/icons/hicolor/512x512/apps/configmagic.png"
+echo "Remove with: $undo $PREFIX/bin/ConfigMagic $PREFIX/bin/configmagic $PREFIX/share/man/man1/configmagic.1 $PREFIX/share/applications/ConfigMagic.desktop $PREFIX/share/icons/hicolor/scalable/apps/configmagic.svg $PREFIX/share/icons/hicolor/512x512/apps/configmagic.png"

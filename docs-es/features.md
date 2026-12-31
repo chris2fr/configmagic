@@ -13,6 +13,10 @@ Configmagic tiene cuatro maneras principales de llegar a un proyecto, y una [ext
 
 En las tablas, **Sí** significa que lo hace, **En parte** se explica en la nota y **No** significa que use otra parte. La [línea de órdenes](cli.md) hace todo lo de la columna Escritorio y más.
 
+## Nuevo en v0.6.13
+
+- Un solo programa: `configmagic webapp`, `configmagic hub`, `configmagic desktop`; sin orden, abre la aplicación de escritorio donde esté instalada. Una página de manual (`man configmagic`).
+
 ## Nuevo en v0.6.12
 
 - La página del Hub empieza con un panel: cifras y actividad reciente de sus proyectos.

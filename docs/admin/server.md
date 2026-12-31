@@ -2,7 +2,7 @@
 
 `configmagic-server` is the server side of Configmagic in one program: the administration site, the creation of Fossil accounts from the allowed lists, the "ask for access" page and the host list for a sign-in gate. It also signs people in by itself when no proxy does it for them. It is the program that `configmagic serve-admin` grows into: the old command keeps working unchanged.
 
-> **Where it stands.** Built and tested here (Go tests, a fake OpenID provider, real Fossil 2.28), **not yet run on a production server**. It is in the release downloads from v0.1.13 as `configmagic-server-<system>-<architecture>` (Linux, macOS and Windows, with Fossil bundled where the command line program has it); or build it with `make build` (or `just build`), which produces `./configmagic-server` next to `./configmagic`. Still to come: TLS and host names in the front door, the apps reading discovery, and servers that share settings. The design, with the reasons and the open decisions, is in `design/configmagic-server.md` in the repository.
+> **Where it stands.** Built and tested here (Go tests, a fake OpenID provider, real Fossil 2.28), **not yet run on a production server**. Since v0.6.13 it is inside the one program: `configmagic hub` (and `configmagic hub <command>` for what is written below as `configmagic-server <command>`). Called `configmagic-server` or `configmagic-hub`, by a link or a copy, the program behaves as those did. Still to come: TLS and host names in the front door, the apps reading discovery, and servers that share settings. The design, with the reasons and the open decisions, is in `design/configmagic-server.md` in the repository.
 
 ## What it is for
 
@@ -24,7 +24,7 @@ A service that stops or fails stops the whole program (so the service manager re
 
 ```sh
 make build                                  # builds ./configmagic and ./configmagic-server
-                                            # (or download configmagic-server-linux-amd64 and so on)
+                                            # (or download configmagic-<system>-<architecture> and name it configmagic-server)
 ./configmagic-server check --repos /var/fossil --emails-dir /etc/configmagic/emails \
     --admins /etc/configmagic/admins.txt
 ./configmagic-server run   --repos /var/fossil --emails-dir /etc/configmagic/emails \

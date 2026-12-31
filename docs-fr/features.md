@@ -13,6 +13,10 @@ Configmagic a quatre façons principales d'atteindre un projet, et une [extensio
 
 Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqué dans la case, et **Non** veut dire qu'il faut une autre partie. La [ligne de commande](cli.md) sait tout faire ce que fait la colonne Bureau, et plus.
 
+## Nouveau dans la v0.6.13
+
+- Un seul programme : `configmagic webapp`, `configmagic hub`, `configmagic desktop` ; sans commande, il ouvre l’application de bureau là où elle est installée. Une page de manuel (`man configmagic`).
+
 ## Nouveau dans la v0.6.12
 
 - La page du Hub commence par un tableau de bord : des chiffres et l’activité récente de vos projets.
