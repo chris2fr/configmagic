@@ -673,7 +673,8 @@ class RepoScreen(
     private fun Column.vaultButton() {
         val vault = ProjectVault(activity.filesDir, api, project, server)
         val here = Column(activity)
-        put(here)
+        here.setPadding(0, 0, 0, 0)
+        addView(here)
         fun paint() {
             here.removeAllViews()
             val said = here.text("")

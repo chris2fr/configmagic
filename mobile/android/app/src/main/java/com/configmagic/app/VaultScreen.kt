@@ -107,7 +107,7 @@ class VaultScreen(
         }
     }
 
-    private fun unlock() = screen {
+    private fun unlock(): Unit = screen {
         val pw = field(R.string.vault_master, "", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
         text(s(R.string.vault_master_note), true)
         val said = text("")
@@ -118,18 +118,19 @@ class VaultScreen(
         }
     }
 
-    private fun back() = screen {
+    private fun back(): Unit = screen {
         val said = text("")
         val pw = password
         away(said, { VaultFile.list(load(), pw) }) { list(it) }
     }
 
-    private fun list(items: List<VaultFile.Item>) = screen {
+    private fun list(items: List<VaultFile.Item>): Unit = screen {
         button(R.string.vault_new, true) { edit(VaultFile.Item("", "", "", "", "", false)) }
         val seek = field(R.string.vault_search)
         val found = Column(activity)
         val said = text("")
-        put(found)
+        found.setPadding(0, 0, 0, 0)
+        addView(found)
         fun paint() {
             found.removeAllViews()
             val q = seek.text.toString().lowercase()
@@ -153,7 +154,7 @@ class VaultScreen(
         paint()
     }
 
-    private fun edit(x: VaultFile.Item) = screen {
+    private fun edit(x: VaultFile.Item): Unit = screen {
         val hidden = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
         val shown = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
         val name = field(R.string.vault_title, x.title)
