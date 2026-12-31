@@ -20,6 +20,13 @@ HTTP, but cannot open its files.
 - `configmagic fossil ...` uses `fossipher` by itself on these repositories;
   `configmagic fossipher ...` always does, and hands it the key.
 
+- "me" is encrypted by choice: the box is ticked when `fossipher` and a key are there, and can
+  be unticked. An existing "me" keeps the form it has.
+  On the command line: `configmagic init me --plain`.
+- The vault of an encrypted "me" lies inside the repository (table `fx_configmagic_vault`,
+  which no sync carries), not beside it. While in use it is in XDG_RUNTIME_DIR, in memory,
+  until sign-out. Without that folder it stays beside the repository.
+
 ## What it does not protect
 
 - The files of the working folder, which are in the clear.

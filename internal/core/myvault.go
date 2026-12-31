@@ -20,6 +20,9 @@ type Mine struct {
 	Project string `json:"project,omitempty"`
 	Path    string `json:"path,omitempty"`
 	Missing bool   `json:"missing"` // the project or file chosen is not there any more
+	// CanEncrypt: "me" is still to be made and this computer can encrypt it.
+	CanEncrypt bool `json:"canEncrypt,omitempty"`
+	Encrypted  bool `json:"encrypted,omitempty"` // the project chosen is an encrypted one
 }
 
 func myVaultFile() string { return filepath.Join(HomeDir(), "myvault.json") }
@@ -49,17 +52,23 @@ func MyVault() Mine {
 	case "project":
 		_, err := GroupDir(m.Project)
 		m.Missing = err != nil
+		m.Encrypted = m.Project == MyProject && fileExists(sealedMe())
 	case "file":
 		_, err := os.Stat(m.Path)
 		m.Missing = err != nil
+	default:
+		_, err := GroupDir(MyProject)
+		m.CanEncrypt = err != nil && canSeal()
 	}
 	return m
 }
 
 // MyVaultInProject makes the project "me" the place of the person's vault, creating it first
-// when there is none.
-func MyVaultInProject() error {
+// when there is none: encrypted where this computer can do it, unless plain is asked for.
+func MyVaultInProject(plain bool) error {
 	if _, err := GroupDir(MyProject); err != nil {
+		plainMe.Store(plain)
+		defer plainMe.Store(false)
 		if _, err := InitGroup(MyProject, DefaultDir(MyProject)); err != nil {
 			return err
 		}

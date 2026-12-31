@@ -584,7 +584,8 @@ func pullAbout(dir string) {
 // SyncDownloads also exchanges the unversioned files, which a plain sync leaves where they are.
 // For each name the newer side wins, a deletion included. A project's vault is looked at first:
 // this only receives it (VaultSend sends it), and nothing is exchanged when a copy would be lost.
-func SyncDownloads(dir string) (string, error) {
+func SyncDownloads(dir string) (_ string, err error) {
+	defer kept(dir, &err)
 	plan, err := vaultBeforeSync(dir)
 	if err != nil {
 		return "", err

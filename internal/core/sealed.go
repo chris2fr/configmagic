@@ -17,6 +17,7 @@ import (
 	"runtime"
 	"strings"
 	"sync"
+	"sync/atomic"
 
 	"github.com/chris2fr/configmagic/internal/fossilbin"
 	"github.com/chris2fr/configmagic/internal/sso"
@@ -24,6 +25,9 @@ import (
 
 // Its own suffix: SEE's *.efossil files are a different format, which this cannot open.
 const sealedSuffix = ".fossipher"
+
+// plainMe is set while a person who chose not to encrypt "me" has it made.
+var plainMe atomic.Bool
 
 // sealedDirs are working folders of encrypted repositories that are being made, and so are
 // not yet in the registry.
@@ -142,6 +146,20 @@ func MyKey() (string, error) {
 	return sealedKey(false)
 }
 
+// KeepMePlain has a "me" made from here on left unencrypted: the person's choice.
+func KeepMePlain() { plainMe.Store(true) }
+
+// canSeal says whether a "me" made now could be encrypted.
+func canSeal() bool {
+	if fossipherPath() == "" {
+		return false
+	}
+	if _, ok, err := keyFromFile(); ok {
+		return err == nil
+	}
+	return sealedKeys() != nil
+}
+
 // sealedFor says whether this Fossil command concerns an encrypted repository: it names one,
 // or it runs in the working folder of an encrypted "me".
 func sealedFor(dir string, args []string) bool {
@@ -234,7 +252,7 @@ func RunFossipher(dir string, args ...string) (string, error) {
 // which creates its key.
 func newRepository(name string) string {
 	repos := filepath.Join(HomeDir(), "repos")
-	if name == MyProject && fossipherPath() != "" {
+	if name == MyProject && !plainMe.Load() && fossipherPath() != "" {
 		if _, err := sealedKey(true); err == nil {
 			return filepath.Join(repos, name+sealedSuffix)
 		}

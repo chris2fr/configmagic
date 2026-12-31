@@ -68,9 +68,9 @@ func vaultKey(dir string) string {
 // The working copy lies beside the repository files, under the project's name: me.kdbx beside
 // me.fossil, the same on each computer, so that another vault's AutoOpen entry can say
 // {DB_DIR}/work.kdbx. The server's copy lies beside it ("~" is in no project name).
-func vaultFile(dir string) string { return filepath.Join(HomeDir(), "repos", vaultKey(dir)+".kdbx") }
+func vaultFile(dir string) string { return filepath.Join(vaultFolder(dir), vaultKey(dir)+".kdbx") }
 func vaultTheirs(dir string) string {
-	return filepath.Join(HomeDir(), "repos", vaultKey(dir)+"~server.kdbx")
+	return filepath.Join(vaultFolder(dir), vaultKey(dir)+"~server.kdbx")
 }
 func memoFile(dir string) string { return filepath.Join(HomeDir(), "vaults", vaultKey(dir)+".json") }
 
@@ -228,7 +228,8 @@ func workingCopy(dir string) (string, error) {
 
 // VaultAdd makes the KeePass file at from the project's vault. The file at from stays where it
 // is; the vault is edited from now on through Open.
-func VaultAdd(dir, from string) error {
+func VaultAdd(dir, from string) (err error) {
+	defer kept(dir, &err)
 	v, err := VaultState(dir)
 	if err != nil {
 		return err
@@ -433,6 +434,7 @@ func vaultAfterSync(dir string, plan vaultPlan) error {
 // does, and only when the person asks for it. On a Configmagic Hub the Hub's lock is held
 // meanwhile; locked says whether it was.
 func VaultSend(dir string) (locked bool, err error) {
+	defer kept(dir, &err)
 	local, _, m, err := vaultSides(dir)
 	if err != nil {
 		return false, err
@@ -506,7 +508,7 @@ func setAside(path, why string) (string, error) {
 		return "", err
 	}
 	name := strings.TrimSuffix(filepath.Base(path), ".kdbx") + "~" + why + "-" + time.Now().Format("20060102-150405.000") + ".kdbx"
-	to := filepath.Join(HomeDir(), "repos", name)
+	to := filepath.Join(filepath.Dir(path), name)
 	if err := os.MkdirAll(filepath.Dir(to), 0o700); err != nil {
 		return "", err
 	}
@@ -515,13 +517,12 @@ func setAside(path, why string) (string, error) {
 
 // VaultResolve ends a conflict by keeping one copy whole, this computer's or the server's. The
 // other is set aside, and its path returned. Nothing is merged.
-func VaultResolve(dir string, keepMine bool) (string, error) {
+func VaultResolve(dir string, keepMine bool) (aside string, err error) {
+	defer kept(dir, &err)
 	m := readMemo(dir)
 	if m.Conflict == "" {
 		return "", errors.New("there is nothing to choose")
 	}
-	var aside string
-	var err error
 	if keepMine {
 		aside, err = setAside(vaultTheirs(dir), "server")
 	} else {
@@ -544,7 +545,8 @@ func VaultResolve(dir string, keepMine bool) (string, error) {
 
 // VaultImport puts the .kdbx file at from in place of the vault, which is set aside first; its
 // path is returned. A project's imported vault still waits to be sent.
-func VaultImport(r VaultRef, from string) (string, error) {
+func VaultImport(r VaultRef, from string) (_ string, err error) {
+	defer kept(r.Dir, &err)
 	if err := VaultMayChange(r); err != nil {
 		return "", err
 	}

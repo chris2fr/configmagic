@@ -1098,5 +1098,7 @@
   "The other copy is set aside:": "نُحّيت النسخة الأخرى:",
   "Import…": "استيراد…",
   "Replace this vault with a file you choose? The present one is set aside, not deleted.": "هل تستبدل هذه الخزنة بملف تختاره؟ تُنحّى الحالية ولا تُحذف.",
-  "Your own passwords, in a KeePass file with a password only you know.": "كلمات مرورك في ملف KeePass بكلمة مرور لا يعرفها غيرك."
+  "Your own passwords, in a KeePass file with a password only you know.": "كلمات مرورك في ملف KeePass بكلمة مرور لا يعرفها غيرك.",
+  "Encrypt “me” on this computer": "تشفير «me» على هذا الحاسوب",
+  "Its key is kept in this computer’s keychain. Keep a copy of the key, shown by: configmagic my-key": "يُحفظ مفتاحه في سلسلة مفاتيح هذا الحاسوب. احتفظوا بنسخة من المفتاح، يعرضها: configmagic my-key"
 }

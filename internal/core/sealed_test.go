@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/chris2fr/configmagic/internal/kdbx"
 	"github.com/chris2fr/configmagic/internal/sso"
 )
 
@@ -30,6 +31,8 @@ func TestSealedMe(t *testing.T) {
 	}
 	t.Setenv("CONFIGMAGIC_HOME", t.TempDir())
 	t.Setenv("FOSSIL_HOME", t.TempDir())
+	memory := t.TempDir()
+	t.Setenv("XDG_RUNTIME_DIR", memory)
 	oldFiles := keyFiles
 	keyFiles = func() []string { return nil }
 	t.Cleanup(func() { keyFiles = oldFiles })
@@ -103,6 +106,31 @@ func TestSealedMe(t *testing.T) {
 
 	if _, err := SaveRepositoryAs(dir, filepath.Join(t.TempDir(), "copy.fossil")); err == nil {
 		t.Fatal("an encrypted repository was copied to a plain name")
+	}
+
+	// the vault lies inside the repository, and comes back after the memory is emptied
+	if out, err := RunFossil(dir, "uv", "rm", VaultName, "-R", sealedMe()); err != nil {
+		t.Fatalf("uv rm: %v\n%s", err, out)
+	}
+	const master = "a long master password"
+	if err := VaultCreate(dir, master); err != nil {
+		t.Fatal(err)
+	}
+	if beside, _ := filepath.Glob(filepath.Join(HomeDir(), "repos", "*.kdbx")); len(beside) != 0 {
+		t.Fatalf("a vault beside the repository: %v", beside)
+	}
+	if _, err := VaultEntries(VaultRef{Dir: dir}, master); err != nil {
+		t.Fatal(err)
+	}
+	if err := VaultSave(VaultRef{Dir: dir}, kdbx.Entry{Item: kdbx.Item{Title: "one"}, Password: "p"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.RemoveAll(sealedVaultDir(dir)); err != nil {
+		t.Fatal(err)
+	}
+	list, err := VaultEntries(VaultRef{Dir: dir}, master)
+	if err != nil || len(list) != 1 || list[0].Title != "one" {
+		t.Fatalf("after emptying the memory: %v %v", list, err)
 	}
 
 	if k, err := MyKey(); err != nil || len(k) != 67 {

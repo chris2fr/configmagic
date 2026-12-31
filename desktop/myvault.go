@@ -9,7 +9,9 @@ import (
 
 func (a *App) MyVault() core.Mine { return core.MyVault() }
 
-func (a *App) MyVaultInProject() (text, error) { return text{"ok": true}, core.MyVaultInProject() }
+func (a *App) MyVaultInProject(plain bool) (text, error) {
+	return text{"ok": true}, core.MyVaultInProject(plain)
+}
 
 func (a *App) MyVaultInFile() (text, error) {
 	path, err := runtime.OpenFileDialog(a.ctx, runtime.OpenDialogOptions{

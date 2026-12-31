@@ -1098,5 +1098,7 @@
   "The other copy is set aside:": "Другая копия отложена:",
   "Import…": "Импорт…",
   "Replace this vault with a file you choose? The present one is set aside, not deleted.": "Заменить это хранилище выбранным файлом? Нынешнее будет отложено, а не удалено.",
-  "Your own passwords, in a KeePass file with a password only you know.": "Ваши пароли в файле KeePass с паролем, который знаете только вы."
+  "Your own passwords, in a KeePass file with a password only you know.": "Ваши пароли в файле KeePass с паролем, который знаете только вы.",
+  "Encrypt “me” on this computer": "Зашифровать «me» на этом компьютере",
+  "Its key is kept in this computer’s keychain. Keep a copy of the key, shown by: configmagic my-key": "Ключ хранится в связке ключей этого компьютера. Сохраните копию ключа, её показывает: configmagic my-key"
 }

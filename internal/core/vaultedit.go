@@ -133,7 +133,8 @@ func VaultEntry(r VaultRef, id string) (kdbx.Entry, error) {
 	return kdbx.Read(path, password, id)
 }
 
-func (r VaultRef) write(do func(path, password string) error) error {
+func (r VaultRef) write(do func(path, password string) error) (err error) {
+	defer kept(r.Dir, &err)
 	if err := VaultMayChange(r); err != nil {
 		return err
 	}
@@ -163,7 +164,8 @@ func VaultRemove(r VaultRef, id string) error {
 
 // VaultCreate makes a new, empty vault for the project in dir. Like any change it reaches a
 // server only through VaultSend.
-func VaultCreate(dir, password string) error {
+func VaultCreate(dir, password string) (err error) {
+	defer kept(dir, &err)
 	v, err := VaultState(dir)
 	if err != nil {
 		return err

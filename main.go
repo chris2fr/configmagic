@@ -153,6 +153,10 @@ func main() {
 		runServeConsole(rest)
 	case "init":
 		template, lang := "", "en"
+		if len(rest) > 0 && rest[len(rest)-1] == "--plain" { // "me" not encrypted
+			core.KeepMePlain()
+			rest = rest[:len(rest)-1]
+		}
 		for len(rest) > 1 && (rest[len(rest)-2] == "--template" || rest[len(rest)-2] == "--lang") {
 			if rest[len(rest)-2] == "--template" {
 				template = rest[len(rest)-1]

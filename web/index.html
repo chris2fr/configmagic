@@ -783,7 +783,7 @@ const desktopCalls = {
   vaultstate: (A, p) => A.VaultState(p.group), vaultadd: (A, p) => A.VaultAdd(p.group), vaultresolve: (A, p) => A.VaultResolve(p.group, p.mine), vaultimport: (A, p) => A.VaultImport(p.group), vaultsend: (A, p) => A.VaultSend(p.group), vaultcreate: (A, p) => A.VaultCreate(p.group, p.password),
   vaultentries: (A, p) => A.VaultEntries(p.group, p.password || ''), vaultentry: (A, p) => A.VaultEntry(p.group, p.id), vaultsave: (A, p) => A.VaultSave(p.group, p.entry), vaultremove: (A, p) => A.VaultRemove(p.group, p.id), vaultlock: (A, p) => A.VaultLockNow(p.group),
   vaultwritestate: (A, p) => A.VaultWriteState(p.group), vaultwrite: (A, p) => A.VaultWriteStart(p.group, p.password), vaultwritestop: (A, p) => A.VaultWriteStop(p.group), vaultcopy: (A, p) => A.VaultSaveCopy(p.group),
-  myvault: A => A.MyVault(), myvaultproject: A => A.MyVaultInProject(), myvaultfile: A => A.MyVaultInFile(), myvaultforget: A => A.MyVaultForget(),
+  myvault: A => A.MyVault(), myvaultproject: (A, p) => A.MyVaultInProject(!!p.plain), myvaultfile: A => A.MyVaultInFile(), myvaultforget: A => A.MyVaultForget(),
   mykeys: A => A.MyKeys(), keypublish: A => A.PublishDeviceKey(), keyremove: (A, p) => A.UnpublishKey(p.id),
   adminui: (A, p) => A.OpenAdminUI(p.group),
   print: A => A.Print(),
@@ -2150,9 +2150,14 @@ async function myVault(box) {
   const parts = [el('h3', { 'aria-level': '2' }, t('My vault')),
     el('p', { class: 'muted' }, t('Your own passwords, in a KeePass file with a password only you know.'))];
   if (!m.kind) {
-    row.append(btn(t('Use my project “me”'), act('myvaultproject'), { class: 'primary' }), btn(t('Choose a .kdbx file…'), act('myvaultfile')));
+    // encrypted unless the person says otherwise, where this computer can do it
+    const enc = el('input', { type: 'checkbox' });
+    enc.checked = true;
+    if (m.canEncrypt) parts.push(el('label', {}, enc, ' ' + t('Encrypt “me” on this computer')),
+      el('p', { class: 'muted' }, t('Its key is kept in this computer’s keychain. Keep a copy of the key, shown by: configmagic my-key')));
+    row.append(btn(t('Use my project “me”'), guard(async () => { await api('myvaultproject', { plain: m.canEncrypt && !enc.checked }, true); again(); }), { class: 'primary' }), btn(t('Choose a .kdbx file…'), act('myvaultfile')));
   } else {
-    parts.push(el('p', {}, el('code', {}, m.kind === 'project' ? m.project + '.fossil' : m.path)));
+    parts.push(el('p', {}, el('code', {}, m.kind === 'project' ? m.project + (m.encrypted ? '.fossipher' : '.fossil') : m.path)));
     if (m.missing) parts.push(el('p', { class: 'warn' }, t('It is not there any more.')));
     else if (m.kind === 'project') parts.push(vaultBox(m.project, again, true));
     else row.append(btn(t('Open here'), () => vaultEditor('', again), { class: 'primary' }), ...portButtons('', { shared: false }, again));
