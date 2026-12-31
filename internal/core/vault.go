@@ -14,9 +14,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
-	"os/exec"
 	"path/filepath"
-	"runtime"
 	"strings"
 	"time"
 )
@@ -27,7 +25,7 @@ const VaultName = "vault.kdbx"
 const vaultMax = 16 << 20
 
 var (
-	errVaultConflict = errors.New("the vault was changed both here and on the server: nothing was sent. Open the vault, merge the server's copy into it (Database, Merge From Database), save, then say it is merged")
+	errVaultConflict = errors.New("the vault was changed both here and on the server: nothing was sent. Choose which copy to keep; the other one is set aside")
 	errVaultPublic   = errors.New("the server shows this project's files to anyone: a vault belongs in a private project only, so nothing was sent")
 )
 
@@ -35,8 +33,7 @@ var (
 type Vault struct {
 	Has      bool   `json:"has"`
 	Changed  bool   `json:"changed"`        // changed here since it was last exchanged with the server
-	Conflict string `json:"conflict"`       // the server's copy, to merge in KeePassXC ("" for none)
-	KeePass  bool   `json:"keepass"`        // KeePassXC is installed
+	Conflict string `json:"conflict"`       // the server's copy, waiting for a choice ("" for none)
 	Server   bool   `json:"server"`         // the project has a server
 	Path     string `json:"path,omitempty"` // the working copy
 	At       string `json:"at,omitempty"`   // the server's host, for saying where a send goes
@@ -44,7 +41,7 @@ type Vault struct {
 
 type vaultMemo struct {
 	Base     string `json:"base"`     // the content last agreed with the server
-	Conflict string `json:"conflict"` // the server's content waiting to be merged
+	Conflict string `json:"conflict"` // the server's content waiting for a choice
 	Before   string `json:"before"`   // what the working copy held when the conflict was found
 }
 
@@ -70,7 +67,7 @@ func vaultKey(dir string) string {
 
 // The working copy lies beside the repository files, under the project's name: me.kdbx beside
 // me.fossil, the same on each computer, so that another vault's AutoOpen entry can say
-// {DB_DIR}/work.kdbx. The server's copy to merge lies beside it ("~" is in no project name).
+// {DB_DIR}/work.kdbx. The server's copy lies beside it ("~" is in no project name).
 func vaultFile(dir string) string { return filepath.Join(HomeDir(), "repos", vaultKey(dir)+".kdbx") }
 func vaultTheirs(dir string) string {
 	return filepath.Join(HomeDir(), "repos", vaultKey(dir)+"~server.kdbx")
@@ -181,7 +178,7 @@ func VaultState(dir string) (Vault, error) {
 		return Vault{}, err
 	}
 	remote, _ := RunFossil(dir, "remote")
-	v := Vault{Has: local != "", KeePass: keePassXC() != "", Server: isWebRemote(remote)}
+	v := Vault{Has: local != "", Server: isWebRemote(remote)}
 	v.Changed = v.Has && v.Server && editedHere(dir, local, m)
 	if u, err := url.Parse(strings.TrimSpace(remote)); err == nil && v.Server {
 		v.At = u.Host
@@ -463,7 +460,7 @@ func VaultSend(dir string) (locked bool, err error) {
 		return locked, err
 	}
 	defer os.RemoveAll(tmp)
-	// exactly the content that was looked at, whatever KeePassXC saves meanwhile
+	// exactly the content that was looked at, whatever is saved meanwhile
 	content, err := os.ReadFile(vaultFile(dir))
 	if err != nil {
 		return locked, err
@@ -501,70 +498,83 @@ func VaultSend(dir string) (locked bool, err error) {
 	return locked, writeMemo(dir, vaultMemo{Base: sum})
 }
 
-// VaultMerged is the person saying the server's copy is now in the working one.
-func VaultMerged(dir string) error {
-	m := readMemo(dir)
-	if m.Conflict == "" {
-		return errors.New("there is nothing to merge")
+// setAside keeps a copy of a vault that is about to give way, under a name of its own.
+func setAside(path, why string) (string, error) {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return "", err
 	}
-	if now := sumOf(vaultFile(dir)); now == "" || now == m.Before {
-		return errors.New("the vault has not changed since: merge the server's copy in KeePassXC and save first")
+	name := strings.TrimSuffix(filepath.Base(path), ".kdbx") + "~" + why + "-" + time.Now().Format("20060102-150405.000") + ".kdbx"
+	to := filepath.Join(HomeDir(), "repos", name)
+	if err := os.MkdirAll(filepath.Dir(to), 0o700); err != nil {
+		return "", err
 	}
-	// the server's content is now part of this one, so sending this one loses nothing
-	if err := writeMemo(dir, vaultMemo{Base: m.Conflict}); err != nil {
-		return err
-	}
-	return os.Remove(vaultTheirs(dir))
+	return to, os.WriteFile(to, b, 0o600)
 }
 
-// keePassXC is the KeePassXC on this computer, "" when there is none.
-func keePassXC() string {
-	if p := os.Getenv("CONFIGMAGIC_KEEPASSXC"); p != "" {
-		return p
+// VaultResolve ends a conflict by keeping one copy whole, this computer's or the server's. The
+// other is set aside, and its path returned. Nothing is merged.
+func VaultResolve(dir string, keepMine bool) (string, error) {
+	m := readMemo(dir)
+	if m.Conflict == "" {
+		return "", errors.New("there is nothing to choose")
 	}
-	if p, err := exec.LookPath("keepassxc"); err == nil {
-		return p
-	}
-	var places []string
-	switch runtime.GOOS {
-	case "darwin":
-		places = []string{"/Applications/KeePassXC.app/Contents/MacOS/KeePassXC"}
-		if home, err := os.UserHomeDir(); err == nil {
-			places = append(places, filepath.Join(home, places[0]))
-		}
-	case "windows":
-		for _, v := range []string{"ProgramFiles", "ProgramFiles(x86)", "LocalAppData"} {
-			if d := os.Getenv(v); d != "" {
-				places = append(places, filepath.Join(d, "KeePassXC", "KeePassXC.exe"))
+	var aside string
+	var err error
+	if keepMine {
+		aside, err = setAside(vaultTheirs(dir), "server")
+	} else {
+		if aside, err = setAside(vaultFile(dir), "mine"); err == nil {
+			var theirs []byte
+			if theirs, err = os.ReadFile(vaultTheirs(dir)); err == nil {
+				err = os.WriteFile(vaultFile(dir), theirs, 0o600)
 			}
 		}
 	}
-	for _, p := range places {
-		if info, err := os.Stat(p); err == nil && !info.IsDir() {
-			return p
-		}
+	if err != nil {
+		return "", err
 	}
-	return ""
+	// the server's content has been dealt with: it is what the next exchange starts from
+	if err := writeMemo(dir, vaultMemo{Base: m.Conflict}); err != nil {
+		return "", err
+	}
+	return aside, os.Remove(vaultTheirs(dir))
 }
 
-// VaultOpen starts KeePassXC on the working copy.
-func VaultOpen(dir string) error {
-	program := keePassXC()
-	if program == "" {
-		return errors.New("KeePassXC is not installed: get it from https://keepassxc.org/download/")
+// VaultImport puts the .kdbx file at from in place of the vault, which is set aside first; its
+// path is returned. A project's imported vault still waits to be sent.
+func VaultImport(r VaultRef, from string) (string, error) {
+	if err := VaultMayChange(r); err != nil {
+		return "", err
 	}
-	// with a merge waiting, the working copy is left as it is
-	file := vaultFile(dir)
-	if readMemo(dir).Conflict == "" {
-		var err error
-		if file, err = workingCopy(dir); err != nil {
-			return err
-		}
+	info, err := os.Stat(from)
+	if err != nil {
+		return "", err
 	}
-	cmd := exec.Command(program, file)
-	if err := cmd.Start(); err != nil {
-		return err
+	if info.Size() > vaultMax {
+		return "", errors.New("that file is too large for a vault")
 	}
-	go func() { _ = cmd.Wait() }()
-	return nil
+	b, err := os.ReadFile(from)
+	if err != nil {
+		return "", err
+	}
+	if !isKdbx(b) {
+		return "", errors.New("that is not a KeePass file (.kdbx)")
+	}
+	path, err := r.file(true)
+	if err != nil {
+		return "", err
+	}
+	aside, err := setAside(path, "before-import")
+	if err != nil {
+		return "", err
+	}
+	if err := os.WriteFile(path, b, 0o600); err != nil {
+		return "", err
+	}
+	// its password may be another: it is asked for again
+	sessionMu.Lock()
+	defer sessionMu.Unlock()
+	delete(sessions, path)
+	return aside, nil
 }

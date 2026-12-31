@@ -8,7 +8,6 @@ import (
 	"encoding/json"
 	"errors"
 	"os"
-	"os/exec"
 	"path/filepath"
 )
 
@@ -21,7 +20,6 @@ type Mine struct {
 	Project string `json:"project,omitempty"`
 	Path    string `json:"path,omitempty"`
 	Missing bool   `json:"missing"` // the project or file chosen is not there any more
-	KeePass bool   `json:"keepass"`
 }
 
 func myVaultFile() string { return filepath.Join(HomeDir(), "myvault.json") }
@@ -47,7 +45,6 @@ func writeMine(m Mine) error {
 // MyVault says what the person's vault is.
 func MyVault() Mine {
 	m := readMine()
-	m.KeePass = keePassXC() != ""
 	switch m.Kind {
 	case "project":
 		_, err := GroupDir(m.Project)
@@ -90,28 +87,3 @@ func MyVaultInFile(path string) error {
 
 // MyVaultForget stops using what was chosen; no file and no project is removed.
 func MyVaultForget() error { return writeMine(Mine{}) }
-
-// MyVaultOpen starts KeePassXC on the person's vault.
-func MyVaultOpen() error {
-	m := readMine()
-	switch m.Kind {
-	case "project":
-		dir, err := GroupDir(m.Project)
-		if err != nil {
-			return err
-		}
-		return VaultOpen(dir)
-	case "file":
-		program := keePassXC()
-		if program == "" {
-			return errors.New("KeePassXC is not installed: get it from https://keepassxc.org/download/")
-		}
-		cmd := exec.Command(program, m.Path)
-		if err := cmd.Start(); err != nil {
-			return err
-		}
-		go func() { _ = cmd.Wait() }()
-		return nil
-	}
-	return errors.New("no vault of your own is chosen yet")
-}

@@ -22,5 +22,4 @@ func (a *App) MyVaultInFile() (text, error) {
 	return text{"ok": true}, core.MyVaultInFile(path)
 }
 
-func (a *App) MyVaultOpen() (text, error)   { return text{"ok": true}, core.MyVaultOpen() }
 func (a *App) MyVaultForget() (text, error) { return text{"ok": true}, core.MyVaultForget() }

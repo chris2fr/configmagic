@@ -1,5 +1,5 @@
 // Package kdbx reads and writes the entries of a KeePass file (.kdbx) in Configmagic's own
-// screens. It does not merge two files: that stays KeePassXC's work.
+// screens. It does not merge two files.
 package kdbx
 
 import (
@@ -287,7 +287,7 @@ func Remove(path, password, id string) error {
 			return errGone
 		}
 		if inBin {
-			return errors.New("it is in the recycle bin already: empty the bin in KeePassXC")
+			return errors.New("it is in the recycle bin already")
 		}
 		e := from.Entries[at]
 		from.Entries = append(from.Entries[:at:at], from.Entries[at+1:]...)

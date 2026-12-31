@@ -37,20 +37,31 @@ func (a *App) VaultAdd(group string) (text, error) {
 	return text{"added": true}, core.VaultAdd(d, from)
 }
 
-func (a *App) VaultOpen(group string) (text, error) {
+// VaultResolve keeps this computer's copy or the server's; the other is set aside.
+func (a *App) VaultResolve(group string, keepMine bool) (map[string]string, error) {
 	r, err := mayChange(group)
 	if err != nil {
 		return nil, err
 	}
-	return text{"ok": true}, core.VaultOpen(r.Dir)
+	aside, err := core.VaultResolve(r.Dir, keepMine)
+	return map[string]string{"aside": aside}, err
 }
 
-func (a *App) VaultMerged(group string) (text, error) {
+// VaultImport replaces the vault with a chosen file; the earlier one is set aside.
+func (a *App) VaultImport(group string) (map[string]string, error) {
 	r, err := mayChange(group)
 	if err != nil {
 		return nil, err
 	}
-	return text{"ok": true}, core.VaultMerged(r.Dir)
+	from, err := runtime.OpenFileDialog(a.ctx, runtime.OpenDialogOptions{
+		Title:   "Choose a KeePass file",
+		Filters: []runtime.FileFilter{{DisplayName: "KeePass (*.kdbx)", Pattern: "*.kdbx"}},
+	})
+	if err != nil || from == "" {
+		return map[string]string{}, err
+	}
+	aside, err := core.VaultImport(r, from)
+	return map[string]string{"aside": aside}, err
 }
 
 // VaultSend replaces the server's vault with the one changed here: asked for by the person.

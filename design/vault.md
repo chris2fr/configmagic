@@ -51,17 +51,19 @@ In the project they need the right to read (`o`) to get the file and Fossil's ri
 
 ## Reading and writing in Configmagic
 
-**Open here** reads and changes entries in Configmagic's own window (`internal/kdbx`, on [gokeepasslib](https://github.com/tobischo/gokeepasslib), MIT). This replaces "Configmagic never asks for its password" for whoever uses it; **Open in KeePassXC** keeps the old way.
+**Open here** reads and changes entries in Configmagic's own window (`internal/kdbx`, on [gokeepasslib](https://github.com/tobischo/gokeepasslib), MIT). This replaces "Configmagic never asks for its password" for whoever uses it.
 
 - The master password stays in the program's memory, is never written, and is forgotten on closing the window, on **Lock** and after five minutes.
 - A change keeps the earlier entry in its history, deleting moves to the recycle bin, the file as written is read back and compared before it replaces the old one, which is kept as `name~before.kdbx`.
-- A project's vault changed this way waits for **Send**, as one changed in KeePassXC does.
+- A project's vault changed this way waits for **Send**, until it is sent.
 - No merging, no key files, and moving an entry to another group is not there.
 - Tried: files made and rewritten both ways export the same from KeePassXC 2.7.6.
 
 **On Android** the same: **Open here** (one's own file, or a project's vault) with Kotpass 0.10.0, the copy of a project's vault kept in the app until **Send**, which takes the Hub's lock. The window is kept out of screenshots; a copied password is marked as secret and cleared after 30 seconds. Making a new vault is not there, and a changed server copy cannot be merged on the phone. The file code is tried on a computer against KeePassXC; the screens not on a phone.
 
 **A project's secrets are read-only.** A project administrator changes them in write mode: the master password, a tick that a copy is kept, ten minutes. Saving, sending, opening in KeePassXC and merging wait for it. The Hub lets only an administrator upload, delete or lock `vault.kdbx`. One's own vault is always writable. Two limits: a person with Fossil's `y` right can still push the file with `fossil` itself, and a key file beside the master password is not supported yet (to come, on desktop and phone). A new vault asks for a master password of 12 characters or more.
+
+**KeePassXC is no longer called.** Configmagic opens vaults itself; **Export** writes a copy, **Import** replaces the vault with a file and sets the earlier one aside. When a vault was changed both here and on the server, one copy is kept and the other set aside; nothing is merged. The sections above that say a merge is done in KeePassXC describe what was built first: a person can still do that with an exported copy, then import the result.
 
 ## Changing the vault on a server
 

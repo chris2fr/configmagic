@@ -153,13 +153,18 @@ func TestVaultSync(t *testing.T) {
 	if b, _ := os.ReadFile(v.Conflict); !strings.HasSuffix(string(b), "one again") {
 		t.Errorf("the server's copy: %q", b)
 	}
-	if err := VaultMerged(two); err == nil {
-		t.Error("said merged without a change")
-	}
-	write(two, "both of them")
-	if err := VaultMerged(two); err != nil {
+	// keeping one's own: the server's copy is set aside, not lost
+	aside, err := VaultResolve(two, true)
+	if err != nil {
 		t.Fatal(err)
 	}
+	if b, _ := os.ReadFile(aside); !strings.HasSuffix(string(b), "one again") {
+		t.Errorf("set aside: %q", b)
+	}
+	if _, err := VaultResolve(two, true); err == nil {
+		t.Error("a choice where there is none")
+	}
+	write(two, "both of them")
 	if err := send(two); err != nil {
 		t.Fatal(err)
 	}

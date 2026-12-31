@@ -32,7 +32,7 @@ var (
 type VaultRef struct{ Dir string }
 
 // file is where the vault is read and written. A project's is its working copy, so that a change
-// made here waits for VaultSend like one made in KeePassXC.
+// made here waits for VaultSend until it is sent.
 func (r VaultRef) file(write bool) (string, error) {
 	dir := r.Dir
 	if dir == "" {
@@ -52,7 +52,7 @@ func (r VaultRef) file(write bool) (string, error) {
 	}
 	if readMemo(dir).Conflict != "" {
 		if write {
-			return "", errors.New("merge the server's copy in KeePassXC first: the vault cannot be changed here until then")
+			return "", errors.New("choose first which copy of the vault to keep: it cannot be changed until then")
 		}
 		return vaultFile(dir), nil
 	}

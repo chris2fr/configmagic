@@ -13,9 +13,6 @@ func TestMyVault(t *testing.T) {
 	if m := MyVault(); m.Kind != "" {
 		t.Fatalf("chosen before choosing: %+v", m)
 	}
-	if err := MyVaultOpen(); err == nil {
-		t.Error("opened nothing")
-	}
 	bad, good := filepath.Join(root, "bad.kdbx"), filepath.Join(root, "mine.kdbx")
 	_ = os.WriteFile(bad, []byte("hello, world"), 0o600)
 	_ = os.WriteFile(good, []byte{0x03, 0xd9, 0xa2, 0x9a, 0x67, 0xfb, 0x4b, 0xb5, 1}, 0o600)
