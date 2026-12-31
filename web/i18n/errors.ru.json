@@ -217,5 +217,6 @@
   "the key file %s does not hold 64 hexadecimal digits": "в файле ключа %s нет 64 шестнадцатеричных цифр",
   "\"me\" is not encrypted on this computer": "«me» на этом компьютере не зашифрован",
   "the program that opens an encrypted repository (scefossil) is not on this computer": "на этом компьютере нет программы, открывающей зашифрованный репозиторий (scefossil)",
-  "scefossil %s: %s": "scefossil %s: %s"
+  "scefossil %s: %s": "scefossil %s: %s",
+  "an encrypted repository cannot be copied or moved yet": "зашифрованный репозиторий пока нельзя копировать или перемещать"
 }

@@ -217,5 +217,6 @@
   "the key file %s does not hold 64 hexadecimal digits": "le fichier de clé %s ne contient pas 64 chiffres hexadécimaux",
   "\"me\" is not encrypted on this computer": "« me » n’est pas chiffré sur cet ordinateur",
   "the program that opens an encrypted repository (scefossil) is not on this computer": "le programme qui ouvre un dépôt chiffré (scefossil) n’est pas sur cet ordinateur",
-  "scefossil %s: %s": "scefossil %s : %s"
+  "scefossil %s: %s": "scefossil %s : %s",
+  "an encrypted repository cannot be copied or moved yet": "un dépôt chiffré ne peut pas encore être copié ni déplacé"
 }

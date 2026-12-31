@@ -286,6 +286,10 @@ func newRepoPath(to string) (string, error) {
 
 // SaveRepositoryAs writes a copy of the repository file; the project keeps using its own.
 func SaveRepositoryAs(dir, to string) (string, error) {
+	// a copy or a move would go to a *.fossil name, which an encrypted file cannot take
+	if sealedFor(dir, nil) {
+		return "", errors.New("an encrypted repository cannot be copied or moved yet")
+	}
 	to, err := newRepoPath(to)
 	if err != nil {
 		return "", err

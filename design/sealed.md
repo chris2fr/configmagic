@@ -29,6 +29,6 @@ HTTP, but cannot open its files.
 
 ## Still to do
 
-Converting an existing `me.fossil`; building for macOS and Windows and shipping the program;
+Converting an existing `me.fossil`; saving a copy of an encrypted one or moving it (refused for now); building for macOS and Windows and shipping the program;
 the Hub (`/u/<id>`), which has no keychain and would use a key file; a key file per person or
 one for the Hub.

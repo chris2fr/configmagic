@@ -2,7 +2,9 @@ package core
 
 import (
 	"bytes"
+	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -55,6 +57,54 @@ func TestSealedMe(t *testing.T) {
 			t.Fatalf("%v: %v\n%s", args, err, out)
 		}
 	}
+	// a vault is exchanged through a copy of the repository, which must open too
+	port, err := localFreePort()
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, env, err := sealedCommand()
+	if err != nil {
+		t.Fatal(err)
+	}
+	// anyone may read, on this test server: what is tried is the copy, not signing in
+	if out, err := RunFossil(dir, "user", "capabilities", "nobody", "go", "-R", sealedMe()); err != nil {
+		t.Fatalf("capabilities: %v\n%s", err, out)
+	}
+	server := exec.Command(scefossilPath(), "server", sealedMe(), "--localhost", "--port", fmt.Sprint(port))
+	server.Env = append(os.Environ(), env...)
+	if err := server.Start(); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = server.Process.Kill() })
+	ended := make(chan struct{})
+	go func() { _ = server.Wait(); close(ended) }()
+	if err := waitListening(port, ended); err != nil {
+		t.Fatal(err)
+	}
+	sent := filepath.Join(t.TempDir(), "v")
+	if err := os.WriteFile(sent, []byte("a vault"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if out, err := RunFossil(dir, "uv", "add", sent, "--as", VaultName, "-R", sealedMe()); err != nil {
+		t.Fatalf("uv add: %v\n%s", err, out)
+	}
+	tmp := t.TempDir()
+	url := fmt.Sprintf("http://127.0.0.1:%d/", port)
+	if out, err := RunFossil(dir, "remote", url, "-R", sealedMe()); err != nil {
+		t.Fatalf("remote: %v\n%s", err, out)
+	}
+	cp, err := serverCopy(dir, url, tmp)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if out, err := RunFossil(tmp, "uv", "cat", VaultName, "-R", cp); err != nil || out != "a vault" {
+		t.Fatalf("copy: %v %q", err, out)
+	}
+
+	if _, err := SaveRepositoryAs(dir, filepath.Join(t.TempDir(), "copy.fossil")); err == nil {
+		t.Fatal("an encrypted repository was copied to a plain name")
+	}
+
 	if k, err := MyKey(); err != nil || len(k) != 67 {
 		t.Fatalf("key: %v", err)
 	}

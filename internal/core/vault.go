@@ -317,7 +317,8 @@ func serverCopy(dir, remote, tmp string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	cp := filepath.Join(tmp, "copy.fossil")
+	// with the repository's own suffix, which is how an encrypted one is known
+	cp := filepath.Join(tmp, "copy"+filepath.Ext(repo))
 	if err := os.WriteFile(cp, b, 0o600); err != nil {
 		return "", err
 	}

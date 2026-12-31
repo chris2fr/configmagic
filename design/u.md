@@ -60,6 +60,16 @@ person's own act, under the Hub's lock, and refused when the Hub's has changed s
 fetched: the rule project vaults already follow. Never `fossil uv sync` on its own, where
 the newer file wins and the other is lost.
 
+**Tried** (2.28, standard Fossil and `scefossil`, the Hub's side encrypted): unversioned
+files go both ways and arrive byte for byte, with a different key on each side.
+
+- Fossil has `uv sync` and `uv revert`; there is no pull or push alone.
+- `uv sync` replaces the older side without asking, which is why it is never run on its own.
+  `uv revert` takes the Hub's copy even when the local one is newer.
+- The person's user in `/u/<id>` needs the right `y`. Without it `uv sync` sends nothing and
+  still ends as if all was well.
+- An ordinary `sync` leaves unversioned files alone.
+
 ## Leaving
 
 The person can download their repository, and delete it from the Hub after confirming; the
@@ -73,9 +83,6 @@ administrator may delete it, by `<id>`, without opening it.
    with two accounts that must not see each other.
 3. Pairing on the desktop.
 4. `me.kdbx` receive and send; then the phone.
-
-Before step 2: check that unversioned files sync correctly between a plain Fossil and
-`scefossil` (only commits have been tried).
 
 ## Decided
 
