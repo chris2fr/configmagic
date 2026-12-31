@@ -451,9 +451,9 @@ func (s *Server) sitePage(w http.ResponseWriter, r *http.Request, c *siteCache, 
 	if email != "" {
 		h.Set("Cache-Control", "no-store") // it names this person's projects
 	}
-	h.Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline' 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+	h.Set("Content-Security-Policy", "default-src 'none'; script-src "+copyHash+"; style-src 'unsafe-inline' 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 	w.WriteHeader(code)
-	page := pagestyle.PageFor(r, shown, title, siteStyle+own+s.hubMenu("/www/", email, shown)+`<article class="site-page">`+body+`</article>`+hub, pagestyle.Account{Email: email, SignIn: "/?signin=1", Offer: langs})
+	page := pagestyle.PageFor(r, shown, title, siteStyle+own+s.hubMenu("/www/", email, shown)+`<article class="site-page">`+body+`</article>`+copyButtons(body)+hub, pagestyle.Account{Email: email, SignIn: "/?signin=1", Offer: langs})
 	// the front page follows its own logic: its text opens with the title, so it has no band. The
 	// other pages have the website's menu in the band, under their title.
 	nav := `<nav class="site-menu">` + menu + `</nav>`
