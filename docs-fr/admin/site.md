@@ -197,7 +197,7 @@ Le site donne à chaque compte l’un des noms de Fossil ; les lettres de Fossil
 Ce que peuvent les développeurs et les lecteurs se règle **dans chaque projet**, sur ses comptes `developer` et `reader`, et change d’un coup pour tout le monde. Quand l’un a encore sa valeur de départ de Fossil, Configmagic le remplit à sa première utilisation, car sinon un projet privé ne donne rien à lire :
 
 - `reader` : `ghjorzpC23`, lire et copier le projet, changer son mot de passe, discuter, lire le forum et y publier (les messages sont d’abord vérifiés) ;
-- `developer` : `fghijkmnoprwc234ubC`, tout ce que peut un lecteur, et aussi déposer des fichiers, écrire des pages de wiki et des tickets, publier sur le forum sans modération, joindre des fichiers et discuter. Retirez `4` pour que les messages soient d’abord vérifiés.
+- `developer` : `fghijkmnoprwc234ubCy`, tout ce que peut un lecteur, et aussi déposer des fichiers, écrire des pages de wiki et des tickets, publier sur le forum sans modération, joindre des fichiers et discuter. Retirez `4` pour que les messages soient d’abord vérifiés. `y` permet aux développeurs de modifier les fichiers non versionnés, qui ne gardent pas d’historique.
 
 Un développeur comprend donc le lecteur, et un modérateur est un développeur qui modère le forum.
 

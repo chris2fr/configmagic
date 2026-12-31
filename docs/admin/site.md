@@ -201,7 +201,7 @@ The site gives each account one of Fossil’s own names; Fossil’s letters are 
 What developers and readers may do is set **in each project**, on its `developer` and `reader` accounts, and changes for everyone at once. Where one still has Fossil’s starting value, Configmagic fills it the first time it is used, because a private project lets nobody read otherwise:
 
 - `reader`: `ghjorzpC23`, read and copy the project, change their own password, chat, read the forum and post to it (posts are checked first);
-- `developer`: `fghijkmnoprwc234ubC`, everything a reader may, and also check in files, write wiki pages and tickets, post to the forum without moderation, attach files and chat. Take away `4` to have forum posts checked first.
+- `developer`: `fghijkmnoprwc234ubCy`, everything a reader may, and also check in files, write wiki pages and tickets, post to the forum without moderation, attach files and chat. Take away `4` to have forum posts checked first. `y` lets developers change unversioned files, which keep no history.
 
 A developer therefore includes the reader, and a moderator is a developer who moderates the forum.
 

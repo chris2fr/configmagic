@@ -199,7 +199,7 @@ El sitio da a cada cuenta uno de los nombres propios de Fossil; las letras de Fo
 Lo que pueden hacer desarrolladores y lectores se fija **en cada proyecto**, en sus cuentas `developer` y `reader`, y cambia para todos a la vez. Donde una aún tiene el valor inicial de Fossil, Configmagic lo rellena la primera vez que se usa, porque de otro modo en un proyecto privado nadie podría leer:
 
 - `reader`: `ghjorzpC23`, leer y copiar el proyecto, cambiar su contraseña, chatear, leer el foro y publicar en él (los mensajes se revisan antes);
-- `developer`: `fghijkmnoprwc234ubC`, todo lo que puede un lector, y además confirmar archivos, escribir páginas wiki y tickets, publicar en el foro sin moderación, adjuntar archivos y chatear. Quite `4` para que los mensajes se revisen antes.
+- `developer`: `fghijkmnoprwc234ubCy`, todo lo que puede un lector, y además confirmar archivos, escribir páginas wiki y tickets, publicar en el foro sin moderación, adjuntar archivos y chatear. Quite `4` para que los mensajes se revisen antes. `y` permite a los desarrolladores modificar los archivos sin versiones, que no guardan historial.
 
 Un desarrollador incluye así al lector, y un moderador es un desarrollador que modera el foro.
 
