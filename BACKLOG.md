@@ -14,6 +14,12 @@ Things noticed and not done yet. Newest first. Delete a line when it is done.
 - **Suggested:** `/hub/` the dashboard, `/p/` the projects (`/p/<name>`, console included), `/f/<name>` Fossil as today (clones point there), `/admin/` to run the Hub, `/g/` only once groups hold members and rights (not also `/o/`), one website only (no `/hub/www/`), and one Hub Admin setting for what `/` shows.
 - **Open:** whether groups or organisations become real things.
 
+## Names of the parts (Chris, 2026-12-31)
+
+`cm-fossil` (the carried Fossil), `cm-cli`, `cm-desktop`, `cm-webapp` (the same screens in a browser on localhost), `cm-hub`, `cm-app` (phone), `cm-vscode`, `cm-extension` (browser).
+
+- **Discussed, not decided:** two programs only (`configmagic`, `configmagic-hub`), retiring `configmagic-server` once flakeops has moved off it; in one project’s screens, a “Configmagic | Fossil” switch with Fossil’s interface framed below the app’s bar.
+
 ## Accessibility
 
 - The website’s own `site.css` (a file of the Hub’s project, not of this repository) puts the accent colour on the numbered `strong` of the story, too faint in some themes.
