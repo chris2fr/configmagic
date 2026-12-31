@@ -1081,5 +1081,6 @@
   "Open here": "Открыть здесь",
   "Open in KeePassXC": "Открыть в KeePassXC",
   "Make a new vault here, or add a KeePass file you have.": "Создайте здесь новое хранилище или добавьте имеющийся файл KeePass.",
-  "New vault…": "Новое хранилище…"
+  "New vault…": "Новое хранилище…",
+  "Passwords": "Пароли"
 }

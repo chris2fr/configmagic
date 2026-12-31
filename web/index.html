@@ -2211,7 +2211,6 @@ function uvView(a) {
   }
   order = orderBy('uv', [['name', 'Name'], ['date', 'Last change', newestBy(f => f.date)], ['size', 'Size', (p, q) => q.size - p.size]], 2, fill);
   out.push(order.row, said, list);
-  if (bound && here === 'local' && mine.group) out.splice(1, 0, vaultBox(mine.group, again));
   if (two) ask(there, 'uv', null).then(r => {
     if (mine !== base) return;
     if (r.signin) { said.hidden = false; said.textContent = t('Sign in to the server to compare with it.'); return; }
@@ -2538,8 +2537,23 @@ const BASE_VIEWS = {
 const onHubPages = () => document.documentElement.classList.contains('hubown');
 const hubChatTab = () => onHubPages() ? `<button role="tab" id="tab-chat" aria-controls="panel-chat" hidden><span>${chatName()}</span><b class="mark" id="mark-chat"></b></button>` : '';
 const hubChatPanel = () => onHubPages() ? '<div class="panel" role="tabpanel" id="panel-chat" aria-labelledby="tab-chat" tabindex="0" hidden><div id="chat-base"></div></div>' : '';
+// The project's vault has a tab of its own on the desktop, when it has one or was asked to
+const passTab = () => bound ? `<button role="tab" id="tab-passwords" aria-controls="panel-passwords" hidden><span>${t('Passwords')}</span></button>` : '';
+const passPanel = () => bound ? '<div class="panel" role="tabpanel" id="panel-passwords" aria-labelledby="tab-passwords" tabindex="0" hidden></div>' : '';
+function passwordsTab() {
+  const group = cur, button = $('tab-passwords'), panel = $('panel-passwords');
+  if (!button) return;
+  const leave = () => { button.hidden = true; if (tab === 'passwords') showTab('changes'); };
+  if (!group) return leave();
+  api('vaultstate', { group }).then(v => {
+    if (cur !== group || !button.isConnected) return;
+    if (!v.has && !vaultOn(group) && !(group === 'me' && localStorage.getItem('cm_keepass') === '1')) return leave();
+    button.hidden = false;
+    panel.replaceChildren(vaultBox(group, passwordsTab, true));
+  }).catch(() => {});
+}
 const chatFor = mine => openChat(mine.group, mine.server, `${chatName()} · ${mine.group || mine.server}`);
-const TABS = ['server', 'changes', 'console', 'chat'];
+const TABS = ['server', 'changes', 'console', 'passwords', 'chat'];
 // The console, a beta feature, is a third tab beside Remote and Local in the desktop, for a
 // person who switched it on in Settings or in a project that did.
 let consoleMine = false; // the person's own switch
@@ -2575,6 +2589,7 @@ function markTab(id, text, label) {
 function wireTabs() {
   const here = TABS.filter(k => $('tab-' + k));
   if (!here.includes(tab)) tab = here[0];
+  passwordsTab();
   here.forEach((k, i) => {
     $('tab-' + k).onclick = () => { showTab(k); if (k === 'changes' && cur && localSection() === 'files') rescan(cur); };
     $('tab-' + k).onkeydown = e => {
@@ -2839,8 +2854,10 @@ function showRemoteOnly({ title, remote, note: said, clone, label, needs, file }
     <div class="tabs" role="tablist" aria-label="${t('Project')}">
       <button role="tab" id="tab-server" aria-controls="panel-server"><span>Remote</span></button>
       <button role="tab" id="tab-changes" aria-controls="panel-changes"><span>Local</span></button>
+      ${passTab()}
       ${hubChatTab()}
     </div>
+    ${passPanel()}
     ${hubChatPanel()}
     <div class="panel" role="tabpanel" id="panel-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
     <p>${esc(said)}</p>
@@ -2990,8 +3007,10 @@ const select = guard(async (name, keep) => {
     <div class="tabs" role="tablist" aria-label="${t('Project')}">
       <button role="tab" id="tab-server" aria-controls="panel-server"><span>Remote</span><b class="mark" id="mark-server"></b></button>
       <button role="tab" id="tab-changes" aria-controls="panel-changes"><span>Local</span></button>
+      ${passTab()}
       ${hubChatTab()}
     </div>
+    ${passPanel()}
     ${hubChatPanel()}
     <div class="panel" role="tabpanel" id="panel-changes" aria-labelledby="tab-changes" tabindex="0" hidden>
     <div id="local-base">${basePanel()}</div>
@@ -3440,7 +3459,7 @@ async function fileScreen(name) {
   }
   const run = (op, args) => api('work', { group: name, op, body: args }, true);
   const need = id => { const v = $(id).value.trim(); if (!v) { $(id).focus(); throw new Error(t('Give the full path of the file')); } return v; };
-  if ($('rf-vault')) { $('rf-vault').closest('label').hidden = !sharedOn() && localStorage.getItem('cm_keepass') !== '1' && !vaultOn(name); $('rf-vault').checked = vaultOn(name); $('rf-vault').onchange = () => localStorage.setItem('cm_vault_' + name, $('rf-vault').checked ? '1' : '0'); }
+  if ($('rf-vault')) { $('rf-vault').closest('label').hidden = !sharedOn() && localStorage.getItem('cm_keepass') !== '1' && !vaultOn(name); $('rf-vault').checked = vaultOn(name); $('rf-vault').onchange = () => { localStorage.setItem('cm_vault_' + name, $('rf-vault').checked ? '1' : '0'); passwordsTab(); } }
   $('rf-save').onclick = guard(async () => { const r = await run('saveas', { path: need('rf-saveas') }); $('rf-saveas').value = ''; toast(t('Saved') + ' ' + r.path); });
   $('rf-move').onclick = guard(async () => {
     const to = need('rf-moveto');

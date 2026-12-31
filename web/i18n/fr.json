@@ -1081,5 +1081,6 @@
   "Open here": "Ouvrir ici",
   "Open in KeePassXC": "Ouvrir dans KeePassXC",
   "Make a new vault here, or add a KeePass file you have.": "Créez ici un nouveau coffre, ou ajoutez un fichier KeePass que vous avez.",
-  "New vault…": "Nouveau coffre…"
+  "New vault…": "Nouveau coffre…",
+  "Passwords": "Mots de passe"
 }
