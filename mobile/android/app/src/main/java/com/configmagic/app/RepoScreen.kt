@@ -629,13 +629,14 @@ class RepoScreen(
             said?.text = s(R.string.download_too_big)
             return@choose
         }
+        val name = plainName(chosen.name)
         fun send() {
-            val body = JSONObject().put("project", project).put("name", chosen.name)
+            val body = JSONObject().put("project", project).put("name", name)
                 .put("data", android.util.Base64.encodeToString(data, android.util.Base64.NO_WRAP))
             say(said, "/api/repo/uv/add", body) { if (stack.last() == page) show() }
         }
-        if (chosen.name !in there) send()
-        else MaterialAlertDialogBuilder(activity).setTitle(chosen.name).setMessage(R.string.download_replace)
+        if (name !in there) send()
+        else MaterialAlertDialogBuilder(activity).setTitle(name).setMessage(R.string.download_replace)
             .setNegativeButton(R.string.adm_cancel, null)
             .setPositiveButton(R.string.adm_ok) { _, _ -> send() }
             .show()

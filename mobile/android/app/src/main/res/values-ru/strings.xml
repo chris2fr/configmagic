@@ -230,10 +230,10 @@
     <string name="update_unreachable">GitHub недоступен.</string>
     <string name="update_otherkey">Новая версия подписана другим ключом, поэтому Android не может установить её поверх этой. Удалите Configmagic, затем установите новую версию со страницы выпуска. Потребуется войти заново.</string>
     <string name="update_page">Открыть страницу выпуска</string>
-    <string name="downloads">Загрузки</string>
+    <string name="downloads">Файлы без версий</string>
     <string name="download_add">Добавить файл</string>
     <string name="download_delete">Удалить файл</string>
-    <string name="download_replace">Загрузка с таким именем уже есть. Заменить?</string>
+    <string name="download_replace">Файл с таким именем уже есть. Заменить его?</string>
     <string name="download_too_big">Слишком большой: не более 20 МБ.</string>
     <string name="log_in_hub">Войти в Hub</string>
     <string name="hub_line">Hub: %s · Изменить</string>

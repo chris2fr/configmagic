@@ -4,6 +4,7 @@ package adminsrv
 // the apps, and the person's projects to open in the browser.
 
 import (
+	"encoding/json"
 	"fmt"
 	"html"
 	"net"
@@ -152,11 +153,11 @@ var footWords = map[string][3]string{
 }
 
 var appWords = map[string]map[string]string{
-	"ar": {"title": "تطبيق Configmagic", "install": "استخدمه على جهازك", "windows": "Windows وLinux: ثبّت تطبيق سطح المكتب.", "android": "Android: نزّل التطبيق واسمح بتثبيته.", "mac": "macOS: برنامج سطر الأوامر، ثم «configmagic gui».", "web": "لا حاجة إلى تثبيت: افتح مشروعًا هنا في المتصفح.", "download": "التنزيل والتعليمات", "yours": "مشاريعك", "remote": "عن بُعد", "local": "محلي", "none": "لا يوجد مشروع متاح لك بعد.", "signin": "سجّل الدخول لفتح مشاريعك", "connect": "اربط التطبيق المثبَّت بهذا الـHub"},
-	"en": {"title": "The Configmagic app", "install": "Use it on your device", "windows": "Windows and Linux: install the desktop app.", "android": "Android: download the app and allow the installation.", "mac": "macOS: the command line program, then “configmagic gui”.", "web": "Nothing to install: open a project here, in the browser.", "download": "Download and instructions", "yours": "Your projects", "remote": "Remote", "local": "Local", "none": "No project is open to you yet.", "signin": "Sign in to open your projects", "connect": "Connect the installed app to this Hub"},
-	"fr": {"title": "L’application Configmagic", "install": "L’utiliser sur votre appareil", "windows": "Windows et Linux : installez l’application de bureau.", "android": "Android : téléchargez l’application et autorisez l’installation.", "mac": "macOS : le programme en ligne de commande, puis « configmagic gui ».", "web": "Rien à installer : ouvrez un projet ici, dans le navigateur.", "download": "Téléchargement et instructions", "yours": "Vos projets", "remote": "Distant", "local": "Local", "none": "Aucun projet ne vous est encore ouvert.", "signin": "Se connecter pour ouvrir vos projets", "connect": "Relier l’application installée à ce Hub"},
-	"es": {"title": "La aplicación Configmagic", "install": "Úsela en su dispositivo", "windows": "Windows y Linux: instale la aplicación de escritorio.", "android": "Android: descargue la aplicación y permita la instalación.", "mac": "macOS: el programa de línea de órdenes y luego «configmagic gui».", "web": "Nada que instalar: abra un proyecto aquí, en el navegador.", "download": "Descarga e instrucciones", "yours": "Sus proyectos", "remote": "Remoto", "local": "Local", "none": "Todavía no tiene ningún proyecto abierto.", "signin": "Inicie sesión para abrir sus proyectos", "connect": "Conectar la aplicación instalada a este Hub"},
-	"ru": {"title": "Приложение Configmagic", "install": "Как использовать на вашем устройстве", "windows": "Windows и Linux: установите настольное приложение.", "android": "Android: скачайте приложение и разрешите установку.", "mac": "macOS: программа командной строки, затем «configmagic gui».", "web": "Ничего устанавливать не нужно: откройте проект здесь, в браузере.", "download": "Загрузка и инструкции", "yours": "Ваши проекты", "remote": "Удалённый", "local": "Локальный", "none": "Пока вам не открыт ни один проект.", "signin": "Войдите, чтобы открыть свои проекты", "connect": "Подключить установленное приложение к этому Hub"},
+	"ar": {"title": "تطبيق Configmagic", "install": "استخدمه على جهازك", "windows": "Windows وLinux: ثبّت تطبيق سطح المكتب.", "android": "Android: نزّل التطبيق واسمح بتثبيته.", "mac": "macOS: برنامج سطر الأوامر، ثم «configmagic gui».", "web": "لا حاجة إلى تثبيت: افتح مشروعًا هنا في المتصفح.", "download": "التنزيل والتعليمات", "yours": "مشاريعك", "remote": "عن بُعد", "local": "فتح في التطبيق", "none": "لا يوجد مشروع متاح لك بعد.", "signin": "سجّل الدخول لفتح مشاريعك", "connect": "اربط التطبيق المثبَّت بهذا الـHub"},
+	"en": {"title": "The Configmagic app", "install": "Use it on your device", "windows": "Windows and Linux: install the desktop app.", "android": "Android: download the app and allow the installation.", "mac": "macOS: the command line program, then “configmagic gui”.", "web": "Nothing to install: open a project here, in the browser.", "download": "Download and instructions", "yours": "Your projects", "remote": "Remote", "local": "Open in the app", "none": "No project is open to you yet.", "signin": "Sign in to open your projects", "connect": "Connect the installed app to this Hub"},
+	"fr": {"title": "L’application Configmagic", "install": "L’utiliser sur votre appareil", "windows": "Windows et Linux : installez l’application de bureau.", "android": "Android : téléchargez l’application et autorisez l’installation.", "mac": "macOS : le programme en ligne de commande, puis « configmagic gui ».", "web": "Rien à installer : ouvrez un projet ici, dans le navigateur.", "download": "Téléchargement et instructions", "yours": "Vos projets", "remote": "Distant", "local": "Ouvrir dans l’application", "none": "Aucun projet ne vous est encore ouvert.", "signin": "Se connecter pour ouvrir vos projets", "connect": "Relier l’application installée à ce Hub"},
+	"es": {"title": "La aplicación Configmagic", "install": "Úsela en su dispositivo", "windows": "Windows y Linux: instale la aplicación de escritorio.", "android": "Android: descargue la aplicación y permita la instalación.", "mac": "macOS: el programa de línea de órdenes y luego «configmagic gui».", "web": "Nada que instalar: abra un proyecto aquí, en el navegador.", "download": "Descarga e instrucciones", "yours": "Sus proyectos", "remote": "Remoto", "local": "Abrir en la aplicación", "none": "Todavía no tiene ningún proyecto abierto.", "signin": "Inicie sesión para abrir sus proyectos", "connect": "Conectar la aplicación instalada a este Hub"},
+	"ru": {"title": "Приложение Configmagic", "install": "Как использовать на вашем устройстве", "windows": "Windows и Linux: установите настольное приложение.", "android": "Android: скачайте приложение и разрешите установку.", "mac": "macOS: программа командной строки, затем «configmagic gui».", "web": "Ничего устанавливать не нужно: откройте проект здесь, в браузере.", "download": "Загрузка и инструкции", "yours": "Ваши проекты", "remote": "Удалённый", "local": "Открыть в приложении", "none": "Пока вам не открыт ни один проект.", "signin": "Войдите, чтобы открыть свои проекты", "connect": "Подключить установленное приложение к этому Hub"},
 }
 
 // hubWords: the Hub's title, naming where it is, and what it is for
@@ -213,11 +214,7 @@ func (s *Server) appLanding(w http.ResponseWriter, r *http.Request, asked string
 	if t == nil {
 		t = appWords["en"]
 	}
-	site := lang
-	if site != "fr" && site != "es" {
-		site = "en"
-	}
-	download := "https://www.configmagic.com/" + site + "/download/"
+	download := s.downloadPage(lang)
 	var b strings.Builder
 	b.WriteString(s.hubMenu("/hub/p/", email, lang))
 	rememberLayout(w, r)
@@ -285,7 +282,8 @@ func (s *Server) yourProjects(r *http.Request, lang, email string, signed bool, 
 		item := func(e DirectoryEntry, team string) {
 			name := s.urlName(e.Name)
 			path := (&url.URL{Path: name}).EscapedPath()
-			b.WriteString(`<li><b>` + html.EscapeString(name) + `</b> · <a href="/p/` + path + `" target="_blank" rel="noopener">` + t["remote"] + `</a>` +
+			// the whole card opens the project, in this tab; the other links stand above it
+			b.WriteString(`<li class="pcard"><b><a href="/p/` + path + `">` + html.EscapeString(name) + `</a></b>` +
 				// the installed app: the project's copy on this computer, cloned if there is none yet
 				` · <a href="configmagic://` + html.EscapeString(host+"/f/"+path) + `">` + t["local"] + `</a>`)
 			if (e.Role == "contributor" || e.Role == "administrator") && s.consoleWanted(r, e.Name) {
@@ -374,6 +372,9 @@ func (s *Server) yourProjects(r *http.Request, lang, email string, signed bool, 
 		}
 		b.WriteString(`</ul>`)
 	}
+	if at != myPane {
+		b.WriteString(getAppScript(lang, s.downloadPage(lang)))
+	}
 	if signed && at != myPane {
 		mine := mineWords[lang]
 		if mine == nil {
@@ -400,4 +401,30 @@ func langOr(lang string) string {
 		return lang
 	}
 	return "en"
+}
+
+// downloadPage is where the website says how to get the app, in lang when it has it.
+func (s *Server) downloadPage(lang string) string {
+	if lang != "fr" && lang != "es" {
+		lang = "en"
+	}
+	return "https://www.configmagic.com/" + lang + "/download/"
+}
+
+var getAppWords = map[string]string{"en": "Nothing opened? Get the app", "fr": "Rien ne s’ouvre ? Obtenir l’application", "es": "¿No se abre nada? Obtener la aplicación", "ru": "Ничего не открылось? Скачать приложение", "ar": "لم يُفتح شيء؟ احصل على التطبيق"}
+
+// getAppScript offers the app under a link that should have opened it, when the page is
+// still in front a moment later: a browser does not say whether anything took the link.
+func getAppScript(lang, at string) string {
+	words := getAppWords[lang]
+	if words == "" {
+		words = getAppWords["en"]
+	}
+	return `<script>if(!window.cmGetApp){window.cmGetApp=1;document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="configmagic:"]');if(!a)return;var gone=false,off=function(){gone=true};window.addEventListener('blur',off,{once:true});document.addEventListener('visibilitychange',off,{once:true});setTimeout(function(){var li=a.closest('li')||a.parentNode;if(gone||!document.hasFocus()||li.querySelector('.getapp'))return;var p=document.createElement('p');p.className='getapp';p.setAttribute('role','status');var l=document.createElement('a');l.href=` + jsText(at) + `;l.textContent=` + jsText(words) + `;p.appendChild(l);li.appendChild(p)},1500)})}</script>`
+}
+
+// jsText is s as a string in a script.
+func jsText(s string) string {
+	b, _ := json.Marshal(s)
+	return string(b)
 }

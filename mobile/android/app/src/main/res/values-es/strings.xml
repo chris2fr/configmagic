@@ -230,10 +230,10 @@
     <string name="update_unreachable">No se pudo conectar con GitHub.</string>
     <string name="update_otherkey">La versión nueva está firmada con otra clave, así que Android no puede instalarla encima de esta. Desinstale Configmagic e instale la nueva desde la página de la versión. Tendrá que volver a iniciar sesión.</string>
     <string name="update_page">Abrir la página de la versión</string>
-    <string name="downloads">Descargas</string>
+    <string name="downloads">Archivos sin versión</string>
     <string name="download_add">Añadir un archivo</string>
     <string name="download_delete">Eliminar el archivo</string>
-    <string name="download_replace">Ya hay una descarga con este nombre. ¿Reemplazarla?</string>
+    <string name="download_replace">Ya hay un archivo con ese nombre. ¿Sustituirlo?</string>
     <string name="download_too_big">Demasiado grande: 20 MB como máximo.</string>
     <string name="log_in_hub">Iniciar sesión en el Hub</string>
     <string name="hub_line">Hub: %s · Cambiar</string>
