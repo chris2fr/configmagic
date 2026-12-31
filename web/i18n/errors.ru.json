@@ -204,7 +204,7 @@
   "the entry was changed since you opened it: open it again": "запись изменилась после открытия: откройте её снова",
   "the file as written did not read back the same: nothing was changed": "записанный файл читается иначе: ничего не изменено",
   "it is in the recycle bin already: empty the bin in KeePassXC": "запись уже в корзине: очистите корзину в KeePassXC",
-  "choose a master password of 8 characters or more": "выберите мастер-пароль из 8 символов или более",
+  "choose a master password of 12 characters or more": "выберите мастер-пароль из 12 символов или более",
   "the vault could not be written: %w": "не удалось записать хранилище: %w",
   "the file was changed by another program meanwhile: try again": "файл тем временем изменила другая программа: повторите",
   "the vault is locked: give its master password again": "хранилище заблокировано: введите мастер-пароль снова",

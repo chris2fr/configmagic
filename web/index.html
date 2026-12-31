@@ -2109,9 +2109,9 @@ function vaultEditor(group, done) {
 }
 // a new vault for the project: its master password, twice
 function newVault(group, done) {
-  const d = el('dialog'), one = el('input', { type: 'password', required: true, minLength: 8, autocomplete: 'new-password' }), two = el('input', { type: 'password', required: true, autocomplete: 'new-password' });
+  const d = el('dialog'), one = el('input', { type: 'password', required: true, minLength: 12, autocomplete: 'new-password' }), two = el('input', { type: 'password', required: true, autocomplete: 'new-password' });
   const said = el('p', { class: 'warn', role: 'alert', hidden: true });
-  const form = el('form', {}, el('h3', { 'aria-level': '2' }, t('New vault')), el('p', { class: 'muted' }, t('Nobody can recover a forgotten master password.')),
+  const form = el('form', {}, el('h3', { 'aria-level': '2' }, t('New vault')), el('p', { class: 'muted' }, t('Nobody can recover a forgotten master password.') + ' ' + t('At least 12 characters; five or six random words are best.')),
     el('label', { class: 'field' }, t('Master password'), one), el('label', { class: 'field' }, t('The same again'), two), said,
     el('div', { class: 'row end' }, btn(t('Cancel'), () => d.close()), el('button', { type: 'submit', class: 'primary' }, t('Create'))));
   form.onsubmit = async e => {

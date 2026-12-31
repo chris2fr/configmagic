@@ -1098,5 +1098,6 @@
   "An entry’s earlier states and the recycle bin are inside the same file: they are not a backup.": "Los estados anteriores de una entrada y la papelera están en el mismo archivo: no son una copia de seguridad.",
   "I have saved a copy of this vault somewhere safe": "He guardado una copia de esta caja fuerte en lugar seguro",
   "Start write mode (10 minutes)": "Activar el modo de escritura (10 minutos)",
-  "Write mode: change the project’s secrets": "Modo de escritura: cambiar los secretos del proyecto"
+  "Write mode: change the project’s secrets": "Modo de escritura: cambiar los secretos del proyecto",
+  "At least 12 characters; five or six random words are best.": "Al menos 12 caracteres; lo mejor son cinco o seis palabras al azar."
 }

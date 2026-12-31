@@ -313,8 +313,8 @@ func Remove(path, password, id string) error {
 
 // Create makes a new, empty vault (KDBX 4, Argon2d over 64 MiB). A file there is never replaced.
 func Create(path, password string) error {
-	if len([]rune(password)) < 8 {
-		return errors.New("choose a master password of 8 characters or more")
+	if len([]rune(password)) < 12 {
+		return errors.New("choose a master password of 12 characters or more")
 	}
 	db := keepass.NewDatabase(keepass.WithDatabaseKDBXVersion40())
 	db.Credentials = keepass.NewPasswordCredentials(password)

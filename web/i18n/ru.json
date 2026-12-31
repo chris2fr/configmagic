@@ -1098,5 +1098,6 @@
   "An entry’s earlier states and the recycle bin are inside the same file: they are not a backup.": "Прежние состояния записи и корзина лежат в том же файле: это не резервная копия.",
   "I have saved a copy of this vault somewhere safe": "Я сохранил копию этого хранилища в надёжном месте",
   "Start write mode (10 minutes)": "Включить режим записи (10 минут)",
-  "Write mode: change the project’s secrets": "Режим записи: изменение секретов проекта"
+  "Write mode: change the project’s secrets": "Режим записи: изменение секретов проекта",
+  "At least 12 characters; five or six random words are best.": "Не менее 12 символов; лучше всего пять-шесть случайных слов."
 }

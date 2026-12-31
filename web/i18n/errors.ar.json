@@ -204,7 +204,7 @@
   "the entry was changed since you opened it: open it again": "تغيّر المدخل منذ فتحته: افتحه من جديد",
   "the file as written did not read back the same: nothing was changed": "لم يُقرأ الملف المكتوب كما هو: لم يتغيّر شيء",
   "it is in the recycle bin already: empty the bin in KeePassXC": "هو في سلة المحذوفات بالفعل: أفرغها في KeePassXC",
-  "choose a master password of 8 characters or more": "اختر كلمة مرور رئيسية من 8 أحرف أو أكثر",
+  "choose a master password of 12 characters or more": "اختر كلمة مرور رئيسية من 12 حرفًا أو أكثر",
   "the vault could not be written: %w": "تعذّرت كتابة الخزنة: %w",
   "the file was changed by another program meanwhile: try again": "غيّر برنامج آخر الملف في هذه الأثناء: أعد المحاولة",
   "the vault is locked: give its master password again": "الخزنة مقفلة: أدخل كلمة مرورها الرئيسية من جديد",

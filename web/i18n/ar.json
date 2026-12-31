@@ -1098,5 +1098,6 @@
   "An entry’s earlier states and the recycle bin are inside the same file: they are not a backup.": "الحالات السابقة للمدخل وسلة المحذوفات داخل الملف نفسه: ليست نسخة احتياطية.",
   "I have saved a copy of this vault somewhere safe": "حفظتُ نسخة من هذه الخزنة في مكان آمن",
   "Start write mode (10 minutes)": "ابدأ وضع الكتابة (10 دقائق)",
-  "Write mode: change the project’s secrets": "وضع الكتابة: تغيير أسرار المشروع"
+  "Write mode: change the project’s secrets": "وضع الكتابة: تغيير أسرار المشروع",
+  "At least 12 characters; five or six random words are best.": "12 حرفًا على الأقل؛ والأفضل خمس أو ست كلمات عشوائية."
 }

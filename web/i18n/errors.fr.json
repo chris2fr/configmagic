@@ -204,7 +204,7 @@
   "the entry was changed since you opened it: open it again": "l’entrée a changé depuis que vous l’avez ouverte : rouvrez-la",
   "the file as written did not read back the same: nothing was changed": "le fichier écrit ne se relit pas à l’identique : rien n’a été modifié",
   "it is in the recycle bin already: empty the bin in KeePassXC": "elle est déjà dans la corbeille : videz la corbeille dans KeePassXC",
-  "choose a master password of 8 characters or more": "choisissez un mot de passe maître d’au moins 8 caractères",
+  "choose a master password of 12 characters or more": "choisissez un mot de passe maître d’au moins 12 caractères",
   "the vault could not be written: %w": "le coffre n’a pas pu être écrit : %w",
   "the file was changed by another program meanwhile: try again": "le fichier a été modifié entre-temps par un autre programme : réessayez",
   "the vault is locked: give its master password again": "le coffre est verrouillé : redonnez son mot de passe maître",
