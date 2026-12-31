@@ -10,6 +10,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/url"
 	"os"
@@ -46,20 +47,37 @@ type vaultMemo struct {
 	Before   string `json:"before"`   // what the working copy held when the conflict was found
 }
 
-func vaultDir(dir string) string {
+// vaultKey names a project's working copy: the project's name, else one made from its folder
+// (no project name begins with "_").
+func vaultKey(dir string) string {
 	abs, err := filepath.Abs(dir)
 	if err != nil {
 		abs = dir
 	}
-	sum := sha256.Sum256([]byte(abs))
-	return filepath.Join(HomeDir(), "vaults", hex.EncodeToString(sum[:8]))
+	name := ""
+	for n, d := range LoadRegistry() {
+		if other, err := filepath.Abs(d); err == nil && other == abs && projectKeyRe.MatchString(n) && (name == "" || n < name) {
+			name = n
+		}
+	}
+	if name == "" {
+		sum := sha256.Sum256([]byte(abs))
+		name = "_" + hex.EncodeToString(sum[:8])
+	}
+	return name
 }
 
-func vaultFile(dir string) string   { return filepath.Join(vaultDir(dir), VaultName) }
-func vaultTheirs(dir string) string { return filepath.Join(vaultDir(dir), "server-"+VaultName) }
+// The working copy lies beside the repository files, under the project's name: me.kdbx beside
+// me.fossil, the same on each computer, so that another vault's AutoOpen entry can say
+// {DB_DIR}/work.kdbx. The server's copy to merge lies beside it ("~" is in no project name).
+func vaultFile(dir string) string { return filepath.Join(HomeDir(), "repos", vaultKey(dir)+".kdbx") }
+func vaultTheirs(dir string) string {
+	return filepath.Join(HomeDir(), "repos", vaultKey(dir)+"~server.kdbx")
+}
+func memoFile(dir string) string { return filepath.Join(HomeDir(), "vaults", vaultKey(dir)+".json") }
 
 func readMemo(dir string) (m vaultMemo) {
-	if b, err := os.ReadFile(filepath.Join(vaultDir(dir), "state.json")); err == nil {
+	if b, err := os.ReadFile(memoFile(dir)); err == nil {
 		_ = json.Unmarshal(b, &m)
 	}
 	return m
@@ -70,10 +88,10 @@ func writeMemo(dir string, m vaultMemo) error {
 	if err != nil {
 		return err
 	}
-	if err := os.MkdirAll(vaultDir(dir), 0o700); err != nil {
+	if err := os.MkdirAll(filepath.Dir(memoFile(dir)), 0o700); err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(vaultDir(dir), "state.json"), b, 0o600)
+	return os.WriteFile(memoFile(dir), b, 0o600)
 }
 
 // sumOf is the content's hash, "" when there is no file.
@@ -139,7 +157,9 @@ func vaultSides(dir string) (local, held string, m vaultMemo, err error) {
 	if held, err = repoSum(dir); err != nil {
 		return "", "", m, err
 	}
-	local = sumOf(vaultFile(dir))
+	if _, err := os.Stat(memoFile(dir)); err == nil {
+		local = sumOf(vaultFile(dir))
+	}
 	if local == "" || (local == m.Base && held != "") {
 		local = held
 	}
@@ -149,7 +169,8 @@ func vaultSides(dir string) (local, held string, m vaultMemo, err error) {
 // editedHere is whether local is this computer's own doing, not yet agreed with the server. A
 // vault that only arrived here (never opened, never agreed) is not.
 func editedHere(dir, local string, m vaultMemo) bool {
-	return local != m.Base && (m.Base != "" || sumOf(vaultFile(dir)) != "")
+	_, err := os.Stat(memoFile(dir))
+	return local != m.Base && (m.Base != "" || err == nil && sumOf(vaultFile(dir)) != "")
 }
 
 // VaultState says how the vault of the project in dir stands.
@@ -186,7 +207,10 @@ func workingCopy(dir string) (string, error) {
 		return "", errors.New("this project has no vault yet")
 	}
 	file := vaultFile(dir)
-	if m.Base == "" && sumOf(file) == "" {
+	if _, err := os.Stat(memoFile(dir)); err != nil && sumOf(file) != "" && sumOf(file) != held {
+		return "", fmt.Errorf("a file is there already: %s", file)
+	}
+	if m.Base == "" && (sumOf(file) == "" || sumOf(file) == held) {
 		// it came from elsewhere: opening it changes nothing
 		m.Base = held
 		if err := writeMemo(dir, m); err != nil {
@@ -233,8 +257,12 @@ func VaultAdd(dir, from string) error {
 	if isWebRemote(remote) && shownToAnyone(remote) {
 		return errVaultPublic
 	}
-	if err := os.MkdirAll(vaultDir(dir), 0o700); err != nil {
+	if err := os.MkdirAll(filepath.Dir(vaultFile(dir)), 0o700); err != nil {
 		return err
+	}
+	// a file of that name already beside the repositories is somebody's: never written over
+	if have := sumOf(vaultFile(dir)); have != "" && have != sumOf(from) {
+		return fmt.Errorf("a file is there already: %s", vaultFile(dir))
 	}
 	if err := os.WriteFile(vaultFile(dir), b, 0o600); err != nil {
 		return err

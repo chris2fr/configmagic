@@ -1030,5 +1030,12 @@
   "Get KeePassXC": "الحصول على KeePassXC",
   "Changed here: Sync sends it to the server.": "تغيّر هنا: المزامنة ترسله إلى الخادم.",
   "Keep passwords in a KeePass file with this project": "حفظ كلمات المرور في ملف KeePass مع هذا المشروع",
-  "It is shown with the unversioned files on this computer. A project that has one shows it either way.": "تظهر مع الملفات غير المحفوظة التاريخ على هذا الحاسوب. والمشروع الذي لديه خزنة يعرضها في كل حال."
+  "It is shown with the unversioned files on this computer. A project that has one shows it either way.": "تظهر مع الملفات غير المحفوظة التاريخ على هذا الحاسوب. والمشروع الذي لديه خزنة يعرضها في كل حال.",
+  "For an AutoOpen entry:": "لمدخل AutoOpen:",
+  "My vault": "خزنتي",
+  "Your own passwords, in a KeePass file with a password only you know. In it, a group named AutoOpen can open the shared vaults: one entry each, with its address {DB_DIR}/project.kdbx and its password.": "كلمات مرورك الخاصة في ملف KeePass بكلمة مرور لا يعرفها سواك. ويمكن لمجموعة فيه باسم AutoOpen أن تفتح الخزنات المشتركة: مدخل لكل منها بعنوانها {DB_DIR}/project.kdbx وكلمة مرورها.",
+  "Use my project “me”": "استخدام مشروعي «me»",
+  "Choose a .kdbx file…": "اختيار ملف ‎.kdbx…",
+  "It is not there any more.": "لم يعد موجوداً.",
+  "Stop using it": "التوقف عن استخدامها"
 }

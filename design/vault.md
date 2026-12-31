@@ -16,6 +16,8 @@ Configmagic says where each secret is kept, never the secret. A project that has
 
 A checkbox in the project's **Local** settings turns it on (off by default; a project with a vault shows it anyway). Among the unversioned files on this computer: **Add a .kdbx file…**, **Open vault**, and after both sides changed, the server's copy set beside for KeePassXC to merge and **I have merged them**. The guard is in `internal/core/vault.go`. `keepassxc-cli` is not used: it would need the master password, which Configmagic never asks for.
 
+**My vault**, in **My account**: the project `me` (made when chosen), or a `.kdbx` file of one's own that is only remembered. The working copy lies beside the repository files under the project's name (`repos/me.kdbx` beside `repos/me.fossil`), so an `AutoOpen` entry says `{DB_DIR}/work.kdbx` on every computer. Not tried in KeePassXC.
+
 ## Phones (plan)
 
 One file has one key, so the phone cannot have a second password for the same vault. Instead it gets its own way in: the master password is typed once on the phone, stored sealed by the phone's secure hardware, and released by the phone's passcode or fingerprint. Decrypting happens on the phone (Kotpass, MIT, on Android; KDBXKit, BSD, on iPhone, young). This makes Configmagic's phone app read the vault, unlike the desktop. A master password change means enrolling again; a lost phone means changing it.

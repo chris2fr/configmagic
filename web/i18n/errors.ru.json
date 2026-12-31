@@ -188,5 +188,7 @@
   "the vault changed while it was being read: try again": "хранилище изменилось во время чтения: повторите",
   "there is nothing to merge": "объединять нечего",
   "the vault has not changed since: merge the server's copy in KeePassXC and save first": "хранилище с тех пор не менялось: сначала объедините копию с сервера в KeePassXC и сохраните",
-  "KeePassXC is not installed: get it from https://keepassxc.org/download/": "KeePassXC не установлен: скачайте его с https://keepassxc.org/download/"
+  "KeePassXC is not installed: get it from https://keepassxc.org/download/": "KeePassXC не установлен: скачайте его с https://keepassxc.org/download/",
+  "no vault of your own is chosen yet": "личное хранилище ещё не выбрано",
+  "a file is there already: %s": "там уже есть файл: %s"
 }

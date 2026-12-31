@@ -188,5 +188,7 @@
   "the vault changed while it was being read: try again": "la caja fuerte cambió mientras se leía: inténtelo de nuevo",
   "there is nothing to merge": "no hay nada que combinar",
   "the vault has not changed since: merge the server's copy in KeePassXC and save first": "la caja fuerte no ha cambiado desde entonces: combine primero la copia del servidor en KeePassXC y guarde",
-  "KeePassXC is not installed: get it from https://keepassxc.org/download/": "KeePassXC no está instalado: descárguelo en https://keepassxc.org/download/"
+  "KeePassXC is not installed: get it from https://keepassxc.org/download/": "KeePassXC no está instalado: descárguelo en https://keepassxc.org/download/",
+  "no vault of your own is chosen yet": "todavía no se ha elegido una caja fuerte propia",
+  "a file is there already: %s": "ya hay un archivo ahí: %s"
 }

@@ -778,6 +778,7 @@ const desktopCalls = {
   fossilui: (A, p) => A.OpenFossilUI(p.group),
   remoteui: (A, p) => A.OpenRemoteUI(p.group),
   vaultstate: (A, p) => A.VaultState(p.group), vaultadd: (A, p) => A.VaultAdd(p.group), vaultopen: (A, p) => A.VaultOpen(p.group), vaultmerged: (A, p) => A.VaultMerged(p.group),
+  myvault: A => A.MyVault(), myvaultproject: A => A.MyVaultInProject(), myvaultfile: A => A.MyVaultInFile(), myvaultopen: A => A.MyVaultOpen(), myvaultforget: A => A.MyVaultForget(),
   adminui: (A, p) => A.OpenAdminUI(p.group),
   print: A => A.Print(),
   copytext: (A, p) => A.CopyText(p.text),
@@ -1927,11 +1928,11 @@ function uvChoose(title, lines, choices) {
 // The project's vault: a KeePass file among its unversioned files, edited in KeePassXC. Off
 // until turned on in the project's settings; a project that has one shows it. Desktop app only.
 const vaultOn = name => localStorage.getItem('cm_vault_' + name) === '1';
-function vaultBox(group, again) {
+function vaultBox(group, again, always) {
   const box = el('section', { class: 'vaultbox', hidden: true });
   const act = (what, done) => guard(async () => { const r = await api(what, { group }, true); if (done) done(r); });
   api('vaultstate', { group }).then(v => {
-    if (!v.has && !vaultOn(group)) return;
+    if (!always && !v.has && !vaultOn(group)) return;
     const row = el('div', { class: 'row' });
     const parts = [el('h3', { 'aria-level': '2' }, t('KeePass vault'))];
     if (v.conflict) {
@@ -1946,11 +1947,40 @@ function vaultBox(group, again) {
     }
     if (!v.keepass) row.append(btn(t('Get KeePassXC'), () => openURL('https://keepassxc.org/download/')));
     parts.push(row);
+    if (v.path) parts.push(el('p', { class: 'muted' }, t('For an AutoOpen entry:') + ' ', el('code', {}, '{DB_DIR}/' + v.path.split(/[/\\]/).pop())));
     if (v.has && v.changed && !v.conflict) parts.push(el('p', { class: 'muted' }, t('Changed here: Sync sends it to the server.')));
     box.replaceChildren(...parts);
     box.hidden = false;
   }).catch(e => { box.replaceChildren(el('p', { class: 'muted' }, trErr(e.message))); box.hidden = false; });
   return box;
+}
+// My vault, in My account: the person's own, whatever project is open.
+async function myVault(box) {
+  const again = () => myVault(box);
+  const act = what => guard(async () => { await api(what, {}, true); again(); });
+  const m = await api('myvault');
+  const row = el('div', { class: 'row' });
+  const parts = [el('h3', { 'aria-level': '2' }, t('My vault')),
+    el('p', { class: 'muted' }, t('Your own passwords, in a KeePass file with a password only you know. In it, a group named AutoOpen can open the shared vaults: one entry each, with its address {DB_DIR}/project.kdbx and its password.'))];
+  if (!m.kind) {
+    row.append(btn(t('Use my project “me”'), act('myvaultproject'), { class: 'primary' }), btn(t('Choose a .kdbx file…'), act('myvaultfile')));
+  } else {
+    parts.push(el('p', {}, el('code', {}, m.kind === 'project' ? m.project + '.fossil' : m.path)));
+    if (m.missing) parts.push(el('p', { class: 'warn' }, t('It is not there any more.')));
+    else if (m.kind === 'project') parts.push(vaultBox(m.project, again, true));
+    else row.append(btn(t('Open vault'), act('myvaultopen'), { class: 'primary', disabled: !m.keepass }));
+    row.append(btn(t('Stop using it'), act('myvaultforget')));
+  }
+  if (!m.keepass && m.kind !== 'project') row.append(btn(t('Get KeePassXC'), () => openURL('https://keepassxc.org/download/')));
+  parts.push(row);
+  box.replaceChildren(...parts);
+}
+if (bound) {
+  const box = el('section', { class: 'vaultbox', id: 'myvault' });
+  $('page-signin').append(box);
+  // drawn each time the account page is shown
+  new MutationObserver(() => { if (!$('page-signin').hidden) myVault(box).catch(e => box.replaceChildren(note(trErr(e.message)))); })
+    .observe($('page-signin'), { attributes: true, attributeFilter: ['hidden'] });
 }
 function uvView(a) {
   const mine = base, here = mine.where, there = here === 'local' ? 'remote' : 'local';

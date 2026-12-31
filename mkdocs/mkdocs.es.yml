@@ -42,6 +42,7 @@ extra_javascript:
 
 nav:
     - Inicio: index.md
+    - Hub: https://configmagic.com/hub/
     - Descargar e instalar: download.md
     - Por dónde empezar:
         - Elija su camino: start/index.md

@@ -188,5 +188,7 @@
   "the vault changed while it was being read: try again": "تغيّرت الخزنة أثناء قراءتها: حاول مرة أخرى",
   "there is nothing to merge": "لا يوجد ما يُدمج",
   "the vault has not changed since: merge the server's copy in KeePassXC and save first": "لم تتغير الخزنة منذ ذلك: ادمج أولاً نسخة الخادم في KeePassXC ثم احفظ",
-  "KeePassXC is not installed: get it from https://keepassxc.org/download/": "KeePassXC غير مثبت: نزّله من https://keepassxc.org/download/"
+  "KeePassXC is not installed: get it from https://keepassxc.org/download/": "KeePassXC غير مثبت: نزّله من https://keepassxc.org/download/",
+  "no vault of your own is chosen yet": "لم تُختر خزنة خاصة بك بعد",
+  "a file is there already: %s": "يوجد ملف هناك بالفعل: %s"
 }

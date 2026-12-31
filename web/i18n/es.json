@@ -1030,5 +1030,12 @@
   "Get KeePassXC": "Obtener KeePassXC",
   "Changed here: Sync sends it to the server.": "Modificado aquí: Sincronizar lo envía al servidor.",
   "Keep passwords in a KeePass file with this project": "Guardar las contraseñas en un archivo KeePass con este proyecto",
-  "It is shown with the unversioned files on this computer. A project that has one shows it either way.": "Aparece con los archivos sin versión de este equipo. Un proyecto que ya tiene una la muestra de todos modos."
+  "It is shown with the unversioned files on this computer. A project that has one shows it either way.": "Aparece con los archivos sin versión de este equipo. Un proyecto que ya tiene una la muestra de todos modos.",
+  "For an AutoOpen entry:": "Para una entrada AutoOpen:",
+  "My vault": "Mi caja fuerte",
+  "Your own passwords, in a KeePass file with a password only you know. In it, a group named AutoOpen can open the shared vaults: one entry each, with its address {DB_DIR}/project.kdbx and its password.": "Sus propias contraseñas, en un archivo KeePass con una contraseña que solo usted conoce. En él, un grupo llamado AutoOpen puede abrir las cajas fuertes compartidas: una entrada por cada una, con su dirección {DB_DIR}/proyecto.kdbx y su contraseña.",
+  "Use my project “me”": "Usar mi proyecto «me»",
+  "Choose a .kdbx file…": "Elegir un archivo .kdbx…",
+  "It is not there any more.": "Ya no está.",
+  "Stop using it": "Dejar de usarlo"
 }

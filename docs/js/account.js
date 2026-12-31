@@ -12,6 +12,8 @@
   var hub = host === "www.configmagic.com" ? "https://configmagic.com"
     : location.pathname.indexOf("/www/") === 0 ? "" : null;
   if (hub === null) return;
+  // the menu's Hub leads to the hub this page belongs to
+  [].forEach.call(document.querySelectorAll('a[href="https://configmagic.com/hub/"]'), function (a) { a.href = hub + "/hub/"; });
 
   var lang = (document.documentElement.lang || location.pathname.split("/")[1] || "en").slice(0, 2);
   var words = {
