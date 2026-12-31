@@ -2555,8 +2555,9 @@ const BASE_VIEWS = {
 const onHubPages = () => document.documentElement.classList.contains('hubown');
 const hubChatTab = () => onHubPages() ? `<button role="tab" id="tab-chat" aria-controls="panel-chat" hidden><span>${chatName()}</span><b class="mark" id="mark-chat"></b></button>` : '';
 const hubChatPanel = () => onHubPages() ? '<div class="panel" role="tabpanel" id="panel-chat" aria-labelledby="tab-chat" tabindex="0" hidden><div id="chat-base"></div></div>' : '';
-// The project's vault has a tab of its own on the desktop, when it has one or was asked to
-const passTab = () => bound ? `<button role="tab" id="tab-passwords" aria-controls="panel-passwords" hidden><span>${t('Passwords')}</span></button>` : '';
+// The project's vault has a tab of its own on the desktop, "Secrets": every project's with the
+// KeePass option on, and without it a project that has a vault or was asked to
+const passTab = () => bound ? `<button role="tab" id="tab-passwords" aria-controls="panel-passwords" hidden><span>${t('Secrets')}</span></button>` : '';
 const passPanel = () => bound ? '<div class="panel" role="tabpanel" id="panel-passwords" aria-labelledby="tab-passwords" tabindex="0" hidden></div>' : '';
 function passwordsTab() {
   const group = cur, button = $('tab-passwords'), panel = $('panel-passwords');
@@ -2565,7 +2566,7 @@ function passwordsTab() {
   if (!group) return leave();
   api('vaultstate', { group }).then(v => {
     if (cur !== group || !button.isConnected) return;
-    if (!v.has && !vaultOn(group) && !(group === 'me' && localStorage.getItem('cm_keepass') === '1')) return leave();
+    if (!v.has && !vaultOn(group) && localStorage.getItem('cm_keepass') !== '1') return leave();
     button.hidden = false;
     panel.replaceChildren(vaultBox(group, passwordsTab, true));
   }).catch(() => {});
