@@ -22,13 +22,19 @@ One file has one key, so the phone cannot have a second password for the same va
 
 ## Architecture: still to be decided
 
-What is built is the smallest case, a **project vault**: one file, one password, shared by those who may read the project. Also wanted: a **personal vault**, one per person with their own password. Choices for it:
+What is built is a **project vault**: one file, one password, shared by those who may read the project. Beside it, a **personal vault**, one per person with their own password. A vault need not live in a `.fossil` file, though it can:
 
-1. **In a private project of one's own** (suggested): the same mechanism, marked "My vault" in the app and reachable from any project. Nothing new on the server.
-2. **One file per person inside each project** (`vault-<login>.kdbx`): close to the work, but everybody who reads the project can download everybody's file, and passwords are spread over many.
-3. **Kept by the Hub for each account:** private to the person even from project members, but new storage and new rules on the server, and nothing without a Hub.
+| Vault | Where |
+|---|---|
+| Project's | the project's `.fossil`, as built |
+| Personal, synchronised | one's own project: `me.fossil` on a computer, `<user-id>.fossil` on the Hub |
+| Personal, plain | any `.kdbx` of one's own, which Configmagic only remembers the path of and never sends |
 
-A vault per organisation is the project vault of a project the organisation shares. Also open: the phone's way in (below), and whether vaults for smaller groups are separate projects.
+- **The Hub's own vault** would be `hub.fossil`'s, but a vault needs a private project: while the Hub's project is readable without signing in, the guard refuses it. An organisation's vault then lives in a private project of the organisation.
+- **`<user-id>.fossil`** is made on demand, private to that person, listed to nobody else. The id is an opaque one, not the e-mail address (a project name has no `@`, and file names get seen). The Hub's operators can reach the encrypted file.
+- **Opening the shared ones:** the personal vault holds, in a group `AutoOpen`, one entry per shared vault (its path and password), which KeePassXC opens with it. This needs a working-copy path that is the same on each computer, by project name, not the one built today. Not tried.
+
+Also open: the phone's way in (below), and whether smaller groups get projects of their own.
 
 ## Who gets it
 
