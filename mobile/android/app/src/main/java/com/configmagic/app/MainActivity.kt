@@ -560,6 +560,11 @@ class MainActivity : AppCompatActivity() {
     /** Fossil's own web interface of a project, in the phone's browser. */
     private fun openFossil(name: String) = openOutside(Uri.parse(fossilBase(name)))
 
+    /** The project's page in the Hub's web app, in the phone's browser. */
+    private fun openWebapp(name: String) = openOutside(
+        Uri.parse(if (name == HUB_PROJECT) "https://" + hubHost(data) + "/hub/" else fossilBase(name).replaceFirst("/f/", "/p/")),
+    )
+
     private fun fossilBase(name: String) =
         if (name == HUB_PROJECT) "https://" + hubHost(data) + "/hub/fossil" else baseOf((projects() + all("public")).firstOrNull { it.optString("name") == name } ?: JSONObject().put("name", name))
 
@@ -654,6 +659,16 @@ class MainActivity : AppCompatActivity() {
         return words
     }
 
+    /** "Open in Webapp" with the cat marked "web" before it, as [withFossil] does for Fossil's logo. */
+    private fun withCatWeb(): CharSequence {
+        val words = android.text.SpannableString("\u2003\u2002" + getString(R.string.open_webapp))
+        val logo = getDrawable(R.drawable.cat_web) ?: return getString(R.string.open_webapp)
+        val side = (24 * resources.displayMetrics.density).toInt()
+        logo.setBounds(0, 0, side, side)
+        words.setSpan(android.text.style.ImageSpan(logo), 0, 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        return words
+    }
+
     private fun gear(name: String) {
         bar.menu.clear()
         helpButton(R.drawable.animal_cat)
@@ -661,6 +676,7 @@ class MainActivity : AppCompatActivity() {
         sub.item.setIcon(R.drawable.ic_settings).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
         if (admin) sub.add(R.string.cm_admin).setOnMenuItemClickListener { administration(name); true }
         sub.add(withFossil()).setOnMenuItemClickListener { openFossil(name); true }
+        sub.add(withCatWeb()).setOnMenuItemClickListener { openWebapp(name); true }
         sub.add(R.string.print).setOnMenuItemClickListener { printScreen(); true }
         sub.add(R.string.share).setOnMenuItemClickListener { shareScreen(name); true }
         sub.add(R.string.language).setOnMenuItemClickListener { chooseLanguage(); true }
@@ -788,6 +804,7 @@ class MainActivity : AppCompatActivity() {
             section(PAGE + 4, R.string.tags, R.drawable.ic_sec_tags, "files")
             m.add(1, PAGE + 10, Menu.NONE, R.string.search_project).setIcon(R.drawable.ic_search)
             m.add(2, FOSSIL_UI, Menu.NONE, R.string.open_fossil).setIcon(R.drawable.fossil_logo)
+            m.add(2, WEBAPP, Menu.NONE, R.string.open_webapp).setIcon(R.drawable.cat_web)
             if (admin) m.add(2, CM_ADMIN, Menu.NONE, R.string.cm_admin).setIcon(R.drawable.ic_settings)
             return
         }
@@ -824,6 +841,7 @@ class MainActivity : AppCompatActivity() {
             id == NEW -> newProject()
             id == ASK -> access()
             id == FOSSIL_UI -> repo?.let { openFossil(it.project) }
+            id == WEBAPP -> repo?.let { openWebapp(it.project) }
             id == CM_ADMIN -> repo?.let { administration(it.project) }
             id == SIGNOUT -> {
                 signOut()
@@ -999,6 +1017,7 @@ class MainActivity : AppCompatActivity() {
         const val ASK = 7
         const val CM_ADMIN = 9
         const val FOSSIL_UI = 10
+        const val WEBAPP = 11
         const val PAGE = 100
         const val PROJECT = 1000
         const val SITE = 100000

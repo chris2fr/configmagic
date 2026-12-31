@@ -375,6 +375,10 @@ html.folded #hubtabs { display:none !important; }
 #recentlist .pmark { width:20px; height:20px; vertical-align:-5px; margin-inline-end:6px; } #recentlist .pbadge { width:12px; height:14px; vertical-align:-2px; margin-inline-start:6px; }
 #toolbar { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 1.1rem; }
 #toolbar[hidden] { display:none; }
+.openapp { display:inline-flex; align-items:center; gap:6px; }
+.catlogo { display:inline-flex; flex-direction:column; align-items:center; line-height:1; }
+.catlogo img { width:22px; height:18px; object-fit:contain; }
+.catlogo small { font-size:9px; font-weight:700; letter-spacing:.02em; }
 .sortrow { justify-content:flex-end; align-items:center; gap:8px; margin:0 0 .6rem; }
 .sortrow[hidden] { display:none; }
 .sortpair { display:inline-flex; align-items:center; gap:8px; white-space:nowrap; }
@@ -1657,6 +1661,38 @@ function shareMenu(mine) {
     el('p', { class: 'muted' }, t('The link opens for those who may read the project.'))));
   return box;
 }
+// Beside Fossil UI, the same project in the other place. In the desktop app: its page in the
+// web app, opened already signed in. In a browser: in the installed app (desktop or phone), by
+// its configmagic: link. A browser does not say whether anything took the link: still in front a moment later,
+// the person is told where to get the app.
+// the cat's picture is taken as the page loads: the start screen that holds it leaves the page
+const CAT_ART = (document.querySelector('.art-cat') || {}).src || '';
+// The cat with where it leads written under it: "web" for the web app, "app" for the installed
+// one. It is part of the logo, the same in every language; the button's words say the rest.
+function withCat(b, where) {
+  if (CAT_ART) b.prepend(el('span', { class: 'catlogo', 'aria-hidden': 'true' }, el('img', { src: CAT_ART, alt: '' }), el('small', {}, where)));
+  return b;
+}
+function openInApp(address) {
+  if (!/^https?:\/\//.test(address || '')) return null;
+  if (bound) {
+    const at = address.match(/^(https:\/\/[^/]+)\/f\/(.+?)\/*$/); // only a Hub's projects have a web app page
+    return at && withCat(btn(t('Open in Webapp'), guard(() => openURL(at[1] + '/p/' + at[2])), { class: 'openapp' }), 'web');
+  }
+  const b = btn(t('Open in App'), () => {
+    let gone = false;
+    const left = () => { gone = true; };
+    addEventListener('blur', left, { once: true });
+    location.href = address.replace(/^https?:/, 'configmagic:');
+    setTimeout(() => {
+      removeEventListener('blur', left);
+      if (gone || document.hidden || $('getapp')) return;
+      const page = `https://www.configmagic.com/${['fr', 'es'].includes(lang) ? lang : 'en'}/download/`;
+      b.after(el('a', { id: 'getapp', href: page, target: '_blank', rel: 'noopener' }, t('Nothing opened? Get the app')));
+    }, 1500);
+  }, { class: 'openapp' });
+  return withCat(b, 'app');
+}
 async function baseWhere(where) {
   const mine = base;
   // the Chat tab is the server's chat alone; leaving it gives back the view that was open
@@ -1684,7 +1720,7 @@ async function baseWhere(where) {
   if (talk) $('projtools').insertBefore(talk, $('tab-me'));
   // Fossil's own logo marks the one button that leads to its pages
   if (open) open.prepend(el('img', { src: FOSSIL_LOGO, alt: '', class: 'fossillogo' }));
-  $('baseopen').replaceChildren(...[iconBtn('Print', PRINT_ICON, printView), mine.remote && /^https?:\/\//.test(mine.remote) ? shareMenu(mine) : null, open || null].filter(Boolean));
+  $('baseopen').replaceChildren(...[iconBtn('Print', PRINT_ICON, printView), mine.remote && /^https?:\/\//.test(mine.remote) ? shareMenu(mine) : null, where === 'remote' ? openInApp(mine.remote) : null, open || null].filter(Boolean));
   // a view drawn again meanwhile must not stop this: only asking for another side does
   ++baseSeq;
   const seq = ++whereSeq;

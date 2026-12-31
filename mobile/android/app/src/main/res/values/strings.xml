@@ -309,4 +309,5 @@
     <string name="sort_author">Author</string>
     <string name="filter_tickets">Filter tickets</string>
     <string name="any_status">Any status</string>
+    <string name="open_webapp">Open in Webapp</string>
 </resources>

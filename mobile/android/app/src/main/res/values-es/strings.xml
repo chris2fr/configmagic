@@ -305,4 +305,5 @@
     <string name="sort_author">Autor</string>
     <string name="filter_tickets">Filtrar tickets</string>
     <string name="any_status">Cualquier estado</string>
+    <string name="open_webapp">Abrir en la webapp</string>
 </resources>

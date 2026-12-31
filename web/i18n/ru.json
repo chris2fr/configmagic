@@ -1017,5 +1017,8 @@
   "The server’s address is enough: it says how to sign in to it.": "Достаточно адреса сервера: он сам сообщает, как войти.",
   "Set by hand": "Задать вручную",
   "Only for a server that does not say: ask whoever runs it.": "Только для сервера, который этого не сообщает: спросите того, кто им управляет.",
-  "example.org": "example.org"
+  "example.org": "example.org",
+  "Open in App": "Открыть в приложении",
+  "Nothing opened? Get the app": "Ничего не открылось? Скачать приложение",
+  "Open in Webapp": "Открыть в веб-приложении"
 }

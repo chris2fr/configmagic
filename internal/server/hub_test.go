@@ -141,7 +141,7 @@ func TestHubPaths(t *testing.T) {
 		{"/p/nothing/admin/", "new@example.org", 302, "/hub/p/access/?project=nothing"},
 		{"/p/essai/admin/", "", 401, ""},
 		// the list of projects, by kind, and what is asked about them
-		{"/hub/p/", "boss@example.org", 200, `href="/p/essai/admin/">Project Admin</a>`},
+		{"/hub/p/", "boss@example.org", 200, `href="/p/essai">Open in the web app</a>`},
 		{"/hub/p/private/", "boss@example.org", 200, `href="/hub/p/public/"`},
 		{"/hub/p/private/", "", 401, ""},
 		{"/hub/p/public/", "", 200, ""},
@@ -585,7 +585,8 @@ func followLinks(t *testing.T, get func(path, who string) *httptest.ResponseReco
 		}
 	}
 	if who == "boss@example.org" {
-		for want, depth := range map[string]int{"/hub/p/": 1, "/hub/p/access/": 2, "/hub/p/requests/": 2, "/p/essai": 2, "/p/essai/admin/": 2, "/hub/admin/": 1} {
+		// a project's administration is behind the gear inside it, which the page's script draws
+		for want, depth := range map[string]int{"/hub/p/": 1, "/hub/p/access/": 2, "/hub/p/requests/": 2, "/p/essai": 2, "/hub/admin/": 1} {
 			if d, ok := seen[want]; !ok || d > depth {
 				t.Errorf("%s is %d clicks away (linked: %v), wanted %d", want, d, ok, depth)
 			}

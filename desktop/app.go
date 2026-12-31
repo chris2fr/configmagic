@@ -345,7 +345,7 @@ func (a *App) OpenURL(u string) error {
 		return errors.New("address not allowed")
 	}
 	// a project's own pages open already signed in
-	if p, err := url.Parse(u); err == nil && strings.HasPrefix(p.Path, "/f/") {
+	if p, err := url.Parse(u); err == nil && (strings.HasPrefix(p.Path, "/f/") || strings.HasPrefix(p.Path, "/p/")) {
 		u = core.BrowserLink(u)
 	}
 	runtime.BrowserOpenURL(a.ctx, u)

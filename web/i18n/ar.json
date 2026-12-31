@@ -1017,5 +1017,8 @@
   "The server’s address is enough: it says how to sign in to it.": "يكفي عنوان الخادم: فهو يحدد طريقة تسجيل الدخول إليه.",
   "Set by hand": "الضبط يدويًا",
   "Only for a server that does not say: ask whoever runs it.": "فقط لخادم لا يذكر ذلك: اسأل من يديره.",
-  "example.org": "example.org"
+  "example.org": "example.org",
+  "Open in App": "فتح في التطبيق",
+  "Nothing opened? Get the app": "لم يُفتح شيء؟ احصل على التطبيق",
+  "Open in Webapp": "فتح في تطبيق الويب"
 }

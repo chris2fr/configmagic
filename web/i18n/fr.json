@@ -1017,5 +1017,8 @@
   "The server’s address is enough: it says how to sign in to it.": "L’adresse du serveur suffit : il dit comment s’y connecter.",
   "Set by hand": "Régler à la main",
   "Only for a server that does not say: ask whoever runs it.": "Seulement pour un serveur qui ne le dit pas : demandez à la personne qui le gère.",
-  "example.org": "example.org"
+  "example.org": "example.org",
+  "Open in App": "Ouvrir dans l’appli",
+  "Nothing opened? Get the app": "Rien ne s’ouvre ? Obtenir l’application",
+  "Open in Webapp": "Ouvrir dans la webapp"
 }

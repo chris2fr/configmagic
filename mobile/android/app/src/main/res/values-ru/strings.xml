@@ -305,4 +305,5 @@
     <string name="sort_author">Автор</string>
     <string name="filter_tickets">Отбор заявок</string>
     <string name="any_status">Любое состояние</string>
+    <string name="open_webapp">Открыть в веб-приложении</string>
 </resources>
