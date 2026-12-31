@@ -57,6 +57,23 @@ func TestChat(t *testing.T) {
 	if code, out := send("admin here"); code != http.StatusOK {
 		t.Error("an administrator", code, out)
 	}
+	// anyone signed in has the chat of a public project, coming first through the apps
+	if err := s.setVisibility("sviatlana", Public); err != nil {
+		t.Fatal(err)
+	}
+	s.invalidate("sviatlana")
+	r := httptest.NewRequest("GET", "/api/repo/chat?project=sviatlana", nil)
+	r.Header.Set("X-Forwarded-Email", "passer@example.net")
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, r)
+	if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), "admin here") {
+		t.Error("a visitor of a public project", w.Code, w.Body.String())
+	}
+	if err := s.setVisibility("sviatlana", Private); err != nil {
+		t.Fatal(err)
+	}
+	s.invalidate("sviatlana")
+
 	// without the chat right: neither read nor write
 	rights("jo")
 	if code, _ := call("GET", "/api/repo/chat?project=sviatlana", ""); code != http.StatusForbidden {

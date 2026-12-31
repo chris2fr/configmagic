@@ -748,6 +748,11 @@ func (s *Server) readRoutes(mux *http.ServeMux) {
 		if signed && project == s.hubProject() {
 			s.hubLogin(email)
 		}
+		// someone signed in but not on the list of a public project has its chat too: their
+		// visitor account is made here when the apps are where they come first
+		if signed && !s.mayView(email, project) {
+			s.visitor(project, email)
+		}
 		us, err := s.users(project)
 		if err != nil {
 			denied()
