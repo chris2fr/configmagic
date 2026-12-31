@@ -210,5 +210,12 @@
   "there is nothing to choose": "لا يوجد ما تختاره",
   "that file is too large for a vault": "هذا الملف أكبر من أن يكون خزنة",
   "choose first which copy of the vault to keep: it cannot be changed until then": "اختر أولًا نسخة الخزنة التي تبقى: لا يمكن تغييرها قبل ذلك",
-  "it is in the recycle bin already": "هو في سلة المحذوفات بالفعل"
+  "it is in the recycle bin already": "هو في سلة المحذوفات بالفعل",
+  "the key of \"me\" is kept in the keychain of this computer, and there is none to use here": "مفتاح «me» محفوظ في سلسلة مفاتيح هذا الحاسوب، ولا توجد سلسلة صالحة للاستعمال هنا",
+  "the keychain of this computer has no key for \"me\": it cannot be opened here": "لا يوجد في سلسلة مفاتيح هذا الحاسوب مفتاح لـ«me»: لا يمكن فتحه هنا",
+  "the key file %s can be read by everyone on this computer: remove that right (chmod o-rwx)": "ملف المفتاح %s يمكن لأي شخص على هذا الحاسوب قراءته: أزيلوا هذا الحق (chmod o-rwx)",
+  "the key file %s does not hold 64 hexadecimal digits": "ملف المفتاح %s لا يحتوي على 64 رقمًا ست عشريًا",
+  "\"me\" is not encrypted on this computer": "«me» غير مشفّر على هذا الحاسوب",
+  "the program that opens an encrypted repository (scefossil) is not on this computer": "البرنامج الذي يفتح مستودعًا مشفّرًا (scefossil) غير موجود على هذا الحاسوب",
+  "scefossil %s: %s": "scefossil %s: %s"
 }

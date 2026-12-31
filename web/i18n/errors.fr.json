@@ -210,5 +210,12 @@
   "there is nothing to choose": "il n’y a rien à choisir",
   "that file is too large for a vault": "ce fichier est trop gros pour un coffre",
   "choose first which copy of the vault to keep: it cannot be changed until then": "choisissez d’abord la copie du coffre à garder : il ne peut pas être modifié avant",
-  "it is in the recycle bin already": "elle est déjà dans la corbeille"
+  "it is in the recycle bin already": "elle est déjà dans la corbeille",
+  "the key of \"me\" is kept in the keychain of this computer, and there is none to use here": "la clé de « me » est gardée dans le trousseau de cet ordinateur, et il n’y en a pas d’utilisable ici",
+  "the keychain of this computer has no key for \"me\": it cannot be opened here": "le trousseau de cet ordinateur n’a pas de clé pour « me » : impossible de l’ouvrir ici",
+  "the key file %s can be read by everyone on this computer: remove that right (chmod o-rwx)": "le fichier de clé %s est lisible par tout le monde sur cet ordinateur : retirez ce droit (chmod o-rwx)",
+  "the key file %s does not hold 64 hexadecimal digits": "le fichier de clé %s ne contient pas 64 chiffres hexadécimaux",
+  "\"me\" is not encrypted on this computer": "« me » n’est pas chiffré sur cet ordinateur",
+  "the program that opens an encrypted repository (scefossil) is not on this computer": "le programme qui ouvre un dépôt chiffré (scefossil) n’est pas sur cet ordinateur",
+  "scefossil %s: %s": "scefossil %s : %s"
 }

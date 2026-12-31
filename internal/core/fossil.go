@@ -57,9 +57,9 @@ func RunFossil(dir string, args ...string) (string, error) {
 }
 
 func runFossil(dir string, args ...string) (string, error) {
-	bin, _ := fossilBinary()
-	if bin == "" {
-		return "", errors.New(fossilMissing())
+	bin, env, err := fossilCommand(dir, args)
+	if err != nil {
+		return "", err
 	}
 	input := ""
 	if len(args) > 0 && args[0] == "sql" {
@@ -68,13 +68,13 @@ func runFossil(dir string, args ...string) (string, error) {
 	cmd := exec.Command(bin, args...)
 	hideWindow(cmd)
 	cmd.Dir = dir
-	cmd.Env = withFossilUser(os.Environ())
+	cmd.Env = append(withFossilUser(os.Environ()), env...)
 	if input != "" {
 		cmd.Stdin = strings.NewReader(input)
 	}
 	var out bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &out
-	err := cmd.Run()
+	err = cmd.Run()
 	s := strings.TrimRight(out.String(), "\r\n")
 	if err == nil && len(args) > 0 && args[0] == "sql" {
 		// `fossil sql` prints "Error: attempt to write a readonly database" and
@@ -209,9 +209,14 @@ func InitProject(name, dir, template, lang, title, description string) (string, 
 	if _, ok := reg[name]; ok {
 		return "", fmt.Errorf("project %q already exists", name)
 	}
-	repo := filepath.Join(HomeDir(), "repos", name+".fossil")
-	if _, err := os.Stat(repo); err == nil {
-		return "", fmt.Errorf("repository %s already exists", repo)
+	for _, r := range []string{name + ".fossil", name + sealedSuffix} {
+		if r = filepath.Join(HomeDir(), "repos", r); fileExists(r) {
+			return "", fmt.Errorf("repository %s already exists", r)
+		}
+	}
+	repo := newRepository(name)
+	if strings.HasSuffix(repo, sealedSuffix) {
+		sealedDirs.Store(dir, true)
 	}
 	if err := os.MkdirAll(filepath.Dir(repo), 0o755); err != nil {
 		return "", err

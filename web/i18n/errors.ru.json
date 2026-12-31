@@ -210,5 +210,12 @@
   "there is nothing to choose": "выбирать нечего",
   "that file is too large for a vault": "этот файл слишком велик для хранилища",
   "choose first which copy of the vault to keep: it cannot be changed until then": "сначала выберите, какую копию хранилища оставить: до этого его нельзя изменить",
-  "it is in the recycle bin already": "запись уже в корзине"
+  "it is in the recycle bin already": "запись уже в корзине",
+  "the key of \"me\" is kept in the keychain of this computer, and there is none to use here": "ключ «me» хранится в связке ключей этого компьютера, а здесь её использовать нельзя",
+  "the keychain of this computer has no key for \"me\": it cannot be opened here": "в связке ключей этого компьютера нет ключа для «me»: открыть его здесь нельзя",
+  "the key file %s can be read by everyone on this computer: remove that right (chmod o-rwx)": "файл ключа %s могут читать все на этом компьютере: уберите это право (chmod o-rwx)",
+  "the key file %s does not hold 64 hexadecimal digits": "в файле ключа %s нет 64 шестнадцатеричных цифр",
+  "\"me\" is not encrypted on this computer": "«me» на этом компьютере не зашифрован",
+  "the program that opens an encrypted repository (scefossil) is not on this computer": "на этом компьютере нет программы, открывающей зашифрованный репозиторий (scefossil)",
+  "scefossil %s: %s": "scefossil %s: %s"
 }

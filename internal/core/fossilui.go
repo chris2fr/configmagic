@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"os"
 	"os/exec"
 	"sync"
 	"time"
@@ -36,9 +37,9 @@ func StartFossilUI(dir string) (string, error) {
 			return fmt.Sprintf("http://127.0.0.1:%d/", u.port), nil
 		}
 	}
-	bin, _ := fossilBinary()
-	if bin == "" {
-		return "", errors.New(fossilMissing())
+	bin, env, err := fossilCommand(dir, nil)
+	if err != nil {
+		return "", err
 	}
 	port, err := localFreePort()
 	if err != nil {
@@ -47,6 +48,9 @@ func StartFossilUI(dir string) (string, error) {
 	cmd := exec.Command(bin, "ui", "--nobrowser", "--port", fmt.Sprint(port))
 	hideWindow(cmd)
 	cmd.Dir = dir
+	if env != nil {
+		cmd.Env = append(withFossilUser(os.Environ()), env...)
+	}
 	if err := cmd.Start(); err != nil {
 		return "", err
 	}

@@ -31,6 +31,8 @@ const usage = `configmagic %s: configuration management on Fossil SCM
                               starts it with pages and files, --lang en|fr|ru says in which language
   list                        list projects on this machine
   example [project] [dir]     a project filled with an invented example of configuration management (--lang en|fr)
+  scefossil <args...>         run scefossil, Fossil with encrypted repositories, with the key
+  my-key                      the key of an encrypted "me", to keep a copy of
   inventory [--csv]           computers, servers, changes, incidents… of this project, what is due first
   add <files...>              track files
   status                      show changed and new files
@@ -395,6 +397,15 @@ func main() {
 		passthrough("ui")
 	case "fossil":
 		passthrough(rest...)
+	case "scefossil":
+		show(core.RunScefossil(".", rest...))
+	case "my-key":
+		// to keep a copy of, away from this computer: without it an encrypted "me" is lost
+		key, err := core.MyKey()
+		if err != nil {
+			die(err)
+		}
+		fmt.Println(key)
 	case "version", "--version":
 		fmt.Println(version)
 	case "help", "-h", "--help":
