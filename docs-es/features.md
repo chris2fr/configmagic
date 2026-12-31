@@ -21,6 +21,7 @@ En las tablas, **Sí** significa que lo hace, **En parte** se explica en la nota
 - Fossil UI se abre con la sesión ya iniciada, desde la aplicación de escritorio.
 - El proyecto propio del Hub, `hub`, es público.
 - `configmagic deskapp` abre la aplicación de escritorio.
+- Los lugares de la aplicación empiezan por **Inicio** y **Recientes**.
 
 ## Nuevo en v0.6.12
 

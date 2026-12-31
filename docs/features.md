@@ -21,6 +21,7 @@ In the table, **Yes** means it does it, **Partly** is explained in the note, and
 - Fossil UI opens already signed in, from the desktop app.
 - The Hub’s own project, `hub`, is public.
 - `configmagic deskapp` opens the desktop app.
+- The app’s Places begin with **Home** and **Recent**.
 
 ## New in v0.6.12
 

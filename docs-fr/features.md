@@ -21,6 +21,7 @@ Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqu�
 - Fossil UI s’ouvre déjà connecté, depuis l’application de bureau.
 - Le projet propre au Hub, `hub`, est public.
 - `configmagic deskapp` ouvre l’application de bureau.
+- Les Emplacements de l’application commencent par **Accueil** et **Récents**.
 
 ## Nouveau dans la v0.6.12
 
