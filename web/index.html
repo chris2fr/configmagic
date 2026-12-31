@@ -1188,7 +1188,7 @@ const BASE_RIGHT = { uv: 'files', files: 'files', branches: 'files', tags: 'file
 // in the browser a project's chat is the app's, apart from the Hub's own
 const chatName = () => document.documentElement.classList.contains('hubown') ? 'Hub Chat' : 'Project Chat';
 let wantView = null; // the view a link asked for, shown once the project has answered
-let base = null, baseSeq = 0, chatTimer = 0, liveSeq = 0, liveOk = false, chatLook = null;
+let base = null, baseSeq = 0, whereSeq = 0, chatTimer = 0, liveSeq = 0, liveOk = false, chatLook = null;
 const el = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) { if (k.startsWith('on')) e[k] = v; else if (v !== false && v != null) e.setAttribute(k, v === true ? '' : v); }
@@ -1652,7 +1652,9 @@ async function baseWhere(where) {
   // Fossil's own logo marks the one button that leads to its pages
   if (open) open.prepend(el('img', { src: FOSSIL_LOGO, alt: '', class: 'fossillogo' }));
   $('baseopen').replaceChildren(...[iconBtn('Print', PRINT_ICON, printView), mine.remote && /^https?:\/\//.test(mine.remote) ? shareMenu(mine) : null, open || null].filter(Boolean));
-  const seq = ++baseSeq;
+  // a view drawn again meanwhile must not stop this: only asking for another side does
+  ++baseSeq;
+  const seq = ++whereSeq;
   clearInterval(chatTimer);
   liveSeq++; liveOk = false;
   const shown = where === 'remote' && !!mine.remote; // no server, no row of its views
@@ -1665,8 +1667,8 @@ async function baseWhere(where) {
   if (!admin) $('bview').replaceChildren(note('…'));
   let home;
   try { home = await baseAsk('home'); }
-  catch (e) { if (seq === baseSeq && mine === base && !admin) $('bview').replaceChildren(note(trErr(e.message))); return; }
-  if (seq !== baseSeq || mine !== base) return;
+  catch (e) { if (seq === whereSeq && mine === base && !admin) $('bview').replaceChildren(note(trErr(e.message))); return; }
+  if (seq !== whereSeq || mine !== base) return;
   if (home.signin) { if (!admin) $('bview').replaceChildren(note(t('Sign in to the server to see this project there.')), btn(t('Sign in…'), guard(async () => {
     // the server refused what is stored (or nothing is): sign out first, then in again
     let keep = false;
@@ -1680,9 +1682,9 @@ async function baseWhere(where) {
   if (wantView) { mine.stack = wantView; wantView = null; }
   // a view this side does not offer (no right, nothing of that kind): Home
   if (!mine.chat && mine.stack[0] && !baseButtons(mine, '', false).some(b => b.dataset.page === mine.stack[0].p)) mine.stack = [{ p: 'home' }];
-  const named = full => { if (full && seq === baseSeq && mine === base && $('ptitle') && $('ptitle').dataset.id) setTitle($('ptitle').dataset.id, full); };
+  const named = full => { if (full && seq === whereSeq && mine === base && $('ptitle') && $('ptitle').dataset.id) setTitle($('ptitle').dataset.id, full); };
   // Home says it in full, further down
-  if (seq === baseSeq && mine === base && $('ptitle').dataset.id) showAbout((mine.stack[mine.stack.length - 1] || {}).p === 'home' ? '' : home.description);
+  if (seq === whereSeq && mine === base && $('ptitle').dataset.id) showAbout((mine.stack[mine.stack.length - 1] || {}).p === 'home' ? '' : home.description);
   if (home.title) named(home.title);
   // a server not yet updated does not say the long name: this computer's copy does
   else if (mine.local && mine.group) api('project', { group: mine.group }).then(r => named(r && r.name)).catch(() => {});
@@ -1783,6 +1785,8 @@ async function drawBase(quiet = false) {
   catch (e) { if (seq === baseSeq && mine === base) view.replaceChildren(mine.stack.length > 1 ? btn('← ' + t('Back'), baseBack) : '', note(trErr(e.message))); return; }
   if (seq !== baseSeq || mine !== base) return;
   if (a.signin) { baseWhere(mine.where); return; }
+  // the server has answered after all: the row of views wakes up
+  if (page.p === 'home' && a.can && !mine.ready) { mine.can = a.can; mine.ready = true; $('basenav').replaceChildren(...baseButtons(mine, section, admin)); }
   // the project's own front page, when its wiki has one and the person may read it
   if (page.p === 'home' && a.can && a.can.wiki) {
     try {
