@@ -216,7 +216,7 @@
   "the key file %s can be read by everyone on this computer: remove that right (chmod o-rwx)": "el archivo de clave %s lo puede leer cualquiera en este equipo: quite ese permiso (chmod o-rwx)",
   "the key file %s does not hold 64 hexadecimal digits": "el archivo de clave %s no contiene 64 dígitos hexadecimales",
   "\"me\" is not encrypted on this computer": "«me» no está cifrado en este equipo",
-  "the program that opens an encrypted repository (scefossil) is not on this computer": "el programa que abre un repositorio cifrado (scefossil) no está en este equipo",
-  "scefossil %s: %s": "scefossil %s: %s",
+  "the program that opens an encrypted repository (fossipher) is not on this computer": "el programa que abre un repositorio cifrado (fossipher) no está en este equipo",
+  "fossipher %s: %s": "fossipher %s: %s",
   "an encrypted repository cannot be copied or moved yet": "un repositorio cifrado todavía no se puede copiar ni mover"
 }

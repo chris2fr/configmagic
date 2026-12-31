@@ -1,8 +1,8 @@
 package core
 
 // The person's own project, "me", is kept encrypted on disk when this computer can do it:
-// a Fossil built with SQLCipher ("scefossil", scripts/scefossil) and a keychain to hold the
-// key. The repository is then repos/me.scefossil; only the repository is encrypted, not the
+// a Fossil built with SQLCipher ("fossipher", scripts/fossipher) and a keychain to hold the
+// key. The repository is then repos/me.fossipher; only the repository is encrypted, not the
 // files of its working folder. Without both, "me" is an ordinary repository, as before.
 
 import (
@@ -18,11 +18,12 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/chris2fr/configmagic/internal/fossilbin"
 	"github.com/chris2fr/configmagic/internal/sso"
 )
 
 // Its own suffix: SEE's *.efossil files are a different format, which this cannot open.
-const sealedSuffix = ".scefossil"
+const sealedSuffix = ".fossipher"
 
 // sealedDirs are working folders of encrypted repositories that are being made, and so are
 // not yet in the registry.
@@ -31,12 +32,16 @@ var sealedDirs sync.Map
 // sealedKeys is the keychain; a test puts its own in its place.
 var sealedKeys = sso.KeysFromEnv
 
-// scefossilPath is CONFIGMAGIC_SCEFOSSIL, or "scefossil" beside this program or on the path.
-func scefossilPath() string {
-	if e := os.Getenv("CONFIGMAGIC_SCEFOSSIL"); e != "" {
+// fossipherPath is the fossipher this program carries (releases for Linux), else
+// CONFIGMAGIC_FOSSIPHER, or "fossipher" beside this program or on the path.
+func fossipherPath() string {
+	if b := fossilbin.Sealed(HomeDir()); b != "" {
+		return b
+	}
+	if e := os.Getenv("CONFIGMAGIC_FOSSIPHER"); e != "" {
 		return e
 	}
-	name := "scefossil"
+	name := "fossipher"
 	if runtime.GOOS == "windows" {
 		name += ".exe"
 	}
@@ -178,20 +183,37 @@ func fossilCommand(dir string, args []string) (bin string, env []string, err err
 	return sealedCommand()
 }
 
-// sealedCommand is scefossil and the key it is given in its environment.
+// sealedCommand is fossipher and the key it is given in its environment.
 func sealedCommand() (bin string, env []string, err error) {
-	if bin = scefossilPath(); bin == "" {
-		return "", nil, errors.New("the program that opens an encrypted repository (scefossil) is not on this computer")
+	if bin = fossipherPath(); bin == "" {
+		return "", nil, errors.New("the program that opens an encrypted repository (fossipher) is not on this computer")
 	}
 	key, err := sealedKey(false)
 	if err != nil {
 		return "", nil, err
 	}
-	return bin, []string{"FOSSIL_SEE_KEY=" + key}, nil
+	return bin, append(certificates(), "FOSSIL_SEE_KEY="+key), nil
 }
 
-// RunScefossil runs scefossil in dir with the key, whatever the arguments are.
-func RunScefossil(dir string, args ...string) (string, error) {
+// certificateFiles are where Linux systems keep the certificates they trust.
+var certificateFiles = []string{"/etc/ssl/certs/ca-certificates.crt", "/etc/pki/tls/certs/ca-bundle.crt", "/etc/ssl/ca-bundle.pem", "/etc/ssl/cert.pem"}
+
+// certificates tells a fossipher linked with its own OpenSSL where this system keeps them, so
+// that it can sync over HTTPS on a distribution unlike the one it was built on.
+func certificates() []string {
+	if runtime.GOOS != "linux" || os.Getenv("SSL_CERT_FILE") != "" {
+		return nil
+	}
+	for _, f := range certificateFiles {
+		if fileExists(f) {
+			return []string{"SSL_CERT_FILE=" + f}
+		}
+	}
+	return nil
+}
+
+// RunFossipher runs fossipher in dir with the key, whatever the arguments are.
+func RunFossipher(dir string, args ...string) (string, error) {
 	bin, env, err := sealedCommand()
 	if err != nil {
 		return "", err
@@ -203,7 +225,7 @@ func RunScefossil(dir string, args ...string) (string, error) {
 	out, err := cmd.CombinedOutput()
 	s := strings.TrimRight(string(out), "\r\n")
 	if err != nil {
-		return s, fmt.Errorf("scefossil %s: %s", strings.Join(args, " "), firstNonEmpty(s, err.Error()))
+		return s, fmt.Errorf("fossipher %s: %s", strings.Join(args, " "), firstNonEmpty(s, err.Error()))
 	}
 	return s, nil
 }
@@ -212,7 +234,7 @@ func RunScefossil(dir string, args ...string) (string, error) {
 // which creates its key.
 func newRepository(name string) string {
 	repos := filepath.Join(HomeDir(), "repos")
-	if name == MyProject && scefossilPath() != "" {
+	if name == MyProject && fossipherPath() != "" {
 		if _, err := sealedKey(true); err == nil {
 			return filepath.Join(repos, name+sealedSuffix)
 		}

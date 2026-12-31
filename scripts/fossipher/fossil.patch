@@ -5,7 +5,7 @@
  ){
  #if USE_SEE
 -  if( sqlite3_strglob("*.efossil", zDbFile)==0 ){
-+  if( sqlite3_strglob("*.scefossil", zDbFile)==0 ){
++  if( sqlite3_strglob("*.fossipher", zDbFile)==0 ){
      char *zKey = db_get_saved_encryption_key();
 -    if( zKey ){
 +    const char *zEnv = fossil_getenv("FOSSIL_SEE_KEY");
@@ -26,7 +26,7 @@
          if( strcmp(zRepoExt,".fossil")==0 ){
            fossil_free(zToFree);
 -          zRepoExt = ".efossil";
-+          zRepoExt = ".scefossil";
++          zRepoExt = ".fossipher";
            continue;
          }
  #endif

@@ -12,6 +12,9 @@ import (
 var (
 	once sync.Once
 	path string
+
+	sealedOnce sync.Once
+	sealedPath string
 )
 
 // Carried reports whether this build holds a Fossil for this platform.
@@ -26,4 +29,10 @@ func Path(home string) string {
 	}
 	once.Do(func() { path, _ = extract(home) })
 	return path
+}
+
+// Sealed returns the fossipher this build carries, unpacked, or "" when it carries none.
+func Sealed(home string) string {
+	sealedOnce.Do(func() { sealedPath, _ = unpack(home, "fossipher") })
+	return sealedPath
 }

@@ -9,7 +9,7 @@ on:
     tags: ['v*']
     branches: [master, 'claude/**']
     # not applied to tag pushes
-    paths: ['desktop/**', 'mobile/**', 'web/**', 'vscode/**', 'browser/**', 'fossil-bin/**', '.github/workflows/release.yml', '.github/desktop-matrix.json', 'scripts/fetch-fossil.sh', 'go.mod']
+    paths: ['desktop/**', 'mobile/**', 'web/**', 'vscode/**', 'browser/**', 'fossil-bin/**', '.github/workflows/release.yml', '.github/desktop-matrix.json', 'scripts/fetch-fossil.sh', 'scripts/fossipher/**', 'scripts/dist.sh', 'internal/fossilbin/**', 'go.mod']
   workflow_dispatch:
     inputs:
       tag:
@@ -68,8 +68,31 @@ jobs:
         uses: actions/upload-artifact@v4
         with: { name: signed-fossil, path: "fossil-bin/fossil-windows-*.exe" }
 
+  # Fossil built with SQLCipher, carried beside Fossil in the Linux programs: it keeps the
+  # person's own project encrypted. Built with musl and wholly static, so that it runs on any
+  # distribution.
+  fossipher:
+    # amd64 only: the arm64 programs carry no Fossil either
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG || github.ref }}
+      - name: Build
+        run: |
+          docker run --rm -v "$PWD:/src:ro" -v "$PWD/out:/out" alpine:3.22 sh -ec '
+            apk add -q build-base git curl openssl-dev openssl-libs-static zlib-dev zlib-static linux-headers
+            STATIC=1 sh /src/scripts/fossipher/build.sh /out/fossipher-linux-amd64'
+      - name: It encrypts
+        run: |
+          s=out/fossipher-linux-amd64
+          file "$s" | grep -q 'statically linked'
+          FOSSIL_HOME="$RUNNER_TEMP" USER=ci FOSSIL_SEE_KEY=ci-only-key "$PWD/$s" init "$RUNNER_TEMP/t.fossipher"
+          test "$(head -c 15 "$RUNNER_TEMP/t.fossipher" | tr -d '\0')" != "SQLite format 3"
+      - uses: actions/upload-artifact@v4
+        with: { name: fossipher-amd64, path: out/* }
   cli:
-    needs: [sign-fossil]
+    needs: [sign-fossil, fossipher]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -92,6 +115,13 @@ jobs:
         if: env.WINDOWS_SIGNING != ''
         uses: actions/download-artifact@v4
         with: { name: signed-fossil, path: fossil-bin }
+      - uses: actions/download-artifact@v4
+        with: { path: fossil-bin, pattern: "fossipher-*", merge-multiple: true }
+      # an artifact does not keep the right to run
+      - name: The encryption tests, with the program just built
+        run: |
+          chmod +x fossil-bin/fossipher-linux-*
+          CONFIGMAGIC_FOSSIPHER="$PWD/fossil-bin/fossipher-linux-amd64" go test ./internal/core -run 'TestSealedMe|TestKeyFile' -v
       - run: make dist-bundled
       - uses: actions/upload-artifact@v4
         with: { name: cli, path: dist/* }
@@ -146,6 +176,8 @@ jobs:
           if [ -f "fossil-bin/${{ matrix.blob }}" ]; then
             cp "fossil-bin/${{ matrix.blob }}" internal/fossilbin/blobs/
             echo "BUNDLE_TAG=bundled" >> "$GITHUB_ENV"
+            sealed="fossil-bin/fossipher-${{ matrix.blob == 'fossil-linux-amd64' && 'linux-amd64' || 'none' }}"
+            if [ -f "$sealed" ]; then cp "$sealed" internal/fossilbin/blobs/; fi
             # Apple silicon slice of the universal app: native Fossil if fetched, else Intel via Rosetta 2
             if [ "${{ matrix.blob }}" = fossil-darwin-amd64 ]; then
               src=fossil-bin/fossil-darwin-arm64; [ -f "$src" ] || src=fossil-bin/fossil-darwin-amd64
@@ -411,7 +443,7 @@ jobs:
         with: { name: signed-windows, path: out }
       - name: Checksums and notes
         run: |
-          cp licenses/FOSSIL-LICENSE.txt licenses/GOLDMARK-LICENSE.txt out/
+          cp licenses/*-LICENSE.txt out/
           cd out && sha256sum * > SHA256SUMS.txt && cd ..
           n=".github/release-notes/${TAG}.md"
           if [ -f "$n" ]; then

@@ -2,14 +2,14 @@
 
 Status: first step, for "me" on a computer. Not in the Hub.
 
-`scefossil` is Fossil built with SQLCipher (`sh scripts/scefossil/build.sh`, tried on Linux
-only). It encrypts repositories named `*.scefossil`. The suffix differs from Fossil's
+`fossipher` is Fossil built with SQLCipher (`sh scripts/fossipher/build.sh`, tried on Linux
+only). The releases for Linux amd64 carry it inside the program, built static with musl. It encrypts repositories named `*.fossipher`. The suffix differs from Fossil's
 `*.efossil` because SEE files are a different format. A standard Fossil syncs with it over
 HTTP, but cannot open its files.
 
 ## What happens
 
-- A new "me" is made as `me.scefossil` when `scefossil` (CONFIGMAGIC_SCEFOSSIL, or beside
+- A new "me" is made as `me.fossipher` when `fossipher` (CONFIGMAGIC_FOSSIPHER, or beside
   the program, or on the path) and a key are both to be had. Otherwise as before. An
   existing `me.fossil` is left as it is.
 - The key is 32 random bytes kept in the keychain of the computer. `configmagic my-key`
@@ -17,8 +17,8 @@ HTTP, but cannot open its files.
 - A key file is read instead when there is one: CONFIGMAGIC_KEY_FILE, then
   `~/.config/configmagic/sqlcipher.aes256`, then `/etc/configmagic/sqlcipher.aes256`.
   64 hexadecimal digits, not readable by others.
-- `configmagic fossil ...` uses `scefossil` by itself on these repositories;
-  `configmagic scefossil ...` always does, and hands it the key.
+- `configmagic fossil ...` uses `fossipher` by itself on these repositories;
+  `configmagic fossipher ...` always does, and hands it the key.
 
 ## What it does not protect
 
@@ -29,6 +29,6 @@ HTTP, but cannot open its files.
 
 ## Still to do
 
-Converting an existing `me.fossil`; saving a copy of an encrypted one or moving it (refused for now); building for macOS and Windows and shipping the program;
+Converting an existing `me.fossil`; saving a copy of an encrypted one or moving it (refused for now); building for macOS, Windows and Linux arm64;
 the Hub (`/u/<id>`), which has no keychain and would use a key file; a key file per person or
 one for the Hub.

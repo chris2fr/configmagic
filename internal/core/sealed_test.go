@@ -23,10 +23,10 @@ func (m memKeys) Get(a string) (string, error) {
 func (m memKeys) Set(a, s string) error { m[a] = s; return nil }
 func (m memKeys) Delete(a string) error { delete(m, a); return nil }
 
-// Needs a scefossil: sh scripts/scefossil/build.sh, then CONFIGMAGIC_SCEFOSSIL=that file.
+// Needs a fossipher: sh scripts/fossipher/build.sh, then CONFIGMAGIC_FOSSIPHER=that file.
 func TestSealedMe(t *testing.T) {
-	if os.Getenv("CONFIGMAGIC_SCEFOSSIL") == "" {
-		t.Skip("CONFIGMAGIC_SCEFOSSIL is not set")
+	if os.Getenv("CONFIGMAGIC_FOSSIPHER") == "" {
+		t.Skip("CONFIGMAGIC_FOSSIPHER is not set")
 	}
 	t.Setenv("CONFIGMAGIC_HOME", t.TempDir())
 	t.Setenv("FOSSIL_HOME", t.TempDir())
@@ -70,7 +70,7 @@ func TestSealedMe(t *testing.T) {
 	if out, err := RunFossil(dir, "user", "capabilities", "nobody", "go", "-R", sealedMe()); err != nil {
 		t.Fatalf("capabilities: %v\n%s", err, out)
 	}
-	server := exec.Command(scefossilPath(), "server", sealedMe(), "--localhost", "--port", fmt.Sprint(port))
+	server := exec.Command(fossipherPath(), "server", sealedMe(), "--localhost", "--port", fmt.Sprint(port))
 	server.Env = append(os.Environ(), env...)
 	if err := server.Start(); err != nil {
 		t.Fatal(err)

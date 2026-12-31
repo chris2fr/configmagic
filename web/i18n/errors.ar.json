@@ -216,7 +216,7 @@
   "the key file %s can be read by everyone on this computer: remove that right (chmod o-rwx)": "ملف المفتاح %s يمكن لأي شخص على هذا الحاسوب قراءته: أزيلوا هذا الحق (chmod o-rwx)",
   "the key file %s does not hold 64 hexadecimal digits": "ملف المفتاح %s لا يحتوي على 64 رقمًا ست عشريًا",
   "\"me\" is not encrypted on this computer": "«me» غير مشفّر على هذا الحاسوب",
-  "the program that opens an encrypted repository (scefossil) is not on this computer": "البرنامج الذي يفتح مستودعًا مشفّرًا (scefossil) غير موجود على هذا الحاسوب",
-  "scefossil %s: %s": "scefossil %s: %s",
+  "the program that opens an encrypted repository (fossipher) is not on this computer": "البرنامج الذي يفتح مستودعًا مشفّرًا (fossipher) غير موجود على هذا الحاسوب",
+  "fossipher %s: %s": "fossipher %s: %s",
   "an encrypted repository cannot be copied or moved yet": "لا يمكن بعد نسخ مستودع مشفّر أو نقله"
 }

@@ -12,14 +12,16 @@ import (
 	"runtime"
 )
 
-// Only the blob for the target platform is put in blobs/ at build time
-// (see scripts/dist.sh), so each binary carries a single Fossil.
+// Only the blobs for the target platform are put in blobs/ at build time
+// (see scripts/dist.sh): a Fossil, and on Linux a fossipher (Fossil with SQLCipher).
 //
-//go:embed blobs/fossil-*
+//go:embed blobs/*fossil-*
 var blobs embed.FS
 
-func blobName() string {
-	name := "blobs/fossil-" + runtime.GOOS + "-" + runtime.GOARCH
+func blobName() string { return platformBlob("fossil") }
+
+func platformBlob(program string) string {
+	name := "blobs/" + program + "-" + runtime.GOOS + "-" + runtime.GOARCH
 	if runtime.GOOS == "windows" {
 		name += ".exe"
 	}
@@ -35,10 +37,13 @@ func carried() bool {
 	return true
 }
 
-func extract(home string) (string, error) {
-	data, err := blobs.ReadFile(blobName())
+func extract(home string) (string, error) { return unpack(home, "fossil") }
+
+// unpack writes the carried program of that name into the data directory, once.
+func unpack(home, program string) (string, error) {
+	data, err := blobs.ReadFile(platformBlob(program))
 	if err != nil {
-		return "", nil // no bundled Fossil for this platform
+		return "", nil // none for this platform
 	}
 	sum := sha256.Sum256(data)
 	dir := filepath.Join(home, "bin")
@@ -46,7 +51,7 @@ func extract(home string) (string, error) {
 		return "", err
 	}
 	// The hash in the file name means a changed blob never reuses a stale copy.
-	dst := filepath.Join(dir, "fossil-"+hex.EncodeToString(sum[:6]))
+	dst := filepath.Join(dir, program+"-"+hex.EncodeToString(sum[:6]))
 	if runtime.GOOS == "windows" {
 		dst += ".exe"
 	}

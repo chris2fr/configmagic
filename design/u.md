@@ -10,7 +10,7 @@ reachable from the phone.
 
 ## Where it is
 
-- A folder of its own, **outside the repositories folder**: `<users>/<id>.scefossil`
+- A folder of its own, **outside the repositories folder**: `<users>/<id>.fossipher`
   (server option `--users`; with none, the Hub has no `/u/`).
 - So it is never walked, listed, searched, put in the directory, given an address by project
   rules, made public or moved to the trash by what handles projects. Only the `/u/` route
@@ -37,7 +37,7 @@ keying on the e-mail would have to be undone at the change of domain.
 
 ## Encryption
 
-- The Hub runs `scefossil` for these files, with the key from the key file (`sealed.md`),
+- The Hub runs `fossipher` for these files, with the key from the key file (`sealed.md`),
   readable by the service and not by everyone. No key or no program: `/u/` answers that it
   is unavailable, and nothing is ever made unencrypted in its place.
 - One key for the Hub. A key per person would sit on the same disk, readable by the same
@@ -45,6 +45,9 @@ keying on the e-mail would have to be undone at the change of domain.
 - What this protects: a copy or a backup of the files without the key. It does not protect
   from who runs the server. The passwords in `me.kdbx` stay under the master password.
 - The key file must be backed up, **apart from** the repositories.
+
+Everything of a person's on the Hub is in their `<id>.fossipher`, `me.kdbx` included: nothing
+of theirs lies beside it in the clear.
 
 ## Sync
 
@@ -60,7 +63,7 @@ person's own act, under the Hub's lock, and refused when the Hub's has changed s
 fetched: the rule project vaults already follow. Never `fossil uv sync` on its own, where
 the newer file wins and the other is lost.
 
-**Tried** (2.28, standard Fossil and `scefossil`, the Hub's side encrypted): unversioned
+**Tried** (2.28, standard Fossil and `fossipher`, the Hub's side encrypted): unversioned
 files go both ways and arrive byte for byte, with a different key on each side.
 
 - Fossil has `uv sync` and `uv revert`; there is no pull or push alone.
@@ -79,7 +82,7 @@ administrator may delete it, by `<id>`, without opening it.
 ## Order
 
 1. `sub` from the sign-in proxy to the Hub (with the deployment).
-2. The route and the folder, `scefossil` and key file, one repository per account, tested
+2. The route and the folder, `fossipher` and key file, one repository per account, tested
    with two accounts that must not see each other.
 3. Pairing on the desktop.
 4. `me.kdbx` receive and send; then the phone.
