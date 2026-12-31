@@ -23,7 +23,7 @@ La ventana tiene **pestañas**: **Bienvenida** y una por cada proyecto abierto. 
 
 Bajo las pestañas, la **barra de herramientas** tiene lo que se hace aquí. En Bienvenida: **Nuevo proyecto**, **Abrir carpeta**, **Clonar**, **Importar archivo**. En un proyecto: **Sincronizar** (si tiene servidor), **Confirmar** (si tiene carpeta de trabajo), **Chat**, **Interfaz Fossil** y **Mover la pestaña a una ventana nueva**. Los menús son los mismos en Bienvenida y dentro de un proyecto: **Archivo**, **Editar**, **Ver**, **Administración** y **Ayuda**, con las órdenes afines en submenús, con **Iniciar sesión en el Hub** (o **Mi cuenta** y **Cerrar sesión**) a la derecha. Lo que no corresponde donde está aparece en gris. **Archivo → Nuevo… → Desde una carpeta…** hace un proyecto con los archivos de una carpeta. El idioma y el tema están en los **Ajustes**. En macOS el menú es el del sistema, arriba de la pantalla.
 
-**Bienvenida** muestra a la izquierda unos lugares, que el botón **☰ Lugares** pliega: **Mis proyectos**, **Local** (este equipo) y, bajo **Hub**, los proyectos **públicos**, **protegidos** y **privados** (los dos últimos con la sesión iniciada).
+**Bienvenida** muestra a la izquierda unos lugares, que el botón **☰ Lugares** pliega: **Mis proyectos**, **Local** (este equipo) y **Hub**: todos los proyectos del Hub que puede ver, que **Públicos**, **Protegidos** y **Privados** acotan (los dos últimos con la sesión iniciada). Una casilla filtra la lista, que se ordena por nombre, por quién puede leer o con los de este equipo primero.
 
 Cada proyecto lleva una marca que dice dónde está. Su color y su letra son propios del proyecto; el signo de al lado dice quién puede leerlo.
 

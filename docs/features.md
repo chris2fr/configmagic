@@ -17,7 +17,7 @@ In the table, **Yes** means it does it, **Partly** is explained in the note, and
 
 - A warning on a project whose server runs another Fossil version; both versions are named in its Sync settings.
 - A toolbar that follows the tab, new menus (File, Edit, View, Admin, Help), a project made from a folder’s own files, and new project marks: folder, cylinder, or a folder standing in a cylinder.
-- Tabs in the desktop app and the webapp: Welcome and one per project, movable to a window of its own. Welcome lists places: My projects, Local, Hub (public, protected, private).
+- Tabs in the desktop app and the webapp: Welcome and one per project, movable to a window of its own. Welcome lists places: My projects, Local, Hub (all its projects, filtered and ordered; public, protected, private).
 - One program: `configmagic webapp`, `configmagic hub`, `configmagic desktop`, `cmcli` for the command line; with no command it opens the desktop app where it is installed. A manual page (`man configmagic`).
 - The Hub’s page starts with a dashboard: figures and the recent activity of your projects.
 - An access key that may write can use the project’s chat.

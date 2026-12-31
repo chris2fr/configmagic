@@ -23,7 +23,7 @@ La fenêtre a des **onglets** : **Bienvenue** et un par projet ouvert. L’ongle
 
 Sous les onglets, la **barre d’outils** porte ce qu’on fait ici. Sur Bienvenue : **Nouveau projet**, **Ouvrir un dossier**, **Cloner**, **Importer un fichier**. Sur un projet : **Synchroniser** (s’il a un serveur), **Valider** (s’il a un dossier de travail), **Chat**, **Interface Fossil** et **Déplacer l’onglet dans une nouvelle fenêtre**. Les menus sont les mêmes sur Bienvenue et dans un projet : **Fichier**, **Édition**, **Affichage**, **Administration** et **Aide**, les commandes voisines réunies dans des sous-menus, avec **Se connecter au Hub** (ou **Mon compte** et **Se déconnecter**) à droite. Ce qui ne s’applique pas là où vous êtes est grisé. **Fichier → Nouveau… → À partir d’un dossier…** fait un projet des fichiers d’un dossier. La langue et le thème sont dans les **Réglages**. Sous macOS, le menu est celui du système, en haut de l’écran.
 
-**Bienvenue** présente à gauche des emplacements, que le bouton **☰ Emplacements** replie : **Mes projets**, **Local** (cet ordinateur), et sous **Hub** les projets **publics**, **protégés** et **privés** (les deux derniers une fois connecté).
+**Bienvenue** présente à gauche des emplacements, que le bouton **☰ Emplacements** replie : **Mes projets**, **Local** (cet ordinateur), et **Hub** : tous les projets du Hub que vous pouvez voir, que **Publics**, **Protégés** et **Privés** restreignent (les deux derniers une fois connecté). Une case filtre la liste, qui se trie par nom, par qui peut lire, ou avec ceux de cet ordinateur d’abord.
 
 Chaque projet porte une marque qui dit où il est. Sa couleur et sa lettre sont propres au projet ; le signe à côté dit qui peut le lire.
 

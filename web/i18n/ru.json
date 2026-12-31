@@ -957,5 +957,11 @@
   "Go to": "Перейти к",
   "Zoom": "Масштаб",
   "Hub project…": "Проект Hub…",
-  "Ask the Hub for a new project; its page opens in your browser": "Запросить новый проект у Hub; его страница откроется в браузере"
+  "Ask the Hub for a new project; its page opens in your browser": "Запросить новый проект у Hub; его страница откроется в браузере",
+  "Filter projects": "Фильтр проектов",
+  "Order by": "Сортировать по",
+  "Who may read": "Кто может читать",
+  "On this computer first": "Сначала на этом компьютере",
+  "No project matches.": "Нет подходящих проектов.",
+  "Every project of the Hub you can see": "Все проекты Hub, которые вы можете видеть"
 }

@@ -957,5 +957,11 @@
   "Go to": "انتقال إلى",
   "Zoom": "التكبير",
   "Hub project…": "مشروع Hub…",
-  "Ask the Hub for a new project; its page opens in your browser": "طلب مشروع جديد من Hub؛ تُفتح صفحته في متصفحك"
+  "Ask the Hub for a new project; its page opens in your browser": "طلب مشروع جديد من Hub؛ تُفتح صفحته في متصفحك",
+  "Filter projects": "تصفية المشاريع",
+  "Order by": "الترتيب حسب",
+  "Who may read": "من يمكنه القراءة",
+  "On this computer first": "ما على هذا الحاسوب أولاً",
+  "No project matches.": "لا يوجد مشروع مطابق.",
+  "Every project of the Hub you can see": "كل مشاريع Hub التي يمكنك رؤيتها"
 }

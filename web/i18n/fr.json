@@ -957,5 +957,11 @@
   "Go to": "Aller à",
   "Zoom": "Zoom",
   "Hub project…": "Projet du Hub…",
-  "Ask the Hub for a new project; its page opens in your browser": "Demander un nouveau projet au Hub ; sa page s’ouvre dans votre navigateur"
+  "Ask the Hub for a new project; its page opens in your browser": "Demander un nouveau projet au Hub ; sa page s’ouvre dans votre navigateur",
+  "Filter projects": "Filtrer les projets",
+  "Order by": "Trier par",
+  "Who may read": "Qui peut lire",
+  "On this computer first": "Ceux de cet ordinateur d’abord",
+  "No project matches.": "Aucun projet ne correspond.",
+  "Every project of the Hub you can see": "Tous les projets du Hub que vous pouvez voir"
 }

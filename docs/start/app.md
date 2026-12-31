@@ -23,7 +23,7 @@ The window has **tabs**: **Welcome** and one for each project you open. A projec
 
 Under the tabs, the **toolbar** holds what you do here. On Welcome: **New project**, **Open folder**, **Clone**, **Import file**. On a project: **Sync** (when it has a server), **Commit** (when it has a working folder), **Chat**, **Fossil UI** and **Move Tab to New Window**. The menus are the same on Welcome and inside a project: **File**, **Edit**, **View**, **Admin** and **Help**, with related commands in submenus, with **Log in to Hub** (or **My account** and **Log out**) at the right. What does not apply where you are is greyed. **File → New… → From a folder…** makes a project of a folder’s own files. Language and theme are in **Settings**. On macOS the menu is the system’s, at the top of the screen.
 
-**Welcome** lists places on its left side, which the **☰ Places** button folds away: **My projects**, **Local** (this computer), and under **Hub** the **Public**, **Protected** and **Private** projects (the last two once signed in).
+**Welcome** lists places on its left side, which the **☰ Places** button folds away: **My projects**, **Local** (this computer), and **Hub**: every project of the Hub you can see, which **Public**, **Protected** and **Private** narrow (the last two once signed in). A box filters the list, and it can be ordered by name, by who may read, or with those on this computer first.
 
 Every project carries a mark that says where it is. Its colour and letter are the project’s own; the sign beside it says who may read it.
 
