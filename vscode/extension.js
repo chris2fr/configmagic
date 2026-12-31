@@ -44,13 +44,30 @@ const COLORS = {
   conflict: ['!', 'gitDecoration.conflictingResourceForeground', () => t('conflict')],
 };
 
+// The "Fossil" extension lists the same checkouts in Source Control. One extension cannot turn
+// another off, so the person is told once and may leave that list to it.
+const FOSSIL_EXTENSION = 'koog1000.fossil';
+const listed = () => vscode.workspace.getConfiguration('configmagic').get('sourceControl') !== false;
+/** A project not listed still answers the commands: it has a folder and a message, no view. */
+const unlisted = (root) => ({ rootUri: vscode.Uri.file(root), inputBox: { value: '' }, createResourceGroup: () => ({ resourceStates: [] }), dispose() {} });
+
+async function offerToStepBack(context) {
+  if (!projects.size || !listed() || !vscode.extensions.getExtension(FOSSIL_EXTENSION)) return;
+  if (context.workspaceState.get('askedAboutFossil')) return;
+  await context.workspaceState.update('askedAboutFossil', true);
+  const leave = t('Leave the list to Fossil'), keep = t('Keep both');
+  const pick = await vscode.window.showInformationMessage(t('The Fossil extension is installed too, so Source Control may list this project twice.'), leave, keep);
+  if (pick === leave) await vscode.workspace.getConfiguration('configmagic').update('sourceControl', false, vscode.ConfigurationTarget.Workspace);
+}
+
 const decorations = new Map();
 const decorationsChanged = new vscode.EventEmitter();
 
 class Project {
   constructor(root) {
     this.root = root;
-    this.source = vscode.scm.createSourceControl('configmagic', 'Configmagic', vscode.Uri.file(root));
+    this.listed = listed();
+    this.source = this.listed ? vscode.scm.createSourceControl('configmagic', 'Configmagic', vscode.Uri.file(root)) : unlisted(root);
     this.group = this.source.createResourceGroup('changes', t('Changes'));
     this.source.inputBox.placeholder = t('Message: what changed, and why (Ctrl+Enter commits all)');
     this.source.acceptInputCommand = { command: 'configmagic.commit', title: t('Commit'), arguments: [this.source] };
@@ -64,6 +81,7 @@ class Project {
       clearTimeout(this.timer);
       this.timer = setTimeout(() => this.refresh(true), 500);
     };
+    if (!this.listed) return;
     this.watcher.onDidChange(soon);
     this.watcher.onDidCreate(soon);
     this.watcher.onDidDelete(soon);
@@ -88,7 +106,7 @@ class Project {
       const full = path.join(this.root, file.path);
       const uri = vscode.Uri.file(full);
       const [letter, color, words] = COLORS[file.kind];
-      decorations.set(uri.fsPath, new vscode.FileDecoration(letter, words(), new vscode.ThemeColor(color)));
+      if (this.listed) decorations.set(uri.fsPath, new vscode.FileDecoration(letter, words(), new vscode.ThemeColor(color)));
       const name = path.basename(file.path);
       let command = { command: 'vscode.open', title: t('Open'), arguments: [uri] };
       if (file.kind === 'modified' || file.kind === 'conflict') {
@@ -369,11 +387,21 @@ function activate(context) {
       },
     }),
     vscode.workspace.onDidChangeWorkspaceFolders(discover),
-    vscode.workspace.onDidChangeConfiguration((e) => { if (e.affectsConfiguration('configmagic')) projects.forEach((p) => p.refresh(true)); }),
+    vscode.workspace.onDidChangeConfiguration((e) => {
+      if (e.affectsConfiguration('configmagic.sourceControl')) {
+        // listed or not is settled when a project is made: make them again
+        projects.forEach((p) => p.dispose());
+        projects.clear();
+        decorations.clear();
+        decorationsChanged.fire(undefined);
+        discover();
+      } else if (e.affectsConfiguration('configmagic')) projects.forEach((p) => p.refresh(true));
+    }),
     { dispose: () => projects.forEach((p) => p.dispose()) },
     { dispose: () => running.forEach((c) => c.kill()) },
   );
   discover();
+  offerToStepBack(context).catch((e) => output.appendLine(e.message));
   return { projects }; // for the tests
 }
 

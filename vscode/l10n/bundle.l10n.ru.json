@@ -56,5 +56,8 @@
   "This needs a newer configmagic program (v0.3.1 or later).": "Нужна более новая программа configmagic (v0.3.1 или новее).",
   "The interface did not start.": "Интерфейс не запустился.",
   "Open the Configmagic Interface": "Открыть интерфейс Configmagic",
-  "Change auto-sync": "Изменить автосинхронизацию"
+  "Change auto-sync": "Изменить автосинхронизацию",
+  "The Fossil extension is installed too, so Source Control may list this project twice.": "Расширение Fossil тоже установлено, поэтому проект может отображаться в системе управления версиями дважды.",
+  "Leave the list to Fossil": "Оставить список Fossil",
+  "Keep both": "Оставить оба"
 }

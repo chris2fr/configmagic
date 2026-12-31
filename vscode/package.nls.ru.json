@@ -1,6 +1,7 @@
 {
   "description": "Ваш блокнот Configmagic в VS Code: изменения, фиксации, не пропускающие пароли, синхронизация.",
   "path": "Где находится программа configmagic. Пусто: «configmagic» из PATH.",
+  "sourceControl": "Показывать проекты Configmagic в системе управления версиями. Отключите, чтобы оставить этот список другому расширению, например «Fossil».",
   "untrusted": "Расширение запускает программы над файлами папки.",
   "welcome": "В этой папке нет проекта Configmagic.\n[Клонировать проект](command:configmagic.clone)\n[Новый проект](command:configmagic.init)",
   "cmd.clone": "Клонировать проект…",

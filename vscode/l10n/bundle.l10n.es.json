@@ -56,5 +56,8 @@
   "This needs a newer configmagic program (v0.3.1 or later).": "Se necesita un programa configmagic más reciente (v0.3.1 o posterior).",
   "The interface did not start.": "La interfaz no arrancó.",
   "Open the Configmagic Interface": "Abrir la interfaz de Configmagic",
-  "Change auto-sync": "Cambiar la sincronización automática"
+  "Change auto-sync": "Cambiar la sincronización automática",
+  "The Fossil extension is installed too, so Source Control may list this project twice.": "La extensión Fossil también está instalada: el control de código fuente puede mostrar este proyecto dos veces.",
+  "Leave the list to Fossil": "Dejar la lista a Fossil",
+  "Keep both": "Mantener ambos"
 }

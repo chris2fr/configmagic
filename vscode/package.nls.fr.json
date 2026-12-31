@@ -1,6 +1,7 @@
 {
   "description": "Votre carnet Configmagic dans VS Code : changements, validations qui refusent les mots de passe, synchronisation.",
   "path": "Emplacement du programme configmagic. Vide : « configmagic » pris dans le PATH.",
+  "sourceControl": "Lister les projets Configmagic dans le contrôle de code source. Désactivez pour laisser cette liste à une autre extension, comme « Fossil ».",
   "untrusted": "Elle lance des programmes sur les fichiers du dossier.",
   "welcome": "Aucun projet Configmagic dans ce dossier.\n[Cloner un projet](command:configmagic.clone)\n[Nouveau projet](command:configmagic.init)",
   "cmd.clone": "Cloner un projet…",

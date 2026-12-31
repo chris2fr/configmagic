@@ -134,6 +134,12 @@
           "default": "",
           "scope": "machine",
           "markdownDescription": "%path%"
+        },
+        "configmagic.sourceControl": {
+          "type": "boolean",
+          "default": true,
+          "scope": "window",
+          "markdownDescription": "%sourceControl%"
         }
       }
     },
