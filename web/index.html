@@ -1070,6 +1070,7 @@ function remember() {
   const x = shownTab();
   if (!x || !base) return;
   if (tab === 'server' || tab === 'changes') x.side = tab;
+  if (cur) { x.work = workView; x.folder = workPath; }
   if (!base.chat && base.stack.length) x.stack = base.stack.slice();
 }
 function tabShow(group, path) {
@@ -2076,9 +2077,28 @@ function orderBy(key, choices, count, draw) {
 }
 const byText = f => (a, b) => String(f(a) || '').localeCompare(String(f(b) || ''), lang);
 const newestBy = f => (a, b) => String(f(b) || '').localeCompare(String(f(a) || ''));
-function orderedRows(key, choices, items, entry) {
-  const box = el('div'), order = orderBy(key, choices, items.length, sorted => box.replaceChildren(rowList(sorted(items).map(entry))));
-  return el('div', {}, order.row, box);
+function orderedRows(key, choices, items, entry, keep = () => true) {
+  const box = el('div'), order = orderBy(key, choices, items.length, sorted => box.replaceChildren(rowList(sorted(items.filter(keep)).map(entry))));
+  const view = el('div', {}, order.row, box);
+  view.order = order;
+  return view;
+}
+// The tickets, narrowed by the words typed (all of them, anywhere in the title, state, type or
+// category) and by state. What was chosen is kept while the app runs.
+const ticketSought = { words: '', status: '' };
+function ticketList(tickets, entry, choices) {
+  const states = [...new Set(tickets.map(k => k.status).filter(Boolean))].sort();
+  if (!states.includes(ticketSought.status)) ticketSought.status = '';
+  const match = k => (!ticketSought.status || k.status === ticketSought.status) &&
+    foldText(ticketSought.words).split(/\s+/).filter(Boolean).every(w => foldText([k.title, k.status, k.type, k.subsystem].join(' ')).includes(w));
+  const view = orderedRows('tickets', choices, tickets, entry, match);
+  if (tickets.length < 2) return view;
+  const find = el('input', { type: 'search', class: 'grow', value: ticketSought.words, placeholder: t('Filter tickets'), 'aria-label': t('Filter tickets'), oninput: () => { ticketSought.words = find.value; view.order.again(); } });
+  const state = el('select', { 'aria-label': t('Status'), onchange: () => { ticketSought.status = state.value; view.order.again(); } },
+    el('option', { value: '' }, t('Any status')), states.map(v => el('option', { value: v }, v)));
+  state.value = ticketSought.status;
+  view.order.row.prepend(find, state);
+  return view;
 }
 const BASE_VIEWS = {
   home: a => [a.description ? el('p', { class: 'lead' }, a.description) : null, searchBox(''),
@@ -2113,8 +2133,9 @@ const BASE_VIEWS = {
   tags: a => orderedRows('tags', [['name', 'Name', byText(x => x)], ['rname', 'Name, Z to A', (x, y) => byText(v => v)(y, x)]], a.tags,
     x => entryRow(x, '', () => baseGo({ p: 'files', ref: x }))),
   tickets: a => [a.can.ticket_new ? btn(t('New ticket'), () => baseGo({ p: 'newticket' }), { class: 'primary' }) : null,
-    orderedRows('tickets', [['date', 'Last change'], ['title', 'Title', byText(k => k.title)], ['status', 'Status', byText(k => k.status)], ['type', 'Type', byText(k => k.type)]], a.tickets,
-      k => entryRow(k.title || k.id.slice(0, 10), [k.status, k.type, k.subsystem, when(k.date)].filter(Boolean).join(' · '), () => baseGo({ p: 'ticket', id: k.id })))],
+    ticketList(a.tickets,
+      k => entryRow(k.title || k.id.slice(0, 10), [k.status, k.type, k.subsystem, when(k.date)].filter(Boolean).join(' · '), () => baseGo({ p: 'ticket', id: k.id })),
+      [['date', 'Last change'], ['title', 'Title', byText(k => k.title)], ['status', 'Status', byText(k => k.status)], ['type', 'Type', byText(k => k.type)]])],
   newticket: a => {
     if (!a.can.ticket_new) return note('');
     const title = line('new/title'), type = ticketPicks(a, {}, 'type'), comment = area('new/comment');
@@ -2699,7 +2720,7 @@ const select = guard(async (name, keep) => {
   showPage(null);
   const opening = name !== cur;
   if (name !== cur) { tab = 'server'; if (base) base.stack = []; workView = 'files'; workPath = ''; remoteView = adminPane = 'accounts'; syncFailed = false; asking = 0; psOpen = null; }
-  if (tabsOn && opening) { const x = tabFor(name, ''); if (x && x.side) tab = x.side; }
+  if (tabsOn && opening) { const x = tabFor(name, ''); if (x) { tab = x.side || tab; workView = x.work || workView; workPath = x.folder || ''; } }
   cur = name; curServer = ''; loadGroups();
   const state = await api('work', { group: name, op: 'state' }, true);
   if (cur !== name) return;

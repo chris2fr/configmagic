@@ -1012,5 +1012,7 @@
   "Closes in %s s": "يُغلق خلال %s ث",
   "Export…": "تصدير…",
   "As a .fossil file…": "كملف ‎.fossil…",
-  "To the server…": "إلى الخادم…"
+  "To the server…": "إلى الخادم…",
+  "Filter tickets": "تصفية التذاكر",
+  "Any status": "كل الحالات"
 }

@@ -1012,5 +1012,7 @@
   "Closes in %s s": "Se ferme dans %s s",
   "Export…": "Exporter…",
   "As a .fossil file…": "En fichier .fossil…",
-  "To the server…": "Vers le serveur…"
+  "To the server…": "Vers le serveur…",
+  "Filter tickets": "Filtrer les tickets",
+  "Any status": "Tous les états"
 }

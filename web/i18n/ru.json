@@ -1012,5 +1012,7 @@
   "Closes in %s s": "Закроется через %s с",
   "Export…": "Экспорт…",
   "As a .fossil file…": "В файл .fossil…",
-  "To the server…": "На сервер…"
+  "To the server…": "На сервер…",
+  "Filter tickets": "Отбор заявок",
+  "Any status": "Любое состояние"
 }
