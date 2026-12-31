@@ -65,9 +65,6 @@ class Chosen(val name: String, val data: ByteArray?)
 
 private const val MULTILINE = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
 
-/** The unversioned file that is a project's KeePass vault (see design/vault.md). */
-private const val VAULT = "vault.kdbx"
-
 /**
  * A repository on Android's own screens, from the server's read API (/api/repo/...). The server
  * decides what the person may read. Screens stack, so that "back" goes where one came from.
@@ -77,6 +74,7 @@ class RepoScreen(
     private val scroll: ScrollView,
     private val api: AdminApi,
     val project: String,
+    private val server: String,
     private val signIn: () -> Unit,
     private val view: (File) -> Unit,
     /** What the person may read, once the server has said. */
@@ -673,37 +671,76 @@ class RepoScreen(
      * and handed, to read, to the phone's KeePass app. Configmagic does not look inside it.
      */
     private fun Column.vaultButton() {
-        val button = button(R.string.open_vault) {}
-        val said = text("")
-        button.visibility = View.GONE
-        said.visibility = View.GONE
-        fun fail(e: IOException) {
-            said.visibility = View.VISIBLE
-            said.text = if ((e as? AdminApi.Refused)?.signIn == true) s(R.string.signin_first) else s(R.string.adm_failed, e.message ?: "")
-        }
-        button.setOnClickListener {
-            val folder = File(activity.cacheDir, "files")
-            thread {
-                // one file at a time is kept for the viewer, named after the project
-                val file = File(folder, project.substringAfterLast('/').trim('.').ifEmpty { "vault" } + ".kdbx")
-                var failure: IOException? = null
-                try {
+        val vault = ProjectVault(activity.filesDir, api, project, server)
+        val here = Column(activity)
+        put(here)
+        fun paint() {
+            here.removeAllViews()
+            val said = here.text("")
+            fun fail(e: IOException) {
+                said.text = when {
+                    e is ProjectVault.Changed -> s(R.string.vault_changed)
+                    (e as? AdminApi.Refused)?.signIn == true -> s(R.string.signin_first)
+                    else -> s(R.string.adm_failed, e.message ?: "")
+                }
+            }
+            fun <T> away(work: () -> T, then: (T) -> Unit) {
+                said.text = s(R.string.vault_working)
+                thread {
+                    var got: T? = null
+                    var failure: IOException? = null
+                    try {
+                        got = work()
+                    } catch (e: IOException) {
+                        failure = e
+                    }
+                    activity.runOnUiThread {
+                        said.text = ""
+                        failure?.let(::fail) ?: got?.let(then)
+                    }
+                }
+            }
+            here.button(R.string.vault_open_here, true) {
+                away({ vault.fetch() }) { VaultScreen(activity, s(R.string.vault_of, project), vault::load, vault::store) { paint() }.show() }
+            }
+            if (vault.unsent()) {
+                here.text(s(R.string.vault_unsent))
+                here.button(R.string.vault_send) {
+                    MaterialAlertDialogBuilder(activity).setTitle(R.string.vault_send_title)
+                        .setMessage(s(R.string.vault_send_ask, project, server))
+                        .setNegativeButton(R.string.vault_cancel, null)
+                        .setPositiveButton(R.string.vault_send_yes) { _, _ ->
+                            away({ vault.send() }) { locked ->
+                                paint()
+                                Toast.makeText(activity, if (locked) R.string.vault_sent else R.string.vault_sent_unlocked, Toast.LENGTH_LONG).show()
+                            }
+                        }.show()
+                }
+                here.button(R.string.vault_discard) {
+                    MaterialAlertDialogBuilder(activity).setMessage(R.string.vault_discard_ask)
+                        .setNegativeButton(R.string.vault_cancel, null)
+                        .setPositiveButton(R.string.vault_discard) { _, _ -> vault.discard(); paint() }.show()
+                }
+            }
+            // the phone's own KeePass app: what waits here, or else the server's copy
+            here.button(R.string.open_vault) {
+                away({
+                    vault.fetch()
+                    val folder = File(activity.cacheDir, "files")
+                    // one file at a time is kept for the viewer, named after the project
                     folder.deleteRecursively()
                     folder.mkdirs()
-                    api.downloadFile(project, VAULT, file)
-                } catch (e: IOException) {
-                    failure = e
-                }
-                activity.runOnUiThread { failure?.let(::fail) ?: view(file) }
+                    File(folder, project.substringAfterLast('/').trim('.').ifEmpty { "vault" } + ".kdbx").also { vault.copy.copyTo(it, true) }
+                }) { view(it) }
             }
         }
-        thread {
+        if (vault.unsent()) paint() else thread {
             val has = try {
                 api.repo("uv", project).list("files").any { it.optString("name") == VAULT }
             } catch (e: IOException) {
                 false
             }
-            if (has) activity.runOnUiThread { button.visibility = View.VISIBLE }
+            if (has) activity.runOnUiThread { paint() }
         }
     }
 

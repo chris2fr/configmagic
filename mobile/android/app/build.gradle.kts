@@ -41,6 +41,8 @@ android {
         }
     }
 
+    packaging { resources.excludes += "META-INF/versions/9/OSGI-INF/MANIFEST.MF" }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -60,5 +62,8 @@ dependencies {
     implementation("org.commonmark:commonmark-ext-gfm-tables:0.24.0")
     implementation("org.commonmark:commonmark-ext-gfm-strikethrough:0.24.0")
     implementation("org.commonmark:commonmark-ext-task-list-items:0.24.0")
+    // KeePass files (MIT): the version built with this Kotlin
+    implementation("app.keemobile:kotpass:0.10.0")
+    implementation("com.squareup.okio:okio:3.9.0")
     testImplementation("junit:junit:4.13.2")
 }

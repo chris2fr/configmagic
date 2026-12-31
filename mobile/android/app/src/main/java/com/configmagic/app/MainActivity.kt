@@ -613,7 +613,7 @@ class MainActivity : AppCompatActivity() {
         admin = administrator
         can = JSONObject()
         val screen = RepoScreen(
-            this, scroll, adminApi(adminServer()), name,
+            this, scroll, adminApi(adminServer()), name, adminServer(),
             signIn = { signIn(adminServer()) { repo?.show() } },
             view = { hand(it, false) },
             rights = { can = it; buildMenu(); gear(name); floatingChat() },
@@ -913,10 +913,11 @@ class MainActivity : AppCompatActivity() {
         val kept = prefs.getString("vault", "").orEmpty()
         if (kept.isEmpty()) return pickVault.launch(arrayOf("*/*"))
         MaterialAlertDialogBuilder(this).setTitle(R.string.my_vault)
-            .setItems(arrayOf(getString(R.string.open_vault), getString(R.string.vault_choose), getString(R.string.vault_stop))) { _, which ->
+            .setItems(arrayOf(getString(R.string.vault_open_here), getString(R.string.open_vault), getString(R.string.vault_choose), getString(R.string.vault_stop))) { _, which ->
                 when (which) {
-                    0 -> openVault(Uri.parse(kept))
-                    1 -> pickVault.launch(arrayOf("*/*"))
+                    0 -> editVault(Uri.parse(kept))
+                    1 -> openVault(Uri.parse(kept))
+                    2 -> pickVault.launch(arrayOf("*/*"))
                     else -> prefs.edit().remove("vault").apply()
                 }
             }.show()
@@ -947,13 +948,46 @@ class MainActivity : AppCompatActivity() {
         }
         if (!kdbx) return@registerForActivityResult say(getString(R.string.vault_not))
         try {
-            contentResolver.takePersistableUriPermission(from, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            contentResolver.takePersistableUriPermission(from, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
         } catch (e: SecurityException) {
-            // this phone's file app lends it for now only: it is chosen again next time
+            try {
+                contentResolver.takePersistableUriPermission(from, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            } catch (e: SecurityException) {
+                // this phone's file app lends it for now only: it is chosen again next time
+            }
         }
         prefs.edit().putString("vault", from.toString()).apply()
         buildMenu()
-        openVault(from)
+        myVault()
+    }
+
+    /** One's own vault on the app's screens, written back to the file it was read from. */
+    private fun editVault(at: Uri) {
+        fun load(): ByteArray = try {
+            contentResolver.openInputStream(at)?.use { it.readBytes() } ?: throw IOException(getString(R.string.vault_gone))
+        } catch (e: SecurityException) {
+            throw IOException(getString(R.string.vault_gone))
+        }
+        fun write(bytes: ByteArray) {
+            try {
+                contentResolver.openOutputStream(at, "wt")?.use { it.write(bytes) } ?: throw VaultFile.Wrong("readonly")
+            } catch (e: SecurityException) {
+                throw VaultFile.Wrong("readonly")
+            } catch (e: UnsupportedOperationException) {
+                throw VaultFile.Wrong("readonly")
+            }
+        }
+        VaultScreen(this, getString(R.string.my_vault), ::load, { old: ByteArray, new: ByteArray ->
+            if (!load().contentEquals(old)) throw VaultFile.Wrong("stale")
+            // the file as it was, kept in the app: a file elsewhere cannot be replaced in one step
+            val before = File(filesDir, "vault-before.kdbx")
+            before.writeBytes(old)
+            write(new)
+            if (!load().contentEquals(new)) {
+                write(old)
+                throw VaultFile.Wrong("check")
+            }
+        }).show()
     }
 
     /** Who waits for the file being chosen. */

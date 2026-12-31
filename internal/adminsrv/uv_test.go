@@ -54,3 +54,21 @@ func TestDownloads(t *testing.T) {
 		t.Fatal(w.Code, w.Body)
 	}
 }
+
+// A vault is not taken where anyone could fetch it.
+func TestVaultOnlyPrivate(t *testing.T) {
+	s := setup(t)
+	repo, err := s.repoFile("sviatlana")
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := `{"project":"sviatlana","name":"vault.kdbx","data":"AAAA"}`
+	for caps, want := range map[string]int{"": 200, "o": 403} {
+		fossil(t, "user", "capabilities", "nobody", caps, "-R", repo)
+		fossil(t, "user", "capabilities", "anonymous", "", "-R", repo)
+		s := New(s.cfg)
+		if w := post(s, "/api/repo/uv/add", "boss@example.org", body, true); w.Code != want {
+			t.Errorf("nobody %q: %d %s", caps, w.Code, w.Body)
+		}
+	}
+}

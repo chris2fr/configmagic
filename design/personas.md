@@ -33,6 +33,21 @@ It is a local project and stays one. Signing in **attaches** an account; it does
 
 Today `me.kdbx` lies **beside** `me.fossil`, not inside: copying or exporting `me.fossil` does not take the passwords.
 
+## Local, distant, and `/u/<id>` (proposed)
+
+| Project | Local tab | Remote tab |
+|---|---|---|
+| `me`, signed in nowhere | yes | off |
+| `hub`, the Hub's own | off | yes |
+| `me`, attached to a Hub account | yes | yes: `/u/<id>` |
+
+**`/u/<id>`** would be one repository per account on the Hub, the distant side of that person's `me`: the same "me" on their computers and phone. To hold to:
+
+- The id is opaque, never the e-mail or the sign-in name: addresses end up in logs and histories.
+- Only that account reaches it. It is never public, has no members to add, and is listed for nobody else.
+- The vault in it stays encrypted; everything else in it can be read by whoever runs the Hub.
+- A persona with accounts on two Hubs has two such repositories: one of them must be the one it syncs with.
+
 ## On each app
 
 - **Desktop:** Configmagic already keeps everything under one folder (`CONFIGMAGIC_HOME`), so a persona can be a folder and a switcher. The system keyring is shared between folders today: its entries need the persona in their name, or one persona would find another's sign-ins and keys. Fossil's own settings in the person's home folder need looking at too.

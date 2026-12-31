@@ -127,6 +127,14 @@ func (s *Server) uvRoutes(mux *http.ServeMux) {
 				fail(http.StatusBadRequest, `a file name is at most 200 characters, without \ : * ? [ ] or a leading dash`)
 				return
 			}
+			// whoever writes it, a vault is not put where anyone can fetch it (design/vault.md)
+			if add && strings.EqualFold(c.Name, core.VaultName) {
+				us, err := s.users(c.Project)
+				if err != nil || visitorRights(us).Code {
+					fail(http.StatusForbidden, "this project's files can be read by anyone: a vault belongs in a private project only")
+					return
+				}
+			}
 			var data []byte
 			if c.Name == lookLogo {
 				fail(http.StatusBadRequest, "that file is the project's logo: use Project Admin")
