@@ -4625,9 +4625,17 @@ function meOver() {
   const page = $('page-signin');
   if (!meSpot.parentNode) page.before(meSpot);
   meDlg.append(page); page.hidden = false;
+  closeX(meDlg);
   $('me-lists').hidden = true; // its links lead out of the project
   if (!meDlg.open) meDlg.showModal();
 }
+// A dialog's ✕, in its top corner: what was chosen there is kept, as with its Close button.
+function closeX(d) {
+  let x = d.querySelector(':scope > button.x');
+  if (!x) { x = el('button', { type: 'button', class: 'x', onclick: () => d.close() }, '×'); d.prepend(x); }
+  x.title = t('Close'); x.setAttribute('aria-label', x.title);
+}
+for (const id of ['manage', 'about', 'recentdlg']) { const show = $(id).showModal.bind($(id)); $(id).showModal = () => { closeX($(id)); show(); }; }
 meDlg.addEventListener('close', () => { $('page-signin').hidden = true; $('me-lists').hidden = false; meSpot.after($('page-signin')); });
 async function signInTo(address, issuer, client_id) {
   $('si-error').hidden = true;
