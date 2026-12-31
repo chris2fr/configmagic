@@ -46,59 +46,60 @@ func (a *App) menu(lang string) *menu.Menu {
 	// a project's own window neither starts nor opens projects
 	detached := a.window != nil
 
-	p := m.AddSubmenu(tr("Project"))
+	f := m.AddSubmenu(tr("File"))
 	if !detached {
-		p.AddText(tr("Empty project…"), keys.CmdOrCtrl("n"), send("new"))
-		p.AddText(tr("From a .fossil file…"), nil, send("import"))
-		p.AddText(tr("From a folder…"), nil, send("fromfolder"))
-		p.AddText(tr("Open local project…"), nil, send("local"))
-		p.AddText(tr("Open project from Hub…"), nil, send("clone"))
-		p.AddText(tr("Open project folder…"), keys.CmdOrCtrl("o"), send("open"))
-		p.AddText(tr("Open recent…"), keys.Combo("o", keys.CmdOrCtrlKey, keys.ShiftKey), send("recent"))
-		p.AddSeparator()
+		n := f.AddSubmenu(tr("New…"))
+		n.AddText(tr("Empty project…"), keys.CmdOrCtrl("n"), send("new"))
+		n.AddText(tr("From a .fossil file…"), nil, send("import"))
+		n.AddText(tr("From a folder…"), nil, send("fromfolder"))
+		n.AddText(tr("Hub project…"), nil, send("site-new"))
+		o := f.AddSubmenu(tr("Open…"))
+		o.AddText(tr("Local project…"), nil, send("local"))
+		o.AddText(tr("Hub project…"), nil, send("clone"))
+		o.AddText(tr("Project folder…"), keys.CmdOrCtrl("o"), send("open"))
+		f.AddText(tr("Open recent…"), keys.Combo("o", keys.CmdOrCtrlKey, keys.ShiftKey), send("recent"))
+		f.AddSeparator()
 	}
+	p := f.AddSubmenu(tr("Project"))
 	p.AddText(tr("Commit…"), nil, send("commit"))
-	p.AddText(tr("Open Local Fossil UI"), keys.CmdOrCtrl("u"), send("fossilui"))
-	p.AddText(tr("Open Remote Fossil UI"), keys.Combo("u", keys.CmdOrCtrlKey, keys.ShiftKey), send("remoteui"))
-	p.AddText(tr("Print…"), keys.CmdOrCtrl("p"), send("print"))
-	p.AddText(tr("Project settings…"), nil, send("projsettings"))
-	p.AddText(tr("Settings…"), keys.CmdOrCtrl(","), send("settings"))
-	p.AddSeparator()
-	p.AddText(tr("Close project"), keys.CmdOrCtrl("w"), send("closetab"))
-
-	h := m.AddSubmenu("Hub")
-	h.AddText(tr("Sync now"), nil, send("syncnow"))
-	if !detached {
-		h.AddText(tr("Open project from Hub…"), nil, send("clone"))
-		h.AddText(tr("Ask for a new project…"), nil, send("site-new"))
-	}
-	h.AddText(tr("My account"), nil, send("signin"))
-	h.AddText(tr("Log in to Hub"), nil, send("login"))
-	h.AddText(tr("Log out"), nil, send("logout"))
-
-	ad := m.AddSubmenu(tr("Admin"))
-	ad.AddText(tr("Users and access requests…"), nil, send("projadmin"))
-	if !detached {
-		ad.AddText(tr("Manage projects…"), nil, send("manage"))
-		ad.AddText(tr("Hub settings…"), nil, send("hubsettings"))
-		ad.AddText(tr("Administration"), nil, send("site-admin"))
-	}
+	p.AddText(tr("Show changes"), nil, send("changes"))
+	p.AddText(tr("Open folder"), nil, send("folder"))
+	f.AddText(tr("Sync now"), nil, send("syncnow"))
+	f.AddText(tr("Open Local Fossil UI"), keys.CmdOrCtrl("u"), send("fossilui"))
+	f.AddText(tr("Open Remote Fossil UI"), keys.Combo("u", keys.CmdOrCtrlKey, keys.ShiftKey), send("remoteui"))
+	f.AddSeparator()
+	f.AddText(tr("Print…"), keys.CmdOrCtrl("p"), send("print"))
+	f.AddText(tr("Close project"), keys.CmdOrCtrl("w"), send("closetab"))
 
 	// the system's Edit: without it the keyboard shortcuts for copying do nothing on macOS
 	m.Append(menu.EditMenu())
 
 	v := m.AddSubmenu(tr("View"))
-	for _, x := range [][2]string{{"Home", "v-home"}, {"Tickets", "v-tickets"}, {"Wiki", "v-wiki"}, {"Forum", "v-forum"}, {"Files", "v-files"}, {"History", "v-history"}, {"Toolbar", "toolbar"}} {
-		v.AddText(tr(x[0]), nil, send(x[1]))
+	g := v.AddSubmenu(tr("Go to"))
+	for _, x := range [][2]string{{tr("Home"), "v-home"}, {tr("Tickets"), "v-tickets"}, {tr("Wiki"), "v-wiki"}, {tr("Forum"), "v-forum"}, {tr("Files"), "v-files"}, {tr("History"), "v-history"}} {
+		g.AddText(x[0], nil, send(x[1]))
 	}
-
-	w := m.AddSubmenu(tr("Window"))
+	w := v.AddSubmenu(tr("Window"))
 	if detached {
 		w.AddText(tr("Move Back to Main Window"), nil, send("tomain"))
 	} else {
 		w.AddText(tr("Move Tab to New Window"), nil, send("movetab"))
 		w.AddText(tr("Reopen Welcome Tab"), nil, send("home"))
 	}
+	v.AddText(tr("Toolbar"), nil, send("toolbar"))
+
+	ad := m.AddSubmenu(tr("Admin"))
+	ad.AddText(tr("Project settings…"), nil, send("projsettings"))
+	ad.AddText(tr("Users and access requests…"), nil, send("projadmin"))
+	ad.AddText(tr("Settings…"), keys.CmdOrCtrl(","), send("settings"))
+	if !detached {
+		ad.AddText(tr("Manage projects…"), nil, send("manage"))
+		ad.AddText(tr("Hub settings…"), nil, send("hubsettings"))
+		ad.AddText(tr("Administration"), nil, send("site-admin"))
+	}
+	ad.AddText(tr("My account"), nil, send("signin"))
+	ad.AddText(tr("Log in to Hub"), nil, send("login"))
+	ad.AddText(tr("Log out"), nil, send("logout"))
 
 	help := m.AddSubmenu(tr("Help"))
 	help.AddText(tr("Documentation"), nil, send("docs"))

@@ -7,7 +7,7 @@ Configmagic
 │
 ├── Pestañas: [Bienvenida] · [un proyecto] · [otro] …      ⧉ a una ventana propia
 ├── Barra de herramientas (sigue a la pestaña)
-├── Menús: Proyecto · Hub · Administración · Editar · Ver · Ventana · Ayuda
+├── Menús: Archivo · Editar · Ver · Administración · Ayuda
 │
 ├── Bienvenida
 │   ├── ☰ Lugares (a la izquierda)

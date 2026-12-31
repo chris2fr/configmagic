@@ -949,5 +949,13 @@
   "the folder that holds your files": "la carpeta que contiene sus archivos",
   "Create Hub account": "Crear cuenta del Hub",
   "Fossil on the server: {server}. On this computer: {mine}.": "Fossil en el servidor: {server}. En este equipo: {mine}.",
-  "The server runs Fossil {server}, this computer {mine}. Syncing should still work; if it fails, check this first.": "El servidor usa Fossil {server} y este equipo {mine}. La sincronización debería funcionar; si falla, compruebe esto primero."
+  "The server runs Fossil {server}, this computer {mine}. Syncing should still work; if it fails, check this first.": "El servidor usa Fossil {server} y este equipo {mine}. La sincronización debería funcionar; si falla, compruebe esto primero.",
+  "Open…": "Abrir…",
+  "Local project…": "Proyecto local…",
+  "Project from Hub…": "Proyecto del Hub…",
+  "Project folder…": "Carpeta de proyecto…",
+  "Go to": "Ir a",
+  "Zoom": "Zoom",
+  "Hub project…": "Proyecto del Hub…",
+  "Ask the Hub for a new project; its page opens in your browser": "Pedir un proyecto nuevo al Hub; su página se abre en el navegador"
 }

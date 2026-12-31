@@ -949,5 +949,13 @@
   "the folder that holds your files": "папка с вашими файлами",
   "Create Hub account": "Создать учётную запись Hub",
   "Fossil on the server: {server}. On this computer: {mine}.": "Fossil на сервере: {server}. На этом компьютере: {mine}.",
-  "The server runs Fossil {server}, this computer {mine}. Syncing should still work; if it fails, check this first.": "Сервер использует Fossil {server}, этот компьютер — {mine}. Синхронизация должна работать; если она не удастся, сначала проверьте это."
+  "The server runs Fossil {server}, this computer {mine}. Syncing should still work; if it fails, check this first.": "Сервер использует Fossil {server}, этот компьютер — {mine}. Синхронизация должна работать; если она не удастся, сначала проверьте это.",
+  "Open…": "Открыть…",
+  "Local project…": "Локальный проект…",
+  "Project from Hub…": "Проект из Hub…",
+  "Project folder…": "Папка проекта…",
+  "Go to": "Перейти к",
+  "Zoom": "Масштаб",
+  "Hub project…": "Проект Hub…",
+  "Ask the Hub for a new project; its page opens in your browser": "Запросить новый проект у Hub; его страница откроется в браузере"
 }
