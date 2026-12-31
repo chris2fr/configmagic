@@ -15,7 +15,7 @@ In the table, **Yes** means it does it, **Partly** is explained in the note, and
 
 ## New in v0.6.13
 
-- A toolbar that follows the tab, three menus (File, View, Help), “Open recent…”, and new project marks: folder, cylinder, or a folder standing in a cylinder.
+- A toolbar that follows the tab, new menus (Project, Hub, Admin, Edit, View, Window, Help), a project made from a folder’s own files, and new project marks: folder, cylinder, or a folder standing in a cylinder.
 - Tabs in the desktop app and the webapp: Welcome and one per project, movable to a window of its own. Welcome lists places: My projects, Local, Hub (public, protected, private).
 - One program: `configmagic webapp`, `configmagic hub`, `configmagic desktop`, `cmcli` for the command line; with no command it opens the desktop app where it is installed. A manual page (`man configmagic`).
 

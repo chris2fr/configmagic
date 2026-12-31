@@ -167,5 +167,7 @@
   "the archive does not hold the program": "l’archive ne contient pas le programme",
   "auto-sync through a sign-in gate needs the administration site: set the Hub domain name in Settings": "l'auto-sync derrière une porte de connexion a besoin du site d’administration : indiquez le nom de domaine du Hub dans les réglages",
   "give the Hub's domain name, such as hub.example.org": "donnez le nom de domaine du Hub, par exemple hub.example.org",
-  "nothing was committed: syncing with the server first failed (%s). Your changes are still here: sign in, or turn auto-sync off, then commit again": "rien n’a été validé : la synchronisation préalable avec le serveur a échoué (%s). Vos modifications sont toujours là : connectez-vous, ou désactivez la synchronisation automatique, puis validez à nouveau"
+  "nothing was committed: syncing with the server first failed (%s). Your changes are still here: sign in, or turn auto-sync off, then commit again": "rien n’a été validé : la synchronisation préalable avec le serveur a échoué (%s). Vos modifications sont toujours là : connectez-vous, ou désactivez la synchronisation automatique, puis validez à nouveau",
+  "choose the folder that holds your files": "choisissez le dossier qui contient vos fichiers",
+  "%s already holds a project: open it instead": "%s contient déjà un projet : ouvrez-le plutôt"
 }

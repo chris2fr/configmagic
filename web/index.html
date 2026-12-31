@@ -132,6 +132,13 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   #menubar .pop.open { display:block; }
   #menubar .pop button { display:block; width:100%; text-align:start; border:0; background:none; padding:6px 10px; border-radius:5px; }
   #menubar .pop button:hover { background:var(--accent); color:#fff; }
+  #menubar .pop button:disabled { opacity:.42; background:none; color:inherit; cursor:default; }
+  #menubar .sub { position:relative; }
+  #menubar .pop button.more::after { content:'▸'; float:inline-end; margin-inline-start:12px; }
+  [dir=rtl] #menubar .pop button.more::after { content:'◂'; }
+  #menubar .subpop { inset-inline-start:100%; top:-5px; }
+  #menuacct { margin-inline-start:auto; display:flex; gap:2px; }
+  @media (max-width:46rem) { #menubar .subpop { position:static; box-shadow:none; border:0; padding-inline-start:14px; } }
   #menubar .pop hr { border:0; border-top:1px solid var(--line); margin:4px 0; }
   dialog { border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--fg); padding:20px 22px; width:min(560px,92vw); }
   #as-ask { position:fixed; inset:auto 0 48px 0; margin:0 auto; z-index:8; width:min(380px,92vw); height:fit-content; text-align:center; } #as-ask .row.end { justify-content:center; margin-top:8px; }
@@ -353,7 +360,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
 #drawer { justify-self:start; margin:8px 0 0; }
 html.folded #hubtabs { display:none !important; }
 #recentlist .pmark { width:20px; height:20px; vertical-align:-5px; margin-inline-end:6px; } #recentlist .pbadge { width:12px; height:14px; vertical-align:-2px; margin-inline-start:6px; }
-#toolbar { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 .6rem; }
+#toolbar { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 1.1rem; }
 #toolbar[hidden] { display:none; }
 #toolbar button { margin:0; display:inline-flex; align-items:center; gap:6px; }
 #toolbar svg { width:18px; height:18px; flex:none; }
@@ -2985,7 +2992,7 @@ async function fileScreen(name) {
 }
 
 // The new-project form is shown in the content window.
-function showNewProject(ask = false) {
+function showNewProject(ask = false, fromFolder = false) {
   cur = null; curServer = ''; loadGroups(); showPage('new');
   const hub = cloneBase.replace(/^https?:\/\//, '').replace(/\/+$/, '');
   $('view').innerHTML = `
@@ -3013,6 +3020,12 @@ function showNewProject(ask = false) {
     for (const x of list) { const o = document.createElement('option'); o.value = x.id; o.textContent = x.name; o.dataset.about = x.about; $('newtpl').append(o); }
     $('newtpl').onchange = () => { const a = $('newtpl').selectedOptions[0].dataset.about || ''; $('newtplabout').hidden = !a; $('newtplabout').textContent = a; };
   }).catch(() => {});
+  if (fromFolder) {
+    // the folder's own files become the project's: it must be named, and no template writes over it
+    $('newdir').required = true; $('newdir').placeholder = t('the folder that holds your files');
+    $('newtpl').hidden = $('newtpl').previousElementSibling.hidden = true;
+    $('newdir').closest('.row').after(el('p', { class: 'hint' }, t('Its files are added, ready for your first commit. Nothing in the folder is changed.')));
+  }
   $('newcancel').onclick = showHome;
   $('newform').onsubmit = e => {
     e.preventDefault();
@@ -3020,7 +3033,7 @@ function showNewProject(ask = false) {
     const ask = $('newserverask').checked, w = ask && !bound ? window.open('', '_blank') : null;
     guard(async () => {
       const name = $('newname').value.trim();
-      try { await api('init', { group: name, dir: $('newdir').value.trim(), template: $('newtpl').value, lang: tplLang, title: $('newtitle').value.trim(), description: $('newdesc').value.trim() }, true); }
+      try { await api('init', { group: name, dir: $('newdir').value.trim(), template: fromFolder ? '@folder' : $('newtpl').value, lang: tplLang, title: $('newtitle').value.trim(), description: $('newdesc').value.trim() }, true); }
       catch (err) { if (w) w.close(); throw err; }
       toast(t('Created') + ' ' + name); await loadGroups();
       if (ask) {
@@ -3414,7 +3427,61 @@ async function openRemoteUI(name) {
     if (w) { w.opener = null; w.location = r.url; }
   } catch (e) { if (w) w.close(); throw e; }
 }
+let menuField = () => null, paintAccount = () => {};
+// the shortcuts the system's menu gave, where the page draws the menu
+function shortcuts() {
+  document.addEventListener('keydown', e => {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    const a = ({ n: 'new', o: e.shiftKey ? 'recent' : 'open', u: e.shiftKey ? 'remoteui' : 'fossilui', q: 'quit' })[e.key.toLowerCase()];
+    if (!a || (myWindow && (a === 'new' || a === 'open' || a === 'recent'))) return;
+    e.preventDefault(); doAction(a);
+  });
+}
+// Edit, done in the field one was in
+async function edit(what) {
+  const f = menuField(); if (f && f.isConnected && f.focus) f.focus();
+  if (what !== 'paste') { document.execCommand(what); return; }
+  let text = '';
+  try { text = window.runtime && window.runtime.ClipboardGetText ? await window.runtime.ClipboardGetText() : await navigator.clipboard.readText(); } catch (e) { toast(t('Press Ctrl+V to paste')); return; }
+  if (text) document.execCommand('insertText', false, text);
+}
+// a view of the shown project, on the side (this computer's or the Hub's) that is up
+const goView = p => { const b = document.querySelector(`#basenav [data-page="${p}"]`); if (b) b.click(); };
+// the working folder's parts are under Files
+function toWork(part, then) {
+  showTab('changes');
+  if (base && !base.chat) baseSection('files');
+  const b = document.querySelector(`[data-work="${part}"]`); if (b) b.click();
+  if (then) then();
+}
+const hubProjectShown = () => inProject() && serverList.concat(publicList || []).find(p => curServer ? p.path === curServer : p.local === cur);
+function setZoom(z) {
+  z = Math.min(2, Math.max(.6, z));
+  localStorage.setItem('cm_zoom', z); document.documentElement.style.zoom = z === 1 ? '' : z;
+}
+const zoomNow = () => Number(localStorage.getItem('cm_zoom')) || 1;
+setTimeout(() => setZoom(zoomNow()));
+const clickId = id => () => { const e = $(id); if (e) e.click(); };
+async function logOut() {
+  for (const h of await api('ssohosts')) if (h.team && h.state !== 'signed-out') await api('ssologout', { host: h.host }, true);
+  toast('Signed out'); await siHosts();
+}
 const ACTIONS = {
+  quit: () => window.runtime && window.runtime.Quit(), commit: () => toCommit(), changes: () => toWork('files'), addfiles: () => toWork('add'), branches: () => toWork('branches'),
+  folder: clickId('openf'), projsettings: () => projectSettings('project'), autosync: () => projectSettings('sync'), projadmin: () => projectSettings('hub'),
+  savecopy: () => { projectSettings('local'); setTimeout(() => { const f = $('rf-saveas'); if (f) { f.focus(); f.scrollIntoView({ block: 'center' }); } }, 400); },
+  syncnow: clickId('hsync'), push: clickId('push'), pull: clickId('pull'), link: clickId('blink'), clonehere: clickId('clonelocal'), chat: clickId('chatbtn'),
+  onweb: () => { const p = hubProjectShown(); if (p) openURL(p.url); },
+  askimport: () => { goPage('import', 'importfile'); $('importask').checked = true; }, askfolder: () => showNewProject(true, true), fromfolder: () => showNewProject(false, true),
+  hubsettings: async () => { await openSettings(); settingsTab('hub'); },
+  login: clickId('biglogin'), logout: () => logOut(),
+  undo: () => edit('undo'), redo: () => edit('redo'), cut: () => edit('cut'), copy: () => edit('copy'), paste: () => edit('paste'), selectall: () => edit('selectAll'),
+  find: () => { goView('search'); },
+  'v-home': () => goView('home'), 'v-tickets': () => goView('tickets'), 'v-wiki': () => goView('wiki'), 'v-forum': () => goView('forum'), 'v-uv': () => goView('uv'), 'v-files': () => goView('files'),
+  'v-history': () => goView('history'), 'v-branches': () => goView('branches'), 'v-tags': () => goView('tags'),
+  sideremote: clickId('tab-server'), sidelocal: clickId('tab-changes'), places: clickId('drawer'),
+  toolbar: () => { localStorage.setItem('cm_toolbar', toolbarWanted() ? 'off' : 'on'); drawToolbar(); },
+  zoomin: () => setZoom(zoomNow() + .1), zoomout: () => setZoom(zoomNow() - .1), zoomnone: () => setZoom(1),
   fossilui: () => cur ? openFossilUI(cur) : toast(t('Open a project first')),
   remoteui: () => cur ? openRemoteUI(cur) : toast(t('Open a project first')),
   home: () => tabsOn || $('closeproj').hidden ? showHome() : askClose(),
@@ -3478,11 +3545,12 @@ function toolbarItems() {
   return items;
 }
 let toolbarDrawn = '';
+const toolbarWanted = () => localStorage.getItem('cm_toolbar') !== 'off';
 function drawToolbar() {
   const bar = $('toolbar');
   if (window.hubCalls) return;
   const items = toolbarItems(), said = lang + items.map(x => x.id + x.label).join();
-  bar.hidden = false;
+  bar.hidden = !toolbarWanted();
   if (said !== toolbarDrawn) {
     toolbarDrawn = said;
     bar.replaceChildren(...items.map(x => {
@@ -3501,34 +3569,138 @@ const toolbarLater = () => { if (!toolbarSoon) toolbarSoon = requestAnimationFra
 for (const id of ['topbar', 'view']) new MutationObserver(toolbarLater).observe($(id), { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
 windowReady.then(toolbarLater);
 
-// Same items as the native menu in the desktop app (desktop/menu.go).
+// The menu bar, drawn by the page: in a browser, and in the desktop app except on macOS, which
+// keeps the system's menu (desktop/menu.go, the same names). Each entry is [label, action, when]:
+// an entry that does not apply stays in its place, greyed. [label, [...]] is a submenu and
+// {list: …} is filled when the menu opens.
+const has = sel => () => !!document.querySelector(sel);
+const inProject = () => !$('closeproj').hidden;
+const mainWindow = () => !myWindow;
+const inLocal = () => inProject() && !!cur && !!$('commit');
+const onHubToo = () => inProject() && !!$('headsync') && !$('headsync').hidden;
+const hasServer = () => inProject() && !!cur && !!(localList.find(g => g.name === cur) || {}).remote;
+const view = p => () => inProject() && !!document.querySelector(`#basenav [data-page="${p}"]:not(:disabled)`);
 const MENU = [
-  ['File', [['New project…', 'new'], ['Clone…', 'clone'], ['Open folder…', 'open'], ['Open recent…', 'recent'], ['Import file…', 'import'], ['Local Projects…', 'local'], '-', ['Open Local Fossil UI', 'fossilui'], ['Open Remote Fossil UI', 'remoteui'], ['Open in browser', 'browser'], ['Print…', 'print'], '-', ['My account…', 'signin'], ['Manage projects…', 'manage'], ['Settings…', 'settings']]],
-  ['View', window.hubCalls ? [['Start screen', 'home']] : [['Reopen Welcome Tab', 'home'], ['Move Tab to New Window', 'movetab'], ['Close Tab', 'closetab']]],
-  ['Help', [['Documentation', 'docs'], ['The Configmagic sites', 'sites'], ['Source code', 'source'], '-', ['Configmagic', 'site-www'], ['Hub', 'site-fossil'], ['Your requests', 'site-access'], ['Administration', 'site-admin'], ['Create a project on the server', 'site-new'], ["Configmagic's own project", 'site-project'], ['Resdigita', 'site-editor'], '-', ['Check for updates now', 'update'], ['About Configmagic', 'about']]],
+  ['Project', [
+    ['Recent', [{ list: 'recent' }], mainWindow],
+    ['New…', [['Empty project…', 'new'], ['From a .fossil file…', 'import'], ['From a folder…', 'fromfolder']], mainWindow],
+    ['Open local project…', 'local', mainWindow], ['Open project folder…', 'open', mainWindow], '-',
+    ['Commit…', 'commit', inLocal], ['Show changes', 'changes', inLocal], ['Add files…', 'addfiles', inLocal], ['Branches and tags…', 'branches', inLocal],
+    ['Open folder', 'folder', has('#openf')],
+    ['Fossil UI', [['Open Local Fossil UI', 'fossilui', () => !!cur], ['Open Remote Fossil UI', 'remoteui', () => !!cur]], inProject],
+    ['Open in browser', 'browser'], '-',
+    ['Print…', 'print'], ['Save a copy…', 'savecopy', inLocal], ['Project settings…', 'projsettings', has('#psettings')], '-',
+    ['Close project', 'closetab', inProject], ['Quit', 'quit', () => !!window.runtime]]],
+  ['Hub', [
+    ['Sync now', 'syncnow', onHubToo], ['Push', 'push', hasServer], ['Pull', 'pull', hasServer], ['Auto-sync…', 'autosync', has('#pstab-sync')],
+    ['Link with Hub…', 'link', () => inProject() && !!$('blink') && !$('blink').hidden], ['Clone here…', 'clonehere', has('#clonelocal')],
+    ['Chat', 'chat', () => inProject() && !!$('chatbtn') && !$('chatbtn').hidden], ['Open on the web', 'onweb', () => !!hubProjectShown()], '-',
+    ['Open project from Hub…', 'clone', mainWindow],
+    ['Ask for a new project…', [['Empty project…', 'site-new'], ['From a .fossil file…', 'askimport'], ['From a folder…', 'askfolder']], mainWindow],
+    '-', ['Configmagic', 'site-www'], ['Hub', 'site-fossil'], ['Your requests', 'site-access'], ["Configmagic's own project", 'site-project'], ['Resdigita', 'site-editor']]],
+  ['Admin', [
+    ['This project', [['Users and access requests…', 'projadmin', has('#pstab-hub')], ['Sync settings…', 'autosync', has('#pstab-sync')], ['Project settings…', 'projsettings', has('#psettings')]], inProject],
+    ['Hub', [['Manage projects…', 'manage', mainWindow], ['Hub settings…', 'hubsettings', mainWindow], ['Administration', 'site-admin'], ['Create a project on the server', 'site-new']]]]],
+  ['Edit', [['Undo', 'undo'], ['Redo', 'redo'], '-', ['Cut', 'cut'], ['Copy', 'copy'], ['Paste', 'paste'], ['Select All', 'selectall'], '-', ['Find in project…', 'find', view('search')], ['Settings…', 'settings']]],
+  ['View', [
+    ['Home', 'v-home', view('home')], ['Tickets', 'v-tickets', view('tickets')], ['Wiki', 'v-wiki', view('wiki')], ['Forum', 'v-forum', view('forum')], ['Downloads', 'v-uv', view('uv')],
+    ['Files', 'v-files', view('files')], ['History', 'v-history', view('history')], ['Branches', 'v-branches', view('branches')], ['Tags', 'v-tags', view('tags')], '-',
+    ['Remote', 'sideremote', has('#tab-server')], ['Local', 'sidelocal', has('#tab-changes')], '-',
+    ['Toolbar', 'toolbar'], ['Places', 'places', () => !$('drawer').hidden], ['Zoom in', 'zoomin'], ['Zoom out', 'zoomout'], ['Actual size', 'zoomnone']]],
+  ['Window', window.hubCalls ? [['Start screen', 'home']] : [['Move Tab to New Window', 'movetab', () => tabsOn && inProject()], ['Move Back to Main Window', 'tomain', () => !!(myWindow && bound)],
+    ['Reopen Welcome Tab', 'home', mainWindow], ['Close Tab', 'closetab', () => tabsOn], '-', { list: 'tabs' }]],
+  ['Help', [['Documentation', 'docs'], ['The Configmagic sites', 'sites'], ['Source code', 'source'], '-', ['Check for updates now', 'update'], ['About Configmagic', 'about']]],
 ];
 function buildMenubar() {
   const bar = $('menubar'); bar.hidden = false;
-  bar.innerHTML = MENU.map(([name, items], i) => `<div><button class="top" data-i="${i}" aria-haspopup="menu" aria-expanded="false">${t(name)}</button><div class="pop" id="pop${i}" role="menu" aria-label="${t(name)}">${
-    items.map(it => it === '-' ? '<hr role="separator">' : `<button role="menuitem" data-a="${it[1]}">${t(it[0])}</button>`).join('')}</div></div>`).join('');
-  const closeAll = () => { bar.querySelectorAll('.open').forEach(e => e.classList.remove('open')); bar.querySelectorAll('.top').forEach(b => b.setAttribute('aria-expanded', 'false')); };
-  const openMenu = b => { closeAll(); $('pop' + b.dataset.i).classList.add('open'); b.classList.add('open'); b.setAttribute('aria-expanded', 'true'); };
-  bar.querySelectorAll('.top').forEach(b => b.onclick = e => { e.stopPropagation(); const p = $('pop' + b.dataset.i), was = p.classList.contains('open'); closeAll(); if (!was) openMenu(b); });
-  bar.querySelectorAll('.pop button').forEach(b => b.onclick = () => { closeAll(); doAction(b.dataset.a); });
+  // what the pointer or the keys were in before the menu took them: Edit acts there
+  let field = null;
+  document.addEventListener('focusin', e => { if (!bar.contains(e.target)) field = e.target; });
+  menuField = () => field;
+  const item = (label, a, when) => {
+    const b = el('button', { type: 'button', role: 'menuitem' }, label);
+    if (a) b.dataset.a = a;
+    b.when = when;
+    return b;
+  };
+  const fill = (pop, items) => {
+    for (const it of items) {
+      if (it === '-') { pop.append(el('hr', { role: 'separator' })); continue; }
+      if (it.list) { const box = el('div', {}); box.dataset.list = it.list; pop.append(box); continue; }
+      const [name, to, when] = it;
+      if (Array.isArray(to)) {
+        const b = item(t(name), '', when), inner = el('div', { class: 'pop subpop', role: 'menu' });
+        b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false'); b.classList.add('more');
+        fill(inner, to); pop.append(el('div', { class: 'sub' }, b, inner));
+      } else pop.append(item(t(name), to, when));
+    }
+  };
+  bar.replaceChildren(...MENU.map(([name, items], i) => {
+    const top = el('button', { type: 'button', class: 'top' }, t(name));
+    top.dataset.i = i; top.setAttribute('aria-haspopup', 'menu'); top.setAttribute('aria-expanded', 'false');
+    const pop = el('div', { class: 'pop', id: 'pop' + i, role: 'menu' }); pop.setAttribute('aria-label', t(name));
+    fill(pop, items);
+    return el('div', {}, top, pop);
+  }), el('span', { id: 'menuacct' }));
+  const closeAll = () => { bar.querySelectorAll('.open').forEach(e => e.classList.remove('open')); bar.querySelectorAll('[aria-expanded]').forEach(b => b.setAttribute('aria-expanded', 'false')); };
+  const run = a => { closeAll(); doAction(a); };
+  const listed = async box => {
+    if (box.dataset.list === 'tabs') {
+      box.replaceChildren(...(tabsOn ? tabList.map(x => { const b = item((x.key === activeTab ? '✓ ' : '') + x.label, ''); b.onclick = () => { closeAll(); guard(() => activate(x.key))(); }; return b; }) : []));
+      return;
+    }
+    let list = [];
+    try { list = await api('work', { group: '', op: 'recent', body: {} }, true) || []; } catch (e) { console.warn('recent:', e); }
+    box.replaceChildren(...(list.length ? list.slice(0, 10).map(r => { const b = item(r.name, ''); b.onclick = () => { closeAll(); guard(() => openRecentOne(r))(); }; return b; })
+      : [Object.assign(item(t('None yet.'), ''), { disabled: true })]));
+  };
+  // greyed or not is settled each time a menu opens, by what is on the screen then
+  const openMenu = b => {
+    closeAll();
+    const pop = $('pop' + b.dataset.i);
+    for (const x of pop.querySelectorAll('button')) if (x.when !== undefined) x.disabled = !x.when();
+    const tb = pop.querySelector('[data-a="toolbar"]'); if (tb) tb.textContent = (toolbarWanted() ? '✓ ' : '') + t('Toolbar');
+    pop.querySelectorAll('[data-list]').forEach(listed);
+    pop.classList.add('open'); b.classList.add('open'); b.setAttribute('aria-expanded', 'true');
+  };
+  const openSub = b => {
+    for (const x of b.closest('.pop').querySelectorAll(':scope > .sub')) { const on = x.firstChild === b; x.lastChild.classList.toggle('open', on); x.firstChild.setAttribute('aria-expanded', String(on)); }
+  };
+  bar.querySelectorAll('.top').forEach(b => {
+    b.onclick = e => { e.stopPropagation(); if ($('pop' + b.dataset.i).classList.contains('open')) closeAll(); else openMenu(b); };
+    b.onmouseenter = () => { if (bar.querySelector('.top.open') && !b.classList.contains('open')) openMenu(b); };
+  });
+  bar.querySelectorAll('.pop button').forEach(b => {
+    if (b.classList.contains('more')) b.onclick = e => { e.stopPropagation(); openSub(b); };
+    else if (b.dataset.a) b.onclick = () => run(b.dataset.a);
+    b.addEventListener('mouseenter', () => { if (b.classList.contains('more') && !b.disabled) openSub(b); else if (!b.closest('.subpop')) b.closest('.pop').querySelectorAll(':scope > .sub > .pop').forEach(x => x.classList.remove('open')); });
+  });
+  // a press on the menu leaves the cursor and the selection where they were
+  bar.addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
   document.addEventListener('click', closeAll);
   // keyboard: arrows move, Escape closes and gives focus back to the menu title
   bar.addEventListener('keydown', e => {
-    const top = e.target.closest('.top'), item = e.target.closest('.pop button'), tops = [...bar.querySelectorAll('.top')];
+    const top = e.target.closest('.top'), it = e.target.closest('.pop button'), tops = [...bar.querySelectorAll('.top')];
+    const inside = pop => [...pop.querySelectorAll(':scope > button, :scope > .sub > button, :scope > div[data-list] > button')].filter(b => !b.disabled);
+    const rtl = document.documentElement.dir === 'rtl', on = rtl ? 'ArrowLeft' : 'ArrowRight', back = rtl ? 'ArrowRight' : 'ArrowLeft';
     if (e.key === 'Escape') { const o = bar.querySelector('.top.open'); closeAll(); if (o) o.focus(); return; }
-    if (top && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); openMenu(top); const its = $('pop' + top.dataset.i).querySelectorAll('button'); its[e.key === 'ArrowDown' ? 0 : its.length - 1].focus(); }
-    else if (item && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); const its = [...item.parentNode.querySelectorAll('button')], i = its.indexOf(item) + (e.key === 'ArrowDown' ? 1 : -1); its[(i + its.length) % its.length].focus(); }
-    else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const cur = top || bar.querySelector('.top.open'); if (!cur) return; e.preventDefault(); const n = tops[(tops.indexOf(cur) + (e.key === 'ArrowRight' ? 1 : -1) + tops.length) % tops.length]; if (cur.classList.contains('open')) openMenu(n); n.focus(); }
+    if (top && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); openMenu(top); const its = inside($('pop' + top.dataset.i)); if (its.length) its[e.key === 'ArrowDown' ? 0 : its.length - 1].focus(); }
+    else if (it && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); const pop = it.closest('.pop'), its = inside(pop), i = its.indexOf(it) + (e.key === 'ArrowDown' ? 1 : -1); its[(i + its.length) % its.length].focus(); }
+    else if (it && e.key === on && it.classList.contains('more')) { e.preventDefault(); openSub(it); setTimeout(() => { const f = inside(it.nextSibling)[0]; if (f) f.focus(); }, 60); }
+    else if (it && e.key === back && it.closest('.subpop')) { e.preventDefault(); const sub = it.closest('.sub'); sub.lastChild.classList.remove('open'); sub.firstChild.focus(); }
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const c = top || bar.querySelector('.top.open'); if (!c) return; e.preventDefault(); const n = tops[(tops.indexOf(c) + (e.key === on ? 1 : -1) + tops.length) % tops.length]; if (c.classList.contains('open')) openMenu(n); n.focus(); }
   });
+  paintAccount = () => {
+    const box = $('menuacct');
+    const b = (label, a) => el('button', { type: 'button', class: 'top', onclick: () => run(a) }, t(label));
+    box.replaceChildren(...(signedIn ? [b('My account', 'signin'), b('Log out', 'logout')] : [b('Log in to Hub', 'login'), b('Create Hub account', 'site-access')]));
+  };
+  windowReady.then(() => paintAccount());
 }
 if (bound) {
-  // native menu: the app sends what was chosen; tell it our language so it can re-label
-  window.runtime.EventsOn('menu', doAction);
+  window.runtime.EventsOn('menu', doAction); // the system's menu, where there is one
   window.runtime.EventsOn('link', () => openStartLink()); // a configmagic:// link clicked while open
+  Promise.resolve(bound.NativeMenu && bound.NativeMenu()).then(native => { if (native) return; buildMenubar(); shortcuts(); });
 } else buildMenubar();
 keepLanguage();
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === ',') { e.preventDefault(); openSettings(); } });
@@ -3704,6 +3876,7 @@ async function signinLabel(hosts) {
   $('hubown').hidden = !me;
   $('side').classList.toggle('signed', !!me);
   const was = signedIn; signedIn = !!me;
+  paintAccount();
   if (!signedIn && (was || publicList === null)) loadPublic(); else showHubProjects();
 }
 // The Hub's projects on the start screen: three panes once signed in, else what anyone may read
@@ -3805,7 +3978,7 @@ const ARROWS = '<path d="M4 12V9a3 3 0 0 1 3-3h12M16 3l3 3-3 3"/><path d="M20 12
 const SYNC_ICONS = {
   every: ARROWS, commit: ARROWS + '<circle cx="12" cy="12" r="1.8" fill="currentColor"/>',
   off: '<circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/>',
-  here: '<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>',
+  here: '<rect x="4" y="5" width="16" height="11" rx="2.5" fill="#fff"/><path d="M2 19h20"/>',
   missing: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>',
 };
 function syncChip(chip, kind, text, tip) {
@@ -3862,7 +4035,7 @@ const VIS_ICONS = {
   private: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   protected: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.3A5 5 0 0 1 21.5 19.5"/>',
   public: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
-  local: '<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>',
+  local: '<rect x="4" y="5" width="16" height="11" rx="2.5" fill="#fff"/><path d="M2 19h20"/>',
 };
 const lineIcon = paths => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 // under the name, the start of what the project is for; the whole of it on hover

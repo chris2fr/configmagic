@@ -21,7 +21,7 @@ Les applications ne sont pas encore signées, d'où ces avertissements. Le tél�
 
 La fenêtre a des **onglets** : **Bienvenue** et un par projet ouvert. L’onglet d’un projet garde la vue où vous étiez. **⧉** déplace le projet affiché dans une fenêtre à part (**Ramener dans la fenêtre principale** le fait revenir), **Ctrl+W** ferme un onglet, et **Affichage → Rouvrir l’onglet Bienvenue** ramène Bienvenue.
 
-Sous les onglets, la **barre d’outils** porte ce qu’on fait ici. Sur Bienvenue : **Nouveau projet**, **Ouvrir un dossier**, **Cloner**, **Importer un fichier**. Sur un projet : **Synchroniser** (s’il a un serveur), **Valider** (s’il a un dossier de travail), **Chat**, **Interface Fossil** et **Déplacer l’onglet dans une nouvelle fenêtre**. Les menus sont **Fichier**, **Affichage** et **Aide** ; **Fichier → Ouvrir un projet récent…** liste les projets ouverts dernièrement. La langue et le thème sont dans les **Réglages**.
+Sous les onglets, la **barre d’outils** porte ce qu’on fait ici. Sur Bienvenue : **Nouveau projet**, **Ouvrir un dossier**, **Cloner**, **Importer un fichier**. Sur un projet : **Synchroniser** (s’il a un serveur), **Valider** (s’il a un dossier de travail), **Chat**, **Interface Fossil** et **Déplacer l’onglet dans une nouvelle fenêtre**. Les menus sont les mêmes sur Bienvenue et dans un projet : **Projet**, **Hub**, **Administration**, **Édition**, **Affichage**, **Fenêtre** et **Aide**, avec **Se connecter au Hub** (ou **Mon compte** et **Se déconnecter**) à droite. Ce qui ne s’applique pas là où vous êtes est grisé. **Projet → Nouveau… → À partir d’un dossier…** fait un projet des fichiers d’un dossier. La langue et le thème sont dans les **Réglages**. Sous macOS, le menu est celui du système, en haut de l’écran.
 
 **Bienvenue** présente à gauche des emplacements, que le bouton **☰ Emplacements** replie : **Mes projets**, **Local** (cet ordinateur), et sous **Hub** les projets **publics**, **protégés** et **privés** (les deux derniers une fois connecté).
 
@@ -41,7 +41,7 @@ Vos projets sur le serveur sont listés sous **Publics**, **Protégés** et **Pr
 
 Pour démarrer un projet qui n'existe pas encore sur le serveur, appuyez sur **Nouveau** dans l’onglet **Local** et cochez **Demander aussi sa création sur le Hub** (ou *Sites → Créer un projet sur le serveur*). La page de création du serveur s'ouvre dans votre navigateur ; une fois le projet créé, revenez le cloner par son nom.
 
-**Gérer la liste.** *Fichier → Gérer les projets…* montre tous les projets connus de l'application (la liste est dans `~/.configmagic/groups.json`). Vous pouvez renommer un projet, l'orienter vers un autre dossier (après avoir déplacé le dossier à la main, par exemple) ou l'oublier. Oublier ne fait que l'enlever de la liste ; le dossier et le dépôt restent sur le disque. Un projet dont le dossier a disparu est signalé.
+**Gérer la liste.** *Administration → Hub → Gérer les projets…* montre tous les projets connus de l'application (la liste est dans `~/.configmagic/groups.json`). Vous pouvez renommer un projet, l'orienter vers un autre dossier (après avoir déplacé le dossier à la main, par exemple) ou l'oublier. Oublier ne fait que l'enlever de la liste ; le dossier et le dépôt restent sur le disque. Un projet dont le dossier a disparu est signalé.
 
 Si le dossier ou le fichier de dépôt d’un projet disparaît de votre ordinateur, ouvrez le projet et allez dans son onglet **Distant**. **Restaurer depuis le fichier** rouvre le dossier à partir du fichier de dépôt s’il est toujours là (avec ce qui n’était pas encore envoyé) ; sinon **Cloner depuis le serveur** va rechercher le projet.
 
@@ -92,7 +92,7 @@ Par défaut, une nouvelle copie se synchronise dans les deux sens toutes les 15 
 
 ## Paramètres et menus
 
-**Réglages de Configmagic** (ou **Fichier → Paramètres**, Ctrl+,) règle la langue, le thème, le dossier où les nouveaux projets sont copiés, votre gestionnaire de fichiers et le Fossil à utiliser. **Ouvrir dans le navigateur** montre la même interface dans un onglet. **Ctrl+W** (Cmd+W) ferme la fenêtre. L’application signale la sortie d’une nouvelle version ; on peut le désactiver.
+**Réglages de Configmagic** (ou **Édition → Paramètres**, Ctrl+,) règle la langue, le thème, le dossier où les nouveaux projets sont copiés, votre gestionnaire de fichiers et le Fossil à utiliser. **Ouvrir dans le navigateur** montre la même interface dans un onglet. **Ctrl+W** (Cmd+W) ferme la fenêtre. L’application signale la sortie d’une nouvelle version ; on peut le désactiver.
 
 ## Retirer un projet de cet ordinateur
 

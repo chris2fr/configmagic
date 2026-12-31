@@ -167,5 +167,7 @@
   "the archive does not hold the program": "لا يحتوي الأرشيف على البرنامج",
   "auto-sync through a sign-in gate needs the administration site: set the Hub domain name in Settings": "تحتاج المزامنة التلقائية عبر بوابة الدخول إلى موقع الإدارة: حدّد اسم نطاق المركز في الإعدادات",
   "give the Hub's domain name, such as hub.example.org": "أدخل اسم نطاق المركز، مثل hub.example.org",
-  "nothing was committed: syncing with the server first failed (%s). Your changes are still here: sign in, or turn auto-sync off, then commit again": "لم يُودَع شيء: فشلت المزامنة المسبقة مع الخادم (%s). تغييراتك ما زالت هنا: سجّل الدخول، أو أوقف المزامنة التلقائية، ثم أودِع من جديد"
+  "nothing was committed: syncing with the server first failed (%s). Your changes are still here: sign in, or turn auto-sync off, then commit again": "لم يُودَع شيء: فشلت المزامنة المسبقة مع الخادم (%s). تغييراتك ما زالت هنا: سجّل الدخول، أو أوقف المزامنة التلقائية، ثم أودِع من جديد",
+  "choose the folder that holds your files": "اختر المجلد الذي يحوي ملفاتك",
+  "%s already holds a project: open it instead": "%s يحتوي مشروعًا بالفعل: افتحه بدلًا من ذلك"
 }

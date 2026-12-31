@@ -7,7 +7,7 @@ Configmagic
 │
 ├── Onglets : [Bienvenue] · [un projet] · [un autre] …     ⧉ vers une fenêtre à part
 ├── Barre d’outils (suit l’onglet)
-├── Menus : Fichier · Affichage · Aide
+├── Menus : Projet · Hub · Administration · Édition · Affichage · Fenêtre · Aide
 │
 ├── Bienvenue
 │   ├── ☰ Emplacements (à gauche)

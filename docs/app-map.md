@@ -7,7 +7,7 @@ Configmagic
 │
 ├── Tabs: [Welcome] · [a project] · [another] …        ⧉ to a window of its own
 ├── Toolbar (follows the tab)
-├── Menus: File · View · Help
+├── Menus: Project · Hub · Admin · Edit · View · Window · Help
 │
 ├── Welcome
 │   ├── ☰ Places (left side)

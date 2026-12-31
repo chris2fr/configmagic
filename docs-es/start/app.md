@@ -21,7 +21,7 @@ Las aplicaciones aún no están firmadas, de ahí los avisos. La descarga incluy
 
 La ventana tiene **pestañas**: **Bienvenida** y una por cada proyecto abierto. La pestaña de un proyecto conserva la vista en la que estaba. **⧉** lleva el proyecto mostrado a su propia ventana (**Devolver a la ventana principal** lo trae de vuelta), **Ctrl+W** cierra una pestaña y **Ver → Reabrir la pestaña Bienvenida** recupera Bienvenida.
 
-Bajo las pestañas, la **barra de herramientas** tiene lo que se hace aquí. En Bienvenida: **Nuevo proyecto**, **Abrir carpeta**, **Clonar**, **Importar archivo**. En un proyecto: **Sincronizar** (si tiene servidor), **Confirmar** (si tiene carpeta de trabajo), **Chat**, **Interfaz Fossil** y **Mover la pestaña a una ventana nueva**. Los menús son **Archivo**, **Ver** y **Ayuda**; **Archivo → Abrir reciente…** muestra los proyectos abiertos últimamente. El idioma y el tema están en los **Ajustes**.
+Bajo las pestañas, la **barra de herramientas** tiene lo que se hace aquí. En Bienvenida: **Nuevo proyecto**, **Abrir carpeta**, **Clonar**, **Importar archivo**. En un proyecto: **Sincronizar** (si tiene servidor), **Confirmar** (si tiene carpeta de trabajo), **Chat**, **Interfaz Fossil** y **Mover la pestaña a una ventana nueva**. Los menús son los mismos en Bienvenida y dentro de un proyecto: **Proyecto**, **Hub**, **Administración**, **Editar**, **Ver**, **Ventana** y **Ayuda**, con **Iniciar sesión en el Hub** (o **Mi cuenta** y **Cerrar sesión**) a la derecha. Lo que no corresponde donde está aparece en gris. **Proyecto → Nuevo… → Desde una carpeta…** hace un proyecto con los archivos de una carpeta. El idioma y el tema están en los **Ajustes**. En macOS el menú es el del sistema, arriba de la pantalla.
 
 **Bienvenida** muestra a la izquierda unos lugares, que el botón **☰ Lugares** pliega: **Mis proyectos**, **Local** (este equipo) y, bajo **Hub**, los proyectos **públicos**, **protegidos** y **privados** (los dos últimos con la sesión iniciada).
 
@@ -43,7 +43,7 @@ Si la carpeta o el archivo de repositorio de un proyecto desaparece de su ordena
 
 Para empezar un proyecto que aún no existe en el servidor, pulse **Nuevo** en la pestaña **Local** y marque **Pedir también crearlo en el Hub** (o use *Sitios → Crear un proyecto en el servidor*). Abre en su navegador la página de creación del servidor; cuando esté creado, vuelva y clónelo por su nombre.
 
-**Gestionar la lista.** *Archivo → Gestionar proyectos…* muestra todos los proyectos que conoce la aplicación (la lista se guarda en `~/.configmagic/groups.json`). Puede cambiar el nombre de un proyecto, apuntarlo a otra carpeta (tras moverla a mano, por ejemplo) u olvidarlo. Olvidar solo lo quita de la lista; la carpeta y el repositorio siguen en el disco. Un proyecto cuya carpeta ha desaparecido se señala.
+**Gestionar la lista.** *Administración → Hub → Gestionar proyectos…* muestra todos los proyectos que conoce la aplicación (la lista se guarda en `~/.configmagic/groups.json`). Puede cambiar el nombre de un proyecto, apuntarlo a otra carpeta (tras moverla a mano, por ejemplo) u olvidarlo. Olvidar solo lo quita de la lista; la carpeta y el repositorio siguen en el disco. Un proyecto cuya carpeta ha desaparecido se señala.
 
 En la pestaña **Remoto** de un proyecto sin servidor, pulse **Enlazar con el Hub**. Busca en el Hub el mismo proyecto (todas las copias de un repositorio llevan la misma firma): si está y puede usarlo, su copia se enlaza; si no puede, se pide acceso; si no está, se abre la solicitud para crearlo.
 
@@ -93,7 +93,7 @@ Una copia nueva se sincroniza en ambos sentidos cada 15 minutos de forma predete
 
 ## Ajustes y menús
 
-**Ajustes de Configmagic** (o **Archivo → Ajustes**, Ctrl+,) fija el idioma, el tema, la carpeta donde se copian los proyectos nuevos, su gestor de archivos y qué Fossil usar. **Abrir en el navegador** muestra la misma interfaz en una pestaña. **Ctrl+W** (Cmd+W) cierra la ventana. La aplicación avisa cuando hay una versión más reciente; se puede desactivar.
+**Ajustes de Configmagic** (o **Editar → Ajustes**, Ctrl+,) fija el idioma, el tema, la carpeta donde se copian los proyectos nuevos, su gestor de archivos y qué Fossil usar. **Abrir en el navegador** muestra la misma interfaz en una pestaña. **Ctrl+W** (Cmd+W) cierra la ventana. La aplicación avisa cuando hay una versión más reciente; se puede desactivar.
 
 ## Quitar un proyecto de este ordenador
 

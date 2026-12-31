@@ -21,7 +21,7 @@ The apps are not code-signed yet, which is why the warnings appear. The download
 
 The window has **tabs**: **Welcome** and one for each project you open. A project’s tab keeps the view you were on. **⧉** moves the shown project to a window of its own (**Move Back to Main Window** brings it home), **Ctrl+W** closes a tab, and **View → Reopen Welcome Tab** brings Welcome back.
 
-Under the tabs, the **toolbar** holds what you do here. On Welcome: **New project**, **Open folder**, **Clone**, **Import file**. On a project: **Sync** (when it has a server), **Commit** (when it has a working folder), **Chat**, **Fossil UI** and **Move Tab to New Window**. The menus are **File**, **View** and **Help**; **File → Open recent…** lists the projects you opened lately. Language and theme are in **Settings**.
+Under the tabs, the **toolbar** holds what you do here. On Welcome: **New project**, **Open folder**, **Clone**, **Import file**. On a project: **Sync** (when it has a server), **Commit** (when it has a working folder), **Chat**, **Fossil UI** and **Move Tab to New Window**. The menus are the same on Welcome and inside a project: **Project**, **Hub**, **Admin**, **Edit**, **View**, **Window** and **Help**, with **Log in to Hub** (or **My account** and **Log out**) at the right. What does not apply where you are is greyed. **Project → New… → From a folder…** makes a project of a folder’s own files. Language and theme are in **Settings**. On macOS the menu is the system’s, at the top of the screen.
 
 **Welcome** lists places on its left side, which the **☰ Places** button folds away: **My projects**, **Local** (this computer), and under **Hub** the **Public**, **Protected** and **Private** projects (the last two once signed in).
 
@@ -47,7 +47,7 @@ If a project’s folder or repository file disappears from your computer, open t
 
 To start a project that does not exist on the server yet, press **New** on the **Local** tab and tick **Also ask to create on Hub** (or use *Sites → Create a project on the server*). It opens the server's creation page in your browser; once it is created, come back and clone it by name.
 
-**Managing the list.** *File → Manage projects…* shows every project the app knows (the list is kept in `~/.configmagic/groups.json`). You can rename a project, point it at another folder (after moving the folder by hand, for example) or forget it. Forgetting only removes it from the list; the folder and the repository stay on disk. A project whose folder has gone is flagged.
+**Managing the list.** *Admin → Hub → Manage projects…* shows every project the app knows (the list is kept in `~/.configmagic/groups.json`). You can rename a project, point it at another folder (after moving the folder by hand, for example) or forget it. Forgetting only removes it from the list; the folder and the repository stay on disk. A project whose folder has gone is flagged.
 
 On the **Remote** tab of a project that has no server yet, press **Link with Hub**. It looks on the Hub for the same project (every copy of a repository carries the same signature): if it is there and you may use it, your copy is linked to it; if you may not, access is asked for; if it is not there, the request to create it opens.
 
@@ -97,7 +97,7 @@ A new copy synchronizes both ways every 15 minutes by default.
 
 ## Settings and menus
 
-**Configmagic Settings** (or **File → Settings**, Ctrl+,) sets the language, theme, the folder where new projects are copied, your file manager, and which Fossil to use. **Open in browser** shows the same interface in a browser tab. **Ctrl+W** (Cmd+W) closes the window. The app says when a newer release is out; this can be turned off.
+**Configmagic Settings** (or **Edit → Settings**, Ctrl+,) sets the language, theme, the folder where new projects are copied, your file manager, and which Fossil to use. **Open in browser** shows the same interface in a browser tab. **Ctrl+W** (Cmd+W) closes the window. The app says when a newer release is out; this can be turned off.
 
 ## Take a project off this computer
 

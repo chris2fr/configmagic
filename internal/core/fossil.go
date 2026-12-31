@@ -175,6 +175,19 @@ func InitProject(name, dir, template, lang, title, description string) (string, 
 	if !projectKeyRe.MatchString(name) {
 		return "", errKey
 	}
+	// "@folder": the folder's own files become the project's; nothing in it is written over
+	keep := template == "@folder"
+	if keep {
+		template = ""
+		if st, err := os.Stat(dir); dir == "" || err != nil || !st.IsDir() {
+			return "", fmt.Errorf("choose the folder that holds your files")
+		}
+		for _, mark := range []string{".fslckout", "_FOSSIL_"} {
+			if _, err := os.Stat(filepath.Join(dir, mark)); err == nil {
+				return "", fmt.Errorf("%s already holds a project: open it instead", dir)
+			}
+		}
+	}
 	var tpl *projectTemplate
 	if template != "" {
 		t, err := loadTemplate(template, lang, name)
@@ -210,7 +223,12 @@ func InitProject(name, dir, template, lang, title, description string) (string, 
 		return "", err
 	}
 	_, _ = RunFossil(dir, "settings", "-R", repo, "autosync", "off")
-	if _, err := RunFossil(dir, "open", repo); err != nil {
+	open := []string{"open", repo}
+	if keep {
+		open = []string{"open", repo, "--force"} // a folder with files in it; an empty repository overwrites none
+	}
+	if _, err := RunFossil(dir, open...); err != nil {
+		_ = os.Remove(repo)
 		return "", err
 	}
 	_ = SetProject(dir, Project{Name: name}) // otherwise Fossil's pages say "Unnamed Fossil Project"
@@ -222,7 +240,9 @@ func InitProject(name, dir, template, lang, title, description string) (string, 
 	}
 	readme := fmt.Sprintf("# %s\n\nConfiguration project managed with [Configmagic](https://www.configmagic.com).\n\nDocument architecture and *where* credentials live (vault path, owner), never the credentials themselves.\n", name)
 	names := []string{"README.md"}
-	if tpl != nil {
+	if keep {
+		names = nil // added at the end, not committed: the commit is where secrets are looked for
+	} else if tpl != nil {
 		if names, err = tpl.writeFiles(dir); err != nil {
 			return "", err
 		}
@@ -234,8 +254,10 @@ func InitProject(name, dir, template, lang, title, description string) (string, 
 			return "", err
 		}
 	}
-	if _, err := RunFossil(dir, "commit", "-m", "Initialize "+name); err != nil {
-		return "", err
+	if !keep {
+		if _, err := RunFossil(dir, "commit", "-m", "Initialize "+name); err != nil {
+			return "", err
+		}
 	}
 	if tpl != nil {
 		if err := tpl.writeRepo(dir, repo, ""); err != nil {
@@ -248,6 +270,11 @@ func InitProject(name, dir, template, lang, title, description string) (string, 
 	}
 	_ = DressProject(dir, "", NewProject{Title: title, Description: description, Lang: lang, URL: strings.TrimRight(CloneBase(), "/") + "/" + Slug(name), Skin: SkinOptions{Lang: SkinLang(lang)}})
 	_ = FillCategories(repo) // the reader and developer rights, so they travel with the file
+	if keep {
+		if _, err := RunFossil(dir, "add", "."); err != nil {
+			return "", err
+		}
+	}
 	reg[name] = dir
 	if err := saveRegistry(reg); err != nil {
 		return "", err

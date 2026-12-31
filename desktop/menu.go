@@ -28,8 +28,9 @@ func startLang() string {
 	return "en"
 }
 
-// menu builds the application menu. Every item only tells the page what was
-// chosen (event "menu"); the page does the work, the same code as its own menu bar in a browser.
+// menu builds the system's menu bar (macOS). Every item only tells the page what was chosen
+// (event "menu"); the page does the work, and toasts when there is nothing to act on. The names
+// are those of the page's own menu bar.
 func (a *App) menu(lang string) *menu.Menu {
 	tr := func(s string) string {
 		if v, ok := web.Translations[lang][s]; ok {
@@ -41,66 +42,70 @@ func (a *App) menu(lang string) *menu.Menu {
 		return func(*menu.CallbackData) { runtime.EventsEmit(a.ctx, "menu", action) }
 	}
 	m := menu.NewMenu()
-	// each window offers what applies to it: the main one starts and opens projects, a
-	// project's one acts on its project
-	inProject := a.window != nil
-	f := m.AddSubmenu(tr("File"))
-	if !inProject {
-		f.AddText(tr("New project…"), keys.CmdOrCtrl("n"), send("new"))
-		f.AddText(tr("Clone…"), nil, send("clone"))
-		f.AddText(tr("Open folder…"), keys.CmdOrCtrl("o"), send("open"))
-		f.AddText(tr("Open recent…"), keys.Combo("o", keys.CmdOrCtrlKey, keys.ShiftKey), send("recent"))
-		f.AddText(tr("Import file…"), nil, send("import"))
-		f.AddText(tr("Local Projects…"), nil, send("local"))
+	m.Append(menu.AppMenu())
+	// a project's own window neither starts nor opens projects
+	detached := a.window != nil
+
+	p := m.AddSubmenu(tr("Project"))
+	if !detached {
+		p.AddText(tr("Empty project…"), keys.CmdOrCtrl("n"), send("new"))
+		p.AddText(tr("From a .fossil file…"), nil, send("import"))
+		p.AddText(tr("From a folder…"), nil, send("fromfolder"))
+		p.AddText(tr("Open local project…"), nil, send("local"))
+		p.AddText(tr("Open project folder…"), keys.CmdOrCtrl("o"), send("open"))
+		p.AddText(tr("Open recent…"), keys.Combo("o", keys.CmdOrCtrlKey, keys.ShiftKey), send("recent"))
+		p.AddSeparator()
 	}
-	f.AddText(tr("Print…"), keys.CmdOrCtrl("p"), send("print"))
-	f.AddSeparator()
-	// the main window shows projects in tabs: these act on the one shown
-	f.AddText(tr("Open Local Fossil UI"), keys.CmdOrCtrl("u"), send("fossilui"))
-	f.AddText(tr("Open Remote Fossil UI"), keys.Combo("u", keys.CmdOrCtrlKey, keys.ShiftKey), send("remoteui"))
-	f.AddSeparator()
-	f.AddText(tr("My account…"), nil, send("signin"))
-	if !inProject {
-		f.AddText(tr("Manage projects…"), nil, send("manage"))
+	p.AddText(tr("Commit…"), nil, send("commit"))
+	p.AddText(tr("Open Local Fossil UI"), keys.CmdOrCtrl("u"), send("fossilui"))
+	p.AddText(tr("Open Remote Fossil UI"), keys.Combo("u", keys.CmdOrCtrlKey, keys.ShiftKey), send("remoteui"))
+	p.AddText(tr("Print…"), keys.CmdOrCtrl("p"), send("print"))
+	p.AddText(tr("Project settings…"), nil, send("projsettings"))
+	p.AddText(tr("Settings…"), keys.CmdOrCtrl(","), send("settings"))
+	p.AddSeparator()
+	p.AddText(tr("Close project"), keys.CmdOrCtrl("w"), send("closetab"))
+
+	h := m.AddSubmenu("Hub")
+	h.AddText(tr("Sync now"), nil, send("syncnow"))
+	if !detached {
+		h.AddText(tr("Open project from Hub…"), nil, send("clone"))
+		h.AddText(tr("Ask for a new project…"), nil, send("site-new"))
 	}
-	f.AddText(tr("Settings…"), keys.CmdOrCtrl(","), send("settings"))
-	f.AddSeparator()
-	quit := func(*menu.CallbackData) { runtime.Quit(a.ctx) }
-	if inProject {
-		f.AddText(tr("Close window"), keys.CmdOrCtrl("w"), quit)
-	} else {
-		f.AddText(tr("Close Tab"), keys.CmdOrCtrl("w"), send("closetab"))
-		f.AddText(tr("Quit"), keys.CmdOrCtrl("q"), quit)
+	h.AddText(tr("My account"), nil, send("signin"))
+	h.AddText(tr("Log in to Hub"), nil, send("login"))
+	h.AddText(tr("Log out"), nil, send("logout"))
+
+	ad := m.AddSubmenu(tr("Admin"))
+	ad.AddText(tr("Users and access requests…"), nil, send("projadmin"))
+	if !detached {
+		ad.AddText(tr("Manage projects…"), nil, send("manage"))
+		ad.AddText(tr("Hub settings…"), nil, send("hubsettings"))
+		ad.AddText(tr("Administration"), nil, send("site-admin"))
 	}
+
+	// the system's Edit: without it the keyboard shortcuts for copying do nothing on macOS
+	m.Append(menu.EditMenu())
 
 	v := m.AddSubmenu(tr("View"))
-	if inProject {
-		v.AddText(tr("Move Back to Main Window"), nil, send("tomain"))
-	} else {
-		v.AddText(tr("Reopen Welcome Tab"), nil, send("home"))
-		v.AddText(tr("Move Tab to New Window"), nil, send("movetab"))
+	for _, x := range [][2]string{{"Home", "v-home"}, {"Tickets", "v-tickets"}, {"Wiki", "v-wiki"}, {"Forum", "v-forum"}, {"Files", "v-files"}, {"History", "v-history"}, {"Toolbar", "toolbar"}} {
+		v.AddText(tr(x[0]), nil, send(x[1]))
 	}
 
-	h := m.AddSubmenu(tr("Help"))
-	// a project's window leads nowhere else: the websites are on the main one
-	if !inProject {
-		h.AddText(tr("Documentation"), nil, send("docs"))
-		h.AddText(tr("The Configmagic sites"), nil, send("sites"))
-		h.AddText(tr("Source code"), nil, send("source"))
-		h.AddSeparator()
-		si := h.AddSubmenu(tr("Sites"))
-		si.AddText("Configmagic", nil, send("site-www"))
-		si.AddText("Hub", nil, send("site-fossil"))
-		si.AddText(tr("Request access page"), nil, send("site-access"))
-		si.AddText(tr("Administration site"), nil, send("site-admin"))
-		si.AddText(tr("Console (edit files)"), nil, send("site-console"))
-		si.AddText(tr("Create a project on the server"), nil, send("site-new"))
-		si.AddText(tr("Configmagic's own project"), nil, send("site-project"))
-		si.AddText("Resdigita", nil, send("site-editor"))
-		h.AddSeparator()
+	w := m.AddSubmenu(tr("Window"))
+	if detached {
+		w.AddText(tr("Move Back to Main Window"), nil, send("tomain"))
+	} else {
+		w.AddText(tr("Move Tab to New Window"), nil, send("movetab"))
+		w.AddText(tr("Reopen Welcome Tab"), nil, send("home"))
 	}
-	h.AddText(tr("Check for updates now"), nil, send("update"))
-	h.AddText(tr("About Configmagic"), nil, send("about"))
+
+	help := m.AddSubmenu(tr("Help"))
+	help.AddText(tr("Documentation"), nil, send("docs"))
+	help.AddText(tr("The Configmagic sites"), nil, send("sites"))
+	help.AddText(tr("Source code"), nil, send("source"))
+	help.AddSeparator()
+	help.AddText(tr("Check for updates now"), nil, send("update"))
+	help.AddText(tr("About Configmagic"), nil, send("about"))
 	return m
 }
 

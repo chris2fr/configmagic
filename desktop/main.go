@@ -42,7 +42,7 @@ func main() {
 		AssetServer: &assetserver.Options{
 			Assets: web.FS,
 		},
-		Menu:          app.menu(startLang()),
+		Menu:          app.systemMenu(startLang()),
 		OnStartup:     app.startup,
 		OnShutdown:    app.shutdown,
 		OnBeforeClose: app.beforeClose,

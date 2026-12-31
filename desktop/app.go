@@ -15,6 +15,7 @@ import (
 	"github.com/chris2fr/configmagic/internal/core"
 	"github.com/chris2fr/configmagic/internal/guiserver"
 	"github.com/chris2fr/configmagic/internal/release"
+	"github.com/wailsapp/wails/v2/pkg/menu"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
@@ -429,14 +430,22 @@ func (a *App) SetLanguage(lang string) {
 	if a.ctx == nil {
 		return
 	}
-	// On Linux, Wails cannot replace the menu once the window is shown: the new menu
-	// is never displayed and the old one loses its click handlers, which crashed the
-	// app on any menu click. The new language applies at the next start there.
-	if goruntime.GOOS == "linux" {
-		return
+	if a.NativeMenu() {
+		runtime.MenuSetApplicationMenu(a.ctx, a.menu(lang))
+		runtime.MenuUpdateApplicationMenu(a.ctx)
 	}
-	runtime.MenuSetApplicationMenu(a.ctx, a.menu(lang))
-	runtime.MenuUpdateApplicationMenu(a.ctx)
+}
+
+// NativeMenu says whether the system's menu bar is used (macOS, whose apps have theirs at the
+// top of the screen). Elsewhere the page draws its own: it greys entries, lists what was opened
+// lately and follows the sign-in, which a menu fixed once the window is shown cannot (Linux).
+func (a *App) NativeMenu() bool { return goruntime.GOOS == "darwin" }
+
+func (a *App) systemMenu(lang string) *menu.Menu {
+	if !a.NativeMenu() {
+		return nil
+	}
+	return a.menu(lang)
 }
 
 // version is set by the release build (-ldflags "-X main.version=v1.2.3").
