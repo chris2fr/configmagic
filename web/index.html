@@ -334,6 +334,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
 }
 #drawer { justify-self:start; margin:8px 0 0; }
 html.folded #hubtabs { display:none !important; }
+#tabbar .pmark { width:18px; height:18px; vertical-align:-4px; margin-inline-end:6px; }
 #tabbar .wclose { padding: .3rem .4rem; min-width: 2rem; }
 </style>
 </head>
@@ -1020,15 +1021,17 @@ function drawTabs() {
   const bar = $('tabbar');
   bar.hidden = !tabsOn;
   if (!tabsOn) return;
-  const one = (key, label, close) => {
+  const one = (key, label, close, project) => {
     const open = el('button', { type: 'button', class: 'wopen', 'aria-current': key === activeTab ? 'page' : false, onclick: guard(() => activate(key)) }, label);
+    // the project's mark, as in the lists: folder, cylinder, or both
+    if (project) open.prepend(projectMark(project.label, !project.path, project.group, project.path));
     return el('span', { class: 'wtab' + (key === activeTab ? ' on' : '') }, open,
       close && el('button', { type: 'button', class: 'wclose', title: t('Close tab %s').replace('%s', label), 'aria-label': t('Close tab %s').replace('%s', label), onclick: guard(() => closeTab(key)) }, '✕'));
   };
   const x = tabList.find(y => y.key === activeTab);
   bar.replaceChildren(
     ...(welcomeOpen ? [one('welcome', t('Welcome'), tabList.length > 0)] : []),
-    ...tabList.map(y => one(y.key, y.label, true)),
+    ...tabList.map(y => one(y.key, y.label, true, y)),
     ...(x ? [el('button', { type: 'button', class: 'wmove', title: t('Move Tab to New Window'), 'aria-label': t('Move Tab to New Window'), onclick: guard(() => moveTab()) }, '⧉')] : []));
 }
 async function activate(key) {
