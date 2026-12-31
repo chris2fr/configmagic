@@ -474,12 +474,14 @@ class RepoScreen(
 
     private fun newestBy(field: String): Comparator<JSONObject> = compareByDescending { it.optString(field) }
 
-    /** The words typed and the state chosen to narrow the tickets, kept while this project is shown. */
+    /** The words typed and the state chosen to narrow the tickets, kept while this project is shown.
+     *  Until a state is chosen, the open ones. */
     private var soughtWords = ""
-    private var soughtStatus = ""
+    private var soughtStatus: String? = null
+    private var shownStatus = ""
 
     private fun matches(t: JSONObject): Boolean {
-        if (soughtStatus.isNotEmpty() && t.optString("status") != soughtStatus) return false
+        if (shownStatus.isNotEmpty() && t.optString("status") != shownStatus) return false
         val all = fold(listOf("title", "status", "type", "subsystem").joinToString(" ") { t.optString(it) })
         return fold(soughtWords).split(Regex("\\s+")).all { it in all }
     }
@@ -490,13 +492,15 @@ class RepoScreen(
         val find = field(R.string.filter_tickets, soughtWords)
         find.doAfterTextChanged { soughtWords = it.toString(); redraw() }
         val states = list.map { it.optString("status") }.filter { it.isNotEmpty() && it != "null" }.distinct().sorted()
-        if (soughtStatus !in states) soughtStatus = ""
-        val spinner = choice(listOf(s(R.string.any_status)) + states, states.indexOf(soughtStatus) + 1)
+        // a state no ticket here has narrows nothing
+        shownStatus = (soughtStatus ?: "Open").takeIf { it in states } ?: ""
+        val spinner = choice(listOf(s(R.string.any_status)) + states, states.indexOf(shownStatus) + 1)
         spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
                 val state = if (position == 0) "" else states[position - 1]
-                if (state == soughtStatus) return
+                if (state == shownStatus) return
                 soughtStatus = state
+                shownStatus = state
                 redraw()
             }
 
@@ -1265,7 +1269,7 @@ class RepoScreen(
             Page.Tickets -> a.list("tickets").let { list ->
                 head(c, own, s(R.string.tickets), if (a.optJSONObject("can")?.optBoolean("ticket_new") == true) R.string.new_ticket to { into(Page.NewTicket) } else null)
                 val orders = listOf(R.string.sort_date to null, R.string.sort_title to by("title"), R.string.sort_status to by("status"), R.string.sort_type to by("type"))
-                c.ordered("tickets", list, orders, { redraw -> ticketControls(list, redraw) }, ::matches) { t ->
+                c.ordered("tickets", list, orders, { redraw -> ticketControls(list, redraw) }, { list.size < 2 || matches(it) }) { t ->
                     val about = listOf(t.optString("status"), t.optString("type"), t.optString("subsystem"), Times.show(t.optString("date")).take(10)).filter { it.isNotEmpty() && it != "null" }
                     row(t.optString("title"), about.joinToString(" · ")) { into(Page.Ticket(t.optString("id"))) }
                 }
