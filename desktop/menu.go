@@ -52,6 +52,7 @@ func (a *App) menu(lang string) *menu.Menu {
 		p.AddText(tr("From a .fossil file…"), nil, send("import"))
 		p.AddText(tr("From a folder…"), nil, send("fromfolder"))
 		p.AddText(tr("Open local project…"), nil, send("local"))
+		p.AddText(tr("Open project from Hub…"), nil, send("clone"))
 		p.AddText(tr("Open project folder…"), keys.CmdOrCtrl("o"), send("open"))
 		p.AddText(tr("Open recent…"), keys.Combo("o", keys.CmdOrCtrlKey, keys.ShiftKey), send("recent"))
 		p.AddSeparator()

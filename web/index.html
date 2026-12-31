@@ -3611,7 +3611,7 @@ const MENU = [
   ['Project', [
     ['Recent', [{ list: 'recent' }], mainWindow],
     ['New…', [['Empty project…', 'new'], ['From a .fossil file…', 'import'], ['From a folder…', 'fromfolder']], mainWindow],
-    ['Open local project…', 'local', mainWindow], ['Open project folder…', 'open', mainWindow], '-',
+    ['Open local project…', 'local', mainWindow], ['Open project from Hub…', 'clone', mainWindow], ['Open project folder…', 'open', mainWindow], '-',
     ['Commit…', 'commit', inLocal], ['Show changes', 'changes', inLocal], ['Add files…', 'addfiles', inLocal], ['Branches and tags…', 'branches', inLocal],
     ['Open folder', 'folder', has('#openf')],
     ['Fossil UI', [['Open Local Fossil UI', 'fossilui', () => !!cur], ['Open Remote Fossil UI', 'remoteui', () => !!cur]], inProject],
