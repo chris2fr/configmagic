@@ -144,6 +144,21 @@ func TestVaultSync(t *testing.T) {
 	if err := sync(one); err != nil || content(one) != "both of them" {
 		t.Fatalf("after the merge: %v %q", err, content(one))
 	}
+	// without the right y nothing leaves, and it is said, again at each try
+	run(root, "user", "capabilities", "anne", "go", "-R", server)
+	write(one, "not allowed to send")
+	for range 2 {
+		if err := sync(one); err == nil || !strings.Contains(err.Error(), "right y") {
+			t.Errorf("sent without y, or not said: %v", err)
+		}
+	}
+	if v, err := VaultState(one); err != nil || !v.Changed {
+		t.Errorf("still waiting to be sent: %+v %v", v, err)
+	}
+	run(root, "user", "capabilities", "anne", "goy", "-R", server)
+	if err := sync(one); err != nil {
+		t.Fatal(err)
+	}
 	// made public: nothing more is sent
 	run(root, "user", "capabilities", "nobody", "o", "-R", server)
 	write(one, "not to be sent")

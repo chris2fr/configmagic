@@ -40,6 +40,19 @@ What is built is a **project vault**: one file, one password, shared by those wh
 
 Also open: the phone's way in (below), and whether smaller groups get projects of their own.
 
+## Adding a member
+
+The member holds the shared vault's password in their own vault (`AutoOpen` entry). The first time it has to reach them by another route:
+
+- **Today:** told in person, by phone or an encrypted messenger; or a small invitation `.kdbx` with just that entry and a throwaway passphrase, sent one way with the passphrase said another, merged into theirs and deleted. Not tried.
+- **Later:** each person publishes a public key and the password is encrypted to it. Configmagic would then handle the password, and keys must be checked by fingerprint.
+
+In the project they need the right to read (`o`) to get the file and Fossil's right `y` to send changes. None of Configmagic's roles give `y`, the administrator's included.
+
+## Fossil is one carrier
+
+A vault is a file and needs no Fossil. Possible homes: a plain file (built, for one's own), a project's unversioned files (built), and later a vault store on the Hub over HTTPS, with its own member list and a refusal when the file changed since it was read. That last would spare the `y` right, the newest-wins overwrite and most of the guard.
+
 ## Who gets it
 
 - The module is offered only for **private** projects. Making a project public with a vault in it is refused until the vault is removed.

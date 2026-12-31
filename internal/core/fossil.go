@@ -584,7 +584,8 @@ func SyncDownloads(dir string) (string, error) {
 		return "", err
 	}
 	out, err := syncGroup(dir, "sync", "--unversioned")
-	if err == nil && strings.Contains(strings.ToLower(out), "error: not authorized") {
+	// without the right y, Fossil receives, warns that it did not send, and ends as if all was well
+	if low := strings.ToLower(out); err == nil && (strings.Contains(low, "error: not authorized") || strings.Contains(low, "unable to push unversioned content")) {
 		return out, errors.New("the server did not allow it: exchanging downloads needs Fossil's right y to send")
 	}
 	if err == nil {
