@@ -1,7 +1,7 @@
 # `/u/<id>`: a person's `me` on the Hub (design, nothing built)
 
 Follows [personas.md](personas.md) (which id, pairing) and [sealed.md](sealed.md)
-(encryption). The points marked **to decide** are open.
+(encryption).
 
 ## What it is for
 
@@ -77,11 +77,9 @@ administrator may delete it, by `<id>`, without opening it.
 Before step 2: check that unversioned files sync correctly between a plain Fossil and
 `scefossil` (only commits have been tried).
 
-## To decide
+## Decided
 
-1. **Made when?** Proposed: only when the person asks ("keep my `me` on this Hub"), not at
-   first sign-in.
-2. **Web pages of `/u/<id>`:** Fossil's own, for its owner, or sync only? Proposed: sync
-   only at first, less to protect.
-3. **Recovery:** is the person's computer enough, or should the Hub offer a download on a
-   schedule? Proposed: enough.
+1. **Made when?** Only when the person asks ("keep my `me` on this Hub"), not at first
+   sign-in.
+2. **Web pages of `/u/<id>`:** none at first: sync only.
+3. **Recovery:** the person's computer is enough; no download on a schedule.
