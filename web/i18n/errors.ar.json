@@ -169,5 +169,10 @@
   "give the Hub's domain name, such as hub.example.org": "أدخل اسم نطاق المركز، مثل hub.example.org",
   "nothing was committed: syncing with the server first failed (%s). Your changes are still here: sign in, or turn auto-sync off, then commit again": "لم يُودَع شيء: فشلت المزامنة المسبقة مع الخادم (%s). تغييراتك ما زالت هنا: سجّل الدخول، أو أوقف المزامنة التلقائية، ثم أودِع من جديد",
   "choose the folder that holds your files": "اختر المجلد الذي يحوي ملفاتك",
-  "%s already holds a project: open it instead": "%s يحتوي مشروعًا بالفعل: افتحه بدلًا من ذلك"
+  "%s already holds a project: open it instead": "%s يحتوي مشروعًا بالفعل: افتحه بدلًا من ذلك",
+  "bad picture": "صورة غير صالحة",
+  "a colour is written #rrggbb": "يُكتب اللون بالشكل ‎#rrggbb",
+  "a logo is an SVG, PNG, JPEG, GIF, WebP, AVIF or ICO picture of 64 KB at most": "الشعار صورة SVG أو PNG أو JPEG أو GIF أو WebP أو AVIF أو ICO لا تتجاوز 64 ك.ب",
+  "the wiki page %s is not valid JSON: correct it first": "صفحة الويكي %s ليست JSON صالحة: صحّحها أولاً",
+  "the wiki page %s seems to hold a password or key (%s): write where it is kept instead": "يبدو أن صفحة الويكي %s تحوي كلمة مرور أو مفتاحاً (%s): اكتب بدلاً من ذلك مكان حفظه"
 }

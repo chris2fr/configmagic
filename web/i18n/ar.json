@@ -963,5 +963,11 @@
   "Who may read": "من يمكنه القراءة",
   "On this computer first": "ما على هذا الحاسوب أولاً",
   "No project matches.": "لا يوجد مشروع مطابق.",
-  "Every project of the Hub you can see": "كل مشاريع Hub التي يمكنك رؤيتها"
+  "Every project of the Hub you can see": "كل مشاريع Hub التي يمكنك رؤيتها",
+  "Icon": "الأيقونة",
+  "The colour and the logo of this project in the lists. They are kept in the project.": "لون هذا المشروع وشعاره في القوائم. يُحفظان داخل المشروع.",
+  "Colour": "اللون",
+  "Automatic colour": "لون تلقائي",
+  "Logo (SVG, PNG, JPEG, WebP, GIF)": "الشعار (SVG أو PNG أو JPEG أو WebP أو GIF)",
+  "Remove the logo": "إزالة الشعار"
 }

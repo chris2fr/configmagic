@@ -963,5 +963,11 @@
   "Who may read": "Quién puede leer",
   "On this computer first": "Primero los de este equipo",
   "No project matches.": "Ningún proyecto coincide.",
-  "Every project of the Hub you can see": "Todos los proyectos del Hub que puede ver"
+  "Every project of the Hub you can see": "Todos los proyectos del Hub que puede ver",
+  "Icon": "Icono",
+  "The colour and the logo of this project in the lists. They are kept in the project.": "El color y el logotipo de este proyecto en las listas. Se guardan en el proyecto.",
+  "Colour": "Color",
+  "Automatic colour": "Color automático",
+  "Logo (SVG, PNG, JPEG, WebP, GIF)": "Logotipo (SVG, PNG, JPEG, WebP, GIF)",
+  "Remove the logo": "Quitar el logotipo"
 }

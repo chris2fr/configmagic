@@ -32,7 +32,7 @@ En las tablas, **Sí** significa que lo hace, **En parte** se explica en la nota
 ## Nuevo en v0.6.10
 
 - La administración web está también en árabe.
-- En la aplicación, un botón **Iniciar sesión** sustituye al error de la pestaña Project Admin; un proyecto sin servidor no tiene esa pestaña.
+- En la aplicación, un botón **Iniciar sesión** sustituye al error de las pestañas Usuarios y Solicitudes de acceso; un proyecto sin servidor no tiene esas pestañas.
 - En la aplicación Android, cada proyecto tiene su color de icono, con su letra o su logotipo.
 - En la aplicación Android, el signo de quién puede leer cada proyecto está alineado a la derecha.
 
@@ -40,7 +40,7 @@ En las tablas, **Sí** significa que lo hace, **En parte** se explica en la nota
 
 - Los detalles de un ticket se pliegan y, a partir de tres comentarios, **Plegar todo** y **Desplegar todo** aparecen encima; un comentario plegado muestra su primera línea. En las aplicaciones, los mensajes del foro se pliegan igual.
 - Una exportación en Markdown da el enlace al original ([Exportaciones](exports.md)).
-- Cada proyecto tiene su color de icono y puede tener un logotipo: **Project Admin → General**. Se guardan en el proyecto (la página wiki `configmagic.json` y un archivo sin versiones).
+- Cada proyecto tiene su color de icono y puede tener un logotipo: **engranaje → General** en la aplicación, tanto para un archivo de este equipo como para un proyecto del Hub, o **Project Admin → General** en el Hub. Se guardan en el proyecto (la página wiki `configmagic.json` y un archivo sin versiones).
 - Un asistente de IA puede leer un proyecto con [MCP](mcp.md).
 - En la portada del Hub, la pestaña **Local** da la aplicación para su sistema.
 

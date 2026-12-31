@@ -49,7 +49,7 @@ En la pestaña **Remoto** de un proyecto sin servidor, pulse **Enlazar con el Hu
 
 **En sentido contrario.** Para un proyecto empezado en su máquina, ábralo y en **engranaje → Sincronización** pulse **Crearlo en el servidor…**; cuando exista pulse **Enviar**: se manda todo. El proyecto debe ser nuevo en el servidor: Fossil se niega a enviar un proyecto a otro del servidor con distinta identidad. Para trabajar en un proyecto que ya existe allí, clónelo.
 
-**Project Admin** tiene **Cuentas**, **Solicitudes de acceso** y, para administradores, **Abrir en configmagic.com/admin**. **Sincronizar** reúne la sincronización automática, la dirección del proyecto en el servidor, **Enviar** y **Recibir**.
+**Usuarios** y **Solicitudes de acceso** gestionan las personas de un proyecto en un servidor; los administradores tienen además **Abrir en configmagic.com/admin** junto a las pestañas. **General** reúne el nombre, la descripción, el color y el logotipo del icono, y el tema. **Sincronizar** reúne la sincronización automática, la dirección del proyecto en el servidor, **Enviar** y **Recibir**.
 
 **La dirección del servidor.** **Sincronizar** solo pide el nombre del proyecto en el servidor: lo demás se forma a partir del nombre de dominio del Hub (**Ajustes → Ajustes de todo el Hub**, configmagic.com salvo que lo cambie). Escriba un nombre y pulse **Fijar remoto**.
 
@@ -123,13 +123,13 @@ La interfaz está en inglés, francés, ruso, árabe (desde la versión 0.3.0 en
 
 **El aspecto del proyecto.** El tema de Configmagic se aplica desde dos sitios (previsualice antes, restaure cuando quiera): **engranaje → Ajustes locales → Tema** cambia solo el archivo de repositorio de su ordenador, y **engranaje → General → Tema**, para administradores, cambia el proyecto del servidor para todos. Vea [Temas](../admin/skins.md).
 
-**Gestionar personas.** Si su administrador lo ha configurado, **engranaje → Project Admin → Cuentas** lista quién tiene cuenta, crea una, cambia permisos, da una contraseña nueva o la elimina, desde la propia aplicación. El sitio de administración es `https://configmagic.com/admin`, o `/admin` en el Hub indicado en los **Ajustes** ([Sitio de administración](../admin/site.md#from-the-desktop-app-and-the-browser-gui)). **engranaje → Project Admin → Solicitudes de acceso** lista quién espera entrar, para aceptar o rechazar. **Abrir en configmagic.com/admin** muestra el proyecto en ese sitio.
+**Gestionar personas.** Si su administrador lo ha configurado, **engranaje → Usuarios** lista quién tiene cuenta, crea una, cambia permisos, da una contraseña nueva o la elimina, desde la propia aplicación. El sitio de administración es `https://configmagic.com/admin`, o `/admin` en el Hub indicado en los **Ajustes** ([Sitio de administración](../admin/site.md#from-the-desktop-app-and-the-browser-gui)). **engranaje → Project Admin → Solicitudes de acceso** lista quién espera entrar, para aceptar o rechazar. **Abrir en configmagic.com/admin** muestra el proyecto en ese sitio.
 
 **«Acceso denegado» al clonar o sincronizar.** El servidor respondió, pero no para usted. La aplicación muestra a quién vio (su correo y cuenta de Fossil, por su sesión), qué se rechazó (leer, copiar, enviar cambios) y una solicitud preparada. **Copie la solicitud** y envíela a quien lleva ese servidor, que le añadirá en el [sitio de administración](../admin/site.md). Si en cambio dice que la sesión no se aceptó, use **Mi cuenta** de nuevo y compruebe su contraseña de Fossil si guarda una.
 
 ## El engranaje del proyecto
 
-En un proyecto abierto, el engranaje ofrece sus **ajustes**, **Project Admin** a quien lo administra y, en la página `/app/` del Hub, **Abrir en la aplicación Configmagic**. Las páginas web del proyecto (tema 30) tienen el mismo engranaje entre el idioma y su cuenta, con **Hub Admin** para los administradores del Hub.
+En un proyecto abierto, el engranaje ofrece sus **ajustes**, **Usuarios** y **Solicitudes de acceso** a quien lo administra y, en la página `/app/` del Hub, **Abrir en la aplicación Configmagic**. Las páginas web del proyecto (tema 30) tienen el mismo engranaje entre el idioma y su cuenta, con **Hub Admin** para los administradores del Hub.
 
 ## Imprimir, compartir, invitar
 

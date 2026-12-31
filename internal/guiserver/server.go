@@ -197,6 +197,24 @@ func (s *server) routes() http.Handler {
 		}
 		return core.GetProject(d)
 	})))
+	mux.HandleFunc("/api/look", s.guard(func(w http.ResponseWriter, r *http.Request) {
+		group := r.URL.Query().Get("group")
+		if r.Method != http.MethodPost {
+			v, err := core.GroupLook(group)
+			writeJSON(w, v, err)
+			return
+		}
+		var c struct {
+			Color string  `json:"color"`
+			Logo  *string `json:"logo"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2*core.LogoMax)).Decode(&c); err != nil {
+			writeJSON(w, nil, err)
+			return
+		}
+		v, err := core.SetGroupLook(group, c.Color, c.Logo)
+		writeJSON(w, v, err)
+	}))
 	// The project's skin: status, apply (or preview with dry=1) and restore.
 	mux.HandleFunc("/api/skin", s.guard(s.withGroup(func(d string, _ *http.Request) (any, error) {
 		return core.SkinStatus(d, "", core.SkinOptions{})
@@ -225,7 +243,8 @@ func (s *server) routes() http.Handler {
 		}
 		args := map[string]string{"project": q.Get("project"), "email": q.Get("email"), "caps": q.Get("caps"), "id": q.Get("id"),
 			"lang": q.Get("lang"), "wiki": q.Get("wiki"), "dry_run": q.Get("dry_run"), "index_page": q.Get("index_page"),
-			"name": q.Get("name"), "description": q.Get("description"), "value": q.Get("value")}
+			"name": q.Get("name"), "description": q.Get("description"), "value": q.Get("value"),
+			"color": q.Get("color"), "logo": q.Get("logo")}
 		out, err := core.AdminOp(op, args)
 		var v any
 		if err == nil {

@@ -77,6 +77,8 @@ var adminOps = map[string]struct {
 	"request-refuse": {"/api/requests/refuse", true, []string{"project", "id"}},
 	"details":        {"/api/details", false, []string{"project"}},
 	"details-set":    {"/api/details/set", true, []string{"project", "name", "description"}},
+	"look-color":     {"/api/look/set", true, []string{"project", "color"}},
+	"look-logo":      {"/api/look/set", true, []string{"project", "logo"}},
 	"skin":           {"/api/skin", false, []string{"project"}},
 	"skin-apply":     {"/api/skin/apply", true, []string{"project", "lang", "wiki", "dry_run", "index_page"}},
 	"skin-restore":   {"/api/skin/restore", true, []string{"project"}},

@@ -22,7 +22,7 @@ Configmagic
     ├── [Remoto] ..................... el proyecto en el servidor · Interfaz Fossil
     ├── [Local] ...................... la copia de este equipo · Interfaz Fossil
     │   └── Archivos → Carpeta de trabajo: Archivos · Añadir · Confirmar · Ramas y etiquetas
-    └── La ventana del engranaje: General · Administración del proyecto · Sincronización · Ajustes locales
+    └── La ventana del engranaje: General · Usuarios · Solicitudes de acceso · Sincronización · Ajustes locales
 ```
 
 `[ ]` indica una pestaña. Una vista solo aparece si el proyecto la tiene y usted puede verla. Un proyecto que no está en este ordenador muestra solo **Remoto** y **Ajustes**.

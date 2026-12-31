@@ -22,7 +22,7 @@ Configmagic
     ├── [Distant] .................... le projet sur le serveur · Interface Fossil
     ├── [Local] ...................... la copie de cet ordinateur · Interface Fossil
     │   └── Fichiers → Dossier de travail : Fichiers · Ajouter · Valider · Branches et étiquettes
-    └── La fenêtre de l’engrenage : Général · Administration du projet · Synchronisation · Réglages locaux
+    └── La fenêtre de l’engrenage : Général · Utilisateurs · Demandes d’accès · Synchronisation · Réglages locaux
 ```
 
 `[ ]` désigne un onglet. Une vue n’apparaît que si le projet la contient et que vous avez le droit de la voir. Un projet absent de cet ordinateur ne montre que **Distant** et **Réglages**.

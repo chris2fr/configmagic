@@ -33,7 +33,7 @@ Every project carries a mark that says where it is. Its colour and letter are th
 | ![a cylinder](../img/mark-hub.svg){ width="40" } | only on the Hub |
 | ![a folder standing in a cylinder](../img/mark-synchronised.svg){ width="40" } | on both, synchronised |
 
-A project has a start screen too: its views (tickets, wiki, files, history and so on, [below](#what-local-and-remote-show)); the project’s name leads back to it. The **gear** at the top right opens the project’s settings, with the tabs **General**, **Project Admin**, **Sync** and **Local settings**. At the top, **Remote** is the project on the server and **Local** the copy on this computer. A project that is only on the server has **Clone** on its **Local** tab; one that has no server has **Link with Hub** on its **Remote** tab.
+A project has a start screen too: its views (tickets, wiki, files, history and so on, [below](#what-local-and-remote-show)); the project’s name leads back to it. The **gear** at the top right opens the project’s settings, with the tabs **General**, **Users**, **Access requests**, **Sync** and **Local settings**. At the top, **Remote** is the project on the server and **Local** the copy on this computer. A project that is only on the server has **Clone** on its **Local** tab; one that has no server has **Link with Hub** on its **Remote** tab.
 
 **Names.** A project’s name is its key everywhere: in the list, as the name of its `.fossil` file, on the server and on its access pages. It has only lowercase letters, digits, `_` `-` `.`, and begins with a letter or a digit; the fields let nothing else be typed. Its title, under **Fossil File → Details**, is free text.
 
@@ -53,7 +53,7 @@ On the **Remote** tab of a project that has no server yet, press **Link with Hub
 
 **The other way round.** For a project you started on your machine, open it, then under **gear → Sync** press **Create it on the server…**, and once it exists press **Push**: everything is sent. The project must be new on the server: Fossil refuses to send a project to a server project that has a different identity. To work on a project that already exists there, clone it instead.
 
-**Project Admin** has **Accounts**, **Access requests** and, for administrators, **Open in configmagic.com/admin**. **Sync** has how the project syncs by itself, its address on the server, and **Push** and **Pull**.
+**Users** and **Access requests** manage the people of a project on a server; administrators also have **Open in configmagic.com/admin** beside the tabs. **General** holds the name, the description, the icon’s colour and logo, and the theme. **Sync** has how the project syncs by itself, its address on the server, and **Push** and **Pull**.
 
 **The server address.** **Sync** asks only for the project’s name on the server: the rest is made from the Hub’s domain name (**Settings → Hub-Wide Settings**, configmagic.com unless you change it). Type a name and press **Set remote**.
 
@@ -127,13 +127,13 @@ The interface is in English, French, Russian and, from version 0.3.0 on the desk
 
 **The project's look.** The Configmagic skin is applied from two places (preview first, restore any time): **gear → Local settings → Skin** changes the repository file on your computer only, and **gear → General → Skin**, for administrators, changes the project on the server for everyone. See [Skins](../admin/skins.md).
 
-**Managing people.** If your administrator has set it up, **gear → Project Admin → Accounts** lists who has an account, creates one, changes rights, gives a new password or deletes it, from the app itself. The administration site is `https://configmagic.com/admin`, or `/admin` on the Hub named in **Settings** ([Administration site](../admin/site.md#from-the-desktop-app-and-the-browser-gui)). **gear → Project Admin → Access requests** lists who is waiting to get in, to accept or refuse. **Open in configmagic.com/admin** shows the project on that site.
+**Managing people.** If your administrator has set it up, **gear → Users** lists who has an account, creates one, changes rights, gives a new password or deletes it, from the app itself. The administration site is `https://configmagic.com/admin`, or `/admin` on the Hub named in **Settings** ([Administration site](../admin/site.md#from-the-desktop-app-and-the-browser-gui)). **gear → Project Admin → Access requests** lists who is waiting to get in, to accept or refuse. **Open in configmagic.com/admin** shows the project on that site.
 
 **"Access denied" when I clone or sync.** The server answered, but not for you. The app shows who it saw (your e-mail and Fossil account, from your sign-in), what was refused (read, copy, send changes) and a ready-made request. **Copy the request** and send it to the person who runs that server; they add you in the [administration site](../admin/site.md). If instead it says the sign-in was not accepted, use **My account** again, and check your Fossil password if you keep one.
 
 ## The project’s gear
 
-In an open project, the gear offers its **settings**, **Project Admin** to those who administer it, and, on the Hub’s own `/p/` page, **Open in the Configmagic app**. The project’s own web pages (skin 30) have the same gear between the language and your account, with **Hub Admin** for Hub Admins.
+In an open project, the gear offers its **settings**, **Users** and **Access requests** to those who administer it, and, on the Hub’s own `/p/` page, **Open in the Configmagic app**. The project’s own web pages (skin 30) have the same gear between the language and your account, with **Hub Admin** for Hub Admins.
 
 ## Print, share, invite
 

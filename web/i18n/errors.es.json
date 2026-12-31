@@ -169,5 +169,10 @@
   "give the Hub's domain name, such as hub.example.org": "indique el nombre de dominio del Hub, por ejemplo hub.example.org",
   "nothing was committed: syncing with the server first failed (%s). Your changes are still here: sign in, or turn auto-sync off, then commit again": "no se confirmó nada: falló la sincronización previa con el servidor (%s). Sus cambios siguen aquí: inicie sesión, o desactive la sincronización automática, y confirme de nuevo",
   "choose the folder that holds your files": "elija la carpeta que contiene sus archivos",
-  "%s already holds a project: open it instead": "%s ya contiene un proyecto: ábralo"
+  "%s already holds a project: open it instead": "%s ya contiene un proyecto: ábralo",
+  "bad picture": "imagen no válida",
+  "a colour is written #rrggbb": "un color se escribe #rrggbb",
+  "a logo is an SVG, PNG, JPEG, GIF, WebP, AVIF or ICO picture of 64 KB at most": "un logotipo es una imagen SVG, PNG, JPEG, GIF, WebP, AVIF o ICO de 64 KB como máximo",
+  "the wiki page %s is not valid JSON: correct it first": "la página wiki %s no es JSON válido: corríjala primero",
+  "the wiki page %s seems to hold a password or key (%s): write where it is kept instead": "la página wiki %s parece contener una contraseña o clave (%s): escriba dónde se guarda"
 }

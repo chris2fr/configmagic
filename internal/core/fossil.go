@@ -668,6 +668,8 @@ type Group struct {
 	Changed int    `json:"changed"`
 	Missing bool   `json:"missing,omitempty"` // the folder is gone or no longer a checkout
 	Remote  string `json:"remote,omitempty"`  // the server it syncs with, password masked; "" for none
+	Color   string `json:"color,omitempty"`   // of its icon, when its file chose one
+	Logo    string `json:"logo,omitempty"`    // a data: address
 }
 
 // Groups lists registered groups with their number of pending changes.
@@ -687,6 +689,10 @@ func Groups() []Group {
 			if r = strings.TrimSpace(r); r != "off" {
 				g.Remote = maskURL(r)
 			}
+		}
+		if repo, err := RepositoryFile(d); err == nil {
+			look := ReadLook(repo)
+			g.Color, g.Logo = look.Color, look.Logo
 		}
 		out = append(out, g)
 	}

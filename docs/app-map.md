@@ -22,7 +22,7 @@ Configmagic
     ├── [Remote] ..................... the project on the server · Fossil UI
     ├── [Local] ...................... the copy on this computer · Fossil UI
     │   └── Files → Working folder: Files · Add · Commit · Branches & tags
-    └── The gear’s window: General · Project Admin · Sync · Local settings
+    └── The gear’s window: General · Users · Access requests · Sync · Local settings
 ```
 
 `[ ]` marks a tab. A view appears only if the project has it and you may see it. A project that is not on this computer shows **Remote** and **Settings** only.

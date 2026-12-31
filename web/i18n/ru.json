@@ -963,5 +963,11 @@
   "Who may read": "Кто может читать",
   "On this computer first": "Сначала на этом компьютере",
   "No project matches.": "Нет подходящих проектов.",
-  "Every project of the Hub you can see": "Все проекты Hub, которые вы можете видеть"
+  "Every project of the Hub you can see": "Все проекты Hub, которые вы можете видеть",
+  "Icon": "Значок",
+  "The colour and the logo of this project in the lists. They are kept in the project.": "Цвет и логотип этого проекта в списках. Они хранятся в проекте.",
+  "Colour": "Цвет",
+  "Automatic colour": "Автоматический цвет",
+  "Logo (SVG, PNG, JPEG, WebP, GIF)": "Логотип (SVG, PNG, JPEG, WebP, GIF)",
+  "Remove the logo": "Убрать логотип"
 }

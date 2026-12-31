@@ -32,7 +32,7 @@ Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqu�
 ## Nouveau dans la v0.6.10
 
 - L’administration web est aussi en arabe.
-- Dans l’application, un bouton **Se connecter** remplace l’erreur de l’onglet Project Admin ; un projet sans serveur n’a pas cet onglet.
+- Dans l’application, un bouton **Se connecter** remplace l’erreur des onglets Utilisateurs et Demandes d’accès ; un projet sans serveur n’a pas ces onglets.
 - Dans l’application Android, chaque projet a sa couleur d’icône, avec sa lettre ou son logo.
 - Dans l’application Android, le signe de qui peut lire chaque projet est aligné à droite.
 
@@ -40,7 +40,7 @@ Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqu�
 
 - Les détails d’un ticket se replient, et à partir de trois remarques, **Tout replier** et **Tout déplier** se placent au-dessus ; une remarque repliée montre sa première ligne. Dans les applications, les messages du forum se replient de même.
 - Un export Markdown donne le lien vers son original ([Exports](exports.md)).
-- Chaque projet a sa couleur d’icône, et peut avoir un logo : **Project Admin → Général**. Ils restent dans le projet (la page wiki `configmagic.json` et un fichier non versionné).
+- Chaque projet a sa couleur d’icône, et peut avoir un logo : **roue dentée → Général** dans l’application, pour un fichier de cet ordinateur comme pour un projet du Hub, ou **Project Admin → Général** sur le Hub. Ils restent dans le projet (la page wiki `configmagic.json` et un fichier non versionné).
 - Un assistant IA peut lire un projet par [MCP](mcp.md).
 - Sur la page d’accueil du Hub, l’onglet **Local** donne l’application pour votre système.
 

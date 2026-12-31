@@ -205,6 +205,9 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   .tabs [role=tab]:hover { color:var(--fg); }
   .tabs [role=tab][aria-selected=true] { border-top-color:var(--accent); border-bottom-color:var(--bg); background:var(--bg); color:var(--fg); font-weight:600; }
   .tabs #tab-chat { margin-inline-start:auto; } #basebox.chatonly #basenav, #basebox.chatonly #baserow { display:none; }
+  .tabs > [role=tablist] { display:contents; }
+  #psettings { width:min(46rem, 94vw); } #psettings .tabs [role=tab] { padding:6px 10px; }
+  .tabs > #adminui { margin:0 0 4px auto; border:0; background:none; color:var(--accent); text-decoration:underline; padding:6px 4px; }
   .tabs .mark { display:inline-block; min-width:1.4em; margin-inline-start:.4em; border-radius:1em; background:var(--bad, #b42318); color:#fff; font-size:.8em; text-align:center; } .tabs .mark:empty { display:none; }
   h1 .brand { vertical-align:-12px; margin-inline-end:4px; }
   #gohome { font:inherit; color:inherit; background:none; border:0; padding:0; margin:0; cursor:pointer; }
@@ -755,6 +758,7 @@ const desktopCalls = {
   syncmode: (A, p, post) => post ? A.SetSyncMode(p.group, p.mode) : A.SyncMode(p.group),
   autosync: (A, p) => A.SetAutosync(p.group, p.value === 'on'),
   project: (A, p, post) => post ? A.SetProject(p.group, p.name || '', p.description || '') : A.Project(p.group),
+  look: (A, p, post) => post ? A.SetLook(p.group, p.body.color || '', p.body.logo === undefined ? null : p.body.logo) : A.Look(p.group),
   'group/rename': (A, p) => A.RenameGroup(p.group, p.name),
   'group/move': (A, p) => A.MoveGroup(p.group, p.dir),
   'group/forget': (A, p) => A.ForgetGroup(p.group),
@@ -793,7 +797,7 @@ const desktopCalls = {
   ssoopen: (A, p) => A.SSOOpen(),
   ssocancel: (A, p) => A.SSOCancel(),
   ssologout: (A, p) => A.SSOLogout(p.host),
-  admin: (A, p) => p.op === 'me' || p.op === 'me-set' ? A.MySetting(p.op, p.name || '', p.value || '') : p.op === 'details-set' ? A.RemoteDetails(p.project || '', p.name || '', p.description || '') : p.op.startsWith('skin') ? A.RemoteSkin(p.op, p.project || '', p.lang || '', p.wiki || '', p.dry_run || '', p.index_page || '') : A.AdminOp(p.op, p.project || '', p.email || '', p.caps || ''),
+  admin: (A, p) => p.op === 'me' || p.op === 'me-set' ? A.MySetting(p.op, p.name || '', p.value || '') : p.op.startsWith('look-') ? A.RemoteLook(p.op, p.project || '', p.color || p.logo || '') : p.op === 'details-set' ? A.RemoteDetails(p.project || '', p.name || '', p.description || '') : p.op.startsWith('skin') ? A.RemoteSkin(p.op, p.project || '', p.lang || '', p.wiki || '', p.dry_run || '', p.index_page || '') : A.AdminOp(p.op, p.project || '', p.email || '', p.caps || ''),
   startlink: (A) => A.StartLink().then(l => ({ link: l })),
   language: (A, p, post) => post ? A.SetLanguage(p.lang) : A.Language().then(l => ({ lang: l })),
   openurl: (A, p) => A.OpenURL(p.url),
@@ -2294,7 +2298,7 @@ function editPage(group, item) {
 let remoteView = 'accounts', syncFailed = false, asking = 0;
 function showRemoteView(view) {
   remoteView = view;
-  for (const b of document.querySelectorAll('[data-remote]')) { const on = b.dataset.remote === view; if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); $('remote-' + b.dataset.remote).hidden = !on; }
+  for (const v of ['accounts', 'requests']) if ($('remote-' + v)) $('remote-' + v).hidden = v !== view;
   if ($('acrow')) $('acrow').hidden = !((view === 'accounts' || view === 'requests') && $('acproj').options.length > 1);
 }
 // the Remote tab's mark: a failed sync first, else how many people are waiting
@@ -2347,12 +2351,13 @@ function psWindow(name, own, hub, sync, local) {
   return `<dialog id="psettings" aria-label="${esc(t('Project Settings'))}">
     <button type="button" id="ps-x" class="x" title="Close" aria-label="Close">×</button>
     <h1>${esc(name)}</h1>
-    <div class="tabs" role="tablist" aria-label="${esc(t('Project Settings'))}">
+    <div class="tabs"><div role="tablist" aria-label="${esc(t('Project Settings'))}">
       <button type="button" role="tab" id="pstab-project">${esc(t('General'))}</button>
-      ${hub ? `<button type="button" role="tab" id="pstab-hub">${esc(t('Project Admin'))}</button>` : ''}
+      ${hub ? `<button type="button" role="tab" id="pstab-hub">${esc(t('Users'))}</button>
+      <button type="button" role="tab" id="pstab-requests">${esc(t('Access requests'))}<b class="mark" id="mark-requests"></b></button>` : ''}
       ${sync ? `<button type="button" role="tab" id="pstab-sync">${esc(t('Sync'))}<b class="mark" id="mark-pssync"></b></button>` : ''}
       ${local ? `<button type="button" role="tab" id="pstab-local">${esc(t('Local settings'))}</button>` : ''}
-    </div>
+    </div>${hub ? `<button type="button" id="adminui" title="This project on the administration site: people and access" hidden>Open in configmagic.com/admin</button>` : ''}</div>
     <div role="tabpanel" id="pspanel-project">${own}</div>
     ${hub ? `<div role="tabpanel" id="pspanel-hub">${hub}</div>` : ''}
     ${sync ? `<div role="tabpanel" id="pspanel-sync">${sync}</div>` : ''}
@@ -2364,18 +2369,21 @@ function projectSettings(which) {
   if (which && !$('pstab-' + which)) which = 'project';
   psOpen = which;
   if (!which) { d.close(); return; }
-  for (const x of ['project', 'hub', 'sync', 'local']) {
+  // Users and Access requests are two views of one panel
+  const panel = which === 'requests' ? 'hub' : which;
+  for (const x of ['project', 'hub', 'requests', 'sync', 'local']) {
     if (!$('pstab-' + x)) continue;
-    $('pspanel-' + x).hidden = x !== which; $('pstab-' + x).setAttribute('aria-selected', String(x === which));
+    if (x !== 'requests') $('pspanel-' + x).hidden = x !== panel;
+    $('pstab-' + x).setAttribute('aria-selected', String(x === which));
   }
   if (!d.open) d.show(); // not modal: messages and questions stay above it
-  if (which === 'hub') showRemoteView(adminPane);
+  if (panel === 'hub') { adminPane = which === 'requests' ? 'requests' : 'accounts'; showRemoteView(adminPane); }
   if (which === 'local') fileScreen(cur);
 }
 function wireProjectSettings(name) {
   $('ps-x').onclick = () => projectSettings(null);
   $('pstab-project').onclick = () => projectSettings('project');
-  if ($('pstab-hub')) $('pstab-hub').onclick = () => projectSettings('hub');
+  if ($('pstab-hub')) { $('pstab-hub').onclick = () => projectSettings('hub'); $('pstab-requests').onclick = () => projectSettings('requests'); }
   if ($('pstab-sync')) $('pstab-sync').onclick = () => projectSettings('sync');
   if ($('pstab-local')) $('pstab-local').onclick = () => projectSettings('local');
   if (psOpen) projectSettings(psOpen);
@@ -2590,12 +2598,15 @@ const select = guard(async (name, keep) => {
     <div class="row"><textarea id="pdesc" rows="3" aria-label="Description" placeholder="description"></textarea></div>
     <div class="row"><button id="psave">Save details</button></div>
     <p class="muted" id="pmsg" role="status"></p>
+    <h2>${t('Icon')}</h2>
+    <p class="muted">${t('The colour and the logo of this project in the lists. They are kept in the project.')}</p>
+    <div class="row"><label for="lkc">${t('Colour')}</label><input type="color" id="lkc" value="#5f6673"><button type="button" id="lkauto">${t('Automatic colour')}</button></div>
+    <div class="row"><label for="lkf">${t('Logo (SVG, PNG, JPEG, WebP, GIF)')}</label><input type="file" id="lkf" accept="image/*"><img id="lkimg" alt="" width="32" height="32" hidden><button type="button" id="lkrm" hidden>${t('Remove the logo')}</button></div>
     ${skinPane('sk', t('One skin for this computer’s copy and the server’s: syncing does not carry it, so it is applied to both.'))}
     <h2>${t('This computer')}</h2>
     <p class="muted">${t('Neither button touches anything on the server.')}</p>
     <div class="row"><button type="button" id="droplist">${t('Remove from the list')}</button><button type="button" id="delcopy">${t('Delete the local copy…')}</button></div>
 `, !onServer ? '' : `    <div id="remote-admin">
-    <div class="row subnav" role="group" aria-label="Remote"><button type="button" data-remote="accounts">Users</button><button type="button" data-remote="requests">${t('Access requests')}<b class="mark" id="mark-requests"></b></button><button type="button" id="adminui" title="This project on the administration site: people and access" hidden>Open in configmagic.com/admin</button></div>
     <div class="row" id="acrow" hidden><label for="acproj">Project on the administration site</label><select id="acproj"></select></div>
     <section class="pane" id="remote-accounts">
     <h2>Users</h2>
@@ -2679,7 +2690,6 @@ const select = guard(async (name, keep) => {
     if (/(https?|ssh|file):\/\//.test(r.text)) $('as-box').hidden = false;
     else autosyncNeeds([['No server address for this project.', 'Set the server address', () => { projectSettings('sync'); $('rname').focus(); }]]);
   }).catch(() => {});
-  document.querySelectorAll('[data-remote]').forEach(b => b.onclick = () => { adminPane = b.dataset.remote; showRemoteView(adminPane); });
   showRemoteView(remoteView);
   showSyncState(name);
   showAccount(name);
@@ -2905,6 +2915,7 @@ async function wireDetails(name, hub) {
   there.then(s => s.project && api('admin', { op: 'details', project: s.project }).then(r => {
     if (r.name !== $('pname').value || r.description !== $('pdesc').value) say(t('The server has:') + ' ' + [r.name, r.description].filter(Boolean).join(' — ') + '. ' + t('Save details makes it the same as here.'));
   })).catch(() => {});
+  wireLook(name, also);
   wireSkin('sk', {
     status: () => api('skin', { group: name }),
     server: () => there.then(s => s.project ? api('admin', { op: 'skin', project: s.project }).then(r => r.skin) : null),
@@ -3307,14 +3318,13 @@ const HINTS = {
   '#tagadd': 'Give the last version that name',
   '#rb': 'Put the folder back to that version',
   '#up': 'Return to the latest version',
-  '[data-remote="accounts"]': 'Who may do what in this project',
-  '[data-remote="requests"]': 'People asking for access',
   '#adminui': 'This project on the administration site',
   '#remoteui': 'The project’s own pages on its server',
   '#setremote': 'Use this address for the project',
   '#publishnew': 'Ask the server to create this project',
   '#pstab-project': 'This project’s details, skin and sync',
-  '#pstab-hub': 'Manage this project on the Hub',
+  '#pstab-hub': 'Who may do what in this project',
+  '#pstab-requests': 'People asking for access',
   '#ps-x': 'Close',
   '#s-x': 'Close',
   '#stab-local': 'Settings of this computer',
@@ -3938,6 +3948,42 @@ function projectMark(id, folder, local, path) {
   paintMark(mark);
   return mark;
 }
+// the icon's colour and logo: written in the project's file, then on the server if it has one
+function wireLook(name, also) {
+  const show = v => {
+    $('lkc').value = v.color || '#5f6673';
+    $('lkimg').hidden = $('lkrm').hidden = !v.logo;
+    if (v.logo) $('lkimg').src = v.logo;
+  };
+  const change = guard(async body => {
+    const v = await api('look', { group: name, body }, true);
+    show(v);
+    const g = localList.find(x => x.name === name);
+    if (g) { g.color = v.color || ''; g.logo = v.logo || ''; }
+    const [op, args] = 'logo' in body ? ['look-logo', { logo: body.logo }] : ['look-color', { color: body.color }];
+    const s = await also(op, args);
+    paintMarks();
+    toast(s.ok ? t('Saved on this computer and on the server.') : s.text);
+  });
+  $('lkc').onchange = () => change({ color: $('lkc').value });
+  $('lkauto').onclick = () => change({ color: '-' });
+  $('lkrm').onclick = () => change({ logo: '' });
+  $('lkf').onchange = async () => {
+    const f = $('lkf').files[0];
+    if (f) await change({ logo: await base64(await smallPicture(f)) });
+    $('lkf').value = '';
+  };
+  api('look', { group: name }).then(show).catch(() => {});
+}
+const base64 = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = no; r.readAsDataURL(b); });
+// a photograph is made small enough to be a logo
+async function smallPicture(f) {
+  if (f.size <= 65536 || f.type === 'image/svg+xml') return f;
+  const i = await createImageBitmap(f), k = Math.min(1, 192 / Math.max(i.width, i.height)), c = document.createElement('canvas');
+  c.width = Math.round(i.width * k); c.height = Math.round(i.height * k);
+  c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
+  return new Promise(ok => c.toBlob(ok, 'image/png'));
+}
 // where a project is: a copy here that follows a server, a server only, or here only
 function whereIs(local, path, folder) {
   const g = local ? localList.find(x => x.name === local) : null;
@@ -3960,11 +4006,14 @@ function ownColor(id) {
 const inkOn = c => { const [r, g, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return r * 299 + g * 587 + b * 114 > 150000 ? '#1c1c1c' : '#fff'; };
 function paintLook(mark) {
   const p = listedAs(mark.dataset.local, mark.dataset.path);
-  const chosen = p && /^#[0-9a-f]{6}$/.test(p.color || '') ? p.color : '';
+  // a copy here says what its own file holds, before what the Hub last listed
+  const g = mark.dataset.local ? localList.find(x => x.name === mark.dataset.local) : null;
+  const color = (g && g.color) || (p && p.color) || '', picture = (g && g.logo) || (p && p.logo) || '';
+  const chosen = /^#[0-9a-f]{6}$/.test(color) ? color : '';
   const id = ((p && p.path) || mark.dataset.id).split('/').pop();
   mark.style.setProperty('--c', chosen || ownColor(id));
   mark.style.setProperty('--on', chosen ? inkOn(chosen) : '#fff');
-  const logo = p && /^data:image\//.test(p.logo || '') ? p.logo : '';
+  const logo = /^data:image\//.test(picture) ? picture : '';
   let pic = mark.querySelector('.logo');
   if (logo && !pic) {
     const make = (name, at) => { const e = document.createElementNS('http://www.w3.org/2000/svg', name); for (const k in at) e.setAttribute(k, at[k]); return e; };

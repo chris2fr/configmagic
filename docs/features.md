@@ -32,7 +32,7 @@ In the table, **Yes** means it does it, **Partly** is explained in the note, and
 ## New in v0.6.10
 
 - The web administration is also in Arabic.
-- In the app, a **Sign in** button replaces the error on the Project Admin tab; a project with no server has no such tab.
+- In the app, a **Sign in** button replaces the error on the Users and Access requests tabs; a project with no server has no such tabs.
 - In the Android app, each project has its own icon colour, with its letter or logo.
 - In the Android app, the sign of who may read each project stands at the right edge.
 
@@ -40,7 +40,7 @@ In the table, **Yes** means it does it, **Partly** is explained in the note, and
 
 - A ticket’s details fold, and from three remarks on, **Fold all** and **Unfold all** sit above them; a folded remark shows its first line. In the apps, forum posts fold the same way.
 - A Markdown export gives the link to its original ([Exports](exports.md)).
-- Each project has its own icon colour, and may have a logo: **Project Admin → General**. They are kept in the project (the wiki page `configmagic.json` and an unversioned file).
+- Each project has its own icon colour, and may have a logo: the project’s **gear → General** in the app, for a file on this computer as for a Hub project, or **Project Admin → General** on the Hub. They are kept in the project (the wiki page `configmagic.json` and an unversioned file).
 - An AI assistant can read a project through [MCP](mcp.md).
 - On the Hub’s front page, the **Local** tab gives the app for your system.
 

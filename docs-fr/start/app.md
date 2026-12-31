@@ -49,7 +49,7 @@ Dans l’onglet **Distant** d’un projet qui n’a pas encore de serveur, appuy
 
 **Dans l'autre sens.** Pour un projet commencé sur votre poste, ouvrez-le, puis sous **roue → Synchroniser** appuyez sur **Le créer sur le serveur…**, et une fois créé sur **Envoyer (push)** : tout est envoyé. Le projet doit être neuf sur le serveur : Fossil refuse d’envoyer un projet vers un projet du serveur d’une autre identité. Pour travailler sur un projet qui y existe déjà, clonez-le.
 
-**Project Admin** a **Comptes**, **Demandes d’accès** et, pour les administrateurs, **Ouvrir dans configmagic.com/admin**. **Synchroniser** contient la synchronisation automatique, l’adresse du projet sur le serveur, **Envoyer** et **Recevoir**.
+**Utilisateurs** et **Demandes d’accès** gèrent les personnes d’un projet sur un serveur ; les administrateurs ont aussi **Ouvrir dans configmagic.com/admin** à côté des onglets. **Général** contient le nom, la description, la couleur et le logo de l’icône, et le thème. **Synchroniser** contient la synchronisation automatique, l’adresse du projet sur le serveur, **Envoyer** et **Recevoir**.
 
 **L’adresse du serveur.** **Synchroniser** ne demande que le nom du projet sur le serveur : le reste est formé à partir du nom de domaine du Hub (**Réglages → Réglages de tout le Hub**, configmagic.com sauf si vous le changez). Tapez un nom et appuyez sur **Définir le serveur**.
 
@@ -124,13 +124,13 @@ L'interface existe en anglais, en français, en russe et, à partir de la versio
 
 **L’apparence du projet.** Le thème Configmagic s’applique à deux endroits (aperçu d’abord, restauration à tout moment) : **roue → Réglages locaux → Thème** ne change que le fichier de dépôt de votre ordinateur, et **roue → Général → Thème**, pour les administrateurs, change le projet sur le serveur pour tout le monde. Voir [Thèmes](../admin/skins.md).
 
-**Gérer les personnes.** Si votre administrateur l'a mis en place, **roue → Project Admin → Comptes** liste qui a un compte, en crée un, change les droits, donne un nouveau mot de passe ou supprime, depuis l'application elle-même. Le site d'administration est `https://configmagic.com/admin`, ou `/admin` sur le Hub nommé dans les **Réglages** ([Site d'administration](../admin/site.md#depuis-lapplication-de-bureau-et-linterface-web)). **roue → Project Admin → Demandes d’accès** liste qui attend pour entrer, à accepter ou refuser. **Ouvrir dans configmagic.com/admin** montre le projet sur ce site.
+**Gérer les personnes.** Si votre administrateur l'a mis en place, **roue → Utilisateurs** liste qui a un compte, en crée un, change les droits, donne un nouveau mot de passe ou supprime, depuis l'application elle-même. Le site d'administration est `https://configmagic.com/admin`, ou `/admin` sur le Hub nommé dans les **Réglages** ([Site d'administration](../admin/site.md#depuis-lapplication-de-bureau-et-linterface-web)). **roue → Project Admin → Demandes d’accès** liste qui attend pour entrer, à accepter ou refuser. **Ouvrir dans configmagic.com/admin** montre le projet sur ce site.
 
 **« Accès refusé » au clonage ou à la synchronisation.** Le serveur a répondu, mais pas en votre faveur. L'application montre qui il a vu (votre e-mail et votre compte Fossil, d'après votre connexion), ce qui a été refusé (lire, copier, envoyer des changements) et une demande toute prête. **Copiez la demande** et envoyez-la à la personne qui gère ce serveur ; elle vous ajoute dans le [site d'administration](../admin/site.md). Si c'est la connexion qui n'a pas été acceptée, utilisez à nouveau **Mon compte**, et vérifiez votre mot de passe Fossil si vous en gardez un.
 
 ## La roue dentée du projet
 
-Dans un projet ouvert, la roue dentée propose ses **réglages**, **Project Admin** à qui l’administre et, sur la page `/app/` du Hub, **Ouvrir dans l’application Configmagic**. Les pages web du projet (habillage 30) ont la même roue entre la langue et votre compte, avec **Hub Admin** pour les administrateurs du Hub.
+Dans un projet ouvert, la roue dentée propose ses **réglages**, **Utilisateurs** et **Demandes d’accès** à qui l’administre et, sur la page `/app/` du Hub, **Ouvrir dans l’application Configmagic**. Les pages web du projet (habillage 30) ont la même roue entre la langue et votre compte, avec **Hub Admin** pour les administrateurs du Hub.
 
 ## Imprimer, partager, inviter
 

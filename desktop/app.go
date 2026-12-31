@@ -618,6 +618,22 @@ func (a *App) Project(group string) (core.Project, error) {
 	return core.GetProject(d)
 }
 
+// Look and SetLook are the colour and logo of a project's icon, kept in its file.
+func (a *App) Look(group string) (core.Look, error) { return core.GroupLook(group) }
+
+func (a *App) SetLook(group, color string, logo *string) (core.Look, error) {
+	return core.SetGroupLook(group, color, logo)
+}
+
+// RemoteLook changes one of the two on the server too: "look-color" or "look-logo".
+func (a *App) RemoteLook(op, project, value string) (any, error) {
+	if op != "look-color" && op != "look-logo" {
+		return nil, errors.New("unknown administration operation")
+	}
+	out, err := core.AdminOp(op, map[string]string{"project": project, "color": value, "logo": value})
+	return out, accessFail(err)
+}
+
 // SkinStatus says which skin the project has and whether it is current.
 func (a *App) SkinStatus(group string) (core.SkinState, error) {
 	d, err := core.GroupDir(group)
