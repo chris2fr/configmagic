@@ -4309,12 +4309,15 @@ function localProject(g) {
 // The places fold away like a drawer. Until one says, it is open on a wide screen only.
 const drawerOpen = () => { const v = localStorage.getItem('cm_drawer'); return v ? v === 'open' : matchMedia('(min-width: 46rem)').matches; };
 function paintDrawer() {
-  const open = drawerOpen();
-  $('drawer').hidden = !tabsOn;
+  // the desktop app and a wide screen keep the places unfolded: only a narrow browser folds them
+  const folds = tabsOn && !bound && !matchMedia('(min-width: 46rem)').matches;
+  const open = !folds || drawerOpen();
+  $('drawer').hidden = !folds;
   $('drawer').title = t(HINTS['#drawer']);
   $('drawer').setAttribute('aria-expanded', String(open));
-  document.documentElement.classList.toggle('folded', tabsOn && !open);
+  document.documentElement.classList.toggle('folded', !open);
 }
+matchMedia('(min-width: 46rem)').addEventListener('change', paintDrawer);
 $('drawer').onclick = () => { localStorage.setItem('cm_drawer', drawerOpen() ? 'shut' : 'open'); paintDrawer(); };
 // "My projects", above the tabs: those on whose team you are, the private ones first, and the
 // ones on this computer that are not among them
