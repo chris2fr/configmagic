@@ -60,6 +60,7 @@ Borre la copia al terminar: contiene el proyecto, y Fossil puede guardar la clav
 |---|---|---|
 | Clonar, leer archivos, wiki, tickets, foro | sí | sí |
 | Cambiar archivos, páginas wiki, tickets, mensajes del foro | no | sí |
+| Leer y escribir en el chat del proyecto | no | sí |
 | Administración, otros proyectos, la interfaz del Hub para aplicaciones | no | no |
 
 **Revóquela** en la misma página en cuanto termine el trabajo. Deja de funcionar sola cuando caduca, o cuando quien la creó deja de administrar el proyecto.

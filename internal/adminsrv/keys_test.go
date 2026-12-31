@@ -2,6 +2,7 @@ package adminsrv
 
 import (
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/cgi"
 	"net/http/httptest"
@@ -75,6 +76,32 @@ func TestAccessKeys(t *testing.T) {
 		t.Error("a key for more than a week", code)
 	}
 	read, write := mint("false"), mint("true")
+
+	// the chat is for a key that may write, not for one that only reads
+	chat := func(key, method, path, contentType, body string) string {
+		r, _ := http.NewRequest(method, gate.URL+path, strings.NewReader(body))
+		r.SetBasicAuth("key", key)
+		r.Header.Set("Referer", gate.URL+"/chat")
+		r.Header.Set("Origin", gate.URL)
+		if contentType != "" {
+			r.Header.Set("Content-Type", contentType)
+		}
+		res, err := http.DefaultClient.Do(r)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer res.Body.Close()
+		b, _ := io.ReadAll(res.Body)
+		return string(b)
+	}
+	const form = "--x\r\nContent-Disposition: form-data; name=\"msg\"\r\n\r\nbonjour de la cle\r\n--x--\r\n"
+	chat(write, "POST", "/chat-send", "multipart/form-data; boundary=x", form)
+	if got := chat(write, "GET", "/chat-poll?name=-5", "", ""); !strings.Contains(got, "bonjour de la cle") {
+		t.Error("a writing key has no chat", got)
+	}
+	if got := chat(read, "GET", "/chat-poll?name=-5", "", ""); strings.Contains(got, "bonjour") {
+		t.Error("a read key reads the chat", got)
+	}
 
 	// run Fossil as a person holding the key would; report whether the commit reached the server
 	try := func(key, name string) (cloned, pushed bool) {

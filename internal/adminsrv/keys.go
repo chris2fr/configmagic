@@ -20,7 +20,7 @@ const (
 	keyWriter = "cm-key-write"
 )
 
-var keyCaps = map[string]string{keyReader: "ghjor2", keyWriter: "fghijkmnorwc234"} // the forum too (2, 3, 4); never admin or setup
+var keyCaps = map[string]string{keyReader: "ghjor2", keyWriter: "fghijkmnorwc234C"} // the forum too (2, 3, 4) and the chat (C); never admin or setup
 
 func (s *Server) keyStore() *auth.KeyStore {
 	if t := auth.FindTokens(s.cfg.Auth); t != nil {

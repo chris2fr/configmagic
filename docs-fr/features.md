@@ -13,6 +13,11 @@ Configmagic a quatre façons principales d'atteindre un projet, et une [extensio
 
 Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqué dans la case, et **Non** veut dire qu'il faut une autre partie. La [ligne de commande](cli.md) sait tout faire ce que fait la colonne Bureau, et plus.
 
+## Nouveau dans la v0.6.12
+
+- Une clé d’accès en écriture peut utiliser le chat du projet.
+- Un bouton **copier** sur chaque bloc de code du site du Hub.
+
 ## Nouveau dans la v0.6.11
 
 - **Mon compte** propose un **Fuseau horaire** (Europe/Paris par défaut) : les applications web, de bureau et Android affichent les heures dans ce fuseau, et le Hub le garde pour vos autres appareils. Les pages de Fossil restent en UTC.

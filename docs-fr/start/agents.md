@@ -60,6 +60,7 @@ Supprimez la copie une fois le travail fini : elle contient le projet, et Fossil
 |---|---|---|
 | Cloner, lire fichiers, wiki, tickets, forum | oui | oui |
 | Modifier fichiers, pages de wiki, tickets, messages du forum | non | oui |
+| Lire et écrire dans le chat du projet | non | oui |
 | Administration, autres projets, l’interface du Hub réservée aux applications | non | non |
 
 **Révoquez**-la sur la même page dès le travail fini. Elle s’arrête d’elle-même à son échéance, ou quand la personne qui l’a créée n’administre plus le projet.

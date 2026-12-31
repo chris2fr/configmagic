@@ -60,6 +60,7 @@ Delete the copy when the work is done: it holds the project, and Fossil may keep
 |---|---|---|
 | Clone, read files, wiki, tickets, forum | yes | yes |
 | Change files, wiki pages, tickets, forum posts | no | yes |
+| Read and write in the project’s chat | no | yes |
 | Administration, other projects, the Hub’s own interface for apps | no | no |
 
 **Revoke** it on the same page as soon as the work is done. It stops by itself when it expires, or when the person who made it no longer administers the project.

@@ -13,6 +13,11 @@ Configmagic has four main ways to reach a project, and a [VS Code extension](sta
 
 In the table, **Yes** means it does it, **Partly** is explained in the note, and **No** means use another part. The [command line](cli.md) can do everything the Desktop column does, and more.
 
+## New in v0.6.12
+
+- An access key that may write can use the project’s chat.
+- A **copy** button on every code listing of the Hub’s website.
+
 ## New in v0.6.11
 
 - **My account** has a **Time zone** (Europe/Paris by default): the web, desktop and Android apps show times in it, and the Hub keeps it for your other devices. Fossil’s own pages still show UTC.
