@@ -355,4 +355,21 @@
     <string name="vault_changed">La caja fuerte del servidor cambió desde que la abrió: no se envió nada. Su copia sigue en este teléfono: ábrala en una aplicación KeePass, guárdela en otro sitio y fusiónela, y después descarte.</string>
     <string name="vault_discard">Descartar mis cambios</string>
     <string name="vault_discard_ask">¿Descartar los cambios hechos en este teléfono? No se puede deshacer.</string>
+    <string name="vault_help_shared">Son los secretos de todas las personas del proyecto. Puede cambiarlos porque lo administra.</string>
+    <string name="vault_help_time">El modo de escritura dura 10 minutos. Después los secretos vuelven a ser de solo lectura.</string>
+    <string name="vault_help_send">Un cambio se queda en este teléfono hasta que lo envíe. El envío reemplaza la caja fuerte del servidor, que no guarda ninguna copia anterior.</string>
+    <string name="vault_help_two">Los cambios simultáneos de dos personas no se fusionan: avise a los otros administradores antes de empezar.</string>
+    <string name="vault_help_copies">Guarde copias. Antes de cambiar nada, guarde una copia de esta caja fuerte en un lugar seguro y aparte de este teléfono: una memoria USB cifrada, un disco guardado en otro sitio.</string>
+    <string name="vault_help_master">Guarde también la contraseña maestra, y una copia de cada secreto que no se pueda volver a crear (códigos de recuperación, claves privadas). Sin la contraseña maestra no se abre ninguna copia, y nadie puede restablecerla.</string>
+    <string name="vault_help_history">Los estados anteriores de una entrada y la papelera están en el mismo archivo: no son una copia de seguridad.</string>
+    <string name="vault_read_only">Solo lectura. Guarde copias de todos los secretos en lugar seguro. Solo un administrador del proyecto puede cambiarlos, en modo de escritura.</string>
+    <string name="vault_write">Modo de escritura…</string>
+    <string name="vault_write_stop">Volver a solo lectura</string>
+    <string name="vault_save_copy">Guardar una copia…</string>
+    <string name="vault_writing">MODO DE ESCRITURA hasta las %1$s. Los cambios afectan a todos en este proyecto.</string>
+    <string name="vault_write_title">Modo de escritura: cambiar los secretos del proyecto</string>
+    <string name="vault_kept">He guardado una copia de esta caja fuerte en lugar seguro</string>
+    <string name="vault_write_start">Activar el modo de escritura (10 minutos)</string>
+    <string name="vault_write_first">Marque que guarda una copia y escriba la contraseña maestra.</string>
+    <string name="vault_admin">Solo un administrador del proyecto puede cambiar sus secretos.</string>
 </resources>

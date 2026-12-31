@@ -22,6 +22,15 @@ import kotlin.concurrent.thread
 /** How long a vault stays open on the phone without a touch of its buttons. */
 private const val IDLE = 5 * 60 * 1000L
 
+/** How long write mode on a project's secrets lasts. It does not grow with use. */
+private const val WRITE = 10 * 60 * 1000L
+
+/** What an administrator reads before changing a project's secrets. */
+private val HELP = listOf(
+    R.string.vault_help_shared, R.string.vault_help_time, R.string.vault_help_send, R.string.vault_help_two,
+    R.string.vault_help_copies, R.string.vault_help_master, R.string.vault_help_history,
+)
+
 /**
  * A vault read and written on Android's own screens: unlock, list, one entry, save, recycle.
  * Where its bytes are is [load] and [store]'s matter. The master password lives in this object
@@ -33,9 +42,16 @@ class VaultScreen(
     private val load: () -> ByteArray,
     /** Keeps the new content; the old is given so that a change made meanwhile is noticed. */
     private val store: (old: ByteArray, new: ByteArray) -> Unit,
+    /** A project's secrets: read-only but in write mode. One's own vault is always writable. */
+    private val shared: Boolean = false,
+    /** Whether the server calls this person the project's administrator. */
+    private val admin: () -> Boolean = { false },
+    /** Saves a copy of the vault, still encrypted, where the person says. */
+    private val saveCopy: (() -> Unit)? = null,
     private val closed: () -> Unit = {},
 ) {
     private var password = ""
+    private var writeUntil = 0L
     private var groups = listOf<String>()
     private lateinit var dialog: AlertDialog
     private lateinit var scroll: ScrollView
@@ -43,6 +59,12 @@ class VaultScreen(
     private val idle = Runnable { dialog.dismiss() }
 
     private fun s(id: Int) = activity.getString(id)
+
+    private fun may() = !shared || android.os.SystemClock.elapsedRealtime() < writeUntil
+
+    private fun readOnly() {
+        if (!may()) throw VaultFile.Wrong("locked")
+    }
 
     fun show() {
         scroll = ScrollView(activity)
@@ -81,6 +103,8 @@ class VaultScreen(
                 "stale", "gone" -> R.string.vault_stale
                 "binned" -> R.string.vault_binned
                 "readonly" -> R.string.vault_readonly
+                "locked" -> R.string.vault_read_only
+                "admin" -> R.string.vault_admin
                 else -> R.string.vault_check
             }
         )
@@ -127,7 +151,27 @@ class VaultScreen(
 
     private fun list(items: List<VaultFile.Item>): Unit = screen {
         groups = items.filter { !it.binned && it.group.isNotEmpty() }.map { it.group }.distinct().sorted()
-        button(R.string.vault_new, true) { edit(VaultFile.Item("", "", "", "", "", false)) }
+        if (shared) {
+            if (may()) {
+                val left = writeUntil - android.os.SystemClock.elapsedRealtime()
+                val until = android.text.format.DateFormat.getTimeFormat(activity).format(java.util.Date(System.currentTimeMillis() + left))
+                text(activity.getString(R.string.vault_writing, until))
+                button(R.string.vault_write_stop) {
+                    writeUntil = 0
+                    back()
+                }
+            } else {
+                text(s(R.string.vault_read_only))
+                button(R.string.vault_write) { writeMode() }
+            }
+        }
+        saveCopy?.let { save ->
+            button(R.string.vault_save_copy) {
+                touched()
+                save()
+            }
+        }
+        if (may()) button(R.string.vault_new, true) { edit(VaultFile.Item("", "", "", "", "", false)) }
         val seek = field(R.string.vault_search)
         val found = Column(activity)
         val said = text("")
@@ -156,6 +200,36 @@ class VaultScreen(
         paint()
     }
 
+    private fun writeMode(): Unit = screen {
+        title(s(R.string.vault_write_title))
+        HELP.forEach { text("• " + s(it)) }
+        saveCopy?.let { save ->
+            button(R.string.vault_save_copy, true) {
+                touched()
+                save()
+            }
+        }
+        val kept = check(R.string.vault_kept)
+        val pw = field(R.string.vault_master, "", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
+        val said = text("")
+        button(R.string.vault_write_start) {
+            val typed = pw.text.toString()
+            if (!kept.isChecked || typed.isEmpty()) {
+                said.text = s(R.string.vault_write_first)
+                return@button
+            }
+            away(said, {
+                if (!admin()) throw VaultFile.Wrong("admin")
+                VaultFile.list(load(), typed)
+            }) {
+                password = typed
+                writeUntil = android.os.SystemClock.elapsedRealtime() + WRITE
+                list(it)
+            }
+        }
+        button(R.string.vault_cancel) { back() }
+    }
+
     private fun edit(x: VaultFile.Item): Unit = screen {
         val hidden = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
         val shown = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
@@ -166,7 +240,9 @@ class VaultScreen(
         val secret = field(R.string.vault_password, x.password, hidden)
         button(R.string.vault_show) { secret.inputType = if (secret.inputType == hidden) shown else hidden }
         button(R.string.vault_copy) { copy(secret.text.toString()) }
-        button(R.string.vault_generate) {
+        val may = may()
+        if (!may) listOfNotNull(name, user, secret).forEach { it.isFocusable = false }
+        if (may) button(R.string.vault_generate) {
             // 64 letters, so that each is as likely as another
             val letters = "abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789-_.!?+="
             val random = SecureRandom()
@@ -174,9 +250,13 @@ class VaultScreen(
         }
         val url = field(R.string.vault_url, x.url, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
         val notes = field(R.string.vault_notes, x.notes, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE)
+        if (!may) {
+            url.isFocusable = false
+            notes.isFocusable = false
+        }
         if (x.other.isNotEmpty()) text(activity.getString(R.string.vault_other, x.other.joinToString(", ")), true)
         val said = text("")
-        button(R.string.vault_save, true) {
+        if (may) button(R.string.vault_save, true) {
             if (name.text.toString().isBlank()) return@button
             val entry = x.copy(
                 title = name.text.toString(), group = group?.text?.toString() ?: x.group, user = user.text.toString(),
@@ -184,16 +264,18 @@ class VaultScreen(
             )
             val pw = password
             away(said, {
+                readOnly()
                 val old = load()
                 store(old, VaultFile.save(old, pw, entry))
             }) { back() }
         }
-        if (x.id.isNotEmpty() && !x.binned) button(R.string.vault_delete) {
+        if (may && x.id.isNotEmpty() && !x.binned) button(R.string.vault_delete) {
             MaterialAlertDialogBuilder(activity).setMessage(activity.getString(R.string.vault_delete_ask, x.title))
                 .setNegativeButton(R.string.vault_cancel, null)
                 .setPositiveButton(R.string.vault_delete) { _, _ ->
                     val pw = password
                     away(said, {
+                        readOnly()
                         val old = load()
                         store(old, VaultFile.remove(old, pw, x.id))
                     }) { back() }

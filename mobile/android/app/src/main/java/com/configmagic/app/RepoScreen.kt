@@ -702,7 +702,19 @@ class RepoScreen(
                 }
             }
             here.button(R.string.vault_open_here, true) {
-                away({ vault.fetch() }) { VaultScreen(activity, s(R.string.vault_of, project), vault::load, vault::store) { paint() }.show() }
+                away({ vault.fetch() }) {
+                    VaultScreen(
+                        activity, s(R.string.vault_of, project), vault::load, vault::store,
+                        shared = true, admin = vault::admin,
+                        saveCopy = {
+                            val folder = File(activity.cacheDir, "files")
+                            folder.deleteRecursively()
+                            folder.mkdirs()
+                            val name = project.substringAfterLast('/').trim('.').ifEmpty { "vault" } + "-secrets.kdbx"
+                            hand(File(folder, name).also { vault.copy.copyTo(it, true) }, true)
+                        },
+                    ) { paint() }.show()
+                }
             }
             if (vault.unsent()) {
                 here.text(s(R.string.vault_unsent))

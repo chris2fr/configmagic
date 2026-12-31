@@ -359,4 +359,21 @@
     <string name="vault_changed">The server’s vault changed since you opened it: nothing was sent. Your copy is still on this phone: open it in a KeePass app, save it elsewhere and merge it there, then discard.</string>
     <string name="vault_discard">Discard my changes</string>
     <string name="vault_discard_ask">Discard the changes made on this phone? This cannot be undone.</string>
+    <string name="vault_help_shared">These are the secrets of everyone on this project. You may change them because you administer it.</string>
+    <string name="vault_help_time">Write mode lasts 10 minutes. Then the secrets are read-only again.</string>
+    <string name="vault_help_send">A change stays on this phone until you send it. Sending replaces the server’s vault, which keeps no earlier copy.</string>
+    <string name="vault_help_two">Two people changing at once are not merged: tell the other administrators before you start.</string>
+    <string name="vault_help_copies">Keep copies. Before changing anything, save a copy of this vault and keep it somewhere safe and apart from this phone: an encrypted USB key, a disk kept elsewhere.</string>
+    <string name="vault_help_master">Keep the master password safe too, and a copy of each secret that cannot be made again (recovery codes, private keys). Without the master password no copy can be opened, and nobody can reset it.</string>
+    <string name="vault_help_history">An entry’s earlier states and the recycle bin are inside the same file: they are not a backup.</string>
+    <string name="vault_read_only">Read-only. Keep copies of all secrets somewhere safe. Only a project administrator can change them, in write mode.</string>
+    <string name="vault_write">Write mode…</string>
+    <string name="vault_write_stop">Back to read-only</string>
+    <string name="vault_save_copy">Save a copy…</string>
+    <string name="vault_writing">WRITE MODE until %1$s. Changes affect everyone on this project.</string>
+    <string name="vault_write_title">Write mode: change the project’s secrets</string>
+    <string name="vault_kept">I have saved a copy of this vault somewhere safe</string>
+    <string name="vault_write_start">Start write mode (10 minutes)</string>
+    <string name="vault_write_first">Tick that you keep a copy, and give the master password.</string>
+    <string name="vault_admin">Only a project administrator can change this project’s secrets.</string>
 </resources>

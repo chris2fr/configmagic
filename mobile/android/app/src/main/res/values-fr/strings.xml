@@ -355,4 +355,21 @@
     <string name="vault_changed">Le coffre du serveur a changé depuis son ouverture : rien n’a été envoyé. Votre copie reste sur ce téléphone : ouvrez-la dans une application KeePass, enregistrez-la ailleurs et fusionnez-la, puis abandonnez.</string>
     <string name="vault_discard">Abandonner mes modifications</string>
     <string name="vault_discard_ask">Abandonner les modifications faites sur ce téléphone ? C’est irréversible.</string>
+    <string name="vault_help_shared">Ce sont les secrets de tous les membres du projet. Vous pouvez les modifier parce que vous l’administrez.</string>
+    <string name="vault_help_time">Le mode écriture dure 10 minutes. Ensuite les secrets redeviennent en lecture seule.</string>
+    <string name="vault_help_send">Une modification reste sur ce téléphone tant que vous ne l’envoyez pas. L’envoi remplace le coffre du serveur, qui ne garde aucune copie antérieure.</string>
+    <string name="vault_help_two">Les modifications simultanées de deux personnes ne sont pas fusionnées : prévenez les autres administrateurs avant de commencer.</string>
+    <string name="vault_help_copies">Conservez des copies. Avant toute modification, enregistrez une copie de ce coffre et gardez-la en lieu sûr, hors de ce téléphone : clé USB chiffrée, disque conservé ailleurs.</string>
+    <string name="vault_help_master">Mettez aussi le mot de passe maître en sûreté, ainsi qu’une copie de chaque secret impossible à recréer (codes de récupération, clés privées). Sans le mot de passe maître aucune copie ne s’ouvre, et personne ne peut le réinitialiser.</string>
+    <string name="vault_help_history">Les états antérieurs d’une entrée et la corbeille sont dans le même fichier : ce n’est pas une sauvegarde.</string>
+    <string name="vault_read_only">Lecture seule. Conservez des copies de tous les secrets en lieu sûr. Seul un administrateur du projet peut les modifier, en mode écriture.</string>
+    <string name="vault_write">Mode écriture…</string>
+    <string name="vault_write_stop">Revenir en lecture seule</string>
+    <string name="vault_save_copy">Enregistrer une copie…</string>
+    <string name="vault_writing">MODE ÉCRITURE jusqu’à %1$s. Les modifications touchent tous les membres du projet.</string>
+    <string name="vault_write_title">Mode écriture : modifier les secrets du projet</string>
+    <string name="vault_kept">J’ai enregistré une copie de ce coffre en lieu sûr</string>
+    <string name="vault_write_start">Passer en mode écriture (10 minutes)</string>
+    <string name="vault_write_first">Cochez que vous conservez une copie et donnez le mot de passe maître.</string>
+    <string name="vault_admin">Seul un administrateur du projet peut modifier ses secrets.</string>
 </resources>

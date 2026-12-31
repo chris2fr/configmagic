@@ -355,4 +355,21 @@
     <string name="vault_changed">تغيّرت خزنة الخادم منذ فتحتها: لم يُرسَل شيء. نسختك ما زالت على الهاتف: افتحها في تطبيق KeePass واحفظها في مكان آخر وادمجها هناك، ثم تجاهل.</string>
     <string name="vault_discard">تجاهل تغييراتي</string>
     <string name="vault_discard_ask">هل تتجاهل التغييرات التي أجريتها على هذا الهاتف؟ لا يمكن التراجع.</string>
+    <string name="vault_help_shared">هذه أسرار كل من في المشروع. يمكنك تغييرها لأنك تديره.</string>
+    <string name="vault_help_time">يدوم وضع الكتابة 10 دقائق، ثم تعود الأسرار للقراءة فقط.</string>
+    <string name="vault_help_send">يبقى التغيير على هذا الهاتف حتى ترسله. الإرسال يستبدل خزنة الخادم، وهو لا يحتفظ بنسخة سابقة.</string>
+    <string name="vault_help_two">لا تُدمج تغييرات شخصين معًا: أبلغ المديرين الآخرين قبل أن تبدأ.</string>
+    <string name="vault_help_copies">احتفظ بنسخ. قبل أي تغيير، احفظ نسخة من هذه الخزنة في مكان آمن بعيدًا عن هذا الهاتف: مفتاح USB مشفّر أو قرص محفوظ في مكان آخر.</string>
+    <string name="vault_help_master">احفظ كلمة المرور الرئيسية أيضًا، ونسخة من كل سر لا يمكن إنشاؤه من جديد (رموز الاسترداد والمفاتيح الخاصة). بدونها لا تُفتح أي نسخة، ولا يستطيع أحد إعادة تعيينها.</string>
+    <string name="vault_help_history">الحالات السابقة للمدخل وسلة المحذوفات داخل الملف نفسه: ليست نسخة احتياطية.</string>
+    <string name="vault_read_only">للقراءة فقط. احتفظ بنسخ من كل الأسرار في مكان آمن. لا يغيّرها إلا مدير المشروع، في وضع الكتابة.</string>
+    <string name="vault_write">وضع الكتابة…</string>
+    <string name="vault_write_stop">العودة إلى القراءة فقط</string>
+    <string name="vault_save_copy">احفظ نسخة…</string>
+    <string name="vault_writing">وضع الكتابة حتى %1$s. التغييرات تمسّ كل من في هذا المشروع.</string>
+    <string name="vault_write_title">وضع الكتابة: تغيير أسرار المشروع</string>
+    <string name="vault_kept">حفظتُ نسخة من هذه الخزنة في مكان آمن</string>
+    <string name="vault_write_start">ابدأ وضع الكتابة (10 دقائق)</string>
+    <string name="vault_write_first">أشّر أنك تحتفظ بنسخة وأدخل كلمة المرور الرئيسية.</string>
+    <string name="vault_admin">لا يغيّر أسرار المشروع إلا مديره.</string>
 </resources>

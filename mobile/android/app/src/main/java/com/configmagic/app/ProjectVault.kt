@@ -45,6 +45,10 @@ class ProjectVault(files: File, private val api: AdminApi, private val project: 
         base.writeText(sum(b))
     }
 
+    /** Whether the server calls this person the project's administrator. */
+    @Throws(IOException::class)
+    fun admin(): Boolean = api.repo("home", project).optJSONObject("can")?.optBoolean("admin") == true
+
     fun load(): ByteArray = copy.readBytes()
 
     fun store(old: ByteArray, new: ByteArray) {
