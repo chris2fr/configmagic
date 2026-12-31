@@ -375,6 +375,8 @@ html.folded #hubtabs { display:none !important; }
 #recentlist .pmark { width:20px; height:20px; vertical-align:-5px; margin-inline-end:6px; } #recentlist .pbadge { width:12px; height:14px; vertical-align:-2px; margin-inline-start:6px; }
 #toolbar { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 1.1rem; }
 #toolbar[hidden] { display:none; }
+.sortrow { justify-content:flex-end; align-items:center; gap:8px; margin:0 0 .6rem; }
+.sortrow[hidden] { display:none; }
 #fossilwarn { margin:0 0 1.1rem; padding:6px 10px; border:1px solid #b88a00; border-inline-start-width:5px; border-radius:6px; background:color-mix(in srgb, #ffd24a 18%, var(--card)); }
 #fossilwarn[hidden] { display:none; }
 #toolbar button { margin:0; display:inline-flex; align-items:center; gap:6px; }
@@ -539,7 +541,7 @@ html.folded #hubtabs { display:none !important; }
   </nav>
   <p class="muted" id="hubline"><span>Hub:</span> <b id="hubname" dir="ltr"></b> <button type="button" id="hubchange" class="link">Change</button></p>
   <div id="hubprojects">
-    <section id="minebox" hidden><h2>My projects</h2><ul class="plain" id="minelist"></ul></section>
+    <section id="minebox" hidden><h2>My projects</h2><div class="row sortrow" id="minesortrow" hidden><label for="minesort">Order by</label><select id="minesort"><option value="name">Name</option><option value="here">On this computer first</option></select></div><ul class="plain" id="minelist"></ul></section>
     <button type="button" id="drawer" aria-controls="hubtabs" aria-expanded="true" hidden>☰ <span>Places</span></button>
     <div class="tabs" role="tablist" id="hubtabs" aria-label="Projects"><button type="button" role="tab" data-vis="welcome" hidden>Home</button><button type="button" role="tab" data-vis="recent" hidden>Recent</button><button type="button" role="tab" data-vis="mine" hidden>My projects</button><button type="button" role="tab" data-vis="local">Local</button><button type="button" role="tab" data-vis="hub" class="placehead" hidden>Hub</button><button type="button" role="tab" data-vis="public">Public</button><button type="button" role="tab" data-vis="protected">Protected</button><button type="button" role="tab" data-vis="private">Private</button></div>
     <div id="welcomepane" hidden></div>
@@ -1741,13 +1743,10 @@ function baseButtons(mine, section, admin) {
   // on the Hub, the console is one more page of the project
   const con = remote && window.hubConsole && window.hubConsole(mine.server);
   if (con) views.push(btn(t('Console'), () => location.assign(con), { 'data-page': 'console' }));
-  const [tabName, label] = remote ? ['hub', 'Project Admin'] : ['local', 'Local settings'];
-  if (!$('pstab-' + tabName)) {
-    // a project only on the server has no settings window: its administration is on the Hub
-    const at = remote && mine.can && mine.can.admin && projectAdminAt(mine.remote);
-    return at ? [...views, btn(t(label), () => openURL(at), { class: 'aside' })] : views;
-  }
-  return [...views, btn(t(label), () => projectSettings(tabName), { class: 'aside' })];
+  // the server's administration is the gear's, beside the name: no button for it here
+  if (remote) return views;
+  if (!$('pstab-local')) return views;
+  return [...views, btn(t('Local settings'), () => projectSettings('local'), { class: 'aside' })];
 }
 async function drawBase(quiet = false) {
   if (!$('basebox')) return;
@@ -1926,8 +1925,11 @@ function uvView(a) {
       el('div', { class: 'muted' }, x && y && same !== true ? `${names[here]}: ${uvAbout(x)} · ${names[there]}: ${uvAbout(y)}` : uvAbout(x || y)),
       el('div', { class: 'row uvacts' }, acts));
   };
-  const paint = () => {
-    const all = [...new Set([...a.files, ...(theirs || [])].map(f => f.name))].sort((p, q) => p.localeCompare(q, lang));
+  let order = null;
+  const paint = () => { if (order) order.again(); };
+  const fill = sorted => {
+    const every = [...a.files, ...(theirs || [])], most = (n, k) => every.filter(f => f.name === n).map(f => f[k]).sort((p, q) => p < q ? 1 : p > q ? -1 : 0)[0];
+    const all = sorted([...new Set(every.map(f => f.name))].sort((p, q) => p.localeCompare(q, lang)).map(name => ({ name, date: most(name, 'date'), size: most(name, 'size') }))).map(f => f.name);
     list.replaceChildren(...all.map(n => row(n, a.files.find(f => f.name === n), (theirs || []).find(f => f.name === n))));
     said.hidden = !!all.length;
     if (!all.length) said.textContent = t('Nothing yet.');
@@ -1953,8 +1955,8 @@ function uvView(a) {
     });
     out.push(el('div', { class: 'row' }, btn(t('Add a file…'), () => pick.click(), { class: 'primary' }), pick));
   }
-  out.push(said, list);
-  paint();
+  order = orderBy('uv', [['name', 'Name'], ['date', 'Last change', newestBy(f => f.date)], ['size', 'Size', (p, q) => q.size - p.size]], 2, fill);
+  out.push(order.row, said, list);
   if (two) ask(there, 'uv', null).then(r => {
     if (mine !== base) return;
     if (r.signin) { said.hidden = false; said.textContent = t('Sign in to the server to compare with it.'); return; }
@@ -2049,6 +2051,24 @@ function searchBox(words) {
   return el('form', { class: 'row psearch', onsubmit: e => { e.preventDefault(); const q = box.value.trim(); if (q.length >= 2) baseGo({ p: 'search', q }); } },
     box, el('button', { type: 'submit' }, t('Search')));
 }
+// A list's "Order by": the choice is kept for each kind of list. choices are [value, label,
+// compare]; without compare the list stays as it came, which also decides among equals.
+function orderBy(key, choices, count, draw) {
+  const by = el('select', { id: 'sort-' + key }, choices.map(([value, label]) => el('option', { value }, t(label))));
+  const chosen = () => choices.find(c => c[0] === by.value) || choices[0];
+  by.value = localStorage.getItem('cm_sort_' + key) || choices[0][0];
+  if (!by.value) by.value = choices[0][0];
+  const go = () => draw(items => { const cmp = chosen()[2]; return cmp ? [...items].sort(cmp) : items; });
+  by.onchange = () => { localStorage.setItem('cm_sort_' + key, by.value); go(); };
+  go();
+  return { row: count > 1 ? el('div', { class: 'row sortrow' }, el('label', { for: by.id }, t('Order by')), by) : null, again: go };
+}
+const byText = f => (a, b) => String(f(a) || '').localeCompare(String(f(b) || ''), lang);
+const newestBy = f => (a, b) => String(f(b) || '').localeCompare(String(f(a) || ''));
+function orderedRows(key, choices, items, entry) {
+  const box = el('div'), order = orderBy(key, choices, items.length, sorted => box.replaceChildren(rowList(sorted(items).map(entry))));
+  return el('div', {}, order.row, box);
+}
 const BASE_VIEWS = {
   home: a => [a.description ? el('p', { class: 'lead' }, a.description) : null, searchBox(''),
     a.latest && a.latest.length ? el('div', { class: 'latest' }, a.latest.map(([p, label, rows]) => el('section', {},
@@ -2067,16 +2087,23 @@ const BASE_VIEWS = {
     const crumbs = el('nav', { class: 'crumbs', 'aria-label': t('Folder') }, btn(a.ref, at(''), { class: 'link' }), parts.map((x, i) => [' / ', btn(x, at(parts.slice(0, i + 1).join('/') + '/'), { class: 'link' })]).flat());
     const inside = a.files.filter(f => f.startsWith(folder)).map(f => f.slice(folder.length));
     const folders = [...new Set(inside.filter(f => f.includes('/')).map(f => f.split('/')[0]))];
-    return [crumbs, rowList([...folders.map(d => entryRow('📁 ' + d, '', at(folder + d + '/'))), ...inside.filter(f => !f.includes('/')).map(f => entryRow(f, '', () => baseGo({ p: 'file', ref: page.ref, name: folder + f })))])];
+    const files = inside.filter(f => !f.includes('/')), ext = f => f.includes('.') ? f.split('.').pop().toLowerCase() : '';
+    const box = el('div'), name = byText(x => x);
+    const order = orderBy('files', [['name', 'Name', name], ['rname', 'Name, Z to A', (x, y) => name(y, x)], ['type', 'Type', (x, y) => byText(ext)(x, y) || name(x, y)]], folders.length + files.length,
+      sorted => box.replaceChildren(rowList([...sorted(folders).map(d => entryRow('📁 ' + d, '', at(folder + d + '/'))), ...sorted(files).map(f => entryRow(f, '', () => baseGo({ p: 'file', ref: page.ref, name: folder + f })))])));
+    return [crumbs, order.row, box];
   },
   uv: a => uvView(a),
   file: (a, page) => [el('h3', { 'aria-level': '2' }, page.name), note(`${a.size} ${t('bytes')}`), fileButtons(page),
     a.binary ? note(t('This file is not text.')) : a.too_big ? note(t('This file is too big to be shown here.')) : /\.(md|markdown)$/i.test(page.name) ? markdown(a.text, 'text/x-markdown', { ref: page.ref || '', dir: page.name.replace(/[^/]*$/, '') }) : el('pre', {}, a.text)],
   search: (a, page) => [searchBox(page.q || ''), page.q && rowList(a.hits.map(h => entryRow(h.title || h.id.slice(0, 10), [t(HIT_KINDS[h.kind][0]), h.about].filter(Boolean).join(' · '), () => baseGo(HIT_KINDS[h.kind][1](h.id)))))],
-  branches: a => rowList(a.branches.map(b => entryRow(b.name, when(b.date) + (b.closed ? ' · ' + t('closed') : ''), () => baseGo({ p: 'files', ref: b.name })))),
-  tags: a => rowList(a.tags.map(x => entryRow(x, '', () => baseGo({ p: 'files', ref: x })))),
+  branches: a => orderedRows('branches', [['date', 'Last change', newestBy(b => b.date)], ['name', 'Name', byText(b => b.name)]], a.branches,
+    b => entryRow(b.name, when(b.date) + (b.closed ? ' · ' + t('closed') : ''), () => baseGo({ p: 'files', ref: b.name }))),
+  tags: a => orderedRows('tags', [['name', 'Name', byText(x => x)], ['rname', 'Name, Z to A', (x, y) => byText(v => v)(y, x)]], a.tags,
+    x => entryRow(x, '', () => baseGo({ p: 'files', ref: x }))),
   tickets: a => [a.can.ticket_new ? btn(t('New ticket'), () => baseGo({ p: 'newticket' }), { class: 'primary' }) : null,
-    rowList(a.tickets.map(k => entryRow(k.title || k.id.slice(0, 10), [k.status, k.type, k.subsystem, when(k.date)].filter(Boolean).join(' · '), () => baseGo({ p: 'ticket', id: k.id }))))],
+    orderedRows('tickets', [['date', 'Last change'], ['title', 'Title', byText(k => k.title)], ['status', 'Status', byText(k => k.status)], ['type', 'Type', byText(k => k.type)]], a.tickets,
+      k => entryRow(k.title || k.id.slice(0, 10), [k.status, k.type, k.subsystem, when(k.date)].filter(Boolean).join(' · '), () => baseGo({ p: 'ticket', id: k.id })))],
   newticket: a => {
     if (!a.can.ticket_new) return note('');
     const title = line('new/title'), type = ticketPicks(a, {}, 'type'), comment = area('new/comment');
@@ -2165,7 +2192,8 @@ const BASE_VIEWS = {
       el('div', { class: 'row' }, sendButton(t('Save'), 'wiki/save', () => ({ name: a.name, text: text.value, base: began }), () => { drop(); baseBack(); }), btn(t('Discard'), () => { drop(); baseBack(); }))];
   },
   forum: a => [base.can.forum_post ? btn(t('New thread'), () => baseGo({ p: 'newthread' }), { class: 'primary' }) : null,
-    rowList(a.threads.map(x => entryRow(x.title || x.id.slice(0, 10), [x.user, when(x.date), x.count && x.count + ' ' + t('posts'), x.waiting ? t('waiting for approval') : ''].filter(Boolean).join(' · '), () => baseGo({ p: 'thread', id: x.id }))))],
+    orderedRows('forum', [['date', 'Last change', newestBy(x => x.date)], ['title', 'Title', byText(x => x.title)], ['user', 'Author', byText(x => x.user)]], a.threads,
+      x => entryRow(x.title || x.id.slice(0, 10), [x.user, when(x.date), x.count && x.count + ' ' + t('posts'), x.waiting ? t('waiting for approval') : ''].filter(Boolean).join(' · '), () => baseGo({ p: 'thread', id: x.id })))],
   newthread: () => {
     const title = line('forum/title'), text = area('forum/text', '', 8);
     return [el('h3', { 'aria-level': '2' }, t('New thread')), field(t('Title'), title), field(t('Message'), text),
@@ -4303,8 +4331,14 @@ function localProject(g) {
   else followSync(chip, g.name, g.remote);
   const card = projectCard({ id: g.name, local: g.name, folder: !g.missing, tip: g.name + '.fossil · ' + (g.dir || ''), open: guard(() => select(g.name)), cls: 'hub-open', foot: [chip] });
   // the title and the description are the repository's own
-  if (!g.missing) api('project', { group: g.name }).then(r => r && card.say(r.name, r.description)).catch(() => {});
-  return card.li;
+  const li = tagCard(card.li, { name: g.name, local: g.name });
+  li.dataset.vis = 4;
+  if (!g.missing) api('project', { group: g.name }).then(r => {
+    if (!r) return;
+    card.say(r.name, r.description);
+    tagCard(li, { name: g.name, title: r.name, description: r.description, local: g.name });
+  }).catch(() => {});
+  return li;
 }
 // The places fold away like a drawer. Until one says, it is open on a wide screen only.
 const drawerOpen = () => { const v = localStorage.getItem('cm_drawer'); return v ? v === 'open' : matchMedia('(min-width: 46rem)').matches; };
@@ -4319,6 +4353,14 @@ function paintDrawer() {
 }
 matchMedia('(min-width: 46rem)').addEventListener('change', paintDrawer);
 $('drawer').onclick = () => { localStorage.setItem('cm_drawer', drawerOpen() ? 'shut' : 'open'); paintDrawer(); };
+// What a project's card is ordered and filtered by.
+function tagCard(li, p) {
+  li.dataset.text = foldText([p.name, p.path, p.title, p.description].join(' '));
+  li.dataset.name = p.title || p.name;
+  li.dataset.here = p.local ? 0 : 1;
+  return li;
+}
+const mineOrder = (a, b) => ($('minesort').value === 'here' ? a.dataset.here - b.dataset.here : 0) || a.dataset.name.localeCompare(b.dataset.name, lang);
 // "My projects", above the tabs: those on whose team you are, the private ones first, and the
 // ones on this computer that are not among them
 function showMine() {
@@ -4327,8 +4369,9 @@ function showMine() {
   const items = (signedIn ? [
     ['private', 'My private projects'], ['shared', 'Private projects shared with me'], ['protected', 'My protected projects'],
     ['team', 'Protected projects whose team I am on'], ['public', 'Public projects whose team I am on']] : []).flatMap(([kind, heading]) =>
-    group(heading, serverList.filter(p => p.mine === kind).map(p => { shown.add(p.local); return hubProject(p, false); })));
-  items.push(...group('On this computer', localList.filter(g => !shown.has(g.name)).map(localProject)));
+    group(heading, serverList.filter(p => p.mine === kind).map(p => { shown.add(p.local); return tagCard(hubProject(p, false), p); }).sort(mineOrder)));
+  items.push(...group('On this computer', localList.filter(g => !shown.has(g.name)).map(localProject).sort(mineOrder)));
+  $('minesortrow').hidden = items.filter(li => li.dataset.name !== undefined).length < 2;
   $('minebox').hidden = !items.length;
   $('minelist').replaceChildren(...items);
 }
@@ -4370,7 +4413,7 @@ function showHubProjects() {
   document.querySelectorAll('#paneacts [data-act]').forEach(b => { b.hidden = !b.dataset.pane.split(' ').includes(pane); });
   let items, known = true;
   const ofHub = pane !== 'mine' && pane !== 'local';
-  $('hubsift').hidden = !ofHub || !!window.hubCalls;
+  $('hubsift').hidden = pane === 'mine' || !!window.hubCalls;
   if (pane === 'mine') items = []; // nothing of one's own yet: said below
   else if (pane === 'local') items = localList.map(localProject);
   else {
@@ -4382,11 +4425,8 @@ function showHubProjects() {
       : (publicList || []).map(p => ({ p, ask: false })));
     known = signedIn || publicList !== null;
     items = listed.map(({ p, ask }) => {
-      const li = hubProject(p, ask);
-      li.dataset.text = foldText([p.name, p.path, p.title, p.description].join(' '));
-      li.dataset.name = p.title || p.name;
+      const li = tagCard(hubProject(p, ask), p);
       li.dataset.vis = ['private', 'protected', 'group', 'public'].indexOf(ask ? 'protected' : of(p));
-      li.dataset.here = p.local ? 0 : 1;
       return li;
     });
   }
@@ -4407,6 +4447,8 @@ function siftHub() {
   $('hublist').append(...all);
   $('hubnomatch').hidden = all.some(li => !li.hidden);
 }
+$('minesort').value = localStorage.getItem('cm_minesort') || 'name';
+$('minesort').onchange = () => { localStorage.setItem('cm_minesort', $('minesort').value); showMine(); };
 $('hubfilter').oninput = siftHub;
 $('hubsort').value = localStorage.getItem('cm_hubsort') || 'name';
 $('hubsort').onchange = () => { localStorage.setItem('cm_hubsort', $('hubsort').value); siftHub(); };
