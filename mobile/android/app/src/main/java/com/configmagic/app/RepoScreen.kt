@@ -4,6 +4,7 @@ import android.view.inputmethod.EditorInfo
 import android.net.Uri
 import com.google.android.material.textfield.TextInputLayout
 import com.google.android.material.chip.Chip
+import android.widget.AdapterView
 import android.widget.Spinner
 import android.widget.Button
 import android.view.ViewGroup
@@ -22,6 +23,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import androidx.lifecycle.Lifecycle
 import java.io.File
+import java.text.Normalizer
 import java.io.IOException
 import kotlin.concurrent.thread
 
@@ -425,6 +427,81 @@ class RepoScreen(
 
     private fun Column.nothing(list: List<*>) {
         if (list.isEmpty()) text(s(R.string.nothing))
+    }
+
+    /**
+     * A list in the order chosen, narrowed by [keep], drawn again in place when either changes: the
+     * server is not asked again. [controls] go above the choice of order. The order is remembered
+     * for each kind of list; a null comparator leaves the list as it came.
+     */
+    private fun Column.ordered(
+        key: String,
+        list: List<JSONObject>,
+        orders: List<Pair<Int, Comparator<JSONObject>?>>,
+        controls: Column.(() -> Unit) -> Unit = {},
+        keep: (JSONObject) -> Boolean = { true },
+        draw: Column.(JSONObject) -> Unit,
+    ) {
+        nothing(list)
+        if (list.isEmpty()) return
+        val prefs = context.getSharedPreferences("ui", 0)
+        var chosen = prefs.getInt("sort_$key", 0).coerceIn(0, orders.size - 1)
+        val rows = Column(context).also { it.follow = follow }
+        val redraw = {
+            rows.removeAllViews()
+            val kept = list.filter(keep)
+            orders[chosen].second?.let { kept.sortedWith(it) }.let { it ?: kept }.forEach { rows.draw(it) }
+        }
+        if (list.size > 1) {
+            controls(redraw)
+            val spinner = choice(orders.map { s(R.string.order_by) + ": " + s(it.first) }, chosen)
+            spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                    if (position == chosen) return
+                    chosen = position
+                    prefs.edit().putInt("sort_$key", position).apply()
+                    redraw()
+                }
+
+                override fun onNothingSelected(parent: AdapterView<*>?) {}
+            }
+        }
+        addView(rows)
+        redraw()
+    }
+
+    private fun by(field: String): Comparator<JSONObject> = compareBy(String.CASE_INSENSITIVE_ORDER) { it.optString(field) }
+
+    private fun newestBy(field: String): Comparator<JSONObject> = compareByDescending { it.optString(field) }
+
+    /** The words typed and the state chosen to narrow the tickets, kept while this project is shown. */
+    private var soughtWords = ""
+    private var soughtStatus = ""
+
+    private fun matches(t: JSONObject): Boolean {
+        if (soughtStatus.isNotEmpty() && t.optString("status") != soughtStatus) return false
+        val all = fold(listOf("title", "status", "type", "subsystem").joinToString(" ") { t.optString(it) })
+        return fold(soughtWords).split(Regex("\\s+")).all { it in all }
+    }
+
+    private fun fold(words: String) = Normalizer.normalize(words, Normalizer.Form.NFD).replace(Regex("\\p{M}"), "").lowercase()
+
+    private fun Column.ticketControls(list: List<JSONObject>, redraw: () -> Unit) {
+        val find = field(R.string.filter_tickets, soughtWords)
+        find.doAfterTextChanged { soughtWords = it.toString(); redraw() }
+        val states = list.map { it.optString("status") }.filter { it.isNotEmpty() && it != "null" }.distinct().sorted()
+        if (soughtStatus !in states) soughtStatus = ""
+        val spinner = choice(listOf(s(R.string.any_status)) + states, states.indexOf(soughtStatus) + 1)
+        spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                val state = if (position == 0) "" else states[position - 1]
+                if (state == soughtStatus) return
+                soughtStatus = state
+                redraw()
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
     }
 
     private fun Column.entry(e: JSONObject) {
@@ -1158,10 +1235,10 @@ class RepoScreen(
                 else R.string.download_add to { addDownload(said, list.map { it.optString("name") }) }
                 head(c, own, s(R.string.downloads), add)
                 if (add != null) said = c.text("")
-                c.nothing(list)
-                list.forEach { f ->
+                val largest: Comparator<JSONObject> = compareByDescending { it.optLong("size") }
+                c.ordered("uv", list, listOf(R.string.sort_name to null, R.string.sort_date to newestBy("date"), R.string.sort_size to largest)) { f ->
                     val name = f.optString("name")
-                    c.row(name, "${size(f.optLong("size"))} · ${Times.show(f.optString("date")).take(10)}") { into(Page.Download(name)) }
+                    row(name, "${size(f.optLong("size"))} · ${Times.show(f.optString("date")).take(10)}") { into(Page.Download(name)) }
                 }
             }
             is Page.Download -> download(c, page, a)
@@ -1178,19 +1255,18 @@ class RepoScreen(
             }
             Page.Branches -> a.list("branches").let { list ->
                 head(c, own, s(R.string.branches))
-                c.nothing(list)
-                list.forEach { b ->
+                c.ordered("branches", list, listOf(R.string.sort_date to newestBy("date"), R.string.sort_name to by("name"))) { b ->
                     val closed = if (b.optInt("closed") != 0) " · " + s(R.string.closed) else ""
-                    c.row(b.optString("name"), Times.show(b.optString("date")) + closed) { into(Page.Files(b.optString("name"))) }
+                    row(b.optString("name"), Times.show(b.optString("date")) + closed) { into(Page.Files(b.optString("name"))) }
                 }
             }
             Page.Tags -> a.names("tags").let { list -> head(c, own, s(R.string.tags)); c.nothing(list); list.forEach { t -> c.row(t) { into(Page.Files(t)) } } }
             Page.Tickets -> a.list("tickets").let { list ->
                 head(c, own, s(R.string.tickets), if (a.optJSONObject("can")?.optBoolean("ticket_new") == true) R.string.new_ticket to { into(Page.NewTicket) } else null)
-                c.nothing(list)
-                list.forEach { t ->
+                val orders = listOf(R.string.sort_date to null, R.string.sort_title to by("title"), R.string.sort_status to by("status"), R.string.sort_type to by("type"))
+                c.ordered("tickets", list, orders, { redraw -> ticketControls(list, redraw) }, ::matches) { t ->
                     val about = listOf(t.optString("status"), t.optString("type"), t.optString("subsystem"), Times.show(t.optString("date")).take(10)).filter { it.isNotEmpty() && it != "null" }
-                    c.row(t.optString("title"), about.joinToString(" · ")) { into(Page.Ticket(t.optString("id"))) }
+                    row(t.optString("title"), about.joinToString(" · ")) { into(Page.Ticket(t.optString("id"))) }
                 }
             }
             is Page.Ticket -> {
@@ -1250,12 +1326,11 @@ class RepoScreen(
             Page.NewThread -> newThread(c, a)
             Page.Forum -> a.list("threads").let { list ->
                 head(c, own, s(R.string.forum), if (a.optJSONObject("can")?.optBoolean("forum_post") == true) R.string.new_thread to { into(Page.NewThread) } else null)
-                c.nothing(list)
-                list.forEach { t ->
+                c.ordered("forum", list, listOf(R.string.sort_date to newestBy("date"), R.string.sort_title to by("title"), R.string.sort_author to by("user"))) { t ->
                     val waiting = t.optInt("waiting")
                     val about = "${Times.show(t.optString("date"))} · ${t.optInt("posts")}" +
                         if (waiting > 0) " · " + s(R.string.posts_waiting, waiting) else ""
-                    c.row(t.optString("title").ifEmpty { s(R.string.post_deleted) }, about) { into(Page.Thread(t.optString("id"))) }
+                    row(t.optString("title").ifEmpty { s(R.string.post_deleted) }, about) { into(Page.Thread(t.optString("id"))) }
                 }
             }
             is Page.Thread -> {

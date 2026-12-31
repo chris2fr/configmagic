@@ -377,6 +377,8 @@ html.folded #hubtabs { display:none !important; }
 #toolbar[hidden] { display:none; }
 .sortrow { justify-content:flex-end; align-items:center; gap:8px; margin:0 0 .6rem; }
 .sortrow[hidden] { display:none; }
+.sortpair { display:inline-flex; align-items:center; gap:8px; white-space:nowrap; }
+.sortpair label { margin:0; }
 #fossilwarn { margin:0 0 1.1rem; padding:6px 10px; border:1px solid #b88a00; border-inline-start-width:5px; border-radius:6px; background:color-mix(in srgb, #ffd24a 18%, var(--card)); }
 #fossilwarn[hidden] { display:none; }
 #toolbar button { margin:0; display:inline-flex; align-items:center; gap:6px; }
@@ -478,12 +480,15 @@ html.folded #hubtabs { display:none !important; }
     <details id="si-other"><summary>Another server</summary>
       <div id="si-hosts"></div>
       <label for="si-address">Server address</label>
-      <input id="si-address" placeholder="https://admin.example.org/">
-      <label for="si-issuer">Login service (issuer)</label>
-      <input id="si-issuer" placeholder="https://login.example.org/realms/main">
-      <label for="si-client">Client name</label>
-      <input id="si-client" placeholder="configmagic-cli">
-      <p class="hint">Ask whoever runs that server for its login service and client name.</p>
+      <input id="si-address" placeholder="example.org">
+      <p class="hint">The server’s address is enough: it says how to sign in to it.</p>
+      <details id="si-manual"><summary>Set by hand</summary>
+        <label for="si-issuer">Login service (issuer)</label>
+        <input id="si-issuer" placeholder="https://login.example.org/realms/main">
+        <label for="si-client">Client name</label>
+        <input id="si-client" placeholder="configmagic-cli">
+        <p class="hint">Only for a server that does not say: ask whoever runs it.</p>
+      </details>
       <div class="row"><button type="button" id="si-go">Sign in to this server</button></div>
     </details>
     <div id="me-lists">
@@ -541,7 +546,7 @@ html.folded #hubtabs { display:none !important; }
   </nav>
   <p class="muted" id="hubline"><span>Hub:</span> <b id="hubname" dir="ltr"></b> <button type="button" id="hubchange" class="link">Change</button></p>
   <div id="hubprojects">
-    <section id="minebox" hidden><h2>My projects</h2><div class="row sortrow" id="minesortrow" hidden><label for="minesort">Order by</label><select id="minesort"><option value="name">Name</option><option value="here">On this computer first</option></select></div><ul class="plain" id="minelist"></ul></section>
+    <section id="minebox" hidden><h2>My projects</h2><div class="row sortrow" id="minesortrow" hidden><span class="sortpair"><label for="minesort">Order by</label><select id="minesort"><option value="name">Name</option><option value="here">On this computer first</option></select></span></div><ul class="plain" id="minelist"></ul></section>
     <button type="button" id="drawer" aria-controls="hubtabs" aria-expanded="true" hidden>☰ <span>Places</span></button>
     <div class="tabs" role="tablist" id="hubtabs" aria-label="Projects"><button type="button" role="tab" data-vis="welcome" hidden>Home</button><button type="button" role="tab" data-vis="recent" hidden>Recent</button><button type="button" role="tab" data-vis="mine" hidden>My projects</button><button type="button" role="tab" data-vis="local">Local</button><button type="button" role="tab" data-vis="hub" class="placehead" hidden>Hub</button><button type="button" role="tab" data-vis="public">Public</button><button type="button" role="tab" data-vis="protected">Protected</button><button type="button" role="tab" data-vis="private">Private</button></div>
     <div id="welcomepane" hidden></div>
@@ -2073,7 +2078,7 @@ function orderBy(key, choices, count, draw) {
   const go = () => draw(items => { const cmp = chosen()[2]; return cmp ? [...items].sort(cmp) : items; });
   by.onchange = () => { localStorage.setItem('cm_sort_' + key, by.value); go(); };
   go();
-  return { row: count > 1 ? el('div', { class: 'row sortrow' }, el('label', { for: by.id }, t('Order by')), by) : null, again: go };
+  return { row: count > 1 ? el('div', { class: 'row sortrow' }, el('span', { class: 'sortpair' }, el('label', { for: by.id }, t('Order by')), by)) : null, again: go };
 }
 const byText = f => (a, b) => String(f(a) || '').localeCompare(String(f(b) || ''), lang);
 const newestBy = f => (a, b) => String(f(b) || '').localeCompare(String(f(a) || ''));
@@ -4634,21 +4639,21 @@ async function openSignin(address) {
   let host = ''; try { host = new URL(address || cloneBase).host; } catch (e) {}
   // its former names are the same server
   const team = [siDefaults.server, 'https://configmagic.com/admin/', 'https://hub.configmagic.com/', 'https://fossil.configmagic.com/'].some(u => { try { return new URL(u).host === host; } catch (e) { return false; } });
-  if (host && !team) { $('si-address').value = address || cloneBase; $('si-other').open = true; }
-  else if (address || !$('si-address').value) $('si-address').value = siDefaults.server || '';
+  const root = a => { try { return new URL(a).origin + '/'; } catch (e) { return a || ''; } }; // the address of the server itself
+  if (host && !team) { $('si-address').value = root(address || cloneBase); $('si-other').open = true; }
+  else if (address || !$('si-address').value) $('si-address').value = root(siDefaults.server);
   siFillFor($('si-address').value);
   await siPoll();
 }
 // A field is filled when it is empty or still holds what was filled in automatically: whatever
 // the person typed or chose is never overwritten. A server signed in to before has its own login
-// service and client name; any other address gets the build's defaults.
+// service and client name; for any other the fields stay empty, and the server is asked.
 function siFillFor(address) {
-  let host = ''; try { host = new URL(address).host; } catch (e) {}
+  let host = ''; try { host = new URL(address.includes('://') ? address : 'https://' + address).host; } catch (e) {}
   const known = siKnown.find(x => x.host === host) || {};
-  const d = siDefaults || {};
   const fill = (id, value) => { const e = $(id); if (!e.value || e.value === e.dataset.auto) { e.value = value || ''; e.dataset.auto = value || ''; } };
-  fill('si-issuer', known.issuer || d.issuer);
-  fill('si-client', known.client_id || d.client_id);
+  fill('si-issuer', known.issuer);
+  fill('si-client', known.client_id);
 }
 $('si-address').addEventListener('change', () => siFillFor($('si-address').value));
 $('sd-ok').onclick = () => $('signed-dlg').close();

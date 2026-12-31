@@ -164,6 +164,32 @@ func LoginHost(arg string) (string, error) {
 	return u.Host, nil
 }
 
+// serverDefaults fills in, for a server not signed in to before, what was not given: the
+// server says its login service and client name itself, and the build's default server has
+// its own even when it cannot be asked.
+func serverDefaults(address, host, issuer, clientID string) (string, string) {
+	issuer, clientID = strings.TrimSpace(issuer), strings.TrimSpace(clientID)
+	kept, _ := SSOStore().Get(host)
+	needIssuer, needClient := issuer == "" && kept.Issuer == "", clientID == "" && kept.ClientID == ""
+	if !needIssuer && !needClient {
+		return issuer, clientID
+	}
+	said, client := ServerSignIn(address)
+	if said == "" {
+		if u, err := url.Parse(DefaultServer); err == nil && u.Host == host {
+			said, client = DefaultIssuer, DefaultClientID
+		}
+	}
+	// a client name belongs to its login service: never one with another's
+	if needClient && (needIssuer || issuer == said || kept.Issuer == said) {
+		clientID = client
+	}
+	if needIssuer {
+		issuer = said
+	}
+	return issuer, clientID
+}
+
 // StartLogin begins a sign-in and returns once the code is known (or after a few
 // seconds, when the page should keep polling). Empty issuer, client id or Fossil
 // user fall back to what is stored for the host.
@@ -176,6 +202,7 @@ func StartLogin(address, issuer, clientID, fossilUser, fossilPassword string) (L
 	if endpoint := appSignInFor(address); endpoint != "" {
 		return startAppSignIn(host, endpoint)
 	}
+	issuer, clientID = serverDefaults(address, host, issuer, clientID)
 	loginMu.Lock()
 	if login != nil && login.view.Active {
 		loginMu.Unlock()

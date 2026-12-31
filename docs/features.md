@@ -13,6 +13,13 @@ Configmagic has four main ways to reach a project, and a [VS Code extension](sta
 
 In the table, **Yes** means it does it, **Partly** is explained in the note, and **No** means use another part. The [command line](cli.md) can do everything the Desktop column does, and more.
 
+## New in v0.6.14
+
+- A server’s address is enough to sign in: it says its login service and client name.
+- Lists can be ordered, and tickets filtered.
+- **File → Export…**: a project as a .fossil file, or to a server.
+- The sync message shows how the sync goes and closes itself.
+
 ## New in v0.6.13
 
 - Unversioned files one by one: each file is compared with the server’s and sent or got on its own; nothing is exchanged by itself.

@@ -299,4 +299,14 @@
     <string name="unfold_all">Unfold all</string>
     <string name="ticket_details">Details</string>
     <string name="time_zone">Time zone</string>
+    <string name="order_by">Order by</string>
+    <string name="sort_date">Last change</string>
+    <string name="sort_name">Name</string>
+    <string name="sort_title">Title</string>
+    <string name="sort_status">Status</string>
+    <string name="sort_type">Type</string>
+    <string name="sort_size">Size</string>
+    <string name="sort_author">Author</string>
+    <string name="filter_tickets">Filter tickets</string>
+    <string name="any_status">Any status</string>
 </resources>

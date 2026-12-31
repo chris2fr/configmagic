@@ -295,4 +295,14 @@
     <string name="unfold_all">Tout déplier</string>
     <string name="ticket_details">Détails</string>
     <string name="time_zone">Fuseau horaire</string>
+    <string name="order_by">Trier par</string>
+    <string name="sort_date">Dernière modification</string>
+    <string name="sort_name">Nom</string>
+    <string name="sort_title">Titre</string>
+    <string name="sort_status">État</string>
+    <string name="sort_type">Type</string>
+    <string name="sort_size">Taille</string>
+    <string name="sort_author">Auteur</string>
+    <string name="filter_tickets">Filtrer les tickets</string>
+    <string name="any_status">Tous les états</string>
 </resources>

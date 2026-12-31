@@ -90,7 +90,6 @@
  "Apply skin": "تطبيق المظهر",
  "As of the last sync. Press Sync to fetch newer entries.": "حسب آخر مزامنة. اضغط «مزامنة» لجلب المدخلات الأحدث.",
  "Ask to create it on": "طلب إنشائه على",
- "Ask whoever runs that server for its login service and client name.": "اسأل من يدير ذلك الخادم عن خدمة تسجيل الدخول واسم العميل.",
  "Asks GitHub for the latest release at most once a day. Nothing about you or your projects is sent.": "يسأل GitHub عن أحدث إصدار مرة في اليوم على الأكثر. لا يُرسل شيء عنك أو عن مشاريعك.",
  "At latest version": "على أحدث نسخة",
  "Auto-sync": "المزامنة التلقائية",
@@ -1014,5 +1013,9 @@
   "As a .fossil file…": "كملف ‎.fossil…",
   "To the server…": "إلى الخادم…",
   "Filter tickets": "تصفية التذاكر",
-  "Any status": "كل الحالات"
+  "Any status": "كل الحالات",
+  "The server’s address is enough: it says how to sign in to it.": "يكفي عنوان الخادم: فهو يحدد طريقة تسجيل الدخول إليه.",
+  "Set by hand": "الضبط يدويًا",
+  "Only for a server that does not say: ask whoever runs it.": "فقط لخادم لا يذكر ذلك: اسأل من يديره.",
+  "example.org": "example.org"
 }

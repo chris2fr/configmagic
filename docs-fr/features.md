@@ -13,6 +13,13 @@ Configmagic a quatre façons principales d'atteindre un projet, et une [extensio
 
 Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqué dans la case, et **Non** veut dire qu'il faut une autre partie. La [ligne de commande](cli.md) sait tout faire ce que fait la colonne Bureau, et plus.
 
+## Nouveau dans la v0.6.14
+
+- L’adresse d’un serveur suffit pour s’y connecter : il donne son service de connexion et le nom du client.
+- Les listes peuvent être triées, et les tickets filtrés.
+- **Fichier → Exporter…** : un projet en fichier .fossil, ou vers un serveur.
+- Le message de synchronisation montre son déroulement et se ferme tout seul.
+
 ## Nouveau dans la v0.6.13
 
 - Les fichiers non versionnés un par un : chacun est comparé à celui du serveur et envoyé ou récupéré séparément ; rien ne s’échange tout seul.

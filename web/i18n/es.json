@@ -89,7 +89,6 @@
   "Apply skin": "Aplicar el tema",
   "As of the last sync. Press Sync to fetch newer entries.": "Según la última sincronización. Pulse Sincronizar para obtener entradas más recientes.",
   "Ask to create it on": "Pedir que se cree en",
-  "Ask whoever runs that server for its login service and client name.": "Pida a quien administra ese servidor su servicio de inicio de sesión y el nombre de cliente.",
   "Asks GitHub for the latest release at most once a day. Nothing about you or your projects is sent.": "Consulta en GitHub la última versión como máximo una vez al día. No se envía nada sobre usted ni sobre sus proyectos.",
   "At latest version": "En la última versión",
   "Auto-sync": "Sincronización automática",
@@ -1014,5 +1013,9 @@
   "As a .fossil file…": "Como archivo .fossil…",
   "To the server…": "Al servidor…",
   "Filter tickets": "Filtrar tickets",
-  "Any status": "Cualquier estado"
+  "Any status": "Cualquier estado",
+  "The server’s address is enough: it says how to sign in to it.": "Basta la dirección del servidor: él dice cómo iniciar sesión.",
+  "Set by hand": "Configurar a mano",
+  "Only for a server that does not say: ask whoever runs it.": "Solo para un servidor que no lo indica: pregunte a quien lo administra.",
+  "example.org": "example.org"
 }

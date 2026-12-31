@@ -295,4 +295,14 @@
     <string name="unfold_all">توسيع الكل</string>
     <string name="ticket_details">التفاصيل</string>
     <string name="time_zone">المنطقة الزمنية</string>
+    <string name="order_by">الترتيب حسب</string>
+    <string name="sort_date">آخر تغيير</string>
+    <string name="sort_name">الاسم</string>
+    <string name="sort_title">العنوان</string>
+    <string name="sort_status">الحالة</string>
+    <string name="sort_type">النوع</string>
+    <string name="sort_size">الحجم</string>
+    <string name="sort_author">الكاتب</string>
+    <string name="filter_tickets">تصفية التذاكر</string>
+    <string name="any_status">كل الحالات</string>
 </resources>
