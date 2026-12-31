@@ -39,6 +39,9 @@ func (s *Server) apiAddresses(console bool, next http.Handler) http.Handler {
 		p := r.URL.Path
 		at, project := "", ""
 		switch {
+		case p == "/auth/handoff":
+			s.handoffPage(w, r)
+			return
 		case p == "/auth/connect":
 			email, ok := s.identity(r)
 			if !ok {

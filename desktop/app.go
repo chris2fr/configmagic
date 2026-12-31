@@ -344,6 +344,10 @@ func (a *App) OpenURL(u string) error {
 	if !mayOpen(u, admin) {
 		return errors.New("address not allowed")
 	}
+	// a project's own pages open already signed in
+	if p, err := url.Parse(u); err == nil && strings.HasPrefix(p.Path, "/f/") {
+		u = core.BrowserLink(u)
+	}
 	runtime.BrowserOpenURL(a.ctx, u)
 	return nil
 }
@@ -518,7 +522,7 @@ func (a *App) OpenRemoteUI(group string) (text, error) {
 	if err != nil {
 		return nil, err
 	}
-	runtime.BrowserOpenURL(a.ctx, u)
+	runtime.BrowserOpenURL(a.ctx, core.BrowserLink(u))
 	return text{"url": u}, nil
 }
 

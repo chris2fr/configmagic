@@ -73,6 +73,14 @@ func (c *connectCodes) take(code string) (connectCode, bool) {
 	return v, ok && time.Now().Before(v.expires)
 }
 
+// peek says what a code means without using it up.
+func (c *connectCodes) peek(code string) (connectCode, bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	v, ok := c.m[code]
+	return v, ok && time.Now().Before(v.expires)
+}
+
 func appName(n string) string {
 	r := []rune(strings.Join(strings.Fields(cleanMessage(n)), " "))
 	if len(r) > 40 {

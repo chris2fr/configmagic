@@ -76,6 +76,7 @@ type Server struct {
 	site   *siteCache // the /www/ project's trunk, as last read
 	descs  map[string]cachedText
 	looks  map[string]cachedLook
+	handoffs connectCodes // one-time links an app opens the Hub with
 	codes  sync.Map // repository file: its project code
 
 	urlRules, consoleRules ProjectURLRules
@@ -472,6 +473,7 @@ func (s *Server) Handler() http.Handler {
 	s.authCheckRoute(mux)
 	s.keyRoutes(mux)
 	s.connectRoutes(mux)
+	s.handoffRoutes(mux)
 	return mux
 }
 
