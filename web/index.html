@@ -86,6 +86,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   #projtools { grid-column:3; grid-row:1; justify-self:end; display:flex; gap:6px; } #gearmenu small { padding:4px 4px 0; border-top:1px solid var(--line); opacity:.7; } #gearmenu button[aria-pressed=true] { font-weight:700; } #gearmenu { position:fixed; z-index:20; width:max-content; max-width:18rem; display:flex; flex-direction:column; gap:4px; padding:6px; background:var(--card); color:var(--fg); border:1px solid var(--line); border-radius:10px; box-shadow:0 6px 24px rgba(0,0,0,.25); } #gearmenu button { margin:0; text-align:start; } #projtools button.icon { display:flex; align-items:center; gap:4px; margin:0; padding:6px 9px; } #headsync[hidden] { display:none; } #projtools button.icon[hidden] { display:none; }
   #hsync:disabled svg { opacity:.4; } #mark-settings:empty { display:none; } #mark-settings { display:inline-block; min-width:1.4em; border-radius:1em; background:var(--bad, #b42318); color:#fff; font-size:12px; }
   #ptitle .pid { font-weight:400; font-size:15px; color:var(--fg); }
+  #ptitle .pmark { width:26px; height:26px; vertical-align:-6px; margin-inline-end:8px; }
   #ptitle .pvis { display:inline-block; vertical-align:-3px; margin-inline-start:.3em; color:var(--muted); }
   .latest { display:grid; grid-template-columns:repeat(auto-fit,minmax(14em,1fr)); gap:10px; margin:12px 0; } .latest section { border:1px solid var(--line); border-radius:8px; padding:8px 12px; min-width:0; } .latest h3 { margin:0 0 4px; } .latest li { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; } .latest button.link { margin:0; text-align:start; } .chatbig { font-size:1.1em; border-radius:999px; padding-inline:1.6em; }
   .homebtn { display:inline-flex; align-items:center; justify-content:center; }
@@ -3879,6 +3880,12 @@ function setTitle(id, full = '') {
 function showVisibility() {
   const h = $('ptitle');
   h.querySelector('.pvis')?.remove();
+  // the project's mark, in its colour: where it is, as in the lists and on its tab
+  h.querySelector('.pmark')?.remove();
+  if (h.dataset.id) {
+    const g = !curServer && localList.find(x => x.name === cur);
+    h.prepend(curServer ? projectMark(curServer, false, '', curServer) : projectMark(cur, !(g && g.missing), cur));
+  }
   const listed = serverList.find(p => curServer ? p.path === curServer : p.local === cur);
   const local = !curServer && localList.find(g => g.name === cur);
   const kind = VIS_ICONS[listed && listed.visibility] ? listed.visibility : local && !local.remote ? 'local' : '';
