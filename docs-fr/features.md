@@ -15,7 +15,7 @@ Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqu�
 
 ## Nouveau dans la v0.6.13
 
-- Un seul programme : `configmagic webapp`, `configmagic hub`, `configmagic desktop` ; sans commande, il ouvre l’application de bureau là où elle est installée. Une page de manuel (`man configmagic`).
+- Un seul programme : `configmagic webapp`, `configmagic hub`, `configmagic desktop`, `cmcli` pour la ligne de commande ; sans commande, il ouvre l’application de bureau là où elle est installée. Une page de manuel (`man configmagic`).
 
 ## Nouveau dans la v0.6.12
 

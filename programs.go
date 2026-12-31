@@ -25,6 +25,21 @@ func asNamed(name string, args []string) (code int, was bool) {
 	return 0, false
 }
 
+// cliArgs takes "cli" off the front: "configmagic cli ..." is the command line itself, which
+// never opens a window, and "cmcli" (a link to this program) is its short name.
+func cliArgs(name string, args []string) (rest []string, cli bool) {
+	if strings.TrimSuffix(strings.ToLower(filepath.Base(name)), ".exe") == "cmcli" {
+		if len(args) > 0 && args[0] == "cli" {
+			args = args[1:]
+		}
+		return args, true
+	}
+	if len(args) > 0 && args[0] == "cli" {
+		return args[1:], true
+	}
+	return args, false
+}
+
 // openDesktop starts the desktop window, which is a program of its own: it needs the system's
 // graphical libraries, that a server does not have.
 func openDesktop(args []string) error {

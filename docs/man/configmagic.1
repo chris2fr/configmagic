@@ -4,6 +4,9 @@ configmagic \- configuration management on Fossil SCM
 .SH SYNOPSIS
 .B configmagic
 .RI [ command " [" arguments ]]
+.br
+.B cmcli
+.RI [ command " [" arguments ]]
 .SH DESCRIPTION
 One program for the command line, the graphical interface in a browser and the Hub, the server for many projects and many people.
 A project is one Fossil repository: its files with their whole history, a wiki, tickets, a forum and a chat.
@@ -18,6 +21,11 @@ Released builds carry their own Fossil and run no other.
 The graphical interface in your browser, served on this computer only.
 .B gui
 is the same.
+.TP
+.BI cli " command"
+The same commands, never opening a window.
+.B cmcli
+is its short name, installed by the Linux installer.
 .TP
 .B desktop
 The desktop app, a program of its own

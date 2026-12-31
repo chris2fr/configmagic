@@ -15,7 +15,7 @@ In the table, **Yes** means it does it, **Partly** is explained in the note, and
 
 ## New in v0.6.13
 
-- One program: `configmagic webapp`, `configmagic hub`, `configmagic desktop`; with no command it opens the desktop app where it is installed. A manual page (`man configmagic`).
+- One program: `configmagic webapp`, `configmagic hub`, `configmagic desktop`, `cmcli` for the command line; with no command it opens the desktop app where it is installed. A manual page (`man configmagic`).
 
 ## New in v0.6.12
 

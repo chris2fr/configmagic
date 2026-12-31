@@ -18,6 +18,7 @@ var version = release.Dev // releases set it with -ldflags "-X main.version=..."
 
 const usage = `configmagic %s: configuration management on Fossil SCM
 
+  cli <command>               the same commands, never opening a window ("cmcli" for short)
   webapp [--no-open] [--port N]  open the graphical interface in your browser (also: gui)
   desktop                     open the desktop app, where it is installed
   hub [flags]                 run the server for many projects and people ("hub -h" lists the flags)
@@ -119,7 +120,12 @@ func main() {
 	if code, was := asNamed(os.Args[0], args); was {
 		os.Exit(code)
 	}
+	args, cli := cliArgs(os.Args[0], args)
 	if len(args) == 0 {
+		if cli {
+			fmt.Printf(usage, version)
+			return
+		}
 		noArguments(func() { fmt.Printf(usage, version); fmt.Print(startHint) })
 		return
 	}

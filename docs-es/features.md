@@ -15,7 +15,7 @@ En las tablas, **Sí** significa que lo hace, **En parte** se explica en la nota
 
 ## Nuevo en v0.6.13
 
-- Un solo programa: `configmagic webapp`, `configmagic hub`, `configmagic desktop`; sin orden, abre la aplicación de escritorio donde esté instalada. Una página de manual (`man configmagic`).
+- Un solo programa: `configmagic webapp`, `configmagic hub`, `configmagic desktop`, `cmcli` para la línea de órdenes; sin orden, abre la aplicación de escritorio donde esté instalada. Una página de manual (`man configmagic`).
 
 ## Nuevo en v0.6.12
 
