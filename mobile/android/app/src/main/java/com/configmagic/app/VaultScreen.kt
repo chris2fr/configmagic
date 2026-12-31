@@ -36,6 +36,7 @@ class VaultScreen(
     private val closed: () -> Unit = {},
 ) {
     private var password = ""
+    private var groups = listOf<String>()
     private lateinit var dialog: AlertDialog
     private lateinit var scroll: ScrollView
     private val clock = Handler(Looper.getMainLooper())
@@ -125,6 +126,7 @@ class VaultScreen(
     }
 
     private fun list(items: List<VaultFile.Item>): Unit = screen {
+        groups = items.filter { !it.binned && it.group.isNotEmpty() }.map { it.group }.distinct().sorted()
         button(R.string.vault_new, true) { edit(VaultFile.Item("", "", "", "", "", false)) }
         val seek = field(R.string.vault_search)
         val found = Column(activity)
@@ -159,6 +161,7 @@ class VaultScreen(
         val shown = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
         val name = field(R.string.vault_title, x.title)
         val group = if (x.id.isEmpty()) field(R.string.vault_group) else null
+        if (group != null) offer(group)
         val user = field(R.string.vault_user, x.user)
         val secret = field(R.string.vault_password, x.password, hidden)
         button(R.string.vault_show) { secret.inputType = if (secret.inputType == hidden) shown else hidden }
@@ -197,6 +200,24 @@ class VaultScreen(
                 }.show()
         }
         button(R.string.vault_cancel) { back() }
+    }
+
+    /** The groups there are, narrowed by what is typed; a new name makes a new group. */
+    private fun Column.offer(field: android.widget.EditText) {
+        val here = Column(activity)
+        here.setPadding(0, 0, 0, 0)
+        addView(here)
+        fun paint() {
+            here.removeAllViews()
+            val typed = field.text.toString()
+            groups.filter { it.contains(typed.trim(), true) && it != typed }.take(8).forEach { g -> here.button(g) { field.setText(g) } }
+        }
+        field.addTextChangedListener(object : android.text.TextWatcher {
+            override fun afterTextChanged(e: android.text.Editable?) = paint()
+            override fun beforeTextChanged(a: CharSequence?, b: Int, c: Int, d: Int) {}
+            override fun onTextChanged(a: CharSequence?, b: Int, c: Int, d: Int) {}
+        })
+        paint()
     }
 
     /** To the clipboard, marked as secret, and taken off it again after half a minute. */

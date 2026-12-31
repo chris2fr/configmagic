@@ -201,6 +201,8 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   .inv tr.late td:last-child { color:var(--bad, #b42318); font-weight:600; } .inv tr.soon td:last-child { font-weight:600; }
   #newver { width:100%; margin:0 0 .5rem; } #syncstate.bad { color:var(--bad, #b42318); overflow-wrap:anywhere; }
   .tabs { display:flex; flex-wrap:wrap; gap:4px; border-bottom:1px solid var(--line); margin:16px 0 4px; padding:0 8px; }
+  .tabs [role=tab]:disabled { opacity:.4; cursor:default; }
+  .tabs #tab-passwords { margin-inline-start:auto; }
   .tabs [role=tab] { margin:0 0 -1px; border:1px solid var(--line); border-top:3px solid var(--line); border-radius:10px 10px 0 0; background:color-mix(in srgb, var(--line) 55%, var(--bg)); color:var(--muted); }
   .tabs [role=tab]:hover { color:var(--fg); }
   .tabs [role=tab][aria-selected=true] { border-top-color:var(--accent); border-bottom-color:var(--bg); background:var(--bg); color:var(--fg); font-weight:600; }
@@ -324,6 +326,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
 #tabbar { display: flex; flex-wrap: wrap; gap: 2px; align-items: flex-end; border-bottom: 1px solid var(--line); margin-bottom: .5rem; }
 #tabbar[hidden] { display: none; }
 #tabbar .wtab { display: inline-flex; align-items: center; border: 1px solid var(--line); border-bottom: 0; border-radius: 8px 8px 0 0; }
+#tabbar .hubchat { margin-inline-start: auto; }
 #tabbar .wtab.on { font-weight: 600; box-shadow: inset 0 3px 0 var(--accent, #2a6); }
 #tabbar button { border: 0; background: none; color: inherit; font: inherit; padding: .3rem .6rem; min-height: 2rem; cursor: pointer; }
 @media (min-width: 46rem) {
@@ -1113,7 +1116,9 @@ function drawTabs() {
   bar.replaceChildren(
     ...(welcomeOpen ? [one('welcome', t('Welcome'), tabList.length > 0)] : []),
     ...tabList.map(y => one(y.key, y.label, true, y)),
-    ...(x ? [el('button', { type: 'button', class: 'wmove', title: t('Move Tab to New Window'), 'aria-label': t('Move Tab to New Window'), onclick: guard(() => moveTab()) }, '⧉')] : []));
+    ...(x ? [el('button', { type: 'button', class: 'wmove', title: t('Move Tab to New Window'), 'aria-label': t('Move Tab to New Window'), onclick: guard(() => moveTab()) }, '⧉')] : []),
+    // the Hub's chat, at the far end of the row, for a person signed in to a Hub
+    ...($('hubown').hidden ? [] : [el('span', { class: 'wtab hubchat' }, el('button', { type: 'button', class: 'wopen', onclick: guard(() => openChat('', 'hub', 'Hub Chat')) }, '💬 ' + t('Hub Chat')))]));
 }
 async function activate(key) {
   if (key === 'welcome') { welcomeOpen = true; showHome(); return; }
@@ -1467,6 +1472,10 @@ async function loadBase(group, server = '', where = '') {
   // the chat is the server's: its tab is there only with a server
   if ($('tab-chat')) $('tab-chat').hidden = !mine.remote;
   if (!mine.remote && tab === 'chat') { showTab('server'); return; }
+  // one's own project stays on this computer: without a server, no Remote tab to go to
+  const alone = group === 'me' && !mine.remote, far = $('tab-server');
+  if (far) { far.disabled = alone; far.title = alone ? t('“me” stays on this computer.') : ''; }
+  if (alone && tab === 'server') { showTab('changes'); return; }
   // without a server there is nothing on the other tab yet: open on this computer's copy
   if (opening && !mine.remote && mine.local && tab === 'server') { showTab('changes'); return; }
   baseSync();
@@ -1973,7 +1982,7 @@ function vaultBox(group, again, always) {
 // file. Closing the window locks it. No merging: that is KeePassXC's.
 function vaultEditor(group, done) {
   const d = el('dialog', { class: 'vaultedit' }), body = el('div'), said = el('p', { class: 'warn', role: 'alert', hidden: true });
-  let copied = 0;
+  let copied = 0, groups = [];
   const fail = e => { said.textContent = trErr(e.message); said.hidden = false; };
   const run = f => async e => { if (e) e.preventDefault(); said.hidden = true; try { await f(); } catch (x) { fail(x); } };
   const call = (what, more) => api(what, Object.assign({ group }, more), true);
@@ -1990,6 +1999,7 @@ function vaultEditor(group, done) {
   const list = async password => {
     const r = await call('vaultentries', { password });
     if (r.locked) return unlock();
+    groups = [...new Set(r.entries.filter(x => !x.binned && x.group).map(x => x.group))].sort();
     const seek = input('search', '', { placeholder: t('Search'), 'aria-label': t('Search') }), ul = el('ul', { class: 'history' });
     const paint = () => {
       const q = seek.value.toLowerCase();
@@ -2003,7 +2013,7 @@ function vaultEditor(group, done) {
   };
   const edit = async id => {
     const x = id ? await call('vaultentry', { id }) : { title: '', group: '', user: '', password: '', url: '', notes: '', stamp: '' };
-    const f = { title: input('text', x.title, { required: true }), group: input('text', x.group, id ? {} : { placeholder: 'AutoOpen' }), user: input('text', x.user),
+    const f = { title: input('text', x.title, { required: true }), group: input('text', x.group, id ? { readonly: true } : {}), user: input('text', x.user),
       password: input('password', x.password), url: input('text', x.url), notes: el('textarea', { rows: 4 }, x.notes || '') };
     const seen = btn(t('Show'), () => { const hide = f.password.type === 'text'; f.password.type = hide ? 'password' : 'text'; seen.textContent = t(hide ? 'Show' : 'Hide'); });
     const copy = btn(t('Copy'), run(async () => {
@@ -2021,7 +2031,15 @@ function vaultEditor(group, done) {
       if (!await sure(t('Move this entry to the recycle bin?') + ' ' + x.title, t('Delete'))) return;
       await call('vaultremove', { id }); await list();
     }), { class: 'danger' }));
-    const form = el('form', {}, labelled('Title', f.title), labelled('Group', f.group), labelled('User name', f.user), labelled('Password', f.password),
+    // the groups there are, narrowed by what is typed; a new name makes a new group
+    const offer = el('div', { class: 'row' });
+    const suggest = () => {
+      const q = f.group.value.trim().toLowerCase();
+      offer.replaceChildren(...groups.filter(g => g.toLowerCase().includes(q) && g !== f.group.value).slice(0, 8)
+        .map(g => btn(g, () => { f.group.value = g; suggest(); })));
+    };
+    if (!id) { f.group.oninput = suggest; suggest(); }
+    const form = el('form', {}, labelled('Title', f.title), labelled('Group', f.group), offer, labelled('User name', f.user), labelled('Password', f.password),
       el('div', { class: 'row' }, seen, copy, make), labelled('Address', f.url), labelled('Notes', f.notes),
       ...(x.other && x.other.length ? [el('p', { class: 'muted' }, t('Also kept in this entry, unchanged:') + ' ' + x.other.join(', '))] : []),
       el('div', { class: 'row' }, ...acts));
@@ -2596,7 +2614,7 @@ function wireTabs() {
       const n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: here.length - 1 }[e.key];
       if (n === undefined) return;
       e.preventDefault();
-      const seen = here.filter(x => !$('tab-' + x).hidden), at = seen.indexOf(k);
+      const seen = here.filter(x => !$('tab-' + x).hidden && !$('tab-' + x).disabled), at = seen.indexOf(k);
       showTab(seen[(at + (n - i) + seen.length) % seen.length], true);
     };
   });
@@ -4394,6 +4412,7 @@ async function signinLabel(hosts) {
   $('signin-name').textContent = me ? me.who || '' : ''; $('signin-name').hidden = !(me && me.who);
   $('biglogin').hidden = !!me;
   $('hubown').hidden = !me;
+  drawTabs();
   $('side').classList.toggle('signed', !!me);
   const was = signedIn; signedIn = !!me;
   paintAccount();
