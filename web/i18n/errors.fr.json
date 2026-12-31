@@ -198,5 +198,16 @@
   "an account has room for ten device keys: remove one first": "un compte a place pour dix clés d’appareil : retirez-en une d’abord",
   "there is no change of the vault to send": "il n’y a aucune modification du coffre à envoyer",
   "the server does not hold what was sent: nothing is taken as sent. Check this computer's clock and try again": "le serveur ne contient pas ce qui a été envoyé : rien n’est considéré comme envoyé. Vérifiez l’horloge de cet ordinateur et réessayez",
-  "the Hub gave no lock, so nothing was sent: try again": "le Hub n’a pas donné de verrou, rien n’a été envoyé : réessayez"
+  "the Hub gave no lock, so nothing was sent: try again": "le Hub n’a pas donné de verrou, rien n’a été envoyé : réessayez",
+  "wrong password, or not a KeePass file that can be read": "mot de passe erroné, ou fichier KeePass illisible",
+  "that entry is no longer in the vault": "cette entrée n’est plus dans le coffre",
+  "the entry was changed since you opened it: open it again": "l’entrée a changé depuis que vous l’avez ouverte : rouvrez-la",
+  "the file as written did not read back the same: nothing was changed": "le fichier écrit ne se relit pas à l’identique : rien n’a été modifié",
+  "it is in the recycle bin already: empty the bin in KeePassXC": "elle est déjà dans la corbeille : videz la corbeille dans KeePassXC",
+  "choose a master password of 8 characters or more": "choisissez un mot de passe maître d’au moins 8 caractères",
+  "the vault could not be written: %w": "le coffre n’a pas pu être écrit : %w",
+  "the file was changed by another program meanwhile: try again": "le fichier a été modifié entre-temps par un autre programme : réessayez",
+  "the vault is locked: give its master password again": "le coffre est verrouillé : redonnez son mot de passe maître",
+  "merge the server's copy in KeePassXC first: the vault cannot be changed here until then": "fusionnez d’abord la copie du serveur dans KeePassXC : le coffre ne peut pas être modifié ici d’ici là",
+  "a file of that name is beside the repository already: add it instead": "un fichier de ce nom est déjà à côté du dépôt : ajoutez-le plutôt"
 }

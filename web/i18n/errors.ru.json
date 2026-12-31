@@ -198,5 +198,16 @@
   "an account has room for ten device keys: remove one first": "в учётной записи помещается десять ключей устройств: сначала удалите один",
   "there is no change of the vault to send": "нет изменений хранилища для отправки",
   "the server does not hold what was sent: nothing is taken as sent. Check this computer's clock and try again": "на сервере нет того, что было отправлено: отправленным ничего не считается. Проверьте часы компьютера и повторите",
-  "the Hub gave no lock, so nothing was sent: try again": "Хаб не выдал блокировку, поэтому ничего не отправлено: повторите"
+  "the Hub gave no lock, so nothing was sent: try again": "Хаб не выдал блокировку, поэтому ничего не отправлено: повторите",
+  "wrong password, or not a KeePass file that can be read": "неверный пароль или это не читаемый файл KeePass",
+  "that entry is no longer in the vault": "этой записи больше нет в хранилище",
+  "the entry was changed since you opened it: open it again": "запись изменилась после открытия: откройте её снова",
+  "the file as written did not read back the same: nothing was changed": "записанный файл читается иначе: ничего не изменено",
+  "it is in the recycle bin already: empty the bin in KeePassXC": "запись уже в корзине: очистите корзину в KeePassXC",
+  "choose a master password of 8 characters or more": "выберите мастер-пароль из 8 символов или более",
+  "the vault could not be written: %w": "не удалось записать хранилище: %w",
+  "the file was changed by another program meanwhile: try again": "файл тем временем изменила другая программа: повторите",
+  "the vault is locked: give its master password again": "хранилище заблокировано: введите мастер-пароль снова",
+  "merge the server's copy in KeePassXC first: the vault cannot be changed here until then": "сначала объедините копию сервера в KeePassXC: до этого хранилище нельзя изменить здесь",
+  "a file of that name is beside the repository already: add it instead": "файл с таким именем уже лежит рядом с репозиторием: добавьте его"
 }

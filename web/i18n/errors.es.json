@@ -198,5 +198,16 @@
   "an account has room for ten device keys: remove one first": "una cuenta admite diez claves de dispositivo: quite antes una",
   "there is no change of the vault to send": "no hay ningún cambio de la caja fuerte que enviar",
   "the server does not hold what was sent: nothing is taken as sent. Check this computer's clock and try again": "el servidor no contiene lo enviado: nada se da por enviado. Compruebe el reloj de este ordenador e inténtelo de nuevo",
-  "the Hub gave no lock, so nothing was sent: try again": "el Hub no concedió el bloqueo, así que no se envió nada: inténtelo de nuevo"
+  "the Hub gave no lock, so nothing was sent: try again": "el Hub no concedió el bloqueo, así que no se envió nada: inténtelo de nuevo",
+  "wrong password, or not a KeePass file that can be read": "contraseña incorrecta, o no es un archivo KeePass legible",
+  "that entry is no longer in the vault": "esa entrada ya no está en la caja fuerte",
+  "the entry was changed since you opened it: open it again": "la entrada cambió desde que la abrió: ábrala de nuevo",
+  "the file as written did not read back the same: nothing was changed": "el archivo escrito no se lee igual: no se cambió nada",
+  "it is in the recycle bin already: empty the bin in KeePassXC": "ya está en la papelera: vacíela en KeePassXC",
+  "choose a master password of 8 characters or more": "elija una contraseña maestra de 8 caracteres o más",
+  "the vault could not be written: %w": "no se pudo escribir la caja fuerte: %w",
+  "the file was changed by another program meanwhile: try again": "otro programa cambió el archivo entretanto: inténtelo de nuevo",
+  "the vault is locked: give its master password again": "la caja fuerte está bloqueada: vuelva a dar su contraseña maestra",
+  "merge the server's copy in KeePassXC first: the vault cannot be changed here until then": "fusione antes la copia del servidor en KeePassXC: hasta entonces no se puede cambiar aquí",
+  "a file of that name is beside the repository already: add it instead": "ya hay un archivo con ese nombre junto al repositorio: añádalo"
 }

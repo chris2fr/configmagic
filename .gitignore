@@ -9,3 +9,4 @@ site
 /internal/fossilbin/blobs/fossil-*
 /fossil-bin/
 __pycache__/
+desktop/desktop

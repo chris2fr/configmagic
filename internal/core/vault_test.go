@@ -10,6 +10,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/chris2fr/configmagic/internal/kdbx"
 )
 
 // Two computers and a server: neither one's passwords replace the other's unseen.
@@ -201,5 +203,57 @@ func TestVaultSync(t *testing.T) {
 	}
 	if hits := scanSecrets(one, []string{"x.KDBX"}); len(hits) != 1 {
 		t.Errorf("commit check: %v", hits)
+	}
+}
+
+// A change made in Configmagic's own screens waits to be sent, like one made in KeePassXC.
+func TestVaultEdit(t *testing.T) {
+	bin, err := exec.LookPath("fossil")
+	if err != nil {
+		t.Skip("no fossil")
+	}
+	root := t.TempDir()
+	t.Setenv("HOME", root)
+	t.Setenv("FOSSIL_HOME", root)
+	t.Setenv("USER", "boss")
+	t.Setenv("CONFIGMAGIC_HOME", filepath.Join(root, "cm"))
+	dir := filepath.Join(root, "p")
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	for _, args := range [][]string{{"new", filepath.Join(root, "p.fossil")}, {"open", filepath.Join(root, "p.fossil")}} {
+		c := exec.Command(bin, args...)
+		c.Dir = dir
+		if out, err := c.CombinedOutput(); err != nil {
+			t.Fatalf("%v %s", err, out)
+		}
+	}
+	r := VaultRef{Dir: dir}
+	if err := VaultCreate(dir, "correct horse"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := VaultEntries(r, ""); err != ErrVaultLocked {
+		t.Fatalf("open without a password: %v", err)
+	}
+	if _, err := VaultEntries(r, "wrong password"); err == nil {
+		t.Fatal("wrong password taken")
+	}
+	if _, err := VaultEntries(r, "correct horse"); err != nil {
+		t.Fatal(err)
+	}
+	if err := VaultSave(r, kdbx.Entry{Item: kdbx.Item{Title: "one"}, Password: "x"}); err != nil {
+		t.Fatal(err)
+	}
+	if list, err := VaultEntries(r, ""); err != nil || len(list) != 1 {
+		t.Fatalf("%+v %v", list, err)
+	}
+	if names, err := RunFossil(dir, "uv", "ls"); err != nil || strings.Contains(names, VaultName) {
+		t.Errorf("put where a sync would send it: %q %v", names, err)
+	}
+	if err := VaultLockNow(r); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := VaultEntries(r, ""); err != ErrVaultLocked {
+		t.Errorf("still open after lock: %v", err)
 	}
 }

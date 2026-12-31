@@ -190,7 +190,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   .history { list-style:none; padding:0; margin:0; } .history li { padding:5px 0; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
   button.link { border:0; background:none; color:var(--accent); text-decoration:underline; padding-inline:4px; }
   .newform { display:flex; flex-direction:column; gap:.4rem; max-width:34rem; }
-  .newform > label { font-weight:600; margin-top:.5rem; } .newform .check { display:flex; gap:.5rem; align-items:center; font-weight:400; } .check[hidden] { display:none; }
+  .newform > label { font-weight:600; margin-top:.5rem; } .newform .check { display:flex; gap:.5rem; align-items:center; font-weight:400; } .check[hidden] { display:none; } .check input[type=checkbox] { width:auto; flex:none; margin:0; } dialog.vaultedit label.field { display:block; } dialog.vaultedit textarea { width:100%; box-sizing:border-box; }
   .newform input:not([type=checkbox]) { width:100%; }
   .start { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; justify-content:center; margin:.6rem 0; }
   .start[hidden] { display:none; } .start select, .start input { width:auto; min-width:10rem; max-width:100%; flex:0 1 15rem; }
@@ -777,7 +777,8 @@ const desktopCalls = {
   browser: (A, p) => A.OpenInBrowser(),
   fossilui: (A, p) => A.OpenFossilUI(p.group),
   remoteui: (A, p) => A.OpenRemoteUI(p.group),
-  vaultstate: (A, p) => A.VaultState(p.group), vaultadd: (A, p) => A.VaultAdd(p.group), vaultopen: (A, p) => A.VaultOpen(p.group), vaultmerged: (A, p) => A.VaultMerged(p.group), vaultsend: (A, p) => A.VaultSend(p.group),
+  vaultstate: (A, p) => A.VaultState(p.group), vaultadd: (A, p) => A.VaultAdd(p.group), vaultopen: (A, p) => A.VaultOpen(p.group), vaultmerged: (A, p) => A.VaultMerged(p.group), vaultsend: (A, p) => A.VaultSend(p.group), vaultcreate: (A, p) => A.VaultCreate(p.group, p.password),
+  vaultentries: (A, p) => A.VaultEntries(p.group, p.password || ''), vaultentry: (A, p) => A.VaultEntry(p.group, p.id), vaultsave: (A, p) => A.VaultSave(p.group, p.entry), vaultremove: (A, p) => A.VaultRemove(p.group, p.id), vaultlock: (A, p) => A.VaultLockNow(p.group),
   myvault: A => A.MyVault(), myvaultproject: A => A.MyVaultInProject(), myvaultfile: A => A.MyVaultInFile(), myvaultopen: A => A.MyVaultOpen(), myvaultforget: A => A.MyVaultForget(),
   mykeys: A => A.MyKeys(), keypublish: A => A.PublishDeviceKey(), keyremove: (A, p) => A.UnpublishKey(p.id),
   adminui: (A, p) => A.OpenAdminUI(p.group),
@@ -1941,10 +1942,11 @@ function vaultBox(group, again, always) {
         el('p', {}, el('code', {}, v.conflict)));
       row.append(btn(t('I have merged them'), act('vaultmerged', again)));
     }
-    if (v.has) row.prepend(btn(t('Open vault'), act('vaultopen'), { class: 'primary', disabled: !v.keepass }));
-    else {
-      parts.push(el('p', { class: 'muted' }, t('Make a KeePass file in KeePassXC, then add it here. Configmagic never asks for its password.')));
-      row.append(btn(t('Add a .kdbx file…'), act('vaultadd', r => { if (r.added !== false) again(); }), { class: 'primary' }));
+    if (v.has) {
+      row.prepend(btn(t('Open here'), () => vaultEditor(group, again), { class: 'primary' }), btn(t('Open in KeePassXC'), act('vaultopen'), { disabled: !v.keepass }));
+    } else {
+      parts.push(el('p', { class: 'muted' }, t('Make a new vault here, or add a KeePass file you have.')));
+      row.append(btn(t('New vault…'), () => newVault(group, again), { class: 'primary' }), btn(t('Add a .kdbx file…'), act('vaultadd', r => { if (r.added !== false) again(); })));
     }
     if (!v.keepass) row.append(btn(t('Get KeePassXC'), () => openURL('https://keepassxc.org/download/')));
     parts.push(row);
@@ -1967,6 +1969,94 @@ function vaultBox(group, again, always) {
   }).catch(e => { box.replaceChildren(el('p', { class: 'muted' }, trErr(e.message))); box.hidden = false; });
   return box;
 }
+// A vault read and written in Configmagic's own screens: a project's, or with no group one's own
+// file. Closing the window locks it. No merging: that is KeePassXC's.
+function vaultEditor(group, done) {
+  const d = el('dialog', { class: 'vaultedit' }), body = el('div'), said = el('p', { class: 'warn', role: 'alert', hidden: true });
+  let copied = 0;
+  const fail = e => { said.textContent = trErr(e.message); said.hidden = false; };
+  const run = f => async e => { if (e) e.preventDefault(); said.hidden = true; try { await f(); } catch (x) { fail(x); } };
+  const call = (what, more) => api(what, Object.assign({ group }, more), true);
+  const show = (...parts) => body.replaceChildren(...parts);
+  const input = (type, value, more) => el('input', Object.assign({ type, value: value || '', autocomplete: 'off', spellcheck: 'false' }, more));
+  const labelled = (text, control) => el('label', { class: 'field' }, t(text), control);
+  const unlock = () => {
+    const pw = input('password', '', { required: true });
+    const form = el('form', {}, labelled('Master password', pw), el('p', { class: 'muted' }, t('It is used on this computer only, never stored, and forgotten when you close this window or after five minutes.')),
+      el('div', { class: 'row' }, el('button', { type: 'submit', class: 'primary' }, t('Unlock'))));
+    form.onsubmit = run(async () => { const password = pw.value; pw.value = ''; await list(password); });
+    show(form); pw.focus();
+  };
+  const list = async password => {
+    const r = await call('vaultentries', { password });
+    if (r.locked) return unlock();
+    const seek = input('search', '', { placeholder: t('Search'), 'aria-label': t('Search') }), ul = el('ul', { class: 'history' });
+    const paint = () => {
+      const q = seek.value.toLowerCase();
+      const found = r.entries.filter(x => !q || [x.title, x.user, x.url, x.group].join(' ').toLowerCase().includes(q));
+      ul.replaceChildren(...found.map(x => el('li', {}, btn(x.title || t('(no title)'), run(() => edit(x.id))), ' ',
+        el('span', { class: 'muted' }, [x.binned ? t('In the recycle bin') : x.group, x.user].filter(Boolean).join(' · ')))));
+      if (!found.length) ul.replaceChildren(el('li', { class: 'muted' }, t('Nothing yet.')));
+    };
+    seek.oninput = paint; paint();
+    show(el('div', { class: 'row' }, btn(t('New entry'), run(() => edit('')), { class: 'primary' }), btn(t('Lock'), run(async () => { await call('vaultlock'); unlock(); }))), seek, ul);
+  };
+  const edit = async id => {
+    const x = id ? await call('vaultentry', { id }) : { title: '', group: '', user: '', password: '', url: '', notes: '', stamp: '' };
+    const f = { title: input('text', x.title, { required: true }), group: input('text', x.group, id ? {} : { placeholder: 'AutoOpen' }), user: input('text', x.user),
+      password: input('password', x.password), url: input('text', x.url), notes: el('textarea', { rows: 4 }, x.notes || '') };
+    const seen = btn(t('Show'), () => { const hide = f.password.type === 'text'; f.password.type = hide ? 'password' : 'text'; seen.textContent = t(hide ? 'Show' : 'Hide'); });
+    const copy = btn(t('Copy'), run(async () => {
+      await navigator.clipboard.writeText(f.password.value);
+      clearTimeout(copied); copied = setTimeout(() => navigator.clipboard.writeText('').catch(() => {}), 30000);
+      toast('Copied. The clipboard is cleared in 30 seconds.');
+    }));
+    const make = btn(t('Generate'), () => {
+      const letters = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789-_.!?+=';
+      // 64 letters: each byte picks one without favour
+      f.password.value = [...crypto.getRandomValues(new Uint8Array(20))].map(n => letters[n % letters.length]).join('');
+    });
+    const acts = [el('button', { type: 'submit', class: 'primary' }, t('Save')), btn(t('Cancel'), run(() => list()))];
+    if (id && !x.binned) acts.push(btn(t('Delete'), run(async () => {
+      if (!await sure(t('Move this entry to the recycle bin?') + ' ' + x.title, t('Delete'))) return;
+      await call('vaultremove', { id }); await list();
+    }), { class: 'danger' }));
+    const form = el('form', {}, labelled('Title', f.title), labelled('Group', f.group), labelled('User name', f.user), labelled('Password', f.password),
+      el('div', { class: 'row' }, seen, copy, make), labelled('Address', f.url), labelled('Notes', f.notes),
+      ...(x.other && x.other.length ? [el('p', { class: 'muted' }, t('Also kept in this entry, unchanged:') + ' ' + x.other.join(', '))] : []),
+      el('div', { class: 'row' }, ...acts));
+    if (id) f.group.disabled = true;
+    form.onsubmit = run(async () => {
+      const entry = { id, stamp: x.stamp, group: f.group.value, title: f.title.value, user: f.user.value, password: f.password.value, url: f.url.value, notes: f.notes.value };
+      await call('vaultsave', { entry }); await list();
+    });
+    show(form); f.title.focus();
+  };
+  d.append(el('h3', { 'aria-level': '2' }, group ? t('KeePass vault') + ' · ' + group : t('My vault')), said, body,
+    el('div', { class: 'row end' }, btn(t('Close'), () => d.close())));
+  d.onclose = () => { call('vaultlock').catch(() => {}); d.remove(); if (done) done(); };
+  document.body.append(d);
+  d.showModal();
+  list().catch(e => { unlock(); fail(e); });
+}
+// a new vault for the project: its master password, twice
+function newVault(group, done) {
+  const d = el('dialog'), one = el('input', { type: 'password', required: true, minLength: 8, autocomplete: 'new-password' }), two = el('input', { type: 'password', required: true, autocomplete: 'new-password' });
+  const said = el('p', { class: 'warn', role: 'alert', hidden: true });
+  const form = el('form', {}, el('h3', { 'aria-level': '2' }, t('New vault')), el('p', { class: 'muted' }, t('Nobody can recover a forgotten master password.')),
+    el('label', { class: 'field' }, t('Master password'), one), el('label', { class: 'field' }, t('The same again'), two), said,
+    el('div', { class: 'row end' }, btn(t('Cancel'), () => d.close()), el('button', { type: 'submit', class: 'primary' }, t('Create'))));
+  form.onsubmit = async e => {
+    e.preventDefault();
+    try {
+      if (one.value !== two.value) throw new Error(t('The two are not the same.'));
+      await api('vaultcreate', { group, password: one.value }, true);
+      d.close(); done();
+    } catch (x) { said.textContent = trErr(x.message); said.hidden = false; }
+  };
+  d.onclose = () => { one.value = two.value = ''; d.remove(); };
+  d.append(form); document.body.append(d); d.showModal();
+}
 // My vault, in My account: the person's own, whatever project is open.
 async function myVault(box) {
   const again = () => myVault(box);
@@ -1985,7 +2075,7 @@ async function myVault(box) {
     parts.push(el('p', {}, el('code', {}, m.kind === 'project' ? m.project + '.fossil' : m.path)));
     if (m.missing) parts.push(el('p', { class: 'warn' }, t('It is not there any more.')));
     else if (m.kind === 'project') parts.push(vaultBox(m.project, again, true));
-    else row.append(btn(t('Open vault'), act('myvaultopen'), { class: 'primary', disabled: !m.keepass }));
+    else row.append(btn(t('Open here'), () => vaultEditor('', again), { class: 'primary' }), btn(t('Open in KeePassXC'), act('myvaultopen'), { disabled: !m.keepass }));
     row.append(btn(t('Stop using it'), act('myvaultforget')));
   }
   if (!m.keepass && m.kind !== 'project') row.append(btn(t('Get KeePassXC'), () => openURL('https://keepassxc.org/download/')));

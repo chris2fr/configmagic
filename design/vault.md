@@ -49,6 +49,16 @@ The member holds the shared vault's password in their own vault (`AutoOpen` entr
 
 In the project they need the right to read (`o`) to get the file and Fossil's right `y` to send changes. None of Configmagic's roles give `y`, the administrator's included.
 
+## Reading and writing in Configmagic
+
+**Open here** reads and changes entries in Configmagic's own window (`internal/kdbx`, on [gokeepasslib](https://github.com/tobischo/gokeepasslib), MIT). This replaces "Configmagic never asks for its password" for whoever uses it; **Open in KeePassXC** keeps the old way.
+
+- The master password stays in the program's memory, is never written, and is forgotten on closing the window, on **Lock** and after five minutes.
+- A change keeps the earlier entry in its history, deleting moves to the recycle bin, the file as written is read back and compared before it replaces the old one, which is kept as `name~before.kdbx`.
+- A project's vault changed this way waits for **Send**, as one changed in KeePassXC does.
+- No merging, no key files, and moving an entry to another group is not there.
+- Tried: files made and rewritten both ways export the same from KeePassXC 2.7.6.
+
 ## Changing the vault on a server
 
 A sync **never sends** a vault; it only receives one. A change made on a computer stays in the working copy (no Fossil store holds it) until the person presses **Send my changes to the server** and confirms, having read the project, the server, that everyone who reads the project gets this copy and that no earlier one is kept. The same is asked before the file screen changes `vault.kdbx` on a server.

@@ -198,5 +198,16 @@
   "an account has room for ten device keys: remove one first": "يتسع الحساب لعشرة مفاتيح أجهزة: أزل أحدها أولًا",
   "there is no change of the vault to send": "لا يوجد تغيير في الخزنة لإرساله",
   "the server does not hold what was sent: nothing is taken as sent. Check this computer's clock and try again": "لا يحتوي الخادم على ما أُرسل: لا يُعدّ شيء مُرسَلًا. تحقق من ساعة هذا الحاسوب وأعد المحاولة",
-  "the Hub gave no lock, so nothing was sent: try again": "لم يمنح الـHub قفلًا، لذا لم يُرسَل شيء: أعد المحاولة"
+  "the Hub gave no lock, so nothing was sent: try again": "لم يمنح الـHub قفلًا، لذا لم يُرسَل شيء: أعد المحاولة",
+  "wrong password, or not a KeePass file that can be read": "كلمة مرور خاطئة، أو ليس ملف KeePass يمكن قراءته",
+  "that entry is no longer in the vault": "لم يعد ذلك المدخل في الخزنة",
+  "the entry was changed since you opened it: open it again": "تغيّر المدخل منذ فتحته: افتحه من جديد",
+  "the file as written did not read back the same: nothing was changed": "لم يُقرأ الملف المكتوب كما هو: لم يتغيّر شيء",
+  "it is in the recycle bin already: empty the bin in KeePassXC": "هو في سلة المحذوفات بالفعل: أفرغها في KeePassXC",
+  "choose a master password of 8 characters or more": "اختر كلمة مرور رئيسية من 8 أحرف أو أكثر",
+  "the vault could not be written: %w": "تعذّرت كتابة الخزنة: %w",
+  "the file was changed by another program meanwhile: try again": "غيّر برنامج آخر الملف في هذه الأثناء: أعد المحاولة",
+  "the vault is locked: give its master password again": "الخزنة مقفلة: أدخل كلمة مرورها الرئيسية من جديد",
+  "merge the server's copy in KeePassXC first: the vault cannot be changed here until then": "ادمج نسخة الخادم في KeePassXC أولًا: لا يمكن تغيير الخزنة هنا قبل ذلك",
+  "a file of that name is beside the repository already: add it instead": "يوجد ملف بهذا الاسم بجانب المستودع: أضفه بدلًا من ذلك"
 }
