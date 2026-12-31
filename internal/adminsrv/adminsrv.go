@@ -69,15 +69,15 @@ type Config struct {
 type Server struct {
 	cfg Config
 
-	mu     sync.Mutex
-	hostMu sync.Mutex // one rewrite of the host list at a time
-	cache  map[string]cachedUsers
-	hubOwn bool       // this server made, and may use, the Hub's own project
-	site   *siteCache // the /www/ project's trunk, as last read
-	descs  map[string]cachedText
-	looks  map[string]cachedLook
+	mu       sync.Mutex
+	hostMu   sync.Mutex // one rewrite of the host list at a time
+	cache    map[string]cachedUsers
+	hubOwn   bool       // this server made, and may use, the Hub's own project
+	site     *siteCache // the /www/ project's trunk, as last read
+	descs    map[string]cachedText
+	looks    map[string]cachedLook
 	handoffs connectCodes // one-time links an app opens the Hub with
-	codes  sync.Map // repository file: its project code
+	codes    sync.Map     // repository file: its project code
 
 	urlRules, consoleRules ProjectURLRules
 	console                bool // hub: the console is part of it

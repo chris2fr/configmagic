@@ -133,7 +133,7 @@ func TestSiteProject(t *testing.T) {
 	os.WriteFile(filepath.Join(work, "src", "hub", "www", "en", "bad.tmpl"), []byte("{{if}}"), 0o644)
 	fossil(t, "add", work, "--force", "--chdir", work)
 	fossil(t, "commit", "--chdir", work, "-m", "templates", "--no-warnings", "--nosign")
-	if b := www("/www/en/who", "").Body.String(); !strings.Contains(b, "<title>Who") || !strings.Contains(b, "You:  &lt;b&gt;") {
+	if b := www("/www/en/who", "").Body.String(); !strings.Contains(b, "<title>Who") || !strings.Contains(b, "You:  [hub] &lt;b&gt;") {
 		t.Errorf("template: %s", b[max(0, len(b)-900):])
 	}
 	if c, _, _ := s.siteState(); c == nil || !strings.Contains(strings.Join(c.problems, ";"), "en/bad.tmpl: ") {
@@ -223,15 +223,17 @@ func TestHubProject(t *testing.T) {
 	if !ok {
 		t.Fatalf("the Hub Admin has no Setup: %v", us)
 	}
-	for _, e := range s.Directory("root@example.org") {
-		if e.Name == HubProject {
-			t.Error("listed with the projects")
-		}
+	listed := false
+	for _, e := range s.Directory("") {
+		listed = listed || e.Name == HubProject && e.Visibility == Public
+	}
+	if !listed || !s.published(HubProject) {
+		t.Error("the Hub’s project is not among the public ones")
 	}
 	if m := s.hubMenu("/hub/", "root@example.org", "en"); !strings.Contains(m, ">Hub Wiki<") || !strings.Contains(m, ">Hub Fossil UI<") {
 		t.Errorf("the administrator’s menu: %s", m)
 	}
-	if m := s.hubMenu("/hub/", "", "en"); strings.Contains(m, ">Hub Wiki<") || strings.Contains(m, "/hub/admin/") {
+	if m := s.hubMenu("/hub/", "", "en"); !strings.Contains(m, ">Hub Wiki<") || strings.Contains(m, "/hub/admin/") {
 		t.Errorf("a visitor’s menu: %s", m)
 	}
 	// its skin follows the program's: an older one is replaced at the next start

@@ -60,7 +60,30 @@ func (s *Server) ensureHubProject() error {
 	}
 	s.hubOwn = true
 	s.hubSkin(dir, repo)
-	return s.hubAccounts(repo)
+	if err := s.hubAccounts(repo); err != nil {
+		return err
+	}
+	return s.hubPublic()
+}
+
+// hubPublic keeps the Hub's project open to read, and listed with the public projects. Its
+// fx_ tables, what people chose for themselves, are not carried by a clone.
+func (s *Server) hubPublic() error {
+	forget := func() {
+		s.mu.Lock()
+		delete(s.cache, HubProject)
+		s.mu.Unlock()
+	}
+	forget()
+	if s.published(HubProject) {
+		return nil
+	}
+	if err := s.setVisibility(HubProject, Public); err != nil {
+		return err
+	}
+	forget()
+	s.audit("hub", HubProject, "visibility", Public)
+	return nil
 }
 
 // hubSkin gives the Hub's project the skin this program carries, since the project is the

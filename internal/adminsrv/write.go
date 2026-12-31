@@ -349,6 +349,9 @@ func (s *Server) writeRoutes(mux *http.ServeMux) {
 		if c.Visibility != Private && c.Visibility != Protected && c.Visibility != Public {
 			return nil, 400, errors.New("visibility must be private, protected or public")
 		}
+		if c.Project == s.hubProject() && c.Visibility != Public {
+			return nil, 400, errors.New("the Hub’s own project stays public")
+		}
 		if c.Visibility == Public && !g {
 			return nil, 403, errors.New("only a global administrator may make a project public")
 		}

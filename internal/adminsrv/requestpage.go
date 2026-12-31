@@ -257,6 +257,10 @@ func (s *Server) requestable(email string) []requestableProject {
 	out := []requestableProject{}
 	for _, p := range s.projects() {
 		e := requestableProject{Name: p, Allowed: s.mayReach(email, p), Asked: asked[p]}
+		// the Hub's own project is open to read: there is nothing to ask for
+		if p == s.hubProject() && !e.Allowed {
+			continue
+		}
 		// a private project is named only to its own people; others ask by typing its name
 		if !e.Allowed && !e.Asked && last[p] == "" && s.visibility(p) == Private {
 			continue

@@ -72,14 +72,17 @@ func TestHubInLists(t *testing.T) {
 		}
 		return false
 	}
-	if listed() {
-		t.Fatal("a private Hub project is listed")
+	// public from the start, and made so again at the next one if it was changed by hand
+	if !listed() || !s.published(HubProject) {
+		t.Fatal("the Hub’s project is not public")
 	}
-	if err := s.setVisibility(HubProject, Public); err != nil {
+	if err := s.setVisibility(HubProject, Private); err != nil {
 		t.Fatal(err)
 	}
-	s.invalidate(HubProject)
+	if err := s.hubPublic(); err != nil {
+		t.Fatal(err)
+	}
 	if !listed() || !s.published(HubProject) {
-		t.Fatal("a public Hub project is not listed")
+		t.Fatal("not made public again")
 	}
 }

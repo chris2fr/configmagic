@@ -221,14 +221,14 @@ func TestHubPaths(t *testing.T) {
 		{"/p/essai", "", 401, ""},
 		{"/hub/fossil", "boss@example.org", 302, "/hub/fossil/"},
 		{"/hub/fossil/wiki?name=Welcome", "new@example.org", 200, "Logged in as"},
-		{"/hub/fossil/wiki?name=Welcome", "", 401, ""},
-		{"/f/hub/wiki?name=Welcome", "new@example.org", 403, ""},
+		{"/hub/fossil/wiki?name=Welcome", "", 200, ""}, // the Hub's project is public
+		{"/f/hub/wiki?name=Welcome", "new@example.org", 200, ""},
 		{"/wiki/", "boss@example.org", 302, "/hub/wiki"},
 		{"/wiki?name=index", "boss@example.org", 302, "/hub/wiki?name=index"},
 		{"/tickets", "boss@example.org", 302, "/hub/tickets"},
 		{"/hub/tickets", "boss@example.org", 200, `id="cm-hubbar"`},
 		{"/hub/chat", "new@example.org", 200, `href="/hub/fossil/"`},
-		{"/hub/wiki", "", 401, ""},
+		{"/hub/wiki", "", 302, ""},
 		{"/hub/uv", "boss@example.org", 200, `id="cm-hubbar"`},
 		{"/hub/files", "boss@example.org", 200, `id="cm-hubbar"`},
 		{"/hub/setup/", "boss@example.org", 302, "/hub/fossil/setup"},
@@ -246,7 +246,7 @@ func TestHubPaths(t *testing.T) {
 	if w := get("/hub/p/private/", "boss@example.org"); w.Code != 200 || !strings.Contains(w.Body.String(), `<a href="/hub/p/private/" aria-current="page">Private</a>`) || !strings.Contains(w.Body.String(), `href="/p/essai"`) {
 		t.Errorf("private tab: %d %.300s", w.Code, w.Body.String())
 	}
-	if w := get("/hub/p/public/", "boss@example.org"); strings.Contains(w.Body.String(), `href="/p/essai"`) || !strings.Contains(w.Body.String(), "No project is open") {
+	if w := get("/hub/p/public/", "boss@example.org"); strings.Contains(w.Body.String(), `href="/p/essai"`) || !strings.Contains(w.Body.String(), "hub") {
 		t.Errorf("public tab: %.300s", w.Body.String())
 	}
 	followLinks(t, get, "boss@example.org")
