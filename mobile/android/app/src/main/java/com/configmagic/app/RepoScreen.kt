@@ -1060,7 +1060,8 @@ class RepoScreen(
                 }
             }
             kind(R.string.tickets, Page.Tickets, "tickets", can.optBoolean("tickets")) { a ->
-                a.list("tickets").map { Latest(it.optString("title").ifEmpty { it.optString("id").take(10) }, Page.Ticket(it.optString("id"))) }
+                // Home is what is still to do: closed tickets are in the list of tickets, not here
+                a.list("tickets").filter { !it.optString("status").equals("closed", ignoreCase = true) }.map { Latest(it.optString("title").ifEmpty { it.optString("id").take(10) }, Page.Ticket(it.optString("id"))) }
             }
             kind(R.string.wiki, Page.Wiki, "wiki", can.optBoolean("wiki")) { a ->
                 val dates = a.optJSONObject("dates") ?: JSONObject()

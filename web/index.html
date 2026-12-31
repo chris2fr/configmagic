@@ -2041,7 +2041,8 @@ async function latestOf(mine) {
   };
   const newest = list => [...list].sort((x, y) => String(y.date || '').localeCompare(String(x.date || '')));
   return (await Promise.all([
-    of('tickets', 'Tickets', 'tickets', a => (a.tickets || []).map(k => [k.title || k.id.slice(0, 10), () => baseGo({ p: 'ticket', id: k.id })])),
+    // Home is what is still to do: closed tickets are in the list of tickets, not here
+    of('tickets', 'Tickets', 'tickets', a => (a.tickets || []).filter(k => String(k.status || '').toLowerCase() !== 'closed').map(k => [k.title || k.id.slice(0, 10), () => baseGo({ p: 'ticket', id: k.id })])),
     of('wiki', 'Wiki', 'wiki', a => [...(a.pages || [])].sort((x, y) => ((a.dates || {})[y] || '').localeCompare((a.dates || {})[x] || '')).map(n => [n, () => baseGo({ p: 'page', name: n })])),
     of('forum', 'Forum', 'forum', a => (a.threads || []).map(x => [x.title || x.id.slice(0, 10), () => baseGo({ p: 'thread', id: x.id })])),
     of('uv', 'Unversioned files', 'uv', a => newest(a.files || []).map(f => [f.name, () => baseSection('uv')])),
