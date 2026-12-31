@@ -195,5 +195,8 @@
   "this device's private keys are in the system keyring, which cannot be reached now": "las claves privadas de este dispositivo están en el llavero del sistema, que ahora no se puede abrir",
   "this device's private keys cannot be read from the system keyring: %w": "no se pueden leer las claves privadas de este dispositivo del llavero del sistema: %w",
   "the keys could not be kept in the system keyring: %w": "las claves no se pudieron guardar en el llavero del sistema: %w",
-  "an account has room for ten device keys: remove one first": "una cuenta admite diez claves de dispositivo: quite antes una"
+  "an account has room for ten device keys: remove one first": "una cuenta admite diez claves de dispositivo: quite antes una",
+  "there is no change of the vault to send": "no hay ningún cambio de la caja fuerte que enviar",
+  "the server does not hold what was sent: nothing is taken as sent. Check this computer's clock and try again": "el servidor no contiene lo enviado: nada se da por enviado. Compruebe el reloj de este ordenador e inténtelo de nuevo",
+  "the Hub gave no lock, so nothing was sent: try again": "el Hub no concedió el bloqueo, así que no se envió nada: inténtelo de nuevo"
 }

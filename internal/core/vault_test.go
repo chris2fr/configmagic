@@ -1,6 +1,7 @@
 package core
 
 import (
+	"errors"
 	"net"
 	"os"
 	"os/exec"
@@ -82,6 +83,12 @@ func TestVaultSync(t *testing.T) {
 		t.Fatal(err)
 	}
 	sync := func(dir string) error { _, err := SyncDownloads(dir); return err }
+	send := func(dir string) error { _, err := VaultSend(dir); return err }
+	onServer := func() string {
+		c := exec.Command(bin, "uv", "cat", VaultName, "-R", server)
+		b, _ := c.Output()
+		return strings.TrimPrefix(string(b), string(kdbx("")))
+	}
 	content := func(dir string) string {
 		b, _ := os.ReadFile(vaultFile(dir))
 		return strings.TrimPrefix(string(b), string(kdbx("")))
@@ -89,8 +96,12 @@ func TestVaultSync(t *testing.T) {
 	if err := VaultAdd(one, mine); err != nil {
 		t.Fatal(err)
 	}
-	if err := sync(one); err != nil {
-		t.Fatal(err)
+	// no exchange sends it: only asking does
+	if err := sync(one); err != nil || onServer() != "" {
+		t.Fatalf("sent without being asked: %v %q", err, onServer())
+	}
+	if err := send(one); err != nil || onServer() != "first" {
+		t.Fatalf("sent: %v %q", err, onServer())
 	}
 	if err := sync(two); err != nil { // nothing here yet: it only arrives
 		t.Fatal(err)
@@ -109,8 +120,17 @@ func TestVaultSync(t *testing.T) {
 	if v, err := VaultState(one); err != nil || !v.Changed || !v.Has {
 		t.Fatalf("state after a change: %+v %v", v, err)
 	}
-	if err := sync(one); err != nil {
+	if out, err := SyncDownloads(one); err != nil || onServer() != "first" || !strings.Contains(out, "were not sent") || content(one) != "by one" {
+		t.Fatalf("a change sent or lost by an exchange: %v %q %q", err, onServer(), out)
+	}
+	if _, err := workingCopy(one); err != nil {
 		t.Fatal(err)
+	}
+	if err := sync(one); err != nil || onServer() != "first" {
+		t.Fatalf("sent after opening: %v %q", err, onServer())
+	}
+	if err := send(one); err != nil || onServer() != "by one" {
+		t.Fatalf("sent: %v %q", err, onServer())
 	}
 	if err := sync(two); err != nil || content(two) != "by one" {
 		t.Fatalf("received: %v %q", err, content(two))
@@ -118,10 +138,10 @@ func TestVaultSync(t *testing.T) {
 	// both change: nothing is sent, and the server's copy is set beside
 	write(one, "one again")
 	write(two, "two's own")
-	if err := sync(one); err != nil {
+	if err := send(one); err != nil {
 		t.Fatal(err)
 	}
-	if err := sync(two); err != errVaultConflict {
+	if err := send(two); err != errVaultConflict || onServer() != "one again" {
 		t.Fatalf("both changed: %v", err)
 	}
 	v, err := VaultState(two)
@@ -138,7 +158,7 @@ func TestVaultSync(t *testing.T) {
 	if err := VaultMerged(two); err != nil {
 		t.Fatal(err)
 	}
-	if err := sync(two); err != nil {
+	if err := send(two); err != nil {
 		t.Fatal(err)
 	}
 	if err := sync(one); err != nil || content(one) != "both of them" {
@@ -148,7 +168,7 @@ func TestVaultSync(t *testing.T) {
 	run(root, "user", "capabilities", "anne", "go", "-R", server)
 	write(one, "not allowed to send")
 	for range 2 {
-		if err := sync(one); err == nil || !strings.Contains(err.Error(), "right y") {
+		if err := send(one); err == nil || !strings.Contains(err.Error(), "right y") || onServer() != "both of them" {
 			t.Errorf("sent without y, or not said: %v", err)
 		}
 	}
@@ -156,13 +176,23 @@ func TestVaultSync(t *testing.T) {
 		t.Errorf("still waiting to be sent: %+v %v", v, err)
 	}
 	run(root, "user", "capabilities", "anne", "goy", "-R", server)
-	if err := sync(one); err != nil {
+	if err := sync(one); err != nil || onServer() != "both of them" {
+		t.Fatalf("an exchange after a refused send: %v %q", err, onServer())
+	}
+	// a lock held by someone else: nothing leaves
+	lock := vaultLock
+	vaultLock = func(string) (func(), bool, error) { return func() {}, false, errors.New("held") }
+	if err := send(one); err == nil || onServer() != "both of them" {
+		t.Errorf("sent without the lock: %v %q", err, onServer())
+	}
+	vaultLock = lock
+	if err := send(one); err != nil {
 		t.Fatal(err)
 	}
 	// made public: nothing more is sent
 	run(root, "user", "capabilities", "nobody", "o", "-R", server)
 	write(one, "not to be sent")
-	if err := sync(one); err != errVaultPublic {
+	if err := send(one); err != errVaultPublic {
 		t.Errorf("public project: %v", err)
 	}
 	// never in the history

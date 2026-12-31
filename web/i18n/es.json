@@ -1045,5 +1045,18 @@
   "Publish this computer’s key": "Publicar la clave de este ordenador",
   "Keys published under your account": "Claves publicadas en su cuenta",
   "Remove": "Quitar",
-  "KeePass": "KeePass"
+  "KeePass": "KeePass",
+  "Changed on this computer and NOT sent. Syncing never sends a vault: only the button below does.": "Modificada en este ordenador y NO enviada. La sincronización nunca envía una caja fuerte: solo lo hace el botón de abajo.",
+  "Send my changes to the server…": "Enviar mis cambios al servidor…",
+  "Replace the vault on the server?": "¿Reemplazar la caja fuerte del servidor?",
+  "Project:": "Proyecto:",
+  "Everyone who may read this project gets your copy in place of the one there.": "Todas las personas que puedan leer este proyecto recibirán su copia en lugar de la que hay allí.",
+  "The server keeps no earlier copy: this cannot be undone.": "El servidor no guarda ninguna copia anterior: no se puede deshacer.",
+  "Save and close the vault in KeePassXC first.": "Guarde y cierre antes la caja fuerte en KeePassXC.",
+  "Replace the server’s vault": "Reemplazar la del servidor",
+  "The vault on the server is replaced and checked. The Hub’s lock was held meanwhile.": "La caja fuerte del servidor está reemplazada y comprobada. El bloqueo del Hub estuvo activo durante el envío.",
+  "The vault on the server is replaced and checked. This server gives no lock: if somebody else sent at the same moment, one change may be lost.": "La caja fuerte del servidor está reemplazada y comprobada. Este servidor no ofrece bloqueo: si otra persona envió en el mismo momento, puede perderse un cambio.",
+  "This changes the project’s shared password vault on the server.": "Esto modifica en el servidor la caja fuerte de contraseñas compartida del proyecto.",
+  "Everyone who may read this project is affected.": "Afecta a todas las personas que puedan leer este proyecto.",
+  "Change the server’s vault": "Modificar la del servidor"
 }

@@ -1045,5 +1045,18 @@
   "Publish this computer’s key": "Опубликовать ключ этого компьютера",
   "Keys published under your account": "Ключи, опубликованные в вашей учётной записи",
   "Remove": "Удалить",
-  "KeePass": "KeePass"
+  "KeePass": "KeePass",
+  "Changed on this computer and NOT sent. Syncing never sends a vault: only the button below does.": "Изменено на этом компьютере и НЕ отправлено. Синхронизация никогда не отправляет хранилище: это делает только кнопка ниже.",
+  "Send my changes to the server…": "Отправить мои изменения на сервер…",
+  "Replace the vault on the server?": "Заменить хранилище на сервере?",
+  "Project:": "Проект:",
+  "Everyone who may read this project gets your copy in place of the one there.": "Все, кто может читать этот проект, получат вашу копию вместо той, что там сейчас.",
+  "The server keeps no earlier copy: this cannot be undone.": "Сервер не хранит прежних копий: отменить это нельзя.",
+  "Save and close the vault in KeePassXC first.": "Сначала сохраните и закройте хранилище в KeePassXC.",
+  "Replace the server’s vault": "Заменить хранилище на сервере",
+  "The vault on the server is replaced and checked. The Hub’s lock was held meanwhile.": "Хранилище на сервере заменено и проверено. На время отправки действовала блокировка Хаба.",
+  "The vault on the server is replaced and checked. This server gives no lock: if somebody else sent at the same moment, one change may be lost.": "Хранилище на сервере заменено и проверено. Этот сервер не даёт блокировки: если кто-то отправил в тот же момент, одно из изменений может пропасть.",
+  "This changes the project’s shared password vault on the server.": "Это изменит на сервере общее хранилище паролей проекта.",
+  "Everyone who may read this project is affected.": "Это касается всех, кто может читать проект.",
+  "Change the server’s vault": "Изменить хранилище на сервере"
 }

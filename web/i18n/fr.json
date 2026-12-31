@@ -1045,5 +1045,18 @@
   "Publish this computer’s key": "Publier la clé de cet ordinateur",
   "Keys published under your account": "Clés publiées sous votre compte",
   "Remove": "Retirer",
-  "KeePass": "KeePass"
+  "KeePass": "KeePass",
+  "Changed on this computer and NOT sent. Syncing never sends a vault: only the button below does.": "Modifié sur cet ordinateur et NON envoyé. La synchronisation n’envoie jamais un coffre : seul le bouton ci-dessous le fait.",
+  "Send my changes to the server…": "Envoyer mes modifications au serveur…",
+  "Replace the vault on the server?": "Remplacer le coffre sur le serveur ?",
+  "Project:": "Projet :",
+  "Everyone who may read this project gets your copy in place of the one there.": "Toute personne pouvant lire ce projet recevra votre copie à la place de celle qui s’y trouve.",
+  "The server keeps no earlier copy: this cannot be undone.": "Le serveur ne garde aucune copie antérieure : c’est irréversible.",
+  "Save and close the vault in KeePassXC first.": "Enregistrez et fermez d’abord le coffre dans KeePassXC.",
+  "Replace the server’s vault": "Remplacer le coffre du serveur",
+  "The vault on the server is replaced and checked. The Hub’s lock was held meanwhile.": "Le coffre du serveur est remplacé et vérifié. Le verrou du Hub était pris pendant l’envoi.",
+  "The vault on the server is replaced and checked. This server gives no lock: if somebody else sent at the same moment, one change may be lost.": "Le coffre du serveur est remplacé et vérifié. Ce serveur ne fournit pas de verrou : si quelqu’un d’autre a envoyé au même moment, une modification peut être perdue.",
+  "This changes the project’s shared password vault on the server.": "Ceci modifie sur le serveur le coffre de mots de passe partagé du projet.",
+  "Everyone who may read this project is affected.": "Toute personne pouvant lire ce projet est concernée.",
+  "Change the server’s vault": "Modifier le coffre du serveur"
 }

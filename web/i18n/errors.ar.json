@@ -195,5 +195,8 @@
   "this device's private keys are in the system keyring, which cannot be reached now": "المفاتيح الخاصة لهذا الجهاز في حلقة مفاتيح النظام، ولا يمكن الوصول إليها الآن",
   "this device's private keys cannot be read from the system keyring: %w": "تعذّرت قراءة المفاتيح الخاصة لهذا الجهاز من حلقة مفاتيح النظام: %w",
   "the keys could not be kept in the system keyring: %w": "تعذّر حفظ المفاتيح في حلقة مفاتيح النظام: %w",
-  "an account has room for ten device keys: remove one first": "يتسع الحساب لعشرة مفاتيح أجهزة: أزل أحدها أولًا"
+  "an account has room for ten device keys: remove one first": "يتسع الحساب لعشرة مفاتيح أجهزة: أزل أحدها أولًا",
+  "there is no change of the vault to send": "لا يوجد تغيير في الخزنة لإرساله",
+  "the server does not hold what was sent: nothing is taken as sent. Check this computer's clock and try again": "لا يحتوي الخادم على ما أُرسل: لا يُعدّ شيء مُرسَلًا. تحقق من ساعة هذا الحاسوب وأعد المحاولة",
+  "the Hub gave no lock, so nothing was sent: try again": "لم يمنح الـHub قفلًا، لذا لم يُرسَل شيء: أعد المحاولة"
 }

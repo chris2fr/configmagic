@@ -49,6 +49,14 @@ The member holds the shared vault's password in their own vault (`AutoOpen` entr
 
 In the project they need the right to read (`o`) to get the file and Fossil's right `y` to send changes. None of Configmagic's roles give `y`, the administrator's included.
 
+## Changing the vault on a server
+
+A sync **never sends** a vault; it only receives one. A change made on a computer stays in the working copy (no Fossil store holds it) until the person presses **Send my changes to the server** and confirms, having read the project, the server, that everyone who reads the project gets this copy and that no earlier one is kept. The same is asked before the file screen changes `vault.kdbx` on a server.
+
+Sending: the Hub's lock is taken; the server's copy is read again (both changed: nothing is sent, merge first); the vault alone is sent, from a copy of the repository that otherwise matches the server; the server is read once more and must hold what was sent.
+
+**The lock** (`/api/vault/lock`, `/api/vault/unlock`) is one per project, for those who may change its files, in the Hub's memory, and ends after two minutes by itself. A server with no lock (plain Fossil, an older Hub) is sent to without one, and the person is told. It is agreed between Configmagic's apps: `fossil uv sync` by hand, or an upload on the file screen, does not ask for it. A Hub that refuses out-of-date copies itself would (the vault store below).
+
 ## Fossil is one carrier
 
 A vault is a file and needs no Fossil. Possible homes: a plain file (built, for one's own), a project's unversioned files (built), and later a vault store on the Hub over HTTPS, with its own member list and a refusal when the file changed since it was read. That last would spare the `y` right, the newest-wins overwrite and most of the guard.

@@ -777,7 +777,7 @@ const desktopCalls = {
   browser: (A, p) => A.OpenInBrowser(),
   fossilui: (A, p) => A.OpenFossilUI(p.group),
   remoteui: (A, p) => A.OpenRemoteUI(p.group),
-  vaultstate: (A, p) => A.VaultState(p.group), vaultadd: (A, p) => A.VaultAdd(p.group), vaultopen: (A, p) => A.VaultOpen(p.group), vaultmerged: (A, p) => A.VaultMerged(p.group),
+  vaultstate: (A, p) => A.VaultState(p.group), vaultadd: (A, p) => A.VaultAdd(p.group), vaultopen: (A, p) => A.VaultOpen(p.group), vaultmerged: (A, p) => A.VaultMerged(p.group), vaultsend: (A, p) => A.VaultSend(p.group),
   myvault: A => A.MyVault(), myvaultproject: A => A.MyVaultInProject(), myvaultfile: A => A.MyVaultInFile(), myvaultopen: A => A.MyVaultOpen(), myvaultforget: A => A.MyVaultForget(),
   mykeys: A => A.MyKeys(), keypublish: A => A.PublishDeviceKey(), keyremove: (A, p) => A.UnpublishKey(p.id),
   adminui: (A, p) => A.OpenAdminUI(p.group),
@@ -1949,7 +1949,19 @@ function vaultBox(group, again, always) {
     if (!v.keepass) row.append(btn(t('Get KeePassXC'), () => openURL('https://keepassxc.org/download/')));
     parts.push(row);
     if (v.path) parts.push(el('p', { class: 'muted' }, t('For an AutoOpen entry:') + ' ', el('code', {}, '{DB_DIR}/' + v.path.split(/[/\\]/).pop())));
-    if (v.has && v.changed && !v.conflict) parts.push(el('p', { class: 'muted' }, t('Changed here: Sync sends it to the server.')));
+    if (v.has && v.changed && !v.conflict) {
+      // nothing else sends it: the person is told what will happen, and says so
+      parts.push(el('p', { class: 'warn', role: 'status' }, t('Changed on this computer and NOT sent. Syncing never sends a vault: only the button below does.') + ' ' + v.at));
+      row.append(btn(t('Send my changes to the server…'), guard(async () => {
+        if (!await sure([t('Replace the vault on the server?'), '', t('Project:') + ' ' + group, t('Server:') + ' ' + v.at, '',
+          t('Everyone who may read this project gets your copy in place of the one there.'),
+          t('The server keeps no earlier copy: this cannot be undone.'),
+          t('Save and close the vault in KeePassXC first.')].join('\n'), t('Replace the server’s vault'))) return;
+        const r = await api('vaultsend', { group }, true);
+        toast(r.locked ? 'The vault on the server is replaced and checked. The Hub’s lock was held meanwhile.' : 'The vault on the server is replaced and checked. This server gives no lock: if somebody else sent at the same moment, one change may be lost.');
+        again();
+      }), { class: 'danger' }));
+    }
     box.replaceChildren(...parts);
     box.hidden = false;
   }).catch(e => { box.replaceChildren(el('p', { class: 'muted' }, trErr(e.message))); box.hidden = false; });
@@ -2023,6 +2035,8 @@ function uvView(a) {
   const two = bound || !window.hubCalls ? !!(mine.local && mine.remote && mine.group) : false;
   const ask = (where, what, body) => api('base', { group: mine.group, server: mine.server, body: { where, what, params: {}, body } }, true);
   const names = { local: t('This computer'), remote: t('Server') };
+  const vaultSure = async (name, where) => name.toLowerCase() !== 'vault.kdbx' || where !== 'remote' || sure([t('This changes the project’s shared password vault on the server.'), '',
+    t('Project:') + ' ' + (mine.group || mine.server), '', t('Everyone who may read this project is affected.'), t('The server keeps no earlier copy: this cannot be undone.')].join('\n'), t('Change the server’s vault'));
   let theirs = null;
   const list = el('ul', { class: 'history uvlist' }), said = el('p', { class: 'muted', role: 'status' });
   const again = () => { if (mine === base) drawBase(); };
@@ -2043,6 +2057,7 @@ function uvView(a) {
       if (!choice) return;
       if (choice === 'both') as = uvOther(name, from === 'local' ? '_local' : '_server', [...a.files, ...theirs]);
     }
+    if (!await vaultSure(as, to)) return;
     if (await run(to, 'uv/copy', { name, as })) { toast(to === 'local' ? t('Copied to this computer.') : t('Sent to the server.')); again(); }
   };
   const remove = async (name, x, y) => {
@@ -2053,7 +2068,7 @@ function uvView(a) {
       if (!choice) return;
       if (choice !== 'both') where = [choice];
     } else if (!await sure(t('Delete this file? It cannot be undone.') + ' ' + name, t('Delete'))) return;
-    for (const w of where) if (!await run(w, 'uv/delete', { name })) break;
+    for (const w of where) { if (!await vaultSure(name, w) || !await run(w, 'uv/delete', { name })) break; }
     again();
   };
   const row = (name, x, y) => {
@@ -2100,7 +2115,7 @@ function uvView(a) {
         if (!choice) return;
         if (choice === 'both') as = uvOther(as, '_2', [...a.files, { name: as }]);
       }
-      if (await run(here, 'uv/add', { name: as, data: await base64(file) })) again();
+      if (await vaultSure(as, here) && await run(here, 'uv/add', { name: as, data: await base64(file) })) again();
     });
     out.push(el('div', { class: 'row' }, btn(t('Add a file…'), () => pick.click(), { class: 'primary' }), pick));
   }

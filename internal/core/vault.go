@@ -39,6 +39,7 @@ type Vault struct {
 	KeePass  bool   `json:"keepass"`        // KeePassXC is installed
 	Server   bool   `json:"server"`         // the project has a server
 	Path     string `json:"path,omitempty"` // the working copy
+	At       string `json:"at,omitempty"`   // the server's host, for saying where a send goes
 }
 
 type vaultMemo struct {
@@ -182,6 +183,9 @@ func VaultState(dir string) (Vault, error) {
 	remote, _ := RunFossil(dir, "remote")
 	v := Vault{Has: local != "", KeePass: keePassXC() != "", Server: isWebRemote(remote)}
 	v.Changed = v.Has && v.Server && editedHere(dir, local, m)
+	if u, err := url.Parse(strings.TrimSpace(remote)); err == nil && v.Server {
+		v.At = u.Host
+	}
 	if m.Conflict != "" {
 		v.Conflict = vaultTheirs(dir)
 	}
@@ -196,8 +200,8 @@ func isWebRemote(remote string) bool {
 	return strings.HasPrefix(remote, "http://") || strings.HasPrefix(remote, "https://")
 }
 
-// workingCopy brings the working copy and what the project holds together, on this computer:
-// whichever changed is taken by the other.
+// workingCopy returns the working copy, brought up to date when the change came from the server.
+// Changes made here stay in that file: only VaultSend puts them where a sync would take them.
 func workingCopy(dir string) (string, error) {
 	local, held, m, err := vaultSides(dir)
 	if err != nil {
@@ -217,11 +221,7 @@ func workingCopy(dir string) (string, error) {
 			return "", err
 		}
 	}
-	if local != held {
-		if _, err := RunFossil(dir, "uv", "add", file, "--as", VaultName); err != nil {
-			return "", err
-		}
-	} else if sumOf(file) != held {
+	if local == held && sumOf(file) != held {
 		if _, err := exportVault(dir, "", file); err != nil {
 			return "", err
 		}
@@ -267,11 +267,8 @@ func VaultAdd(dir, from string) error {
 	if err := os.WriteFile(vaultFile(dir), b, 0o600); err != nil {
 		return err
 	}
-	if err := writeMemo(dir, vaultMemo{}); err != nil {
-		return err
-	}
-	_, err = RunFossil(dir, "uv", "add", vaultFile(dir), "--as", VaultName)
-	return err
+	// not put among the project's files: that would let any sync send it. VaultSend does.
+	return writeMemo(dir, vaultMemo{})
 }
 
 // shownToAnyone is whether the server lists the project's unversioned files to somebody who has
@@ -303,12 +300,12 @@ func shownToAnyone(remote string) bool {
 	return false
 }
 
-// serverVault writes the server's vault to out, and says whether it has one. Fossil cannot
-// fetch one unversioned file: a throwaway copy of the repository is made to match the server.
-func serverVault(dir, remote, out string) (bool, error) {
+// serverCopy makes, in tmp, a copy of the repository whose unversioned files are those of the
+// server (Fossil cannot fetch one alone), and returns its path.
+func serverCopy(dir, remote, tmp string) (string, error) {
 	info, err := RunFossil(dir, "info")
 	if err != nil {
-		return false, err
+		return "", err
 	}
 	repo := ""
 	for _, l := range splitLines(info) {
@@ -317,105 +314,191 @@ func serverVault(dir, remote, out string) (bool, error) {
 		}
 	}
 	if repo == "" {
-		return false, errors.New("this project's repository was not found")
+		return "", errors.New("this project's repository was not found")
 	}
+	b, err := os.ReadFile(repo)
+	if err != nil {
+		return "", err
+	}
+	cp := filepath.Join(tmp, "copy.fossil")
+	if err := os.WriteFile(cp, b, 0o600); err != nil {
+		return "", err
+	}
+	said, err := uvWith(tmp, remote, "revert", cp)
+	if err != nil || strings.Contains(strings.ToLower(said), "not authorized") {
+		return "", errors.New("the server's copy of the vault could not be read, so nothing was sent: check the sign-in and try again")
+	}
+	return cp, nil
+}
+
+// uvWith runs "fossil uv <verb>" between the repository file repo and the server.
+func uvWith(tmp, remote, verb, repo string) (string, error) {
+	if route, ok := routeFor(remote); ok {
+		return route.withProxy(func(eff string) (string, error) {
+			return RunFossil(tmp, "uv", verb, eff, "-R", repo)
+		})
+	}
+	return RunFossil(tmp, "uv", verb, "-R", repo)
+}
+
+// serverVault writes the server's vault to out, and says whether it has one.
+func serverVault(dir, remote, out string) (bool, error) {
 	tmp, err := os.MkdirTemp("", "configmagic-vault-")
 	if err != nil {
 		return false, err
 	}
 	defer os.RemoveAll(tmp)
-	cp := filepath.Join(tmp, "copy.fossil")
-	b, err := os.ReadFile(repo)
+	cp, err := serverCopy(dir, remote, tmp)
 	if err != nil {
 		return false, err
-	}
-	if err := os.WriteFile(cp, b, 0o600); err != nil {
-		return false, err
-	}
-	var said string
-	if route, ok := routeFor(remote); ok {
-		said, err = route.withProxy(func(eff string) (string, error) {
-			return RunFossil(tmp, "uv", "revert", eff, "-R", cp)
-		})
-	} else {
-		said, err = RunFossil(tmp, "uv", "revert", "-R", cp)
-	}
-	if err != nil || strings.Contains(strings.ToLower(said), "not authorized") {
-		return false, errors.New("the server's copy of the vault could not be read, so nothing was sent: check the sign-in and try again")
 	}
 	return exportVault(tmp, cp, out)
 }
 
-// vaultBeforeSync stops an exchange of unversioned files that would lose somebody's passwords:
-// Fossil keeps the newer of two copies and forgets the other. A project with no vault here has
-// nothing to guard.
-func vaultBeforeSync(dir string) error {
-	local, held, m, err := vaultSides(dir)
-	if err != nil || local == "" {
-		return err
-	}
-	remote, _ := RunFossil(dir, "remote")
-	if !isWebRemote(remote) {
-		return nil
-	}
-	if m.Conflict != "" {
-		return errVaultConflict
-	}
-	if shownToAnyone(remote) {
-		return errVaultPublic
-	}
+// vaultConflicts compares what was changed here with what the server holds now. When both
+// changed, the server's copy is set beside the working one and errVaultConflict is returned.
+// It returns the server's content, "" for none.
+func vaultConflicts(dir, remote, local string, m vaultMemo) (string, error) {
 	theirs := vaultTheirs(dir)
 	has, err := serverVault(dir, remote, theirs)
 	if err != nil {
-		return err
+		return "", err
 	}
 	server := ""
 	if has {
 		server = sumOf(theirs)
 	}
-	edited := editedHere(dir, local, m)
-	if edited && server != "" && server != m.Base && server != local {
-		m.Conflict, m.Before = server, sumOf(vaultFile(dir))
-		if err := writeMemo(dir, m); err != nil {
-			return err
-		}
-		// the working copy must be there to merge into
-		if m.Before == "" {
-			if _, err := exportVault(dir, "", vaultFile(dir)); err != nil {
-				return err
-			}
-			m.Before = sumOf(vaultFile(dir))
-			if err := writeMemo(dir, m); err != nil {
-				return err
-			}
-		}
-		return errVaultConflict
+	if server == "" || server == m.Base || server == local {
+		_ = os.Remove(theirs)
+		return server, nil
 	}
-	_ = os.Remove(theirs)
-	// changed here only: put it in the project anew, so that it is the newer one
-	if edited && local != server {
-		if sumOf(vaultFile(dir)) != local {
-			if _, err := exportVault(dir, "", vaultFile(dir)); err != nil {
-				return err
-			}
+	m.Conflict, m.Before = server, sumOf(vaultFile(dir))
+	// the working copy must be there to merge into
+	if m.Before == "" {
+		if _, err := exportVault(dir, "", vaultFile(dir)); err != nil {
+			return "", err
 		}
-		if _, err := RunFossil(dir, "uv", "add", vaultFile(dir), "--as", VaultName); err != nil {
-			return err
-		}
-	} else if local != held {
-		return errors.New("the vault changed while it was being read: try again")
+		m.Before = sumOf(vaultFile(dir))
 	}
-	return nil
+	if err := writeMemo(dir, m); err != nil {
+		return "", err
+	}
+	return "", errVaultConflict
+}
+
+// vaultPlan is what an exchange of unversioned files may do to the vault.
+type vaultPlan struct {
+	unsent bool   // changed here: the working copy is left as it is
+	file   string // the working copy's content before the exchange
+}
+
+// vaultBeforeSync stops an exchange of unversioned files that would lose somebody's passwords.
+// An exchange never sends the vault: it receives it, unless it was also changed here.
+func vaultBeforeSync(dir string) (vaultPlan, error) {
+	plan := vaultPlan{file: sumOf(vaultFile(dir))}
+	local, _, m, err := vaultSides(dir)
+	if err != nil || local == "" {
+		return plan, err
+	}
+	remote, _ := RunFossil(dir, "remote")
+	if !isWebRemote(remote) {
+		return plan, nil
+	}
+	if m.Conflict != "" {
+		return plan, errVaultConflict
+	}
+	if !editedHere(dir, local, m) {
+		return plan, nil
+	}
+	if _, err := vaultConflicts(dir, remote, local, m); err != nil {
+		return plan, err
+	}
+	plan.unsent = true
+	return plan, nil
 }
 
 // vaultAfterSync records what both sides now hold and brings the working copy up to date.
-func vaultAfterSync(dir string) error {
+func vaultAfterSync(dir string, plan vaultPlan) error {
 	file := vaultFile(dir)
+	// saved in KeePassXC while the exchange ran: not written over
+	if plan.unsent || sumOf(file) != plan.file {
+		return nil
+	}
 	has, err := exportVault(dir, "", file)
 	if err != nil || !has {
 		return err
 	}
 	return writeMemo(dir, vaultMemo{Base: sumOf(file)})
+}
+
+// VaultSend replaces the server's vault with the one changed here. It is the only thing that
+// does, and only when the person asks for it. On a Configmagic Hub the Hub's lock is held
+// meanwhile; locked says whether it was.
+func VaultSend(dir string) (locked bool, err error) {
+	local, _, m, err := vaultSides(dir)
+	if err != nil {
+		return false, err
+	}
+	remote, _ := RunFossil(dir, "remote")
+	if local == "" || !isWebRemote(remote) || !editedHere(dir, local, m) || sumOf(vaultFile(dir)) != local {
+		return false, errors.New("there is no change of the vault to send")
+	}
+	if m.Conflict != "" {
+		return false, errVaultConflict
+	}
+	if shownToAnyone(remote) {
+		return false, errVaultPublic
+	}
+	release, locked, err := vaultLock(remote)
+	if err != nil {
+		return false, err
+	}
+	defer release()
+	server, err := vaultConflicts(dir, remote, local, m)
+	if err != nil {
+		return locked, err
+	}
+	tmp, err := os.MkdirTemp("", "configmagic-vault-")
+	if err != nil {
+		return locked, err
+	}
+	defer os.RemoveAll(tmp)
+	// exactly the content that was looked at, whatever KeePassXC saves meanwhile
+	content, err := os.ReadFile(vaultFile(dir))
+	if err != nil {
+		return locked, err
+	}
+	sending := filepath.Join(tmp, VaultName)
+	if err := os.WriteFile(sending, content, 0o600); err != nil {
+		return locked, err
+	}
+	sum := sumOf(sending)
+	if server != sum {
+		// from a copy that otherwise matches the server, so nothing else is sent with it
+		cp, err := serverCopy(dir, remote, tmp)
+		if err != nil {
+			return locked, err
+		}
+		if _, err := RunFossil(tmp, "uv", "add", sending, "--as", VaultName, "-R", cp); err != nil {
+			return locked, err
+		}
+		said, err := uvWith(tmp, remote, "sync", cp)
+		if low := strings.ToLower(said); strings.Contains(low, "not authorized") || strings.Contains(low, "unable to push unversioned content") {
+			return locked, errors.New("the server did not allow it: exchanging downloads needs Fossil's right y to send")
+		}
+		if err != nil {
+			return locked, errors.New(maskURL(err.Error()))
+		}
+		check := filepath.Join(tmp, "check.kdbx")
+		if has, err := serverVault(dir, remote, check); err != nil || !has || sumOf(check) != sum {
+			return locked, errors.New("the server does not hold what was sent: nothing is taken as sent. Check this computer's clock and try again")
+		}
+	}
+	// dated long ago, so that a later exchange can only take the server's copy, never send this one
+	if _, err := RunFossil(dir, "uv", "add", sending, "--as", VaultName, "--mtime", "1971-01-01 00:00:00"); err != nil {
+		return locked, err
+	}
+	return locked, writeMemo(dir, vaultMemo{Base: sum})
 }
 
 // VaultMerged is the person saying the server's copy is now in the working one.

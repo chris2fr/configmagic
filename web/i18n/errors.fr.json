@@ -195,5 +195,8 @@
   "this device's private keys are in the system keyring, which cannot be reached now": "les clés privées de cet appareil sont dans le trousseau système, inaccessible pour le moment",
   "this device's private keys cannot be read from the system keyring: %w": "impossible de lire les clés privées de cet appareil dans le trousseau système : %w",
   "the keys could not be kept in the system keyring: %w": "les clés n’ont pas pu être gardées dans le trousseau système : %w",
-  "an account has room for ten device keys: remove one first": "un compte a place pour dix clés d’appareil : retirez-en une d’abord"
+  "an account has room for ten device keys: remove one first": "un compte a place pour dix clés d’appareil : retirez-en une d’abord",
+  "there is no change of the vault to send": "il n’y a aucune modification du coffre à envoyer",
+  "the server does not hold what was sent: nothing is taken as sent. Check this computer's clock and try again": "le serveur ne contient pas ce qui a été envoyé : rien n’est considéré comme envoyé. Vérifiez l’horloge de cet ordinateur et réessayez",
+  "the Hub gave no lock, so nothing was sent: try again": "le Hub n’a pas donné de verrou, rien n’a été envoyé : réessayez"
 }

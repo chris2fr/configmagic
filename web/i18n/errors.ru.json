@@ -195,5 +195,8 @@
   "this device's private keys are in the system keyring, which cannot be reached now": "закрытые ключи этого устройства в системной связке ключей, которая сейчас недоступна",
   "this device's private keys cannot be read from the system keyring: %w": "не удаётся прочитать закрытые ключи этого устройства из системной связки ключей: %w",
   "the keys could not be kept in the system keyring: %w": "не удалось сохранить ключи в системной связке ключей: %w",
-  "an account has room for ten device keys: remove one first": "в учётной записи помещается десять ключей устройств: сначала удалите один"
+  "an account has room for ten device keys: remove one first": "в учётной записи помещается десять ключей устройств: сначала удалите один",
+  "there is no change of the vault to send": "нет изменений хранилища для отправки",
+  "the server does not hold what was sent: nothing is taken as sent. Check this computer's clock and try again": "на сервере нет того, что было отправлено: отправленным ничего не считается. Проверьте часы компьютера и повторите",
+  "the Hub gave no lock, so nothing was sent: try again": "Хаб не выдал блокировку, поэтому ничего не отправлено: повторите"
 }

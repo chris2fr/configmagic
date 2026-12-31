@@ -87,6 +87,8 @@ var adminOps = map[string]struct {
 	"me":             {"/api/me/settings", false, nil},
 	"me-set":         {"/api/me/settings", true, []string{"name", "value"}},
 	"keys":           {"/api/me/keys", false, nil},
+	"vault-lock":     {"/api/vault/lock", true, []string{"project"}},
+	"vault-unlock":   {"/api/vault/unlock", true, []string{"project", "id"}},
 	"keys-add":       {"/api/me/keys", true, []string{"name", "recipient", "signer"}},
 	"keys-remove":    {"/api/me/keys/remove", true, []string{"id"}},
 	"token-new":      {"/api/tokens/new", true, []string{"label", "days"}},

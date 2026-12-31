@@ -46,3 +46,16 @@ func (a *App) VaultMerged(group string) (text, error) {
 	}
 	return text{"ok": true}, core.VaultMerged(d)
 }
+
+// VaultSend replaces the server's vault with the one changed here: asked for by the person.
+func (a *App) VaultSend(group string) (map[string]bool, error) {
+	d, err := core.GroupDir(group)
+	if err != nil {
+		return nil, err
+	}
+	locked, err := core.VaultSend(d)
+	if err != nil {
+		return nil, err
+	}
+	return map[string]bool{"ok": true, "locked": locked}, nil
+}

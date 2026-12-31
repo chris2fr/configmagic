@@ -1045,5 +1045,18 @@
   "Publish this computer’s key": "انشر مفتاح هذا الحاسوب",
   "Keys published under your account": "المفاتيح المنشورة باسم حسابك",
   "Remove": "إزالة",
-  "KeePass": "KeePass"
+  "KeePass": "KeePass",
+  "Changed on this computer and NOT sent. Syncing never sends a vault: only the button below does.": "عُدّلت على هذا الحاسوب ولم تُرسَل. المزامنة لا ترسل الخزنة أبدًا: الزر أدناه وحده يفعل ذلك.",
+  "Send my changes to the server…": "أرسل تغييراتي إلى الخادم…",
+  "Replace the vault on the server?": "هل تريد استبدال الخزنة على الخادم؟",
+  "Project:": "المشروع:",
+  "Everyone who may read this project gets your copy in place of the one there.": "كل من يستطيع قراءة هذا المشروع سيحصل على نسختك بدل النسخة الموجودة هناك.",
+  "The server keeps no earlier copy: this cannot be undone.": "لا يحتفظ الخادم بأي نسخة سابقة: لا يمكن التراجع عن ذلك.",
+  "Save and close the vault in KeePassXC first.": "احفظ الخزنة وأغلقها في KeePassXC أولًا.",
+  "Replace the server’s vault": "استبدل خزنة الخادم",
+  "The vault on the server is replaced and checked. The Hub’s lock was held meanwhile.": "استُبدلت خزنة الخادم وجرى التحقق منها. وكان قفل الـHub محجوزًا أثناء ذلك.",
+  "The vault on the server is replaced and checked. This server gives no lock: if somebody else sent at the same moment, one change may be lost.": "استُبدلت خزنة الخادم وجرى التحقق منها. هذا الخادم لا يوفّر قفلًا: إذا أرسل شخص آخر في اللحظة نفسها فقد يضيع أحد التغييرين.",
+  "This changes the project’s shared password vault on the server.": "هذا يغيّر خزنة كلمات المرور المشتركة للمشروع على الخادم.",
+  "Everyone who may read this project is affected.": "يتأثر بذلك كل من يستطيع قراءة هذا المشروع.",
+  "Change the server’s vault": "غيّر خزنة الخادم"
 }

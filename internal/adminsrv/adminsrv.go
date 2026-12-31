@@ -69,6 +69,8 @@ type Config struct {
 type Server struct {
 	cfg Config
 
+	vaultLocks vaultLocks
+
 	mu       sync.Mutex
 	hostMu   sync.Mutex // one rewrite of the host list at a time
 	cache    map[string]cachedUsers
@@ -470,6 +472,7 @@ func (s *Server) Handler() http.Handler {
 	s.tokenRoutes(mux)
 	s.userSettingsRoutes(mux)
 	s.userKeysRoutes(mux)
+	s.vaultLockRoutes(mux)
 	s.adminRoutes(mux)
 	s.authCheckRoute(mux)
 	s.keyRoutes(mux)
