@@ -1100,5 +1100,9 @@
   "Replace this vault with a file you choose? The present one is set aside, not deleted.": "¿Reemplazar esta caja fuerte por un archivo que elija? La actual se aparta, no se borra.",
   "Your own passwords, in a KeePass file with a password only you know.": "Sus contraseñas, en un archivo KeePass con una contraseña que solo usted conoce.",
   "Encrypt “me” on this computer": "Cifrar «me» en este equipo",
-  "Its key is kept in this computer’s keychain. Keep a copy of the key, shown by: configmagic my-key": "Su clave se guarda en el llavero de este equipo. Conserve una copia, que se muestra con: configmagic my-key"
+  "Its key is kept in this computer’s keychain. Keep a copy of the key, shown by: configmagic my-key": "Su clave se guarda en el llavero de este equipo. Conserve una copia, que se muestra con: configmagic my-key",
+  "Groups": "Grupos",
+  "All": "Todos",
+  "No group": "Sin grupo",
+  "Recycle bin": "Papelera"
 }
