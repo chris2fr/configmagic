@@ -70,10 +70,11 @@ case $os in
 MINGW* | MSYS*)
   # Fossil's own makefile for MinGW; OpenSSL and zlib are always linked in
   # MSYS2 names its resource compiler plain "windres", without the target in front
-  sed -i -e 's/-DSQLITE_THREADSAFE=0/-DSQLITE_THREADSAFE=1/' -e 's/\$(PREFIX)windres/windres/' win/Makefile.mingw
+  sed -i -e 's/-DSQLITE_THREADSAFE=0/-DSQLITE_THREADSAFE=1/' -e 's/\$(PREFIX)windres/windres/' \
+    -e 's/-lgdi32 -lcrypt32/-lgdi32 -lcrypt32 -lbcrypt/' win/Makefile.mingw
   LIB=-static make -f win/Makefile.mingw -j"$jobs" X64=1 PREFIX=x86_64-w64-mingw32- \
     TCCEXE=gcc AR=ar RANLIB=ranlib \
-    USE_SEE=1 FOSSIL_ENABLE_SSL=1 \
+    USE_SEE=1 SQLITE3_ORIGIN=1 FOSSIL_ENABLE_SSL=1 \
     OPENSSLINCDIR=/mingw64/include OPENSSLLIBDIR=/mingw64/lib \
     "SEE_FLAGS.1=-DSQLITE_HAS_CODEC -DSQLITE_SHELL_DBKEY_PROC=fossil_key $flags -DSQLITE_TEMP_STORE=2" >/dev/null
   cp fossil.exe "$out"
