@@ -21,7 +21,7 @@
   "message": "Forum"
  },
  "files": {
-  "message": "Files"
+  "message": "Code"
  },
  "history": {
   "message": "History"
@@ -33,7 +33,7 @@
   "message": "Tags"
  },
   "downloads": {
-    "message": "Unversioned files"
+    "message": "Downloads"
   },
  "chat": {
   "message": "Chat"

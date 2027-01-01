@@ -969,8 +969,7 @@
   "Automatic colour": "لون تلقائي",
   "Logo (SVG, PNG, JPEG, WebP, GIF)": "الشعار (SVG أو PNG أو JPEG أو WebP أو GIF)",
   "Remove the logo": "إزالة الشعار",
-  "Unversioned files": "ملفات بلا إصدارات",
-  "Hub Unversioned files": "ملفات Hub بلا إصدارات",
+  "Hub Downloads": "التنزيلات (Hub)",
   "A file of that name is already there": "يوجد ملف بهذا الاسم",
   "Add a file…": "إضافة ملف…",
   "Chosen file:": "الملف المختار:",
@@ -1104,5 +1103,6 @@
   "Groups": "المجموعات",
   "All": "الكل",
   "No group": "بلا مجموعة",
-  "Recycle bin": "سلة المحذوفات"
+  "Recycle bin": "سلة المحذوفات",
+  "Code": "الشيفرة"
 }

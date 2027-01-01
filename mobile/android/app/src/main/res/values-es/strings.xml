@@ -51,7 +51,7 @@
     <string name="status">Estado</string>
     <string name="type">Tipo</string>
     <string name="description">Descripción</string>
-    <string name="files">Archivos</string>
+    <string name="files">Código</string>
     <string name="save_copy">Guardar una copia</string>
     <string name="no_viewer">Ninguna aplicación de este teléfono abre este tipo de archivo: puede guardarlo.</string>
     <string name="file_saved">Guardado.</string>
@@ -230,7 +230,7 @@
     <string name="update_unreachable">No se pudo conectar con GitHub.</string>
     <string name="update_otherkey">La versión nueva está firmada con otra clave, así que Android no puede instalarla encima de esta. Desinstale Configmagic e instale la nueva desde la página de la versión. Tendrá que volver a iniciar sesión.</string>
     <string name="update_page">Abrir la página de la versión</string>
-    <string name="downloads">Archivos sin versión</string>
+    <string name="downloads">Descargas</string>
     <string name="download_add">Añadir un archivo</string>
     <string name="download_delete">Eliminar el archivo</string>
     <string name="download_replace">Ya hay un archivo con ese nombre. ¿Sustituirlo?</string>

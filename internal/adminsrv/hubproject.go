@@ -359,7 +359,7 @@ func (s *Server) hubOwnPage(view string) http.HandlerFunc {
 		// the same frame as the Hub's other pages, around the app's view
 		lang := pagestyle.LangFor(w, r)
 		style, top := pagestyle.Frame(r, lang, map[string]string{"wiki": "Hub Wiki", "tickets": "Hub Tickets", "forum": "Hub Forum",
-			"chat": "Hub Chat", "uv": "Hub Unversioned files", "files": "Hub Files", "history": "Hub History", "branches": "Hub Branches", "tags": "Hub Tags"}[view], pagestyle.Account{Email: email, SignIn: "/?signin=1"})
+			"chat": "Hub Chat", "uv": "Hub Downloads", "files": "Hub Code", "history": "Hub History", "branches": "Hub Branches", "tags": "Hub Tags"}[view], pagestyle.Account{Email: email, SignIn: "/?signin=1"})
 		bar := top + `<div id="cm-hubbar" translate="no">` + s.hubMenu("/hub/"+view, email, lang) + `</div>`
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")

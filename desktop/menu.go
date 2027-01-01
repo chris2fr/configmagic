@@ -78,7 +78,7 @@ func (a *App) menu(lang string) *menu.Menu {
 
 	v := m.AddSubmenu(tr("View"))
 	g := v.AddSubmenu(tr("Go to"))
-	for _, x := range [][2]string{{tr("Home"), "v-home"}, {tr("Tickets"), "v-tickets"}, {tr("Wiki"), "v-wiki"}, {tr("Forum"), "v-forum"}, {tr("Files"), "v-files"}, {tr("History"), "v-history"}} {
+	for _, x := range [][2]string{{tr("Home"), "v-home"}, {tr("Tickets"), "v-tickets"}, {tr("Wiki"), "v-wiki"}, {tr("Forum"), "v-forum"}, {tr("Code"), "v-files"}, {tr("History"), "v-history"}} {
 		g.AddText(x[0], nil, send(x[1]))
 	}
 	w := v.AddSubmenu(tr("Window"))

@@ -51,7 +51,7 @@
     <string name="status">الحالة</string>
     <string name="type">النوع</string>
     <string name="description">الوصف</string>
-    <string name="files">الملفات</string>
+    <string name="files">الشيفرة</string>
     <string name="save_copy">حفظ نسخة</string>
     <string name="no_viewer">لا يوجد تطبيق على هذا الهاتف يفتح هذا النوع من الملفات: يمكنك حفظه.</string>
     <string name="file_saved">تم الحفظ.</string>
@@ -230,7 +230,7 @@
     <string name="update_unreachable">تعذّر الوصول إلى GitHub.</string>
     <string name="update_otherkey">الإصدار الجديد موقَّع بمفتاح آخر، فلا يستطيع Android تثبيته فوق هذا. ألغِ تثبيت Configmagic ثم ثبّت الإصدار الجديد من صفحة الإصدار. سيلزمك تسجيل الدخول من جديد.</string>
     <string name="update_page">فتح صفحة الإصدار</string>
-    <string name="downloads">ملفات بلا إصدارات</string>
+    <string name="downloads">التنزيلات</string>
     <string name="download_add">إضافة ملف</string>
     <string name="download_delete">حذف الملف</string>
     <string name="download_replace">يوجد ملف بهذا الاسم. هل تريد استبداله؟</string>

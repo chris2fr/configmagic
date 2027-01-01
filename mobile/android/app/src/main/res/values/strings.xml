@@ -51,7 +51,7 @@
     <string name="status">Status</string>
     <string name="type">Type</string>
     <string name="description">Description</string>
-    <string name="files">Files</string>
+    <string name="files">Code</string>
     <string name="save_copy">Save a copy</string>
     <string name="no_viewer">No app on this phone opens this kind of file: you can save it.</string>
     <string name="file_saved">Saved.</string>
@@ -230,7 +230,7 @@
     <string name="update_unreachable">GitHub could not be reached.</string>
     <string name="update_otherkey">The new version is signed with another key, so Android cannot install it over this one. Uninstall Configmagic, then install the new version from the release page. You will have to sign in again.</string>
     <string name="update_page">Open the release page</string>
-    <string name="downloads">Unversioned files</string>
+    <string name="downloads">Downloads</string>
     <string name="download_add">Add a file</string>
     <string name="download_delete">Delete the file</string>
     <string name="download_replace">There is already a file of this name. Replace it?</string>

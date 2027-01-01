@@ -51,7 +51,7 @@
     <string name="status">Состояние</string>
     <string name="type">Тип</string>
     <string name="description">Описание</string>
-    <string name="files">Файлы</string>
+    <string name="files">Код</string>
     <string name="save_copy">Сохранить копию</string>
     <string name="no_viewer">Ни одно приложение на телефоне не открывает такой файл: его можно сохранить.</string>
     <string name="file_saved">Сохранено.</string>
@@ -230,7 +230,7 @@
     <string name="update_unreachable">GitHub недоступен.</string>
     <string name="update_otherkey">Новая версия подписана другим ключом, поэтому Android не может установить её поверх этой. Удалите Configmagic, затем установите новую версию со страницы выпуска. Потребуется войти заново.</string>
     <string name="update_page">Открыть страницу выпуска</string>
-    <string name="downloads">Файлы без версий</string>
+    <string name="downloads">Загрузки</string>
     <string name="download_add">Добавить файл</string>
     <string name="download_delete">Удалить файл</string>
     <string name="download_replace">Файл с таким именем уже есть. Заменить его?</string>

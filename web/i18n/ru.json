@@ -969,8 +969,7 @@
   "Automatic colour": "Автоматический цвет",
   "Logo (SVG, PNG, JPEG, WebP, GIF)": "Логотип (SVG, PNG, JPEG, WebP, GIF)",
   "Remove the logo": "Убрать логотип",
-  "Unversioned files": "Файлы без версий",
-  "Hub Unversioned files": "Файлы Hub без версий",
+  "Hub Downloads": "Загрузки (Hub)",
   "A file of that name is already there": "Файл с таким именем уже есть",
   "Add a file…": "Добавить файл…",
   "Chosen file:": "Выбранный файл:",
@@ -1104,5 +1103,6 @@
   "Groups": "Группы",
   "All": "Все",
   "No group": "Без группы",
-  "Recycle bin": "Корзина"
+  "Recycle bin": "Корзина",
+  "Code": "Код"
 }

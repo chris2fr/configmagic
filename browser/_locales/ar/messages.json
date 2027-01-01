@@ -21,7 +21,7 @@
   "message": "المنتدى"
  },
  "files": {
-  "message": "الملفات"
+  "message": "الشيفرة"
  },
  "history": {
   "message": "السجل"
@@ -33,7 +33,7 @@
   "message": "الوسوم"
  },
   "downloads": {
-    "message": "ملفات بلا إصدارات"
+    "message": "التنزيلات"
   },
  "chat": {
   "message": "الدردشة"

@@ -969,8 +969,7 @@
   "Automatic colour": "Couleur automatique",
   "Logo (SVG, PNG, JPEG, WebP, GIF)": "Logo (SVG, PNG, JPEG, WebP, GIF)",
   "Remove the logo": "Retirer le logo",
-  "Unversioned files": "Fichiers non versionnés",
-  "Hub Unversioned files": "Fichiers non versionnés du Hub",
+  "Hub Downloads": "Téléchargements (Hub)",
   "A file of that name is already there": "Un fichier de ce nom existe déjà",
   "Add a file…": "Ajouter un fichier…",
   "Chosen file:": "Fichier choisi :",
@@ -1104,5 +1103,6 @@
   "Groups": "Groupes",
   "All": "Tous",
   "No group": "Sans groupe",
-  "Recycle bin": "Corbeille"
+  "Recycle bin": "Corbeille",
+  "Code": "Code"
 }

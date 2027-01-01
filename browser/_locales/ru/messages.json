@@ -21,7 +21,7 @@
   "message": "Форум"
  },
  "files": {
-  "message": "Файлы"
+  "message": "Код"
  },
  "history": {
   "message": "История"
@@ -33,7 +33,7 @@
   "message": "Метки"
  },
   "downloads": {
-    "message": "Файлы без версий"
+    "message": "Загрузки"
   },
  "chat": {
   "message": "Чат"
