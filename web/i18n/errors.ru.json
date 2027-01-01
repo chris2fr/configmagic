@@ -222,5 +222,6 @@
   "the vault could not be stored in the encrypted repository": "хранилище не удалось сохранить в зашифрованном репозитории",
   "only a folder of this computer can be opened from a link": "по ссылке можно открыть только папку этого компьютера",
   "too large for Code (%d MB at most): %s. Leave it out, or put it in Downloads": "слишком велико для «Кода» (не более %s МБ): %s. Не добавляйте это или поместите в «Загрузки»",
-  "the file sizes for Code must be from 1 to 1000 MB, the confirmation not above the refusal": "размеры файлов для «Кода» — от 1 до 1000 МБ, порог подтверждения не выше порога отказа"
+  "the file sizes for Code must be from 1 to 1000 MB, the confirmation not above the refusal": "размеры файлов для «Кода» — от 1 до 1000 МБ, порог подтверждения не выше порога отказа",
+  "the socket's folder %s may be written by everyone: another account could answer in the server's place": "в папку сокета %s может писать кто угодно: другая учётная запись могла бы отвечать вместо сервера"
 }

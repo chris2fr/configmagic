@@ -43,13 +43,19 @@ func (a *AdminService) Run(ctx context.Context) error {
 	if err := s.SyncHostList(); err != nil {
 		fmt.Fprintln(a.errOut, "serve-admin: could not write the host list:", err)
 	}
-	ln, err := net.Listen("tcp", a.listen)
+	ln, err := listenOn(a.listen)
 	if err != nil {
 		return err
 	}
-	fmt.Fprintln(a.out, "configmagic admin on http://"+a.listen)
+	handler := s.Handler()
+	if isSocketAddr(a.listen) {
+		handler = fromSocket(handler)
+		fmt.Fprintln(a.out, "configmagic admin on "+a.listen)
+	} else {
+		fmt.Fprintln(a.out, "configmagic admin on http://"+a.listen)
+	}
 	a.Started <- ln.Addr().String()
-	return serveHTTP(ctx, ln, s.Handler())
+	return serveHTTP(ctx, ln, handler)
 }
 
 // serveHTTP serves h on ln until ctx is cancelled, then finishes the requests in progress
@@ -96,7 +102,7 @@ func adminFlags(prog string, args []string, errOut io.Writer, extra func(*flag.F
 	requests := fs.String("requests-dir", "", "folder of access requests (JSON files left by the request page) that project administrators accept or refuse")
 	audit := fs.String("audit", "", "file where every change is logged")
 	logout := fs.String("skin-sso-logout", "", "sign-out address of the projects' sign-in proxy, used by applied skins")
-	listen := fs.String("listen", "127.0.0.1:8099", "address; keep it on 127.0.0.1")
+	listen := fs.String("listen", "127.0.0.1:8099", "address, on 127.0.0.1, or unix:/path of a socket that the proxy alone may use")
 	header := fs.String("user-header", "X-Forwarded-Email", "header the proxy sets with the signed-in e-mail")
 	subHeader := fs.String("subject-header", "", "header the proxy sets with the person's \"sub\"; only if the proxy sets or removes it on every request")
 	var proxies multiFlag
@@ -330,7 +336,7 @@ func adminFlags(prog string, args []string, errOut io.Writer, extra func(*flag.F
 	if err != nil {
 		return adminsrv.Config{}, "", fmt.Errorf("%s: %w", prog, err)
 	}
-	if !isLoopbackAddr(*listen) && !explicit {
+	if !isLoopbackAddr(*listen) && !isSocketAddr(*listen) && !explicit {
 		return adminsrv.Config{}, "", fmt.Errorf("%s: listening on %s, which is not this machine, needs --trusted-proxy (the addresses allowed to say who is signed in)", prog, *listen)
 	}
 	return adminsrv.Config{ProjectTemplates: *projectTemplates, ProjectURLs: urlRules, ConsoleURLs: consoleRules, ReposDir: *repos, EmailsDir: *emails, AdminsFile: *admins, HostList: *hostList, RequestsDir: *requests, AuditFile: *audit, SkinSSOLogout: *logout, Auth: chain, Version: Version, Discovery: disc, AccountsEvery: *accEvery, AccountsRevoke: *accRevoke, RequestPageListen: *reqListen, FrontListen: *frontListen, FrontHTTPS: *frontHTTPS, FrontMaxProcs: *frontProcs, StateDir: *stateDir, HostListEvery: *hostEvery, Notify: notify, ChatHook: chatHook}, *listen, nil

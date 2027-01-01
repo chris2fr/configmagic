@@ -65,7 +65,7 @@ func (h *HubService) Run(ctx context.Context) error {
 	if names := s.Shadowed(); len(names) > 0 {
 		fmt.Fprintln(h.errOut, "hub: these projects cannot be reached, the hub uses their names:", strings.Join(names, ", "))
 	}
-	ln, err := net.Listen("tcp", h.listen)
+	ln, err := listenOn(h.listen)
 	if err != nil {
 		return err
 	}
@@ -75,7 +75,12 @@ func (h *HubService) Run(ctx context.Context) error {
 		ln = tls.NewListener(ln, &tls.Config{Certificates: []tls.Certificate{*h.cert}, MinVersion: tls.VersionTLS12})
 		fmt.Fprintf(h.out, "configmagic hub, localhost mode: for trying it on this machine only\n  sign in:     %s\n  certificate: %s (self-signed, SHA-256 %x)\n", h.local.Link(), h.certFile, sha256.Sum256(h.cert.Certificate[0]))
 	} else {
-		fmt.Fprintln(h.out, "configmagic hub on http://"+h.listen)
+		if isSocketAddr(h.listen) {
+			handler = fromSocket(handler)
+			fmt.Fprintln(h.out, "configmagic hub on "+h.listen)
+		} else {
+			fmt.Fprintln(h.out, "configmagic hub on http://"+h.listen)
+		}
 	}
 	if h.Started != nil {
 		h.Started <- ln.Addr().String()

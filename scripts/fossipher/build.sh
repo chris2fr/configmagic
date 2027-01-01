@@ -69,9 +69,10 @@ jobs=$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 2)
 case $os in
 MINGW* | MSYS*)
   # Fossil's own makefile for MinGW; OpenSSL and zlib are always linked in
-  sed -i 's/-DSQLITE_THREADSAFE=0/-DSQLITE_THREADSAFE=1/' win/Makefile.mingw
+  # MSYS2 names its resource compiler plain "windres", without the target in front
+  sed -i -e 's/-DSQLITE_THREADSAFE=0/-DSQLITE_THREADSAFE=1/' -e 's/\$(PREFIX)windres/windres/' win/Makefile.mingw
   LIB=-static make -f win/Makefile.mingw -j"$jobs" X64=1 PREFIX=x86_64-w64-mingw32- \
-    TCCEXE=gcc AR=ar RANLIB=ranlib RCEXE=windres \
+    TCCEXE=gcc AR=ar RANLIB=ranlib \
     USE_SEE=1 FOSSIL_ENABLE_SSL=1 \
     OPENSSLINCDIR=/mingw64/include OPENSSLLIBDIR=/mingw64/lib \
     "SEE_FLAGS.1=-DSQLITE_HAS_CODEC -DSQLITE_SHELL_DBKEY_PROC=fossil_key $flags -DSQLITE_TEMP_STORE=2" >/dev/null

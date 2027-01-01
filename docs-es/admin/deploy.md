@@ -25,6 +25,8 @@ location / {
 }
 ```
 
+Más seguro que un puerto al que llega cualquier cuenta de la máquina: `--listen unix:/run/configmagic/admin.sock` y `proxy_pass http://unix:/run/configmagic/admin.sock;`. El socket tiene modo `0660`: solo se conecta el grupo del servicio, donde se pone el proxy.
+
 Ejecute oauth2-proxy con `--set-xauthrequest` para que devuelva el correo. Use un cliente dedicado al sitio de administración y una lista de admitidos más estrecha que la de los proyectos.
 
 ## Servicio

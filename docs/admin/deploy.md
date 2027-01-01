@@ -25,6 +25,8 @@ location / {
 }
 ```
 
+Safer than a port that every account of the machine can reach: `--listen unix:/run/configmagic/admin.sock` and `proxy_pass http://unix:/run/configmagic/admin.sock;` ([details](server.md#socket)).
+
 Run oauth2-proxy with `--set-xauthrequest` so it returns the e-mail. Use a client dedicated to the administration site and an allow-list narrower than the project one.
 
 ## Service

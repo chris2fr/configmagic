@@ -25,6 +25,8 @@ location / {
 }
 ```
 
+Plus sûr qu’un port que tout compte de la machine peut joindre : `--listen unix:/run/configmagic/admin.sock` et `proxy_pass http://unix:/run/configmagic/admin.sock;`. Le socket est en mode `0660` : seul le groupe du service, où l’on place le proxy, peut s’y connecter.
+
 Lancez oauth2-proxy avec `--set-xauthrequest` pour qu'il renvoie l'e-mail. Utilisez un client dédié au site d'administration et une liste autorisée plus étroite que celle des projets.
 
 ## Service

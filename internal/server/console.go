@@ -8,8 +8,6 @@ import (
 	"flag"
 	"fmt"
 	"io"
-	"io/fs"
-	"net"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -164,20 +162,9 @@ func RunConsole(ctx context.Context, prog string, args []string, out, errOut io.
 	if err != nil {
 		return err
 	}
-	if network == "unix" {
-		if st, err := os.Lstat(address); err == nil && st.Mode()&fs.ModeSocket != 0 {
-			_ = os.Remove(address) // left by a stop that did not tidy up
-		}
-	}
-	ln, err := net.Listen(network, address)
+	ln, err := listenOn(*listen)
 	if err != nil {
 		return err
-	}
-	if network == "unix" {
-		// the proxy reaches it through the service's group, nobody else
-		if err := os.Chmod(address, 0o660); err != nil {
-			return err
-		}
 	}
 	go func() {
 		for {

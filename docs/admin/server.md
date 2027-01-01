@@ -60,7 +60,7 @@ Every setting can be a flag or a key of the configuration file; **a flag wins ov
 | `--skin-sso-logout URL` | `skin_sso_logout` | Sign-out address written into applied skins |
 | `--project-url PATTERN=URL` (repeatable) | `project_urls` | Public address of each project, for the admin page links |
 | `--console-url PATTERN=URL` (repeatable, v0.2.7) | `console_urls` | Each project's page in the console, linked for those who may write |
-| `--listen ADDR` | `listen` | Address of the administration site (default `127.0.0.1:8099`) |
+| `--listen ADDR` | `listen` | Address of the administration site (default `127.0.0.1:8099`), or [`unix:/path`](#socket) |
 | `--user-header NAME`, `--trusted-proxy ADDR` (repeatable) | `auth` | The `header` sign-in backend |
 | `--subject-header NAME` | `auth` (`subject_header`) | The header holding the person’s OpenID `sub`, kept in their sync tokens. The proxy must set or remove it on **every** request: what a browser sends would otherwise be believed |
 | `--accounts-every D`, `--accounts-revoke` | `services.accounts` | The accounts service |
@@ -285,6 +285,20 @@ configmagic-hub --config hub.json --public-url https://hub.example.org --root-fo
 ```
 
 The console can write to every repository, like the hub itself: here it is not a separate service with no network, as the `console` module makes it. A project is **published** when `nobody` holds exactly `gjhorz2` (`gjhorz` before v0.4.4) and `anonymous` nothing: a repository left at Fossil’s defaults is not listed. A project named `f` would not be reachable under the server's old name.
+
+### A socket in place of a port { #socket }
+
+A port on `127.0.0.1` can be reached by every account of the machine, and one of them could send `X-Forwarded-Email` itself; while the server is stopped, another program could also take the port. A **Unix socket** closes both: the file system says who may connect, and who may answer.
+
+```bash
+configmagic hub --listen unix:/run/configmagic/hub.sock …
+```
+
+```nginx
+proxy_pass http://unix:/run/configmagic/hub.sock;
+```
+
+The socket belongs to the service's user and group, mode `0660`: put the proxy's user in that group and nobody else. Its folder must not be writable by everyone (the server refuses, so not directly in `/tmp`), nor by the proxy's user, who could then replace the socket. `--localhost` keeps its port. The same value works for `--listen` of the administration site.
 
 ### Connecting the app in one click
 
