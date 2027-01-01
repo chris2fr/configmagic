@@ -33,7 +33,7 @@ var orderWords = map[string][7]string{
 
 // layoutOf reads the choice: what the address says, else what was chosen before.
 func layoutOf(r *http.Request) myLayout {
-	l := myLayout{sort: "name", grouped: true}
+	l := myLayout{sort: "name"} // one list, unless the person asks for the groups
 	set := func(sort, group string) {
 		if slices.Contains(mySorts, sort) {
 			l.sort = sort

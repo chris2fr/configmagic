@@ -39,7 +39,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   #hubprojects { text-align:center; } #side #hubline, #side #hubprojects { order:1; } #side #hubownbox { order:2; } #hubprojects h2 { font-size:1rem; margin:14px 0 6px; } #hubprojects h2[hidden], #hubtabs[hidden] { display:none; } #hubtabs { justify-content:center; margin:12px 0 6px; } #hubtabs [aria-selected="true"] { font-weight:600; box-shadow:inset 0 -3px var(--accent); } #hublist { list-style:none; padding:0; margin:0; } #hublist li { margin:4px 0; } #hublist button { margin:0 2px; }
   /* the projects as cards, as many across as fit */
   #minelist, #hublist { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); gap:10px; }
-  #minelist li:not(.minehead), #hublist li { display:block; margin:0; padding:8px 10px; border:1px solid var(--line); border-radius:12px; min-width:0; overflow-wrap:anywhere; text-align:start; }
+  #minelist li, #hublist li { display:block; margin:0; padding:8px 10px; border:1px solid var(--line); border-radius:12px; min-width:0; overflow-wrap:anywhere; text-align:start; }
   #minebox { background:var(--card); border-radius:14px; padding:4px 16px 16px; margin:12px 0 0; box-shadow:0 1px 6px rgba(0,0,0,.12); } #minebox[hidden] { display:none; } #minelist { margin:0; padding:0; }
   #hublist li.none { grid-column:1 / -1; border:0; text-align:center; }
   .phead { display:flex; align-items:flex-start; gap:6px; } .phead .pbadge { margin-top:4px; } .phead > button:first-child { flex:1; min-width:0; display:flex; align-items:flex-start; gap:10px; margin:0; padding:2px; border:0; background:none; color:inherit; text-align:start; }
@@ -318,7 +318,6 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   #ptitle .pvis[data-k=public], #hubtabs [data-vis=public]::before { color:var(--vis-public); }
   #ptitle .pvis[data-k=protected], #hubtabs [data-vis=protected]::before { color:var(--vis-protected); }
   #ptitle .pvis[data-k=local], #hubtabs [data-vis=local]::before { color:var(--vis-local); }
-  #minelist li.minehead { grid-column:1 / -1; list-style:none; text-align:start; font-weight:600; margin:8px 0 0; padding:0; border:0; background:none; }
   #hubtabs [role=tab][data-vis]::before { background:currentColor; }
   .foldall { display:flex; justify-content:flex-end; gap:14px; font-size:.85rem; } .foldall button { min-height:0; margin:0; padding:2px; color:var(--muted); }
   @media print { .foldall { display:none !important; } }
@@ -4788,17 +4787,13 @@ function tagCard(li, p) {
   return li;
 }
 const mineOrder = (a, b) => ($('minesort').value === 'here' ? a.dataset.here - b.dataset.here : 0) || a.dataset.name.localeCompare(b.dataset.name, lang);
-// "My projects", above the tabs: those on whose team you are, the private ones first, and the
-// ones on this computer that are not among them
+// "My projects", above the tabs: those on whose team you are and the ones on this computer
+// that are not among them, in one list: each card's mark already says where it is and who reads it
 function showMine() {
   const shown = new Set();
-  const group = (heading, items) => items.length ? [el('li', { class: 'minehead' }, t(heading)), ...items] : [];
-  const items = (signedIn ? [
-    ['private', 'My private projects'], ['shared', 'Private projects shared with me'], ['protected', 'My protected projects'],
-    ['team', 'Protected projects whose team I am on'], ['public', 'Public projects whose team I am on']] : []).flatMap(([kind, heading]) =>
-    group(heading, serverList.filter(p => p.mine === kind).map(p => { shown.add(p.local); return tagCard(hubProject(p, false), p); }).sort(mineOrder)));
-  items.push(...group('On this computer', localList.filter(g => !shown.has(g.name)).map(localProject).sort(mineOrder)));
-  $('minesortrow').hidden = items.filter(li => li.dataset.name !== undefined).length < 2;
+  const items = (signedIn ? serverList.filter(p => p.mine).map(p => { shown.add(p.local); return tagCard(hubProject(p, false), p); }) : [])
+    .concat(localList.filter(g => !shown.has(g.name)).map(localProject)).sort(mineOrder);
+  $('minesortrow').hidden = items.length < 2;
   $('minebox').hidden = !items.length;
   $('minelist').replaceChildren(...items);
 }
