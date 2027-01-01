@@ -1107,5 +1107,6 @@
   "Code": "الشيفرة",
   "Code: confirm a file larger than (MB)": "الشيفرة: تأكيد ملف أكبر من (ميغابايت)",
   "Code: refuse a file larger than (MB)": "الشيفرة: رفض ملف أكبر من (ميغابايت)",
-  "These files are large. Every version of them is kept for good, and every copy of the project carries them. Record them?": "هذه الملفات كبيرة. تُحفظ كل نسخة منها إلى الأبد، وتحملها كل نسخة من المشروع. هل تُسجَّل؟"
+  "These files are large. Every version of them is kept for good, and every copy of the project carries them. Record them?": "هذه الملفات كبيرة. تُحفظ كل نسخة منها إلى الأبد، وتحملها كل نسخة من المشروع. هل تُسجَّل؟",
+  "Size of the project’s repository": "حجم مستودع المشروع"
 }

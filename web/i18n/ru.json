@@ -1107,5 +1107,6 @@
   "Code": "Код",
   "Code: confirm a file larger than (MB)": "Код: подтверждать файл больше (МБ)",
   "Code: refuse a file larger than (MB)": "Код: отклонять файл больше (МБ)",
-  "These files are large. Every version of them is kept for good, and every copy of the project carries them. Record them?": "Эти файлы большие. Каждая их версия хранится навсегда, и каждая копия проекта несёт их с собой. Записать их?"
+  "These files are large. Every version of them is kept for good, and every copy of the project carries them. Record them?": "Эти файлы большие. Каждая их версия хранится навсегда, и каждая копия проекта несёт их с собой. Записать их?",
+  "Size of the project’s repository": "Размер репозитория проекта"
 }

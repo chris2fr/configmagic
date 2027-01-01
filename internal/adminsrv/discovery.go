@@ -3,6 +3,7 @@ package adminsrv
 import (
 	"encoding/json"
 	"net/http"
+	"os"
 	"sort"
 	"strings"
 	"time"
@@ -96,6 +97,7 @@ type DirectoryEntry struct {
 	Mine        string `json:"mine,omitempty"` // on the person's team: which heading of "My Projects" (myGroupNames)
 	Color       string `json:"color,omitempty"`
 	Logo        string `json:"logo,omitempty"` // a data: address
+	Size        int64  `json:"size,omitempty"` // of the repository file, in bytes; not told to a visitor
 }
 
 // Directory lists the projects this person may reach, and those that are protected or public (as visitor): every project for a global
@@ -156,7 +158,7 @@ func (s *Server) Directory(email string) []DirectoryEntry {
 				}
 			}
 		}
-		out = append(out, DirectoryEntry{Name: p, Title: s.projectTitle(p), Description: s.projectDescription(p), Role: role, Account: account, CloneURL: s.projectURL(p), Visibility: s.visibility(p)})
+		out = append(out, DirectoryEntry{Name: p, Title: s.projectTitle(p), Description: s.projectDescription(p), Role: role, Account: account, CloneURL: s.projectURL(p), Visibility: s.visibility(p), Size: s.projectSize(p)})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	for i := range out {
@@ -225,4 +227,17 @@ func (s *Server) projectText(project, setting string) string {
 	s.descs[key] = cachedText{time.Now(), text}
 	s.mu.Unlock()
 	return text
+}
+
+// projectSize is the size of a project's repository file, or 0 when it cannot be read.
+func (s *Server) projectSize(project string) int64 {
+	f, err := s.repoFile(project)
+	if err != nil {
+		return 0
+	}
+	st, err := os.Stat(f)
+	if err != nil {
+		return 0
+	}
+	return st.Size()
 }

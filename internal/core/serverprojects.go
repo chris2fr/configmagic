@@ -27,6 +27,7 @@ type ServerProject struct {
 	Mine        string `json:"mine,omitempty"`       // on its team: "private", "shared", "protected", "team" or "public"
 	Color       string `json:"color,omitempty"`      // of its icon, when it chose one
 	Logo        string `json:"logo,omitempty"`       // a data: address
+	Size        int64  `json:"size,omitempty"`       // of its repository on the server, in bytes
 }
 
 // ServerProjects is the answer of the hub server.
@@ -125,6 +126,7 @@ func ListServerProjects() ServerProjects {
 				Mine        string `json:"mine"`
 				Color       string `json:"color"`
 				Logo        string `json:"logo"`
+				Size        int64  `json:"size"`
 			} `json:"projects"`
 		}
 		err = json.NewDecoder(io.LimitReader(resp.Body, 16<<20)).Decode(&list)
@@ -155,7 +157,7 @@ func ListServerProjects() ServerProjects {
 			if local == "" && have[name] != "" {
 				continue // another project of that name is here: it is under "Local", to be linked
 			}
-			found := ServerProject{Name: name, Path: p.Name, Title: p.Title, Description: p.Description, URL: address, Local: local, Visibility: p.Visibility, Mine: p.Mine, Color: p.Color, Logo: p.Logo}
+			found := ServerProject{Name: name, Path: p.Name, Title: p.Title, Description: p.Description, URL: address, Local: local, Visibility: p.Visibility, Mine: p.Mine, Color: p.Color, Logo: p.Logo, Size: p.Size}
 			listed.Store(found.Path, found)
 			out.Projects = append(out.Projects, found)
 		}

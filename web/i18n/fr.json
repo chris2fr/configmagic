@@ -1107,5 +1107,6 @@
   "Code": "Code",
   "Code: confirm a file larger than (MB)": "Code : confirmer un fichier de plus de (Mo)",
   "Code: refuse a file larger than (MB)": "Code : refuser un fichier de plus de (Mo)",
-  "These files are large. Every version of them is kept for good, and every copy of the project carries them. Record them?": "Ces fichiers sont gros. Chacune de leurs versions est gardée pour toujours, et chaque copie du projet les emporte. Les enregistrer ?"
+  "These files are large. Every version of them is kept for good, and every copy of the project carries them. Record them?": "Ces fichiers sont gros. Chacune de leurs versions est gardée pour toujours, et chaque copie du projet les emporte. Les enregistrer ?",
+  "Size of the project’s repository": "Taille du dépôt du projet"
 }

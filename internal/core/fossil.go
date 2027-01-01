@@ -691,6 +691,7 @@ type Group struct {
 	Remote  string `json:"remote,omitempty"`  // the server it syncs with, password masked; "" for none
 	Color   string `json:"color,omitempty"`   // of its icon, when its file chose one
 	Logo    string `json:"logo,omitempty"`    // a data: address
+	Size    int64  `json:"size,omitempty"`    // of its repository file here, in bytes
 }
 
 // Groups lists registered groups with their number of pending changes.
@@ -706,6 +707,11 @@ func Groups() []Group {
 		}
 		ch, _ := ChangedFiles(d)
 		g := Group{Name: n, Dir: d, Changed: len(ch) + len(ExtraFiles(d))}
+		if repo, err := RepositoryFile(d); err == nil {
+			if st, err := os.Stat(repo); err == nil {
+				g.Size = st.Size()
+			}
+		}
 		if r, err := RunFossil(d, "remote"); err == nil {
 			if r = strings.TrimSpace(r); r != "off" {
 				g.Remote = maskURL(r)
