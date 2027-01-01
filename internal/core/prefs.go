@@ -26,6 +26,10 @@ type Prefs struct {
 	Orders        bool `json:"orders,omitempty"`          // alpha: offer orders among what the inventory keeps
 	Console       bool `json:"console,omitempty"`         // beta, off by default: show a project’s console
 	WebSocket     bool `json:"websocket,omitempty"`       // alpha, off by default: use the server's WebSocket when it offers one
+	// A file over CodeWarnMB goes into a project's code only after the person confirms; one over
+	// CodeMaxMB does not. Never chosen (0): DefaultCodeWarnMB and DefaultCodeMaxMB.
+	CodeWarnMB int `json:"code_warn_mb,omitempty"`
+	CodeMaxMB  int `json:"code_max_mb,omitempty"`
 }
 
 var prefsMu sync.Mutex
@@ -34,6 +38,24 @@ func prefsFile() string { return filepath.Join(HomeDir(), "prefs.json") }
 
 // DefaultSyncMinutes is how often projects synchronise both ways until the person chooses.
 const DefaultSyncMinutes = 15
+
+// The sizes, in MB, from which a file is confirmed, and refused, in a project's code.
+const (
+	DefaultCodeWarnMB = 2
+	DefaultCodeMaxMB  = 10
+)
+
+// codeLimits is p's sizes with the defaults for those never chosen.
+func codeLimits(p Prefs) (warn, most int) {
+	warn, most = p.CodeWarnMB, p.CodeMaxMB
+	if most == 0 {
+		most = DefaultCodeMaxMB
+	}
+	if warn == 0 {
+		warn = min(DefaultCodeWarnMB, most)
+	}
+	return warn, most
+}
 
 // LoadPrefs reads the settings; a missing file gives the defaults.
 func LoadPrefs() Prefs {
@@ -46,6 +68,7 @@ func LoadPrefs() Prefs {
 			p.Opener = strings.TrimSpace(string(b))
 		}
 	}
+	p.CodeWarnMB, p.CodeMaxMB = codeLimits(p)
 	return p
 }
 
@@ -72,6 +95,10 @@ func SetPrefs(p Prefs) error {
 	}
 	if p.SyncMinutes < 0 || p.SyncMinutes > 1440 {
 		return errors.New("the synchronisation interval must be between 0 and 1440 minutes")
+	}
+	p.CodeWarnMB, p.CodeMaxMB = codeLimits(p)
+	if p.CodeWarnMB < 1 || p.CodeWarnMB > p.CodeMaxMB || p.CodeMaxMB > 1000 {
+		return errors.New("the file sizes for Code must be from 1 to 1000 MB, the confirmation not above the refusal")
 	}
 	hub, err := HubDomain(p.HubDomain)
 	if err != nil {

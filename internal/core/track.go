@@ -40,6 +40,9 @@ func TrackFiles(dir string, names []string) error {
 		}
 		args = append(args, "./"+n)
 	}
+	if err := tooLarge(dir, names); err != nil {
+		return err
+	}
 	_, err := RunFossil(dir, args...)
 	return err
 }

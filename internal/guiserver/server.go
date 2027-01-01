@@ -110,6 +110,10 @@ func (s *server) routes() http.Handler {
 		out, err := core.RunFossil(d, "timeline", "-n", "50")
 		return map[string]any{"text": out}, err
 	})))
+	mux.HandleFunc("/api/largefiles", s.guard(s.withGroup(func(d string, _ *http.Request) (any, error) {
+		big, err := core.LargeFiles(d)
+		return map[string]any{"files": big}, err
+	})))
 	mux.HandleFunc("/api/commit", s.guard(mustPost(s.withGroup(func(d string, r *http.Request) (any, error) {
 		out, err := core.CommitTracked(d, r.URL.Query().Get("message"))
 		return map[string]any{"text": out}, err
@@ -427,7 +431,9 @@ func (s *server) routes() http.Handler {
 		if r.Method == http.MethodPost {
 			q := r.URL.Query()
 			minutes, _ := strconv.Atoi(q.Get("sync_minutes"))
-			err = core.SetPrefs(core.Prefs{SyncMinutes: minutes, NoUpdateCheck: q.Get("no_update_check") == "1", Inventory: q.Get("inventory") == "1", Orders: q.Get("orders") == "1", WebSocket: q.Get("websocket") == "1", Console: q.Get("console") == "1", Opener: q.Get("opener"), WorkRoot: q.Get("work_root"), FossilPath: q.Get("fossil_path"), HubDomain: q.Get("hub_domain")})
+			warn, _ := strconv.Atoi(q.Get("code_warn_mb"))
+			most, _ := strconv.Atoi(q.Get("code_max_mb"))
+			err = core.SetPrefs(core.Prefs{SyncMinutes: minutes, NoUpdateCheck: q.Get("no_update_check") == "1", Inventory: q.Get("inventory") == "1", Orders: q.Get("orders") == "1", WebSocket: q.Get("websocket") == "1", Console: q.Get("console") == "1", Opener: q.Get("opener"), WorkRoot: q.Get("work_root"), FossilPath: q.Get("fossil_path"), HubDomain: q.Get("hub_domain"), CodeWarnMB: warn, CodeMaxMB: most})
 		}
 		writeJSON(w, PrefsView(), err)
 	}))

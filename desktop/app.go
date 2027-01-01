@@ -142,6 +142,16 @@ func (a *App) Log(group string) (text, error) {
 	return a.run(group, func(d string) (string, error) { return core.RunFossil(d, "timeline", "-n", "50") })
 }
 
+// LargeFiles are those of the next commit the person is to confirm.
+func (a *App) LargeFiles(group string) (map[string]any, error) {
+	d, err := core.GroupDir(group)
+	if err != nil {
+		return nil, err
+	}
+	big, err := core.LargeFiles(d)
+	return map[string]any{"files": big}, err
+}
+
 func (a *App) Commit(group, message string) (text, error) {
 	return a.run(group, func(d string) (string, error) { return core.CommitTracked(d, message) })
 }
@@ -329,8 +339,8 @@ func (a *App) Prefs() (map[string]any, error) {
 
 // SetPrefs stores the settings: file manager, working-folder root, Fossil program and
 // the address of the administration site.
-func (a *App) SetPrefs(opener, workRoot, fossilPath, hubDomain string, syncMinutes int, noUpdateCheck, inventory, orders, webSocket, console bool) (map[string]any, error) {
-	err := core.SetPrefs(core.Prefs{SyncMinutes: syncMinutes, NoUpdateCheck: noUpdateCheck, Inventory: inventory, Orders: orders, WebSocket: webSocket, Console: console, Opener: opener, WorkRoot: workRoot, FossilPath: fossilPath, HubDomain: hubDomain})
+func (a *App) SetPrefs(opener, workRoot, fossilPath, hubDomain string, syncMinutes int, noUpdateCheck, inventory, orders, webSocket, console bool, codeWarnMB, codeMaxMB int) (map[string]any, error) {
+	err := core.SetPrefs(core.Prefs{SyncMinutes: syncMinutes, NoUpdateCheck: noUpdateCheck, Inventory: inventory, Orders: orders, WebSocket: webSocket, Console: console, Opener: opener, WorkRoot: workRoot, FossilPath: fossilPath, HubDomain: hubDomain, CodeWarnMB: codeWarnMB, CodeMaxMB: codeMaxMB})
 	return guiserver.PrefsView(), err
 }
 

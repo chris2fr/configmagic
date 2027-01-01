@@ -82,7 +82,7 @@ A new project’s name has only lowercase letters, digits, `.`, `_` and `-`, and
 | `settings [name [value]]` | Show or change Fossil settings (the GUI edits `autosync` and the ignore/binary/clean globs) |
 | `fossil <args>` | Raw Fossil access |
 
-Set `CONFIGMAGIC_HOME` to change where repositories are stored (default `~/.configmagic`). Set `CONFIGMAGIC_ALLOW_SECRETS=1` to override the secret scan for a single commit.
+Set `CONFIGMAGIC_HOME` to change where repositories are stored (default `~/.configmagic`). Set `CONFIGMAGIC_ALLOW_SECRETS=1` to override the secret scan for a single commit, and `CONFIGMAGIC_ALLOW_LARGE=1` to commit a file above the size refused in Settings (10 MB unless changed).
 
 ## Branches and merging
 

@@ -10,7 +10,7 @@ import (
 func TestPrefs(t *testing.T) {
 	t.Setenv("CONFIGMAGIC_HOME", t.TempDir())
 	t.Setenv("CONFIGMAGIC_FOSSIL", "")
-	if p := LoadPrefs(); p != (Prefs{SyncMinutes: DefaultSyncMinutes}) {
+	if p := LoadPrefs(); p != (Prefs{SyncMinutes: DefaultSyncMinutes, CodeWarnMB: DefaultCodeWarnMB, CodeMaxMB: DefaultCodeMaxMB}) {
 		t.Fatalf("defaults: %+v", p)
 	}
 	// legacy opener file is still read

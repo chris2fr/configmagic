@@ -614,6 +614,10 @@ html.folded #hubtabs { display:none !important; }
   <label for="s-opener">File manager program</label>
   <input id="s-opener" placeholder="(system default)">
   <p class="hint">Used by Open folder, for example thunar or nautilus --new-window. Empty uses the system's.</p>
+  <label for="s-codewarn">Code: confirm a file larger than (MB)</label>
+  <input id="s-codewarn" type="number" min="1" max="1000">
+  <label for="s-codemax">Code: refuse a file larger than (MB)</label>
+  <input id="s-codemax" type="number" min="1" max="1000">
   <label for="s-sync">Sync with the server at an interval</label>
   <select id="s-sync"><option value="0">Off</option><option value="5">Every 5 minutes</option><option value="15">Every 15 minutes</option><option value="30">Every 30 minutes</option><option value="60">Every hour</option></select>
   <p class="hint">For projects with auto-sync on, while Configmagic is open. Also sends wiki pages, tickets and forum posts.</p>
@@ -809,6 +813,7 @@ const desktopCalls = {
   diff: (A, p) => A.Diff(p.group),
   log: (A, p) => A.Log(p.group),
   commit: (A, p) => A.Commit(p.group, p.message || ''),
+  largefiles: (A, p) => A.LargeFiles(p.group),
   inventory: (A, p) => A.Inventory(p.group),
   editentry: (A, p) => A.EditEntry(p.group, p.body.path, p.body.values),
   addfields: (A, p) => A.AddFields(p.kind, p.lang),
@@ -826,7 +831,7 @@ const desktopCalls = {
   askcreate: (A, p) => A.AskCreate(p.group, p.name || ''),
   cloneserver: (A, p) => A.SetCloneServer(p.url),
   opener: (A, p, post) => post ? A.SetOpener(p.group, p.command || '') : A.Opener(p.group),
-  prefs: (A, p, post) => post ? A.SetPrefs(p.opener || '', p.work_root || '', p.fossil_path || '', p.hub_domain || '', +p.sync_minutes || 0, p.no_update_check === '1', p.inventory === '1', p.orders === '1', p.websocket === '1', p.console === '1') : A.Prefs(),
+  prefs: (A, p, post) => post ? A.SetPrefs(p.opener || '', p.work_root || '', p.fossil_path || '', p.hub_domain || '', +p.sync_minutes || 0, p.no_update_check === '1', p.inventory === '1', p.orders === '1', p.websocket === '1', p.console === '1', +p.code_warn_mb || 0, +p.code_max_mb || 0) : A.Prefs(),
   socketoffer: A => A.SocketOffered(),
   syncstatus: (A, p) => A.SyncStatus(p.group),
   serverfossil: (A, p) => A.ServerFossil(p.group || '', p.path || ''),
@@ -3396,7 +3401,11 @@ const select = guard(async (name, keep) => {
   act('newb', () => api('branch', { group: name, name: $('newbranch').value.trim() }, true));
   act('merge', () => api('merge', { group: name, name: $('mgsel').value, integrate: $('integrate').checked ? '1' : '0' }, true));
   act('undo', () => api('undo', { group: name }, true));
-  $('commit').onclick = guard(async () => { const r = await api('commit', { group: name, message: $('cmsg').value }, true); toast(r.text || 'Committed'); select(name); });
+  $('commit').onclick = guard(async () => {
+    const big = (await api('largefiles', { group: name })).files;
+    if (big.length && !await sure(t('These files are large. Every version of them is kept for good, and every copy of the project carries them. Record them?') + '\n' + big.join('\n'), t('Commit'))) return;
+    const r = await api('commit', { group: name, message: $('cmsg').value }, true); toast(r.text || 'Committed'); select(name);
+  });
   $('showdiff').onclick = guard(async () => { const r = await api('diff', { group: name }); const d = $('diff'); d.hidden = false;
     d.innerHTML = r.text ? r.text.split('\n').map(l => `<div class="${l[0] === '+' ? 'add' : l[0] === '-' ? 'del' : ''}">${esc(l)}</div>`).join('') : t('No differences in tracked files (new files are added on commit).'); });
   $('rb').onclick = guard(async () => { await api('rollback', { group: name, version: $('ver').value }, true); toast(t('Checked out') + ' ' + $('ver').value); select(name); });
@@ -4347,6 +4356,7 @@ async function openSettings() {
   // alpha: only where the server offers it
   $('s-websocket').checked = !!p.websocket; $('s-websocket').disabled = true; $('s-websocket-note').hidden = false;
   api('socketoffer').then(o => { $('s-websocket').disabled = !o.offered; $('s-websocket-note').hidden = !!o.offered; }).catch(() => {});
+  $('s-codewarn').value = p.code_warn_mb; $('s-codemax').value = p.code_max_mb;
   $('s-opener').value = p.opener || ''; $('s-fossil').value = p.fossil_path || ''; $('s-hub').value = p.hub_domain || 'configmagic.com';
   const f = v.fossil;
   // a build that carries its own Fossil runs no other: nothing to choose
@@ -4424,7 +4434,7 @@ $('stab-local').onclick = () => settingsTab('local');
 $('stab-hub').onclick = () => settingsTab('hub');
 $('s-openadmin').onclick = guard(() => ACTIONS['site-admin']());
 $('s-save').onclick = guard(async () => {
-  await api('prefs', { opener: $('s-opener').value, work_root: $('s-root').value, fossil_path: $('s-fossil').value, hub_domain: $('s-hub').value.trim() === 'configmagic.com' ? '' : $('s-hub').value, websocket: $('s-websocket').checked ? '1' : '', sync_minutes: $('s-sync').value, no_update_check: $('s-update').checked ? '' : '1', inventory: $('s-inventory').checked ? '1' : '', orders: $('s-orders').checked ? '1' : '', console: $('s-console').checked ? '1' : '' }, true);
+  await api('prefs', { opener: $('s-opener').value, work_root: $('s-root').value, fossil_path: $('s-fossil').value, hub_domain: $('s-hub').value.trim() === 'configmagic.com' ? '' : $('s-hub').value, websocket: $('s-websocket').checked ? '1' : '', sync_minutes: $('s-sync').value, no_update_check: $('s-update').checked ? '' : '1', inventory: $('s-inventory').checked ? '1' : '', orders: $('s-orders').checked ? '1' : '', console: $('s-console').checked ? '1' : '', code_warn_mb: $('s-codewarn').value, code_max_mb: $('s-codemax').value }, true);
   checkNewVersion();
   setTheme($('s-theme').value);
   $('settings').close(); toast('Saved'); await loadCloneBase(); publicList = null; loadServerProjects();

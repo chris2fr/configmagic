@@ -220,5 +220,7 @@
   "fossipher %s: %s": "fossipher %s: %s",
   "an encrypted repository cannot be copied or moved yet": "un repositorio cifrado todavía no se puede copiar ni mover",
   "the vault could not be stored in the encrypted repository": "la bóveda no se pudo guardar en el repositorio cifrado",
-  "only a folder of this computer can be opened from a link": "un enlace solo puede abrir una carpeta de este equipo"
+  "only a folder of this computer can be opened from a link": "un enlace solo puede abrir una carpeta de este equipo",
+  "too large for Code (%d MB at most): %s. Leave it out, or put it in Downloads": "demasiado grande para Código (%s MB como máximo): %s. Déjelo fuera o póngalo en Descargas",
+  "the file sizes for Code must be from 1 to 1000 MB, the confirmation not above the refusal": "los tamaños de archivo para Código van de 1 a 1000 MB, y la confirmación no supera el rechazo"
 }

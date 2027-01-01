@@ -304,6 +304,9 @@ func commitPending(dir, msg string) (string, error) {
 	if len(changed) == 0 && !mergePending {
 		return "Nothing to commit.", nil
 	}
+	if err := tooLarge(dir, changed); err != nil {
+		return "", err
+	}
 	if os.Getenv("CONFIGMAGIC_ALLOW_SECRETS") == "" {
 		if hits := scanSecrets(dir, changed); len(hits) > 0 {
 			return "", fmt.Errorf("possible secrets detected (store a pointer to the secret, not the secret; for a false positive, write configmagic:allow on that line, or set CONFIGMAGIC_ALLOW_SECRETS=1):\n%s", strings.Join(hits, "\n"))
