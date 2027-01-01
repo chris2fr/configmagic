@@ -5166,10 +5166,11 @@ const BRAND = document.title;
 // The tab's own icon, on a project's pages: that project's mark, as drawn beside its name. An
 // icon sees none of the page's styles, so what they say is written on each part of the drawing.
 const ICON_STYLE = ['fill', 'fill-opacity', 'stroke', 'stroke-opacity', 'stroke-width', 'stroke-linejoin', 'stroke-linecap', 'display'];
+let iconOf = '';
 function reicon() {
   const h = $('ptitle'), mark = h && !h.hidden && h.querySelector('.pmark');
   let link = document.querySelector('link[rel="icon"]');
-  if (!mark) { if (link) link.remove(); return; }
+  if (!mark) { iconOf = ''; if (link) link.remove(); return; }
   const copy = mark.cloneNode(true), drawn = [...mark.querySelectorAll('*')];
   copy.querySelectorAll('*').forEach((e, i) => {
     const css = getComputedStyle(drawn[i]);
@@ -5179,10 +5180,21 @@ function reicon() {
   copy.querySelectorAll('title').forEach(e => e.remove());
   copy.querySelectorAll('text').forEach(e => e.setAttribute('font-family', 'system-ui, sans-serif'));
   copy.removeAttribute('class'); copy.removeAttribute('style'); copy.removeAttribute('role'); copy.removeAttribute('aria-label');
-  copy.setAttribute('width', '32'); copy.setAttribute('height', '32');
-  const href = 'data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString(copy));
-  if (!link) document.head.append(link = el('link', { rel: 'icon', type: 'image/svg+xml' }));
-  if (link.getAttribute('href') !== href) link.setAttribute('href', href);
+  copy.setAttribute('width', '64'); copy.setAttribute('height', '64');
+  const drawing = 'data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString(copy));
+  if (drawing === iconOf) return;
+  iconOf = drawing;
+  // made into a PNG: not every browser takes an SVG as a tab's icon
+  const img = new Image();
+  img.onload = () => {
+    if (iconOf !== drawing) return; // another project since
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    c.getContext('2d').drawImage(img, 0, 0, 64, 64);
+    let icon = document.querySelector('link[rel="icon"]');
+    if (!icon) document.head.append(icon = el('link', { rel: 'icon', type: 'image/png' }));
+    icon.href = c.toDataURL('image/png');
+  };
+  img.src = drawing;
 }
 function retitle() {
   reicon();
