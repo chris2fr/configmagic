@@ -2,7 +2,7 @@
 
 Each project on the Hub has an [MCP](https://modelcontextprotocol.io/) server at `https://<hub>/p/<project>/mcp`. An assistant uses it to search and read the project with named tools. **It only reads.**
 
-It takes one of the project’s **access keys** (Project Admin → Access → Access keys), sent as `Authorization: Bearer`. A sign-in in a browser is not accepted there. The tools offered are those the key may use: search; tickets; wiki pages; forum threads; files of the main branch.
+It takes one of the project’s **access keys** (Project Admin → Access → Access keys), sent as `Authorization: Bearer`. A sign-in in a browser is not accepted there. An assistant cannot get a key by itself: see [how an agent gets a key](start/agents.md#how-an-agent-gets-a-key). The tools offered are those the key may use: search; tickets; wiki pages; forum threads; files of the main branch.
 
 With Claude Code, keeping the key in an environment variable:
 

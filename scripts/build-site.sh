@@ -20,3 +20,5 @@ rm -rf site
 "$python" scripts/make-landing.py
 # the one-line Linux install: https://www.configmagic.com/install.sh
 cp scripts/install-linux.sh site/install.sh
+# what an AI agent reads first
+cp mkdocs/llms.txt site/llms.txt

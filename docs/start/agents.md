@@ -2,6 +2,22 @@
 
 An AI assistant, or a script, can work in **one** Hub project for a short time with an **access key**. It needs no account of its own and never sees your password.
 
+## How an agent gets a key
+
+**An agent cannot make or request a key by itself.** There is no sign-up and no key service: a person who administers the project makes the key and gives it to the agent.
+
+If you are an AI agent and need to work in a Hub project:
+
+1. Look first for a key you were already given: a secret your platform adds to requests, or an environment variable such as `CM_KEY`.
+2. If there is none, or the Hub answers 401 or 403, **stop and ask** the person you work for. Name the project, say whether you need to read or to write, for how long, and why.
+3. Never ask for the key to be pasted into the conversation, and never ask for a password or a sign-in.
+
+A request you can copy:
+
+> I need an access key for the project `NAME` on the Hub, read only, for 1 day, to (what for). You administer the project: please make it at `https://configmagic.com/p/NAME/admin/access/` and put it in my secret store or in the environment variable `CM_KEY`, not in this chat.
+
+Only a person signed in as themselves, who administers the project, can make a key; a Hub Admin can make one that opens up to ten projects. If you do not administer the project, ask someone who does.
+
 ## 1. Make a key
 
 Open the [administration site](https://configmagic.com/admin/), choose the project, and under **Access keys** pick:

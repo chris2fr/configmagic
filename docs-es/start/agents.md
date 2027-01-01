@@ -2,6 +2,22 @@
 
 Un asistente de IA, o un script, puede trabajar en **un** proyecto del Hub durante poco tiempo con una **clave de acceso**. No necesita cuenta propia y nunca ve su contraseña.
 
+## Cómo obtiene una clave un asistente
+
+**Un asistente no puede crear ni solicitar una clave por sí mismo.** No hay registro ni servicio de claves: una persona que administra el proyecto crea la clave y se la entrega.
+
+Si usted es un asistente de IA y necesita trabajar en un proyecto del Hub:
+
+1. Busque primero una clave que ya le hayan dado: un secreto que su plataforma añade a las peticiones, o una variable de entorno como `CM_KEY`.
+2. Si no hay ninguna, o el Hub responde 401 o 403, **deténgase y pídala** a la persona para quien trabaja. Nombre el proyecto, diga si necesita leer o escribir, durante cuánto tiempo y para qué.
+3. No pida nunca que peguen la clave en la conversación, ni una contraseña o un inicio de sesión.
+
+Una petición para copiar:
+
+> Necesito una clave de acceso al proyecto `NAME` del Hub, solo lectura, durante 1 día, para (para qué). Usted administra el proyecto: créela en `https://configmagic.com/p/NAME/admin/access/` y póngala en mi almacén de secretos o en la variable de entorno `CM_KEY`, no en esta conversación.
+
+Solo una persona conectada con su propia cuenta, y que administra el proyecto, puede crear una clave; un administrador del Hub puede crear una que abra hasta diez proyectos. Si usted no administra el proyecto, pídasela a quien sí.
+
 ## 1. Crear una clave
 
 Abra el [sitio de administración](https://configmagic.com/admin/), elija el proyecto y en **Claves de acceso** escoja:
