@@ -30,7 +30,7 @@ env:
   WINDOWS_SIGNING: ${{ (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') && vars.WINDOWS_SIGNING || '' }}
 jobs:
   # Fossil built with SQLCipher, carried beside Fossil: it keeps the person's own project
-  # encrypted. SQLCipher's sources are made once, on Linux, for the Windows build.
+  # encrypted. The sources are made once, on Linux, for the other builds.
   fossipher:
     # amd64 only: the arm64 programs carry no Fossil either
     runs-on: ubuntu-latest
@@ -90,6 +90,7 @@ jobs:
   # macOS runners can be short: a failure here leaves a release without encryption on macOS,
   # and does not stop it
   fossipher-macos:
+    needs: [fossipher]
     strategy:
       fail-fast: false
       matrix:
@@ -102,11 +103,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.TAG || github.ref }}
+      - uses: actions/download-artifact@v4
+        with: { name: sqlcipher-sources, path: sources }
       - name: Build
         run: |
           brew list openssl@3 >/dev/null 2>&1 || brew install openssl@3
           mkdir -p out
-          STATIC=1 sh scripts/fossipher/build.sh "out/fossipher-darwin-${{ matrix.arch }}"
+          SOURCES=sources STATIC=1 sh scripts/fossipher/build.sh "out/fossipher-darwin-${{ matrix.arch }}"
           otool -L "out/fossipher-darwin-${{ matrix.arch }}"
           if otool -L "out/fossipher-darwin-${{ matrix.arch }}" | grep -E 'homebrew|/usr/local/'; then
             echo "::error::it needs a library that a computer may lack"; exit 1

@@ -6,7 +6,7 @@
 # libraries too). Needs: cc, make, git, curl and OpenSSL with its headers; on macOS,
 # OpenSSL is Homebrew's (brew install openssl@3), or the one OPENSSL_PREFIX names.
 #   sh scripts/fossipher/build.sh [output file, default ./fossipher]
-# SQLCipher's sources can be made on one computer and used on another:
+# The sources (SQLCipher's and Fossil's) can be made on one computer and used on another:
 #   PREPARE=dir sh scripts/fossipher/build.sh      writes them into dir and stops
 #   SOURCES=dir sh scripts/fossipher/build.sh out  builds with them
 set -eu
@@ -35,6 +35,10 @@ if [ "$os" = Darwin ]; then
   ssl="--with-openssl=$work/openssl" crypto="-L$work/openssl/lib -lcrypto" inc="-I$work/openssl/include"
 fi
 
+# a site that is busy is asked again: fossil-scm.org answers 503 at times
+fetch() { curl -fsSL --retry 6 --retry-delay 20 --retry-all-errors -o "$1" "$2"; }
+tarball="https://fossil-scm.org/home/tarball/version-$FOSSIL/fossil-src-$FOSSIL.tar.gz"
+
 if [ -n "${SOURCES:-}" ]; then
   src=$(cd "$SOURCES" && pwd)
 else
@@ -47,16 +51,20 @@ else
   ./configure --with-tempstore=yes CFLAGS="$flags $inc" LDFLAGS="$crypto" >/dev/null
   make sqlite3.c shell.c >/dev/null
 fi
+if [ -f "$src/fossil.tgz" ]; then
+  cp "$src/fossil.tgz" "$work/fossil.tgz"
+else
+  fetch "$work/fossil.tgz" "$tarball"
+fi
+if command -v sha256sum >/dev/null; then sum="sha256sum"; else sum="shasum -a 256"; fi
+echo "$FOSSIL_SHA256  $work/fossil.tgz" | $sum -c - >/dev/null
 if [ -n "${PREPARE:-}" ]; then
   mkdir -p "$PREPARE"
-  cp "$src/sqlite3.c" "$src/shell.c" "$src/sqlite3.h" "$PREPARE/"
+  cp "$src/sqlite3.c" "$src/shell.c" "$src/sqlite3.h" "$work/fossil.tgz" "$PREPARE/"
   echo "sources in $PREPARE"
   exit 0
 fi
 
-curl -fsSL -o "$work/fossil.tgz" "https://fossil-scm.org/home/tarball/version-$FOSSIL/fossil-src-$FOSSIL.tar.gz"
-if command -v sha256sum >/dev/null; then sum="sha256sum"; else sum="shasum -a 256"; fi
-echo "$FOSSIL_SHA256  $work/fossil.tgz" | $sum -c - >/dev/null
 mkdir "$work/fossil"
 tar xzf "$work/fossil.tgz" -C "$work/fossil" --strip-components=1
 
