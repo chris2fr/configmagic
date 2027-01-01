@@ -219,5 +219,6 @@
   "the program that opens an encrypted repository (fossipher) is not on this computer": "البرنامج الذي يفتح مستودعًا مشفّرًا (fossipher) غير موجود على هذا الحاسوب",
   "fossipher %s: %s": "fossipher %s: %s",
   "an encrypted repository cannot be copied or moved yet": "لا يمكن بعد نسخ مستودع مشفّر أو نقله",
-  "the vault could not be stored in the encrypted repository": "تعذّر حفظ الخزنة في المستودع المشفّر"
+  "the vault could not be stored in the encrypted repository": "تعذّر حفظ الخزنة في المستودع المشفّر",
+  "only a folder of this computer can be opened from a link": "لا يمكن للرابط أن يفتح إلا مجلدًا على هذا الحاسوب"
 }

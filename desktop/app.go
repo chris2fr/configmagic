@@ -358,6 +358,9 @@ func (a *App) OpenURL(u string) error {
 // touched: the system's browser, or whatever program answers to that kind of address. The page
 // asks first about anything but web and mail.
 func (a *App) OpenLink(u string) error {
+	if strings.HasPrefix(strings.ToLower(u), "file:") {
+		return openLinkedFolder(u)
+	}
 	address := writtenLink(u)
 	if address == "" {
 		return errors.New("address not allowed")

@@ -219,5 +219,6 @@
   "the program that opens an encrypted repository (fossipher) is not on this computer": "el programa que abre un repositorio cifrado (fossipher) no está en este equipo",
   "fossipher %s: %s": "fossipher %s: %s",
   "an encrypted repository cannot be copied or moved yet": "un repositorio cifrado todavía no se puede copiar ni mover",
-  "the vault could not be stored in the encrypted repository": "la bóveda no se pudo guardar en el repositorio cifrado"
+  "the vault could not be stored in the encrypted repository": "la bóveda no se pudo guardar en el repositorio cifrado",
+  "only a folder of this computer can be opened from a link": "un enlace solo puede abrir una carpeta de este equipo"
 }
