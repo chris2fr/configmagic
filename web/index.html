@@ -4647,6 +4647,7 @@ function paintMark(mark) {
   let tip = mark.querySelector('title');
   if (!tip) { tip = document.createElementNS('http://www.w3.org/2000/svg', 'title'); mark.prepend(tip); }
   tip.textContent = said;
+  if (mark.closest('#ptitle')) reicon(); // its colour or logo may have just changed
 }
 // the lists come in one after the other: what is already drawn is painted again
 const paintMarks = () => document.querySelectorAll('.pmark').forEach(paintMark);
@@ -5162,7 +5163,29 @@ restoreChats();
 // The title of the tab or the window: the name alone, the Hub's, or a project's by its id with the
 // view it is on: "Cm: atelier · Wiki". A white label keeps its own name.
 const BRAND = document.title;
+// The tab's own icon, on a project's pages: that project's mark, as drawn beside its name. An
+// icon sees none of the page's styles, so what they say is written on each part of the drawing.
+const ICON_STYLE = ['fill', 'fill-opacity', 'stroke', 'stroke-opacity', 'stroke-width', 'stroke-linejoin', 'stroke-linecap', 'display'];
+function reicon() {
+  const h = $('ptitle'), mark = h && !h.hidden && h.querySelector('.pmark');
+  let link = document.querySelector('link[rel="icon"]');
+  if (!mark) { if (link) link.remove(); return; }
+  const copy = mark.cloneNode(true), drawn = [...mark.querySelectorAll('*')];
+  copy.querySelectorAll('*').forEach((e, i) => {
+    const css = getComputedStyle(drawn[i]);
+    for (const k of ICON_STYLE) e.style.setProperty(k, css.getPropertyValue(k));
+    e.removeAttribute('class');
+  });
+  copy.querySelectorAll('title').forEach(e => e.remove());
+  copy.querySelectorAll('text').forEach(e => e.setAttribute('font-family', 'system-ui, sans-serif'));
+  copy.removeAttribute('class'); copy.removeAttribute('style'); copy.removeAttribute('role'); copy.removeAttribute('aria-label');
+  copy.setAttribute('width', '32'); copy.setAttribute('height', '32');
+  const href = 'data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString(copy));
+  if (!link) document.head.append(link = el('link', { rel: 'icon', type: 'image/svg+xml' }));
+  if (link.getAttribute('href') !== href) link.setAttribute('href', href);
+}
 function retitle() {
+  reicon();
   const h = $('ptitle'), id = h && !h.hidden && h.dataset.id, own = document.documentElement.classList.contains('hubown');
   const at = id && base && base.stack[0] && base.stack[0].p;
   const label = !id ? '' : base && base.chat ? 'Chat' : at === 'search' ? 'Search' : at && at !== 'home' ? (BASE_PAGES.find(([p]) => p === at) || [])[1] : '';
