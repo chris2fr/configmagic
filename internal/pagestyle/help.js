@@ -1,6 +1,6 @@
 // Each animal opens the short page on what it stands by; so do F1 and the "?" in the top
-// bar, beside the language and the account. The desktop application sets window.cmHelpOpen to
-// show the page in a window of its own.
+// bar, beside the language and the account. It shows in a window within the page, in the
+// desktop application too.
 (function () {
   if (window.cmHelp || !window.cmHelpPages) return;
   window.cmHelp = true;
@@ -19,7 +19,6 @@
   function open(name) {
     if (document.querySelector('dialog.cm-help-d[open]')) return;
     var l = lang();
-    if (window.cmHelpOpen) return window.cmHelpOpen(name, l);
     var texts = window.cmHelpPages[l] || window.cmHelpPages.en;
     var d = document.createElement('dialog'), x = document.createElement('button'), body = document.createElement('div'), pic = document.createElement('img');
     d.className = 'cm-help-d';
