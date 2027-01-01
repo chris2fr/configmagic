@@ -62,6 +62,7 @@ Every setting can be a flag or a key of the configuration file; **a flag wins ov
 | `--console-url PATTERN=URL` (repeatable, v0.2.7) | `console_urls` | Each project's page in the console, linked for those who may write |
 | `--listen ADDR` | `listen` | Address of the administration site (default `127.0.0.1:8099`) |
 | `--user-header NAME`, `--trusted-proxy ADDR` (repeatable) | `auth` | The `header` sign-in backend |
+| `--subject-header NAME` | `auth` (`subject_header`) | The header holding the person’s OpenID `sub`, kept in their sync tokens. The proxy must set or remove it on **every** request: what a browser sends would otherwise be believed |
 | `--accounts-every D`, `--accounts-revoke` | `services.accounts` | The accounts service |
 | `--host-list-every D` | `services.hostlist` | The host list service |
 | `--request-page-listen ADDR` | `services.requests` | The request page |

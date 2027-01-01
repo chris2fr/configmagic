@@ -132,7 +132,7 @@ func (b *Bearer) verifyClaims(token string) (*Identity, *tokenClaims, error) {
 	if b.RequireVerified && !verified {
 		return nil, nil, errors.New("the e-mail address is not verified")
 	}
-	return &Identity{Email: e, Subject: c.Sub, EmailVerified: verified, Groups: c.Groups, Source: "bearer"}, c, nil
+	return &Identity{Email: e, Subject: c.Sub, Sub: c.Sub, EmailVerified: verified, Groups: c.Groups, Source: "bearer"}, c, nil
 }
 
 type tokenClaims struct {

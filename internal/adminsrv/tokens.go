@@ -71,7 +71,7 @@ func (s *Server) tokenRoutes(mux *http.ServeMux) {
 		}
 		writeMu.Lock()
 		defer writeMu.Unlock()
-		tok, rec, err := store.Mint(email, c.Label, c.Days)
+		tok, rec, err := store.MintFor(email, s.sub(r), c.Label, c.Days)
 		if err != nil {
 			writeJSON(w, http.StatusBadRequest, map[string]any{"error": err.Error()})
 			return

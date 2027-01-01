@@ -121,6 +121,7 @@ func (h *HubFileConfig) flags() map[string]string {
 type AuthConfig struct {
 	Type           string   `json:"type"`
 	Header         string   `json:"header"`
+	SubjectHeader  string   `json:"subject_header"` // header only: where the proxy puts the "sub"
 	TrustedProxies []string `json:"trusted_proxies"`
 	// bearer
 	Issuer               string `json:"issuer"`

@@ -166,6 +166,15 @@ func (s *Server) identity(r *http.Request) (string, bool) {
 	return id.Email, true
 }
 
+// sub is the sign-in service's identifier of who asks, or "" when it gives none.
+func (s *Server) sub(r *http.Request) string {
+	id, err := s.cfg.Auth.Identity(r)
+	if err != nil || id == nil {
+		return ""
+	}
+	return id.Sub
+}
+
 func readList(path string) []string {
 	f, err := os.Open(path)
 	if err != nil {

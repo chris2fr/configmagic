@@ -33,6 +33,7 @@ var connectParamRe = regexp.MustCompile(`^[A-Za-z0-9_-]{32,128}$`) // state, cha
 
 type connectCode struct {
 	email, challenge, name string
+	sub                    string // of who allowed it
 	expires                time.Time
 }
 
@@ -126,7 +127,7 @@ func (s *Server) connectRoutes(mux *http.ServeMux) {
 			writeJSON(w, http.StatusBadRequest, map[string]any{"error": "bad request"})
 			return
 		}
-		code, ok := codes.add(connectCode{email: id.Email, challenge: c.Challenge, name: appName(c.Name), expires: time.Now().Add(connectCodeLife)})
+		code, ok := codes.add(connectCode{email: id.Email, sub: id.Sub, challenge: c.Challenge, name: appName(c.Name), expires: time.Now().Add(connectCodeLife)})
 		if !ok {
 			writeJSON(w, http.StatusServiceUnavailable, map[string]any{"error": "busy, try again in a moment"})
 			return
@@ -150,7 +151,7 @@ func (s *Server) connectRoutes(mux *http.ServeMux) {
 		}
 		writeMu.Lock()
 		defer writeMu.Unlock()
-		tok, rec, err := store.Mint(v.email, label, appTokenDays)
+		tok, rec, err := store.MintFor(v.email, v.sub, label, appTokenDays)
 		if err != nil {
 			s.failed("", "make the app's token", err, "")
 			writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "could not sign the app in"})

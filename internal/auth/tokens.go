@@ -29,6 +29,7 @@ const TokenPrefix = "cmt_"
 type TokenRecord struct {
 	ID      string `json:"id"`
 	Email   string `json:"email"`
+	Sub     string `json:"sub,omitempty"` // the "sub" of who made it, when the sign-in had one
 	Label   string `json:"label"`
 	Hash    string `json:"hash"`
 	Created int64  `json:"created"`
@@ -84,6 +85,14 @@ const MaxTokenDays = 365
 // Mint makes a token for email, valid for days (1 to MaxTokenDays). The token is returned
 // once and never stored.
 func (s *TokenStore) Mint(email, label string, days int) (string, TokenRecord, error) {
+	return s.MintFor(email, "", label, days)
+}
+
+// MintFor is Mint for a person whose "sub" is known: the token then says it too.
+func (s *TokenStore) MintFor(email, sub, label string, days int) (string, TokenRecord, error) {
+	if !validSub(sub) {
+		return "", TokenRecord{}, errors.New("not an identifier")
+	}
 	email = strings.ToLower(strings.TrimSpace(email))
 	if !validEmail(email) {
 		return "", TokenRecord{}, errors.New("a token needs an e-mail address")
@@ -103,7 +112,7 @@ func (s *TokenStore) Mint(email, label string, days int) (string, TokenRecord, e
 	_, _ = rand.Read(id)
 	tok := TokenPrefix + base64.RawURLEncoding.EncodeToString(raw)
 	now := s.now()
-	rec := TokenRecord{ID: hex.EncodeToString(id), Email: email, Label: label, Hash: hashToken(tok), Created: now.Unix(), Expires: now.Add(time.Duration(days) * 24 * time.Hour).Unix()}
+	rec := TokenRecord{ID: hex.EncodeToString(id), Email: email, Sub: sub, Label: label, Hash: hashToken(tok), Created: now.Unix(), Expires: now.Add(time.Duration(days) * 24 * time.Hour).Unix()}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	unlock, err := lockFile(s.Path)
@@ -235,7 +244,7 @@ func (t *Tokens) Identity(r *http.Request) (*Identity, error) {
 		if !found {
 			return nil, errors.New("wrong, expired or revoked token")
 		}
-		return &Identity{Email: rec.Email, Subject: rec.Email, Source: "token"}, nil
+		return tokenIdentity(rec.Email, rec.Sub), nil
 	}
 	email, pw, ok := r.BasicAuth()
 	if !ok || !strings.HasPrefix(pw, TokenPrefix) {
@@ -244,8 +253,16 @@ func (t *Tokens) Identity(r *http.Request) (*Identity, error) {
 	if !t.Store.Check(email, pw) {
 		return nil, errors.New("wrong, expired or revoked token")
 	}
-	e := strings.ToLower(strings.TrimSpace(email))
-	return &Identity{Email: e, Subject: e, Source: "token"}, nil
+	rec, _ := t.Store.Lookup(pw)
+	return tokenIdentity(strings.ToLower(strings.TrimSpace(email)), rec.Sub), nil
+}
+
+func tokenIdentity(email, sub string) *Identity {
+	id := &Identity{Email: email, Subject: email, Sub: sub, Source: "token"}
+	if sub != "" {
+		id.Subject = sub
+	}
+	return id
 }
 
 // FindTokens returns the token store of an authenticator (or of a backend inside a chain).

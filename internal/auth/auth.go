@@ -14,9 +14,12 @@ import (
 
 // Identity is who a request comes from.
 type Identity struct {
-	Email         string // lower-cased; the key everywhere (lists, Fossil logins, audit)
-	Subject       string // the backend's stable id, for the audit log (empty when it has none)
-	EmailVerified bool   // a backend that cannot tell says false
+	Email   string // lower-cased; the key everywhere (lists, Fossil logins, audit)
+	Subject string // the backend's stable id, for the audit log (empty when it has none)
+	// Sub is the sign-in service's own identifier of the person (the OpenID "sub"), which a
+	// change of e-mail address does not change. Empty when the backend has none.
+	Sub           string
+	EmailVerified bool // a backend that cannot tell says false
 	Groups        []string
 	Source        string // which backend said so
 }
@@ -53,8 +56,11 @@ func (c Chain) Identity(r *http.Request) (*Identity, error) {
 // Header trusts a header filled by a sign-in proxy, but only when the request comes from
 // one of the proxies' addresses; from anyone else the header is ignored as if absent.
 type Header struct {
-	Header  string         // e.g. X-Forwarded-Email
-	Trusted []netip.Prefix // peers allowed to set it
+	Header string // e.g. X-Forwarded-Email
+	// SubjectHeader, if set, is the header the proxy fills with the "sub". The proxy must set
+	// or remove it on every request: a value it lets through from the person would be believed.
+	SubjectHeader string
+	Trusted       []netip.Prefix // peers allowed to set it
 }
 
 // Loopback is the default set of trusted proxies: this machine.
@@ -76,7 +82,18 @@ func (h *Header) Identity(r *http.Request) (*Identity, error) {
 	if len(e) > 254 || !strings.Contains(e, "@") || strings.ContainsAny(e, " \t\r\n,;<>\"'") {
 		return nil, errors.New("the header does not hold one e-mail address")
 	}
-	return &Identity{Email: e, Subject: e, Source: "header"}, nil
+	id := &Identity{Email: e, Subject: e, Source: "header"}
+	if h.SubjectHeader != "" {
+		sub := strings.TrimSpace(r.Header.Get(h.SubjectHeader))
+		if !validSub(sub) {
+			return nil, errors.New("the header does not hold one identifier")
+		}
+		id.Sub = sub
+		if sub != "" {
+			id.Subject = sub
+		}
+	}
+	return id, nil
 }
 
 func (h *Header) trusts(remote string) bool {
@@ -128,4 +145,10 @@ func ParsePrefixes(list []string) ([]netip.Prefix, error) {
 // TrustEveryone is for tests only: a header backend that believes any peer.
 func TrustEveryone(header string) *Header {
 	return &Header{Header: header, Trusted: []netip.Prefix{netip.MustParsePrefix("0.0.0.0/1"), netip.MustParsePrefix("128.0.0.0/1")}}
+}
+
+// validSub says whether s can be a "sub": none at all, or printable ASCII without a comma,
+// 255 characters at most (OpenID Connect).
+func validSub(s string) bool {
+	return len(s) <= 255 && !strings.ContainsFunc(s, func(r rune) bool { return r <= ' ' || r >= 0x7f || r == ',' })
 }

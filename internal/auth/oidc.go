@@ -222,7 +222,11 @@ func (o *OIDC) Identity(r *http.Request) (*Identity, error) {
 	if !o.open("session", c.Value, &s) || s.Issuer != o.Issuer || o.now().Unix() > s.Exp || s.Email == "" {
 		return nil, nil
 	}
-	return &Identity{Email: s.Email, Subject: s.Subject, EmailVerified: s.Verified, Groups: s.Groups, Source: "oidc"}, nil
+	sub := s.Subject
+	if strings.EqualFold(sub, s.Email) { // a session with no sign-in service behind it
+		sub = ""
+	}
+	return &Identity{Email: s.Email, Subject: s.Subject, Sub: sub, EmailVerified: s.Verified, Groups: s.Groups, Source: "oidc"}, nil
 }
 
 // ---- endpoints ----

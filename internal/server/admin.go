@@ -98,6 +98,7 @@ func adminFlags(prog string, args []string, errOut io.Writer, extra func(*flag.F
 	logout := fs.String("skin-sso-logout", "", "sign-out address of the projects' sign-in proxy, used by applied skins")
 	listen := fs.String("listen", "127.0.0.1:8099", "address; keep it on 127.0.0.1")
 	header := fs.String("user-header", "X-Forwarded-Email", "header the proxy sets with the signed-in e-mail")
+	subHeader := fs.String("subject-header", "", "header the proxy sets with the person's \"sub\"; only if the proxy sets or removes it on every request")
 	var proxies multiFlag
 	fs.Var(&proxies, "trusted-proxy", "address or range (10.0.0.0/8) allowed to set the user header, repeatable; default: this machine only. Required when listening on a non-loopback address")
 	var urlRules multiFlag
@@ -323,7 +324,7 @@ func adminFlags(prog string, args []string, errOut io.Writer, extra func(*flag.F
 			return adminsrv.Config{}, "", fmt.Errorf("%s: %w", prog, errNoBackend)
 		}
 		// The command line has always meant "the header, from the proxy in front".
-		authList = []AuthConfig{{Type: "header", Header: *header, TrustedProxies: proxies}}
+		authList = []AuthConfig{{Type: "header", Header: *header, SubjectHeader: *subHeader, TrustedProxies: proxies}}
 	}
 	chain, explicit, err := BuildAuth(authList)
 	if err != nil {
@@ -360,7 +361,10 @@ func BuildAuth(list []AuthConfig) (auth.Chain, bool, error) {
 					return nil, false, fmt.Errorf("auth %d: trusted proxies: %w", i+1, err)
 				}
 			}
-			chain = append(chain, &auth.Header{Header: name, Trusted: trusted})
+			if a.SubjectHeader != "" && (!validHeaderName(a.SubjectHeader) || strings.EqualFold(a.SubjectHeader, name)) {
+				return nil, false, fmt.Errorf("auth %d: %q is not a header name for the subject", i+1, a.SubjectHeader)
+			}
+			chain = append(chain, &auth.Header{Header: name, SubjectHeader: a.SubjectHeader, Trusted: trusted})
 		case "bearer":
 			if err := auth.CheckProviderURL(a.Issuer); err != nil {
 				return nil, false, fmt.Errorf("auth %d: issuer: %w", i+1, err)
