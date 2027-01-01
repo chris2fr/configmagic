@@ -13,9 +13,9 @@ import (
 )
 
 // Only the blobs for the target platform are put in blobs/ at build time
-// (see scripts/dist.sh): a Fossil, and on Linux a fossipher (Fossil with SQLCipher).
+// (see scripts/dist.sh): a Fossil, and a fossipher where one was built (Fossil with SQLCipher).
 //
-//go:embed blobs/*fossil-*
+//go:embed blobs/*foss*-*
 var blobs embed.FS
 
 func blobName() string { return platformBlob("fossil") }

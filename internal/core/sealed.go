@@ -36,7 +36,7 @@ var sealedDirs sync.Map
 // sealedKeys is the keychain; a test puts its own in its place.
 var sealedKeys = sso.KeysFromEnv
 
-// fossipherPath is the fossipher this program carries (releases for Linux), else
+// fossipherPath is the fossipher this program carries (the releases), else
 // CONFIGMAGIC_FOSSIPHER, or "fossipher" beside this program or on the path.
 func fossipherPath() string {
 	if b := fossilbin.Sealed(HomeDir()); b != "" {
@@ -213,13 +213,13 @@ func sealedCommand() (bin string, env []string, err error) {
 	return bin, append(certificates(), "FOSSIL_SEE_KEY="+key), nil
 }
 
-// certificateFiles are where Linux systems keep the certificates they trust.
+// certificateFiles are where Linux and macOS keep the certificates they trust.
 var certificateFiles = []string{"/etc/ssl/certs/ca-certificates.crt", "/etc/pki/tls/certs/ca-bundle.crt", "/etc/ssl/ca-bundle.pem", "/etc/ssl/cert.pem"}
 
 // certificates tells a fossipher linked with its own OpenSSL where this system keeps them, so
 // that it can sync over HTTPS on a distribution unlike the one it was built on.
 func certificates() []string {
-	if runtime.GOOS != "linux" || os.Getenv("SSL_CERT_FILE") != "" {
+	if (runtime.GOOS != "linux" && runtime.GOOS != "darwin") || os.Getenv("SSL_CERT_FILE") != "" {
 		return nil
 	}
 	for _, f := range certificateFiles {

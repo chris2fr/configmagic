@@ -29,9 +29,102 @@ env:
   # release, so that a branch build never signs anything
   WINDOWS_SIGNING: ${{ (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') && vars.WINDOWS_SIGNING || '' }}
 jobs:
+  # Fossil built with SQLCipher, carried beside Fossil: it keeps the person's own project
+  # encrypted. SQLCipher's sources are made once, on Linux, for the Windows build.
+  fossipher:
+    # amd64 only: the arm64 programs carry no Fossil either
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG || github.ref }}
+      # with musl and wholly static, so that it runs on any distribution
+      - name: Build
+        run: |
+          docker run --rm -v "$PWD:/src:ro" -v "$PWD/out:/out" -v "$PWD/sources:/sources" alpine:3.22 sh -ec '
+            apk add -q build-base git curl openssl-dev openssl-libs-static zlib-dev zlib-static linux-headers
+            PREPARE=/sources sh /src/scripts/fossipher/build.sh
+            SOURCES=/sources STATIC=1 sh /src/scripts/fossipher/build.sh /out/fossipher-linux-amd64'
+      - name: It is static
+        run: file out/fossipher-linux-amd64 | grep -q 'statically linked'
+      - name: It encrypts
+        run: sh scripts/fossipher/try.sh "$PWD/out/fossipher-linux-amd64"
+      - uses: actions/upload-artifact@v4
+        with: { name: fossipher-amd64, path: out/* }
+      - uses: actions/upload-artifact@v4
+        with: { name: sqlcipher-sources, path: sources/* }
+
+  fossipher-windows:
+    needs: [fossipher]
+    runs-on: windows-latest
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG || github.ref }}
+      - uses: actions/download-artifact@v4
+        with: { name: sqlcipher-sources, path: sources }
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          install: make git curl tar patch mingw-w64-x86_64-gcc mingw-w64-x86_64-openssl mingw-w64-x86_64-zlib
+      - name: Build
+        shell: msys2 {0}
+        run: |
+          mkdir -p out
+          SOURCES=sources sh scripts/fossipher/build.sh out/fossipher-windows-amd64.exe
+          objdump -p out/fossipher-windows-amd64.exe | grep 'DLL Name'
+          if objdump -p out/fossipher-windows-amd64.exe | grep -Ei 'DLL Name: (lib|zlib)'; then
+            echo "::error::it needs a library that a computer may lack"; exit 1
+          fi
+      - uses: actions/setup-go@v5
+        with: { go-version-file: go.mod }
+      - name: It encrypts, and the program uses it
+        shell: bash
+        run: |
+          sh scripts/fossipher/try.sh "$PWD/out/fossipher-windows-amd64.exe"
+          CONFIGMAGIC_FOSSIPHER="$(cygpath -w "$PWD/out/fossipher-windows-amd64.exe")" go test ./internal/core -run 'TestSealedMe|TestKeyFile' -v
+      - uses: actions/upload-artifact@v4
+        with: { name: fossipher-windows, path: out/* }
+
+  # macOS runners can be short: a failure here leaves a release without encryption on macOS,
+  # and does not stop it
+  fossipher-macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, arch: arm64 }
+          - { os: macos-15-intel, arch: amd64 }
+    runs-on: ${{ matrix.os }}
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG || github.ref }}
+      - name: Build
+        run: |
+          brew list openssl@3 >/dev/null 2>&1 || brew install openssl@3
+          mkdir -p out
+          STATIC=1 sh scripts/fossipher/build.sh "out/fossipher-darwin-${{ matrix.arch }}"
+          otool -L "out/fossipher-darwin-${{ matrix.arch }}"
+          if otool -L "out/fossipher-darwin-${{ matrix.arch }}" | grep -E 'homebrew|/usr/local/'; then
+            echo "::error::it needs a library that a computer may lack"; exit 1
+          fi
+      - uses: actions/setup-go@v5
+        with: { go-version-file: go.mod }
+      - name: It encrypts, and the program uses it
+        run: |
+          p="$PWD/out/fossipher-darwin-${{ matrix.arch }}"
+          sh scripts/fossipher/try.sh "$p"
+          CONFIGMAGIC_FOSSIPHER="$p" go test ./internal/core -run 'TestSealedMe|TestKeyFile' -v
+      - uses: actions/upload-artifact@v4
+        with: { name: "fossipher-darwin-${{ matrix.arch }}", path: out/* }
+
   # Fossil is carried inside ConfigMagic and unpacked at first use: Smart App Control judges it on
   # its own, so it is signed before it is put inside. Does nothing while signing is off.
   sign-fossil:
+    needs: [fossipher-windows]
     runs-on: windows-latest
     environment: ${{ (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') && vars.WINDOWS_SIGNING != '' && 'release' || '' }}
     steps:
@@ -48,6 +141,9 @@ jobs:
         run: |
           choco install fossil -y --no-progress
           sh scripts/fetch-fossil.sh "$FOSSIL_VERSION"
+      - uses: actions/download-artifact@v4
+        if: env.WINDOWS_SIGNING != ''
+        with: { name: fossipher-windows, path: fossil-bin }
       - name: Sign
         if: env.WINDOWS_SIGNING != ''
         shell: pwsh
@@ -61,38 +157,15 @@ jobs:
           WINDOWS_CERT_PFX_BASE64: ${{ secrets.WINDOWS_CERT_PFX_BASE64 }}
           WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
         run: |
-          $files = @(Get-ChildItem fossil-bin -Filter 'fossil-windows-*.exe' | ForEach-Object FullName)
+          $files = @(Get-ChildItem fossil-bin -Filter 'foss*-windows-*.exe' | ForEach-Object FullName)
           if (-not $files) { throw 'no Fossil to sign' }
           desktop/packaging/windows/sign.ps1 @files
       - if: env.WINDOWS_SIGNING != ''
         uses: actions/upload-artifact@v4
-        with: { name: signed-fossil, path: "fossil-bin/fossil-windows-*.exe" }
+        with: { name: signed-fossil, path: "fossil-bin/foss*-windows-*.exe" }
 
-  # Fossil built with SQLCipher, carried beside Fossil in the Linux programs: it keeps the
-  # person's own project encrypted. Built with musl and wholly static, so that it runs on any
-  # distribution.
-  fossipher:
-    # amd64 only: the arm64 programs carry no Fossil either
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.TAG || github.ref }}
-      - name: Build
-        run: |
-          docker run --rm -v "$PWD:/src:ro" -v "$PWD/out:/out" alpine:3.22 sh -ec '
-            apk add -q build-base git curl openssl-dev openssl-libs-static zlib-dev zlib-static linux-headers
-            STATIC=1 sh /src/scripts/fossipher/build.sh /out/fossipher-linux-amd64'
-      - name: It encrypts
-        run: |
-          s=out/fossipher-linux-amd64
-          file "$s" | grep -q 'statically linked'
-          FOSSIL_HOME="$RUNNER_TEMP" USER=ci FOSSIL_SEE_KEY=ci-only-key "$PWD/$s" init "$RUNNER_TEMP/t.fossipher"
-          test "$(head -c 15 "$RUNNER_TEMP/t.fossipher" | tr -d '\0')" != "SQLite format 3"
-      - uses: actions/upload-artifact@v4
-        with: { name: fossipher-amd64, path: out/* }
   cli:
-    needs: [sign-fossil, fossipher]
+    needs: [sign-fossil, fossipher, fossipher-windows, fossipher-macos]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -111,12 +184,12 @@ jobs:
           mkdir -p "$RUNNER_TEMP/fossil" && cp fossil-bin/fossil-linux-amd64 "$RUNNER_TEMP/fossil/fossil"
           echo "$RUNNER_TEMP/fossil" >> "$GITHUB_PATH"
       - run: make test
-      - name: The signed Fossil takes the place of the downloaded one
+      - uses: actions/download-artifact@v4
+        with: { path: fossil-bin, pattern: "fossipher-*", merge-multiple: true }
+      - name: The signed programs take the place of the downloaded one
         if: env.WINDOWS_SIGNING != ''
         uses: actions/download-artifact@v4
         with: { name: signed-fossil, path: fossil-bin }
-      - uses: actions/download-artifact@v4
-        with: { path: fossil-bin, pattern: "fossipher-*", merge-multiple: true }
       # an artifact does not keep the right to run
       - name: The encryption tests, with the program just built
         run: |
@@ -176,8 +249,12 @@ jobs:
           if [ -f "fossil-bin/${{ matrix.blob }}" ]; then
             cp "fossil-bin/${{ matrix.blob }}" internal/fossilbin/blobs/
             echo "BUNDLE_TAG=bundled" >> "$GITHUB_ENV"
-            sealed="fossil-bin/fossipher-${{ matrix.blob == 'fossil-linux-amd64' && 'linux-amd64' || 'none' }}"
+            blob="${{ matrix.blob }}"
+            sealed="fossil-bin/${blob/fossil-/fossipher-}"
             if [ -f "$sealed" ]; then cp "$sealed" internal/fossilbin/blobs/; fi
+            if [ "$blob" = fossil-darwin-amd64 ] && [ -f fossil-bin/fossipher-darwin-arm64 ]; then
+              cp fossil-bin/fossipher-darwin-arm64 internal/fossilbin/blobs/
+            fi
             # Apple silicon slice of the universal app: native Fossil if fetched, else Intel via Rosetta 2
             if [ "${{ matrix.blob }}" = fossil-darwin-amd64 ]; then
               src=fossil-bin/fossil-darwin-arm64; [ -f "$src" ] || src=fossil-bin/fossil-darwin-amd64

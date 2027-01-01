@@ -31,8 +31,8 @@ for t in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 windows
   else
     echo "building $os/$arch"
   fi
-  # Fossil with SQLCipher, where one was built (scripts/fossipher, Linux only)
-  sealed="fossipher-$os-$arch"
+  # Fossil with SQLCipher, where one was built (scripts/fossipher)
+  sealed="fossipher-$os-$arch$ext"
   if [ -n "$tags" ] && [ -f "fossil-bin/$sealed" ]; then
     cp "fossil-bin/$sealed" "$BLOBS/$sealed"
     echo "  and fossipher"
