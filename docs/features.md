@@ -13,6 +13,13 @@ Configmagic has four main ways to reach a project, and a [VS Code extension](sta
 
 In the table, **Yes** means it does it, **Partly** is explained in the note, and **No** means use another part. The [command line](cli.md) can do everything the Desktop column does, and more.
 
+## New in v0.6.15
+
+- Password vaults (KeePass) read and written in Configmagic, on the desktop and Android.
+- “me” can be encrypted on disk, on Linux, macOS and Windows.
+- The Hub can listen on a Unix socket.
+- “Code” and “Downloads”, limits on large files, and each project’s size.
+
 ## New in v0.6.14
 
 - A server’s address is enough to sign in: it says its login service and client name.

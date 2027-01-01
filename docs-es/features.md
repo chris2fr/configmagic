@@ -13,6 +13,13 @@ Configmagic tiene cuatro maneras principales de llegar a un proyecto, y una [ext
 
 En las tablas, **Sí** significa que lo hace, **En parte** se explica en la nota y **No** significa que use otra parte. La [línea de órdenes](cli.md) hace todo lo de la columna Escritorio y más.
 
+## Nuevo en v0.6.15
+
+- Cofres de contraseñas (KeePass) leídos y escritos en Configmagic, en el escritorio y Android.
+- «me» puede cifrarse en el disco, en Linux, macOS y Windows.
+- El Hub puede escuchar en un socket Unix.
+- «Código» y «Descargas», límites para archivos grandes y el tamaño de cada proyecto.
+
 ## Nuevo en v0.6.14
 
 - Basta la dirección de un servidor para iniciar sesión: él indica su servicio de acceso y el nombre del cliente.

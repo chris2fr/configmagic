@@ -13,6 +13,13 @@ Configmagic a quatre façons principales d'atteindre un projet, et une [extensio
 
 Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqué dans la case, et **Non** veut dire qu'il faut une autre partie. La [ligne de commande](cli.md) sait tout faire ce que fait la colonne Bureau, et plus.
 
+## Nouveau dans la v0.6.15
+
+- Coffres de mots de passe (KeePass) lus et écrits dans Configmagic, sur ordinateur et Android.
+- « me » peut être chiffré sur le disque, sous Linux, macOS et Windows.
+- Le Hub peut écouter sur un socket Unix.
+- « Code » et « Téléchargements », limites sur les gros fichiers et taille de chaque projet.
+
 ## Nouveau dans la v0.6.14
 
 - L’adresse d’un serveur suffit pour s’y connecter : il donne son service de connexion et le nom du client.

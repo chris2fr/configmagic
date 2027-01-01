@@ -236,7 +236,7 @@ def barre(lang, ici="", accueil=False):
 
 
 # the version these pages belong to (the same number as internal/release/version.go: a test says so)
-VERSION = "0.6.14"
+VERSION = "0.6.15"
 
 
 def page(lang, courriel, corps, projet_choisi="", service="", titre=None, ici="Admin", accueil=True):
