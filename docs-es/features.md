@@ -13,6 +13,12 @@ Configmagic tiene cuatro maneras principales de llegar a un proyecto, y una [ext
 
 En las tablas, **Sí** significa que lo hace, **En parte** se explica en la nota y **No** significa que use otra parte. La [línea de órdenes](cli.md) hace todo lo de la columna Escritorio y más.
 
+## Nuevo en v0.6.16
+
+- Los enlaces a tickets, mensajes del foro y páginas de wiki se abren dentro de la aplicación.
+- Una conversación se abre en su último mensaje.
+- Las claves de acceso también se aceptan como token bearer.
+
 ## Nuevo en v0.6.15
 
 - Cofres de contraseñas (KeePass) leídos y escritos en Configmagic, en el escritorio y Android.

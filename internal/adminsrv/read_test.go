@@ -140,6 +140,13 @@ func TestReadingAProject(t *testing.T) {
 	one := read(admin, "ticket", "&id="+id, 200)
 	has(one, "avant mars")
 	lacks(one, "cache@example.org", "private_contact")
+	// a link written with the start of a hash is told what it leads to, by who may read that
+	has(read(admin, "find", "&id="+id[:10], 200), `"kind":"ticket"`, id)
+	has(read(admin, "find", "&id="+strings.ToUpper(id[:10]), 200), `"kind":"ticket"`)
+	for _, no := range []string{"abc", "ffffffffffff", "x%27+OR+1", ""} {
+		read(admin, "find", "&id="+no, 404)
+	}
+	read("lecteur@example.org", "find", "&id="+id[:10], 404)
 	// the apps offer "New thread" and the reply box from what the answer says they may do
 	has(read(admin, "forum", "", 200), `"threads":[]`, `"forum_post":true`)
 	// a hostile name is only a name

@@ -1287,6 +1287,33 @@ async function openWritten(address) {
   if (!/^(https?|mailto):/i.test(address) && !await sure(t('Open this address with the program your computer has for it?') + '\n' + address, t('Open'))) return;
   await api('openlink', { url: address });
 }
+// A link in the project's own text to one of its tickets, forum posts, check-ins or pages is
+// opened here. It is written as a hash (or "info:" and one), as Fossil's address of it, with or
+// without the server's in front. null: anything else.
+function hereLink(address) {
+  if (!base) return null;
+  const site = projectSite(), at = site && address.startsWith(site + '/') ? address.slice(site.length) : address;
+  const page = /^\/wiki\?name=([^&#]+)$/.exec(at);
+  if (page) return () => { let name = page[1]; try { name = decodeURIComponent(name.replace(/\+/g, ' ')); } catch {} baseGo({ p: 'page', name }); };
+  const hash = /^(?:info:|\/?(?:info|tktview|forumpost)\/|\/tktview\?name=)?([0-9a-f]{4,64})$/i.exec(at);
+  if (!hash) return null;
+  return guard(async () => {
+    const mine = base, seq = baseSeq;
+    let found;
+    try { found = await baseAsk('find', { id: hash[1] }); } catch {}
+    if (mine !== base || seq !== baseSeq) return;
+    if (found && found.kind) baseGo({ p: found.kind, id: found.id });
+    // an earlier server cannot say what it is; Fossil's own page of it can
+    else if (projectSite()) await openWritten(written(projectSite() + '/info/' + hash[1]));
+    else toast(t('This link leads to nothing here that you can read.'), true);
+  });
+}
+// a link written in a project's text
+function textLink(address, words) {
+  const here = hereLink(address);
+  if (!here) return linkTo(address, words);
+  return el('a', { href: '#', title: address, onclick: e => { e.preventDefault(); here(); } }, words);
+}
 function linkTo(address, words) {
   const to = () => written(address.startsWith('/') && !address.startsWith('//') ? projectSite() + address : address);
   // the address shows on hovering: the words of a link need not say where it goes
@@ -1299,7 +1326,7 @@ function linkify(node, skip = 'a') {
   for (const t of found) {
     const parts = [], s = t.nodeValue;
     let at = 0;
-    for (const m of s.matchAll(BARE_LINK)) { if (scripted(m[0])) continue; parts.push(s.slice(at, m.index), linkTo(m[0], m[0])); at = m.index + m[0].length; }
+    for (const m of s.matchAll(BARE_LINK)) { if (scripted(m[0])) continue; parts.push(s.slice(at, m.index), textLink(m[0], m[0])); at = m.index + m[0].length; }
     if (parts.length) t.replaceWith(...parts, s.slice(at));
   }
   return node;
@@ -1388,6 +1415,8 @@ function fromFossilWiki(text) {
       .replace(/^ {2,}\*(?: {2,}|\t)/gm, '- ').replace(/^ {2,}#(?: {2,}|\t)/gm, '1. ').replace(/^[ \t]+(?!- |1\. )/gm, '')
       .replace(/\[([^\]|\n]+?)\s*(?:\|\s*([^\]\n]*))?\](?!\()/g, (m, to, words) => {
         if (/^(https?:\/\/|mailto:|\/)/i.test(to)) return `[${words || to}](<${to}>)`;
+        // a ticket, post or check-in by its hash; a short number in brackets is left as it is
+        if (/^(?=.*[a-f]|[0-9]{10})[0-9a-f]{6,64}$/i.test(to)) return `[${words || m.slice(1, -1)}](<${to}>)`;
         if (/^[0-9a-f]{4,}$/i.test(to) || to.startsWith('#') || /^[ xX]$/.test(to)) return words || m;
         return `[${words || to}](/wiki?name=${encodeURIComponent(to)})`;
       });
@@ -1406,11 +1435,11 @@ function markdown(text, mime, at = {}) {
     if (first && first.nodeType === 3) first.nodeValue = first.nodeValue.replace(/^\[ \]\s/, '☐ ').replace(/^\[[xX]\]\s/, '☑ ');
   }
   for (const a of box.querySelectorAll('a[href]')) {
-    const address = a.getAttribute('href'), page = /^\/wiki\?name=([^&#]+)/.exec(address);
-    if (page) {
-      a.setAttribute('href', '#');
-      a.onclick = e => { e.preventDefault(); let name = page[1]; try { name = decodeURIComponent(name.replace(/\+/g, ' ')); } catch {} baseGo({ p: 'page', name }); };
-    } else if (address.startsWith('#')) a.onclick = e => e.preventDefault();
+    const address = a.getAttribute('href');
+    // [](hash) has no words of its own
+    if (!a.childNodes.length) a.textContent = `[${address}]`;
+    if (hereLink(address)) a.replaceWith(textLink(address, [...a.childNodes]));
+    else if (address.startsWith('#')) a.onclick = e => e.preventDefault();
     // one that starts with / leads nowhere without a server: its words and address stay to be read
     else if (/^\/(?!\/)/.test(address) && !projectSite()) a.replaceWith(...a.childNodes, ` (${address})`);
     else if (/^([a-z][a-z0-9+.-]*:|\/)/i.test(address)) a.replaceWith(linkTo(address, [...a.childNodes]));

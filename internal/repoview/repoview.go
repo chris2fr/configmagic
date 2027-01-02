@@ -25,7 +25,7 @@ func hubWeb() string { return strings.TrimRight(core.CloneBase(), "/") + "/" + h
 
 // What may be asked: true for what changes something.
 var requests = map[string]bool{
-	"home": false, "search": false, "history": false, "checkin": false, "files": false, "file": false, "branches": false,
+	"home": false, "search": false, "find": false, "history": false, "checkin": false, "files": false, "file": false, "branches": false,
 	"tags": false, "tickets": false, "ticket": false, "wiki": false, "page": false, "forum": false,
 	"thread": false, "chat": false, "wait": false,
 	"ticket/save": true, "ticket/attach": true, "wiki/save": true, "wiki/rename": true, "wiki/delete": true,

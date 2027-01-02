@@ -13,6 +13,12 @@ Configmagic a quatre façons principales d'atteindre un projet, et une [extensio
 
 Dans les tableaux, **Oui** veut dire que ça le fait, **En partie** est expliqué dans la case, et **Non** veut dire qu'il faut une autre partie. La [ligne de commande](cli.md) sait tout faire ce que fait la colonne Bureau, et plus.
 
+## Nouveau dans la v0.6.16
+
+- Les liens vers les tickets, les messages du forum et les pages de wiki s’ouvrent dans l’application.
+- Une discussion s’ouvre sur son dernier message.
+- Les clés d’accès sont aussi acceptées comme jeton porteur.
+
 ## Nouveau dans la v0.6.15
 
 - Coffres de mots de passe (KeePass) lus et écrits dans Configmagic, sur ordinateur et Android.

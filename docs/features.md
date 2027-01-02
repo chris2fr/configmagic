@@ -13,6 +13,12 @@ Configmagic has four main ways to reach a project, and a [VS Code extension](sta
 
 In the table, **Yes** means it does it, **Partly** is explained in the note, and **No** means use another part. The [command line](cli.md) can do everything the Desktop column does, and more.
 
+## New in v0.6.16
+
+- Links to tickets, forum posts and wiki pages open inside the app.
+- A chat opens on its newest message.
+- Access keys are also taken as a bearer token.
+
 ## New in v0.6.15
 
 - Password vaults (KeePass) read and written in Configmagic, on the desktop and Android.

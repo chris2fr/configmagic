@@ -401,6 +401,51 @@ func (r *repoReader) wholeTicket(id string) string {
 	return id
 }
 
+// find says what a link written with a hash, or the start of one, leads to: a ticket, a forum
+// post or a check-in. Only what the reader may see is looked for, and one that could be two
+// things is not found.
+func (r *repoReader) find(id string, may rights) (map[string]any, error) {
+	id = strings.ToLower(id)
+	if len(id) < 4 || len(id) > 64 || strings.Trim(id, "0123456789abcdef") != "" {
+		return nil, errNotFound
+	}
+	like := sqlText(id + "%")
+	found := []map[string]any{}
+	for _, one := range []struct {
+		may        bool
+		kind, from string
+	}{
+		{may.Tickets, "ticket", "tkt_uuid AS u FROM ticket WHERE tkt_uuid LIKE " + like},
+		{may.Code, "checkin", "b.uuid AS u FROM event e JOIN blob b ON b.rid=e.objid WHERE e.type='ci' AND b.uuid LIKE " + like + " AND e.objid NOT IN (" + r.hidden + ")"},
+	} {
+		if !one.may {
+			continue
+		}
+		var ids []string
+		if err := r.rows("SELECT json_quote(u) AS j FROM (SELECT "+one.from+" LIMIT 2)", &ids); err != nil {
+			return nil, err
+		}
+		for _, u := range ids {
+			found = append(found, map[string]any{"kind": one.kind, "id": u})
+		}
+	}
+	if may.Forum {
+		posts, err := r.posts() // what the reader may see of the forum
+		if err != nil {
+			return nil, err
+		}
+		for _, p := range posts {
+			if strings.HasPrefix(p.ID, id) {
+				found = append(found, map[string]any{"kind": "thread", "id": p.ID})
+			}
+		}
+	}
+	if len(found) != 1 {
+		return nil, errNotFound
+	}
+	return found[0], nil
+}
+
 func (r *repoReader) ticket(id string) (map[string]any, error) {
 	list, err := r.tickets(id)
 	if err != nil {
@@ -765,7 +810,7 @@ func (s *Server) readRoutes(mux *http.ServeMux) {
 			may = visitorRights(us)
 		}
 		allowed, known := map[string]bool{
-			"home": true, "search": true, "wait": true, "socket": s.cfg.AlphaSocket, "history": true, "checkin": may.Code, "files": may.Code, "file": may.Code,
+			"home": true, "search": true, "find": true, "wait": true, "socket": s.cfg.AlphaSocket, "history": true, "checkin": may.Code, "files": may.Code, "file": may.Code,
 			"download": may.Code, "branches": may.Code, "tags": may.Code, "tickets": may.Tickets, "ticket": may.Tickets, "ticket/file": may.Tickets,
 			"uv": may.Code, "uv/file": may.Code, "wiki": may.Wiki, "page": may.Wiki, "forum": may.Forum, "thread": may.Forum, "chat": may.Chat,
 		}[what]
@@ -845,6 +890,8 @@ func (s *Server) readRoutes(mux *http.ServeMux) {
 				var hits []hit
 				hits, err = r.search(q.Get("q"), may)
 				out = map[string]any{"hits": hits}
+			case "find":
+				out, err = r.find(q.Get("id"), may)
 			case "history":
 				var list []entry
 				list, err = r.history(may)

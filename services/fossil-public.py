@@ -131,7 +131,7 @@ def synchroniser(noms):
 
 
 # the version this page belongs to (the same number as internal/release/version.go)
-VERSION = "0.6.15"
+VERSION = "0.6.16"
 
 
 def page(noms):
