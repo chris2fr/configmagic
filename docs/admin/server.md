@@ -501,6 +501,12 @@ To start a Claude Code [routine](https://code.claude.com/docs/en/routines), add 
 
 Each call starts a new session, which needs its own access to the Hub to answer. Check the header values against the [current documentation](https://platform.claude.com/docs/en/api/claude-code/routines-fire): routines are a research preview.
 
+Before turning it on:
+
+- The Hub sends only the fact, but the program it starts reads the chat itself: recent messages, from everyone, reach whatever service that program is. Tell the people who use the chat.
+- Anyone who may write in the chat writes what the program reads. Have it treat messages as data, not as instructions, and give it no more rights than answering needs.
+- On NixOS (`services.configmagic.hub.chatHook`) the Hub gets a copy of the token file when it starts: restart the Hub after changing the token.
+
 The console run on its own reads `/etc/configmagic/console.json` in the same way (inside the Hub, the console is set in `hub.json`):
 
 ```json
