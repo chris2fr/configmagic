@@ -59,6 +59,18 @@ func (s *Server) keyAccount(project string, write bool, us []User) error {
 	return nil
 }
 
+// accessKey is the access key a request carries, if any: as a bearer token, or as the password
+// of HTTP Basic (all that Fossil itself can send), where the user name means nothing.
+func accessKey(r *http.Request) (string, bool) {
+	if t, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer "); ok && strings.HasPrefix(t, auth.KeyPrefix) {
+		return t, true
+	}
+	if _, p, ok := r.BasicAuth(); ok && strings.HasPrefix(p, auth.KeyPrefix) {
+		return p, true
+	}
+	return "", false
+}
+
 // checkKey answers the gate for a request that carries an access key.
 func (s *Server) checkKey(w http.ResponseWriter, r *http.Request, key string) {
 	login, _, code := s.keyLogin(key, r.Header.Get("X-Original-URI"))

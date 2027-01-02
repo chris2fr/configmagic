@@ -100,7 +100,7 @@ func (s *Server) FrontHandler() (http.Handler, error) {
 			return
 		}
 		// an access key (auth/keys.go) opens its projects, as the account it stands for
-		if _, key, basic := r.BasicAuth(); basic && strings.HasPrefix(key, auth.KeyPrefix) {
+		if key, ok := accessKey(r); ok {
 			login, project, code := s.keyLogin(key, r.URL.EscapedPath())
 			if code != 0 {
 				if code == http.StatusUnauthorized {

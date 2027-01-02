@@ -30,7 +30,7 @@ Abra el [sitio de administración](https://configmagic.com/admin/), elija el pro
 
 ## 2. Entregarla con seguridad
 
-Una clave es una contraseña. Póngala en el **almacén de secretos** del asistente o en una variable de entorno, **no** en la conversación, en una petición, en un archivo del proyecto ni en una página wiki. Si la plataforma del asistente puede añadir por sí misma un secreto a las peticiones salientes, úselo: el asistente nunca lee la clave. Se envía como HTTP Basic, usuario `key`, contraseña la clave, solo a su Hub.
+Una clave es una contraseña. Póngala en el **almacén de secretos** del asistente o en una variable de entorno, **no** en la conversación, en una petición, en un archivo del proyecto ni en una página wiki. Si la plataforma del asistente puede añadir por sí misma un secreto a las peticiones salientes, úselo: el asistente nunca lee la clave. Envíela solo a su Hub, como **token bearer** (`Authorization: Bearer cmk_…`) o como HTTP Basic, que es lo que usa Fossil: cualquier nombre de usuario (`key` por convención) y la clave como contraseña.
 
 ## 3. Qué hace el asistente con ella
 

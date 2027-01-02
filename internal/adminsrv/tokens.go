@@ -117,8 +117,8 @@ func (s *Server) tokenRoutes(mux *http.ServeMux) {
 func (s *Server) authCheckRoute(mux *http.ServeMux) {
 	mux.HandleFunc("/auth/check", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
-		if _, pw, ok := r.BasicAuth(); ok && strings.HasPrefix(pw, auth.KeyPrefix) {
-			s.checkKey(w, r, pw)
+		if key, ok := accessKey(r); ok {
+			s.checkKey(w, r, key)
 			return
 		}
 		id, err := s.cfg.Auth.Identity(r)

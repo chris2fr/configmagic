@@ -30,7 +30,7 @@ Open the [administration site](https://configmagic.com/admin/), choose the proje
 
 ## 2. Hand it over safely
 
-A key is a password. Put it in the agent’s **secret store** or an environment variable, **not** in the conversation, a prompt, a file of the project or a wiki page. If the agent’s platform can add a secret to outgoing requests by itself, use that: the agent then never reads the key. It is sent as HTTP Basic, user `key`, password the key, to your Hub only.
+A key is a password. Put it in the agent’s **secret store** or an environment variable, **not** in the conversation, a prompt, a file of the project or a wiki page. If the agent’s platform can add a secret to outgoing requests by itself, use that: the agent then never reads the key. Send it to your Hub only, either as a **bearer token** (`Authorization: Bearer cmk_…`) or as HTTP Basic, which is what Fossil uses: any user name (`key` by convention), the key as password.
 
 ## 3. What the agent does with it
 

@@ -146,6 +146,13 @@ func TestAccessKeys(t *testing.T) {
 		r.Header.Set("X-Original-URI", path)
 		w := httptest.NewRecorder()
 		admin.ServeHTTP(w, r)
+		// the same key as a bearer token gets the same answer
+		r.Header.Set("Authorization", "Bearer "+key)
+		bearer := httptest.NewRecorder()
+		admin.ServeHTTP(bearer, r)
+		if bearer.Code != w.Code {
+			t.Error("as a bearer token:", path, bearer.Code, "with Basic:", w.Code)
+		}
 		return w.Code
 	}
 	for _, path := range []string{"", "/other/xfer", "/sviatlana/../other/xfer", "/sviatlana/%2e%2e/other"} {
@@ -154,6 +161,13 @@ func TestAccessKeys(t *testing.T) {
 		}
 	}
 	// a key is no sign-in: not for the administration site
+	asBearer := httptest.NewRequest("GET", "/api/whoami", nil)
+	asBearer.Header.Set("Authorization", "Bearer "+read)
+	taken := httptest.NewRecorder()
+	admin.ServeHTTP(taken, asBearer)
+	if taken.Code == 200 {
+		t.Error("the administration site took a bearer key", taken.Body.String())
+	}
 	r := httptest.NewRequest("GET", "/api/whoami", nil)
 	r.SetBasicAuth("boss@example.org", read)
 	w := httptest.NewRecorder()
@@ -211,6 +225,31 @@ func TestAccessKeyForSeveralProjects(t *testing.T) {
 	}
 	if said := s.keyRefusal(auth.KeyPrefix + "nothing"); strings.Contains(said, "sviatlana") || !strings.Contains(said, "unknown") {
 		t.Error("an unknown key learns:", said)
+	}
+	// the front door itself, which serves Fossil, takes the key as a bearer token
+	// no work left behind by Fossil after it answers: the test's folders are removed at once
+	repo, _ := s.repoFile("sviatlana")
+	fossil(t, "sql", "-R", repo, "REPLACE INTO config(name,value,mtime) VALUES('backoffice-disable','1',0)")
+	s.cfg.StateDir = t.TempDir()
+	front, err := s.FrontHandler()
+	if err != nil {
+		t.Skip(err)
+	}
+	open := func(key, path string) int {
+		r := httptest.NewRequest("GET", path, nil)
+		r.Header.Set("Authorization", "Bearer "+key)
+		w := httptest.NewRecorder()
+		front.ServeHTTP(w, r)
+		return w.Code
+	}
+	if code := open(made.Key, "/f/sviatlana/timeline"); code == 401 || code == 403 {
+		t.Error("a bearer key at the front door:", code)
+	}
+	if code := open(made.Key, "/f/other/timeline"); code != 403 {
+		t.Error("a bearer key on a project it does not open:", code)
+	}
+	if code := open(auth.KeyPrefix+"nothing", "/f/sviatlana/timeline"); code != 401 {
+		t.Error("an unknown bearer key:", code)
 	}
 	// it shows on each project it opens
 	if l, err := s.keyStore().List("hub"); err != nil || len(l) != 1 {

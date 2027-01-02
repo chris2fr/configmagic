@@ -30,7 +30,7 @@ Ouvrez le [site d’administration](https://configmagic.com/admin/), choisissez 
 
 ## 2. La confier sans risque
 
-Une clé est un mot de passe. Mettez-la dans le **coffre à secrets** de l’assistant ou dans une variable d’environnement, **pas** dans la conversation, une consigne, un fichier du projet ou une page de wiki. Si la plateforme de l’assistant sait ajouter elle-même un secret aux requêtes, utilisez cela : l’assistant ne lit alors jamais la clé. Elle s’envoie en HTTP Basic, utilisateur `key`, mot de passe la clé, à votre Hub seulement.
+Une clé est un mot de passe. Mettez-la dans le **coffre à secrets** de l’assistant ou dans une variable d’environnement, **pas** dans la conversation, une consigne, un fichier du projet ou une page de wiki. Si la plateforme de l’assistant sait ajouter elle-même un secret aux requêtes, utilisez cela : l’assistant ne lit alors jamais la clé. Envoyez-la à votre Hub seulement, soit comme **jeton porteur** (`Authorization: Bearer cmk_…`), soit en HTTP Basic, ce qu’utilise Fossil : n’importe quel nom d’utilisateur (`key` par convention), la clé comme mot de passe.
 
 ## 3. Ce que l’assistant en fait
 

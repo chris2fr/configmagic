@@ -98,7 +98,8 @@ func (s *Server) isProject(name string) bool {
 // browses says whether a person's browser is asking for a page: programs keep the old answers.
 func browses(r *http.Request) bool {
 	_, _, basic := r.BasicAuth()
-	return !basic && (r.Method == http.MethodGet || r.Method == http.MethodHead) && strings.Contains(r.Header.Get("Accept"), "text/html")
+	_, key := accessKey(r)
+	return !basic && !key && (r.Method == http.MethodGet || r.Method == http.MethodHead) && strings.Contains(r.Header.Get("Accept"), "text/html")
 }
 
 func forward(w http.ResponseWriter, r *http.Request, at string) {

@@ -11,8 +11,6 @@ import (
 	"net/http"
 	"sort"
 	"strings"
-
-	"github.com/chris2fr/configmagic/internal/auth"
 )
 
 const mcpMaxText = 200_000 // bytes of one tool's answer
@@ -105,17 +103,6 @@ var mcpTools = []mcpTool{
 		}},
 }
 
-// mcpKey is the access key of the request: "Authorization: Bearer", or the password of Basic.
-func mcpKey(r *http.Request) string {
-	if t, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer "); ok && strings.HasPrefix(t, auth.KeyPrefix) {
-		return t
-	}
-	if _, p, ok := r.BasicAuth(); ok && strings.HasPrefix(p, auth.KeyPrefix) {
-		return p
-	}
-	return ""
-}
-
 // serveMCP answers for the project called name in addresses.
 func (s *Server) serveMCP(w http.ResponseWriter, req *http.Request, name string) {
 	// a browser says where its page comes from: only the Hub's own may ask
@@ -123,7 +110,7 @@ func (s *Server) serveMCP(w http.ResponseWriter, req *http.Request, name string)
 		http.Error(w, "not from here", http.StatusForbidden)
 		return
 	}
-	key := mcpKey(req)
+	key, _ := accessKey(req)
 	login, project, code := "", "", http.StatusUnauthorized
 	if key != "" {
 		login, project, code = s.keyLogin(key, FossilPrefix+"/"+name)
