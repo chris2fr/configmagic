@@ -15,6 +15,13 @@ marks it as a pre-release, so the website's downloads and the update notices kee
 Firefox is not signed for it. A program built from it looks for no update: install the release by hand
 afterwards.
 
+## Between releases
+
+Servers run releases. As an exception, for a fix or to try something, a commit of `master` may be
+deployed once its tests pass. Its version is then `vX.Y.Z-patchHASH`: the last release, and ten
+characters of the commit (`v0.6.16-patch45653c3a1b`). Set it where the server is built (on NixOS,
+`services.configmagic.hub.version`, without the `v`). Release soon after.
+
 # Signing the Firefox extension
 
 Firefox installs for good only what Mozilla signed. Signing is free and does not list the extension
