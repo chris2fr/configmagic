@@ -407,7 +407,17 @@ html.folded #hubtabs { display:none !important; }
 #toolbar svg { width:18px; height:18px; flex:none; }
 #tabbar .pmark { width:18px; height:18px; vertical-align:-4px; margin-inline-end:6px; }
 #tabbar .wclose { padding: .3rem .4rem; min-width: 2rem; }
+  html.starting #app { visibility:hidden; }
 </style>
+<script>
+// Where a particular view will be opened, the start page is not shown first: the page stays empty
+// until that view is there (the script at the end lifts this; the timer, should it never).
+{
+  let aimed = /^\/(p\/.|hub\/)/.test(location.pathname) || /[?&]window=/.test(location.search) || !!window.go;
+  try { const front = JSON.parse(localStorage.getItem('cm_tabs')).active; aimed = aimed || !!front && front !== 'welcome' && front !== 'hubchat'; } catch (e) {}
+  if (aimed) { document.documentElement.classList.add('starting'); setTimeout(() => document.documentElement.classList.remove('starting'), 6000); }
+}
+</script>
 </head>
 <body>
 <a class="skip" href="#main" id="skip">Skip to content</a>
@@ -5272,6 +5282,7 @@ async function keepLanguage() {
   } catch (e) {}
 }
 // Opened from a configmagic:// link: open the project, or prefill the form; never clone by itself.
+const started = () => document.documentElement.classList.remove('starting');
 async function openStartLink() { try {
   await windowReady;
   if (myWindow) return showWindow(myWindow);
@@ -5281,6 +5292,7 @@ async function openStartLink() { try {
   await reopenTabs(!l);
   if (!l) return;
   if (l.action === 'connect') { // never sign in by itself either
+    started();
     if (l.signed_in) return loadServerProjects(); // already signed in: coming forward is all
     const host = new URL(l.url).host;
     if (await sure(t('Connect to') + ' ' + host + '?', t('Connect'))) { await openSignin(l.url); $('si-address').value = l.url; await signInTo(l.url, '', ''); }
@@ -5296,7 +5308,7 @@ async function openStartLink() { try {
   }
   goPage('clone'); urlTouched = true; $('cloneurl').value = l.url || ''; $('clonename').value = slug(l.name || '');
   $('cloneurl').focus(); toast(t('Check the address, then press Clone'));
-} catch (e) {} }
+} catch (e) {} finally { started(); } }
 openStartLink();
 restoreChats();
 // The title of the tab or the window: the name alone, the Hub's, or a project's by its id with the
