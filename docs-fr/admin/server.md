@@ -226,6 +226,12 @@ Les chemins sont les noms des projets : `https://fossil.example.org/team/beta/ti
 
 Pour comparer avant de basculer, lancez `configmagic-server check` avec les options de votre service actuel, et `accounts sync --dry-run` avant de laisser le service des comptes remplacer un script à vous.
 
+## Quelle version un serveur exécute { #server-version }
+
+Exécutez des versions publiées. Par exception, pour un correctif ou un essai, un commit de `master` peut être déployé une fois ses tests réussis. Sa version est alors la dernière publiée suivie de dix caractères du commit, sous la forme `vX.Y.Z-patchHASH` (`v0.6.16-patch45653c3f9f`) : ici `-patch` veut dire après cette version, pas avant. La recherche de mises à jour des applications ne regarde que les numéros publiés simples. Publiez une version peu après.
+
+La version est fixée à la construction du programme : `-X main.version=...`, ou sur NixOS `services.configmagic.hub.version`, écrite sans le `v`.
+
 ## Règles de sécurité qu'il respecte
 
 - Il écoute en boucle locale sauf demande contraire ; chaque moyen de connexion est nommé explicitement, et aucun n'est actif par défaut quand on utilise un fichier de configuration.

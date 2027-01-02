@@ -227,6 +227,12 @@ Things to know:
 
 So that you can compare before you switch, run `configmagic-server check` with the flags of your current service, and `accounts sync --dry-run` before you let the accounts service replace any script of your own.
 
+## Which version a server runs { #server-version }
+
+Run releases. As an exception, for a fix or to try something, a commit of `master` may be deployed once its tests pass. Its version is then the last release and ten characters of the commit, as `vX.Y.Z-patchHASH` (`v0.6.16-patch45653c3f9f`): here `-patch` means after that release, not before it. The apps' update check looks at plain release numbers only. Release soon after.
+
+The version is set when the program is built: `-X main.version=...`, or on NixOS `services.configmagic.hub.version`, written without the `v`.
+
 ## Safety rules it keeps
 
 - Listens on loopback unless you say otherwise; every sign-in backend is named explicitly, and none is on by default when a configuration file is used.

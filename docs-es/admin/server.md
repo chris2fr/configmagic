@@ -224,6 +224,12 @@ Cosas que saber:
 
 Para comparar antes de cambiar, ejecute `configmagic-server check` con las opciones de su servicio actual, y `accounts sync --dry-run` antes de dejar que el servicio de cuentas sustituya un script suyo.
 
+## Qué versión ejecuta un servidor { #server-version }
+
+Ejecute versiones publicadas. Como excepción, para una corrección o una prueba, se puede desplegar un commit de `master` cuando sus pruebas pasan. Su versión es entonces la última publicada seguida de diez caracteres del commit, con la forma `vX.Y.Z-patchHASH` (`v0.6.16-patch45653c3f9f`): aquí `-patch` significa después de esa versión, no antes. La búsqueda de actualizaciones de las aplicaciones solo mira los números publicados simples. Publique una versión poco después.
+
+La versión se fija al construir el programa: `-X main.version=...`, o en NixOS `services.configmagic.hub.version`, escrita sin la `v`.
+
 ## Reglas de seguridad que cumple
 
 - Escucha solo en local salvo que diga otra cosa; cada sistema de sesión se nombra explícitamente, y ninguno está activo por defecto cuando se usa un archivo de configuración.
