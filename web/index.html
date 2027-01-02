@@ -247,6 +247,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   #bview table.fields th { text-align:start; vertical-align:top; padding:2px 12px 2px 0; color:var(--muted); font-weight:600; } #bview table.fields td { white-space:pre-wrap; overflow-wrap:anywhere; }
   .chatlist { max-height:44vh; overflow:auto; border:1px solid var(--line); border-radius:8px; padding:0 10px; }
   /* the Hub’s chat on the right, projects’ chats on the left (mirrored in a right-to-left language) */
+  dialog.linkpick { width:min(34rem,92vw); } dialog.linkpick input { width:100%; box-sizing:border-box; } .linklist { max-height:50vh; overflow:auto; margin:8px 0; } .linklist .linkhit { display:flex; justify-content:space-between; gap:12px; width:100%; text-align:start; margin:2px 0; } .linklist small { opacity:.7; }
   #chatdock { position:fixed; inset-inline:12px; bottom:28px; z-index:31; display:flex; align-items:flex-end; gap:10px; pointer-events:none; }
   .chatwin.hubwin { order:1; margin-inline-start:auto; }
   .chatwin { pointer-events:auto; width:320px; min-width:0; display:flex; flex-direction:column; background:var(--card); border:1px solid var(--line); border-radius:12px 12px 8px 8px; box-shadow:0 8px 24px rgba(0,0,0,.25); }
@@ -1497,6 +1498,51 @@ function keep(input, key, value = '') {
 const forget = (...keys) => keys.forEach(k => localStorage.removeItem(baseKey(k)));
 const field = (label, input) => el('label', { class: 'field' }, el('span', {}, label), input);
 const area = (key, value = '', rows = 4) => keep(el('textarea', { rows }), key, value);
+// A link to one of the project's tickets, pages or threads, written where the cursor is; words
+// selected there become the link's own. By hash, ten characters of it, or by a page's name.
+const linkWords = s => String(s).replace(/[\[\]|\s]+/g, ' ').trim();
+function linkText(kind, id, title, words, wikiFormat) {
+  const short = id.slice(0, 10), said = linkWords(words || title);
+  if (kind === 'page') {
+    if (wikiFormat) return said === id ? `[${id}]` : `[${id}|${said}]`;
+    return `[${said}](/wiki?name=${encodeURIComponent(id).replace(/%20/g, '+').replace(/\(/g, '%28').replace(/\)/g, '%29')})`;
+  }
+  if (wikiFormat) return `[${short}|${said || short}]`;
+  return `[${said || short}](${kind === 'thread' ? '/forumpost/' : ''}${short})`;
+}
+const linkRow = (text, mime = 'text/x-markdown') => el('div', { class: 'row' }, btn(t('Insert link'), guard(() => pickLink(text, !/markdown/.test(mime || '')))));
+async function pickLink(text, wikiFormat) {
+  const from = text.selectionStart, to = text.selectionEnd, mine = base;
+  // what this account may not read is simply not offered
+  const ask = what => baseAsk(what).catch(() => ({}));
+  const [k, w, f] = await Promise.all([ask('tickets'), ask('wiki'), ask('forum')]);
+  if (mine !== base || !text.isConnected) return;
+  const all = [
+    ...(k.tickets || []).map(x => ['ticket', x.id, x.title || x.id.slice(0, 10), t('Tickets')]),
+    ...(w.pages || []).map(x => ['page', x, x, t('Wiki')]),
+    ...(f.threads || []).map(x => ['thread', x.id, x.title || x.id.slice(0, 10), t('Forum')])];
+  const d = el('dialog', { class: 'linkpick', 'aria-label': t('Insert link') });
+  const find = el('input', { type: 'search', placeholder: t('Search'), 'aria-label': t('Search') });
+  const list = el('div', { class: 'linklist' });
+  const fill = () => {
+    const q = find.value.trim().toLowerCase();
+    const hits = all.filter(x => !q || x[2].toLowerCase().includes(q) || x[1].toLowerCase().startsWith(q)).slice(0, 100);
+    list.replaceChildren(...(hits.length ? hits.map(([kind, id, title, where]) => btn('', () => {
+      const link = linkText(kind, id, title, text.value.slice(from, to), wikiFormat);
+      d.close();
+      text.setRangeText(link, from, to, 'end');
+      text.dispatchEvent(new Event('input'));
+      text.focus();
+    }, { class: 'linkhit' })) : [note(t('Nothing yet.'))]));
+    list.querySelectorAll('.linkhit').forEach((b, i) => b.append(el('span', {}, hits[i][2]), el('small', {}, hits[i][3])));
+  };
+  find.oninput = fill;
+  d.append(find, list, el('div', { class: 'row end' }, btn(t('Cancel'), () => d.close())));
+  d.onclose = () => d.remove();
+  document.body.append(d);
+  fill();
+  d.showModal();
+}
 const line = (key, value = '') => keep(el('input', {}), key, value);
 
 // Live updates while the server's side is on screen: the server holds the question "has this
@@ -2572,7 +2618,7 @@ const BASE_VIEWS = {
     if (!a.can.ticket_new) return note('');
     const title = line('new/title'), type = ticketPicks(a, {}, 'type'), comment = area('new/comment');
     const category = a.choices && a.choices.subsystem ? ticketPicks(a, {}, 'subsystem') : null;
-    return [el('h3', { 'aria-level': '2' }, t('New ticket')), field(t('Title'), title), field(t('Type'), type), category && field(t('Category'), category), field(t('Description'), comment),
+    return [el('h3', { 'aria-level': '2' }, t('New ticket')), field(t('Title'), title), field(t('Type'), type), category && field(t('Category'), category), field(t('Description'), comment), linkRow(comment),
       sendButton(t('Save'), 'ticket/save', () => ({ title: title.value, type: type.value, subsystem: category ? category.value : '', comment: comment.value }), out => { forget('new/title', 'new/comment'); baseReplace({ p: 'ticket', id: out.id }); })];
   },
   ticket: (a, page) => {
@@ -2589,7 +2635,7 @@ const BASE_VIEWS = {
     const category = edit && a.choices && a.choices.subsystem ? ticketPicks(a, k, 'subsystem') : null;
     // only what was changed is sent, so that someone else's change is not undone
     const changed = (input, name) => input && input.value !== (k[name] || '') ? input.value : '';
-    return [...out, field(t('Comment'), comment), title && field(t('Title'), title), status && field(t('Status'), status), type && field(t('Type'), type), category && field(t('Category'), category),
+    return [...out, field(t('Comment'), comment), linkRow(comment), title && field(t('Title'), title), status && field(t('Status'), status), type && field(t('Type'), type), category && field(t('Category'), category),
       sendButton(t('Save'), 'ticket/save', () => ({ id: page.id, comment: comment.value, title: changed(title, 'title'), status: changed(status, 'status'), type: changed(type, 'type'), subsystem: changed(category, 'subsystem') }),
         () => { forget(page.id + '/comment', page.id + '/title'); drawBase(); })];
   },
@@ -2624,7 +2670,7 @@ const BASE_VIEWS = {
     if (!a.can.wiki_new) return note('');
     const name = line('newpage/name'), text = area('newpage/text', '', 14);
     if (page.name && !name.value) name.value = page.name;
-    return [el('h3', { 'aria-level': '2' }, t('New page')), field(t('Page name'), name), field(t('Text (Markdown)'), text),
+    return [el('h3', { 'aria-level': '2' }, t('New page')), field(t('Page name'), name), field(t('Text (Markdown)'), text), linkRow(text),
       sendButton(t('Save'), 'wiki/save', () => ({ name: name.value.trim(), text: text.value, base: '' }), out => { forget('newpage/name', 'newpage/text'); baseReplace({ p: 'page', name: out.name }); })];
   },
   page: (a, page) => {
@@ -2652,7 +2698,7 @@ const BASE_VIEWS = {
     const text = area(key + '/text', a.text, 18);
     text.addEventListener('input', () => text.value === a.text ? forget(key + '/base') : writeDraft(baseKey(key + '/base'), began));
     const drop = () => forget(key + '/text', key + '/base');
-    return [el('h3', { 'aria-level': '2' }, a.name), began !== a.id ? note(t('This page has changed since you started: your text is kept, but cannot be saved over the new version.')) : null, field(t('Text (Markdown)'), text),
+    return [el('h3', { 'aria-level': '2' }, a.name), began !== a.id ? note(t('This page has changed since you started: your text is kept, but cannot be saved over the new version.')) : null, field(t('Text (Markdown)'), text), linkRow(text, a.mimetype),
       el('div', { class: 'row' }, sendButton(t('Save'), 'wiki/save', () => ({ name: a.name, text: text.value, base: began }), () => { drop(); baseBack(); }), btn(t('Discard'), () => { drop(); baseBack(); }))];
   },
   forum: a => [base.can.forum_post ? btn(t('New thread'), () => baseGo({ p: 'newthread' }), { class: 'primary' }) : null,
@@ -2660,7 +2706,7 @@ const BASE_VIEWS = {
       x => entryRow(x.title || x.id.slice(0, 10), [x.user, when(x.date), x.count && x.count + ' ' + t('posts'), x.waiting ? t('waiting for approval') : ''].filter(Boolean).join(' · '), () => baseGo({ p: 'thread', id: x.id })))],
   newthread: () => {
     const title = line('forum/title'), text = area('forum/text', '', 8);
-    return [el('h3', { 'aria-level': '2' }, t('New thread')), field(t('Title'), title), field(t('Message'), text),
+    return [el('h3', { 'aria-level': '2' }, t('New thread')), field(t('Title'), title), field(t('Message'), text), linkRow(text),
       sendButton(t('Post'), 'forum/save', () => ({ title: title.value, text: text.value, reply: '' }), () => { forget('forum/title', 'forum/text'); baseBack(); })];
   },
   thread: (a, page) => {
@@ -2681,7 +2727,7 @@ const BASE_VIEWS = {
     }
     if (base.can.forum_post && a.posts.length) {
       const text = area('thread/' + page.id);
-      out.push(field(t('Reply'), text), sendButton(t('Post'), 'forum/save', () => ({ title: '', text: text.value, reply: (a.posts.find(x => x.opening) || a.posts[0]).id }), () => { forget('thread/' + page.id); drawBase(); }));
+      out.push(field(t('Reply'), text), linkRow(text), sendButton(t('Post'), 'forum/save', () => ({ title: '', text: text.value, reply: (a.posts.find(x => x.opening) || a.posts[0]).id }), () => { forget('thread/' + page.id); drawBase(); }));
     }
     return out;
   },
@@ -2689,7 +2735,7 @@ const BASE_VIEWS = {
     const p = a.posts.find(x => x.id === page.post);
     if (!p) return note(t('this post is no longer there'));
     const title = p.opening ? line('post/' + p.id + '/title', a.title) : null, text = area('post/' + p.id, p.text, 10);
-    return [title && field(t('Title'), title), field(t('Message'), text),
+    return [title && field(t('Title'), title), field(t('Message'), text), linkRow(text),
       sendButton(t('Save'), 'forum/act', () => ({ post: p.id, action: 'edit', title: title ? title.value : '', text: text.value }), () => { forget('post/' + p.id, 'post/' + p.id + '/title'); baseBack(); })];
   },
   chat: a => {
