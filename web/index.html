@@ -936,6 +936,18 @@ const chatWins = new Map(), CHATWINS = 'cm_chatwins';
 const chatKey = (group, server) => group || 'server:' + server;
 const chatSave = () => sessionStorage.setItem(CHATWINS, JSON.stringify([...chatWins.values()].map(w => ({ group: w.group, server: w.server, title: w.title, folded: w.box.classList.contains('folded') }))));
 const chatOnScreen = key => { const w = chatWins.get(key); return !!w && !document.hidden && !w.box.classList.contains('folded'); };
+// A conversation opens on its newest message and stays there, until the reader scrolls up. Its
+// list may be filled before it is on screen, where it cannot be scrolled yet: it goes down when
+// it gets its size, and when a picture in it arrives. Call the result after filling it; with
+// true, it goes down whatever the reader was looking at.
+function keepAtEnd(list) {
+  let end = true;
+  const down = () => { if (end) list.scrollTop = list.scrollHeight; };
+  list.addEventListener('scroll', () => { if (list.clientHeight) end = list.scrollHeight - list.scrollTop - list.clientHeight < 40; });
+  new ResizeObserver(down).observe(list);
+  list.addEventListener('load', down, true);
+  return first => { if (first) end = true; requestAnimationFrame(down); };
+}
 function openChat(group, server, title, folded = false) {
   const key = chatKey(group, server);
   let w = chatWins.get(key);
@@ -962,13 +974,14 @@ function openChat(group, server, title, folded = false) {
   const shut = btn('×', () => { chatWins.delete(key); w.box.remove(); chatSave(); }, { class: 'chatx', title: t('Close'), 'aria-label': t('Close') });
   const box = el('section', { class: 'chatwin', 'aria-label': title }, el('header', {}, head, shut), list, form);
   let mark = '';
+  const toEnd = keepAtEnd(list);
   const fill = messages => {
     const now = messages.length + ':' + (messages.length ? messages[messages.length - 1].id : 0);
     if (now === mark) return;
-    const follow = !mark || list.scrollHeight - list.scrollTop - list.clientHeight < 40;
+    const first = !mark;
     mark = now;
     list.replaceChildren(...(messages.length ? messages.map(m => el('div', { class: 'post' }, note(`${m.user} · ${when(m.date)}`), m.text ? markdown(m.text, 'text/x-markdown') : null, m.file ? note('📎 ' + m.file) : null)) : [note(t('Nothing yet.'))]));
-    if (follow) requestAnimationFrame(() => { list.scrollTop = list.scrollHeight; });
+    toEnd(first);
   };
   const say = (words, ...more) => { mark = ''; form.hidden = true; list.replaceChildren(note(words), ...more); };
   w = { group, server, title, box, text, count, at: 0, seen: 0,
@@ -2619,14 +2632,15 @@ const BASE_VIEWS = {
   chat: a => {
     const list = el('div', { class: 'chatlist', 'aria-live': 'polite' });
     let mark = '';
+    const toEnd = keepAtEnd(list);
     const fill = messages => {
       chatRead(base.group, messages);
       const now = messages.length + ':' + (messages.length ? messages[messages.length - 1].id : 0);
       if (now === mark) return;
-      const follow = !mark || list.scrollHeight - list.scrollTop - list.clientHeight < 40;
+      const first = !mark;
       mark = now;
       list.replaceChildren(...(messages.length ? messages.map(m => el('div', { class: 'post' }, note(`${m.user} · ${when(m.date)}`), m.text ? markdown(m.text, 'text/x-markdown') : null, m.file ? note('📎 ' + m.file) : null)) : [note(t('Nothing yet.'))]));
-      if (follow) requestAnimationFrame(() => { list.scrollTop = list.scrollHeight; });
+      toEnd(first);
     };
     const mine = base, seq = baseSeq;
     const look = async () => {
