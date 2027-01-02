@@ -246,10 +246,10 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   #bview .post { border-bottom:1px solid var(--line); padding:4px 0 6px; } #bview .post p { margin:.3rem 0; }
   #bview table.fields th { text-align:start; vertical-align:top; padding:2px 12px 2px 0; color:var(--muted); font-weight:600; } #bview table.fields td { white-space:pre-wrap; overflow-wrap:anywhere; }
   .chatlist { max-height:44vh; overflow:auto; border:1px solid var(--line); border-radius:8px; padding:0 10px; }
-  /* the Hub’s chat on the right, projects’ chats on the left (mirrored in a right-to-left language) */
+  /* the Hub’s chat on the left, projects’ chats on the right (mirrored in a right-to-left language) */
   dialog.linkpick { width:min(34rem,92vw); } dialog.linkpick input { width:100%; box-sizing:border-box; } .linklist { max-height:50vh; overflow:auto; margin:8px 0; } .linklist .linkhit { display:flex; justify-content:space-between; gap:12px; width:100%; text-align:start; margin:2px 0; } .linklist small { opacity:.7; }
-  #chatdock { position:fixed; inset-inline:12px; bottom:28px; z-index:31; display:flex; align-items:flex-end; gap:10px; pointer-events:none; }
-  .chatwin.hubwin { order:1; margin-inline-start:auto; }
+  #chatdock { position:fixed; inset-inline:12px; bottom:28px; z-index:31; display:flex; align-items:flex-end; justify-content:flex-end; gap:10px; pointer-events:none; }
+  .chatwin.hubwin { order:-1; margin-inline-end:auto; }
   .chatwin { pointer-events:auto; width:320px; min-width:0; display:flex; flex-direction:column; background:var(--card); border:1px solid var(--line); border-radius:12px 12px 8px 8px; box-shadow:0 8px 24px rgba(0,0,0,.25); }
   .chatwin header { display:flex; align-items:center; gap:4px; padding:4px 6px; border-bottom:1px solid var(--line); } .chatwin header button { border:0; background:none; margin:0; }
   .chattitle { flex:1; min-width:0; display:flex; gap:6px; align-items:center; text-align:start; font-weight:600; } .chattitle span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
@@ -305,7 +305,11 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:6px 0;border-top
   #chatfloat { position:fixed; z-index:15; inset-inline-end:16px; bottom:48px; min-height:48px; margin:0; padding:0 18px; border-radius:24px; font-weight:600; box-shadow:0 4px 14px #0006; }
   @media (max-width:40rem) { #chatfloat { width:44px; min-height:44px; padding:0; border-radius:50%; font-size:0; opacity:.85; } #chatfloat::before { content:'💬'; font-size:1.15rem; } }
   .fossillogo { height:1.2em; width:auto; vertical-align:-.2em; margin-inline-end:.35em; }
-  #chatfloat[hidden], .hubown #chatfloat, .hubmodal #chatfloat, body:has(#basebox.chatonly) #chatfloat { display:none; }
+  #hubfloat { position:fixed; z-index:15; inset-inline-start:16px; bottom:48px; min-height:48px; margin:0; padding:0 18px; border-radius:24px; font-weight:600; box-shadow:0 4px 14px #0006; background:#0e6f68; border-color:#0e6f68; color:#fff; }
+  @media (max-width:40rem) { #hubfloat { width:44px; min-height:44px; padding:0; border-radius:50%; font-size:0; opacity:.85; } #hubfloat::before { content:'💬'; font-size:1.15rem; } }
+  #chatfloat[hidden], #hubfloat[hidden], .hubown #chatfloat, .hubmodal :is(#chatfloat, #hubfloat), body:has(#basebox.chatonly) :is(#chatfloat, #hubfloat), body:has(#chatdock .chatwin.hubwin) #hubfloat { display:none; }
+  /* the Hub's chat as a tab of its own, filling the window */
+  #page-hubchat { max-width:52rem; } #page-hubchat .chatwin { width:auto; box-shadow:none; } #page-hubchat .chatwin .chatlist { height:calc(100vh - 22rem); min-height:12rem; }
   /* on a phone the project's name has a line of its own, under the buttons */
   @media (max-width:36rem) {
     #topbar:has(#closeproj:not([hidden])) #ptitle { grid-column:1 / -1; grid-row:2; max-width:100%; margin-top:6px; }
@@ -481,6 +485,7 @@ html.folded #hubtabs { display:none !important; }
     <div class="row"><button class="primary" id="import">Import</button></div>
   </section>
   <section class="page" id="page-entry" aria-labelledby="en-title" hidden></section>
+  <section class="page" id="page-hubchat" aria-label="Hub Chat" hidden></section>
   <section class="page" id="page-signin" aria-labelledby="si-title" hidden>
     <h1 id="si-title">My account</h1>
     <p class="hint">This is you, for the whole server. Each project lets you in according to its list, with no separate password.</p>
@@ -937,8 +942,17 @@ async function watchChat() {
 // and stays open from view to view until it is closed; folding leaves only its title.
 const chatWins = new Map(), CHATWINS = 'cm_chatwins';
 const chatKey = (group, server) => group || 'server:' + server;
-const chatSave = () => sessionStorage.setItem(CHATWINS, JSON.stringify([...chatWins.values()].map(w => ({ group: w.group, server: w.server, title: w.title, folded: w.box.classList.contains('folded') }))));
-const chatOnScreen = key => { const w = chatWins.get(key); return !!w && !document.hidden && !w.box.classList.contains('folded'); };
+const chatSave = () => sessionStorage.setItem(CHATWINS, JSON.stringify([...chatWins.values()].filter(w => w.box.parentElement?.id !== 'page-hubchat').map(w => ({ group: w.group, server: w.server, title: w.title, folded: w.box.classList.contains('folded') }))));
+const chatOnScreen = key => { const w = chatWins.get(key); return !!w && !document.hidden && !w.box.classList.contains('folded') && w.box.getClientRects().length > 0; };
+// In an app that has tabs, the Hub's chat is a tab of its own rather than a small window.
+function showHubChat() {
+  const key = chatKey('', 'hub');
+  let w = chatWins.get(key);
+  if (w && w.box.parentElement !== $('page-hubchat')) { chatWins.delete(key); w.box.remove(); w = null; }
+  showPage('hubchat'); // it leaves the project, remembering where one was in it
+  activeTab = 'hubchat'; drawTabs();
+  if (w) { w.look(true); w.text.focus(); } else openChat('', 'hub', 'Hub Chat', false, $('page-hubchat'));
+}
 // A conversation opens on its newest message and stays there, until the reader scrolls up. Its
 // list may be filled before it is on screen, where it cannot be scrolled yet: it goes down when
 // it gets its size, and when a picture in it arrives. Call the result after filling it; with
@@ -951,7 +965,8 @@ function keepAtEnd(list) {
   list.addEventListener('load', down, true);
   return first => { if (first) end = true; requestAnimationFrame(down); };
 }
-function openChat(group, server, title, folded = false) {
+function openChat(group, server, title, folded = false, into = null) {
+  if (!into && tabsOn && !group && server === 'hub') return showHubChat();
   const key = chatKey(group, server);
   let w = chatWins.get(key);
   if (w) { w.fold(false); w.text.focus(); return; }
@@ -973,7 +988,7 @@ function openChat(group, server, title, folded = false) {
   }), { class: 'primary' });
   const form = el('div', { class: 'chatform' }, text, send);
   const count = el('b', { class: 'mark' });
-  const head = el('button', { type: 'button', class: 'chattitle', 'aria-expanded': 'true', onclick: () => w.fold(!w.box.classList.contains('folded')) }, el('span', {}, '💬 ' + title), count);
+  const head = el('button', { type: 'button', class: 'chattitle', 'aria-expanded': 'true', onclick: () => into || w.fold(!w.box.classList.contains('folded')) }, el('span', {}, '💬 ' + title), count);
   const shut = btn('×', () => { chatWins.delete(key); w.box.remove(); chatSave(); }, { class: 'chatx', title: t('Close'), 'aria-label': t('Close') });
   const box = el('section', { class: server === 'hub' && !group ? 'chatwin hubwin' : 'chatwin', 'aria-label': title }, el('header', {}, head, shut), list, form);
   let mark = '';
@@ -1012,9 +1027,10 @@ function openChat(group, server, title, folded = false) {
     } };
   text.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!send.disabled) send.click(); } });
   chatWins.set(key, w);
-  let dock = $('chatdock');
+  let dock = into || $('chatdock');
   if (!dock) { dock = el('div', { id: 'chatdock' }); document.body.append(dock); }
   dock.append(box);
+  if (into) shut.hidden = true; // another tab is how one leaves it
   // a narrow screen has room for one unfolded window
   if (!folded && matchMedia('(max-width: 700px)').matches) for (const o of chatWins.values()) if (o !== w) o.fold(true);
   w.fold(folded);
@@ -1098,7 +1114,7 @@ async function syncAfterClone(group, mode) {
 
 // The left column's buttons each open a page on the right.
 // "Open Existing" is the open screen itself; the others are pages beside it.
-const PAGES = ['clone', 'local', 'folder', 'import', 'signin', 'entry', 'requests'];
+const PAGES = ['clone', 'local', 'folder', 'import', 'signin', 'entry', 'requests', 'hubchat'];
 // the tabs of "Projects": the page each one shows; the new-project form keeps the tab it came from
 const ADD = { clone: 'clone', local: 'local', open: 'folder', import: 'import' };
 let projTab = 'clone';
@@ -1177,7 +1193,7 @@ function drawTabs() {
     // one's own passwords, in the app, with KeePass switched on: a lock, left of the chat
     ...(bound && localStorage.getItem('cm_keepass') === '1' ? [el('span', { class: 'wtab mylock' }, el('button', { type: 'button', class: 'wopen', title: t('My vault'), 'aria-label': t('My vault'), onclick: guard(openMyVault) }, '🔒'))] : []),
     // the Hub's chat, at the far end of the row, for a person signed in to a Hub
-    ...($('hubown').hidden ? [] : [el('span', { class: 'wtab hubchat' }, el('button', { type: 'button', class: 'wopen', onclick: guard(() => openChat('', 'hub', 'Hub Chat')) }, '💬 ' + t('Hub Chat')))]));
+    ...($('hubown').hidden ? [] : [el('span', { class: 'wtab hubchat' + (activeTab === 'hubchat' ? ' on' : '') }, el('button', { type: 'button', class: 'wopen', 'aria-current': activeTab === 'hubchat' ? 'page' : false, onclick: guard(() => openChat('', 'hub', 'Hub Chat')) }, '💬 ' + t('Hub Chat')))]));
 }
 // the person's own vault; with none to open yet, the account page, where one is chosen or made
 async function openMyVault() {
@@ -1230,7 +1246,7 @@ function showPage(id) {
   const inProject = id === null;
   $('side').hidden = id !== 'open'; // the start screen holds what a side column would
   // a project is left by its × and a confirmation; the other pages have their way back
-  $('backapp').hidden = id === 'open' || inProject; $('closeproj').hidden = !inProject; $('tab-settings').hidden = !inProject; $('tab-me').hidden = !inProject; $('apptools').hidden = inProject;
+  $('backapp').hidden = id === 'open' || id === 'hubchat' || inProject; $('closeproj').hidden = !inProject; $('tab-settings').hidden = !inProject; $('tab-me').hidden = !inProject; $('apptools').hidden = inProject;
   if (!inProject && $('chatbtn')) $('chatbtn').remove();
   if (!inProject) psOpen = null;
   if (!inProject && $('as-ask').open) $('as-ask').close();
@@ -5196,17 +5212,20 @@ $('hubchattop').onclick = guard(() => {
   if (!signedIn) { toast(t('Sign in to join the Hub chat.')); $('biglogin').click(); return; }
   openChat('', 'hub', 'Hub Chat');
 });
-// the same chat floats at the bottom right: the project's inside a project, else the Hub's
-const chatFloat = el('button', { type: 'button', id: 'chatfloat' });
-chatFloat.onclick = () => ($('closeproj').hidden ? $('hubchattop') : $('chatbtn')).click();
-document.body.append(chatFloat);
+// Two chats float at the bottom: the Hub's on the left, always there, and inside a project the
+// project's on the right.
+const chatFloat = el('button', { type: 'button', id: 'chatfloat' }), hubFloat = el('button', { type: 'button', id: 'hubfloat' }, '💬 Hub Chat');
+chatFloat.onclick = () => $('chatbtn').click();
+hubFloat.onclick = () => $('hubchattop').click();
+document.body.append(chatFloat, hubFloat);
 function placeChat() {
-  const inProject = !$('closeproj').hidden, talk = $('chatbtn');
-  const hidden = inProject && (!talk || talk.hidden), name = inProject && talk ? talk.title : 'Hub Chat';
-  chatFloat.hidden = hidden; chatFloat.classList.toggle('hub', !inProject);
-  if (chatFloat.textContent !== '💬 ' + name) chatFloat.textContent = '💬 ' + name;
+  const talk = $('chatbtn'), hidden = $('closeproj').hidden || !talk || talk.hidden;
+  chatFloat.hidden = hidden;
+  if (!hidden && chatFloat.textContent !== '💬 ' + talk.title) chatFloat.textContent = '💬 ' + talk.title;
+  hubFloat.hidden = !$('page-hubchat').hidden;
 }
 new MutationObserver(placeChat).observe($('topbar'), { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'title'] });
+new MutationObserver(placeChat).observe($('page-hubchat'), { attributes: true, attributeFilter: ['hidden'] });
 placeChat();
 // the Hub's own pages: in the browser app the same window, else the person's browser
 document.querySelectorAll('#hubown [data-hub]').forEach(b => b.onclick = guard(() => { const at = '/hub/' + b.dataset.hub; if (b.dataset.hub === 'chat') openChat('', 'hub', 'Hub Chat'); else if (!window.hubCalls) { wantView = [{ p: b.dataset.hub }]; return selectServer('hub'); } else if (window.hubCalls) location.assign(at); else return openURL(new URL(at, cloneBase).href); }));
