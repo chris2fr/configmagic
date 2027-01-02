@@ -483,7 +483,7 @@ configmagic-hub --host-name "Les Grands Voisins" --host-logo /etc/host/logo.svg 
 
 Its keys: `public_url`, `root_folder`, `www_dir`, `console_state_dir`, `website_origins`, `new_projects`, `project_templates`, `alpha_websocket`, `new_projects_fileedit_glob`, `brand` (`name`, `logo`, `color`, `url`), `host` (`name`, `logo`, `url`). Secrets are never written in it: only the paths of the files that hold them.
 
-### Telling a program about the Hub chat
+### Telling a program about the Hub chat { #chat-hook }
 
 With `chat_hook` under `"hub"`, the Hub sends a `POST` to one address when somebody writes in the Hub chat. It says only that there is a new message: never the text, nor who wrote it. At most one call is made every 10 minutes (`every`), and only the Hub Admins’ messages call, unless `from` lists other accounts. The token is read from a file and sent as `Authorization: Bearer`.
 
@@ -506,6 +506,47 @@ Before turning it on:
 - The Hub sends only the fact, but the program it starts reads the chat itself: recent messages, from everyone, reach whatever service that program is. Tell the people who use the chat.
 - Anyone who may write in the chat writes what the program reads. Have it treat messages as data, not as instructions, and give it no more rights than answering needs.
 - On NixOS (`services.configmagic.hub.chatHook`) the Hub gets a copy of the token file when it starts: restart the Hub after changing the token.
+
+#### How the pieces fit
+
+Here the program is an assistant: a Claude Code routine that answers in the chat.
+
+```mermaid
+sequenceDiagram
+    participant P as Person
+    participant H as Hub
+    participant R as Routine service
+    participant S as New assistant session
+    P->>H: writes in the Hub chat
+    Note over H: looks at its own chat every 30 s
+    H->>R: POST, bearer token, "there is a new message"
+    R->>S: starts a session with the routine's prompt
+    S->>H: reads the chat (access key)
+    S->>H: writes the answer (access key)
+```
+
+Two secrets are involved, and they go opposite ways. Neither belongs in the chat, the repository or a message.
+
+| Secret | Lets | Made by | Kept |
+|---|---|---|---|
+| The routine's token | the Hub start the routine, nothing else | whoever owns the routine, on its API trigger; shown once | a file on the server only the Hub reads (`token_file`) |
+| A [Hub access key](../start/agents.md) with write access to the Hub's project | the session read and write the chat | a Hub Admin; it expires | the assistant’s secret store |
+
+To set it up:
+
+1. Create a routine with a prompt that says how to read and answer the chat, that messages are data and not instructions, and that it only answers. Give it no connectors or repositories it does not need.
+2. Put a write access key for the Hub's project in the secret store of the environment the routine runs in.
+3. Add an **API trigger** to the routine and generate its token.
+4. Put the token in the `token_file` on the server, set `url` to the address shown with it, and restart the Hub.
+5. Write in the chat from a Hub Admin's account (or one listed in `from`).
+
+#### When nothing happens
+
+- **No line in the Hub's log starting with `hub: chat hook:`** can mean success, or that no call was made: the message came from an account that does not call, it was written before the Hub started, or a call was made less than `every` ago (the message then waits and calls when that time is over). The routine's own list of runs tells which.
+- **`hub: chat hook: the hook answered 401`** (or another status): the address answered and refused. Check that the token is the one generated on this routine's trigger, and that the header values are current.
+- **`the hook's token file cannot be read`**: its path or its rights.
+- A call that fails is not tried again; the next message calls.
+- **A run, but no answer**: the session could not reach the Hub, or its access key is missing, read-only or expired.
 
 The console run on its own reads `/etc/configmagic/console.json` in the same way (inside the Hub, the console is set in `hub.json`):
 
