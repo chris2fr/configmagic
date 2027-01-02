@@ -1115,6 +1115,37 @@ function remember() {
   if (cur) { x.work = workView; x.folder = workPath; }
   if (!base.chat && base.stack.length) x.stack = base.stack.slice();
 }
+// The open tabs are kept on this computer, each with where one was in it, and opened again at the
+// next start. Nothing is kept before they have been read back, so a start cannot wipe them.
+const KEPT_TABS = 'cm_tabs';
+let tabsKept = false;
+function keepTabs() {
+  if (!tabsOn || !tabsKept) return;
+  try { localStorage.setItem(KEPT_TABS, JSON.stringify({ tabs: tabList, active: activeTab, welcome: welcomeOpen })); } catch (e) {}
+}
+addEventListener('pagehide', () => { remember(); keepTabs(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { remember(); keepTabs(); } });
+// show: also go to the project that was in front (not when the start was asked for something else)
+async function reopenTabs(show) {
+  if (!tabsOn) return;
+  let kept = null, here = [];
+  try { kept = JSON.parse(localStorage.getItem(KEPT_TABS)); } catch (e) {}
+  if (kept && Array.isArray(kept.tabs)) {
+    try { here = await api('groups'); } catch (e) {}
+    for (const x of kept.tabs) {
+      if (!x || !x.key) continue;
+      // a copy no longer on this computer: its tab stays only if the server has the project
+      if (x.group && !here.some(g => g.name === x.group)) x.group = '';
+      if ((x.group || x.path) && !tabFor(x.group, x.path)) tabList.push(x);
+    }
+    welcomeOpen = kept.welcome !== false || !tabList.length;
+  }
+  tabsKept = true;
+  drawTabs();
+  if (show && kept && shownTab() == null && tabList.some(y => y.key === kept.active)) {
+    try { await activate(kept.active); } catch (e) {} // signed out or offline: the tab stays
+  }
+}
 function tabShow(group, path) {
   const listed = serverList.find(p => group ? p.local === group : p.path === path);
   path = path || (listed && listed.path) || ''; group = group || (listed && listed.local) || '';
@@ -1136,6 +1167,7 @@ function drawTabs() {
     return el('span', { class: 'wtab' + (key === activeTab ? ' on' : '') }, open,
       close && el('button', { type: 'button', class: 'wclose', title: t('Close tab %s').replace('%s', label), 'aria-label': t('Close tab %s').replace('%s', label), onclick: guard(() => closeTab(key)) }, '✕'));
   };
+  keepTabs();
   const x = tabList.find(y => y.key === activeTab);
   bar.replaceChildren(
     ...(welcomeOpen ? [one('welcome', t('Welcome'), tabList.length > 0)] : []),
@@ -5180,7 +5212,9 @@ async function openStartLink() { try {
   if (myWindow) return showWindow(myWindow);
   // a project moved back here from its own window
   if (bound && bound.WindowAsked) { const w = await bound.WindowAsked(); if (w) return showWindow(w); }
-  const r = await api('startlink'); const l = r && r.link; if (!l) return;
+  const r = await api('startlink'); const l = r && r.link;
+  await reopenTabs(!l);
+  if (!l) return;
   if (l.action === 'connect') { // never sign in by itself either
     if (l.signed_in) return loadServerProjects(); // already signed in: coming forward is all
     const host = new URL(l.url).host;
