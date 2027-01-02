@@ -487,6 +487,8 @@ Its keys: `public_url`, `root_folder`, `www_dir`, `console_state_dir`, `website_
 
 With `chat_hook` under `"hub"`, the Hub sends a `POST` to one address when somebody writes in the Hub chat. It says only that there is a new message: never the text, nor who wrote it. At most one call is made every 10 minutes (`every`), and only the Hub Admins’ messages call, unless `from` lists other accounts. The token is read from a file and sent as `Authorization: Bearer`.
 
+Two limits can be set beside `every`: `per_person_hour`, the most calls one person's messages make in an hour, and `per_day`, the most calls in 24 hours (none by default; on NixOS `perPersonHour` and `perDay`). The Hub makes no call past them, and states them in the call for the program to keep its own answers within. It counts from when it started. `every` still applies: with the default of 10 minutes there are at most 6 calls an hour, so lower it (`"1m"`, say) for a higher limit to matter.
+
 To start a Claude Code [routine](https://code.claude.com/docs/en/routines), add an API trigger to it, keep its token in a file only the Hub reads, and give its address and headers:
 
 ```json

@@ -235,6 +235,8 @@ self: {
           else
             rempli {
               inherit (cfg.chatHook) url headers every from;
+              per_person_hour = cfg.chatHook.perPersonHour;
+              per_day = cfg.chatHook.perDay;
               token_file =
                 if cfg.chatHook.tokenFile == null
                 then null
@@ -403,6 +405,8 @@ in {
           tokenFile = lib.mkOption {type = lib.types.nullOr lib.types.str; default = null; description = "Fichier du jeton, hors du store Nix.";};
           headers = lib.mkOption {type = lib.types.attrsOf lib.types.str; default = {}; description = "Autres en-têtes, sans secret.";};
           every = lib.mkOption {type = lib.types.str; default = ""; example = "10m"; description = "Au plus un appel par durée.";};
+          perPersonHour = lib.mkOption {type = lib.types.ints.unsigned; default = 0; example = 30; description = "Au plus tant d’appels (et de réponses) par personne et par heure ; 0 : sans limite.";};
+          perDay = lib.mkOption {type = lib.types.ints.unsigned; default = 0; example = 100; description = "Au plus tant d’appels (et de messages) en 24 heures ; 0 : sans limite.";};
           from = lib.mkOption {type = lib.types.listOf lib.types.str; default = []; description = "Comptes dont les messages appellent ; vide : les administrateurs du Hub.";};
         };
       });

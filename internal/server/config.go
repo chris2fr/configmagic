@@ -86,6 +86,8 @@ type HubFileConfig struct {
 		Headers   map[string]string `json:"headers"`
 		Every     string            `json:"every"`
 		From      []string          `json:"from"`
+		PerHour   int               `json:"per_person_hour"`
+		PerDay    int               `json:"per_day"`
 	} `json:"chat_hook"`
 }
 

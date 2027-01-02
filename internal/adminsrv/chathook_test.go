@@ -86,4 +86,31 @@ func TestChatHookWatch(t *testing.T) {
 	if !s.lookChat(st, now.Add(time.Hour)) {
 		t.Fatal("the waiting message was forgotten")
 	}
+
+	// the limits: so many calls for one writer in an hour, and in a day in all
+	s.cfg.ChatHook = ChatHook{From: []string{"bob@example.org", "ann@example.org"}, Every: time.Second, PerHour: 2, PerDay: 4}
+	st = &chatHookState{seen: st.seen}
+	now = now.Add(48 * time.Hour)
+	at := func(minute int, who string) bool {
+		say(who)
+		return s.lookChat(st, now.Add(time.Duration(minute)*time.Minute))
+	}
+	for minute, want := range []bool{true, true, false} {
+		if at(minute, "bob@example.org") != want {
+			t.Fatal("per hour, message", minute)
+		}
+	}
+	if !at(3, "ann@example.org") || !at(70, "bob@example.org") {
+		t.Fatal("another person, or an hour later, calls")
+	}
+	if at(200, "ann@example.org") {
+		t.Fatal("past the day's limit")
+	}
+	if !at(25*60, "ann@example.org") {
+		t.Fatal("a day later")
+	}
+	want := "There is a new message in the Hub chat. Limit: at most 2 answers to one person per hour. Limit: at most 4 messages in any 24 hours."
+	if got := s.cfg.ChatHook.text(); got != want {
+		t.Fatal(got)
+	}
 }

@@ -24,15 +24,36 @@ type ChatHook struct {
 	Headers   map[string]string // what else the address wants
 	Every     time.Duration     // at most one call in this time (default 10 minutes)
 	From      []string          // whose messages call; empty: the Hub Admins'
+	PerHour   int               // at most this many calls for one writer in an hour; 0: no limit
+	PerDay    int               // at most this many calls in 24 hours; 0: no limit
+}
+
+// text is what a call says: that there is a message, and the limits the Hub is set to, for
+// the program to keep its answers within.
+func (h ChatHook) text() string {
+	text := chatHookText
+	if h.PerHour > 0 {
+		text += fmt.Sprintf(" Limit: at most %d answers to one person per hour.", h.PerHour)
+	}
+	if h.PerDay > 0 {
+		text += fmt.Sprintf(" Limit: at most %d messages in any 24 hours.", h.PerDay)
+	}
+	return text
 }
 
 const chatHookText = "There is a new message in the Hub chat."
 
 // chatHookState is what one run of the watch remembers.
 type chatHookState struct {
-	seen    int // the last message looked at
-	waiting bool
+	seen    int      // the last message looked at
+	waiting []string // who has written since the last call
 	called  time.Time
+	calls   []chatCall // those of the last 24 hours, for the limits
+}
+
+type chatCall struct {
+	at      time.Time
+	writers []string
 }
 
 // look reads the chat and says whether to call now.
@@ -52,22 +73,43 @@ func (s *Server) lookChat(st *chatHookState, now time.Time) bool {
 	for _, m := range list {
 		if m.ID > st.seen {
 			st.seen = m.ID
-			st.waiting = st.waiting || slices.ContainsFunc(from, func(a string) bool { return strings.EqualFold(a, m.User) })
+			who := strings.ToLower(m.User)
+			if !slices.Contains(st.waiting, who) && slices.ContainsFunc(from, func(a string) bool { return strings.EqualFold(a, who) }) {
+				st.waiting = append(st.waiting, who)
+			}
 		}
 	}
 	every := s.cfg.ChatHook.Every
 	if every <= 0 {
 		every = 10 * time.Minute
 	}
-	if !st.waiting || now.Sub(st.called) < every {
+	if len(st.waiting) == 0 || now.Sub(st.called) < every {
 		return false
 	}
-	st.waiting, st.called = false, now
+	st.calls = slices.DeleteFunc(st.calls, func(c chatCall) bool { return now.Sub(c.at) >= 24*time.Hour })
+	// a writer who has had their hour's share is not called for, nor is anyone past the day's
+	writers := st.waiting
+	st.waiting = nil
+	if most := s.cfg.ChatHook.PerHour; most > 0 {
+		writers = slices.DeleteFunc(writers, func(who string) bool {
+			n := 0
+			for _, c := range st.calls {
+				if now.Sub(c.at) < time.Hour && slices.Contains(c.writers, who) {
+					n++
+				}
+			}
+			return n >= most
+		})
+	}
+	if most := s.cfg.ChatHook.PerDay; len(writers) == 0 || most > 0 && len(st.calls) >= most {
+		return false
+	}
+	st.called, st.calls = now, append(st.calls, chatCall{now, writers})
 	return true
 }
 
 func (h ChatHook) call(ctx context.Context) error {
-	body, _ := json.Marshal(map[string]string{"text": chatHookText})
+	body, _ := json.Marshal(map[string]string{"text": h.text()})
 	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, h.URL, bytes.NewReader(body))

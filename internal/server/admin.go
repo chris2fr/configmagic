@@ -169,7 +169,10 @@ func adminFlags(prog string, args []string, errOut io.Writer, extra func(*flag.F
 		}
 		if fc.Hub != nil && fc.Hub.ChatHook != nil {
 			h := fc.Hub.ChatHook
-			chatHook = adminsrv.ChatHook{URL: h.URL, TokenFile: h.TokenFile, Headers: h.Headers, From: h.From}
+			chatHook = adminsrv.ChatHook{URL: h.URL, TokenFile: h.TokenFile, Headers: h.Headers, From: h.From, PerHour: h.PerHour, PerDay: h.PerDay}
+			if h.PerHour < 0 || h.PerDay < 0 {
+				return adminsrv.Config{}, "", fmt.Errorf("%s: hub.chat_hook: per_person_hour and per_day cannot be negative", prog)
+			}
 			if err := auth.CheckProviderURL(h.URL); err != nil {
 				return adminsrv.Config{}, "", fmt.Errorf("%s: hub.chat_hook.url: %w", prog, err)
 			}
